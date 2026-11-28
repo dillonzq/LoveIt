@@ -208,9 +208,12 @@
                     {{- $url = .Value -}}
                 {{- end -}}
             {{- end -}}
+            {{- /* Browsers load no script from a port outside 1 to 65535 (urls.Parse only checks for digits). */ -}}
+            {{- $port := strings.TrimLeft "0" ($url.Port | default "") -}}
+            {{- $portValid := or (not $url.Port) (and $port (le (len $port) 5) (le (int $port) 65535)) -}}
             {{- /* Host would accept a port alone (https://:8443). A literal ? or # starts a query or a fragment, */ -}}
             {{- /* even an empty one, that the script URL would drop; %3F and %23 in the path are kept. */ -}}
-            {{- if and (in (slice "https" "http") $url.Scheme) $url.Hostname (not $url.User) (not (findRE `[?#]` $raw)) -}}
+            {{- if and (in (slice "https" "http") $url.Scheme) $url.Hostname $portValid (not $url.User) (not (findRE `[?#]` $raw)) -}}
                 <div id="comentario" class="comment">
                     {{- /* The theme attribute follows the site theme; the script sets it before Comentario starts. */ -}}
                     <comentario-comments

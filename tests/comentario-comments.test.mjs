@@ -9,6 +9,7 @@ import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 // Server URLs set in the front matter of a page, over the URL of the site, and the script URL.
 const valid = {
   ipv6: ['https://[::1]:8443/', 'https://[::1]:8443/comentario.js'],
+  'max-port': ['https://comments.example:65535', 'https://comments.example:65535/comentario.js'],
   // An escaped ? or # is part of the path.
   encoded: ['https://comments.example/a%3Fb%23c/', 'https://comments.example/a%3Fb%23c/comentario.js'],
 };
@@ -16,6 +17,9 @@ const invalid = {
   ftp: 'ftp://comments.example',
   relative: 'comments.example',
   port: 'https://:8443',
+  'big-port': 'https://comments.example:65536',
+  'zero-port': 'https://comments.example:0',
+  'long-port': 'https://comments.example:999999999999999999999',
   credentials: 'https://user:secret@comments.example',
   token: 'https://token-in-user@comments.example',
   query: 'https://comments.example/?key=token-in-query',
