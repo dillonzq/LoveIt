@@ -30,11 +30,19 @@ const cases = {
   },
   jsdelivr: { fingerprint: 'sha384', cdn: 'jsdelivr.yml', src: file => escape(`${cdnBase}/${file}`), localeBaseUrl: () => cdnBase },
   // The translations are next to the script, whatever its query or fragment, and keep its escapes and empty segments.
+  // Twikoo drops the trailing slashes of the base, so an empty last segment ends in "/.".
   custom: {
     fingerprint: '', cdn: 'custom.yml',
-    data: 'prefix:\n  libFiles: ""\nlibFiles:\n  twikooJS: https://cdn.example/dist//v2/twikoo.min.js?cache=release/v2\n  twikooAllJS: //cdn.example/v%231/twikoo.all.min.js#v2/x\n',
-    src: file => escape(file === 'twikoo.min.js' ? 'https://cdn.example/dist//v2/twikoo.min.js?cache=release/v2' : '//cdn.example/v%231/twikoo.all.min.js#v2/x'),
-    localeBaseUrl: file => (file === 'twikoo.min.js' ? 'https://cdn.example/dist//v2' : '//cdn.example/v%231'),
+    data: 'prefix:\n  libFiles: ""\nlibFiles:\n  twikooJS: https://cdn.example/a//v2//twikoo.min.js?cache=release/v2\n  twikooAllJS: //cdn.example/v%231/twikoo.all.min.js#v2/x\n',
+    src: file => escape(file === 'twikoo.min.js' ? 'https://cdn.example/a//v2//twikoo.min.js?cache=release/v2' : '//cdn.example/v%231/twikoo.all.min.js#v2/x'),
+    localeBaseUrl: file => (file === 'twikoo.min.js' ? 'https://cdn.example/a//v2/.' : '//cdn.example/v%231'),
+  },
+  // A script tag: the base comes from its src, and a tag with a site path leaves it to Twikoo.
+  tag: {
+    fingerprint: '', cdn: 'tag.yml',
+    data: 'prefix:\n  libFiles: ""\nlibFiles:\n  twikooJS: \'<script src="https://cdn.example/dist/twikoo.min.js?v=1&amp;cache=release/v2" defer></script>\'\n  twikooAllJS: \'<script src=/lib/twikoo/twikoo.all.min.js></script>\'\n',
+    src: file => escape(file === 'twikoo.min.js' ? 'https://cdn.example/dist/twikoo.min.js?v=1&amp;cache=release/v2' : '/lib/twikoo/twikoo.all.min.js'),
+    localeBaseUrl: file => (file === 'twikoo.min.js' ? 'https://cdn.example/dist' : undefined),
   },
 };
 
@@ -96,7 +104,8 @@ test('Twikoo comments load the build for the server and its translations', async
         // Twikoo renders a #twikoo element of its own inside the container.
         assert.match(html, /<div id="?tcomment"? class="?comment"?><\/div>/, where);
         assert.doesNotMatch(html, /id="?twikoo"?/, where);
-        assert.deepEqual(config(html).comment.twikoo, { el: '#tcomment', localeBaseUrl: options.localeBaseUrl(file), ...expected }, where);
+        const localeBaseUrl = options.localeBaseUrl(file);
+        assert.deepEqual(config(html).comment.twikoo, { el: '#tcomment', ...(localeBaseUrl && { localeBaseUrl }), ...expected }, where);
         const tags = scripts(html);
         assert.equal(tags.length, 1, where);
         assert.match(tags[0], new RegExp(`src="?${options.src(file)}"?[ >]`), where);

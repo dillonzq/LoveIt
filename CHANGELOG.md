@@ -31,7 +31,8 @@ This file starts at 0.4.0. Older releases are described on the
   `envId` is the URL of a Twikoo server, or the ID of a Tencent CloudBase
   environment, for which the build with the CloudBase SDK is loaded. The
   Twikoo 2.0.18 client is bundled in `assets/lib/twikoo` and listed in the CDN
-  data files, and the client is shown in the language of the page.
+  data files. The client is shown in the language of the page when Twikoo has
+  a translation for it and in English otherwise; `lang` chooses another one.
 
 ## [0.4.2] - 2026-11-28
 
