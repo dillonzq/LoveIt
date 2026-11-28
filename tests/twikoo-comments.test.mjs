@@ -29,12 +29,12 @@ const cases = {
     src: file => `${escape(`/blog/lib/twikoo/${file.replace(/\.js$/, '')}`)}\\.[0-9a-f]{64,}\\.js`, integrity: true,
   },
   jsdelivr: { fingerprint: 'sha384', cdn: 'jsdelivr.yml', src: file => escape(`${cdnBase}/${file}`), localeBaseUrl: () => cdnBase },
-  // The translations are next to the script, whatever its query or fragment.
+  // The translations are next to the script, whatever its query or fragment, and keep its escapes.
   custom: {
     fingerprint: '', cdn: 'custom.yml',
-    data: 'prefix:\n  libFiles: ""\nlibFiles:\n  twikooJS: https://cdn.example/dist/twikoo.min.js?cache=release/v2\n  twikooAllJS: //cdn.example/all/twikoo.all.min.js#v2/x\n',
-    src: file => escape(file === 'twikoo.min.js' ? 'https://cdn.example/dist/twikoo.min.js?cache=release/v2' : '//cdn.example/all/twikoo.all.min.js#v2/x'),
-    localeBaseUrl: file => (file === 'twikoo.min.js' ? 'https://cdn.example/dist' : '//cdn.example/all'),
+    data: 'prefix:\n  libFiles: ""\nlibFiles:\n  twikooJS: https://cdn.example/dist/twikoo.min.js?cache=release/v2\n  twikooAllJS: //cdn.example/v%231/twikoo.all.min.js#v2/x\n',
+    src: file => escape(file === 'twikoo.min.js' ? 'https://cdn.example/dist/twikoo.min.js?cache=release/v2' : '//cdn.example/v%231/twikoo.all.min.js#v2/x'),
+    localeBaseUrl: file => (file === 'twikoo.min.js' ? 'https://cdn.example/dist' : '//cdn.example/v%231'),
   },
 };
 
