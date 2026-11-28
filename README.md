@@ -107,6 +107,7 @@ I hope you will LoveIt ❤️!
 * **giscus** comment system supported by [giscus](https://giscus.app/)
 * **Waline** comment system supported by [Waline](https://waline.js.org/)
 * **Mastodon** comments: the replies to a post on [Mastodon](https://joinmastodon.org/) or another Fediverse server
+* **Comentario** comment system supported by [Comentario](https://comentario.app/)
 
 ### Extended Features
 

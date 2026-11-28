@@ -67,6 +67,7 @@ math:
 * :(fas fa-comments): **giscus** comment system supported by [giscus](https://giscus.app/)
 * :(far fa-comment-dots): **Waline** comment system supported by [Waline](https://waline.js.org/)
 * :(fab fa-mastodon): **Mastodon** comments: the replies to a post on [Mastodon](https://joinmastodon.org/) or another Fediverse server
+* :(fas fa-comment-dots): **Comentario** comment system supported by [Comentario](https://comentario.app/)
 
 ### Extended Features
 

@@ -1399,6 +1399,41 @@ test('Mastodon comments say when there are no replies or they cannot be loaded',
   await expect(page.locator('#mastodon .mastodon-status')).toHaveAttribute('role', 'status');
 });
 
+test('Comentario loads the script of its server once and its theme follows the site theme', async ({ page }) => {
+  const errors = [];
+  const requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  // A stand-in for comentario.js: the web component records the attributes it starts with.
+  await page.route(/^https:\/\/comentario\.test\//, route => {
+    requests.push(new URL(route.request().url()).pathname);
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `customElements.define('comentario-comments', class extends HTMLElement {
+        connectedCallback() { window.comentarioStart = Object.fromEntries([...this.attributes].map(({ name, value }) => [name, value])); }
+      });`,
+    });
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/fuse/blog/comentario/');
+  // The theme is set before Comentario starts, and the options of the page are attributes.
+  await expect.poll(() => page.evaluate(() => window.comentarioStart)).toEqual({ lang: 'fr', 'max-level': '3', 'live-update': 'false', 'no-fonts': 'true', theme: 'light' });
+  await expect(page.locator('script[src="https://comentario.test/sub/comentario.js"]')).toHaveCount(1);
+  expect(requests).toEqual(['/sub/comentario.js']);
+
+  const comments = page.locator('#comentario comentario-comments');
+  // The switch cycles auto -> light -> dark.
+  for (let i = 0; i < 3 && await page.locator('body').getAttribute('theme') !== 'dark'; i++) await page.locator('#header-desktop .theme-switch').click();
+  await expect(comments).toHaveAttribute('theme', 'dark');
+  // In the auto mode, the theme follows the color scheme of the system.
+  for (let i = 0; i < 3 && await page.locator('body').getAttribute('cfg-theme') !== 'auto'; i++) await page.locator('#header-desktop .theme-switch').click();
+  await expect(comments).toHaveAttribute('theme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(comments).toHaveAttribute('theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(comments).toHaveAttribute('theme', 'light');
+  expect(errors).toEqual([]);
+});
+
 test('fixed buttons fade in after scrolling down and the auto header hides until scrolling up', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

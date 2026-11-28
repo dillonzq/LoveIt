@@ -15,6 +15,18 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+### Added
+
+- Comentario comments: with `params.page.comment.comentario` and the `url`
+  of a self-hosted [Comentario](https://comentario.app/) server, the theme
+  loads `comentario.js` from that server and shows the comments of the page
+  in a `<comentario-comments>` element. The comments follow the light or
+  dark theme of the site (switching without a reload needs Comentario 3.18.0
+  or later), use the fonts of the theme unless `noFonts = false`, and take
+  `lang`, `maxLevel`, `liveUpdate` and `cssOverride` options. A `url` that is
+  not the http(s) URL of a server prints a build warning and shows no
+  comments.
+
 ## [0.4.2] - 2026-11-28
 
 Hugo 0.146.0 or later and Dart Sass are still required.
