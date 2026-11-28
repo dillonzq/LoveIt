@@ -191,18 +191,21 @@
                         {{- $url = .Value -}}
                     {{- end -}}
                 {{- end -}}
+                {{- $path := $url.EscapedPath | default "" -}}
+                {{- $base := "" -}}
                 {{- if $url.Host -}}
                     {{- /* The directory of the script, as written (percent-encoded, empty segments kept), without its query or fragment. */ -}}
-                    {{- $base := printf "//%v%v" $url.Host (replaceRE `/[^/]*$` "" $url.EscapedPath) -}}
+                    {{- $base = printf "//%v%v" $url.Host (replaceRE `/[^/]*$` "" $path) -}}
                     {{- with $url.Scheme -}}
                         {{- $base = printf "%v:%v" . $base -}}
                     {{- end -}}
-                    {{- /* Twikoo drops the trailing slashes of the base, so an empty last segment is kept as "/." (which URL resolution removes). */ -}}
-                    {{- if strings.HasSuffix $base "/" -}}
-                        {{- $base = printf "%v." $base -}}
+                {{- else if $tag -}}
+                    {{- /* A script tag with a path from the site root: the directory of that path. */ -}}
+                    {{- /* With a relative path, Twikoo finds the translations next to the script on the page. */ -}}
+                    {{- if strings.HasPrefix $path "/" -}}
+                        {{- $base = replaceRE `/[^/]*$` "" $path | default "/." -}}
                     {{- end -}}
-                    {{- $config = dict "localeBaseUrl" $base | merge $config -}}
-                {{- else if not $tag -}}
+                {{- else -}}
                     {{- /* A script served from the site (any local path, as plugin/script.html resolves it) */ -}}
                     {{- /* is deployed with the bundled translations and the license notice of Twikoo. */ -}}
                     {{- $license := resources.Get "lib/twikoo/LICENSE" -}}
@@ -210,9 +213,15 @@
                     {{- range resources.Match "lib/twikoo/locales/*.js" -}}
                         {{- .Publish -}}
                     {{- end -}}
-                    {{- $config = $license.RelPermalink | path.Dir | dict "localeBaseUrl" | merge $config -}}
+                    {{- $base = $license.RelPermalink | path.Dir -}}
                 {{- end -}}
-                {{- /* A script tag with a site path leaves the base to Twikoo, which finds it next to the script on the page. */ -}}
+                {{- with $base -}}
+                    {{- /* Twikoo drops the trailing slashes of the base, so an empty last segment is kept with "/." after it (which URL resolution removes). */ -}}
+                    {{- if strings.HasSuffix . "/" -}}
+                        {{- $base = printf "%v/." . -}}
+                    {{- end -}}
+                    {{- $config = dict "localeBaseUrl" $base | merge $config -}}
+                {{- end -}}
                 {{- with $twikoo.region -}}
                     {{- $config = dict "region" . | merge $config -}}
                 {{- end -}}

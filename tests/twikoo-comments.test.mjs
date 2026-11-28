@@ -30,19 +30,26 @@ const cases = {
   },
   jsdelivr: { fingerprint: 'sha384', cdn: 'jsdelivr.yml', src: file => escape(`${cdnBase}/${file}`), localeBaseUrl: () => cdnBase },
   // The translations are next to the script, whatever its query or fragment, and keep its escapes and empty segments.
-  // Twikoo drops the trailing slashes of the base, so an empty last segment ends in "/.".
+  // Twikoo drops the trailing slashes of the base, so an empty last segment is followed by "/.".
   custom: {
     fingerprint: '', cdn: 'custom.yml',
     data: 'prefix:\n  libFiles: ""\nlibFiles:\n  twikooJS: https://cdn.example/a//v2//twikoo.min.js?cache=release/v2\n  twikooAllJS: //cdn.example/v%231/twikoo.all.min.js#v2/x\n',
     src: file => escape(file === 'twikoo.min.js' ? 'https://cdn.example/a//v2//twikoo.min.js?cache=release/v2' : '//cdn.example/v%231/twikoo.all.min.js#v2/x'),
-    localeBaseUrl: file => (file === 'twikoo.min.js' ? 'https://cdn.example/a//v2/.' : '//cdn.example/v%231'),
+    localeBaseUrl: file => (file === 'twikoo.min.js' ? 'https://cdn.example/a//v2//.' : '//cdn.example/v%231'),
   },
-  // A script tag: the base comes from its src, and a tag with a site path leaves it to Twikoo.
+  // A script tag: the base comes from its src, a URL or a path from the site root.
   tag: {
     fingerprint: '', cdn: 'tag.yml',
-    data: 'prefix:\n  libFiles: ""\nlibFiles:\n  twikooJS: \'<script src="https://cdn.example/dist/twikoo.min.js?v=1&amp;cache=release/v2" defer></script>\'\n  twikooAllJS: \'<script src=/lib/twikoo/twikoo.all.min.js></script>\'\n',
-    src: file => escape(file === 'twikoo.min.js' ? 'https://cdn.example/dist/twikoo.min.js?v=1&amp;cache=release/v2' : '/lib/twikoo/twikoo.all.min.js'),
-    localeBaseUrl: file => (file === 'twikoo.min.js' ? 'https://cdn.example/dist' : undefined),
+    data: 'prefix:\n  libFiles: ""\nlibFiles:\n  twikooJS: \'<script src="https://cdn.example/dist/twikoo.min.js?v=1&amp;cache=release/v2" defer></script>\'\n  twikooAllJS: \'<script src=/js/twikoo.all.min.js?cache=release/v2></script>\'\n',
+    src: file => escape(file === 'twikoo.min.js' ? 'https://cdn.example/dist/twikoo.min.js?v=1&amp;cache=release/v2' : '/js/twikoo.all.min.js?cache=release/v2'),
+    localeBaseUrl: file => (file === 'twikoo.min.js' ? 'https://cdn.example/dist' : '/js'),
+  },
+  // A relative path leaves the base to Twikoo, and a script at the site root has "/." as its base.
+  relative: {
+    fingerprint: '', cdn: 'relative.yml',
+    data: 'prefix:\n  libFiles: ""\nlibFiles:\n  twikooJS: \'<script src="js/twikoo.min.js"></script>\'\n  twikooAllJS: \'<script src="/twikoo.all.min.js"></script>\'\n',
+    src: file => escape(file === 'twikoo.min.js' ? 'js/twikoo.min.js' : '/twikoo.all.min.js'),
+    localeBaseUrl: file => (file === 'twikoo.min.js' ? undefined : '/.'),
   },
 };
 
