@@ -685,6 +685,19 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         # 为空时自动适配当前主题 i18n 配置
         lang = ""
         emoji = ["https://unpkg.com/@waline/emojis@1.4.0/tw-emoji"]
+      # Twikoo comment config (https://twikoo.js.org/)
+      # Twikoo 评论系统设置 (https://twikoo.js.org/)
+      [params.page.comment.twikoo]
+        enable = false
+        # URL of the Twikoo server, or the ID of the Tencent CloudBase environment
+        # Twikoo 服务端地址, 或腾讯云云开发环境的 ID
+        envId = ""
+        # region of the Tencent CloudBase environment, such as "ap-guangzhou", the Twikoo default is used when empty
+        # 腾讯云云开发环境的地域, 例如 "ap-guangzhou", 为空时使用 Twikoo 的默认值
+        region = ""
+        # automatically adapt the current theme i18n configuration when empty
+        # 为空时自动适配当前主题 i18n 配置
+        lang = ""
       # Mastodon (Fediverse) comment config: the replies to a post on a server with the Mastodon API
       # Mastodon (联邦宇宙) 评论系统设置: 显示一条嘟文 (支持 Mastodon API 的服务器上的帖子) 的回复
       [params.page.comment.mastodon]

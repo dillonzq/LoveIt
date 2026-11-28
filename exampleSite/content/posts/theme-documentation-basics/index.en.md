@@ -766,6 +766,15 @@ enableEmoji = true
         lang = ""
         # emoji presets, the Waline default is used when empty
         emoji = []
+      # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} comment config, see "Twikoo comments" below
+      [params.page.comment.twikoo]
+        enable = false
+        # URL of the Twikoo server, or the ID of the Tencent CloudBase environment
+        envId = ""
+        # region of the Tencent CloudBase environment, such as "ap-guangzhou", the Twikoo default is used when empty
+        region = ""
+        # automatically adapt the current theme i18n configuration when empty
+        lang = ""
       # {{< version 0.4.2 >}} Mastodon (Fediverse) comment config, see "Mastodon comments" below
       [params.page.comment.mastodon]
         enable = false
@@ -1004,6 +1013,30 @@ LeanCloud [stopped new sign-ups and new apps](https://docs.leancloud.cn/en/sdk/a
 on January 12, 2026, and will shut down all public services on January 12, 2027.
 After that, Valine cannot load or save comments, and LeanCloud says it will permanently destroy or anonymize the user data it retains.
 Export your comments before that date and move to another comment system.
+{{< /admonition >}}
+
+{{< admonition tip "Twikoo comments" >}}
+{{< version 0.4.3 >}}
+
+[Twikoo](https://twikoo.js.org/) needs a Twikoo server, which you deploy yourself
+(see the [Twikoo documentation](https://twikoo.js.org/backend.html)).
+Set `envId` to the URL of the server, or to the ID of the environment for a server on Tencent CloudBase:
+
+```toml
+[params.page.comment]
+  enable = true
+  [params.page.comment.twikoo]
+    enable = true
+    envId = "https://twikoo.example.com"
+```
+
+The theme bundles the Twikoo client, which it loads from the configured CDN or serves from `assets/lib/twikoo/`.
+For an `envId` that is not an `http://` or `https://` URL, it loads the larger build with the Tencent CloudBase SDK.
+The client is shown in the language of the page when Twikoo has a translation for it
+(English, Simplified and Traditional Chinese, Japanese, Korean, Vietnamese or Indonesian), and in English otherwise.
+Set `lang` to choose another translation, such as `zh-HK` or `uz-UZ`.
+A client served from the site imports the translations other than English and Simplified Chinese
+from `lib/twikoo/locales/`, which the theme deploys with it.
 {{< /admonition >}}
 
 {{< admonition tip "Mastodon comments" >}}

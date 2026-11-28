@@ -66,6 +66,7 @@ math:
 * :(fas fa-comment-alt): 支持 **[utterances](https://utteranc.es/)** 评论系统
 * :(fas fa-comments): 支持 **[giscus](https://giscus.app/)** 评论系统
 * :(far fa-comment-dots): 支持 **[Waline](https://waline.js.org/)** 评论系统
+* :(far fa-comments): 支持 **[Twikoo](https://twikoo.js.org/)** 评论系统
 * :(fab fa-mastodon): 支持 **Mastodon** 评论: 显示 [Mastodon](https://joinmastodon.org/) 或其他联邦宇宙服务器上一条帖子的回复
 * :(fas fa-comment-dots): 支持 **[Comentario](https://comentario.app/)** 评论系统
 
@@ -125,5 +126,6 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [Gitalk](https://github.com/gitalk/gitalk)
 * [Valine](https://valine.js.org/)
 * [Waline](https://waline.js.org/)
+* [Twikoo](https://twikoo.js.org/)
 * [DOMPurify](https://github.com/cure53/DOMPurify)
 * [cookieconsent](https://github.com/osano/cookieconsent)

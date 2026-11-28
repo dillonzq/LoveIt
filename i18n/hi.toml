@@ -81,6 +81,9 @@ other = "en"
 [walineLang]
 other = "en"
 
+[twikooLang]
+other = "en"
+
 [mastodonPrompt]
 other = "टिप्पणी करने के लिए Mastodon या किसी अन्य फ़ेडिवर्स खाते से {{ .Post }} का जवाब दें।"
 

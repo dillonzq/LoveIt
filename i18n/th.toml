@@ -81,6 +81,9 @@ other = "en"
 [walineLang]
 other = "en"
 
+[twikooLang]
+other = "en"
+
 [mastodonPrompt]
 other = "ตอบกลับ{{ .Post }}จากบัญชี Mastodon หรือบัญชีเฟดิเวิร์สอื่นเพื่อแสดงความคิดเห็น"
 

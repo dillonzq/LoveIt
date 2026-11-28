@@ -81,6 +81,9 @@ other = "zh-TW"
 [walineLang]
 other = "zh-TW"
 
+[twikooLang]
+other = "zh-TW"
+
 [mastodonPrompt]
 other = "使用 Mastodon 或其他聯邦宇宙帳號回覆{{ .Post }}即可發表留言。"
 

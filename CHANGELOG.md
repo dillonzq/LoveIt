@@ -26,6 +26,13 @@ This file starts at 0.4.0. Older releases are described on the
   `lang`, `maxLevel`, `liveUpdate` and `cssOverride` options. A `url` that is
   not the http(s) URL of a server prints a build warning and shows no
   comments.
+- The [Twikoo](https://twikoo.js.org/) comment system, under
+  `params.page.comment.twikoo` or the `comment.twikoo` front matter of a page.
+  `envId` is the URL of a Twikoo server, or the ID of a Tencent CloudBase
+  environment, for which the build with the CloudBase SDK is loaded. The
+  Twikoo 2.0.18 client is bundled in `assets/lib/twikoo` and listed in the CDN
+  data files. The client is shown in the language of the page when Twikoo has
+  a translation for it and in English otherwise; `lang` chooses another one.
 
 ## [0.4.2] - 2026-11-28
 

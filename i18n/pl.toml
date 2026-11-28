@@ -81,6 +81,9 @@ other = "pl"
 [walineLang]
 other = "en"
 
+[twikooLang]
+other = "en"
+
 [mastodonPrompt]
 other = "Odpowiedz na {{ .Post }} z konta Mastodon lub innego konta w Fediwersum, aby dodać komentarz."
 

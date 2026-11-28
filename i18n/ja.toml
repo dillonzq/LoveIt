@@ -80,6 +80,9 @@ other = "ja"
 [walineLang]
 other = "jp"
 
+[twikooLang]
+other = "ja-JP"
+
 [mastodonPrompt]
 other = "Mastodon などの Fediverse アカウントから{{ .Post }}に返信すると、コメントできます。"
 

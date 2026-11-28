@@ -767,6 +767,15 @@ enableEmoji = true
         lang = ""
         # 表情预设, 为空时使用 Waline 的默认值
         emoji = []
+      # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} 评论系统设置, 见下文 "Twikoo 评论"
+      [params.page.comment.twikoo]
+        enable = false
+        # Twikoo 服务端地址, 或腾讯云云开发环境的 ID
+        envId = ""
+        # 腾讯云云开发环境的地域, 例如 "ap-guangzhou", 为空时使用 Twikoo 的默认值
+        region = ""
+        # 为空时自动适配当前主题 i18n 配置
+        lang = ""
       # {{< version 0.4.2 >}} Mastodon (联邦宇宙) 评论系统设置, 见下文 "Mastodon 评论"
       [params.page.comment.mastodon]
         enable = false
@@ -1005,6 +1014,29 @@ LeanCloud 已于 2026 年 1 月 12 日[停止新用户注册和新建应用](htt
 并将于 2027 年 1 月 12 日关闭所有对外服务.
 此后 Valine 将无法加载或保存评论, LeanCloud 表示会永久销毁留存的用户数据或对其进行匿名化处理.
 请在此日期之前导出你的评论并迁移到其他评论系统.
+{{< /admonition >}}
+
+{{< admonition tip "Twikoo 评论" >}}
+{{< version 0.4.3 >}}
+
+[Twikoo](https://twikoo.js.org/) 需要你自己部署的 Twikoo 服务端
+(见 [Twikoo 文档](https://twikoo.js.org/backend.html)).
+将 `envId` 设置为服务端的地址, 若服务端部署在腾讯云云开发上, 则设置为环境的 ID:
+
+```toml
+[params.page.comment]
+  enable = true
+  [params.page.comment.twikoo]
+    enable = true
+    envId = "https://twikoo.example.com"
+```
+
+主题内置了 Twikoo 客户端, 从配置的 CDN 加载它, 或使用 `assets/lib/twikoo/` 中的内置文件.
+`envId` 不是 `http://` 或 `https://` 链接时, 主题会加载包含腾讯云云开发 SDK 的较大版本.
+Twikoo 有页面语言的翻译 (英语, 简体中文, 繁体中文, 日语, 韩语, 越南语或印度尼西亚语) 时,
+客户端使用页面的语言, 否则使用英语.
+设置 `lang` 可以选择其他翻译, 例如 `zh-HK` 或 `uz-UZ`.
+由站点提供的客户端从 `lib/twikoo/locales/` 导入英语和简体中文以外的翻译, 主题会一并部署这些文件.
 {{< /admonition >}}
 
 {{< admonition tip "Mastodon 评论" >}}

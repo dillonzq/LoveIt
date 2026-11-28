@@ -1231,6 +1231,35 @@ test('Waline loads its UMD build, renders comments and follows the dark theme', 
   expect(errors).toEqual([]);
 });
 
+test('Twikoo loads its bundled build and translation, and renders comments', async ({ page }) => {
+  const errors = [];
+  const events = [];
+  const locales = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    if (request.url().includes('/lib/twikoo/locales/')) locales.push(new URL(request.url()).pathname);
+  });
+  // The Twikoo server takes every request as a POST of {event, ...} to its URL.
+  await page.route(/^https:\/\/twikoo\.test\//, route => {
+    const body = route.request().postDataJSON();
+    events.push(body.event === 'COMMENT_GET' ? `${body.event} ${body.url}` : body.event);
+    const result = body.event === 'COMMENT_GET'
+      ? { data: [{ id: '1', nick: 'Mocked visitor', comment: '<p>Mocked comment</p>', created: Date.UTC(2025, 0, 5), avatar: '', link: '', replies: [] }], more: false, count: 1 }
+      : { config: {} };
+    route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(result) });
+  });
+  await page.goto('/fuse/blog/twikoo/');
+  await expect(page.locator('script[src*="twikoo"]')).toHaveAttribute('src', '/fuse/blog/lib/twikoo/twikoo.min.js');
+  // Twikoo renders its own #twikoo element inside the container, so the ID appears once.
+  await expect(page.locator('#tcomment > #twikoo')).toHaveCount(1);
+  await expect(page.locator('#tcomment .tk-comment .tk-content')).toHaveText('Mocked comment');
+  expect(events).toContain('COMMENT_GET /fuse/blog/twikoo/');
+  // The page sets the Japanese translation, which Twikoo imports from the published locales.
+  expect(locales).toEqual(['/fuse/blog/lib/twikoo/locales/ja-JP.js']);
+  await expect(page.locator('#tcomment .tk-submit button.tk-send')).toHaveText('送信');
+  expect(errors).toEqual([]);
+});
+
 test('Valine avatars are decorative on every page of comments and the example site skips the IP lookup', async ({ page }) => {
   const errors = [];
   const requests = [];

@@ -81,6 +81,9 @@ other = "uk"
 [walineLang]
 other = "en"
 
+[twikooLang]
+other = "en"
+
 [mastodonPrompt]
 other = "Дайте відповідь на {{ .Post }} з облікового запису Mastodon або іншого сервера Федиверсу, щоб залишити коментар."
 

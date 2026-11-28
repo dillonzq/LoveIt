@@ -81,6 +81,9 @@ other = "en"
 [walineLang]
 other = "pt-BR"
 
+[twikooLang]
+other = "en"
+
 [mastodonPrompt]
 other = "Responda a {{ .Post }} com uma conta do Mastodon ou de outro servidor do Fediverso para comentar."
 
