@@ -1041,9 +1041,11 @@ comment:
 先在 Comentario 管理界面中登记你的网站域名, 再设置服务器的地址:
 
 ```toml
-[params.page.comment.comentario]
+[params.page.comment]
   enable = true
-  url = "https://comments.example.com"
+  [params.page.comment.comentario]
+    enable = true
+    url = "https://comments.example.com"
 ```
 
 主题从这个地址加载 `comentario.js`, 并在 `<comentario-comments>` 元素中显示评论,

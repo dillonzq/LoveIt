@@ -1040,9 +1040,11 @@ It can import comments from Commento, Disqus and WordPress.
 Register the domain of your site in the Comentario administration UI, then set the URL of your server:
 
 ```toml
-[params.page.comment.comentario]
+[params.page.comment]
   enable = true
-  url = "https://comments.example.com"
+  [params.page.comment.comentario]
+    enable = true
+    url = "https://comments.example.com"
 ```
 
 The theme loads `comentario.js` from that URL and shows the comments in a `<comentario-comments>` element,
