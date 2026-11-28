@@ -61,6 +61,8 @@ jobs:
           # The comparison step writes the job summary when there is one.
           LOVEIT_METRICS_COMPARE: ${{ inputs.compare && '1' || '' }}
           LOVEIT_METRICS_PULL_REQUEST: ${{ github.event.pull_request.number }}
+          # Names the Lighthouse reports uploaded below after the attempt.
+          LOVEIT_METRICS_ATTEMPT: ${{ github.run_attempt }}
         run: npm run metrics
       - name: Compare with master
         if: inputs.compare
@@ -87,4 +89,34 @@ jobs:
             !build/metrics/site/
             !build/metrics/cache/
             !build/metrics/resources/
+            !build/metrics/reports/
+          if-no-files-found: ignore
+      # Each representative Lighthouse report is also uploaded on its own,
+      # unzipped, so GitHub opens it in the browser; the Metrics comment links
+      # them. An unzipped artifact holds one file and is named after it, so the
+      # file names carry the attempt. The pages are scripts/metrics.mjs's
+      # Lighthouse pages.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          path: build/metrics/reports/lighthouse-home-mobile-attempt-${{ github.run_attempt }}.html
+          archive: false
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          path: build/metrics/reports/lighthouse-home-desktop-attempt-${{ github.run_attempt }}.html
+          archive: false
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          path: build/metrics/reports/lighthouse-post-mobile-attempt-${{ github.run_attempt }}.html
+          archive: false
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          path: build/metrics/reports/lighthouse-post-desktop-attempt-${{ github.run_attempt }}.html
+          archive: false
           if-no-files-found: ignore

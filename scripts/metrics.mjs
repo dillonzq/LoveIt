@@ -4,7 +4,7 @@
 // Results are written to build/metrics and, in GitHub Actions, to the job
 // summary; scripts/metrics-gate.mjs compares them with the master baseline.
 import { spawn } from 'node:child_process';
-import { appendFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
@@ -18,6 +18,12 @@ const origin = `http://127.0.0.1:${port}`;
 const out = path.join(root, 'build/metrics');
 const site = path.join(out, 'site');
 const lighthouseConfig = JSON.parse(readFileSync(path.join(root, 'lighthouserc.json'), 'utf8'));
+// The representative Lighthouse report of each page and form factor is copied
+// to build/metrics/reports as lighthouse-<page>-<form factor>.html; in CI,
+// LOVEIT_METRICS_ATTEMPT adds -attempt-<n>, because the Metrics workflow
+// uploads each report as an unzipped artifact named after its file.
+const reports = path.join(out, 'reports');
+const attempt = /^[1-9]\d*$/.test(process.env.LOVEIT_METRICS_ATTEMPT || '') ? `-attempt-${process.env.LOVEIT_METRICS_ATTEMPT}` : '';
 
 // Lighthouse covers the home page and an ordinary article; axe also checks a
 // list page, the 404 page and the open search dialog.
@@ -91,6 +97,8 @@ async function lighthouse(formFactor) {
   return pages.filter(page => page.lighthouse).map(page => {
     const entry = manifest.find(item => item.isRepresentativeRun && new URL(item.url).pathname === page.path);
     if (!entry) throw new Error(`No Lighthouse result for ${page.path}`);
+    mkdirSync(reports, { recursive: true });
+    copyFileSync(entry.htmlPath, path.join(reports, `lighthouse-${page.name}-${formFactor}${attempt}.html`));
     return { name: page.name, ...summarizeLighthouse(JSON.parse(readFileSync(entry.jsonPath, 'utf8'))) };
   });
 }
