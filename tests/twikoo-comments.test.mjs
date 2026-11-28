@@ -17,8 +17,33 @@ const pages = {
   missing: { envId: '  ' },
 };
 
-function build(binary, site, cdn) {
+const escape = text => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+
+// Each case builds a site and says where the client (a pattern of its URL) and its translations come from.
+const cdnBase = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.18/dist';
+const cases = {
+  local: { fingerprint: '', cdn: '', src: file => escape(`/blog/lib/twikoo/${file}`), localeBaseUrl: () => '/blog/lib/twikoo' },
+  // A fingerprinted client keeps the translations at their own paths, which Twikoo builds from the base.
+  fingerprinted: {
+    fingerprint: 'sha384', cdn: '', localeBaseUrl: () => '/blog/lib/twikoo',
+    src: file => `${escape(`/blog/lib/twikoo/${file.replace(/\.js$/, '')}`)}\\.[0-9a-f]{64,}\\.js`, integrity: true,
+  },
+  jsdelivr: { fingerprint: 'sha384', cdn: 'jsdelivr.yml', src: file => escape(`${cdnBase}/${file}`), localeBaseUrl: () => cdnBase },
+  // The translations are next to the script, whatever its query or fragment.
+  custom: {
+    fingerprint: '', cdn: 'custom.yml',
+    data: 'prefix:\n  libFiles: ""\nlibFiles:\n  twikooJS: https://cdn.example/dist/twikoo.min.js?cache=release/v2\n  twikooAllJS: //cdn.example/all/twikoo.all.min.js#v2/x\n',
+    src: file => escape(file === 'twikoo.min.js' ? 'https://cdn.example/dist/twikoo.min.js?cache=release/v2' : '//cdn.example/all/twikoo.all.min.js#v2/x'),
+    localeBaseUrl: file => (file === 'twikoo.min.js' ? 'https://cdn.example/dist' : '//cdn.example/all'),
+  },
+};
+
+function build(binary, site, { fingerprint, cdn, data }) {
   mkdirSync(path.join(site, 'content/posts'), { recursive: true });
+  if (data) {
+    mkdirSync(path.join(site, 'assets/data/cdn'), { recursive: true });
+    writeFileSync(path.join(site, 'assets/data/cdn', cdn), data);
+  }
   for (const [name, twikoo] of Object.entries(pages)) {
     writeFileSync(path.join(site, 'content/posts', `${name}.md`),
       `---\ntitle: ${name}\ndate: 2025-01-01\ncomment:\n  twikoo: ${JSON.stringify(twikoo)}\n---\n\nText.\n`);
@@ -35,7 +60,7 @@ function build(binary, site, cdn) {
     '[languages.ja]',
     'weight = 2',
     '[params]',
-    `fingerprint = ${JSON.stringify(cdn ? 'sha384' : '')}`,
+    `fingerprint = ${JSON.stringify(fingerprint)}`,
     '[params.cdn]',
     `data = ${JSON.stringify(cdn)}`,
     '[params.page.comment]',
@@ -54,30 +79,29 @@ test('Twikoo comments load the build for the server and its translations', async
   const { binary } = await getHugo();
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-twikoo-'));
   try {
-    for (const cdn of ['', 'jsdelivr.yml']) {
-      const site = path.join(temporary, cdn || 'local');
-      const result = build(binary, site, cdn);
+    for (const [name, options] of Object.entries(cases)) {
+      const site = path.join(temporary, name);
+      const result = build(binary, site, options);
       assert.equal(result.status, 0, result.stderr);
       const output = result.stdout + result.stderr;
       const page = (name, lang = '') => readFileSync(path.join(site, 'public', lang, 'posts', name, 'index.html'), 'utf8');
-      const cdnBase = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.18/dist';
-      const localeBaseUrl = cdn ? cdnBase : '/blog/lib/twikoo';
-
-      for (const [name, lang, file, expected] of [
+      for (const [post, lang, file, expected] of [
         ['server', '', 'twikoo.min.js', { envId: 'https://twikoo.example.com/', lang: 'en' }],
         ['server', 'ja', 'twikoo.min.js', { envId: 'https://twikoo.example.com/', lang: 'ja-JP' }],
         ['korean', '', 'twikoo.min.js', { envId: 'https://twikoo.example.com/', lang: 'ko' }],
         ['cloudbase', '', 'twikoo.all.min.js', { envId: 'twikoo-1a2b3c', lang: 'en', region: 'ap-guangzhou' }],
       ]) {
-        const html = page(name, lang);
-        const where = `${lang || 'en'}/${name}`;
+        const html = page(post, lang);
+        const where = `${name}: ${lang || 'en'}/${post}`;
         // Twikoo renders a #twikoo element of its own inside the container.
         assert.match(html, /<div id="?tcomment"? class="?comment"?><\/div>/, where);
         assert.doesNotMatch(html, /id="?twikoo"?/, where);
-        assert.deepEqual(config(html).comment.twikoo, { el: '#tcomment', localeBaseUrl, ...expected }, where);
+        assert.deepEqual(config(html).comment.twikoo, { el: '#tcomment', localeBaseUrl: options.localeBaseUrl(file), ...expected }, where);
         const tags = scripts(html);
         assert.equal(tags.length, 1, where);
-        assert.match(tags[0], new RegExp(`src="?${cdn ? `${cdnBase}/` : '/blog/lib/twikoo/'}${file.replaceAll('.', '\\.')}"?`), where);
+        assert.match(tags[0], new RegExp(`src="?${options.src(file)}"?[ >]`), where);
+        if (options.integrity) assert.match(tags[0], /integrity="?sha384-/, where);
+        else assert.doesNotMatch(tags[0], /integrity/, where);
       }
 
       const html = page('missing');
@@ -88,8 +112,8 @@ test('Twikoo comments load the build for the server and its translations', async
 
       // A copy served from the site has the translations and the license next to it.
       const published = path.join(site, 'public/lib/twikoo');
-      if (cdn) {
-        assert.equal(existsSync(published), false);
+      if (options.cdn) {
+        assert.equal(existsSync(published), false, name);
       } else {
         assert.deepEqual(readdirSync(path.join(published, 'locales')).sort(), locales);
         for (const locale of locales) {

@@ -181,8 +181,14 @@
                 {{- /* Twikoo imports the translations other than English and Simplified Chinese from "<localeBaseUrl>/locales/<lang>.js". */ -}}
                 {{- /* With a script tag, Twikoo looks for them next to the script it finds on the page. */ -}}
                 {{- if not (strings.HasPrefix $source "<script") -}}
-                    {{- if (urls.Parse $source).Host -}}
-                        {{- $config = replaceRE `/[^/]*$` "" $source | dict "localeBaseUrl" | merge $config -}}
+                    {{- $url := urls.Parse $source -}}
+                    {{- if $url.Host -}}
+                        {{- /* The directory of the script, without its query or fragment. */ -}}
+                        {{- $base := printf "//%v%v" $url.Host (path.Dir ($url.Path | default "/")) | strings.TrimSuffix "/" -}}
+                        {{- with $url.Scheme -}}
+                            {{- $base = printf "%v:%v" . $base -}}
+                        {{- end -}}
+                        {{- $config = dict "localeBaseUrl" $base | merge $config -}}
                     {{- else -}}
                         {{- /* A script served from the site (any local path, as plugin/script.html resolves it) */ -}}
                         {{- /* is deployed with the bundled translations and the license notice of Twikoo. */ -}}
