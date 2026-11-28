@@ -15,6 +15,10 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-11-28
+
+Hugo 0.146.0 or later and Dart Sass are still required.
+
 ### Added
 
 - Line wrapping for code blocks, and two buttons in the code block header that
@@ -166,7 +170,6 @@ This file starts at 0.4.0. Older releases are described on the
   are `<button>` elements, so keyboard users can reach them. The code title
   reports its state with `aria-expanded`. Sites that override
   `_partials/plugin/code-block.html` should compare it with the new one.
-
 - The theme script loads as a JavaScript module (`<script type="module">`)
   built for ES2020 instead of ES2015. Its source is split into a core
   (`assets/js/core.js`) and a module per feature under
@@ -388,7 +391,8 @@ for the full upgrade guide.
 - The Discord server invite social link ([#1037]).
 - Nested shortcodes, TypeIt, utterances and cached page content.
 
-[Unreleased]: https://github.com/dillonzq/LoveIt/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/dillonzq/LoveIt/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/dillonzq/LoveIt/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/dillonzq/LoveIt/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/dillonzq/LoveIt/compare/v0.3.1...v0.4.0
 
