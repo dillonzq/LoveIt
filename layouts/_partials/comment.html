@@ -183,8 +183,8 @@
                 {{- if not (strings.HasPrefix $source "<script") -}}
                     {{- $url := urls.Parse $source -}}
                     {{- if $url.Host -}}
-                        {{- /* The directory of the script, still percent-encoded, without its query or fragment. */ -}}
-                        {{- $base := printf "//%v%v" $url.Host (path.Dir ($url.EscapedPath | default "/")) | strings.TrimSuffix "/" -}}
+                        {{- /* The directory of the script, as written (percent-encoded, empty segments kept), without its query or fragment. */ -}}
+                        {{- $base := printf "//%v%v" $url.Host (replaceRE `/[^/]*$` "" $url.EscapedPath) -}}
                         {{- with $url.Scheme -}}
                             {{- $base = printf "%v:%v" . $base -}}
                         {{- end -}}
