@@ -72,10 +72,8 @@ The HTML looks like this:
 
 ## 2 gist
 
-[Documentation of `gist`](https://gohugo.io/shortcodes/gist/)
-
 {{< admonition note >}}
-The theme overrides this shortcode (`layouts/_shortcodes/gist.html`). It only accepts positional parameters: the GitHub user name, the gist ID and an optional file name, in this order. Named parameters are not supported.
+Hugo deprecated its `gist` shortcode in 0.143.0 and removed it in 0.156.0. The theme ships its own (`layouts/_shortcodes/gist.html`), so it keeps working on every supported Hugo version. It only accepts positional parameters: the GitHub user name, the gist ID and an optional file name, in this order. Named parameters are not supported.
 {{< /admonition >}}
 
 Example `gist` input:

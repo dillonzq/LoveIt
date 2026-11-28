@@ -354,7 +354,8 @@ Hugo 0.146.0 or later and Dart Sass are still required.
 
 ## [0.4.0] - 2026-11-16
 
-0.4.0 is a transitional release before 1.0.0. See
+0.4.0 ships everything merged since 0.3.1 and keeps Hugo 0.146.0 as the
+minimum version. See
 [Upgrade from 0.3.X](https://hugoloveit.com/theme-documentation-basics/#upgrade-from-0-3)
 for the full upgrade guide.
 
