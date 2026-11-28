@@ -6,13 +6,22 @@ import path from 'node:path';
 import test from 'node:test';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
-// Server URLs set in the front matter of a page, over the URL of the site.
+// Server URLs set in the front matter of a page, over the URL of the site, and the script URL.
+const valid = {
+  ipv6: ['https://[::1]:8443/', 'https://[::1]:8443/comentario.js'],
+  // An escaped ? or # is part of the path.
+  encoded: ['https://comments.example/a%3Fb%23c/', 'https://comments.example/a%3Fb%23c/comentario.js'],
+};
 const invalid = {
   ftp: 'ftp://comments.example',
   relative: 'comments.example',
+  port: 'https://:8443',
   credentials: 'https://user:secret@comments.example',
-  query: 'https://comments.example/?page=1',
+  token: 'https://token-in-user@comments.example',
+  query: 'https://comments.example/?key=token-in-query',
+  'empty-query': 'https://comments.example/?',
   fragment: 'https://comments.example/#comments',
+  'empty-fragment': 'https://comments.example/#',
   script: 'javascript:alert(1)//comments.example',
   // urls.Parse fails on a bad %-escape; the page still builds.
   escape: 'https://comments.example/%ZZ',
@@ -52,11 +61,11 @@ function pages() {
       '',
     ].join('\n')),
     off: front('off', '  enable: false\n'),
+    ...Object.fromEntries(Object.entries(valid).map(([name, [url]]) => [name, front(name, option('url', url))])),
     ...Object.fromEntries(Object.entries(invalid).map(([name, url]) => [name, front(name, option('url', url))])),
   };
 }
 
-const escape = text => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const config = html => JSON.parse(html.match(/window\.config=(\{.*?\});/s)[1]);
 const tag = html => html.match(/<comentario-comments\b[^>]*>/)?.[0];
 
@@ -85,23 +94,31 @@ test('Comentario comments load comentario.js from the server URL with the config
     assert.match(options, /\bcss-override="?https:\/\/example\.org\/comments\.css"?/);
     assert.doesNotMatch(options, /no-fonts|onload="|theme=/);
 
+    for (const [name, [, source]] of Object.entries(valid)) {
+      html = page(name);
+      assert.equal(config(html).comment.comentario.source, source, name);
+      assert.match(html, /<comentario-comments /, name);
+    }
+
     html = page('off');
     assert.equal(tag(html), undefined);
     assert.equal(config(html).comment?.comentario, undefined);
 
-    for (const [name, url] of Object.entries(invalid)) {
+    for (const name of Object.keys(invalid)) {
       html = page(name);
       assert.doesNotMatch(html, /id="?comentario"?|comentario-comments|comentario\.js/, name);
       assert.equal(config(html).comment?.comentario, undefined, name);
-      assert.match(output, new RegExp(`WARN.*The Comentario server URL "${escape(url)}" is not`), name);
     }
-    assert.equal(output.split('The Comentario server URL').length - 1, Object.keys(invalid).length);
+    // One warning for all the bad URLs, which does not quote them: they may hold a password or a token.
+    assert.match(output, /WARN.*The Comentario server URL \(comment\.comentario\.url\) is not the http\(s\) URL/);
+    assert.equal(output.split('The Comentario server URL').length - 1, 1);
+    assert.doesNotMatch(output, /secret|token-in/);
 
     // Without the URL of the server, the site builds with a single warning, not one per page.
     const missing = path.join(temporary, 'missing');
     const { status, stdout, stderr } = build(binary, missing, '', { one: front('one'), two: front('two'), three: front('three') });
     assert.equal(status, 0, stderr);
-    assert.equal((stdout + stderr).split('The Comentario server URL "" is not').length - 1, 1);
+    assert.equal((stdout + stderr).split('params.page.comment.comentario.url is empty').length - 1, 1);
     assert.doesNotMatch(readFileSync(path.join(missing, 'public/posts/one/index.html'), 'utf8'), /comentario/);
   } finally {
     rmSync(temporary, { recursive: true, force: true });

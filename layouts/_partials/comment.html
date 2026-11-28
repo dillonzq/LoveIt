@@ -201,13 +201,16 @@
         {{- $comentario := $comment.comentario | default dict -}}
         {{- if $comentario.enable -}}
             {{- /* A URL that does not parse warns like any other bad URL. */ -}}
+            {{- $raw := $comentario.url | default "" -}}
             {{- $url := dict -}}
-            {{- with try (urls.Parse ($comentario.url | default "")) -}}
+            {{- with try (urls.Parse $raw) -}}
                 {{- if not .Err -}}
                     {{- $url = .Value -}}
                 {{- end -}}
             {{- end -}}
-            {{- if and (in (slice "https" "http") $url.Scheme) $url.Host (not $url.User) (not $url.RawQuery) (not $url.Fragment) -}}
+            {{- /* Host would accept a port alone (https://:8443). A literal ? or # starts a query or a fragment, */ -}}
+            {{- /* even an empty one, that the script URL would drop; %3F and %23 in the path are kept. */ -}}
+            {{- if and (in (slice "https" "http") $url.Scheme) $url.Hostname (not $url.User) (not (findRE `[?#]` $raw)) -}}
                 <div id="comentario" class="comment">
                     {{- /* The theme attribute follows the site theme; the script sets it before Comentario starts. */ -}}
                     <comentario-comments
@@ -225,8 +228,13 @@
                     Please enable JavaScript to view the comments powered by <a href="https://comentario.app/">Comentario</a>.
                 </noscript>
             {{- else -}}
-                {{- /* Usually set for the whole site, so the message names no page and Hugo prints it once. */ -}}
-                {{- warnidf "loveit-comentario-url" "The Comentario server URL %q is not the http(s) URL of a Comentario server, such as https://comments.example.com. Set params.page.comment.comentario.url; the Comentario comments are not shown until then." ($comentario.url | default "") -}}
+                {{- /* The URL is usually set for the whole site, so the message names no page and Hugo prints it once. */ -}}
+                {{- /* It does not quote the URL either, which could hold a password or a token. */ -}}
+                {{- if $raw -}}
+                    {{- warnidf "loveit-comentario-url" "The Comentario server URL (comment.comentario.url) is not the http(s) URL of a server with no user, query or fragment, such as https://comments.example.com. The Comentario comments are not shown on the pages that use it." -}}
+                {{- else -}}
+                    {{- warnidf "loveit-comentario-url" "Comentario comments are enabled, but params.page.comment.comentario.url is empty. Set it to the URL of your Comentario server, such as https://comments.example.com; the Comentario comments are not shown until then." -}}
+                {{- end -}}
             {{- end -}}
         {{- end -}}
     </div>
