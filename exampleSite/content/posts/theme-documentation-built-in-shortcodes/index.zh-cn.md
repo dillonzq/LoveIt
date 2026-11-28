@@ -73,10 +73,8 @@ Hugo 附带了一组预定义的 shortcodes, 它们实现了一些非常常见�
 
 ## 2 gist
 
-[`gist` 的文档](https://gohugo.io/shortcodes/gist/)
-
 {{< admonition note >}}
-主题重写了这个 shortcode (`layouts/_shortcodes/gist.html`). 它只接受位置参数: GitHub 用户名, gist ID 和可选的文件名, 依次排列. 不支持命名参数.
+Hugo 在 0.143.0 废弃了自带的 `gist` shortcode, 并在 0.156.0 将其移除. 主题自带了这个 shortcode (`layouts/_shortcodes/gist.html`), 因此它在所有支持的 Hugo 版本上都可以使用. 它只接受位置参数: GitHub 用户名, gist ID 和可选的文件名, 依次排列. 不支持命名参数.
 {{< /admonition >}}
 
 一个 `gist` 示例:

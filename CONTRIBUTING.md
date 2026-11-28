@@ -94,7 +94,7 @@ reference. To add or update a language:
    placeholders such as `{{ .Count }}` unchanged.
 2. Run `npm test`. It fails on missing, unknown and duplicate keys. If a
    comment provider has no locale for the language, use its English code.
-3. For a new language, add it to the language tables in `README.md`,
+3. For a new language, add it to the language lists in `README.md`,
    `README.zh-cn.md` and the
    [language compatibility](https://hugoloveit.com/theme-documentation-basics/#language-compatibility)
    section of the documentation.

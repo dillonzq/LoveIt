@@ -228,7 +228,7 @@ hugo
 
 ### 3.1 网站配置 {#site-configuration}
 
-除了 [Hugo 全局配置](https://gohugo.io/overview/configuration/) 和 [菜单配置](#basic-configuration) 之外, **LoveIt** 主题还允许您在网站配置中定义以下参数 (这是一个示例 `hugo.toml`, 其内容为默认值).
+除了 [Hugo 全局配置](https://gohugo.io/configuration/) 和 [菜单配置](#basic-configuration) 之外, **LoveIt** 主题还允许您在网站配置中定义以下参数 (这是一个示例 `hugo.toml`, 其内容为默认值).
 
 请打开下面的代码块查看完整的示例配置 :(far fa-hand-point-down)::
 
@@ -914,7 +914,7 @@ enableEmoji = true
   # posts = ":year/:month/:contentbasename"
   posts = ":contentbasename"
 
-# {{< link "https://gohugo.io/about/hugo-and-gdpr/" "隐私信息配置" >}}
+# {{< link "https://gohugo.io/configuration/privacy/" "隐私信息配置" >}}
 [privacy]
   # {{< version 0.3.1 changed >}} Google Analytics 相关隐私设置 (也能在 params.analytics.google 配置)
   [privacy.googleAnalytics]

@@ -227,7 +227,7 @@ Alternatively, you can use [AWS Amplify](https://gohugo.io/hosting-and-deploymen
 
 ### 3.1 Site Configuration {#site-configuration}
 
-In addition to [Hugo global configuration](https://gohugo.io/overview/configuration/) and [menu configuration](#basic-configuration), **LoveIt** lets you define the following parameters in your site configuration (here is a `hugo.toml`, whose values are default).
+In addition to [Hugo global configuration](https://gohugo.io/configuration/) and [menu configuration](#basic-configuration), **LoveIt** lets you define the following parameters in your site configuration (here is a `hugo.toml`, whose values are default).
 
 Please open the code block below to view the complete sample configuration :(far fa-hand-point-down)::
 
@@ -913,7 +913,7 @@ enableEmoji = true
   # posts = ":year/:month/:contentbasename"
   posts = ":contentbasename"
 
-# {{< link "https://gohugo.io/about/hugo-and-gdpr/" "Privacy config" >}}
+# {{< link "https://gohugo.io/configuration/privacy/" "Privacy config" >}}
 [privacy]
   # {{< version 0.3.1 changed >}} privacy of the Google Analytics (can also be configured in params.analytics.google)
   [privacy.googleAnalytics]
