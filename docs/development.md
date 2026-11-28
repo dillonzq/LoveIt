@@ -208,13 +208,19 @@ Lighthouse's mobile defaults and with its desktop preset
 home page, an article, the post list,
 the 404 page and the open search dropdown. It also records the size of
 `assets/lib`. `build/metrics/summary.md` and `summary.json` hold the results;
-full Lighthouse reports and axe results sit next to them. Lighthouse and axe use
-Playwright's Chromium unless `CHROME_PATH` is set; `LOVEIT_METRICS_PORT` changes
-the local port (default 48138).
+full Lighthouse reports and axe results sit next to them, and
+`build/metrics/reports` holds a copy of the representative Lighthouse report of
+each page and form factor (`lighthouse-home-mobile.html`, or
+`lighthouse-home-mobile-attempt-N.html` with `LOVEIT_METRICS_ATTEMPT=N`).
+Lighthouse and axe use Playwright's Chromium unless `CHROME_PATH` is set;
+`LOVEIT_METRICS_PORT` changes the local port (default 48138).
 
 CI runs the Metrics workflow on every pull request and push to master and
 uploads the reports as an artifact: `metrics` for master, the baseline later
-pull requests use, and `metrics-attempt-N` for attempt N of a pull request run. On a pull request,
+pull requests use, and `metrics-attempt-N` for attempt N of a pull request run.
+It also uploads each representative Lighthouse report as an unzipped artifact,
+`lighthouse-<page>-<form factor>-attempt-N.html`, which GitHub opens in the
+browser for signed-in users. On a pull request,
 `npm run metrics:compare` then compares the results with the master baseline
 and the job, and with it `ci-gate`, fails when a value is worse than
 `metrics-budget.json` allows, except in the groups listed under `advisory`.
@@ -273,7 +279,8 @@ comment on the pull request and updates the same comment after later pushes.
 Its heading gives the verdict; the checks over budget come next, then the
 Lighthouse scores, LCP, CLS and TBT on mobile and desktop with their change
 from master, and this run's full measurements folded below. Without a
-comparison it shows this run's Lighthouse tables instead.
+comparison it shows this run's Lighthouse tables instead. Below them, it links
+the unzipped Lighthouse reports of the run.
 
 The workflow runs on `workflow_run` from the default branch, because CI's token
 cannot write to pull requests from forks. A pull request controls what its run
@@ -285,6 +292,9 @@ uploads, so the artifact is data, never Markdown:
   them; labels and units come from the default branch's metric definitions,
   and the comment is rendered by the default branch's code. Anything else shows
   a fixed message with a link to the run.
+- The unzipped Lighthouse reports are never read: the comment links those of
+  the Metrics job's attempt by artifact id, and only for pages the validated
+  summary measured.
 - The artifact is the one of the latest attempt, up to the one whose
   completion started the workflow, in which the Metrics job ran, so a re-run
   never shows an earlier attempt's results and a later re-run already under

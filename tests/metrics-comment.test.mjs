@@ -197,15 +197,34 @@ test('without a comparison, this run\'s Lighthouse tables are shown', () => {
   assert.match(renderComment({ summary: null, comparison: null, job: job('failure'), run: run() }), /^<!-- loveit-metrics -->\n## ❌ Metrics: no results\n\nThe Metrics job did not produce results for `aaaaaaa`/);
 });
 
+test('the unzipped Lighthouse reports are linked by artifact id for the pages the summary measured', () => {
+  const [baseline, current] = masterRuns;
+  const summary = clone(current);
+  summary.lighthouseDesktop = clone(summary.lighthouse);
+  const reports = [
+    { page: 'post', formFactor: 'desktop', id: 13 }, { page: 'home', formFactor: 'mobile', id: 12 }, { page: 'home', formFactor: 'desktop', id: 11 },
+    // Neither a page the summary measured nor an artifact id.
+    { page: 'other', formFactor: 'mobile', id: 14 }, { page: 'post', formFactor: 'mobile', id: '15' },
+  ];
+  const body = renderComment({ summary, comparison: comparisonOf(baseline, summary), reports, job: job(), run: run(), repository, number: 7 });
+  const runs = 'https://github.com/owner/repo/actions/runs/42/artifacts';
+  assert.ok(body.includes(`</details>\n\nFull Lighthouse reports: \`home\` ([mobile](${runs}/12), [desktop](${runs}/11)) · \`post\` ([desktop](${runs}/13))\n\n<sub>Commit `), body);
+  assert.ok(!body.includes('/14') && !body.includes('/15'));
+  // Without reports, or without readable results, there is no such line.
+  assert.ok(!renderComment({ summary, comparison: null, job: job(), run: run() }).includes('Full Lighthouse reports'));
+  assert.ok(!renderComment({ summary: null, comparison: null, reports, job: job(), run: run() }).includes('Full Lighthouse reports'));
+});
+
 test('a comment longer than GitHub allows drops the measurements, then truncates', () => {
   const [baseline, current] = masterRuns;
   const many = comparisonOf(baseline, current);
   many.checks = Array.from({ length: 1000 }, () => ({ ...many.checks[0], status: 'fail', blocking: false }));
-  const body = renderComment({ summary: current, comparison: many, job: job(), run: run() });
-  assert.ok(body.length <= 65_536);
+  const reports = [{ page: 'home', formFactor: 'mobile', id: 12 }];
+  const body = renderComment({ summary: current, comparison: many, reports, job: job(), run: run(), repository });
+  assert.ok(body.length <= 65_000);
   assert.doesNotMatch(body, /All measurements/);
-  assert.match(body, /Truncated/);
-  assert.match(body, /<sub>Commit/);
+  // The report links stay, right before the footer.
+  assert.match(body, /Truncated; the job summary of the run has everything\.\n\nFull Lighthouse reports: `home` \(\[mobile\]\(https:\/\/github\.com\/owner\/repo\/actions\/runs\/42\/artifacts\/12\)\)\n\n<sub>Commit/);
 });
 
 const comments = (count, extra = []) => [...Array.from({ length: count }, (_, id) => ({ id, user: { login: 'someone' }, body: 'hi' })), ...extra];
@@ -331,15 +350,20 @@ test('the artifact is the one the latest Metrics job uploaded', async () => {
   });
   const other = { name: 'build-and-validate (minimum, production) / build', run_attempt: 2 };
   // The newest unexpired artifact of the attempt whose Metrics job ran last.
+  // The attempt's unzipped Lighthouse reports come along, the newest of each.
   assert.deepEqual(await read([job(), job('success', later), other], [
     artifact(4, 'metrics-attempt-1'), artifact(5, 'metrics-attempt-2'), artifact(7, 'metrics-attempt-2', { expired: true }), artifact(8, 'metrics'),
-  ]), { job: job('success', later), summary: { zip: 'zip 5' }, comparison: null, pullRequest: null });
+    artifact(10, 'lighthouse-home-mobile-attempt-1.html'), artifact(11, 'lighthouse-home-mobile-attempt-2.html'), artifact(12, 'lighthouse-home-mobile-attempt-2.html'),
+    artifact(13, 'lighthouse-post-desktop-attempt-2'), artifact(14, 'lighthouse-post-mobile-attempt-2.html', { expired: true }), artifact(15, 'lighthouse-post-tablet-attempt-2.html'),
+  ]), { job: job('success', later), summary: { zip: 'zip 5' }, comparison: null, pullRequest: null, reports: [
+    { page: 'post', formFactor: 'desktop', id: 13 }, { page: 'home', formFactor: 'mobile', id: 12 },
+  ] });
   // A re-run whose Metrics job uploaded nothing does not show the earlier attempt,
   // however shortly before it that one was uploaded.
-  assert.deepEqual(await read([job(), job('failure', later)], [artifact(4, 'metrics-attempt-1')]), { job: job('failure', later), summary: null, comparison: null, pullRequest: null });
+  assert.deepEqual(await read([job(), job('failure', later)], [artifact(4, 'metrics-attempt-1')]), { job: job('failure', later), summary: null, comparison: null, pullRequest: null, reports: [] });
   // Re-running only other jobs lists the earlier Metrics job again, with its times.
   const carried = job('success', { run_attempt: 2 });
-  assert.deepEqual(await read([job(), carried, other], [artifact(6, 'metrics-attempt-1')]), { job: carried, summary: { zip: 'zip 6' }, comparison: null, pullRequest: null });
+  assert.deepEqual(await read([job(), carried, other], [artifact(6, 'metrics-attempt-1')]), { job: carried, summary: { zip: 'zip 6' }, comparison: null, pullRequest: null, reports: [] });
   // Handling attempt 1's completion while attempt 2 already runs: attempt 1's results.
   const running = job('success', { ...later, status: 'in_progress', conclusion: null, completed_at: null });
   const first = await readArtifact({
@@ -350,7 +374,7 @@ test('the artifact is the one the latest Metrics job uploaded', async () => {
     }),
     repository, runId: 42, attempt: 1, readZip,
   });
-  assert.deepEqual(first, { job: job(), summary: { zip: 'zip 6' }, comparison: null, pullRequest: null });
+  assert.deepEqual(first, { job: job(), summary: { zip: 'zip 6' }, comparison: null, pullRequest: null, reports: [] });
   // A Metrics job that never ran has no artifact to read.
   assert.equal((await read([job('skipped', { started_at: null })], [artifact(4, 'metrics-attempt-1')])).summary, null);
 });

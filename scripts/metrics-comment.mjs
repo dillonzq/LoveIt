@@ -7,7 +7,8 @@
 // writes. Only `summary.json`, `comparison.json` and `pull-request.json` are
 // read from it, as data. The first two are validated and the comment is
 // rendered here, by the default branch's code, so the artifact cannot add
-// links, mentions or markup. The pull request is found from the run; the
+// links, mentions or markup. The Lighthouse reports the run uploaded unzipped
+// are only linked, by artifact id, never read. The pull request is found from the run; the
 // number in `pull-request.json` (or `comparison.json`) can only choose among
 // open pull requests whose head is the commit the run tested.
 //
@@ -22,7 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { githubApi, readFromZip } from './metrics-baseline.mjs';
 import { renderComparison, summaryProblems, summaryTextProblems, trustedComparison } from './metrics-compare.mjs';
-import { renderMarkdown } from './metrics-report.mjs';
+import { code, renderMarkdown } from './metrics-report.mjs';
 
 // Identifies the comment on later runs. Only a comment by `bot` that starts
 // with it is updated.
@@ -30,6 +31,7 @@ export const MARKER = '<!-- loveit-metrics -->';
 const bot = 'github-actions[bot]';
 const ciWorkflow = '.github/workflows/ci.yml';
 const artifactPrefix = 'metrics-attempt-';
+const formFactors = ['mobile', 'desktop'];
 // The Metrics job as the jobs API names it: ci.yml's `metrics` job calling
 // metrics.yml's `metrics` job.
 const metricsJobs = ['metrics / metrics', 'metrics'];
@@ -53,8 +55,10 @@ const short = sha => String(sha).slice(0, 7);
 // earlier Metrics job is listed again under the new attempt, with the same
 // times, and its artifact is used. A missing or unreadable file is null;
 // `pullRequest` is the run's pull-request.json, written before anything else.
+// `reports` lists the unzipped Lighthouse reports the same job uploaded, as
+// { name, page, formFactor, id }, for renderComment to pick from.
 export async function readArtifact({ api, repository, runId, attempt = Infinity, readZip = readFromZip }) {
-  const none = job => ({ job, summary: null, comparison: null, pullRequest: null });
+  const none = job => ({ job, summary: null, comparison: null, pullRequest: null, reports: [] });
   const jobs = [];
   for (let page = 1; page <= 10; page += 1) {
     const { jobs: list = [] } = await api.request(`/repos/${repository}/actions/runs/${runId}/jobs?filter=all&per_page=100&page=${page}`);
@@ -64,19 +68,26 @@ export async function readArtifact({ api, repository, runId, attempt = Infinity,
   jobs.sort((a, b) => b.run_attempt - a.run_attempt);
   const job = jobs[0] ?? null;
   if (job?.status !== 'completed' || !job.started_at) return none(job);
-  const names = new Set(jobs
-    .filter(item => item.started_at === job.started_at)
-    .map(item => `${artifactPrefix}${item.run_attempt}`));
+  const attempts = [...new Set(jobs.filter(item => item.started_at === job.started_at).map(item => item.run_attempt))];
+  const names = new Set(attempts.map(item => `${artifactPrefix}${item}`));
   const artifacts = [];
   for (let page = 1; page <= 10; page += 1) {
     const { artifacts: list = [] } = await api.request(`/repos/${repository}/actions/runs/${runId}/artifacts?per_page=100&page=${page}`);
     artifacts.push(...list);
     if (list.length < 100) break;
   }
-  const found = artifacts
-    .filter(item => names.has(item.name) && !item.expired && item.size_in_bytes <= maxArtifactBytes)
-    .sort((a, b) => b.id - a.id)[0];
+  const usable = artifacts.filter(item => !item.expired && Number.isSafeInteger(item.id)).sort((a, b) => b.id - a.id);
+  const found = usable.find(item => names.has(item.name) && item.size_in_bytes <= maxArtifactBytes);
   if (!found) return none(job);
+  // lighthouse-<page>-<form factor>-attempt-<n>.html, with or without the
+  // extension; the page is matched against the validated summary later.
+  const reports = [];
+  for (const item of usable) {
+    const match = /^lighthouse-([a-z0-9-]+)-(mobile|desktop)-attempt-([1-9]\d*)(?:\.html)?$/i.exec(item.name);
+    if (!match || !attempts.includes(Number(match[3]))) continue;
+    const [, page, formFactor] = match;
+    if (!reports.some(report => report.page === page && report.formFactor === formFactor)) reports.push({ page, formFactor, id: item.id });
+  }
   const zip = await api.request(`/repos/${repository}/actions/artifacts/${found.id}/zip`, { binary: true });
   const read = name => {
     try {
@@ -85,7 +96,7 @@ export async function readArtifact({ api, repository, runId, attempt = Infinity,
       return null;
     }
   };
-  return { job, summary: read('summary.json'), comparison: read('comparison.json'), pullRequest: read('pull-request.json') };
+  return { job, summary: read('summary.json'), comparison: read('comparison.json'), pullRequest: read('pull-request.json'), reports };
 }
 
 // An open pull request into `repository` whose head is the commit the run
@@ -132,17 +143,32 @@ export async function findPullRequest({ api, repository, run, hint = null }) {
 // Splits renderMarkdown's output into its "###" sections.
 const sectionsOf = summary => renderMarkdown(summary).replace(/^## Metrics\s*/, '').split(/^(?=### )/m).map(section => section.trim()).filter(Boolean);
 
+// Links each Lighthouse page of the validated summary to its reports, in the
+// summary's order, or returns '' when the run uploaded none of them.
+function reportLinks(summary, reports, runUrl) {
+  const pages = [...new Set([...summary.lighthouse || [], ...summary.lighthouseDesktop || []].map(page => page.name))];
+  const items = pages.map(page => {
+    const links = formFactors
+      .map(formFactor => reports.find(report => report.page === page && report.formFactor === formFactor))
+      .filter(report => Number.isSafeInteger(report?.id))
+      .map(report => `[${report.formFactor}](${runUrl}/artifacts/${report.id})`);
+    return links.length ? `${code(page)} (${links.join(', ')})` : null;
+  }).filter(Boolean);
+  return items.length ? `Full Lighthouse reports: ${items.join(' · ')}` : '';
+}
+
 // Renders the comment from validated data. `summary` and `comparison` are the
-// parsed files (or null), `job` the Metrics job from the jobs API, `number` the
-// pull request. With a comparison, its heading gives the verdict, then come the
+// parsed files (or null), `reports` the unzipped Lighthouse reports from
+// readArtifact, `job` the Metrics job from the jobs API, `number` the pull
+// request. With a comparison, its heading gives the verdict, then come the
 // checks over budget, the Lighthouse overview and, folded, every measurement.
 // Without one, this run's Lighthouse tables are shown instead.
-export function renderComment({ summary, comparison, job, run, repository, number }) {
+export function renderComment({ summary, comparison, reports = [], job, run, repository, number }) {
   const sha = short(run.head_sha);
   const repositoryUrl = `https://github.com/${repository}`;
   const runLink = `[CI run](${run.html_url})`;
   const commit = Number.isSafeInteger(number) ? `[\`${sha}\`](${repositoryUrl}/pull/${number}/commits/${run.head_sha})` : `\`${sha}\``;
-  const footer = `<sub>Commit ${commit} · ${runLink} · Full Lighthouse reports and axe results are in the run's artifacts. This comment is updated on every push.</sub>`;
+  const footer = `<sub>Commit ${commit} · ${runLink} · Every Lighthouse run and the axe results are in the run's artifacts. This comment is updated on every push.</sub>`;
   const only = (heading, text) => [MARKER, `## ${heading}`, '', text, '', footer, ''].join('\n');
 
   if (!summary) return only('❌ Metrics: no results', `The Metrics job did not produce results for \`${sha}\`; see the ${runLink}.`);
@@ -186,6 +212,8 @@ export function renderComment({ summary, comparison, job, run, repository, numbe
       `The Metrics job ${job?.conclusion === 'failure' ? 'failed' : 'did not finish'}; see the ${runLink}. Before that it reported: ${reported}.`, ...rest].join('\n');
   }
 
+  const links = reportLinks(summary, reports, `${repositoryUrl}/actions/runs/${run.id}`);
+  const tail = links ? [links, '', footer, ''] : [footer, ''];
   const sections = sectionsOf(summary);
   const shown = data?.compared ? [] : sections.filter(section => /^### Lighthouse\b/.test(section));
   const folded = sections.filter(section => !shown.includes(section));
@@ -193,12 +221,12 @@ export function renderComment({ summary, comparison, job, run, repository, numbe
     ...shown.flatMap(section => [section, '']),
     ...folded.length ? [`<details><summary>${shown.length ? 'More measurements' : 'All measurements'} of this run</summary>`, '', ...folded.flatMap(section => [section, '']), '</details>', ''] : [],
   ];
-  let body = [MARKER, compared, '', ...measured, footer, ''].join('\n');
-  if (body.length > maxBody) body = [MARKER, compared, '', footer, ''].join('\n');
+  let body = [MARKER, compared, '', ...measured, ...tail].join('\n');
+  if (body.length > maxBody) body = [MARKER, compared, '', ...tail].join('\n');
   if (body.length > maxBody) {
     const note = '\n\n… Truncated; the job summary of the run has everything.\n';
-    const room = maxBody - MARKER.length - footer.length - note.length - 4;
-    body = [MARKER, `${compared.slice(0, room)}${note}`, footer, ''].join('\n');
+    const room = maxBody - MARKER.length - tail.join('\n').length - note.length - 4;
+    body = [MARKER, `${compared.slice(0, room)}${note}`, ...tail].join('\n');
   }
   return body;
 }
