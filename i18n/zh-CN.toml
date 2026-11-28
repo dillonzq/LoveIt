@@ -81,6 +81,9 @@ other = "zh-CN"
 [walineLang]
 other = "zh-CN"
 
+[twikooLang]
+other = "zh-CN"
+
 [mastodonPrompt]
 other = "使用 Mastodon 或其他联邦宇宙账号回复{{ .Post }}即可发表评论。"
 

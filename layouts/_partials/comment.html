@@ -164,6 +164,48 @@
             </noscript>
         {{- end -}}
 
+        {{- /* Twikoo Comment System */ -}}
+        {{- $twikoo := $comment.twikoo | default dict -}}
+        {{- if $twikoo.enable -}}
+            {{- $envId := $twikoo.envId | default "" | printf "%v" | strings.TrimSpace -}}
+            {{- if $envId -}}
+                {{- /* Twikoo renders a "#twikoo" element of its own in this one. */ -}}
+                <div id="tcomment" class="comment"></div>
+                {{- /* An envId that is not an http(s) URL is a Tencent CloudBase environment, which needs the build with its SDK. */ -}}
+                {{- $source := $cdn.twikooJS | default "lib/twikoo/twikoo.min.js" -}}
+                {{- if not (findRE `^https?://` $envId) -}}
+                    {{- $source = $cdn.twikooAllJS | default "lib/twikoo/twikoo.all.min.js" -}}
+                {{- end -}}
+                {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
+                {{- $config := dict "el" "#tcomment" "envId" $envId "lang" ($twikoo.lang | default (T "twikooLang")) -}}
+                {{- /* Twikoo imports the translations other than English and Simplified Chinese from "<localeBaseUrl>/locales/<lang>.js". */ -}}
+                {{- /* With a script tag, Twikoo looks for them next to the script it finds on the page. */ -}}
+                {{- if not (strings.HasPrefix $source "<script") -}}
+                    {{- if (urls.Parse $source).Host -}}
+                        {{- $config = replaceRE `/[^/]*$` "" $source | dict "localeBaseUrl" | merge $config -}}
+                    {{- else -}}
+                        {{- /* A script served from the site (any local path, as plugin/script.html resolves it) */ -}}
+                        {{- /* is deployed with the bundled translations and the license notice of Twikoo. */ -}}
+                        {{- $license := resources.Get "lib/twikoo/LICENSE" -}}
+                        {{- $license.Publish -}}
+                        {{- range resources.Match "lib/twikoo/locales/*.js" -}}
+                            {{- .Publish -}}
+                        {{- end -}}
+                        {{- $config = $license.RelPermalink | path.Dir | dict "localeBaseUrl" | merge $config -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- with $twikoo.region -}}
+                    {{- $config = dict "region" . | merge $config -}}
+                {{- end -}}
+                {{- $commentConfig = dict "twikoo" $config | merge $commentConfig -}}
+                <noscript>
+                    Please enable JavaScript to view the comments powered by <a href="https://twikoo.js.org/">Twikoo</a>.
+                </noscript>
+            {{- else -}}
+                {{- warnidf "loveit-twikoo-envid" "The Twikoo comments are enabled without comment.twikoo.envId, the URL of the Twikoo server or the ID of the Tencent CloudBase environment. The comments are not shown." -}}
+            {{- end -}}
+        {{- end -}}
+
         {{- /* Mastodon (Fediverse) Comment System: the replies to a post, read from the Mastodon API */ -}}
         {{- $mastodon := $comment.mastodon | default dict -}}
         {{- if and $mastodon.enable $mastodon.url -}}

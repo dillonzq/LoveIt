@@ -81,6 +81,9 @@ other = "vi"
 [walineLang]
 other = "vi"
 
+[twikooLang]
+other = "vi-VN"
+
 [mastodonPrompt]
 other = "Trả lời {{ .Post }} từ tài khoản Mastodon hoặc tài khoản Fediverse khác để bình luận."
 
