@@ -771,6 +771,21 @@ enableEmoji = true
         enable = false
         # URL of the post whose replies are the comments, set it in the front matter of each page
         url = ""
+      # {{< version 0.4.3 >}} {{< link "https://comentario.app/" "Comentario" >}} comment config, see "Comentario comments" below
+      [params.page.comment.comentario]
+        enable = false
+        # URL of your Comentario server, which serves "/comentario.js"
+        url = ""
+        # the language of the page when empty
+        lang = ""
+        # deepest level of nested replies, 1 turns nesting off, the Comentario default (10) when 0
+        maxLevel = 0
+        # update the comments as they are posted
+        liveUpdate = true
+        # use the fonts of the theme instead of the Comentario font
+        noFonts = true
+        # URL of a stylesheet that overrides the Comentario styles, or "false" to load no Comentario styles
+        cssOverride = ""
     # {{< version 0.2.7 >}} Third-party library config
     [params.page.library]
       [params.page.library.css]
@@ -976,6 +991,8 @@ Do not enable this option, because the browser would load a script from a domain
 that no longer serves Commento.
 The [open source code](https://gitlab.com/commento/commento) has had no commits since February 2021.
 If you run your own Commento server, this option cannot be pointed at it.
+[Comentario](https://comentario.app/), a maintained fork of Commento that can import Commento's comments,
+is supported with `params.page.comment.comentario` (see "Comentario comments" below).
 
 **Valine**: Valine is licensed under GPL-2.0-only
 (its package declares the SPDX identifier `GPL-2.0`),
@@ -1013,6 +1030,30 @@ and a server that requires a login for its API cannot be used.
 The replies are sanitized with [DOMPurify](https://github.com/cure53/DOMPurify),
 which the theme loads from the configured CDN or serves from `assets/lib/dompurify/`.
 With `params.fingerprint` set, a CDN URL of the bundled version (`dompurify@<version>/dist/purify.min.js`, as in the theme's CDN data files) is checked against the bundled file with SRI.
+{{< /admonition >}}
+
+{{< admonition tip "Comentario comments" >}}
+{{< version 0.4.3 >}}
+
+[Comentario](https://comentario.app/) is an open source comment server that you run yourself.
+It can import comments from Commento, Disqus and WordPress.
+Register the domain of your site in the Comentario administration UI, then set the URL of your server:
+
+```toml
+[params.page.comment]
+  enable = true
+  [params.page.comment.comentario]
+    enable = true
+    url = "https://comments.example.com"
+```
+
+The theme loads `comentario.js` from that URL and shows the comments in a `<comentario-comments>` element,
+so the browser of each visitor connects to your Comentario server.
+Comentario keeps the comments of a page by the path of its URL, so each translation of a page has its own comments.
+The `theme` attribute of the element follows the theme of the site.
+Comentario 3.18.0 or later repaints the comments when the theme switches; an older server shows the new theme after a reload.
+With `lang` empty, Comentario uses the language of the page and falls back to English if it does not support that language.
+A URL that is not the http(s) URL of a server (with no user, query or fragment) prints a build warning and no comments are shown.
 {{< /admonition >}}
 
 {{< admonition tip "Tips about CDN Configuration" >}}

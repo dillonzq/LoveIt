@@ -772,6 +772,21 @@ enableEmoji = true
         enable = false
         # 评论来源的帖子链接, 在每个页面的前置参数中设置
         url = ""
+      # {{< version 0.4.3 >}} {{< link "https://comentario.app/" "Comentario" >}} 评论系统设置, 见下文 "Comentario 评论"
+      [params.page.comment.comentario]
+        enable = false
+        # Comentario 服务器的地址, 它提供 "/comentario.js"
+        url = ""
+        # 为空时使用页面的语言
+        lang = ""
+        # 嵌套回复的最大层级, 1 表示不嵌套, 为 0 时使用 Comentario 的默认值 (10)
+        maxLevel = 0
+        # 实时显示新发表的评论
+        liveUpdate = true
+        # 使用主题的字体, 而不是 Comentario 的字体
+        noFonts = true
+        # 覆盖 Comentario 样式的样式表地址, 或设为 "false" 不加载 Comentario 的样式
+        cssOverride = ""
     # {{< version 0.2.7 >}} 第三方库配置
     [params.page.library]
       [params.page.library.css]
@@ -977,6 +992,8 @@ enableEmoji = true
 请不要启用此选项, 否则浏览器会从一个已不再提供 Commento 的域名加载脚本.
 [开源代码](https://gitlab.com/commento/commento) 自 2021 年 2 月以来没有新的提交.
 如果你运行自己的 Commento 服务器, 此选项也无法指向它.
+[Comentario](https://comentario.app/) 是 Commento 的一个仍在维护的分支, 可以导入 Commento 的评论,
+主题通过 `params.page.comment.comentario` 支持它 (见下文 "Comentario 评论").
 
 **Valine**: Valine 使用 GPL-2.0-only 许可
 (它的软件包声明的 SPDX 标识符是 `GPL-2.0`),
@@ -1014,6 +1031,30 @@ comment:
 回复内容经过 [DOMPurify](https://github.com/cure53/DOMPurify) 过滤,
 主题从配置的 CDN 加载它, 或使用 `assets/lib/dompurify/` 中的内置文件.
 设置了 `params.fingerprint` 时, 指向内置版本的 CDN 链接 (`dompurify@<版本>/dist/purify.min.js`, 与主题的 CDN 数据文件相同) 会通过 SRI 与内置文件比对校验.
+{{< /admonition >}}
+
+{{< admonition tip "Comentario 评论" >}}
+{{< version 0.4.3 >}}
+
+[Comentario](https://comentario.app/) 是一个需要你自行部署的开源评论服务器,
+可以导入 Commento, Disqus 和 WordPress 的评论.
+先在 Comentario 管理界面中登记你的网站域名, 再设置服务器的地址:
+
+```toml
+[params.page.comment]
+  enable = true
+  [params.page.comment.comentario]
+    enable = true
+    url = "https://comments.example.com"
+```
+
+主题从这个地址加载 `comentario.js`, 并在 `<comentario-comments>` 元素中显示评论,
+因此每位访客的浏览器都会连接你的 Comentario 服务器.
+Comentario 按页面 URL 的路径保存评论, 因此同一页面的不同语言版本各有各的评论.
+元素的 `theme` 属性跟随网站的主题.
+Comentario 3.18.0 及以上版本会在切换主题时立即重绘评论, 更早版本的服务器需要刷新页面后才显示新的主题.
+`lang` 为空时, Comentario 使用页面的语言, 不支持该语言时使用英语.
+地址不是服务器的 http(s) 地址 (或带有用户名, 查询参数或片段) 时, 构建时会输出警告, 页面不显示评论.
 {{< /admonition >}}
 
 {{< admonition tip "关于 CDN 配置的技巧" >}}

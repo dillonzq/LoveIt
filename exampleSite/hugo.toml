@@ -692,6 +692,28 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         # URL of the post whose replies are the comments, set it in the front matter of each page
         # 评论来源的帖子链接, 在每个页面的前置参数中设置
         url = ""
+      # Comentario comment config (https://comentario.app/), needs your own Comentario server
+      # Comentario 评论系统设置 (https://comentario.app/), 需要自托管的 Comentario 服务器
+      [params.page.comment.comentario]
+        enable = false
+        # URL of your Comentario server, which serves "/comentario.js"
+        # Comentario 服务器的地址, 它提供 "/comentario.js"
+        url = ""
+        # the language of the page when empty
+        # 为空时使用页面的语言
+        lang = ""
+        # deepest level of nested replies, 1 turns nesting off, the Comentario default (10) when 0
+        # 嵌套回复的最大层级, 1 表示不嵌套, 为 0 时使用 Comentario 的默认值 (10)
+        maxLevel = 0
+        # update the comments as they are posted
+        # 实时显示新发表的评论
+        liveUpdate = true
+        # use the fonts of the theme instead of the Comentario font
+        # 使用主题的字体, 而不是 Comentario 的字体
+        noFonts = true
+        # URL of a stylesheet that overrides the Comentario styles, or "false" to load no Comentario styles
+        # 覆盖 Comentario 样式的样式表地址, 或设为 "false" 不加载 Comentario 的样式
+        cssOverride = ""
     # Third-party library config
     # 第三方库配置
     [params.page.library]

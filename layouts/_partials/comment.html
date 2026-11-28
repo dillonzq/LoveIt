@@ -196,6 +196,50 @@
                 {{- warnidf "loveit-mastodon-url" "The Mastodon comment URL %q of %q is not the https URL of a post, such as https://mastodon.social/@user/123456. The comments are not shown on this page." $mastodon.url .Path -}}
             {{- end -}}
         {{- end -}}
+
+        {{- /* Comentario Comment System: the <comentario-comments> web component of a self-hosted Comentario server */ -}}
+        {{- $comentario := $comment.comentario | default dict -}}
+        {{- if $comentario.enable -}}
+            {{- /* A URL that does not parse warns like any other bad URL. */ -}}
+            {{- $raw := $comentario.url | default "" -}}
+            {{- $url := dict -}}
+            {{- with try (urls.Parse $raw) -}}
+                {{- if not .Err -}}
+                    {{- $url = .Value -}}
+                {{- end -}}
+            {{- end -}}
+            {{- /* Browsers load no script from a port outside 1 to 65535 (urls.Parse only checks for digits). */ -}}
+            {{- $port := strings.TrimLeft "0" ($url.Port | default "") -}}
+            {{- $portValid := or (not $url.Port) (and $port (le (len $port) 5) (le (int $port) 65535)) -}}
+            {{- /* Host would accept a port alone (https://:8443). A literal ? or # starts a query or a fragment, */ -}}
+            {{- /* even an empty one, that the script URL would drop; %3F and %23 in the path are kept. */ -}}
+            {{- if and (in (slice "https" "http") $url.Scheme) $url.Hostname $portValid (not $url.User) (not (findRE `[?#]` $raw)) -}}
+                <div id="comentario" class="comment">
+                    {{- /* The theme attribute follows the site theme; the script sets it before Comentario starts. */ -}}
+                    <comentario-comments
+                        {{- with $comentario.lang }} lang="{{ . }}"{{ end -}}
+                        {{- with $comentario.maxLevel }} max-level="{{ . }}"{{ end -}}
+                        {{- if eq $comentario.liveUpdate false }} live-update="false"{{ end -}}
+                        {{- /* Unless turned off, the comments use the fonts of the theme. */ -}}
+                        {{- if ne $comentario.noFonts false }} no-fonts="true"{{ end -}}
+                        {{- with $comentario.cssOverride }} css-override="{{ . }}"{{ end -}}
+                    ></comentario-comments>
+                </div>
+                {{- $source := printf "%v://%v%v/comentario.js" $url.Scheme $url.Host (strings.TrimSuffix "/" $url.EscapedPath) -}}
+                {{- $commentConfig = dict "source" $source | dict "comentario" | merge $commentConfig -}}
+                <noscript>
+                    Please enable JavaScript to view the comments powered by <a href="https://comentario.app/">Comentario</a>.
+                </noscript>
+            {{- else -}}
+                {{- /* The URL is usually set for the whole site, so the message names no page and Hugo prints it once. */ -}}
+                {{- /* It does not quote the URL either, which could hold a password or a token. */ -}}
+                {{- if $raw -}}
+                    {{- warnidf "loveit-comentario-url" "The Comentario server URL (comment.comentario.url) is not the http(s) URL of a server with no user, query or fragment, such as https://comments.example.com. The Comentario comments are not shown on the pages that use it." -}}
+                {{- else -}}
+                    {{- warnidf "loveit-comentario-url" "Comentario comments are enabled, but params.page.comment.comentario.url is empty. Set it to the URL of your Comentario server, such as https://comments.example.com; the Comentario comments are not shown until then." -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
     </div>
 {{- end -}}
 
