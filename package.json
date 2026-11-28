@@ -1,6 +1,6 @@
 {
   "name": "loveit-src",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "LoveIt theme source file",
   "private": true,
   "devDependencies": {
