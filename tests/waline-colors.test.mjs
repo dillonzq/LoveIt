@@ -135,7 +135,8 @@ test('Waline keeps the colors of the site on a translucent background', async ()
   assert.equal(colors['--waline-warning-color'], '#161209');
   // The panel shows the page through, rather than tint it again, in the light theme only: the
   // dark page background is opaque, so the dark panel keeps its fill.
-  assert.match(css, /body:not\(\[theme=dark\]\) #waline \.wl-panel\s*\{\s*background:\s*transparent/);
+  // :where() keeps it as specific as #waline .wl-panel, which a site can fill in _custom.scss.
+  assert.match(css, /:where\(body:not\(\[theme=dark\]\)\) #waline \.wl-panel\s*\{\s*background:\s*transparent/);
   assert.equal(css.match(/\.wl-panel\s*\{\s*background:\s*transparent/g).length, 1);
   // The text on the link-colored submit button is opaque.
   for (const fill of ['--waline-theme-color', '--waline-active-color']) {

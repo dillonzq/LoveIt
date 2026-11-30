@@ -145,9 +145,15 @@
 
   // The panel sits on the page, and Waline fills it with the page background,
   // which a translucent one would tint twice. An opaque one, or one a site sets
-  // in --waline-bg-color, still fills it, in each theme.
+  // in --waline-bg-color, still fills it, in each theme. :where() keeps these as
+  // specific as #waline .wl-panel, so a fill set there in _custom.scss wins.
   @if waline-translucent($global-background-color) {
-    body:not([theme=dark]) & .wl-panel {
+    :where(body:not([theme=dark])) & .wl-panel {
+      background: transparent;
+    }
+  }
+  @if waline-translucent($global-background-color-dark) {
+    :where([theme=dark]) & .wl-panel {
       background: transparent;
     }
   }
@@ -157,12 +163,6 @@
       $global-background-color-dark, $global-font-color-dark, $global-font-secondary-color-dark,
       $single-link-color-dark, $single-link-hover-color-dark, $global-border-color-dark, 4%
     );
-
-    @if waline-translucent($global-background-color-dark) {
-      .wl-panel {
-        background: transparent;
-      }
-    }
   }
 
   // The browser's placeholder gray is too light on the editor, focused or not.
