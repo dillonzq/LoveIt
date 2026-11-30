@@ -36,19 +36,19 @@ This file starts at 0.4.0. Older releases are described on the
 - Page views and comment counts from Waline: `pageview = true` and
   `comment = true` under `params.page.comment.waline` show the page views and
   the number of comments of a post in its post meta; the comment count links
-  to the comments. The comment count mirrors the total that the Waline widget shows,
-  and changes when that total does. Each count appears once it loads, and
-  stays hidden while the comments reload or if it cannot be loaded. Page views
-  are counted while `pageview` is on, on posts, by the decoded path of the
-  page, as Valine stored them: a Waline server that keeps the `Counter` table
-  of Valine (in LeanCloud, or migrated with the comments) continues the counts
-  of pages whose stored URLs match these paths, also outside ASCII, and the
-  comments of a page carry over the same way. A page visited at
-  `.../index.html` is counted under that path, where Valine dropped
-  `index.html`. When Valine with `visitor` and Waline with `pageview` are both
-  enabled, posts show and count only the Waline page views, so a visit is not
-  counted twice; a custom layout that shows the Valine view count instead
-  keeps counting with Valine.
+  to the comments. Each count appears once it loads, and stays hidden if it
+  cannot be loaded. The comment count mirrors the total that the Waline widget
+  shows, changes when that total does, and is hidden while the widget reloads
+  its comments. Page views are counted while `pageview` is on, on posts, by
+  the decoded path of the page, as Valine stored them: a Waline server that
+  keeps the `Counter` table of Valine (in LeanCloud, or migrated with the
+  comments) continues the counts of pages whose stored URLs match these paths,
+  also outside ASCII, and the comments of a page carry over the same way. A
+  page visited at `.../index.html` is counted under that path, where Valine
+  dropped `index.html`. When Valine with `visitor` and Waline with `pageview`
+  are both enabled, posts show and count only the Waline page views, so a
+  visit is not counted twice; a custom layout that shows the Valine view count
+  instead keeps counting with Valine.
 - `canonicalURL` in the front matter of a regular page that duplicates
   another, such as a post first published elsewhere: the http(s) URL of the
   original replaces the permalink of the page in `<link rel="canonical">`,
@@ -83,14 +83,17 @@ This file starts at 0.4.0. Older releases are described on the
 - `params.search.fuse.ignoreLocation` defaults to `true`, so Fuse.js finds a
   word anywhere in the content of a page instead of only near its start, as
   Lunr.js did. Set it to `false` to restore the earlier ranking.
-- Waline comments take the colors of the theme in place of the green and
-  grays of Waline: links, buttons and badges use the link colors of the
-  theme, and text, backgrounds and borders follow its light and dark colors.
-  Dates, word counts, the sort order and other secondary text, and the submit
-  button, the editor placeholder and the notice on a comment awaiting
-  moderation, now keep at least 4.5:1 contrast in both themes. Sites that set
-  `--waline-*` custom properties on `:root` or `body` need to set them on
-  `#waline` and `[theme=dark] #waline` instead, in
+- Waline comments take the colors of the theme in place of the green and grays
+  of Waline: links, buttons and badges use the link colors of the theme, and
+  text, backgrounds and borders follow its light and dark colors. Dates, word
+  counts, the sort order and other secondary text, and the submit button, the
+  editor placeholder and the notice on a comment awaiting moderation, now keep
+  at least 4.5:1 contrast in both themes, with the default colors and with
+  other colors set as opaque values in the SCSS variables. Where a color is a
+  CSS variable (`var()`) or translucent, its contrast cannot be computed at
+  build time, and the text keeps the colors of the site, on the page
+  background. Sites that set `--waline-*` custom properties on `:root` or
+  `body` need to set them on `#waline` and `[theme=dark] #waline` instead, in
   `assets/css/_custom.scss`. The editor and the nickname, email and website
   fields show a focus outline in the link color.
 - Waline is upgraded to 3.16.3 in `assets/lib/waline` and the CDN data files.
