@@ -183,6 +183,9 @@ other = "{{ .Count }} నిమిషాలు"
 [views]
 other = "వీక్షణలు"
 
+[comments]
+other = "వ్యాఖ్యలు"
+
 [author]
 other = "రచయత"
 

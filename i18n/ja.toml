@@ -181,6 +181,9 @@ other = "{{ .Count }} 分"
 [views]
 other = "ビュー"
 
+[comments]
+other = "件のコメント"
+
 [author]
 other = "投稿者"
 

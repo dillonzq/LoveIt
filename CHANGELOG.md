@@ -33,6 +33,14 @@ This file starts at 0.4.0. Older releases are described on the
   Twikoo 2.0.18 client is bundled in `assets/lib/twikoo` and listed in the CDN
   data files. The client is shown in the language of the page when Twikoo has
   a translation for it and in English otherwise; `lang` chooses another one.
+- Page views and comment counts from Waline: `pageview = true` and
+  `comment = true` under `params.page.comment.waline` show the page views and
+  the number of comments of a post in its post meta; the comment count links
+  to the comments. Page views are only counted while `pageview` is on. Both
+  look up the decoded path of the page, as Waline does for comments and as
+  Valine stored page views and comments, so a Waline server that uses the
+  data of Valine (in LeanCloud, or migrated from it) continues their counts,
+  also for paths outside ASCII.
 - A `value` field in `assets/data/deprecations.yml` deprecates a single value
   of an option; its warning ID ends with the value, for example
   `loveit-deprecated-params-search-type-lunr`.
@@ -51,13 +59,16 @@ This file starts at 0.4.0. Older releases are described on the
   grays of Waline: links, buttons and badges use the link colors of the
   theme, and text, backgrounds and borders follow its light and dark colors.
   Dates, word counts, the sort order and other secondary text, and the submit
-  button, now keep at least 4.5:1 contrast in both themes. To change them, set
-  Waline's `--waline-*` custom properties on `#waline` and
-  `[theme=dark] #waline` in `assets/css/_custom.scss`.
+  button, the editor placeholder and the notice on a comment awaiting
+  moderation, now keep at least 4.5:1 contrast in both themes. Sites that set
+  `--waline-*` custom properties on `:root` or `body` need to set them on
+  `#waline` and `[theme=dark] #waline` instead, in
+  `assets/css/_custom.scss`.
 - Waline is upgraded to 3.16.3 in `assets/lib/waline` and the CDN data files.
   It names its edit and delete buttons for screen readers, makes the sort
-  order, reactions and star rating usable from the keyboard, and fixes a
-  crash when a required field is not shown.
+  order, reactions and star rating usable from the keyboard, ignores a second
+  click on the submit button while a comment is sent, and fixes a crash when
+  a required field is not shown.
 
 ### Deprecated
 

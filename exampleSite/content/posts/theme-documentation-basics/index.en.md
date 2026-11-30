@@ -766,6 +766,11 @@ enableEmoji = true
         lang = ""
         # emoji presets, the Waline default is used when empty
         emoji = []
+        # {{< version 0.4.3 >}} show the page views of a post in its post meta, counted by the Waline server
+        # a Waline server that uses the data of Valine (in LeanCloud, or migrated from it) continues its counts
+        pageview = false
+        # {{< version 0.4.3 >}} show the comment count of a post in its post meta
+        comment = false
       # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} comment config, see "Twikoo comments" below
       [params.page.comment.twikoo]
         enable = false

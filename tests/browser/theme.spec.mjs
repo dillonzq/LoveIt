@@ -1195,31 +1195,81 @@ test('ECharts renders with the site themes and re-renders on theme switch', asyn
   expect(errors).toEqual([]);
 });
 
-test('Waline loads its UMD build, renders comments and follows the dark theme', async ({ page }) => {
+test('Waline loads its UMD build, renders comments and counts, and follows the dark theme', async ({ page }) => {
   const errors = [];
   const requests = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route(/^https:\/\/emoji\.test\//, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ name: 'twemoji', prefix: '', type: 'png', icon: '1f603', items: ['1f603'] }) }));
   await page.route(/^https:\/\/waline\.test\//, route => {
-    const url = new URL(route.request().url());
-    requests.push(`${url.pathname}?${url.searchParams.get('lang')}`);
-    const data = url.pathname === '/api/comment' && url.searchParams.has('path')
-      ? { page: 1, totalPages: 1, pageSize: 10, count: 1, data: [{ objectId: '1', nick: 'Mocked visitor', comment: '<p>Mocked comment</p>', time: Date.UTC(2025, 0, 5), link: '', avatar: '', like: 0, children: [] }] }
-      : [];
+    const request = route.request();
+    const url = new URL(request.url());
+    const params = Object.fromEntries(url.searchParams);
+    requests.push({ method: request.method(), pathname: url.pathname, params, body: request.postDataJSON() });
+    const comment = (objectId, text, extra = {}) => ({ objectId, nick: 'Mocked visitor', comment: `<p>${text}</p>`, time: Date.UTC(2025, 0, 5), link: '', avatar: '', like: 0, children: [], ...extra });
+    let data = [];
+    if (url.pathname === '/api/comment' && params.path) {
+      // The second comment awaits moderation, which only its author sees, with a notice.
+      data = { page: 1, totalPages: 1, pageSize: 10, count: 2, data: [comment('1', 'Mocked comment'), comment('2', 'Pending comment', { status: 'waiting' })] };
+    } else if (url.pathname === '/api/comment' && params.type === 'count') {
+      data = [2];
+    } else if (url.pathname === '/api/article') {
+      data = [{ time: 42 }];
+    }
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data }) });
   });
-  await page.goto('/fuse/blog/waline/');
+  await page.goto('/fuse/blog/waline-评论/');
   await expect(page.locator('script[src*="waline"]')).toHaveCount(1);
-  await expect(page.locator('#waline .wl-card .wl-content')).toHaveText('Mocked comment');
-  expect(requests).toContain('/api/comment?en');
+  await expect(page.locator('#waline .wl-card .wl-content').first()).toHaveText('Mocked comment');
+  await expect(page.locator('#waline .wl-warning')).toHaveCount(1);
+
+  // The post meta shows the page views and comment count of the page, which Waline looks up by
+  // its decoded path, as it does the comments and as Valine stored them.
+  await expect(page.locator('.post-meta .waline-pageview-count')).toHaveText('42');
+  await expect(page.locator('.post-meta .waline-comment-count')).toHaveText('2');
+  await expect(page.locator('.post-meta a.waline-comment')).toHaveAttribute('href', '#comments');
+  const path = '/fuse/blog/waline-评论/';
+  expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ path, lang: 'en' }) }));
+  expect(requests).toContainEqual(expect.objectContaining({ method: 'POST', pathname: '/api/article', body: expect.objectContaining({ path, type: 'time', action: 'inc' }) }));
+  expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ type: 'count', url: path }) }));
+
   // Waline takes the colors of the theme, and its text keeps at least 4.5:1 contrast in both themes.
-  const color = name => page.locator('#waline').evaluate((element, name) => getComputedStyle(element).getPropertyValue(name).trim(), name);
+  // Its buttons fade between colors; turn that off so the checks see the final ones.
+  await page.addStyleTag({ content: '#waline, #waline * { transition: none !important; }' });
+  const colors = () => page.locator('#waline').evaluate(element => {
+    // Resolves a CSS color (hex, rgb(), color-mix()) to [r, g, b] as the browser paints it.
+    const probe = document.createElement('span');
+    element.append(probe);
+    const rgb = value => {
+      probe.style.color = value;
+      return getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+    };
+    const luminance = color => color.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const contrast = (a, b) => {
+      const [la, lb] = [luminance(rgb(a)), luminance(rgb(b))];
+      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    };
+    const variable = name => getComputedStyle(element).getPropertyValue(name).trim();
+    const placeholder = getComputedStyle(element.querySelector('.wl-editor'), '::placeholder').color;
+    const result = {
+      background: variable('--waline-bg-color'),
+      link: variable('--waline-theme-color'),
+      border: rgb(variable('--waline-border-color')).join(),
+      panelBorder: rgb(getComputedStyle(element.querySelector('.wl-panel')).borderTopColor).join(),
+      // The editor is on the page background, and on the lighter or darker one when focused.
+      placeholder: Math.min(contrast(placeholder, variable('--waline-bg-color')), contrast(placeholder, variable('--waline-bg-color-light'))),
+    };
+    probe.remove();
+    return result;
+  });
   for (const [theme, background, link] of [['light', '#fff', 'rgb(29, 111, 148)'], ['dark', '#292a2d', 'rgb(85, 189, 226)']]) {
     await page.evaluate(theme => document.body.setAttribute('theme', theme), theme);
-    expect(await color('--waline-bg-color')).toBe(background);
-    expect(await color('--waline-theme-color')).toBe(link);
-    // Waline buttons fade to the new colors; check them once the transitions end.
-    await page.locator('#waline').evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)));
+    const { background: actualBackground, link: actualLink, border, panelBorder, placeholder } = await colors();
+    expect(actualBackground).toBe(background);
+    expect(actualLink).toBe(link);
+    // The panel border follows the border color of the palette, not the one Waline resolved on :root.
+    expect(panelBorder).toBe(border);
+    expect(placeholder).toBeGreaterThanOrEqual(4.5);
     const { violations } = await new AxeBuilder({ page }).include('#waline').withRules(['color-contrast']).analyze();
     expect(violations.flatMap(violation => violation.nodes.map(node => node.target.join(' ')))).toEqual([]);
   }

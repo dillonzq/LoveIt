@@ -767,6 +767,11 @@ enableEmoji = true
         lang = ""
         # 表情预设, 为空时使用 Waline 的默认值
         emoji = []
+        # {{< version 0.4.3 >}} 在文章元信息中显示文章的浏览量, 由 Waline 服务端统计
+        # Waline 服务端使用 Valine 的数据 (LeanCloud 中的, 或从中迁移的) 时, 会接着原来的计数
+        pageview = false
+        # {{< version 0.4.3 >}} 在文章元信息中显示文章的评论数
+        comment = false
       # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} 评论系统设置, 见下文 "Twikoo 评论"
       [params.page.comment.twikoo]
         enable = false

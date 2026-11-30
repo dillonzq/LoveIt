@@ -685,6 +685,12 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         # 为空时自动适配当前主题 i18n 配置
         lang = ""
         emoji = ["https://unpkg.com/@waline/emojis@1.4.0/tw-emoji"]
+        # show the page views of a post in its post meta, counted by the Waline server
+        # 在文章元信息中显示文章的浏览量, 由 Waline 服务端统计
+        pageview = false
+        # show the comment count of a post in its post meta
+        # 在文章元信息中显示文章的评论数
+        comment = false
       # Twikoo comment config (https://twikoo.js.org/)
       # Twikoo 评论系统设置 (https://twikoo.js.org/)
       [params.page.comment.twikoo]

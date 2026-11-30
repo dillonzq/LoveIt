@@ -57,6 +57,20 @@
                         {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span class=leancloud-visitors-count></span>&nbsp;{{ T "views" }}
                     </span>&nbsp;
                 {{- end -}}
+                {{- /* Waline fills in the counts of the current page; see assets/js/features/comment/waline.js. */ -}}
+                {{- $waline := $comment.waline | default dict -}}
+                {{- if $comment.enable | and $waline.enable -}}
+                    {{- if eq $waline.pageview true -}}
+                        <span class="waline-pageview">
+                            {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span class="waline-pageview-count"></span>&nbsp;{{ T "views" }}
+                        </span>&nbsp;
+                    {{- end -}}
+                    {{- if eq $waline.comment true -}}
+                        <a href="#comments" class="waline-comment">
+                            {{ dict "Class" "far fa-comment" | partial "plugin/icon.html" }}&nbsp;<span class="waline-comment-count"></span>&nbsp;{{ T "comments" }}
+                        </a>&nbsp;
+                    {{- end -}}
+                {{- end -}}
             </div>
         </div>
 
