@@ -392,8 +392,8 @@ enableEmoji = true
   # {{< version 0.2.0 >}} 搜索配置
   [params.search]
     enable = false
-    # {{< version 0.4.0 changed >}} 搜索引擎的类型 ["lunr", "algolia", "fuse", "pagefind"]
-    type = "lunr"
+    # {{< version 0.4.3 changed >}} 搜索引擎的类型 ["fuse", "algolia", "pagefind"] ("lunr" 已弃用)
+    type = "fuse"
     # 文章内容最长索引长度
     contentLength = 4000
     # 搜索框的占位提示语
@@ -418,7 +418,7 @@ enableEmoji = true
       location = 0
       threshold = 0.3
       distance = 100
-      ignoreLocation = false
+      ignoreLocation = true # {{< version 0.4.3 changed >}} 在内容的任意位置匹配
     # {{< version 0.4.0 >}} {{< link "https://pagefind.app/" "Pagefind" >}} 配置
     [params.search.pagefind]
       # Pagefind 索引所在目录, 相对于 baseURL
@@ -1243,34 +1243,34 @@ $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospac
 
 ### 4.1 兼容性 {#language-compatibility}
 
-| 语言                       | Hugo 代码 | HTML `lang` 属性 |        主题文档         |      Lunr.js 支持       |
-|:---------------------------|:---------:|:----------------:|:-----------------------:|:-----------------------:|
-| 英语                       |   `en`    |       `en`       | :(far fa-check-square): | :(far fa-check-square): |
-| 简体中文                   |  `zh-cn`  |     `zh-CN`      | :(far fa-check-square): | :(far fa-check-square): |
-| 繁体中文                   |  `zh-tw`  |     `zh-TW`      |    :(far fa-square):    | :(far fa-check-square): |
-| 法语                       |   `fr`    |       `fr`       |    :(far fa-square):    | :(far fa-check-square): |
-| 波兰语                     |   `pl`    |       `pl`       |    :(far fa-square):    |    :(far fa-square):    |
-| 葡萄牙语(巴西)             |  `pt-br`  |     `pt-BR`      |    :(far fa-square):    | :(far fa-check-square): |
-| 意大利语                   |   `it`    |       `it`       |    :(far fa-square):    | :(far fa-check-square): |
-| 西班牙语                   |   `es`    |       `es`       |    :(far fa-square):    | :(far fa-check-square): |
-| 德语                       |   `de`    |       `de`       |    :(far fa-square):    | :(far fa-check-square): |
-| 塞尔维亚语                 |   `sr`    |       `sr`       |    :(far fa-square):    |    :(far fa-square):    |
-| 俄语                       |   `ru`    |       `ru`       |    :(far fa-square):    | :(far fa-check-square): |
-| 罗马尼亚语                 |   `ro`    |       `ro`       |    :(far fa-square):    | :(far fa-check-square): |
-| 越南语                     |   `vi`    |       `vi`       |    :(far fa-square):    | :(far fa-check-square): |
-| 阿拉伯语                   |   `ar`    |       `ar`       |    :(far fa-square):    |    :(far fa-square):    |
-| 加泰罗尼亚语               |   `ca`    |       `ca`       |    :(far fa-square):    |    :(far fa-square):    |
-| 泰语                       |   `th`    |       `th`       |    :(far fa-square):    | :(far fa-check-square): |
-| 泰卢固语                   |   `te`    |       `te`       |    :(far fa-square):    |    :(far fa-square):    |
-| 印尼语                     |   `id`    |       `id`       |    :(far fa-square):    |    :(far fa-square):    |
-| 土耳其语                   |   `tr`    |       `tr`       |    :(far fa-square):    |    :(far fa-square):    |
-| 韩语                       |   `ko`    |       `ko`       |    :(far fa-square):    |    :(far fa-square):    |
-| 印地语                     |   `hi`    |       `hi`       |    :(far fa-square):    |    :(far fa-square):    |
-| 荷兰语                     |   `nl`    |       `nl`       |    :(far fa-square):    |    :(far fa-square):    |
-| 孟加拉语                   |   `bn`    |       `bn`       |    :(far fa-square):    |    :(far fa-square):    |
-| 日语 {{< version 0.3.1 >}} |   `ja`    |       `ja`       |    :(far fa-square):    | :(far fa-check-square): |
-| 瑞典语 {{< version 0.3.1 >}} |   `sv`    |       `sv`       |    :(far fa-square):    |    :(far fa-square):    |
-| 乌克兰语 {{< version 0.3.0 >}} |   `uk`    |       `uk`       |    :(far fa-square):    |    :(far fa-square):    |
+| 语言                       | Hugo 代码 | HTML `lang` 属性 |        主题文档         |
+|:---------------------------|:---------:|:----------------:|:-----------------------:|
+| 英语                       |   `en`    |       `en`       | :(far fa-check-square): |
+| 简体中文                   |  `zh-cn`  |     `zh-CN`      | :(far fa-check-square): |
+| 繁体中文                   |  `zh-tw`  |     `zh-TW`      |    :(far fa-square):    |
+| 法语                       |   `fr`    |       `fr`       |    :(far fa-square):    |
+| 波兰语                     |   `pl`    |       `pl`       |    :(far fa-square):    |
+| 葡萄牙语(巴西)             |  `pt-br`  |     `pt-BR`      |    :(far fa-square):    |
+| 意大利语                   |   `it`    |       `it`       |    :(far fa-square):    |
+| 西班牙语                   |   `es`    |       `es`       |    :(far fa-square):    |
+| 德语                       |   `de`    |       `de`       |    :(far fa-square):    |
+| 塞尔维亚语                 |   `sr`    |       `sr`       |    :(far fa-square):    |
+| 俄语                       |   `ru`    |       `ru`       |    :(far fa-square):    |
+| 罗马尼亚语                 |   `ro`    |       `ro`       |    :(far fa-square):    |
+| 越南语                     |   `vi`    |       `vi`       |    :(far fa-square):    |
+| 阿拉伯语                   |   `ar`    |       `ar`       |    :(far fa-square):    |
+| 加泰罗尼亚语               |   `ca`    |       `ca`       |    :(far fa-square):    |
+| 泰语                       |   `th`    |       `th`       |    :(far fa-square):    |
+| 泰卢固语                   |   `te`    |       `te`       |    :(far fa-square):    |
+| 印尼语                     |   `id`    |       `id`       |    :(far fa-square):    |
+| 土耳其语                   |   `tr`    |       `tr`       |    :(far fa-square):    |
+| 韩语                       |   `ko`    |       `ko`       |    :(far fa-square):    |
+| 印地语                     |   `hi`    |       `hi`       |    :(far fa-square):    |
+| 荷兰语                     |   `nl`    |       `nl`       |    :(far fa-square):    |
+| 孟加拉语                   |   `bn`    |       `bn`       |    :(far fa-square):    |
+| 日语 {{< version 0.3.1 >}} |   `ja`    |       `ja`       |    :(far fa-square):    |
+| 瑞典语 {{< version 0.3.1 >}} |   `sv`    |       `sv`       |    :(far fa-square):    |
+| 乌克兰语 {{< version 0.3.0 >}} |   `uk`    |       `uk`       |    :(far fa-square):    |
 
 ### 4.2 基本配置
 
@@ -1404,12 +1404,13 @@ defaultContentLanguage = "zh-cn"
 
 {{< version 0.2.0 >}}
 
-基于 [Lunr.js](https://lunrjs.com/), [algolia](https://www.algolia.com/), [Fuse.js](https://fusejs.io/) 或 [Pagefind](https://pagefind.app/), **LoveIt** 主题支持搜索功能.
+基于 [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/) 或 [Pagefind](https://pagefind.app/), **LoveIt** 主题支持搜索功能.
+{{< version 0.4.3 changed >}} Lunr.js 已移除; 在 0.5.0 之前, [弃用的](#deprecated-options) `type = "lunr"` 会改用 Fuse.js 搜索.
 
 ### 5.1 输出配置
 
 为了生成搜索功能所需要的 `index.json`, 请在你的 [网站配置](#site-configuration) 中添加 `JSON` 输出文件类型到 `outputs` 部分的 `home` 字段中.
-`lunr`, `algolia` 和 `fuse` 需要这个文件; `pagefind` 自行生成索引, 不需要它.
+`fuse` 和 `algolia` 需要这个文件; `pagefind` 自行生成索引, 不需要它.
 
 ```toml
 [outputs]
@@ -1425,8 +1426,8 @@ defaultContentLanguage = "zh-cn"
 ```toml
 [params.search]
   enable = true
-  # {{< version 0.4.0 changed >}} 搜索引擎的类型 ["lunr", "algolia", "fuse", "pagefind"]
-  type = "lunr"
+  # {{< version 0.4.3 changed >}} 搜索引擎的类型 ["fuse", "algolia", "pagefind"] ("lunr" 已弃用)
+  type = "fuse"
   # 文章内容最长索引长度
   contentLength = 4000
   # 搜索框的占位提示语
@@ -1451,7 +1452,7 @@ defaultContentLanguage = "zh-cn"
     location = 0
     threshold = 0.3
     distance = 100
-    ignoreLocation = false
+    ignoreLocation = true # {{< version 0.4.3 changed >}} 在内容的任意位置匹配
   # {{< version 0.4.0 >}} {{< link "https://pagefind.app/" "Pagefind" >}} 配置
   [params.search.pagefind]
     # Pagefind 索引所在目录, 相对于 baseURL
@@ -1461,9 +1462,8 @@ defaultContentLanguage = "zh-cn"
 {{< admonition note "怎样选择搜索引擎?" >}}
 以下是几种搜索引擎的对比:
 
-* `lunr`: 简单, 无需同步 `index.json`, 没有 `contentLength` 的限制, 但占用带宽大且性能低 (特别是中文需要一个较大的分词依赖库)
+* `fuse` {{< version 0.4.0 >}} (默认 {{< version 0.4.3 >}}): 在浏览器中基于 `index.json` 做模糊搜索, 无需同步到任何服务, 也不需要语言库, 但首次搜索时要下载完整的 `index.json`
 * `algolia`: 高性能并且占用带宽低, 但需要同步 `index.json` 且有 `contentLength` 的限制
-* `fuse` {{< version 0.4.0 >}}: 在浏览器中基于 `index.json` 做模糊搜索, 无需同步到任何服务, 也不需要分词依赖库, 但首次搜索时要下载完整的 `index.json`
 * `pagefind` {{< version 0.4.0 >}}: 静态索引被切分成小块按需加载, 大型网站占用带宽也低, 无需同步到任何服务, 但每次构建后都要重新生成索引
 
 {{< version 0.2.3 >}} 文章内容被 `h2` 和 `h3` HTML 标签切分来提高查询效果并且基本实现全文搜索.
@@ -1555,9 +1555,11 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 ```
 
 配置项的值不是 `false` 或空字符串时才算使用, 因此从主题配置中复制的 `false` 默认值不会产生警告.
+弃用的取值 (例如 `params.search.type = "lunr"`) 只在配置项设为该值时产生警告.
 
 | 配置项 | 弃用于 | 移除于 | 处理方式 |
 |:-------|:------:|:------:|:---------|
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 Polyfill 服务, 主题支持的浏览器也不需要它. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
+| `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |

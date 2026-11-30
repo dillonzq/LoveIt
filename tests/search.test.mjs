@@ -97,3 +97,30 @@ test('Algolia receives the query and returns plain data for safe rendering', asy
     assert.equal(result[0].title, '<unsafe>');
     assert.equal(highlight(result[0].title, 'needle'), '&lt;unsafe&gt;');
 });
+
+test('an unknown engine fails without fetching an index', async () => {
+    let fetches = 0;
+    const client = new SearchClient({ type: 'lunr', fuseIndexURL: '/index.json' }, {
+        fetcher: async () => { fetches++; return { ok: true, json: async () => [] }; },
+        globals: {},
+    });
+    await assert.rejects(client.search('alpha'), /unknown engine lunr/);
+    assert.equal(fetches, 0);
+});
+
+test('with the theme defaults, the bundled Fuse.js finds a word far into the content', async () => {
+    const { readFileSync } = await import('node:fs');
+    // Line endings may be CRLF on some checkouts.
+    const section = readFileSync(new URL('../hugo.toml', import.meta.url), 'utf8').match(/\[params\.search\.fuse\]\r?\n([\s\S]*?)\r?\n\s*\[/)[1];
+    const fuseOpts = Object.fromEntries([...section.matchAll(/^\s*(\w+) = ([^\r\n]+?)\s*$/gm)].map(([, key, value]) => [key, JSON.parse(value)]));
+    assert.equal(fuseOpts.ignoreLocation, true);
+    const { default: Fuse } = await import(new URL('../assets/lib/fuse/fuse.min.mjs', import.meta.url).href);
+    const content = `${'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(20)}The transponder answers.`;
+    const client = new SearchClient({ type: 'fuse', fuseIndexURL: '/index.json', fuseOpts }, {
+        fetcher: async () => ({ ok: true, json: async () => [{ uri: '/post/', title: 'Post', content }] }),
+        globals: { Fuse },
+    });
+    const results = await client.search('transponder');
+    assert.deepEqual(results.map(result => result.uri), ['/post/']);
+    assert.match(results[0].context, /transponder/);
+});

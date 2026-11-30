@@ -5,8 +5,6 @@ prefix:
 libFiles:
   # fontawesome-free@7.3.1 https://fontawesome.com/
   fontawesomeFreeCSS: "@fortawesome/fontawesome-free@7.3.1/css/all.min.css"
-  # lunr.js@2.3.9 https://lunrjs.com/
-  lunrJS: lunr@2.3.9/lunr.min.js
   # algoliasearch@5.65.0 https://github.com/algolia/algoliasearch-client-javascript
   algoliasearchJS: algoliasearch@5.65.0/dist/lite/builds/browser.umd.min.js
   # fuse.js@7.5.0 https://fusejs.io/

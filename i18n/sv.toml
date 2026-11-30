@@ -128,9 +128,6 @@ other = "Sökresultat"
 [searchSlashShortcut]
 other = "Tryck på / för att öppna sökningen"
 
-[lunrLanguageCode]
-other = "sv"
-
 [copyToClipboard]
 other = "Kopiera till urklipp"
 

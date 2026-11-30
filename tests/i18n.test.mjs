@@ -7,8 +7,6 @@ import { root } from '../scripts/tools.mjs';
 const i18nDir = path.join(root, 'i18n');
 const reference = 'en.toml';
 const pluralForms = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
-// Keys that only make sense for some languages; English deliberately leaves them out.
-const languageOnlyKeys = new Set(['lunrLanguageLib', 'lunrSegmentitLib']);
 
 // Parses the subset of TOML used by Hugo translation files:
 // `[key]` tables holding plural forms, and top-level `key = "value"` shorthands.
@@ -63,7 +61,7 @@ for (const file of files.filter(file => file !== reference)) {
   test(`i18n/${file} matches the English keys`, () => {
     const english = loadEnglish();
     const entries = parseTranslations(file);
-    const unknown = [...entries.keys()].filter(key => !english.has(key) && !languageOnlyKeys.has(key));
+    const unknown = [...entries.keys()].filter(key => !english.has(key));
     assert.deepEqual(unknown, [], `${file} has keys that English does not define (typo or stale key?)`);
 
     for (const [key, { line, forms }] of entries) {

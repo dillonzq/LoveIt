@@ -128,9 +128,6 @@ other = "Резултати претраге"
 [searchSlashShortcut]
 other = "Отвори претрагу тастером /"
 
-[lunrLanguageCode]
-other = "sr"
-
 [copyToClipboard]
 other = "Копирај на радну таблу"
 

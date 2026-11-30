@@ -128,9 +128,6 @@ other = "검색 결과"
 [searchSlashShortcut]
 other = "/ 키로 검색 열기"
 
-[lunrLanguageCode]
-other = "en"
-
 [copyToClipboard]
 other = "복사하기"
 

@@ -27,7 +27,6 @@ export default function initSearch(theme) {
     let stale = false;
     let queuedEnter = false;
     let opener;
-    let ready;
     // Set while the desktop bar shrinks back before the dialog closes.
     let closing;
     let closeTimer;
@@ -35,24 +34,6 @@ export default function initSearch(theme) {
     let followStart = 0;
     let followFrame;
     let client;
-
-    // Lunr's Chinese segmenter is a classic script, loaded before the first search.
-    // A failed load is retried by the next search instead of building an index without it.
-    const loadSegmentit = () => ready ??= new Promise((resolve, reject) => {
-        if (!searchConfig.lunrSegmentitURL || window.lunr?.segmentit) return resolve();
-        document.getElementById('lunr-segmentit')?.remove();
-        const script = document.createElement('script');
-        script.id = 'lunr-segmentit';
-        script.src = searchConfig.lunrSegmentitURL;
-        script.async = true;
-        script.onload = () => resolve();
-        script.onerror = () => {
-            script.remove();
-            ready = undefined;
-            reject(new Error(`Search segmenter: cannot load ${searchConfig.lunrSegmentitURL}`));
-        };
-        document.body.appendChild(script);
-    });
 
     // `/` is a single-character shortcut, so visitors can turn it off (WCAG 2.1.4).
     let slashEnabled = true;
@@ -148,7 +129,6 @@ export default function initSearch(theme) {
         searchTimer = setTimeout(async () => {
             let results = [];
             try {
-                await loadSegmentit();
                 client ??= new SearchClient(searchConfig);
                 results = await client.search(query);
             } catch (error) {
@@ -240,7 +220,6 @@ export default function initSearch(theme) {
                 viewport.addEventListener('resize', fitViewport);
                 viewport.addEventListener('scroll', fitViewport);
             }
-            loadSegmentit().catch(() => {});
         }
         setHeaderOpen(true);
         follow();

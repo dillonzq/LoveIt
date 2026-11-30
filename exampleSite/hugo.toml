@@ -237,8 +237,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   # 搜索配置
   [params.search]
     enable = true
-    # type of search engine ["lunr", "algolia", "fuse", "pagefind"]
-    # 搜索引擎的类型 ["lunr", "algolia", "fuse", "pagefind"]
+    # type of search engine ["fuse", "algolia", "pagefind"] ("lunr" is deprecated)
+    # 搜索引擎的类型 ["fuse", "algolia", "pagefind"] ("lunr" 已弃用)
     type = "fuse"
     # max index length of the chunked content
     # 文章内容最长索引长度
@@ -270,7 +270,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       location = 0
       threshold = 0.3
       distance = 100
-      ignoreLocation = false
+      ignoreLocation = true
     [params.search.pagefind]
       # Pagefind base path (run "npx pagefind --site public --output-subdir _pagefind" after hugo build)
       # Pagefind 基础路径 (在 hugo 构建后运行 "npx pagefind --site public --output-subdir _pagefind")

@@ -128,9 +128,6 @@ other = "खोज परिणाम"
 [searchSlashShortcut]
 other = "खोज खोलने के लिए / दबाएँ"
 
-[lunrLanguageCode]
-other = "hi"
-
 [copyToClipboard]
 other = "क्लिपबोर्ड पर कॉपी करें"
 

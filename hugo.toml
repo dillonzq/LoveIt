@@ -161,9 +161,9 @@
   # 搜索配置
   [params.search]
     enable = false
-    # type of search engine ["lunr", "algolia", "fuse", "pagefind"]
-    # 搜索引擎的类型 ["lunr", "algolia", "fuse", "pagefind"]
-    type = "lunr"
+    # type of search engine ["fuse", "algolia", "pagefind"] ("lunr" is deprecated)
+    # 搜索引擎的类型 ["fuse", "algolia", "pagefind"] ("lunr" 已弃用)
+    type = "fuse"
     # max index length of the chunked content
     # 文章内容最长索引长度
     contentLength = 4000
@@ -194,7 +194,9 @@
       location = 0
       threshold = 0.3
       distance = 100
-      ignoreLocation = false
+      # match anywhere in the content, not only near its start
+      # 在内容的任意位置匹配, 而不只是开头附近
+      ignoreLocation = true
     [params.search.pagefind]
       # Pagefind base path (run "npx pagefind --site public --output-subdir _pagefind" after hugo build)
       # Pagefind 基础路径 (在 hugo 构建后运行 "npx pagefind --site public --output-subdir _pagefind")

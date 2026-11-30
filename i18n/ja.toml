@@ -127,15 +127,6 @@ other = "検索結果"
 [searchSlashShortcut]
 other = "/ キーで検索を開く"
 
-[lunrLanguageCode]
-other = "ja"
-
-[lunrLanguageLib]
-other = "lib/lunr/lunr.ja.js"
-
-[lunrSegmentitLib]
-other = "lib/lunr/lunr.segmentit.js"
-
 [copyToClipboard]
 other = "クリップボードにコピー"
 

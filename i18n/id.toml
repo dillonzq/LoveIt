@@ -128,9 +128,6 @@ other = "Hasil pencarian"
 [searchSlashShortcut]
 other = "Tekan / untuk membuka pencarian"
 
-[lunrLanguageCode]
-other = "en"
-
 [copyToClipboard]
 other = "Salin ke papan klip"
 
