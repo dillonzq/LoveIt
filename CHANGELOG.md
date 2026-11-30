@@ -90,6 +90,12 @@ This file starts at 0.4.0. Older releases are described on the
   `lunrSegmentitLib` translation keys. Sites that override these keys or
   reference those files need to drop them.
 
+### Fixed
+
+- The documentation gives Waline server 1.27.1, the first with the `/api`
+  routes that the bundled Waline 3 client calls, as the minimum version
+  instead of 1.27.0.
+
 ## [0.4.2] - 2026-11-28
 
 Hugo 0.146.0 or later and Dart Sass are still required.

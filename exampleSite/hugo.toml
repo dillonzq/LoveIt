@@ -675,9 +675,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         lightTheme = "light"
         darkTheme = "dark"
       # Waline comment config (https://waline.js.org/)
-      # requires a Waline server since v1.27.0, which provides the "/api" routes
+      # requires a Waline server since v1.27.1, which provides the "/api" routes
       # Waline 评论系统设置 (https://waline.js.org/)
-      # 需要 v1.27.0 及以上的 Waline 服务端, 以提供 "/api" 接口
+      # 需要 v1.27.1 及以上的 Waline 服务端, 以提供 "/api" 接口
       [params.page.comment.waline]
         enable = false
         serverURL = "https://love-it-waline.vercel.app"

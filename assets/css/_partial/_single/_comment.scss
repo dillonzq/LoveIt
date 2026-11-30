@@ -48,11 +48,12 @@
 // label backgrounds: darker in the light theme, lighter in the dark one.
 @mixin waline-colors($background, $font, $secondary, $link, $link-hover, $border, $shift) {
   // Text sits on the page background and on $surface. Sass cannot check a runtime
-  // background (var()), so text then sits on the page background only, where the
-  // colors of the site already read; the shaded $hover only backs icons and
-  // disabled buttons.
+  // color (var()), so when the background or a text color is one, text sits on the
+  // page background only, where the colors of the site already read; the shaded
+  // $hover only backs icons and disabled buttons.
   $surface: $background;
-  @if is-sass-color($background) {
+  @if is-sass-color($background) and is-sass-color($font) and is-sass-color($secondary)
+    and is-sass-color($link) and is-sass-color($link-hover) {
     $surface: waline-shade($background, $shift);
   }
   $hover: waline-shade($background, $shift * 2.5);
@@ -76,8 +77,9 @@
   --waline-bg-color: #{$background};
   --waline-bg-color-light: #{$surface};
   --waline-bg-color-hover: #{$hover};
-  --waline-bq-color: #{$surface};
   --waline-border-color: #{waline-adjust($border, $shift * 2.5)};
+  // The bar beside quotes, which also shows when $surface is the page background.
+  --waline-bq-color: var(--waline-border-color);
   // Links, the active sort order, the submit button and the vote count of a chosen reaction.
   --waline-theme-color: #{$link};
   --waline-active-color: #{$link-hover};
@@ -117,6 +119,12 @@
   .wl-input::placeholder {
     color: var(--waline-info-color);
     opacity: 1;
+  }
+
+  // Waline draws rules in comments with the input background, which can be the page
+  // background; draw them like the other borders.
+  hr {
+    border-color: var(--waline-border-color);
   }
 
   // Waline removes the focus outline of the editor and the nickname, email and

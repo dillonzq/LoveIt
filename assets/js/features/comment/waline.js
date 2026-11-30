@@ -9,7 +9,7 @@ const serverURL = url => {
 const showCount = (selector, count) => {
     const element = document.querySelector(selector);
     if (!element || typeof count !== 'number') return;
-    element.querySelector('[data-count]').textContent = count.toLocaleString();
+    element.querySelector('[data-count]').textContent = count.toLocaleString(document.documentElement.lang || undefined);
     element.hidden = false;
 };
 
@@ -28,15 +28,18 @@ export default function initWaline(theme) {
     } catch {
         // A malformed escape: keep the path as it is, as Waline does.
     }
-    const options = { serverURL: serverURL(config.serverURL), lang: config.lang };
+    const options = { serverURL: serverURL(config.serverURL), lang: config.lang, path };
     if (pageview) {
-        Waline.updatePageview({ ...options, path })
-            .then(([counter] = []) => showCount('.waline-pageview', counter?.time))
+        // Older Waline servers answer with the count itself, newer ones with { time }.
+        Waline.updatePageview(options)
+            .then(([counter] = []) => showCount('.waline-pageview', typeof counter === 'number' ? counter : counter?.time))
             .catch(error => console.warn('Waline could not count the page view.', error));
     }
     if (comment) {
-        Waline.fetchCommentCount({ ...options, paths: [path] })
-            .then(([count] = []) => showCount('.waline-comment', count))
+        // The count of the comment list, which is the one the comments show: the count API
+        // takes a list of paths separated by commas, which a path may contain.
+        Waline.getComment({ ...options, page: 1, pageSize: 1, sortBy: 'insertedAt_desc' })
+            .then(data => showCount('.waline-comment', data?.count))
             .catch(error => console.warn('Waline could not load the comment count.', error));
     }
 }

@@ -1210,8 +1210,6 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
     if (url.pathname === '/api/comment' && params.path) {
       // The second comment awaits moderation, which only its author sees, with a notice.
       data = { page: 1, totalPages: 1, pageSize: 10, count: 2, data: [comment('1', 'Mocked comment'), comment('2', 'Pending comment', { status: 'waiting' })] };
-    } else if (url.pathname === '/api/comment' && params.type === 'count') {
-      data = [2];
     } else if (url.pathname === '/api/article') {
       data = [{ time: 42 }];
     }
@@ -1232,7 +1230,8 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
   const path = '/fuse/blog/waline-评论-%2541/';
   expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ path, lang: 'en' }) }));
   expect(requests).toContainEqual(expect.objectContaining({ method: 'POST', pathname: '/api/article', body: expect.objectContaining({ path, type: 'time', action: 'inc' }) }));
-  expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ type: 'count', url: path }) }));
+  // The comment count is the count of the comment list, which takes a single path.
+  expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ path, pageSize: '1', page: '1' }) }));
   expect(requests.filter(request => request.pathname === '/api/article')).toHaveLength(1);
 
   // Waline takes the colors of the theme, and its text keeps at least 4.5:1 contrast in both themes.
@@ -1301,7 +1300,7 @@ test('Waline counts stay hidden when they cannot be loaded', async ({ page }) =>
   await page.route(/^https:\/\/emoji\.test\//, route => route.abort());
   await page.route(/^https:\/\/waline\.test\//, route => {
     const url = new URL(route.request().url());
-    if (url.pathname === '/api/article' || url.searchParams.get('type') === 'count') return route.abort();
+    if (url.pathname === '/api/article' || url.searchParams.get('pageSize') === '1') return route.abort();
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data: { page: 1, totalPages: 0, pageSize: 10, count: 0, data: [] } }) });
   });
   const failed = page.waitForEvent('requestfailed', request => request.url().includes('/api/article'));
@@ -1321,7 +1320,8 @@ test('Waline page views take the place of the Valine visitor count when both are
     const request = route.request();
     const url = new URL(request.url());
     if (url.pathname === '/api/article') articles.push(request.method());
-    const data = url.pathname === '/api/article' ? [{ time: 42 }] : url.pathname === '/api/comment' && url.searchParams.has('path') ? { page: 1, totalPages: 0, pageSize: 10, count: 0, data: [] } : [];
+    // Older Waline servers answer a page view with the count itself.
+    const data = url.pathname === '/api/article' ? [42] : url.pathname === '/api/comment' && url.searchParams.has('path') ? { page: 1, totalPages: 0, pageSize: 10, count: 0, data: [] } : [];
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data }) });
   });
   // A stand-in LeanCloud SDK for Valine, which records the classes Valine reads or writes.

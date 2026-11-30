@@ -758,7 +758,7 @@ enableEmoji = true
         lightTheme = "light"
         darkTheme = "dark"
       # {{< version 0.3.1 >}} {{< link "https://waline.js.org/" "Waline" >}} comment config
-      # {{< version 0.4.0 changed >}} the bundled client is Waline v3, which requires a Waline server v1.27.0 or later
+      # {{< version 0.4.0 changed >}} the bundled client is Waline v3, which requires a Waline server v1.27.1 or later
       [params.page.comment.waline]
         enable = false
         serverURL = ""
@@ -769,6 +769,8 @@ enableEmoji = true
         # {{< version 0.4.3 >}} show the page views of a post in its post meta, counted by the Waline server
         # page views are looked up by the decoded path of the page, as Valine stored them, so a Waline server
         # that keeps the Counter table of Valine (in LeanCloud, or migrated with the comments) continues its counts
+        # where the stored URLs match these paths; a page visited at ".../index.html" is counted under that path,
+        # where Valine dropped "index.html"
         # when Valine "visitor" is also on, only Waline counts and shows the page views
         pageview = false
         # {{< version 0.4.3 >}} show the comment count of a post in its post meta
@@ -1538,7 +1540,7 @@ Check the following when you upgrade from **LoveIt 0.3.X** to **0.4.X**.
 * **Language configuration.** On Hugo 0.158.0 or later, use `locale` and `label` instead of the deprecated `languageCode` and `languageName`.
 * **Polyfill.** `params.compatibility.polyfill` loads from `cdnjs.cloudflare.com` instead of `polyfill.io` in 0.4.X. LoveIt 0.4.2 removes the Polyfill service, see [Deprecated Options](#deprecated-options).
 * **Music.** The default Meting API has been replaced. Set `api` in `[params.page.music]` to use your own.
-* **Waline.** The bundled client is Waline v3, which requires a Waline server v1.27.0 or later.
+* **Waline.** The bundled client is Waline v3, which requires a Waline server v1.27.1 or later.
 
 ### 6.3 What Is New
 

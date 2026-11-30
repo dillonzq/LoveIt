@@ -88,12 +88,27 @@ test('Waline colors build from runtime values and keep text on the page backgrou
     const colors = palette(css, selector);
     // Sass cannot check contrast on a runtime background, so every background that Waline
     // draws text on is the page background, where the text colors of the site read.
-    for (const name of ['--waline-bg-color-light', '--waline-info-bg-color', '--waline-bq-color', '--waline-warning-bg-color']) {
+    for (const name of ['--waline-bg-color-light', '--waline-info-bg-color', '--waline-warning-bg-color']) {
       assert.equal(colors[name], colors['--waline-bg-color'], `${selector} ${name}`);
     }
     assert.equal(colors['--waline-warning-color'], colors['--waline-color']);
-    // Borders and hover states, which carry no text, are still shaded in CSS.
+    // Borders and hover states, which carry no text, are still shaded in CSS, and quotes keep their bar.
     assert.match(colors['--waline-border-color'], /^color-mix\(in srgb, var\(--site-border/);
+    assert.equal(colors['--waline-bq-color'], 'var(--waline-border-color)');
     assert.match(colors['--waline-bg-color-hover'], /^color-mix\(in srgb, var\(--site-background/);
+  }
+});
+
+test('Waline keeps text on the page background when a text color is a runtime value', async () => {
+  // Sass cannot check a runtime text color on a shaded background, even a fixed one.
+  const css = await compile([
+    '$global-font-secondary-color: var(--site-secondary, #757575);',
+    '$global-font-secondary-color-dark: var(--site-secondary-dark, #92929a);',
+  ].join('\n'));
+  for (const selector of ['#waline', '[theme=dark] #waline']) {
+    const colors = palette(css, selector);
+    for (const name of ['--waline-bg-color-light', '--waline-info-bg-color']) {
+      assert.equal(colors[name], colors['--waline-bg-color'], `${selector} ${name}`);
+    }
   }
 });
