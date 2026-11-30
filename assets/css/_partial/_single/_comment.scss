@@ -47,6 +47,11 @@
   @return is-sass-color($color) and color.channel($color, "alpha") == 1;
 }
 
+// Whether a color is a Sass color that shows what is under it.
+@function waline-translucent($color) {
+  @return is-sass-color($color) and not waline-opaque($color);
+}
+
 // readable-color() where Sass can compute the contrast, and $color as it is otherwise.
 @function waline-readable($color, $backgrounds) {
   @each $value in list.join(($color,), $backgrounds) {
@@ -72,7 +77,7 @@
   $surface: $background;
   // A translucent background would tint again each layer it backs, so those show
   // the page through instead.
-  @if is-sass-color($background) and not waline-opaque($background) {
+  @if waline-translucent($background) {
     $surface: transparent;
   }
   @if waline-opaque($background) and waline-opaque($font) and waline-opaque($secondary)
@@ -126,15 +131,6 @@
   --waline-disable-bg-color: #{$hover};
   --waline-warning-color: #{$warning-color};
   --waline-warning-bg-color: #{$warning-background};
-
-  // The panel sits on the page, and Waline fills it with the page background,
-  // which a translucent one would tint twice. An opaque one, or one a site sets
-  // in --waline-bg-color, still fills it.
-  @if is-sass-color($background) and not waline-opaque($background) {
-    .wl-panel {
-      background: transparent;
-    }
-  }
 }
 
 // #waline is kept out of .single so that _custom.scss can override these on
@@ -147,11 +143,26 @@
   // Waline resolves this on :root, from its own border color.
   --waline-border: 1px solid var(--waline-border-color);
 
+  // The panel sits on the page, and Waline fills it with the page background,
+  // which a translucent one would tint twice. An opaque one, or one a site sets
+  // in --waline-bg-color, still fills it, in each theme.
+  @if waline-translucent($global-background-color) {
+    body:not([theme=dark]) & .wl-panel {
+      background: transparent;
+    }
+  }
+
   [theme=dark] & {
     @include waline-colors(
       $global-background-color-dark, $global-font-color-dark, $global-font-secondary-color-dark,
       $single-link-color-dark, $single-link-hover-color-dark, $global-border-color-dark, 4%
     );
+
+    @if waline-translucent($global-background-color-dark) {
+      .wl-panel {
+        background: transparent;
+      }
+    }
   }
 
   // The browser's placeholder gray is too light on the editor, focused or not.
