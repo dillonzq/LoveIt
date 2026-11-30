@@ -58,6 +58,11 @@
   @if flatten($warning-background, $background) {
     $warning-background: flatten($warning-background, $background);
     $warning-color: readable-color($warning-color, ($warning-background,));
+  } @else {
+    // A runtime background: mix the amber in CSS, and use the text color of the
+    // page, which reads on the page background and so on a light tint of it.
+    $warning-background: color-mix(in srgb, $background, rgb(234 179 8) 14%);
+    $warning-color: $font;
   }
 
   --waline-color: #{readable-color($font, ($background, $surface))};

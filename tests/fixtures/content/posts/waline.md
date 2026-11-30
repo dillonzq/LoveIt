@@ -5,6 +5,9 @@ date: 2025-01-05
 url: /waline-评论/
 comment:
   enable: true
+  # The example site enables Valine; this page tests Waline alone.
+  valine:
+    enable: false
   waline:
     enable: true
     serverURL: https://waline.test

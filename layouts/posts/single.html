@@ -52,15 +52,17 @@
                 {{ dict "Class" "fas fa-pencil-alt" | partial "plugin/icon.html" }}&nbsp;{{ T "wordCount" .WordCount }}&nbsp;
                 {{ dict "Class" "far fa-clock" | partial "plugin/icon.html" }}&nbsp;{{ T "readingTime" .ReadingTime }}&nbsp;
                 {{- $comment := .Scratch.Get "comment" | default dict -}}
-                {{- if $comment.enable | and $comment.valine.enable | and $comment.valine.visitor -}}
+                {{- $waline := $comment.waline | default dict -}}
+                {{- /* Waline page views take the place of the Valine visitor count; see _partials/comment.html. */ -}}
+                {{- $walinePageview := and $waline.enable (eq $waline.pageview true) -}}
+                {{- if $comment.enable | and $comment.valine.enable | and $comment.valine.visitor | and (not $walinePageview) -}}
                     <span id="{{ .RelPermalink }}" class="leancloud_visitors" data-flag-title="{{ .Title }}">
                         {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span class=leancloud-visitors-count></span>&nbsp;{{ T "views" }}
                     </span>&nbsp;
                 {{- end -}}
                 {{- /* Waline fills in the counts of the current page; see assets/js/features/comment/waline.js. */ -}}
-                {{- $waline := $comment.waline | default dict -}}
                 {{- if $comment.enable | and $waline.enable -}}
-                    {{- if eq $waline.pageview true -}}
+                    {{- if $walinePageview -}}
                         <span class="waline-pageview">
                             {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span class="waline-pageview-count"></span>&nbsp;{{ T "views" }}
                         </span>&nbsp;

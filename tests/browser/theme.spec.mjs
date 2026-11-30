@@ -1217,6 +1217,23 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
     }
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data }) });
   });
+  // Records the options the theme passes to Waline: the UMD build fills in the object it assigns to window.Waline.
+  await page.addInitScript(() => {
+    window.walineCalls = [];
+    let waline;
+    Object.defineProperty(window, 'Waline', {
+      configurable: true,
+      set(value) { waline = value; },
+      get() {
+        return waline && new Proxy(waline, {
+          get(target, name) {
+            const value = target[name];
+            return typeof value === 'function' ? (...args) => (window.walineCalls.push([name, args[0]]), value(...args)) : value;
+          },
+        });
+      },
+    });
+  });
   await page.goto('/fuse/blog/waline-评论/');
   await expect(page.locator('script[src*="waline"]')).toHaveCount(1);
   await expect(page.locator('#waline .wl-card .wl-content').first()).toHaveText('Mocked comment');
@@ -1228,6 +1245,9 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
   await expect(page.locator('.post-meta .waline-comment-count')).toHaveText('2');
   await expect(page.locator('.post-meta a.waline-comment')).toHaveAttribute('href', '#comments');
   const path = '/fuse/blog/waline-评论/';
+  // Waline finds the comments by its own path, as before; the theme only decodes the path of the page views.
+  const calls = await page.evaluate(() => window.walineCalls.map(([name, options]) => [name, Object.keys(options).includes('path') ? options.path : null, options.pageview ?? null]));
+  expect(calls).toEqual([['init', null, null], ['pageviewCount', path, null]]);
   expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ path, lang: 'en' }) }));
   expect(requests).toContainEqual(expect.objectContaining({ method: 'POST', pathname: '/api/article', body: expect.objectContaining({ path, type: 'time', action: 'inc' }) }));
   expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ type: 'count', url: path }) }));
@@ -1236,32 +1256,44 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
   // Its buttons fade between colors; turn that off so the checks see the final ones.
   await page.addStyleTag({ content: '#waline, #waline * { transition: none !important; }' });
   const colors = () => page.locator('#waline').evaluate(element => {
-    // Resolves a CSS color (hex, rgb(), color-mix()) to [r, g, b] as the browser paints it.
+    // Resolves a CSS color (hex, rgb(), color-mix()) to [r, g, b, a] as the browser computes it.
     const probe = document.createElement('span');
     element.append(probe);
-    const rgb = value => {
+    const rgba = value => {
       probe.style.color = value;
-      return getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+      const [r, g, b, a = 1] = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number);
+      return [r, g, b, a];
     };
-    const luminance = color => color.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    const over = ([r, g, b, a], [br, bg, bb]) => [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a), 1];
+    // The background painted behind a node: its own and its ancestors' backgrounds, over white.
+    const painted = node => {
+      const layers = [];
+      for (let current = node; current; current = current.parentElement) layers.push(rgba(getComputedStyle(current).backgroundColor));
+      return layers.reverse().reduce((below, layer) => over(layer, below), [255, 255, 255, 1]);
+    };
+    const luminance = color => color.slice(0, 3).map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
       .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
     const contrast = (a, b) => {
-      const [la, lb] = [luminance(rgb(a)), luminance(rgb(b))];
+      const [la, lb] = [luminance(a), luminance(b)];
       return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
     };
     const variable = name => getComputedStyle(element).getPropertyValue(name).trim();
-    const placeholder = getComputedStyle(element.querySelector('.wl-editor'), '::placeholder').color;
+    // The placeholder as painted on the editor, in its current (focused or not) state.
+    const editor = element.querySelector('.wl-editor');
+    const style = getComputedStyle(editor, '::placeholder');
+    const [r, g, b, a] = rgba(style.color);
+    const background = painted(editor);
     const result = {
       background: variable('--waline-bg-color'),
       link: variable('--waline-theme-color'),
-      border: rgb(variable('--waline-border-color')).join(),
-      panelBorder: rgb(getComputedStyle(element.querySelector('.wl-panel')).borderTopColor).join(),
-      // The editor is on the page background, and on the lighter or darker one when focused.
-      placeholder: Math.min(contrast(placeholder, variable('--waline-bg-color')), contrast(placeholder, variable('--waline-bg-color-light'))),
+      border: rgba(variable('--waline-border-color')).join(),
+      panelBorder: rgba(getComputedStyle(element.querySelector('.wl-panel')).borderTopColor).join(),
+      placeholder: contrast(over([r, g, b, a * Number(style.opacity)], background), background),
     };
     probe.remove();
     return result;
   });
+  const editor = page.locator('#waline .wl-editor');
   for (const [theme, background, link] of [['light', '#fff', 'rgb(29, 111, 148)'], ['dark', '#292a2d', 'rgb(85, 189, 226)']]) {
     await page.evaluate(theme => document.body.setAttribute('theme', theme), theme);
     const { background: actualBackground, link: actualLink, border, panelBorder, placeholder } = await colors();
@@ -1269,10 +1301,56 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
     expect(actualLink).toBe(link);
     // The panel border follows the border color of the palette, not the one Waline resolved on :root.
     expect(panelBorder).toBe(border);
+    // The editor placeholder is readable on the editor, which changes background when focused.
     expect(placeholder).toBeGreaterThanOrEqual(4.5);
+    await editor.focus();
+    expect((await colors()).placeholder).toBeGreaterThanOrEqual(4.5);
+    await editor.blur();
     const { violations } = await new AxeBuilder({ page }).include('#waline').withRules(['color-contrast']).analyze();
     expect(violations.flatMap(violation => violation.nodes.map(node => node.target.join(' ')))).toEqual([]);
   }
+  expect(errors).toEqual([]);
+});
+
+test('Waline page views take the place of the Valine visitor count when both are enabled', async ({ page }) => {
+  const errors = [];
+  const articles = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route(/^https:\/\/waline\.test\//, route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.pathname === '/api/article') articles.push(request.method());
+    const data = url.pathname === '/api/article' ? [{ time: 42 }] : url.pathname === '/api/comment' && url.searchParams.has('path') ? { page: 1, totalPages: 0, pageSize: 10, count: 0, data: [] } : [];
+    route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data }) });
+  });
+  // A stand-in LeanCloud SDK for Valine, which records the classes Valine reads or writes.
+  await page.addInitScript(() => {
+    window.leancloudClasses = [];
+    class Query {
+      constructor(name) { window.leancloudClasses.push(typeof name === 'string' ? name : name?.className); }
+      static or() { return new Query(); }
+      static doCloudQuery() { return Promise.resolve({ results: [] }); }
+      doesNotExist() { return this; }
+      equalTo() { return this; }
+      containedIn() { return this; }
+      exists() { return this; }
+      addDescending() { return this; }
+      limit() { return this; }
+      skip() { return this; }
+      count() { return Promise.resolve(0); }
+      find() { return Promise.resolve([]); }
+    }
+    const Object = { extend: name => { window.leancloudClasses.push(name); return class { static className = name; }; } };
+    window.AV = { version: '4.0.0', applicationId: 'test', applicationKey: 'test', init() {}, Query, Object };
+  });
+  await page.goto('/fuse/blog/waline-valine/');
+  await expect(page.locator('#valine')).toHaveCount(1);
+  await expect(page.locator('.post-meta .waline-pageview-count')).toHaveText('42');
+  // One view count, counted once: by Waline, not also by Valine in the same Counter table.
+  await expect(page.locator('.post-meta .leancloud_visitors')).toHaveCount(0);
+  await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);
+  expect(articles).toEqual(['POST']);
+  expect(await page.evaluate(() => window.leancloudClasses)).not.toContain('Counter');
   expect(errors).toEqual([]);
 });
 

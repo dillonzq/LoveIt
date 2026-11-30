@@ -36,11 +36,14 @@ This file starts at 0.4.0. Older releases are described on the
 - Page views and comment counts from Waline: `pageview = true` and
   `comment = true` under `params.page.comment.waline` show the page views and
   the number of comments of a post in its post meta; the comment count links
-  to the comments. Page views are only counted while `pageview` is on. Both
-  look up the decoded path of the page, as Waline does for comments and as
-  Valine stored page views and comments, so a Waline server that uses the
-  data of Valine (in LeanCloud, or migrated from it) continues their counts,
-  also for paths outside ASCII.
+  to the comments. Page views are only counted while `pageview` is on, and
+  are counted by the decoded path of the page, as Valine stored them, so a
+  Waline server that uses the data of Valine (in LeanCloud, or migrated from
+  it) continues their counts, also for paths outside ASCII; the comments of
+  a page carry over the same way. A page visited at `.../index.html` is
+  counted under that path, where Valine dropped `index.html`. When Valine
+  with `visitor` and Waline with `pageview` are both enabled, only Waline
+  counts and shows the page views, so a visit is not counted twice.
 - A `value` field in `assets/data/deprecations.yml` deprecates a single value
   of an option; its warning ID ends with the value, for example
   `loveit-deprecated-params-search-type-lunr`.

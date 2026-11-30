@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import test from 'node:test';
+import * as sass from 'sass-embedded';
+import { root } from '../scripts/tools.mjs';
+
+// Compiles the theme stylesheet with the given variable overrides, as a site's _override.scss would.
+async function compile(overrides = '') {
+  const source = `${overrides}\n@import "style";\n`;
+  const { css } = await sass.compileStringAsync(source, {
+    loadPaths: [path.join(root, 'assets/css')],
+    logger: sass.Logger.silent,
+  });
+  return css;
+}
+
+// The --waline-* custom properties of the first rule with exactly this selector.
+function palette(css, selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const block = css.match(new RegExp(`(?:^|})\\s*${escaped}\\s*\\{([^}]*)\\}`))?.[1];
+  assert.ok(block, `no rule for ${selector}`);
+  return Object.fromEntries([...block.matchAll(/(--waline-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
+}
+
+const rgb = value => {
+  const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1];
+  if (hex) {
+    const full = hex.length === 3 ? [...hex].map(c => c + c).join('') : hex;
+    return [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16));
+  }
+  const channels = value.match(/^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/);
+  assert.ok(channels, `not an opaque color: ${value}`);
+  return channels.slice(1).map(Number);
+};
+const luminance = color => rgb(color).map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => {
+  const [la, lb] = [luminance(a), luminance(b)];
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+};
+
+// Every text color Waline draws from the palette, with the backgrounds it is drawn on.
+function assertReadable(colors, label) {
+  const pairs = [
+    ['--waline-color', ['--waline-bg-color', '--waline-bg-color-light']],
+    ['--waline-info-color', ['--waline-bg-color', '--waline-bg-color-light']],
+    ['--waline-light-grey', ['--waline-bg-color']],
+    ['--waline-dark-grey', ['--waline-bg-color']],
+    ['--waline-theme-color', ['--waline-bg-color', '--waline-bg-color-light']],
+    ['--waline-active-color', ['--waline-bg-color']],
+    ['--waline-badge-color', ['--waline-bg-color']],
+    ['--waline-white', ['--waline-theme-color', '--waline-active-color']],
+    ['--waline-bg-color', ['--waline-theme-color']],
+    ['--waline-warning-color', ['--waline-warning-bg-color']],
+    ['--waline-disable-color', ['--waline-disable-bg-color']],
+  ];
+  for (const [text, backgrounds] of pairs) {
+    for (const background of backgrounds) {
+      const ratio = contrast(colors[text], colors[background]);
+      assert.ok(ratio >= 4.5, `${label}: ${text} ${colors[text]} on ${background} ${colors[background]} is ${ratio.toFixed(2)}:1`);
+    }
+  }
+}
+
+test('Waline text keeps 4.5:1 contrast in both themes with the default colors', async () => {
+  const css = await compile();
+  assertReadable(palette(css, '#waline'), 'light');
+  assertReadable(palette(css, '[theme=dark] #waline'), 'dark');
+});
+
+test('Waline text keeps 4.5:1 contrast on a mid-gray background', async () => {
+  // No text color keeps 4.5:1 on both #777 and a darker shade of it, so the
+  // input and label backgrounds are lighter instead.
+  const css = await compile('$global-background-color: #777;');
+  const colors = palette(css, '#waline');
+  assert.ok(luminance(colors['--waline-bg-color-light']) > luminance('#777'));
+  assertReadable(colors, 'light');
+});
+
+test('Waline colors build from runtime values and keep the moderation notice opaque', async () => {
+  const css = await compile([
+    '$global-background-color: var(--site-background, #fff);',
+    '$global-background-color-dark: var(--site-background-dark, #292a2d);',
+    '$global-border-color: var(--site-border, #ddd);',
+    '$global-border-color-dark: var(--site-border-dark, #333);',
+  ].join('\n'));
+  for (const selector of ['#waline', '[theme=dark] #waline']) {
+    const colors = palette(css, selector);
+    assert.match(colors['--waline-bg-color-light'], /^color-mix\(in srgb, var\(--site-background/);
+    assert.match(colors['--waline-border-color'], /^color-mix\(in srgb, var\(--site-border/);
+    // A translucent amber would show whatever is under the notice; the mix paints it over the page color.
+    assert.match(colors['--waline-warning-bg-color'], /^color-mix\(in srgb, var\(--site-background[^)]*\), rgb\(234, 179, 8\) 14%\)$/);
+    assert.equal(colors['--waline-warning-color'], colors['--waline-color']);
+  }
+});

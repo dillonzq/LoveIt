@@ -687,6 +687,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         emoji = ["https://unpkg.com/@waline/emojis@1.4.0/tw-emoji"]
         # show the page views of a post in its post meta, counted by the Waline server
         # 在文章元信息中显示文章的浏览量, 由 Waline 服务端统计
+        # takes the place of the Valine visitor count when both are on
+        # 与 Valine 的 visitor 同时开启时, 代替 Valine 的浏览量
         pageview = false
         # show the comment count of a post in its post meta
         # 在文章元信息中显示文章的评论数
