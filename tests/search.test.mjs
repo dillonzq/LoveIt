@@ -110,11 +110,11 @@ test('an unknown engine fails without fetching an index', async () => {
 
 test('with the theme defaults, the bundled Fuse.js finds a word far into the content', async () => {
     const { readFileSync } = await import('node:fs');
-    const { root } = await import('../scripts/tools.mjs');
-    const section = readFileSync(new URL('../hugo.toml', import.meta.url), 'utf8').match(/\[params\.search\.fuse\]\n([\s\S]*?)\n\s*\[/)[1];
-    const fuseOpts = Object.fromEntries([...section.matchAll(/^\s*(\w+) = (.+)$/gm)].map(([, key, value]) => [key, JSON.parse(value)]));
+    // Line endings may be CRLF on some checkouts.
+    const section = readFileSync(new URL('../hugo.toml', import.meta.url), 'utf8').match(/\[params\.search\.fuse\]\r?\n([\s\S]*?)\r?\n\s*\[/)[1];
+    const fuseOpts = Object.fromEntries([...section.matchAll(/^\s*(\w+) = ([^\r\n]+?)\s*$/gm)].map(([, key, value]) => [key, JSON.parse(value)]));
     assert.equal(fuseOpts.ignoreLocation, true);
-    const { default: Fuse } = await import(new URL('assets/lib/fuse/fuse.min.mjs', `file://${root}/`).href);
+    const { default: Fuse } = await import(new URL('../assets/lib/fuse/fuse.min.mjs', import.meta.url).href);
     const content = `${'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(20)}The transponder answers.`;
     const client = new SearchClient({ type: 'fuse', fuseIndexURL: '/index.json', fuseOpts }, {
         fetcher: async () => ({ ok: true, json: async () => [{ uri: '/post/', title: 'Post', content }] }),
