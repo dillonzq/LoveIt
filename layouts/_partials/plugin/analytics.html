@@ -57,11 +57,25 @@
 
 {{- /* Goat Counter */ -}}
 {{- with $analytics.goatCounter.code -}}
+    {{- /* GoatCounter counts a page under the path of its canonical link on the same host. */ -}}
+    {{- /* A page whose canonicalURL is another page keeps its own path, as without one. */ -}}
+    {{- $ownPath := "" -}}
+    {{- if ne (partial "function/canonical.html" $) $.Permalink -}}
+        {{- $ownPath = $.RelPermalink -}}
+    {{- end -}}
+    {{- with $ownPath -}}
+        <script>window.goatcounter = { path: {{ . }} };</script>
+    {{- end -}}
     <script>
         let r = new XMLHttpRequest();
         let views = document.getElementById("page-views");
 
         var get_path = function() {
+            var own = {{ $ownPath }};
+            if (own) {
+                if (own.endsWith('/')) own = own.slice(0, -1);
+                return own || '/';
+            }
             var loc = location,
                 c = document.querySelector('link[rel="canonical"][href]')
             if (c) {  // May be relative or point to different domain.

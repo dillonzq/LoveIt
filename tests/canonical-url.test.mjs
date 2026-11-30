@@ -95,6 +95,10 @@ function build(binary, site) {
     'weight = 2',
     '[languages.fr]',
     'weight = 3',
+    '[params.analytics]',
+    'enable = true',
+    '[params.analytics.goatCounter]',
+    'code = "loveit"',
   ].join('\n'));
   return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
 }
@@ -137,6 +141,15 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     const line = metaLine(html);
     assert.ok(line, 'the post shows where it was first published');
     assert.match(line, /Originally published at <a href="?https:\/\/medium\.com\/@someone\/hello-%E4%BD%A0-\(123\)\?source=rss&amp;x=&#39;1&#39;&amp;lt;"? rel="?noopener noreferrer"? target="?_blank"?>medium\.com<\/a>/);
+
+    // GoatCounter counts the post under its own path, not under the canonical link.
+    const goatCounter = html => html.match(/window\.goatcounter = \{ path: "([^"]*)" \};/)?.[1];
+    const ownPath = html => html.match(/var own = "([^"]*)"/)?.[1];
+    assert.equal(goatCounter(html), '/blog/posts/syndicated/');
+    assert.equal(ownPath(html), '/blog/posts/syndicated/');
+    // Other pages keep the default of GoatCounter: the path of their canonical link.
+    assert.equal(goatCounter(page('plain')), undefined);
+    assert.equal(ownPath(page('plain')), '');
 
     // linkToCanonical: false keeps the canonical URL and hides the line.
     html = page('hidden-link');

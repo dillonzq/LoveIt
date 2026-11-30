@@ -39,11 +39,12 @@ This file starts at 0.4.0. Older releases are described on the
   `og:url` and the `url` and `mainEntityOfPage` of the structured data, and
   the page and its hreflang links are left out of the sitemap. A post shows
   "Originally published at" with a link to the original under its title,
-  unless `linkToCanonical = false` in `params.page` or the front matter. An
-  empty value keeps the permalink. A value that is not the http(s) URL of a
-  page on a domain name (not an IP address, with no user or fragment,
-  Punycode for an internationalized domain name and the other non-ASCII
-  characters percent-encoded), or one on the home page, a section or a
+  unless `linkToCanonical = false` in `params.page` or the front matter.
+  GoatCounter keeps counting the page under its own path. An empty value
+  keeps the permalink. A value that is not the http(s) URL of a page on a
+  domain name (not an IP address, with no user or fragment, Punycode for an
+  internationalized domain name and the other non-ASCII characters
+  percent-encoded), or a nonempty value on the home page, a section or a
   taxonomy, prints a build warning (`loveit-canonical-url`) and the
   permalink is used.
 - A `value` field in `assets/data/deprecations.yml` deprecates a single value
