@@ -46,7 +46,9 @@
             {{- $portValid := or (not $url.Port) (and $port (le (len $port) 5) (le (int $port) 65535)) -}}
             {{- /* Labels of letters, digits and inner hyphens; a user name or password is no part of a public URL. */ -}}
             {{- $hostValid := findRE `^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)*[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.?(:[0-9]+)?$` ($url.Host | default "") -}}
-            {{- if and (in (slice "https" "http") $url.Scheme) $hostValid $portValid (not $url.User) -}}
+            {{- /* A last label of digits, or 0x and hexadecimal digits, makes the host an IPv4 address in browsers, not a domain name. */ -}}
+            {{- $ipv4 := findRE `(^|\.)([0-9]+|0[xX][0-9A-Fa-f]*)\.?$` ($url.Hostname | default "") -}}
+            {{- if and (in (slice "https" "http") $url.Scheme) $hostValid (not $ipv4) $portValid (not $url.User) -}}
                 {{- $host := lower $url.Hostname -}}
                 {{- if and $port (ne $port (cond (eq $url.Scheme "https") "443" "80")) -}}
                     {{- $host = printf "%s:%s" $host $port -}}

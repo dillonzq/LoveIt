@@ -34,6 +34,10 @@ const invalid = {
   'bad-ipv6': 'https://[1:2:3]/hello',
   'bracket-ipv4': 'https://[127.0.0.1]/hello',
   label: 'https://-example.com/hello',
+  // An IPv4 address, valid or not, in any of the forms browsers read.
+  ipv4: 'https://192.0.2.1/hello',
+  'bad-ipv4': 'https://999.999.999.999/a',
+  'hex-ipv4': 'https://example.0x1F./a',
   // An internationalized domain name is written in Punycode.
   'escaped-host': 'https://%C3%A9.example/article',
   credentials: 'https://user:secret@example.com/hello',
@@ -87,7 +91,9 @@ function build(binary, site) {
   return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
 }
 
-const decode = value => value?.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&#43;', '+').replaceAll('&#34;', '"');
+// One pass, so "&amp;lt;" is decoded to "&lt;", not "<".
+const entities = { '&amp;': '&', '&#39;': "'", '&#43;': '+', '&#34;': '"', '&lt;': '<', '&gt;': '>' };
+const decode = value => value?.replace(/&(amp|#39|#43|#34|lt|gt);/g, entity => entities[entity]);
 const attribute = (html, pattern) => decode(html.match(pattern)?.slice(1).find(value => value !== undefined));
 const canonical = html => attribute(html, /<link rel="?canonical"? href=(?:"([^"]*)"|([^\s>]*))/);
 const ogURL = html => attribute(html, /<meta property="?og:url"? content=(?:"([^"]*)"|([^\s>]*))/);
@@ -148,8 +154,8 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     for (const name of Object.keys(invalid)) {
       assert.match(output, new RegExp(`WARN.*The canonicalURL of "posts/invalid-${name}\\.md" \\(en\\) is not the http\\(s\\) URL`), name);
     }
-    for (const file of ['bad.md', 'bad.de.md']) {
-      assert.match(output, new RegExp(`WARN.*The canonicalURL of "posts/${file.replaceAll('.', '\\.')}" \\((en|de)\\) is not the http\\(s\\) URL`), file);
+    for (const [file, lang] of [['bad.md', 'en'], ['bad.de.md', 'de']]) {
+      assert.match(output, new RegExp(`WARN.*The canonicalURL of "posts/${file.replaceAll('.', '\\.')}" \\(${lang}\\) is not the http\\(s\\) URL`), file);
     }
     assert.equal(output.split('is not the http(s) URL').length - 1, Object.keys(invalid).length + 2);
     assert.doesNotMatch(output, /secret/);
@@ -207,6 +213,38 @@ test('canonicalURL naming the permalink keeps the page when baseURL has the defa
       assert.equal(canonical(html), permalink, name);
       assert.equal(metaLine(html), undefined, name);
       assert.ok(sitemap.has(permalink), name);
+    }
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test('translations with the same file path in their content directories warn once each', async () => {
+  const { binary } = await getHugo();
+  const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-canonical-lang-'));
+  try {
+    const site = path.join(temporary, 'site');
+    for (const lang of ['en', 'de']) {
+      mkdirSync(path.join(site, 'content', lang, 'posts'), { recursive: true });
+      writeFileSync(path.join(site, 'content', lang, 'posts/shared.md'), front('shared', 'canonicalURL: nope\n'));
+    }
+    writeFileSync(path.join(site, 'hugo.toml'), [
+      'baseURL = "https://example.org/"',
+      `theme = ${JSON.stringify(path.basename(root))}`,
+      `themesDir = ${JSON.stringify(path.dirname(root))}`,
+      'defaultContentLanguage = "en"',
+      '[languages.en]',
+      'contentDir = "content/en"',
+      'weight = 1',
+      '[languages.de]',
+      'contentDir = "content/de"',
+      'weight = 2',
+    ].join('\n'));
+    const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const output = result.stdout + result.stderr;
+    for (const lang of ['en', 'de']) {
+      assert.equal(output.split(`The canonicalURL of "posts/shared.md" (${lang}) is not the http(s) URL`).length - 1, 1, lang);
     }
   } finally {
     rmSync(temporary, { recursive: true, force: true });

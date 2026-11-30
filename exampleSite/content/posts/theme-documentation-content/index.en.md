@@ -176,8 +176,9 @@ seo:
   It replaces the permalink of the page in `<link rel="canonical">`, `og:url` and the structured data, telling search engines which URL you prefer them to show;
   they may still choose another one. A canonical URL other than the permalink also leaves the page out of the sitemap,
   and shows "Originally published at" with a link to it under the title of a post (see `linkToCanonical`).
-  It must be an http(s) URL on a domain name, with no user or fragment: write an internationalized domain name in Punycode,
+  It must be an http(s) URL on a domain name, not an IP address, with no user or fragment: write an internationalized domain name in Punycode,
   and percent-encode the other non-ASCII characters and spaces, as a browser does when you copy a URL from its address bar.
+  If the domain name of your site is internationalized, write `baseURL` in Punycode as well, so that a `canonicalURL` naming the page itself is recognized.
   An empty value keeps the permalink; any other value, or one on the home page, a section or a taxonomy, prints a build warning and is not used.
 
 * **tags**: the tags for the content.
