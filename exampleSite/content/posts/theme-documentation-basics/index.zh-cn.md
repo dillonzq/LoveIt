@@ -768,7 +768,8 @@ enableEmoji = true
         # 表情预设, 为空时使用 Waline 的默认值
         emoji = []
         # {{< version 0.4.3 >}} 在文章元信息中显示文章的浏览量, 由 Waline 服务端统计
-        # Waline 服务端使用 Valine 的数据 (LeanCloud 中的, 或从中迁移的) 时, 会接着原来的计数
+        # 浏览量按解码后的页面路径查找, 与 Valine 的存储方式相同, 因此 Waline 服务端保留 Valine 的 Counter 表
+        # (仍在 LeanCloud 中, 或与评论一起迁移) 时, 会接着原来的计数
         # 同时开启 Valine 的 "visitor" 时, 只由 Waline 统计和显示浏览量
         pageview = false
         # {{< version 0.4.3 >}} 在文章元信息中显示文章的评论数

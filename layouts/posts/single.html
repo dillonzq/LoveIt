@@ -60,17 +60,19 @@
                         {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span class=leancloud-visitors-count></span>&nbsp;{{ T "views" }}
                     </span>&nbsp;
                 {{- end -}}
-                {{- /* Waline fills in the counts of the current page; see assets/js/features/comment/waline.js. */ -}}
+                {{- /* Waline fills in the counts of the current page and shows them; see assets/js/features/comment/waline.js. */ -}}
                 {{- if $comment.enable | and $waline.enable -}}
                     {{- if $walinePageview -}}
-                        <span class="waline-pageview">
-                            {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span class="waline-pageview-count"></span>&nbsp;{{ T "views" }}
-                        </span>&nbsp;
+                        <span class="waline-pageview" hidden>
+                            {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span data-count></span>&nbsp;{{ T "views" }}&nbsp;
+                        </span>
                     {{- end -}}
                     {{- if eq $waline.comment true -}}
-                        <a href="#comments" class="waline-comment">
-                            {{ dict "Class" "far fa-comment" | partial "plugin/icon.html" }}&nbsp;<span class="waline-comment-count"></span>&nbsp;{{ T "comments" }}
-                        </a>&nbsp;
+                        <span class="waline-comment" hidden>
+                            <a href="#comments">
+                                {{- dict "Class" "far fa-comment" | partial "plugin/icon.html" }}&nbsp;<span data-count></span>&nbsp;{{ T "comments" -}}
+                            </a>&nbsp;
+                        </span>
                     {{- end -}}
                 {{- end -}}
             </div>

@@ -47,7 +47,14 @@
 // $shift is the lightness step from the page background to the input, code and
 // label backgrounds: darker in the light theme, lighter in the dark one.
 @mixin waline-colors($background, $font, $secondary, $link, $link-hover, $border, $shift) {
-  $surface: waline-shade($background, $shift);
+  // Text sits on the page background and on $surface. Sass cannot check a runtime
+  // background (var()), so text then sits on the page background only, where the
+  // colors of the site already read; the shaded $hover only backs icons and
+  // disabled buttons.
+  $surface: $background;
+  @if is-sass-color($background) {
+    $surface: waline-shade($background, $shift);
+  }
   $hover: waline-shade($background, $shift * 2.5);
   $secondary: readable-color($secondary, ($background, $surface));
   $link: readable-color($link, ($background, $surface));
@@ -59,9 +66,9 @@
     $warning-background: flatten($warning-background, $background);
     $warning-color: readable-color($warning-color, ($warning-background,));
   } @else {
-    // A runtime background: mix the amber in CSS, and use the text color of the
-    // page, which reads on the page background and so on a light tint of it.
-    $warning-background: color-mix(in srgb, $background, rgb(234 179 8) 14%);
+    // A runtime background: the notice keeps the page background and text color,
+    // and stands apart by its dashed border, in the text color.
+    $warning-background: $background;
     $warning-color: $font;
   }
 
@@ -110,6 +117,14 @@
   .wl-input::placeholder {
     color: var(--waline-info-color);
     opacity: 1;
+  }
+
+  // Waline removes the focus outline of the editor and the nickname, email and
+  // website fields, and only shades their background, slightly or not at all.
+  .wl-editor:focus-visible,
+  .wl-input:focus-visible {
+    outline: 2px solid var(--waline-theme-color);
+    outline-offset: -2px;
   }
 }
 

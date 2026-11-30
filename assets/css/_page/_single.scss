@@ -30,6 +30,11 @@
 
     span {
       display: inline-block;
+
+      // Counts that a script shows once they load, such as those of Waline.
+      &[hidden] {
+        display: none;
+      }
     }
 
     [theme=dark] & {

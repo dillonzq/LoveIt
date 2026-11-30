@@ -77,7 +77,7 @@ test('Waline text keeps 4.5:1 contrast on a mid-gray background', async () => {
   assertReadable(colors, 'light');
 });
 
-test('Waline colors build from runtime values and keep the moderation notice opaque', async () => {
+test('Waline colors build from runtime values and keep text on the page background', async () => {
   const css = await compile([
     '$global-background-color: var(--site-background, #fff);',
     '$global-background-color-dark: var(--site-background-dark, #292a2d);',
@@ -86,10 +86,14 @@ test('Waline colors build from runtime values and keep the moderation notice opa
   ].join('\n'));
   for (const selector of ['#waline', '[theme=dark] #waline']) {
     const colors = palette(css, selector);
-    assert.match(colors['--waline-bg-color-light'], /^color-mix\(in srgb, var\(--site-background/);
-    assert.match(colors['--waline-border-color'], /^color-mix\(in srgb, var\(--site-border/);
-    // A translucent amber would show whatever is under the notice; the mix paints it over the page color.
-    assert.match(colors['--waline-warning-bg-color'], /^color-mix\(in srgb, var\(--site-background[^)]*\), rgb\(234, 179, 8\) 14%\)$/);
+    // Sass cannot check contrast on a runtime background, so every background that Waline
+    // draws text on is the page background, where the text colors of the site read.
+    for (const name of ['--waline-bg-color-light', '--waline-info-bg-color', '--waline-bq-color', '--waline-warning-bg-color']) {
+      assert.equal(colors[name], colors['--waline-bg-color'], `${selector} ${name}`);
+    }
     assert.equal(colors['--waline-warning-color'], colors['--waline-color']);
+    // Borders and hover states, which carry no text, are still shaded in CSS.
+    assert.match(colors['--waline-border-color'], /^color-mix\(in srgb, var\(--site-border/);
+    assert.match(colors['--waline-bg-color-hover'], /^color-mix\(in srgb, var\(--site-background/);
   }
 });

@@ -767,7 +767,8 @@ enableEmoji = true
         # emoji presets, the Waline default is used when empty
         emoji = []
         # {{< version 0.4.3 >}} show the page views of a post in its post meta, counted by the Waline server
-        # a Waline server that uses the data of Valine (in LeanCloud, or migrated from it) continues its counts
+        # page views are looked up by the decoded path of the page, as Valine stored them, so a Waline server
+        # that keeps the Counter table of Valine (in LeanCloud, or migrated with the comments) continues its counts
         # when Valine "visitor" is also on, only Waline counts and shows the page views
         pageview = false
         # {{< version 0.4.3 >}} show the comment count of a post in its post meta
