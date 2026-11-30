@@ -5,12 +5,17 @@ import * as sass from 'sass-embedded';
 import { root } from '../scripts/tools.mjs';
 
 // Compiles the theme stylesheet with the given variable overrides, as a site's _override.scss would.
+// Fails on a warning, as a site build with --panicOnWarning does.
 async function compile(overrides = '') {
   const source = `${overrides}\n@import "style";\n`;
+  const warnings = [];
   const { css } = await sass.compileStringAsync(source, {
     loadPaths: [path.join(root, 'assets/css')],
-    logger: sass.Logger.silent,
+    // The theme's stylesheets are written with @import.
+    silenceDeprecations: ['import'],
+    logger: { warn: message => warnings.push(message), debug() {} },
   });
+  assert.deepEqual(warnings, []);
   return css;
 }
 
@@ -111,4 +116,18 @@ test('Waline keeps text on the page background when a text color is a runtime va
       assert.equal(colors[name], colors['--waline-bg-color'], `${selector} ${name}`);
     }
   }
+});
+
+test('Waline keeps the colors of the site on a translucent background', async () => {
+  // How a translucent background looks depends on what is under it, so Sass cannot compute
+  // contrast on it: the text keeps the colors of the site, on the page background.
+  const css = await compile('$global-background-color: rgba(0, 0, 0, .1);');
+  const colors = palette(css, '#waline');
+  assert.equal(colors['--waline-color'], '#161209');
+  assert.equal(colors['--waline-info-color'], '#666670');
+  assert.equal(colors['--waline-theme-color'], '#1d6f94');
+  for (const name of ['--waline-bg-color-light', '--waline-info-bg-color', '--waline-warning-bg-color']) {
+    assert.equal(colors[name], colors['--waline-bg-color'], name);
+  }
+  assert.equal(colors['--waline-warning-color'], '#161209');
 });

@@ -1210,6 +1210,8 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
     if (url.pathname === '/api/comment' && params.path) {
       // The second comment awaits moderation, which only its author sees, with a notice.
       data = { page: 1, totalPages: 1, pageSize: 10, count: 2, data: [comment('1', 'Mocked comment'), comment('2', 'Pending comment', { status: 'waiting' })] };
+    } else if (url.pathname === '/api/comment' && request.method() === 'POST') {
+      data = comment('3', 'New comment');
     } else if (url.pathname === '/api/article') {
       data = [{ time: 42 }];
     }
@@ -1221,8 +1223,9 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
   await expect(page.locator('#waline .wl-card .wl-content').first()).toHaveText('Mocked comment');
   await expect(page.locator('#waline .wl-warning')).toHaveCount(1);
 
-  // The post meta shows the page views and comment count of the page. Like the comments, they are
-  // looked up by the path decoded once, as Valine stored them: %25 becomes %, and no more.
+  // The post meta shows the page views of the page, counted by the path decoded once, as Waline looks up
+  // the comments and as Valine stored them: %25 becomes %, and no more. The comment count is the one the
+  // widget shows, so the comments load once.
   await expect(page.locator('.post-meta .waline-pageview [data-count]')).toHaveText('42');
   await expect(page.locator('.post-meta .waline-pageview')).toBeVisible();
   await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('2');
@@ -1230,9 +1233,8 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
   const path = '/fuse/blog/waline-评论-%2541/';
   expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ path, lang: 'en' }) }));
   expect(requests).toContainEqual(expect.objectContaining({ method: 'POST', pathname: '/api/article', body: expect.objectContaining({ path, type: 'time', action: 'inc' }) }));
-  // The comment count is the count of the comment list, which takes a single path.
-  expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ path, pageSize: '1', page: '1' }) }));
   expect(requests.filter(request => request.pathname === '/api/article')).toHaveLength(1);
+  expect(requests.filter(request => request.pathname === '/api/comment' && request.method === 'GET')).toHaveLength(1);
 
   // Waline takes the colors of the theme, and its text keeps at least 4.5:1 contrast in both themes.
   // Its buttons fade between colors; turn that off so the checks see the final ones.
@@ -1291,6 +1293,12 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
     const { violations } = await new AxeBuilder({ page }).include('#waline').withRules(['color-contrast']).analyze();
     expect(violations.flatMap(violation => violation.nodes.map(node => node.target.join(' ')))).toEqual([]);
   }
+
+  // A new comment is counted in the post meta as in the widget.
+  await editor.fill('New comment');
+  await page.locator('#waline .wl-btn.primary').click();
+  await expect(page.locator('#waline .wl-count .wl-num')).toHaveText('3');
+  await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('3');
   expect(errors).toEqual([]);
 });
 
@@ -1300,13 +1308,15 @@ test('Waline counts stay hidden when they cannot be loaded', async ({ page }) =>
   await page.route(/^https:\/\/emoji\.test\//, route => route.abort());
   await page.route(/^https:\/\/waline\.test\//, route => {
     const url = new URL(route.request().url());
-    if (url.pathname === '/api/article' || url.searchParams.get('pageSize') === '1') return route.abort();
+    if (url.pathname === '/api/article' || url.searchParams.has('path')) return route.abort();
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data: { page: 1, totalPages: 0, pageSize: 10, count: 0, data: [] } }) });
   });
   const failed = page.waitForEvent('requestfailed', request => request.url().includes('/api/article'));
   await page.goto('/fuse/blog/waline-评论-%252541/');
   await failed;
   await expect(page.locator('#waline .wl-panel')).toBeVisible();
+  // The widget offers to reload the comments it could not load.
+  await expect(page.locator('#waline .wl-operation')).toBeVisible();
   await expect(page.locator('.post-meta .waline-pageview')).toBeHidden();
   await expect(page.locator('.post-meta .waline-comment')).toBeHidden();
   expect(errors).toEqual([]);
@@ -1347,6 +1357,9 @@ test('Waline page views take the place of the Valine visitor count when both are
   await page.goto('/fuse/blog/waline-valine/');
   await expect(page.locator('#valine')).toHaveCount(1);
   await expect(page.locator('.post-meta .waline-pageview [data-count]')).toHaveText('42');
+  // With no comments yet, the widget shows none and the post meta shows 0.
+  await expect(page.locator('#waline .wl-empty')).toBeVisible();
+  await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('0');
   // One view count, counted once: by Waline, not also by Valine in the same Counter table.
   await expect(page.locator('.post-meta .leancloud_visitors')).toHaveCount(0);
   await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);

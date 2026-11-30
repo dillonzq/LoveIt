@@ -10,6 +10,7 @@ comment:
     enable: true
     serverURL: https://waline.test
     pageview: true
+    comment: true
 ---
 
 Both comment systems are enabled, and Waline counts the page views.

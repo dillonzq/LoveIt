@@ -1,4 +1,5 @@
 @use "sass:color";
+@use "sass:list";
 @use "sass:math";
 
 #comments {
@@ -40,6 +41,23 @@
   @return $shade;
 }
 
+// Whether Sass can compute contrast with a color: an opaque color, not a runtime
+// value such as var() or a translucent color, whose look depends on what is under it.
+@function waline-opaque($color) {
+  @return is-sass-color($color) and color.channel($color, "alpha") == 1;
+}
+
+// readable-color() where Sass can compute the contrast, and $color as it is otherwise.
+@function waline-readable($color, $backgrounds) {
+  @each $value in list.join(($color,), $backgrounds) {
+    @if not waline-opaque($value) {
+      @return $color;
+    }
+  }
+
+  @return readable-color($color, $backgrounds);
+}
+
 // Waline colors, from the colors of the theme. Waline reads them from --waline-*
 // custom properties, which it sets on :root and, in the dark theme, on
 // body[theme=dark]; set on #waline, these take precedence. Text colors are
@@ -47,33 +65,33 @@
 // $shift is the lightness step from the page background to the input, code and
 // label backgrounds: darker in the light theme, lighter in the dark one.
 @mixin waline-colors($background, $font, $secondary, $link, $link-hover, $border, $shift) {
-  // Text sits on the page background and on $surface. Sass cannot check a runtime
-  // color (var()), so when the background or a text color is one, text sits on the
-  // page background only, where the colors of the site already read; the shaded
-  // $hover only backs icons and disabled buttons.
+  // Text sits on the page background and on $surface. When Sass cannot compute the
+  // contrast of the background or a text color (a runtime or translucent color), text
+  // sits on the page background only, in the colors of the site, which read there;
+  // the shaded $hover only backs icons and disabled buttons.
   $surface: $background;
-  @if is-sass-color($background) and is-sass-color($font) and is-sass-color($secondary)
-    and is-sass-color($link) and is-sass-color($link-hover) {
+  @if waline-opaque($background) and waline-opaque($font) and waline-opaque($secondary)
+    and waline-opaque($link) and waline-opaque($link-hover) {
     $surface: waline-shade($background, $shift);
   }
   $hover: waline-shade($background, $shift * 2.5);
-  $secondary: readable-color($secondary, ($background, $surface));
-  $link: readable-color($link, ($background, $surface));
-  $link-hover: readable-color($link-hover, ($background, $surface));
+  $secondary: waline-readable($secondary, ($background, $surface));
+  $link: waline-readable($link, ($background, $surface));
+  $link-hover: waline-readable($link-hover, ($background, $surface));
   // The notice on a comment awaiting moderation: Waline's amber, painted over the page.
   $warning-background: rgb(234 179 8 / 14%);
   $warning-color: #915930;
-  @if flatten($warning-background, $background) {
+  @if waline-opaque($background) {
     $warning-background: flatten($warning-background, $background);
     $warning-color: readable-color($warning-color, ($warning-background,));
   } @else {
-    // A runtime background: the notice keeps the page background and text color,
-    // and stands apart by its dashed border, in the text color.
+    // The notice keeps the page background and text color, and stands apart by its
+    // dashed border, in the text color.
     $warning-background: $background;
     $warning-color: $font;
   }
 
-  --waline-color: #{readable-color($font, ($background, $surface))};
+  --waline-color: #{waline-readable($font, ($background, $surface))};
   --waline-bg-color: #{$background};
   --waline-bg-color-light: #{$surface};
   --waline-bg-color-hover: #{$hover};
@@ -84,14 +102,14 @@
   --waline-theme-color: #{$link};
   --waline-active-color: #{$link-hover};
   // Text on the submit button and on the vote count of a chosen reaction.
-  --waline-white: #{readable-color($background, ($link, $link-hover))};
+  --waline-white: #{waline-readable($background, ($link, $link-hover))};
   --waline-badge-color: #{$link};
   // The nickname, dates, word count, sort order, browser and system labels.
   --waline-dark-grey: #{$secondary};
   --waline-light-grey: #{$secondary};
   --waline-info-color: #{$secondary};
   --waline-info-bg-color: #{$surface};
-  --waline-disable-color: #{readable-color($secondary, ($hover,))};
+  --waline-disable-color: #{waline-readable($secondary, ($hover,))};
   --waline-disable-bg-color: #{$hover};
   --waline-warning-color: #{$warning-color};
   --waline-warning-bg-color: #{$warning-background};
