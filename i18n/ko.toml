@@ -182,6 +182,9 @@ other = "읽는데 약 {{ .Count }}분"
 [views]
 other = "조회"
 
+[comments]
+other = "댓글"
+
 [author]
 other = "저자"
 

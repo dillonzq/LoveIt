@@ -182,6 +182,9 @@ other = "{{ .Count }} minutos"
 [views]
 other = "vistas"
 
+[comments]
+other = "comentarios"
+
 [author]
 other = "Autor"
 

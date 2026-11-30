@@ -1195,28 +1195,185 @@ test('ECharts renders with the site themes and re-renders on theme switch', asyn
   expect(errors).toEqual([]);
 });
 
-test('Waline loads its UMD build, renders comments and follows the dark theme', async ({ page }) => {
+test('Waline loads its UMD build, renders comments and counts, and follows the dark theme', async ({ page }) => {
   const errors = [];
   const requests = [];
+  let failList = false;
   page.on('pageerror', error => errors.push(error.message));
   await page.route(/^https:\/\/emoji\.test\//, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ name: 'twemoji', prefix: '', type: 'png', icon: '1f603', items: ['1f603'] }) }));
   await page.route(/^https:\/\/waline\.test\//, route => {
-    const url = new URL(route.request().url());
-    requests.push(`${url.pathname}?${url.searchParams.get('lang')}`);
-    const data = url.pathname === '/api/comment' && url.searchParams.has('path')
-      ? { page: 1, totalPages: 1, pageSize: 10, count: 1, data: [{ objectId: '1', nick: 'Mocked visitor', comment: '<p>Mocked comment</p>', time: Date.UTC(2025, 0, 5), link: '', avatar: '', like: 0, children: [] }] }
-      : [];
+    const request = route.request();
+    const url = new URL(request.url());
+    const params = Object.fromEntries(url.searchParams);
+    requests.push({ method: request.method(), pathname: url.pathname, params, body: request.postDataJSON() });
+    const comment = (objectId, text, extra = {}) => ({ objectId, nick: 'Mocked visitor', comment: `<p>${text}</p>`, time: Date.UTC(2025, 0, 5), link: '', avatar: '', like: 0, children: [], ...extra });
+    let data = [];
+    if (url.pathname === '/api/comment' && params.path && failList) return route.abort();
+    if (url.pathname === '/api/comment' && params.path) {
+      // The second comment awaits moderation, which only its author sees, with a notice.
+      data = { page: 1, totalPages: 1, pageSize: 10, count: 2, data: [comment('1', 'Mocked comment'), comment('2', 'Pending comment', { status: 'waiting' })] };
+    } else if (url.pathname === '/api/comment' && request.method() === 'POST') {
+      data = comment('3', 'New comment');
+    } else if (url.pathname === '/api/article') {
+      data = [{ time: 42 }];
+    }
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data }) });
   });
-  await page.goto('/fuse/blog/waline/');
+  // The page is published at waline-评论-%2541/, so the browser escapes its % again.
+  await page.goto('/fuse/blog/waline-评论-%252541/');
   await expect(page.locator('script[src*="waline"]')).toHaveCount(1);
-  await expect(page.locator('#waline .wl-card .wl-content')).toHaveText('Mocked comment');
-  expect(requests).toContain('/api/comment?en');
-  const background = () => page.locator('#waline').evaluate(element => getComputedStyle(element).getPropertyValue('--waline-bg-color').trim());
-  await page.evaluate(() => document.body.setAttribute('theme', 'light'));
-  expect(await background()).toBe('#fff');
-  await page.evaluate(() => document.body.setAttribute('theme', 'dark'));
-  expect(await background()).toBe('#1e1e1e');
+  await expect(page.locator('#waline .wl-card .wl-content').first()).toHaveText('Mocked comment');
+  await expect(page.locator('#waline .wl-warning')).toHaveCount(1);
+
+  // The post meta shows the page views of the page, counted by the path decoded once, as Waline looks up
+  // the comments and as Valine stored them: %25 becomes %, and no more. The comment count is the one the
+  // widget shows, so the comments load once.
+  await expect(page.locator('.post-meta .waline-pageview [data-count]')).toHaveText('42');
+  await expect(page.locator('.post-meta .waline-pageview')).toBeVisible();
+  await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('2');
+  await expect(page.locator('.post-meta .waline-comment a')).toHaveAttribute('href', '#comments');
+  const path = '/fuse/blog/waline-评论-%2541/';
+  expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ path, lang: 'en' }) }));
+  expect(requests).toContainEqual(expect.objectContaining({ method: 'POST', pathname: '/api/article', body: expect.objectContaining({ path, type: 'time', action: 'inc' }) }));
+  expect(requests.filter(request => request.pathname === '/api/article')).toHaveLength(1);
+  expect(requests.filter(request => request.pathname === '/api/comment' && request.method === 'GET')).toHaveLength(1);
+
+  // Waline takes the colors of the theme, and its text keeps at least 4.5:1 contrast in both themes.
+  // Its buttons fade between colors; turn that off so the checks see the final ones.
+  await page.addStyleTag({ content: '#waline, #waline * { transition: none !important; }' });
+  const colors = () => page.locator('#waline').evaluate(element => {
+    // Resolves a CSS color (hex, rgb(), color-mix()) to [r, g, b, a] as the browser computes it.
+    const probe = document.createElement('span');
+    element.append(probe);
+    const rgba = value => {
+      probe.style.color = value;
+      const [r, g, b, a = 1] = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number);
+      return [r, g, b, a];
+    };
+    const over = ([r, g, b, a], [br, bg, bb]) => [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a), 1];
+    // The background painted behind a node: its own and its ancestors' backgrounds, over white.
+    const painted = node => {
+      const layers = [];
+      for (let current = node; current; current = current.parentElement) layers.push(rgba(getComputedStyle(current).backgroundColor));
+      return layers.reverse().reduce((below, layer) => over(layer, below), [255, 255, 255, 1]);
+    };
+    const luminance = color => color.slice(0, 3).map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const contrast = (a, b) => {
+      const [la, lb] = [luminance(a), luminance(b)];
+      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    };
+    const variable = name => getComputedStyle(element).getPropertyValue(name).trim();
+    // The placeholder as painted on the editor, in its current (focused or not) state.
+    const editor = element.querySelector('.wl-editor');
+    const style = getComputedStyle(editor, '::placeholder');
+    const [r, g, b, a] = rgba(style.color);
+    const background = painted(editor);
+    const result = {
+      background: variable('--waline-bg-color'),
+      link: variable('--waline-theme-color'),
+      border: rgba(variable('--waline-border-color')).join(),
+      panelBorder: rgba(getComputedStyle(element.querySelector('.wl-panel')).borderTopColor).join(),
+      placeholder: contrast(over([r, g, b, a * Number(style.opacity)], background), background),
+    };
+    probe.remove();
+    return result;
+  });
+  const editor = page.locator('#waline .wl-editor');
+  for (const [theme, background, link] of [['light', '#fff', 'rgb(29, 111, 148)'], ['dark', '#292a2d', 'rgb(85, 189, 226)']]) {
+    await page.evaluate(theme => document.body.setAttribute('theme', theme), theme);
+    const { background: actualBackground, link: actualLink, border, panelBorder, placeholder } = await colors();
+    expect(actualBackground).toBe(background);
+    expect(actualLink).toBe(link);
+    // The panel border follows the border color of the palette, not the one Waline resolved on :root.
+    expect(panelBorder).toBe(border);
+    // The editor placeholder is readable on the editor, which changes background when focused.
+    expect(placeholder).toBeGreaterThanOrEqual(4.5);
+    await editor.focus();
+    expect((await colors()).placeholder).toBeGreaterThanOrEqual(4.5);
+    await editor.blur();
+    const { violations } = await new AxeBuilder({ page }).include('#waline').withRules(['color-contrast']).analyze();
+    expect(violations.flatMap(violation => violation.nodes.map(node => node.target.join(' ')))).toEqual([]);
+  }
+
+  // A new comment is counted in the post meta as in the widget.
+  await editor.fill('New comment');
+  await page.locator('#waline .wl-btn.primary').click();
+  await expect(page.locator('#waline .wl-count .wl-num')).toHaveText('3');
+  await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('3');
+
+  // When the widget cannot reload its comments, here in another order, the count it showed is hidden.
+  failList = true;
+  await page.locator('#waline .wl-sort li:not(.active)').first().click();
+  await expect(page.locator('#waline .wl-operation')).toBeVisible();
+  await expect(page.locator('.post-meta .waline-comment')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('Waline counts stay hidden when they cannot be loaded', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route(/^https:\/\/emoji\.test\//, route => route.abort());
+  await page.route(/^https:\/\/waline\.test\//, route => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/api/article' || url.searchParams.has('path')) return route.abort();
+    route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data: { page: 1, totalPages: 0, pageSize: 10, count: 0, data: [] } }) });
+  });
+  const failed = page.waitForEvent('requestfailed', request => request.url().includes('/api/article'));
+  await page.goto('/fuse/blog/waline-评论-%252541/');
+  await failed;
+  await expect(page.locator('#waline .wl-panel')).toBeVisible();
+  // The widget offers to reload the comments it could not load.
+  await expect(page.locator('#waline .wl-operation')).toBeVisible();
+  await expect(page.locator('.post-meta .waline-pageview')).toBeHidden();
+  await expect(page.locator('.post-meta .waline-comment')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('Waline page views take the place of the Valine visitor count when both are enabled', async ({ page }) => {
+  const errors = [];
+  const articles = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route(/^https:\/\/waline\.test\//, route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.pathname === '/api/article') articles.push(request.method());
+    // Older Waline servers answer a page view with the count itself.
+    const data = url.pathname === '/api/article' ? [42] : url.pathname === '/api/comment' && url.searchParams.has('path') ? { page: 1, totalPages: 0, pageSize: 10, count: 0, data: [] } : [];
+    route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data }) });
+  });
+  // A stand-in LeanCloud SDK for Valine, which records the classes Valine queries.
+  await page.addInitScript(() => {
+    window.leancloudClasses = [];
+    class Query {
+      constructor(name) { window.leancloudClasses.push(typeof name === 'string' ? name : name?.className); }
+      static or() { return new Query(); }
+      static doCloudQuery() { return Promise.resolve({ results: [] }); }
+      doesNotExist() { return this; }
+      equalTo() { return this; }
+      containedIn() { return this; }
+      exists() { return this; }
+      addDescending() { return this; }
+      limit() { return this; }
+      skip() { return this; }
+      count() { return Promise.resolve(0); }
+      find() { return Promise.resolve([]); }
+    }
+    // Valine defines the Counter class in any case, and only queries it where its view count is on the page.
+    const Object = { extend: name => class { static className = name; } };
+    window.AV = { version: '4.0.0', applicationId: 'test', applicationKey: 'test', init() {}, Query, Object };
+  });
+  await page.goto('/fuse/blog/waline-valine/');
+  await expect(page.locator('#valine')).toHaveCount(1);
+  await expect(page.locator('.post-meta .waline-pageview [data-count]')).toHaveText('42');
+  // With no comments yet, the widget shows none and the post meta shows 0.
+  await expect(page.locator('#waline .wl-empty')).toBeVisible();
+  await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('0');
+  // One view count, counted once: by Waline, not also by Valine in the same Counter table.
+  await expect(page.locator('.post-meta .leancloud_visitors')).toHaveCount(0);
+  await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);
+  expect(articles).toEqual(['POST']);
+  expect(await page.evaluate(() => window.leancloudClasses)).not.toContain('Counter');
   expect(errors).toEqual([]);
 });
 

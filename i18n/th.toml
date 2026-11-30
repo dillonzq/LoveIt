@@ -182,6 +182,9 @@ other = "{{ .Count }} นาที"
 [views]
 other = "ครั้ง"
 
+[comments]
+other = "ความคิดเห็น"
+
 [author]
 other = "ผู้เขียน"
 

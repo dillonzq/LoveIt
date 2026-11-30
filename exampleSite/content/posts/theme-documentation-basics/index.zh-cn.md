@@ -763,7 +763,7 @@ enableEmoji = true
         lightTheme = "light"
         darkTheme = "dark"
       # {{< version 0.3.1 >}} {{< link "https://waline.js.org/" "Waline" >}} 评论系统设置
-      # {{< version 0.4.0 changed >}} 内置客户端为 Waline v3, 需要 v1.27.0 及以上的 Waline 服务端
+      # {{< version 0.4.0 changed >}} 内置客户端为 Waline v3, 需要 v1.27.1 及以上的 Waline 服务端
       [params.page.comment.waline]
         enable = false
         serverURL = ""
@@ -771,6 +771,14 @@ enableEmoji = true
         lang = ""
         # 表情预设, 为空时使用 Waline 的默认值
         emoji = []
+        # {{< version 0.4.3 >}} 在文章元信息中显示文章的浏览量, 由 Waline 服务端统计
+        # 浏览量按解码后的页面路径查找, 与 Valine 的存储方式相同, 因此 Waline 服务端保留 Valine 的 Counter 表
+        # (仍在 LeanCloud 中, 或与评论一起迁移) 时, 存储的 URL 与这些路径一致的页面会接着原来的计数;
+        # 通过 ".../index.html" 访问的页面按这个路径计数, 而 Valine 会去掉 "index.html"
+        # 同时开启 Valine 的 "visitor" 时, 只由 Waline 统计和显示浏览量
+        pageview = false
+        # {{< version 0.4.3 >}} 在文章元信息中显示文章的评论数
+        comment = false
       # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} 评论系统设置, 见下文 "Twikoo 评论"
       [params.page.comment.twikoo]
         enable = false
@@ -1558,7 +1566,7 @@ npx pagefind --site public --output-subdir _pagefind --serve
 * **语言配置.** 在 Hugo 0.158.0 或更新版本中, 请使用 `locale` 和 `label` 代替已废弃的 `languageCode` 和 `languageName`.
 * **Polyfill.** 在 0.4.X 中 `params.compatibility.polyfill` 改为从 `cdnjs.cloudflare.com` 加载, 不再使用 `polyfill.io`. LoveIt 0.4.2 移除了 Polyfill 服务, 参见 [弃用的配置](#deprecated-options).
 * **音乐.** 默认的 Meting API 已更换. 可以在 `[params.page.music]` 中设置 `api` 来使用你自己的服务.
-* **Waline.** 内置客户端为 Waline v3, 需要 v1.27.0 及以上的 Waline 服务端.
+* **Waline.** 内置客户端为 Waline v3, 需要 v1.27.1 及以上的 Waline 服务端.
 
 ### 6.3 新增功能
 

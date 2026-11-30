@@ -681,9 +681,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         lightTheme = "light"
         darkTheme = "dark"
       # Waline comment config (https://waline.js.org/)
-      # requires a Waline server since v1.27.0, which provides the "/api" routes
+      # requires a Waline server since v1.27.1, which provides the "/api" routes
       # Waline 评论系统设置 (https://waline.js.org/)
-      # 需要 v1.27.0 及以上的 Waline 服务端, 以提供 "/api" 接口
+      # 需要 v1.27.1 及以上的 Waline 服务端, 以提供 "/api" 接口
       [params.page.comment.waline]
         enable = false
         serverURL = "https://love-it-waline.vercel.app"
@@ -691,6 +691,14 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         # 为空时自动适配当前主题 i18n 配置
         lang = ""
         emoji = ["https://unpkg.com/@waline/emojis@1.4.0/tw-emoji"]
+        # show the page views of a post in its post meta, counted by the Waline server
+        # 在文章元信息中显示文章的浏览量, 由 Waline 服务端统计
+        # takes the place of the Valine visitor count when both are on
+        # 与 Valine 的 visitor 同时开启时, 代替 Valine 的浏览量
+        pageview = false
+        # show the comment count of a post in its post meta
+        # 在文章元信息中显示文章的评论数
+        comment = false
       # Twikoo comment config (https://twikoo.js.org/)
       # Twikoo 评论系统设置 (https://twikoo.js.org/)
       [params.page.comment.twikoo]

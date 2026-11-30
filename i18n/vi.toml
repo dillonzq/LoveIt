@@ -182,6 +182,9 @@ other = "{{ .Count }} phút"
 [views]
 other = "lượt xem"
 
+[comments]
+other = "bình luận"
+
 [author]
 other = "Tác giả"
 

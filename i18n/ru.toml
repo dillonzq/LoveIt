@@ -182,6 +182,9 @@ other = "{{ .Count }} минут"
 [views]
 other = "просмотров"
 
+[comments]
+other = "комментариев"
+
 [author]
 other = "Автор"
 

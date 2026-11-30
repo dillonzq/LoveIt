@@ -180,6 +180,9 @@ other = "預計閱讀 {{ .Count }} 分鐘"
 [views]
 other = "次閱讀"
 
+[comments]
+other = "則留言"
+
 [author]
 other = "作者"
 

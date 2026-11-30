@@ -1,9 +1,194 @@
+@use "sass:color";
+@use "sass:list";
+@use "sass:math";
+
 #comments {
   padding: 8rem 0 2rem;
 
   .vemoji {
     max-width: 1.5em;
     max-height: 1.5em;
+  }
+}
+
+// $color made lighter (a positive $amount) or darker (a negative one). A runtime
+// value such as var() is mixed with white or black in CSS instead.
+@function waline-adjust($color, $amount) {
+  @if not is-sass-color($color) {
+    @if $amount < 0 {
+      @return color-mix(in srgb, $color, #000 math.abs($amount));
+    }
+    @return color-mix(in srgb, $color, #fff $amount);
+  }
+
+  @return round-rgb(color.adjust($color, $lightness: $amount, $space: hsl));
+}
+
+// A background next to $background, for inputs, labels and hover states. It goes
+// the other way when no text color would keep 4.5:1 on both backgrounds, as for a
+// mid-gray $background.
+@function waline-shade($background, $amount) {
+  $shade: waline-adjust($background, $amount);
+
+  @if is-sass-color($background) {
+    $backgrounds: ($background, $shade);
+
+    @if math.max(min-contrast-ratio(#000, $backgrounds), min-contrast-ratio(#fff, $backgrounds)) < 4.5 {
+      $shade: waline-adjust($background, -$amount);
+    }
+  }
+
+  @return $shade;
+}
+
+// Whether Sass can compute contrast with a color: an opaque color, not a runtime
+// value such as var() or a translucent color, whose look depends on what is under it.
+@function waline-opaque($color) {
+  @return is-sass-color($color) and color.channel($color, "alpha") == 1;
+}
+
+// Whether a color is a Sass color that shows what is under it.
+@function waline-translucent($color) {
+  @return is-sass-color($color) and not waline-opaque($color);
+}
+
+// readable-color() where Sass can compute the contrast, and $color as it is otherwise.
+@function waline-readable($color, $backgrounds) {
+  @each $value in list.join(($color,), $backgrounds) {
+    @if not waline-opaque($value) {
+      @return $color;
+    }
+  }
+
+  @return readable-color($color, $backgrounds);
+}
+
+// Waline colors, from the colors of the theme. Waline reads them from --waline-*
+// custom properties, which it sets on :root and, in the dark theme, on
+// body[theme=dark]; set on #waline, these take precedence. Text colors are
+// adjusted where needed to keep 4.5:1 contrast with the backgrounds they are on.
+// $shift is the lightness step from the page background to the input, code and
+// label backgrounds: darker in the light theme, lighter in the dark one.
+@mixin waline-colors($background, $font, $secondary, $link, $link-hover, $border, $shift) {
+  // Text sits on the page background and on $surface. When Sass cannot compute the
+  // contrast of the background or a text color (a runtime or translucent color), text
+  // sits on the page background only, in the colors of the site, which read there;
+  // the shaded $hover only backs icons and disabled buttons.
+  $surface: $background;
+  // A translucent background would tint again each layer it backs, so those show
+  // the page through instead.
+  @if waline-translucent($background) {
+    $surface: transparent;
+  }
+  @if waline-opaque($background) and waline-opaque($font) and waline-opaque($secondary)
+    and waline-opaque($link) and waline-opaque($link-hover) {
+    $surface: waline-shade($background, $shift);
+  }
+  $hover: waline-shade($background, $shift * 2.5);
+  $secondary: waline-readable($secondary, ($background, $surface));
+  $link: waline-readable($link, ($background, $surface));
+  $link-hover: waline-readable($link-hover, ($background, $surface));
+  // The notice on a comment awaiting moderation: Waline's amber, painted over the page.
+  $warning-background: rgb(234 179 8 / 14%);
+  $warning-color: #915930;
+  @if waline-opaque($background) {
+    $warning-background: flatten($warning-background, $background);
+    $warning-color: readable-color($warning-color, ($warning-background,));
+  } @else {
+    // The notice keeps the page background and text color, and stands apart by its
+    // dashed border, in the text color.
+    $warning-background: $surface;
+    $warning-color: $font;
+  }
+  // Text on the submit button and on the vote count of a chosen reaction, which
+  // are filled with the link colors: the page background, or white or black where
+  // the page background is translucent.
+  $on-link: $background;
+  @if waline-opaque($background) {
+    $on-link: readable-color($background, ($link, $link-hover));
+  } @else if is-sass-color($background) and waline-opaque($link) and waline-opaque($link-hover) {
+    $on-link: readable-color(#fff, ($link, $link-hover));
+  }
+
+  --waline-color: #{waline-readable($font, ($background, $surface))};
+  --waline-bg-color: #{$background};
+  --waline-bg-color-light: #{$surface};
+  --waline-bg-color-hover: #{$hover};
+  --waline-border-color: #{waline-adjust($border, $shift * 2.5)};
+  // The bar beside quotes, which also shows when $surface is the page background.
+  --waline-bq-color: var(--waline-border-color);
+  // Links, the active sort order, the submit button and the vote count of a chosen reaction.
+  --waline-theme-color: #{$link};
+  --waline-active-color: #{$link-hover};
+  --waline-white: #{$on-link};
+  --waline-badge-color: #{$link};
+  // The nickname, dates, word count, sort order, browser and system labels.
+  --waline-dark-grey: #{$secondary};
+  --waline-light-grey: #{$secondary};
+  --waline-info-color: #{$secondary};
+  --waline-info-bg-color: #{$surface};
+  --waline-disable-color: #{waline-readable($secondary, ($hover,))};
+  --waline-disable-bg-color: #{$hover};
+  --waline-warning-color: #{$warning-color};
+  --waline-warning-bg-color: #{$warning-background};
+}
+
+// #waline is kept out of .single so that _custom.scss can override these on
+// #waline and [theme=dark] #waline.
+@at-root #waline {
+  @include waline-colors(
+    $global-background-color, $global-font-color, $global-font-secondary-color,
+    $single-link-color, $single-link-hover-color, $global-border-color, -3%
+  );
+  // Waline resolves this on :root, from its own border color.
+  --waline-border: 1px solid var(--waline-border-color);
+
+  // The panel sits on the page, and Waline fills it with the page background,
+  // which a translucent one would tint twice. An opaque one, or one a site sets
+  // in --waline-bg-color, still fills it, in each theme. :where() keeps these as
+  // specific as #waline .wl-panel, so a fill set there in _custom.scss wins.
+  @if waline-translucent($global-background-color) {
+    :where(body:not([theme=dark])) & .wl-panel {
+      background: transparent;
+    }
+  }
+  @if waline-translucent($global-background-color-dark) {
+    :where([theme=dark]) & .wl-panel {
+      background: transparent;
+    }
+  }
+
+  [theme=dark] & {
+    @include waline-colors(
+      $global-background-color-dark, $global-font-color-dark, $global-font-secondary-color-dark,
+      $single-link-color-dark, $single-link-hover-color-dark, $global-border-color-dark, 4%
+    );
+  }
+
+  // The browser's placeholder gray is too light on the editor, focused or not.
+  .wl-editor::placeholder,
+  .wl-input::placeholder {
+    color: var(--waline-info-color);
+    opacity: 1;
+  }
+
+  // Waline writes the vote count of a chosen reaction in the page background color.
+  .wl-reaction-item.active .wl-reaction-votes {
+    color: var(--waline-white);
+  }
+
+  // Waline draws rules in comments with the input background, which can be the page
+  // background; draw them like the other borders.
+  hr {
+    border-color: var(--waline-border-color);
+  }
+
+  // Waline removes the focus outline of the editor and the nickname, email and
+  // website fields, and only shades their background, slightly or not at all.
+  .wl-editor:focus-visible,
+  .wl-input:focus-visible {
+    outline: 2px solid var(--waline-theme-color);
+    outline-offset: -2px;
   }
 }
 
