@@ -63,6 +63,27 @@ This file starts at 0.4.0. Older releases are described on the
   `lunrSegmentitLib` translation keys. Sites that override these keys or
   reference those files need to drop them.
 
+### Fixed
+
+- The Pinterest, VK, Buffer, Weibo and Douban share buttons and the RSS feeds
+  give the featured image as an absolute URL, instead of the `featuredImage`
+  value as written (feeds made it relative to the site root, which missed page
+  bundle images and the path of `baseURL`). A page resource or a file under
+  `assets/` is published and linked by its permalink. Any other path, a file
+  under `static/`, points where Hugo publishes it, under `baseURL`, with or
+  without a leading `/` and whatever `canonifyURLs` and `relativeURLs` do to
+  the page's own links; a path that already starts with the path of `baseURL`
+  is kept. The query and fragment of a path are kept. A scheme-relative URL
+  gets the scheme of `baseURL`. A `featured-image` page resource, which the
+  page shows, is used in place of `featuredImage`, and the share buttons also
+  use a `featuredImage` set in `params.page`, as the page does.
+- The Buffer share button and the `twitter:site` tag use the X account of
+  `params.social.X`, or of the old `Twitter` key when `X` has no account,
+  instead of reading only `Twitter`. An account given as a map gives its
+  `id`: `twitter:site` left such an account out, and the Weibo button sent
+  the whole map. A numeric Weibo ID from a JSON configuration keeps its
+  digits instead of being written in scientific notation.
+
 ## [0.4.2] - 2026-11-28
 
 Hugo 0.146.0 or later and Dart Sass are still required.
