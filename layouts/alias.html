@@ -1,0 +1,29 @@
+{{- /* The redirect page of an alias, as in Hugo, with the robots meta tag of the page it redirects to. */ -}}
+{{- /* Before Hugo 0.154.4, the redirect to the default language has no page: it redirects to the home page. */ -}}
+{{- $target := .Page -}}
+{{- if and (not $target) (eq .Permalink site.Home.Permalink) -}}
+    {{- $target = site.Home -}}
+{{- end -}}
+{{- $robots := cond hugo.IsProduction "" "noindex, nofollow" -}}
+{{- with $target -}}
+    {{- $robots = partial "function/robots.html" . -}}
+{{- end -}}
+{{- /* Since Hugo 0.154.4, the canonical URL is the one of the canonical output format, such as HTML for an AMP alias. */ -}}
+{{- $canonical := .Permalink -}}
+{{- if ge hugo.Version "0.154.4" -}}
+    {{- with .OutputFormats.Canonical -}}
+        {{- $canonical = .Permalink -}}
+    {{- end -}}
+{{- end -}}
+<!DOCTYPE html>
+<html lang="{{ (partialCached "function/language.html" site site.Language.Lang).locale }}">
+    <head>
+        <title>{{ .Permalink }}</title>
+        <link rel="canonical" href="{{ $canonical }}">
+        {{- with $robots }}
+        <meta name="robots" content="{{ . }}">
+        {{- end }}
+        <meta charset="utf-8">
+        <meta http-equiv="refresh" content="0; url={{ .Permalink }}">
+    </head>
+</html>
