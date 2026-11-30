@@ -15,7 +15,7 @@ const configs = [path.join(root, 'exampleSite/hugo.toml'), path.join(root, 'test
 const { version } = await getHugo();
 const [, major, minor] = version.match(/v(\d+)\.(\d+)\./);
 if (Number(major) === 0 && Number(minor) < 158) configs.push(path.join(root, 'exampleSite/config-legacy.toml'));
-for (const engine of ['fuse', 'lunr', 'pagefind', 'algolia']) {
+for (const engine of ['fuse', 'pagefind', 'algolia']) {
   rmSync(path.join(root, 'build/resources', engine), { recursive: true, force: true });
   rmSync(path.join(root, 'build/browser', engine), { recursive: true, force: true });
   execFileSync(process.execPath, [path.join(root, 'scripts/hugo.mjs'), 'build',

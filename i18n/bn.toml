@@ -129,9 +129,6 @@ other = "অনুসন্ধানের ফলাফল"
 [searchSlashShortcut]
 other = "অনুসন্ধান খুলতে / চাপুন"
 
-[lunrLanguageCode]
-other = "en"
-
 [copyToClipboard]
 other = "ক্লিপবোর্ডে কপি করুন"
 

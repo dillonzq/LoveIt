@@ -128,12 +128,6 @@ other = "Kết quả tìm kiếm"
 [searchSlashShortcut]
 other = "Nhấn / để mở tìm kiếm"
 
-[lunrLanguageCode]
-other = "vi"
-
-[lunrLanguageLib]
-other = "lib/lunr/lunr.vi.js"
-
 [copyToClipboard]
 other = "Sao chép vào bộ nhớ tạm"
 

@@ -1,6 +1,10 @@
 # Deprecated configuration keys, read by layouts/_partials/function/config.html.
 #
 # key:         the old key, as written in the site configuration (Hugo matches it in any case).
+# value:       optional string, number or boolean (anything else fails the build). When set, only
+#              that value of the key is deprecated, for example one choice of an option; the match is
+#              case-sensitive. The warning ID ends with "-" and the value in lowercase, dots kept
+#              (Hugo lowercases warning IDs). It cannot have a replacement.
 # replacement: optional new key. While the new key is unset, the normalized configuration copies
 #              the old value to it, so templates only read the new key. The new key wins when both
 #              are set, so it must not have a default in the theme's hugo.toml (templates apply its
@@ -11,8 +15,9 @@
 #              released only when the minimum Hugo version rises.
 # hint:        what to do instead, in English (en) and Simplified Chinese (zh).
 #
-# A key counts as used when its value is truthy (true, a non-empty string, map or list), so the
-# theme's own defaults of false or "" never warn. Each used key is warned about once per build.
+# Without a value, a key counts as used when its value is truthy (true, a non-empty string, map or
+# list), so the theme's own defaults of false or "" never warn. With a value, it counts as used when
+# it equals that value. Each used key is warned about once per build.
 # The upgrade notes for every key are in the "Deprecated Options" section of the documentation.
 
 - key: params.compatibility.polyfill
@@ -35,3 +40,17 @@
   hint:
     en: Remove it. Search no longer uses autocomplete.js.
     zh: 删除该配置. 搜索不再使用 autocomplete.js.
+
+- key: params.search.type
+  value: lunr
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set it to "fuse": Lunr.js was removed, so search already uses Fuse.js with the same index.json.
+      Removing it also works where the inherited type is Fuse.js, the default; a language-level
+      setting would otherwise fall back to the site-level type. Or choose "algolia" or "pagefind".
+    zh: >-
+      将其改为 "fuse": Lunr.js 已移除, 搜索已改用 Fuse.js, 使用同一个 index.json.
+      继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的类型.
+      也可以改用 "algolia" 或 "pagefind".

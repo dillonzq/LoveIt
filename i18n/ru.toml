@@ -128,12 +128,6 @@ other = "Результаты поиска"
 [searchSlashShortcut]
 other = "Открывать поиск клавишей /"
 
-[lunrLanguageCode]
-other = "ru"
-
-[lunrLanguageLib]
-other = "lib/lunr/lunr.ru.js"
-
 [copyToClipboard]
 other = "Копировать в буфер обмена"
 

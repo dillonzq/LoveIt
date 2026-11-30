@@ -17,7 +17,7 @@ async function openSearch(page, engine, language = '') {
   return page.locator('#search-input');
 }
 
-for (const engine of ['fuse', 'lunr', 'pagefind']) {
+for (const engine of ['fuse', 'pagefind']) {
   test(`${engine}: English search, subpath links and hidden pages`, async ({ page }) => {
     const input = await openSearch(page, engine);
     await input.fill('Needle');
@@ -332,17 +332,6 @@ test('search: the / shortcut can be turned off when browser storage is full', as
   await page.keyboard.press('Control+k');
   await page.locator('#search-input').fill('x');
   await expect(checkbox).not.toBeChecked();
-});
-
-test('lunr: a failed Chinese segmenter load is retried by the next search', async ({ page }) => {
-  let attempts = 0;
-  await page.route('**/lunr.segmentit*.js', route => attempts++ ? route.continue() : route.abort());
-  await page.goto('/lunr/blog/zh-cn/');
-  await page.locator('#search-toggle-desktop').click();
-  await expect.poll(() => attempts).toBe(1);
-  await page.locator('#search-input').fill('中文');
-  await expect(page.locator('.suggestion-title').first()).toContainText('中文搜索指南');
-  expect(attempts).toBe(2);
 });
 
 test('search: closing and reopening invalidates a queued Enter', async ({ page }) => {

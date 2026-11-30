@@ -128,9 +128,6 @@ other = "نتائج البحث"
 [searchSlashShortcut]
 other = "اضغط / لفتح البحث"
 
-[lunrLanguageCode]
-other = "ar"
-
 [copyToClipboard]
 other = "نسخ"
 

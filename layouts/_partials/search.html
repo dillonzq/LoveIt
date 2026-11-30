@@ -3,11 +3,11 @@
 {{- $search := .Site.Params.search -}}
 {{- $engines := dict
     "algolia" (dict "name" "Algolia" "href" "https://www.algolia.com/" "icon" "fab fa-algolia")
-    "lunr" (dict "name" "Lunr.js" "href" "https://lunrjs.com/")
     "fuse" (dict "name" "Fuse.js" "href" "https://www.fusejs.io/")
     "pagefind" (dict "name" "Pagefind" "href" "https://pagefind.app/")
 -}}
-{{- $engine := index $engines ($search.type | default "lunr") | default $engines.lunr -}}
+{{- /* Fuse.js also stands in for the deprecated "lunr". */ -}}
+{{- $engine := index $engines ($search.type | default "fuse") | default $engines.fuse -}}
 <dialog class="search-dialog" id="search-dialog" aria-label="{{ T `search` }}">
     <div class="search-panel" role="search">
         <div class="search-bar">

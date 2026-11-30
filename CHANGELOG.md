@@ -33,6 +33,35 @@ This file starts at 0.4.0. Older releases are described on the
   Twikoo 2.0.18 client is bundled in `assets/lib/twikoo` and listed in the CDN
   data files. The client is shown in the language of the page when Twikoo has
   a translation for it and in English otherwise; `lang` chooses another one.
+- A `value` field in `assets/data/deprecations.yml` deprecates a single value
+  of an option; its warning ID ends with the value, for example
+  `loveit-deprecated-params-search-type-lunr`.
+
+### Changed
+
+- The default search engine is Fuse.js: `params.search.type` defaults to
+  `"fuse"` instead of `"lunr"`. Sites that enable search without setting
+  `type` now load Fuse.js, which searches the same `index.json` in the
+  browser, needs no language library, and reads the `[params.search.fuse]`
+  options.
+- `params.search.fuse.ignoreLocation` defaults to `true`, so Fuse.js finds a
+  word anywhere in the content of a page instead of only near its start, as
+  Lunr.js did. Set it to `false` to restore the earlier ranking.
+
+### Deprecated
+
+- `params.search.type = "lunr"`. It searches with Fuse.js and warns until
+  0.5.0. Set it to `"fuse"`, or remove it where the inherited type is Fuse.js
+  (a language-level `type` otherwise falls back to the site-level one); or
+  choose `"algolia"` or `"pagefind"`.
+
+### Removed
+
+- Lunr.js, with its language files, the Japanese and Thai segmenters and the
+  Chinese segmentit build (`assets/lib/lunr`), the `lunrJS` entry of the CDN
+  data files and the `lunrLanguageCode`, `lunrLanguageLib` and
+  `lunrSegmentitLib` translation keys. Sites that override these keys or
+  reference those files need to drop them.
 
 ## [0.4.2] - 2026-11-28
 

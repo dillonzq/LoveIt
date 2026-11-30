@@ -128,12 +128,6 @@ other = "Rezultatele căutării"
 [searchSlashShortcut]
 other = "Apasă / pentru a deschide căutarea"
 
-[lunrLanguageCode]
-other = "ro"
-
-[lunrLanguageLib]
-other = "lib/lunr/lunr.ro.js"
-
 [copyToClipboard]
 other = "Copiați în clipboard"
 

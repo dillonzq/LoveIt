@@ -72,7 +72,7 @@ math:
 
 ### Extended Features
 
-* :(fas fa-search): **Search** supported by [Lunr.js](https://lunrjs.com/), [algolia](https://www.algolia.com/), [Fuse.js](https://fusejs.io/) or [Pagefind](https://pagefind.app/)
+* :(fas fa-search): **Search** supported by [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/)
 * :(far fa-grin-tongue-wink): **Twemoji** supported
 * :(fas fa-code): Automatically **highlighting** code
 * :(far fa-copy): **Copy code** to clipboard with one click
@@ -107,7 +107,6 @@ Thanks to the authors of following resources included in the theme:
 * [modern-normalize](https://github.com/sindresorhus/modern-normalize)
 * [Font Awesome](https://fontawesome.com/)
 * [Simple Icons](https://github.com/simple-icons/simple-icons)
-* [Lunr.js](https://lunrjs.com/)
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)

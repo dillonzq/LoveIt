@@ -129,9 +129,6 @@ other = "Zoekresultaten"
 [searchSlashShortcut]
 other = "Druk op / om te zoeken"
 
-[lunrLanguageCode]
-other = "nl"
-
 [copyToClipboard]
 other = "Kopieer naar klembord"
 

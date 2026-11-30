@@ -128,9 +128,6 @@ other = "Resultats de la cerca"
 [searchSlashShortcut]
 other = "Prem / per obrir la cerca"
 
-[lunrLanguageCode]
-other = "ca"
-
 [copyToClipboard]
 other = "Copiar al portapapers"
 

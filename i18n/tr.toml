@@ -128,9 +128,6 @@ other = "Arama sonuçları"
 [searchSlashShortcut]
 other = "Aramayı açmak için / tuşuna basın"
 
-[lunrLanguageCode]
-other = "tr"
-
 [copyToClipboard]
 other = "Panoya kopyala"
 

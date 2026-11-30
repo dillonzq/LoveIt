@@ -128,15 +128,6 @@ other = "搜尋結果"
 [searchSlashShortcut]
 other = "按 / 鍵開啟搜尋"
 
-[lunrLanguageCode]
-other = "zh"
-
-[lunrLanguageLib]
-other = "lib/lunr/lunr.zh.js"
-
-[lunrSegmentitLib]
-other = "lib/lunr/lunr.segmentit.js"
-
 [copyToClipboard]
 other = "複製到剪貼板"
 

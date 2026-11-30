@@ -81,6 +81,85 @@ test('each deprecated key warns once per build and no longer loads anything', ()
   assert.doesNotMatch(quiet.output, /loveit-deprecated/);
 });
 
+test('search defaults to Fuse.js, and the deprecated "lunr" warns once and searches with Fuse.js', () => {
+  const outputs = '[outputs]\nhome = ["HTML", "JSON"]\n';
+  // From the CDN data file, or the bundled copy without one.
+  const fuseURL = /fuse\.js@[^"]*\/fuse\.min\.mjs|lib\/fuse\/fuse\.min\./;
+  // Other engines do not warn either.
+  for (const type of [undefined, 'fuse', 'algolia', 'pagefind']) {
+    const directory = site(`search-${type || 'default'}`, `${outputs}[params.search]\nenable = true${type ? `\ntype = "${type}"` : ''}`);
+    const { status, output } = build(directory, '--panicOnWarning');
+    assert.equal(status, 0, `${type}\n${output}`);
+    assert.doesNotMatch(page(directory, 'index.html'), /lunr/i, type);
+    if (!type || type === 'fuse') assert.match(page(directory, 'index.html'), fuseURL, type);
+  }
+
+  // Set for one language only, it still warns once per build.
+  const lunr = site('search-lunr', `${outputs}[params.search]\nenable = true\n[languages.zh-cn.params.search]\ntype = "lunr"`);
+  const { status, output } = build(lunr);
+  assert.equal(status, 0, output);
+  assert.equal(count(output, "'loveit-deprecated-params-search-type-lunr'"), 1, output);
+  assert.equal(count(output, 'LoveIt: params.search.type = "lunr" is deprecated since v0.4.3 and will be removed in v0.5.0.'), 1, output);
+  assert.equal(count(output, 'LoveIt: params.search.type = "lunr" 已于 v0.4.3 弃用, 将在 v0.5.0 移除.'), 1, output);
+  for (const file of ['index.html', 'zh-cn/index.html']) {
+    const html = page(lunr, file);
+    assert.match(html, fuseURL, file);
+    assert.match(html, /"type":"fuse"/, file);
+    assert.match(html, /Search by <a href="https:\/\/www\.fusejs\.io\/"/, file);
+    assert.doesNotMatch(html, /lunr/i, file);
+  }
+});
+
+test('a deprecated value warns only when the key is set to it', () => {
+  const table = [
+    '- key: params.mode\n  value: old\n  since: 0.4.2\n  removal: 0.5.0',
+    '- key: params.level\n  value: 3\n  since: 0.4.2\n  removal: 0.5.0',
+    // A missing section or key never equals a value, not even false.
+    '- key: params.optional.flag\n  value: false\n  since: 0.4.2\n  removal: 0.5.0',
+  ].join('\n');
+  const files = { 'assets/data/deprecations.yml': table };
+  for (const [name, config, warned] of [
+    ['value-other', '[params]\nmode = "new"\nlevel = 2', []],
+    ['value-case', '[params]\nmode = "OLD"', []],
+    ['value-missing', '[params.optional]\nunrelated = true', []],
+    ['value-match', '[params]\nmode = "old"\nlevel = 3\n[params.optional]\nflag = false', ['params-mode-old', 'params-level-3', 'params-optional-flag-false']],
+  ]) {
+    const { status, output } = build(site(name, config, files));
+    assert.equal(status, 0, output);
+    assert.equal(count(output, 'loveit-deprecated-'), warned.length, `${name}\n${output}`);
+    for (const id of warned) assert.equal(count(output, `'loveit-deprecated-${id}'`), 1, `${name}\n${output}`);
+  }
+  // The value matches case-sensitively; the ID keeps its dots and is lowercase, as the documentation gives it.
+  const dotted = { 'assets/data/deprecations.yml': '- key: params.mode\n  value: V1.0\n  since: 0.4.2\n  removal: 0.5.0' };
+  const other = build(site('value-dotted-other', '[params]\nmode = "v1.0"', dotted), '--panicOnWarning');
+  assert.equal(other.status, 0, other.output);
+  const loud = build(site('value-dotted', '[params]\nmode = "V1.0"', dotted), '--panicOnWarning');
+  assert.notEqual(loud.status, 0);
+  assert.match(loud.output, /params\.mode = "V1\.0" is deprecated/);
+  assert.match(loud.output, /ignoreLogs = \['loveit-deprecated-params-mode-v1\.0'\]/);
+  const silenced = build(site('value-dotted-ignored', 'ignoreLogs = ["loveit-deprecated-params-mode-v1.0"]\n[params]\nmode = "V1.0"', dotted), '--panicOnWarning');
+  assert.equal(silenced.status, 0, silenced.output);
+  assert.doesNotMatch(silenced.output, /loveit-deprecated/);
+
+  // Values that do not compare reliably fail the build.
+  for (const [name, value] of Object.entries({ null: 'null', map: '{ key: A }', list: '[a]' })) {
+    const invalid = build(site(`value-${name}`, '[params]\nmode = "old"', {
+      'assets/data/deprecations.yml': `- key: params.mode\n  value: ${value}\n  since: 0.4.2\n  removal: 0.5.0`,
+    }));
+    assert.notEqual(invalid.status, 0, name);
+    assert.match(invalid.output, /the value of "params\.mode" must be a string, number or boolean/, name);
+  }
+
+  for (const replacement of ['params.newMode', '""']) {
+    const both = site(`value-replacement-${replacement.length}`, '[params]\nmode = "old"', {
+      'assets/data/deprecations.yml': `- key: params.mode\n  value: old\n  replacement: ${replacement}\n  since: 0.4.2\n  removal: 0.5.0`,
+    });
+    const failed = build(both);
+    assert.notEqual(failed.status, 0, replacement);
+    assert.match(failed.output, /"params\.mode" cannot have both a value and a replacement/, replacement);
+  }
+});
+
 test('language params follow Hugo merging and warn once', () => {
   const directory = site('language', '[languages.zh-cn.params.compatibility]\npolyfill = true');
   const { status, output } = build(directory);

@@ -128,12 +128,6 @@ other = "ผลการค้นหา"
 [searchSlashShortcut]
 other = "กด / เพื่อเปิดการค้นหา"
 
-[lunrLanguageCode]
-other = "th"
-
-[lunrLanguageLib]
-other = "lib/lunr/lunr.th.js"
-
 [copyToClipboard]
 other = "คัดลอกไปยังคลิปบอร์ด"
 

@@ -46,42 +46,28 @@ export class SearchClient {
         if (config.type === 'algolia') {
             return this.globals['algoliasearch/lite'].liteClient(config.algoliaAppID, config.algoliaSearchKey);
         }
+        if (config.type !== 'fuse') throw new Error(`Search: unknown engine ${config.type}`);
         // Fuse.js only ships ES modules, so it is imported in parallel with the index fetch.
-        let fuse;
-        if (config.type === 'fuse') {
-            // Browsers before Chrome 156 cache a failed module load, so a retry needs a distinct URL.
-            const url = this.fuseImportFailures
-                ? `${config.fuseURL}${config.fuseURL.includes('?') ? '&' : '?'}retry=${this.fuseImportFailures}`
-                : config.fuseURL;
-            fuse = this.globals.Fuse
-                ? Promise.resolve(this.globals.Fuse)
-                // A UMD build (e.g. an old `fuseJS` CDN override) has no default export but sets `Fuse` globally.
-                : this.importer(url).then(module => module.default || this.globals.Fuse, error => {
-                    this.fuseImportFailures = (this.fuseImportFailures || 0) + 1;
-                    throw error;
-                });
-            // Awaited below; this only avoids an unhandled rejection if the fetch fails first.
-            fuse.catch(() => {});
-        }
-        const response = await this.fetcher(config.fuseIndexURL || config.lunrIndexURL);
+        // Browsers before Chrome 156 cache a failed module load, so a retry needs a distinct URL.
+        const url = this.fuseImportFailures
+            ? `${config.fuseURL}${config.fuseURL.includes('?') ? '&' : '?'}retry=${this.fuseImportFailures}`
+            : config.fuseURL;
+        const fuse = this.globals.Fuse
+            ? Promise.resolve(this.globals.Fuse)
+            // A UMD build (e.g. an old `fuseJS` CDN override) has no default export but sets `Fuse` globally.
+            : this.importer(url).then(module => module.default || this.globals.Fuse, error => {
+                this.fuseImportFailures = (this.fuseImportFailures || 0) + 1;
+                throw error;
+            });
+        // Awaited below; this only avoids an unhandled rejection if the fetch fails first.
+        fuse.catch(() => {});
+        const response = await this.fetcher(config.fuseIndexURL);
         if (!response.ok) throw new Error(`Search index: HTTP ${response.status}`);
         const records = await response.json();
-        if (config.type === 'fuse') return new (await fuse)(records, {
+        return new (await fuse)(records, {
             isCaseSensitive: false, minMatchCharLength: 2, threshold: 0.3,
             keys: [{ name: 'title', weight: 5 }, { name: 'tags', weight: 2 }, { name: 'categories', weight: 2 }, { name: 'content', weight: 1 }],
             ...config.fuseOpts, includeMatches: true,
-        });
-        const lunr = this.globals.lunr;
-        this.records = Object.fromEntries(records.map(record => [record.objectID, record]));
-        return lunr(function () {
-            if (config.lunrLanguageCode) this.use(lunr[config.lunrLanguageCode]);
-            this.ref('objectID');
-            this.field('title', { boost: 50 });
-            this.field('tags', { boost: 20 });
-            this.field('categories', { boost: 20 });
-            this.field('content', { boost: 10 });
-            this.metadataWhitelist = ['position'];
-            records.forEach(record => this.add(record));
         });
     }
 
@@ -102,26 +88,12 @@ export class SearchClient {
                 uri: item.url, title: item.meta?.title || '', date: item.meta?.date || '',
                 context: snippet(item.content || '', query, length),
             }));
-        } else if (this.config.type === 'algolia') {
+        } else {
             const { results: [{ hits }] } = await engine.search({ requests: [{
                 indexName: this.config.algoliaIndex, query, offset: 0, length: max * 8,
                 attributesToHighlight: [], attributesToSnippet: [],
             }] });
             results = hits.map(item => ({ ...item, context: snippet(item.content, query, length) }));
-        } else {
-            let matches;
-            try {
-                const lunr = this.globals.lunr;
-                matches = engine.search(lunr.queryHandler ? lunr.queryHandler(query) : query);
-            } catch (error) {
-                if (error.name === 'QueryParseError') return [];
-                throw error;
-            }
-            results = matches.map(({ ref, matchData: { metadata } }) => {
-                const item = this.records[ref];
-                const positions = Object.values(metadata).flatMap(match => match.content?.position?.map(([start]) => start) || []);
-                return { ...item, context: snippet(item.content, query, length, positions.length ? Math.min(...positions) : undefined) };
-            });
         }
         const unique = new Map();
         for (const item of results) {

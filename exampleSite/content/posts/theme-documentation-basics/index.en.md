@@ -391,8 +391,8 @@ enableEmoji = true
   # {{< version 0.2.0 >}} Search config
   [params.search]
     enable = false
-    # {{< version 0.4.0 changed >}} type of search engine ["lunr", "algolia", "fuse", "pagefind"]
-    type = "lunr"
+    # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind"] ("lunr" is deprecated)
+    type = "fuse"
     # max index length of the chunked content
     contentLength = 4000
     # placeholder of the search bar
@@ -417,7 +417,7 @@ enableEmoji = true
       location = 0
       threshold = 0.3
       distance = 100
-      ignoreLocation = false
+      ignoreLocation = true # {{< version 0.4.3 changed >}} match anywhere in the content
     # {{< version 0.4.0 >}} {{< link "https://pagefind.app/" "Pagefind" >}} config
     [params.search.pagefind]
       # directory of the Pagefind index, relative to the baseURL
@@ -1243,34 +1243,34 @@ Otherwise `text/plain` files end in `.md`: Hugo looks for `home.llms.md` and pub
 
 ### 4.1 Compatibility {#language-compatibility}
 
-| Language                       | Hugo Code | HTML `lang` Attribute |       Theme Docs        |     Lunr.js Support     |
-|:-------------------------------|:---------:|:---------------------:|:-----------------------:|:-----------------------:|
-| English                        |   `en`    |         `en`          | :(far fa-check-square): | :(far fa-check-square): |
-| Simplified Chinese             |  `zh-cn`  |        `zh-CN`        | :(far fa-check-square): | :(far fa-check-square): |
-| Traditional Chinese            |  `zh-tw`  |        `zh-TW`        |    :(far fa-square):    | :(far fa-check-square): |
-| French                         |   `fr`    |         `fr`          |    :(far fa-square):    | :(far fa-check-square): |
-| Polish                         |   `pl`    |         `pl`          |    :(far fa-square):    |    :(far fa-square):    |
-| Portuguese (Brazil)            |  `pt-br`  |        `pt-BR`        |    :(far fa-square):    | :(far fa-check-square): |
-| Italian                        |   `it`    |         `it`          |    :(far fa-square):    | :(far fa-check-square): |
-| Spanish                        |   `es`    |         `es`          |    :(far fa-square):    | :(far fa-check-square): |
-| German                         |   `de`    |         `de`          |    :(far fa-square):    | :(far fa-check-square): |
-| Serbian                        |   `sr`    |         `sr`          |    :(far fa-square):    |    :(far fa-square):    |
-| Russian                        |   `ru`    |         `ru`          |    :(far fa-square):    | :(far fa-check-square): |
-| Romanian                       |   `ro`    |         `ro`          |    :(far fa-square):    | :(far fa-check-square): |
-| Vietnamese                     |   `vi`    |         `vi`          |    :(far fa-square):    | :(far fa-check-square): |
-| Arabic                         |   `ar`    |         `ar`          |    :(far fa-square):    |    :(far fa-square):    |
-| Catalan                        |   `ca`    |         `ca`          |    :(far fa-square):    |    :(far fa-square):    |
-| Thai                           |   `th`    |         `th`          |    :(far fa-square):    | :(far fa-check-square): |
-| Telugu                         |   `te`    |         `te`          |    :(far fa-square):    |    :(far fa-square):    |
-| Indonesian                     |   `id`    |         `id`          |    :(far fa-square):    |    :(far fa-square):    |
-| Turkish                        |   `tr`    |         `tr`          |    :(far fa-square):    |    :(far fa-square):    |
-| Korean                         |   `ko`    |         `ko`          |    :(far fa-square):    |    :(far fa-square):    |
-| Hindi                          |   `hi`    |         `hi`          |    :(far fa-square):    |    :(far fa-square):    |
-| Dutch                          |   `nl`    |         `nl`          |    :(far fa-square):    |    :(far fa-square):    |
-| Bengali                        |   `bn`    |         `bn`          |    :(far fa-square):    |    :(far fa-square):    |
-| Japanese {{< version 0.3.1 >}} |   `ja`    |         `ja`          |    :(far fa-square):    | :(far fa-check-square): |
-| Swedish {{< version 0.3.1 >}}  |   `sv`    |         `sv`          |    :(far fa-square):    |    :(far fa-square):    |
-| Ukrainian {{< version 0.3.0 >}} |   `uk`    |         `uk`          |    :(far fa-square):    |    :(far fa-square):    |
+| Language                       | Hugo Code | HTML `lang` Attribute |       Theme Docs        |
+|:-------------------------------|:---------:|:---------------------:|:-----------------------:|
+| English                        |   `en`    |         `en`          | :(far fa-check-square): |
+| Simplified Chinese             |  `zh-cn`  |        `zh-CN`        | :(far fa-check-square): |
+| Traditional Chinese            |  `zh-tw`  |        `zh-TW`        |    :(far fa-square):    |
+| French                         |   `fr`    |         `fr`          |    :(far fa-square):    |
+| Polish                         |   `pl`    |         `pl`          |    :(far fa-square):    |
+| Portuguese (Brazil)            |  `pt-br`  |        `pt-BR`        |    :(far fa-square):    |
+| Italian                        |   `it`    |         `it`          |    :(far fa-square):    |
+| Spanish                        |   `es`    |         `es`          |    :(far fa-square):    |
+| German                         |   `de`    |         `de`          |    :(far fa-square):    |
+| Serbian                        |   `sr`    |         `sr`          |    :(far fa-square):    |
+| Russian                        |   `ru`    |         `ru`          |    :(far fa-square):    |
+| Romanian                       |   `ro`    |         `ro`          |    :(far fa-square):    |
+| Vietnamese                     |   `vi`    |         `vi`          |    :(far fa-square):    |
+| Arabic                         |   `ar`    |         `ar`          |    :(far fa-square):    |
+| Catalan                        |   `ca`    |         `ca`          |    :(far fa-square):    |
+| Thai                           |   `th`    |         `th`          |    :(far fa-square):    |
+| Telugu                         |   `te`    |         `te`          |    :(far fa-square):    |
+| Indonesian                     |   `id`    |         `id`          |    :(far fa-square):    |
+| Turkish                        |   `tr`    |         `tr`          |    :(far fa-square):    |
+| Korean                         |   `ko`    |         `ko`          |    :(far fa-square):    |
+| Hindi                          |   `hi`    |         `hi`          |    :(far fa-square):    |
+| Dutch                          |   `nl`    |         `nl`          |    :(far fa-square):    |
+| Bengali                        |   `bn`    |         `bn`          |    :(far fa-square):    |
+| Japanese {{< version 0.3.1 >}} |   `ja`    |         `ja`          |    :(far fa-square):    |
+| Swedish {{< version 0.3.1 >}}  |   `sv`    |         `sv`          |    :(far fa-square):    |
+| Ukrainian {{< version 0.3.0 >}} |   `uk`    |         `uk`          |    :(far fa-square):    |
 
 ### 4.2 Basic Configuration
 
@@ -1403,12 +1403,13 @@ By the way, as these translations could be used by other people, please take the
 
 {{< version 0.2.0 >}}
 
-Based on [Lunr.js](https://lunrjs.com/), [algolia](https://www.algolia.com/), [Fuse.js](https://fusejs.io/) or [Pagefind](https://pagefind.app/), searching is supported in **LoveIt** theme.
+Based on [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/), searching is supported in **LoveIt** theme.
+{{< version 0.4.3 changed >}} Lunr.js was removed; the [deprecated](#deprecated-options) `type = "lunr"` searches with Fuse.js until 0.5.0.
 
 ### 5.1 Output Configuration
 
 In order to generate `index.json` for searching, add `JSON` output file type to the `home` of the `outputs` part in your [site configuration](#site-configuration).
-`lunr`, `algolia` and `fuse` need this file; `pagefind` builds its own index and does not.
+`fuse` and `algolia` need this file; `pagefind` builds its own index and does not.
 
 ```toml
 [outputs]
@@ -1424,8 +1425,8 @@ Here is the search configuration in your [site configuration](#site-configuratio
 ```toml
 [params.search]
   enable = true
-  # {{< version 0.4.0 changed >}} type of search engine ["lunr", "algolia", "fuse", "pagefind"]
-  type = "lunr"
+  # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind"] ("lunr" is deprecated)
+  type = "fuse"
   # max index length of the chunked content
   contentLength = 4000
   # placeholder of the search bar
@@ -1450,7 +1451,7 @@ Here is the search configuration in your [site configuration](#site-configuratio
     location = 0
     threshold = 0.3
     distance = 100
-    ignoreLocation = false
+    ignoreLocation = true # {{< version 0.4.3 changed >}} match anywhere in the content
   # {{< version 0.4.0 >}} {{< link "https://pagefind.app/" "Pagefind" >}} config
   [params.search.pagefind]
     # directory of the Pagefind index, relative to the baseURL
@@ -1460,11 +1461,9 @@ Here is the search configuration in your [site configuration](#site-configuratio
 {{< admonition note "How to choose search engine?" >}}
 The following is a comparison of the search engines:
 
-* `lunr`: simple, no need to synchronize `index.json`, no limit for `contentLength`,
-  but high bandwidth and low performance (Especially for Chinese which needs a large segmentit library)
-* `algolia`: high performance and low bandwidth, but need to synchronize `index.json` and limit for `contentLength`
-* `fuse` {{< version 0.4.0 >}}: fuzzy search in the browser from `index.json`, no service to synchronize and no segmentit library,
+* `fuse` {{< version 0.4.0 >}} (default {{< version 0.4.3 >}}): fuzzy search in the browser from `index.json`, no service to synchronize and no language library,
   but the whole `index.json` is downloaded on the first query
+* `algolia`: high performance and low bandwidth, but need to synchronize `index.json` and limit for `contentLength`
 * `pagefind` {{< version 0.4.0 >}}: a static index split into small chunks, so low bandwidth even on large sites and no service to synchronize,
   but the index must be generated after every build
 
@@ -1560,9 +1559,11 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 
 An option counts as used when it is set to a value other than `false` or an empty string,
 so the `false` defaults copied from the theme configuration do not warn.
+A deprecated value, such as `params.search.type = "lunr"`, warns only when the option is set to that value.
 
 | Option | Deprecated in | Removed in | What to do |
 |:-------|:-------------:|:----------:|:-----------|
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
+| `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |

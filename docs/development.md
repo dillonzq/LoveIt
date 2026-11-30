@@ -82,12 +82,11 @@ npx --no-install pagefind --site exampleSite/public --output-subdir _pagefind --
 ```
 
 For a custom `basePath`, use the same directory with `--output-subdir`. Rebuild
-the index after editing content. Fuse and Lunr work with the normal live server.
+the index after editing content. Fuse works with the normal live server.
 Algolia requires an index and a search-only key; automated tests use a mock.
 
 Search implementation lives in `assets/js/search.mjs`; Hugo bundles it with
-`assets/js/theme.js` using `js.Build`. The independent, checked-in Lunr Chinese
-segmenter is regenerated with `npm run compile-lunr-segmentit` (esbuild).
+`assets/js/theme.js` using `js.Build`.
 
 ## Theme script
 
@@ -138,10 +137,17 @@ table and returns the site params as Hugo merged them. Call it with
 `partialCached "function/config.html" .Site .Site.Language.Lang` (`init.html`
 already does for every page), so that a used key warns at most once per site
 and language; Hugo also drops repeated identical warnings. Each warning has the
-ID `loveit-deprecated-<key with dots as dashes, lowercase>` for `ignoreLogs`.
+ID `loveit-deprecated-<key with dots as dashes, lowercase>` for `ignoreLogs`;
+an entry with a `value` appends `-<value>` in lowercase with its dots kept
+(Hugo lowercases warning IDs), for example
+`loveit-deprecated-params-search-type-lunr`.
 
-- A key is used when its value is truthy, so keep the theme default in
-  `hugo.toml` at `false` or `""`, or remove it.
+- Without `value`, a key is used when its value is truthy, so keep the theme
+  default in `hugo.toml` at `false` or `""`, or remove it.
+- With `value` (a string, number or boolean; anything else fails the build),
+  only that value of the key is deprecated: the key is used when
+  it is set and equals the value (case-sensitive), so the theme default must be
+  another value. Such an entry cannot have a `replacement`.
 - With `replacement`, the old value fills the new key in the returned params
   while the new key is unset. Templates then read only the new key, which must
   not have a default in `hugo.toml`; apply it with `default` in the template.
@@ -171,11 +177,9 @@ unknown or missing keys, a missing `other` form and placeholders English does
 not provide fail the run. Every language must define every English key, so a
 missing translation cannot silently fall back to the site's default language
 (`defaultContentLanguage`). Where a language has no better value, such as a
-locale code a comment provider does not support, use the English one. Keys
-that only some languages need (`lunrLanguageLib`, `lunrSegmentitLib`) are
-allowed without an English entry.
+locale code a comment provider does not support, use the English one.
 
-Browser tests build isolated multilingual fixtures for Fuse, Lunr, Pagefind and
+Browser tests build isolated multilingual fixtures for Fuse, Pagefind and
 mocked Algolia. They cover subpaths, hidden pages, literal HTML/regex characters,
 concurrent index loads, stale responses, Mermaid, custom math delimiters,
 Sass overrides, theme persistence, mobile navigation, the skip link and reduced

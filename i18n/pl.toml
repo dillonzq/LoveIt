@@ -128,9 +128,6 @@ other = "Wyniki wyszukiwania"
 [searchSlashShortcut]
 other = "Naciśnij /, aby otworzyć wyszukiwanie"
 
-[lunrLanguageCode]
-other = "pl"
-
 [copyToClipboard]
 other = "Skopiuj do schowka"
 

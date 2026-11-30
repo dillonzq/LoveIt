@@ -7,7 +7,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost');
-    const match = url.pathname.match(/^\/(fuse|lunr|pagefind|algolia)\/blog(?:\/|$)(.*)/);
+    const match = url.pathname.match(/^\/(fuse|pagefind|algolia)\/blog(?:\/|$)(.*)/);
     if (!match) { response.writeHead(404).end(); return; }
     const directory = path.join(root, 'build/browser', match[1]);
     let file = path.resolve(directory, decodeURIComponent(match[2]));
