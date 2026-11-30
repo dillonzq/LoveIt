@@ -567,6 +567,8 @@ enableEmoji = true
     fontawesomeCSS = "auto"
     # 是否在文章页面显示原始 Markdown 文档链接
     linkToMarkdown = true
+    # {{< version 0.4.3 >}} 是否在文章中显示 "原文发布于" 及指向前置参数 canonicalURL 的链接
+    linkToCanonical = true
     # {{< version 0.2.4 >}} 是否在 RSS 中显示全文内容
     rssFullText = false
     # {{< version 0.2.0 >}} 目录配置

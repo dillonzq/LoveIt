@@ -1,0 +1,106 @@
+{{- /*
+    The canonical URL of a page: canonicalURL in the front matter of a regular
+    page, when it is the http(s) URL of a page, otherwise the permalink of the
+    page. A page published first elsewhere, or a copy of another page, sets
+    canonicalURL to the URL of the original.
+
+    The link rel="canonical", og:url, the url of the structured data, the
+    sitemap and the "Originally published at" line of a post use it, and
+    compare it with the permalink to know whether it is another page. The
+    links write it with HTML escaping only, as the URL normalization of
+    html/template would percent-encode parentheses and quotes.
+*/ -}}
+{{- $canonical := .Permalink -}}
+{{- if isset .Params "canonicalurl" -}}
+    {{- $value := .Params.canonicalURL -}}
+    {{- $raw := "" -}}
+    {{- /* An empty string, as in the archetype, or no value keeps the permalink without a warning. */ -}}
+    {{- $empty := eq (printf "%T" $value) "<nil>" -}}
+    {{- $valid := false -}}
+    {{- if eq (printf "%T" $value) "string" -}}
+        {{- $raw = strings.TrimSpace $value -}}
+        {{- $empty = not $raw -}}
+    {{- end -}}
+    {{- /*
+        canonicalURL and the permalink in one form, to compare them: the scheme
+        and the host in lowercase, without the default port, and the path and
+        query as written. Only printable ASCII that needs no escaping in a URL
+        is accepted: the host is a domain name (Punycode for an
+        internationalized one), non-ASCII characters and spaces in the path and
+        query must be percent-encoded, every % must start an escape, and a
+        fragment (#) is not part of the URL of a page. The first form is empty
+        when canonicalURL is not such a URL. The comparison also ignores the
+        case of the hexadecimal digits of escapes (%e4 is %E4) and decodes
+        the escapes of unreserved characters (%7e is ~), as RFC 3986 does.
+        The permalink is compared as written and as the href of a link writes
+        it, with parentheses and quotes percent-encoded.
+    */ -}}
+    {{- $href := replace (replace (replace .Permalink "(" "%28") ")" "%29") "'" "%27" -}}
+    {{- $forms := slice -}}
+    {{- range slice $raw .Permalink $href -}}
+        {{- $form := "" -}}
+        {{- if and . (findRE `^[A-Za-z0-9._~:/?@!$&'()*+,;=%-]+$` .) (not (findRE `%([^0-9A-Fa-f]|.[^0-9A-Fa-f]|.?$)` .)) -}}
+            {{- $url := dict -}}
+            {{- with try (urls.Parse .) -}}
+                {{- if not .Err -}}
+                    {{- $url = .Value -}}
+                {{- end -}}
+            {{- end -}}
+            {{- /* Browsers accept no port outside 1 to 65535 (urls.Parse only checks for digits). */ -}}
+            {{- $port := strings.TrimLeft "0" ($url.Port | default "") -}}
+            {{- $portValid := or (not $url.Port) (and $port (le (len $port) 5) (le (int $port) 65535)) -}}
+            {{- /* Labels of letters, digits and inner hyphens; a user name or password is no part of a public URL. */ -}}
+            {{- $hostValid := findRE `^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)*[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.?(:[0-9]+)?$` ($url.Host | default "") -}}
+            {{- /* A last label of digits, or 0x and hexadecimal digits, makes the host an IPv4 address in browsers, not a domain name. */ -}}
+            {{- $ipv4 := findRE `(^|\.)([0-9]+|0[xX][0-9A-Fa-f]*)\.?$` ($url.Hostname | default "") -}}
+            {{- if and (in (slice "https" "http") $url.Scheme) $hostValid (not $ipv4) $portValid (not $url.User) -}}
+                {{- $host := lower $url.Hostname -}}
+                {{- if and $port (ne $port (cond (eq $url.Scheme "https") "443" "80")) -}}
+                    {{- $host = printf "%s:%s" $host $port -}}
+                {{- end -}}
+                {{- /* The path and query as written: what follows "scheme://host". */ -}}
+                {{- $rest := substr . (add (len $url.Scheme) 3 (len $url.Host)) -}}
+                {{- if not (strings.HasPrefix $rest "/") -}}
+                    {{- $rest = printf "/%s" $rest -}}
+                {{- end -}}
+                {{- $form = printf "%s://%s%s" $url.Scheme $host $rest -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $forms = $forms | append $form -}}
+    {{- end -}}
+    {{- $form := index $forms 0 -}}
+    {{- if $form -}}
+        {{- $valid = true -}}
+        {{- $keys := slice -}}
+        {{- range $forms -}}
+            {{- $key := . -}}
+            {{- range findRE `%[0-9A-Fa-f]{2}` . | uniq -}}
+                {{- $key = replace $key . (upper .) -}}
+            {{- end -}}
+            {{- if strings.Contains $key "%" -}}
+                {{- /* printf "%X" writes the bytes of a string in hexadecimal: "~" is "7E". */ -}}
+                {{- range split "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~" "" -}}
+                    {{- $key = replace $key (printf "%%%X" .) . -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $keys = $keys | append $key -}}
+        {{- end -}}
+        {{- /* A URL that names the permalink is the permalink. */ -}}
+        {{- $canonical = cond (in (after 1 $keys) (index $keys 0)) .Permalink $form -}}
+    {{- end -}}
+    {{- $where := .Path -}}
+    {{- with .File -}}
+        {{- $where = .Path -}}
+    {{- end -}}
+    {{- if $empty -}}
+        {{- $canonical = .Permalink -}}
+    {{- else if not .IsPage -}}
+        {{- $canonical = .Permalink -}}
+        {{- warnidf "loveit-canonical-url" "The canonicalURL of %q (%s) is ignored: only regular pages, not the home page, sections or taxonomies, can set it." $where .Lang -}}
+    {{- else if not $valid -}}
+        {{- $canonical = .Permalink -}}
+        {{- /* The message does not quote the URL, which could hold a password or a token. */ -}}
+        {{- warnidf "loveit-canonical-url" "The canonicalURL of %q (%s) is not the http(s) URL of a page on a domain name, such as https://example.com/posts/hello/, with no user or fragment, Punycode for an internationalized domain name and the other non-ASCII characters percent-encoded. The permalink of the page is used as its canonical URL." $where .Lang -}}
+    {{- end -}}
+{{- end -}}
+{{- return $canonical -}}

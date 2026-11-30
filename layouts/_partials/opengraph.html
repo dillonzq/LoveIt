@@ -3,7 +3,7 @@
     (see function/page-images.html) instead of only the "images" parameter.
 */ -}}
 {{- $language := partialCached "function/language.html" .Site .Site.Language.Lang -}}
-<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:url" content="{{ partial "function/canonical.html" . }}">
 
 {{- with or .Site.Title .Site.Params.title | plainify }}
     <meta property="og:site_name" content="{{ . }}">

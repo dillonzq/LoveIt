@@ -16,7 +16,14 @@
     <link rel="manifest" href="{{ "site.webmanifest" | relURL }}">
 {{- end -}}
 
-<link rel="canonical" href="{{ .Permalink }}" />
+{{- with partial "function/canonical.html" . -}}
+    {{- if eq . $.Permalink -}}
+        <link rel="canonical" href="{{ . }}" />
+    {{- else -}}
+        {{- /* canonicalURL as written, with HTML escaping only: function/canonical.html accepts no character that needs other escaping. */ -}}
+        <link rel="canonical" {{ htmlEscape . | printf `href="%s"` | safeHTMLAttr }} />
+    {{- end -}}
+{{- end -}}
 {{- if .PrevInSection -}}
     <link rel="prev" href="{{ .PrevInSection.Permalink }}" />
 {{- end -}}

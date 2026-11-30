@@ -63,15 +63,16 @@
 
 {{- /* Page SEO */ -}}
 {{- else if .IsPage -}}
+    {{- $canonical := partial "function/canonical.html" . -}}
     {{- $schema = dict
         "@context" "https://schema.org"
         "@type" "BlogPosting"
         "headline" .Title
         "inLanguage" $language.locale
-        "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+        "mainEntityOfPage" (dict "@type" "WebPage" "@id" $canonical)
         "genre" .Type
         "wordCount" .WordCount
-        "url" .Permalink
+        "url" $canonical
     -}}
     {{- $imageObjects := slice -}}
     {{- range partial "function/page-images.html" . -}}

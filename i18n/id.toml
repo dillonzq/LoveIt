@@ -191,6 +191,9 @@ other = "Diperbarui pada {{ .Date }}"
 [readMarkdown]
 other = "Baca Markdown"
 
+[originallyPublishedAt]
+other = "Awalnya diterbitkan di {{ .Link }}"
+
 [back]
 other = "Kembali"
 

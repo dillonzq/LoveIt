@@ -100,6 +100,7 @@ authorAvatar: ""
 description: ""
 license: ""
 images: []
+canonicalURL: ""
 
 tags: []
 categories: []
@@ -116,6 +117,7 @@ ruby: true
 fraction: true
 fontawesome: true
 linkToMarkdown: true
+linkToCanonical: true
 rssFullText: false
 
 toc:
@@ -171,6 +173,14 @@ seo:
 * **description**: the description for the content.
 * **license**: the special license for this content.
 * **images**: page images for Open Graph and Twitter Cards.
+* **canonicalURL**: {{< version 0.4.3 >}} the URL of the original of a regular page that duplicates it, such as a post first published on Medium or dev.to.
+  It replaces the permalink of the page in `<link rel="canonical">`, `og:url` and the structured data, telling search engines which URL you prefer them to show;
+  they may still choose another one. A canonical URL other than the permalink also leaves the page out of the sitemap,
+  and shows "Originally published at" with a link to it under the title of a post (see `linkToCanonical`).
+  It must be an http(s) URL on a domain name, not an IP address, with no user or fragment: write an internationalized domain name in Punycode,
+  and percent-encode the other non-ASCII characters and spaces, as a browser does when you copy a URL from its address bar.
+  If the domain name of your site is internationalized, write `baseURL` in Punycode as well, so that a `canonicalURL` naming the page itself is recognized.
+  An empty value, such as `canonicalURL: ""`, keeps the permalink; an invalid value, or any nonempty value on the home page, a section or a taxonomy, prints a build warning and is not used.
 
 * **tags**: the tags for the content.
 * **categories**: the categories for the content.
@@ -187,6 +197,7 @@ seo:
 * **fraction**: {{< version 0.2.0 >}} if `true`, the content will enable the [fraction extended syntax](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} if `true`, the content will enable the [Font Awesome extended syntax](#fontawesome).
 * **linkToMarkdown**: if `true`, the footer of the content will be shown the link to the original Markdown file.
+* **linkToCanonical**: {{< version 0.4.3 >}} if `true`, a post with `canonicalURL` shows "Originally published at" and a link to it under its title.
 * **rssFullText**: {{< version 0.2.4 >}} if `true`, the full text content will be shown in RSS.
 
 * **toc**: {{< version 0.2.9 changed >}} the same as the `params.page.toc` part in the [site configuration](../theme-documentation-basics#site-configuration), including `enable`, `keepStatic` (whether to keep the static table of contents in front of the post) and `auto`.

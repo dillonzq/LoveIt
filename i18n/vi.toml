@@ -191,6 +191,9 @@ other = "Cập nhật ngày {{ .Date }}"
 [readMarkdown]
 other = "Đọc với định dạng Markdown"
 
+[originallyPublishedAt]
+other = "Đăng lần đầu tại {{ .Link }}"
+
 [back]
 other = "Quay lại"
 

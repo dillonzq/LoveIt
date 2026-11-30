@@ -10,6 +10,7 @@ authorAvatar: ""
 description: ""
 license: ""
 images: []
+canonicalURL: ""
 
 tags: []
 categories: []

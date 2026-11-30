@@ -2,9 +2,9 @@
     xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
     xmlns:xhtml="http://www.w3.org/1999/xhtml"
     >
-    {{- /* Pages without a URL, with sitemap.disable or hidden from search engines are left out. */ -}}
+    {{- /* Pages without a URL, with sitemap.disable, hidden from search engines or whose canonical URL is another page are left out. */ -}}
     {{- range (where .Data.Pages "Section" "!=" "gallery") -}}
-        {{- if or (not .Permalink) .Sitemap.Disable (partial "function/hidden-from-search-engines.html" .) -}}
+        {{- if or (not .Permalink) .Sitemap.Disable (partial "function/hidden-from-search-engines.html" .) (ne (partial "function/canonical.html" .) .Permalink) -}}
             {{- continue -}}
         {{- end -}}
         <url>
@@ -32,11 +32,16 @@
                 {{- end -}}
             {{- end -}}
 
-            {{- if .IsTranslated -}}
-                {{- range .Translations -}}
-                    {{- if or (not .Permalink) (partial "function/hidden-from-search-engines.html" .) -}}
-                        {{- continue -}}
-                    {{- end -}}
+            {{- /* The same rules for the hreflang links; with no other translation left, there are none. */ -}}
+            {{- $translations := slice -}}
+            {{- range .Translations -}}
+                {{- if or (not .Permalink) (partial "function/hidden-from-search-engines.html" .) (ne (partial "function/canonical.html" .) .Permalink) -}}
+                    {{- continue -}}
+                {{- end -}}
+                {{- $translations = $translations | append . -}}
+            {{- end -}}
+            {{- if $translations -}}
+                {{- range $translations -}}
                     <xhtml:link
                         rel="alternate"
                         hreflang="{{ .Lang }}"
