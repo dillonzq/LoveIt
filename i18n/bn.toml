@@ -192,6 +192,9 @@ other = "{{ .Date }} তারিখে আপডেট হয়েছে"
 [readMarkdown]
 other = "মার্কডাউন পড়ুন"
 
+[originallyPublishedAt]
+other = "মূলত {{ .Link }}-এ প্রকাশিত"
+
 [back]
 other = "পিছনে"
 

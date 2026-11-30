@@ -191,6 +191,9 @@ other = "تم التحديث في {{ .Date }}"
 [readMarkdown]
 other = "قراءة نص المارك داون"
 
+[originallyPublishedAt]
+other = "نُشر أصلًا في {{ .Link }}"
+
 [back]
 other = "الرجوع"
 

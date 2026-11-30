@@ -441,6 +441,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # whether to show link to Raw Markdown content of the content
     # 是否显示原始 Markdown 文档内容的链接
     linkToMarkdown = true
+    # whether to show "Originally published at" with a link to canonicalURL in the front matter of a post
+    # 是否在文章中显示 "原文发布于" 及指向前置参数 canonicalURL 的链接
+    linkToCanonical = true
     # whether to show the full text content in RSS
     # 是否在 RSS 中显示全文内容
     rssFullText = false

@@ -58,6 +58,16 @@
                     </span>&nbsp;
                 {{- end -}}
             </div>
+            {{- /* A post published first elsewhere links to the original. */ -}}
+            {{- $canonical := partial "function/canonical.html" . -}}
+            {{- if and $params.linktocanonical (ne $canonical .Permalink) -}}
+                <div class="post-meta-line">
+                    <span class="post-canonical">
+                        {{- $link := dict "Destination" $canonical "Content" ((urls.Parse $canonical).Host | htmlEscape) | partial "plugin/a.html" -}}
+                        {{- dict "Class" "fas fa-globe" | partial "plugin/icon.html" -}}&nbsp;{{- dict "Link" $link | T "originallyPublishedAt" | safeHTML -}}
+                    </span>
+                </div>
+            {{- end -}}
         </div>
 
         {{- /* Featured image */ -}}

@@ -1,0 +1,33 @@
+{{- /*
+    The canonical URL of a page: canonicalURL in its front matter, when it is
+    the http(s) URL of a page, otherwise the permalink of the page. A page
+    published first elsewhere, or a copy of another page, sets canonicalURL to
+    the URL of the original so search engines index that one instead.
+
+    The link rel="canonical", og:url, the url of the structured data, the
+    sitemap and the "Originally published at" line of a post use it.
+*/ -}}
+{{- $canonical := .Permalink -}}
+{{- with .Params.canonicalURL -}}
+    {{- $raw := "" -}}
+    {{- if eq (printf "%T" .) "string" -}}
+        {{- $raw = strings.TrimSpace . -}}
+    {{- end -}}
+    {{- /* A URL that does not parse warns like any other bad URL. */ -}}
+    {{- $url := dict -}}
+    {{- with $raw -}}
+        {{- with try (urls.Parse .) -}}
+            {{- if not .Err -}}
+                {{- $url = .Value -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- /* Host would accept a port alone (https://:8443); a user name or password is no part of a public URL. */ -}}
+    {{- if and (in (slice "https" "http") $url.Scheme) $url.Hostname (not $url.User) -}}
+        {{- $canonical = $raw -}}
+    {{- else -}}
+        {{- /* The message does not quote the URL, which could hold a password or a token. */ -}}
+        {{- warnidf "loveit-canonical-url" "The canonicalURL of %q is not the http(s) URL of a page with no user, such as https://example.com/posts/hello/. The permalink of the page is used as its canonical URL." $.Path -}}
+    {{- end -}}
+{{- end -}}
+{{- return $canonical -}}

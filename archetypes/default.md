@@ -10,6 +10,7 @@ authorAvatar: ""
 description: ""
 license: ""
 images: []
+canonicalURL: ""
 
 tags: []
 categories: []
@@ -25,6 +26,7 @@ ruby: true
 fraction: true
 fontawesome: true
 linkToMarkdown: true
+linkToCanonical: true
 rssFullText: false
 
 toc:

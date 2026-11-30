@@ -192,6 +192,9 @@ other = "{{ .Date }} న నవీకరించబడింది"
 [readMarkdown]
 other = "మార్క్‌డౌన్ చదవండి"
 
+[originallyPublishedAt]
+other = "మొదట {{ .Link }}లో ప్రచురించబడింది"
+
 [back]
 other = "పూర్వం"
 

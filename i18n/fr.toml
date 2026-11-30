@@ -191,6 +191,9 @@ other = "Mis à jour le {{ .Date }}"
 [readMarkdown]
 other = "Lire en Markdown"
 
+[originallyPublishedAt]
+other = "Publié initialement sur {{ .Link }}"
+
 [back]
 other = "Retour"
 

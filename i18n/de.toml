@@ -191,6 +191,9 @@ other = "Aktualisiert am {{ .Date }}"
 [readMarkdown]
 other = "Markdown anzeigen"
 
+[originallyPublishedAt]
+other = "Ursprünglich veröffentlicht auf {{ .Link }}"
+
 [back]
 other = "Zurück"
 

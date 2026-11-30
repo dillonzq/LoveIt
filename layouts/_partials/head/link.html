@@ -16,7 +16,7 @@
     <link rel="manifest" href="{{ "site.webmanifest" | relURL }}">
 {{- end -}}
 
-<link rel="canonical" href="{{ .Permalink }}" />
+<link rel="canonical" href="{{ partial "function/canonical.html" . }}" />
 {{- if .PrevInSection -}}
     <link rel="prev" href="{{ .PrevInSection.Permalink }}" />
 {{- end -}}

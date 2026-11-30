@@ -97,6 +97,7 @@ authorAvatar: ""
 description: ""
 license: ""
 images: []
+canonicalURL: ""
 
 tags: []
 categories: []
@@ -112,6 +113,7 @@ ruby: true
 fraction: true
 fontawesome: true
 linkToMarkdown: true
+linkToCanonical: true
 rssFullText: false
 
 toc:
@@ -167,6 +169,9 @@ seo:
 * **description**: 文章内容的描述.
 * **license**: 这篇文章特殊的许可.
 * **images**: 页面图片, 用于 Open Graph 和 Twitter Cards.
+* **canonicalURL**: {{< version 0.4.2 >}} 原文的链接, 用于首发在其他网站 (例如 Medium 或 dev.to) 的文章, 或者另一个页面的副本.
+  它会代替页面的永久链接用在 `<link rel="canonical">`, `og:url` 和结构化数据中, 让搜索引擎收录原文;
+  这个页面也不会出现在网站地图中. 它必须是 http(s) 链接; 其他值会输出构建警告并且不会被使用.
 
 * **tags**: 文章的标签.
 * **categories**: 文章所属的类别.
@@ -182,6 +187,7 @@ seo:
 * **fraction**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章会使用 [分数扩展语法](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章会使用 [Font Awesome 扩展语法](#fontawesome).
 * **linkToMarkdown**: 如果设为 `true`, 内容的页脚将显示指向原始 Markdown 文件的链接.
+* **linkToCanonical**: {{< version 0.4.2 >}} 如果设为 `true`, 设置了 `canonicalURL` 的文章会在标题下方显示 "原文发布于" 及指向它的链接.
 * **rssFullText**: {{< version 0.2.4 >}} 如果设为 `true`, 在 RSS 中将会显示全文内容.
 
 * **toc**: {{< version 0.2.9 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.toc` 部分相同, 包括 `enable`, `keepStatic` (是否保持使用文章前面的静态目录) 和 `auto`.

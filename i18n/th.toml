@@ -191,6 +191,9 @@ other = "ปรับปรุงล่าสุดเมื่อ {{ .Date }}"
 [readMarkdown]
 other = "ดูโค้ด Markdown ของหน้านี้"
 
+[originallyPublishedAt]
+other = "เผยแพร่ครั้งแรกที่ {{ .Link }}"
+
 [back]
 other = "กลับ"
 

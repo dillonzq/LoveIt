@@ -33,6 +33,15 @@ This file starts at 0.4.0. Older releases are described on the
   Twikoo 2.0.18 client is bundled in `assets/lib/twikoo` and listed in the CDN
   data files. The client is shown in the language of the page when Twikoo has
   a translation for it and in English otherwise; `lang` chooses another one.
+- `canonicalURL` in the front matter of a page, for content first published
+  elsewhere: the http(s) URL of the original replaces the permalink of the
+  page in `<link rel="canonical">`, `og:url` and the `url` and
+  `mainEntityOfPage` of the structured data, and the page and its hreflang
+  links are left out of the sitemap. A post shows "Originally published at"
+  with a link to the original under its title, unless `linkToCanonical =
+  false` in `params.page` or the front matter. A value that is not the
+  http(s) URL of a page prints a build warning
+  (`loveit-canonical-url`) and the permalink is used.
 - A `value` field in `assets/data/deprecations.yml` deprecates a single value
   of an option; its warning ID ends with the value, for example
   `loveit-deprecated-params-search-type-lunr`.
