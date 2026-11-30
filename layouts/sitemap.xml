@@ -2,7 +2,11 @@
     xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
     xmlns:xhtml="http://www.w3.org/1999/xhtml"
     >
+    {{- /* Pages without a URL, with sitemap.disable or hidden from search engines are left out. */ -}}
     {{- range (where .Data.Pages "Section" "!=" "gallery") -}}
+        {{- if or (not .Permalink) .Sitemap.Disable (partial "function/hidden-from-search-engines.html" .) -}}
+            {{- continue -}}
+        {{- end -}}
         <url>
             <loc>
                 {{- .Permalink -}}
@@ -30,6 +34,9 @@
 
             {{- if .IsTranslated -}}
                 {{- range .Translations -}}
+                    {{- if or (not .Permalink) (partial "function/hidden-from-search-engines.html" .) -}}
+                        {{- continue -}}
+                    {{- end -}}
                     <xhtml:link
                         rel="alternate"
                         hreflang="{{ .Lang }}"

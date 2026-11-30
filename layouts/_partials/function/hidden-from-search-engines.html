@@ -1,0 +1,12 @@
+{{- /* Whether a page asks search engines not to index it: hiddenFromSearchEngines in its front matter, */ -}}
+{{- /* or else in params.page. Such a page has a noindex robots meta tag and is left out of the sitemap. */ -}}
+{{- /* The two are read directly, and only a value other than true or false goes through function/bool.html, */ -}}
+{{- /* as this runs for every page in the sitemap. */ -}}
+{{- $hidden := .Site.Params.page.hiddenFromSearchEngines -}}
+{{- if isset .Params "hiddenfromsearchengines" -}}
+    {{- $hidden = .Params.hiddenfromsearchengines -}}
+{{- end -}}
+{{- if and $hidden (ne $hidden true) -}}
+    {{- $hidden = partial "function/bool.html" $hidden -}}
+{{- end -}}
+{{- return eq $hidden true -}}
