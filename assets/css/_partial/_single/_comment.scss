@@ -126,6 +126,15 @@
   --waline-disable-bg-color: #{$hover};
   --waline-warning-color: #{$warning-color};
   --waline-warning-bg-color: #{$warning-background};
+
+  // The panel sits on the page, and Waline fills it with the page background,
+  // which a translucent one would tint twice. An opaque one, or one a site sets
+  // in --waline-bg-color, still fills it.
+  @if is-sass-color($background) and not waline-opaque($background) {
+    .wl-panel {
+      background: transparent;
+    }
+  }
 }
 
 // #waline is kept out of .single so that _custom.scss can override these on
@@ -150,12 +159,6 @@
   .wl-input::placeholder {
     color: var(--waline-info-color);
     opacity: 1;
-  }
-
-  // The panel sits on the page; filled with the page background as Waline does, a
-  // translucent one would tint it twice.
-  .wl-panel {
-    background: transparent;
   }
 
   // Waline writes the vote count of a chosen reaction in the page background color.

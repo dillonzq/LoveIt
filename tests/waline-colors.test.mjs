@@ -69,6 +69,8 @@ function assertReadable(colors, label) {
 
 test('Waline text keeps 4.5:1 contrast in both themes with the default colors', async () => {
   const css = await compile();
+  // The panel keeps Waline's fill, so a site can set it with --waline-bg-color.
+  assert.doesNotMatch(css, /\.wl-panel\s*\{\s*background:\s*transparent/);
   assertReadable(palette(css, '#waline'), 'light');
   assertReadable(palette(css, '[theme=dark] #waline'), 'dark');
 });
@@ -131,6 +133,8 @@ test('Waline keeps the colors of the site on a translucent background', async ()
     assert.equal(colors[name], 'transparent', name);
   }
   assert.equal(colors['--waline-warning-color'], '#161209');
+  // The panel shows the page through, rather than tint it again.
+  assert.match(css, /#waline \.wl-panel\s*\{\s*background:\s*transparent/);
   // The text on the link-colored submit button is opaque.
   for (const fill of ['--waline-theme-color', '--waline-active-color']) {
     assert.ok(contrast(colors['--waline-white'], colors[fill]) >= 4.5, fill);
