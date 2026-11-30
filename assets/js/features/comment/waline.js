@@ -16,22 +16,25 @@ const formatCount = count => {
     }
 };
 
-// Shows a count in the post meta, which stays hidden while it loads and if it fails.
+// Shows a count in the post meta, or hides it while it loads and if it fails.
 const showCount = (element, count) => {
-    if (!Number.isFinite(count)) return;
+    if (!Number.isFinite(count)) {
+        element.hidden = true;
+        return;
+    }
     element.querySelector('[data-count]').textContent = formatCount(count);
     element.hidden = false;
 };
 
-// Follows the comment count that the Waline widget shows once its comments load:
-// the number in its header, or none when there are no comments. This is the count
-// the reader sees, with their own comments that await moderation, and it follows
-// comments they add or delete.
+// Mirrors the total that the Waline widget shows once its comments load: the number
+// in its header, or 0 when it shows that there are no comments. This is the count
+// the reader sees, with their own comments that await moderation. While the widget
+// reloads its comments, or when it cannot, the count is hidden.
 const followCommentCount = (widget, element) => {
     const update = () => {
-        const number = widget.querySelector('.wl-count .wl-num');
+        const number = widget.querySelector('.wl-meta-head .wl-count > .wl-num');
         if (number) showCount(element, Number(number.textContent));
-        else if (widget.querySelector('.wl-empty')) showCount(element, 0);
+        else showCount(element, widget.querySelector('.wl-empty') ? 0 : NaN);
     };
     new MutationObserver(update).observe(widget, { childList: true, subtree: true, characterData: true });
     update();

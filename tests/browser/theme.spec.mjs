@@ -1198,6 +1198,7 @@ test('ECharts renders with the site themes and re-renders on theme switch', asyn
 test('Waline loads its UMD build, renders comments and counts, and follows the dark theme', async ({ page }) => {
   const errors = [];
   const requests = [];
+  let failList = false;
   page.on('pageerror', error => errors.push(error.message));
   await page.route(/^https:\/\/emoji\.test\//, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ name: 'twemoji', prefix: '', type: 'png', icon: '1f603', items: ['1f603'] }) }));
   await page.route(/^https:\/\/waline\.test\//, route => {
@@ -1207,6 +1208,7 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
     requests.push({ method: request.method(), pathname: url.pathname, params, body: request.postDataJSON() });
     const comment = (objectId, text, extra = {}) => ({ objectId, nick: 'Mocked visitor', comment: `<p>${text}</p>`, time: Date.UTC(2025, 0, 5), link: '', avatar: '', like: 0, children: [], ...extra });
     let data = [];
+    if (url.pathname === '/api/comment' && params.path && failList) return route.abort();
     if (url.pathname === '/api/comment' && params.path) {
       // The second comment awaits moderation, which only its author sees, with a notice.
       data = { page: 1, totalPages: 1, pageSize: 10, count: 2, data: [comment('1', 'Mocked comment'), comment('2', 'Pending comment', { status: 'waiting' })] };
@@ -1299,6 +1301,12 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
   await page.locator('#waline .wl-btn.primary').click();
   await expect(page.locator('#waline .wl-count .wl-num')).toHaveText('3');
   await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('3');
+
+  // When the widget cannot reload its comments, here in another order, the count it showed is hidden.
+  failList = true;
+  await page.locator('#waline .wl-sort li:not(.active)').first().click();
+  await expect(page.locator('#waline .wl-operation')).toBeVisible();
+  await expect(page.locator('.post-meta .waline-comment')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -1334,7 +1342,7 @@ test('Waline page views take the place of the Valine visitor count when both are
     const data = url.pathname === '/api/article' ? [42] : url.pathname === '/api/comment' && url.searchParams.has('path') ? { page: 1, totalPages: 0, pageSize: 10, count: 0, data: [] } : [];
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data }) });
   });
-  // A stand-in LeanCloud SDK for Valine, which records the classes Valine reads or writes.
+  // A stand-in LeanCloud SDK for Valine, which records the classes Valine queries.
   await page.addInitScript(() => {
     window.leancloudClasses = [];
     class Query {
@@ -1351,7 +1359,8 @@ test('Waline page views take the place of the Valine visitor count when both are
       count() { return Promise.resolve(0); }
       find() { return Promise.resolve([]); }
     }
-    const Object = { extend: name => { window.leancloudClasses.push(name); return class { static className = name; }; } };
+    // Valine defines the Counter class in any case, and only queries it where its view count is on the page.
+    const Object = { extend: name => class { static className = name; } };
     window.AV = { version: '4.0.0', applicationId: 'test', applicationKey: 'test', init() {}, Query, Object };
   });
   await page.goto('/fuse/blog/waline-valine/');

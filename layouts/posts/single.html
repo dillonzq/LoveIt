@@ -53,7 +53,8 @@
                 {{ dict "Class" "far fa-clock" | partial "plugin/icon.html" }}&nbsp;{{ T "readingTime" .ReadingTime }}&nbsp;
                 {{- $comment := .Scratch.Get "comment" | default dict -}}
                 {{- $waline := $comment.waline | default dict -}}
-                {{- /* Waline page views take the place of the Valine visitor count; see _partials/comment.html. */ -}}
+                {{- /* Waline page views take the place of the Valine visitor count, which counts the same pages in the */ -}}
+                {{- /* same Counter table. Each counts the views only where its element is on the page. */ -}}
                 {{- $walinePageview := and $waline.enable (eq $waline.pageview true) -}}
                 {{- if $comment.enable | and $comment.valine.enable | and $comment.valine.visitor | and (not $walinePageview) -}}
                     <span id="{{ .RelPermalink }}" class="leancloud_visitors" data-flag-title="{{ .Title }}">

@@ -70,6 +70,11 @@
   // sits on the page background only, in the colors of the site, which read there;
   // the shaded $hover only backs icons and disabled buttons.
   $surface: $background;
+  // A translucent background would tint again each layer it backs, so those show
+  // the page through instead.
+  @if is-sass-color($background) and not waline-opaque($background) {
+    $surface: transparent;
+  }
   @if waline-opaque($background) and waline-opaque($font) and waline-opaque($secondary)
     and waline-opaque($link) and waline-opaque($link-hover) {
     $surface: waline-shade($background, $shift);
@@ -87,8 +92,17 @@
   } @else {
     // The notice keeps the page background and text color, and stands apart by its
     // dashed border, in the text color.
-    $warning-background: $background;
+    $warning-background: $surface;
     $warning-color: $font;
+  }
+  // Text on the submit button and on the vote count of a chosen reaction, which
+  // are filled with the link colors: the page background, or white or black where
+  // the page background is translucent.
+  $on-link: $background;
+  @if waline-opaque($background) {
+    $on-link: readable-color($background, ($link, $link-hover));
+  } @else if is-sass-color($background) and waline-opaque($link) and waline-opaque($link-hover) {
+    $on-link: readable-color(#fff, ($link, $link-hover));
   }
 
   --waline-color: #{waline-readable($font, ($background, $surface))};
@@ -101,8 +115,7 @@
   // Links, the active sort order, the submit button and the vote count of a chosen reaction.
   --waline-theme-color: #{$link};
   --waline-active-color: #{$link-hover};
-  // Text on the submit button and on the vote count of a chosen reaction.
-  --waline-white: #{waline-readable($background, ($link, $link-hover))};
+  --waline-white: #{$on-link};
   --waline-badge-color: #{$link};
   // The nickname, dates, word count, sort order, browser and system labels.
   --waline-dark-grey: #{$secondary};
@@ -137,6 +150,17 @@
   .wl-input::placeholder {
     color: var(--waline-info-color);
     opacity: 1;
+  }
+
+  // The panel sits on the page; filled with the page background as Waline does, a
+  // translucent one would tint it twice.
+  .wl-panel {
+    background: transparent;
+  }
+
+  // Waline writes the vote count of a chosen reaction in the page background color.
+  .wl-reaction-item.active .wl-reaction-votes {
+    color: var(--waline-white);
   }
 
   // Waline draws rules in comments with the input background, which can be the page
