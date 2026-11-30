@@ -67,6 +67,24 @@
     {{- if ne (partial "function/canonical.html" $) $.Permalink -}}
         {{- $ownPath = replace (replace (replace $.RelPermalink "(" "%28") ")" "%29") "'" "%27" -}}
     {{- end -}}
+    {{- with $ownPath -}}
+        {{- /*
+            The own path is the default path: a path set by the site in
+            window.goatcounter is kept, and a path callback gets the own path
+            as the default instead of the canonical one.
+        */ -}}
+        <script>
+            (function (own) {
+                var settings = window.goatcounter = window.goatcounter || {};
+                var path = settings.path;
+                if (typeof path === 'function') {
+                    settings.path = function () { return path(own); };
+                } else if (path === undefined || path === null || path === '') {
+                    settings.path = own;
+                }
+            })({{ . }});
+        </script>
+    {{- end -}}
     <script>
         let r = new XMLHttpRequest();
         let views = document.getElementById("page-views");
@@ -100,8 +118,6 @@
             r.send()
         }
     </script>
-    {{- /* The settings of the script tag are merged with window.goatcounter, so the other settings are kept. */ -}}
     <script data-goatcounter="https://{{ . }}.goatcounter.com/count"
-            {{- with $ownPath }} data-goatcounter-settings="{{ dict "path" . | jsonify }}"{{ end }}
             async src="//gc.zgo.at/count.js"></script>
 {{- end -}}

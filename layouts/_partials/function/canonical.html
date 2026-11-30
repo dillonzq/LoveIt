@@ -32,9 +32,12 @@
         when canonicalURL is not such a URL. The comparison also ignores the
         case of the hexadecimal digits of escapes (%e4 is %E4) and decodes
         the escapes of unreserved characters (%7e is ~), as RFC 3986 does.
+        The permalink is compared as written and as the href of a link writes
+        it, with parentheses and quotes percent-encoded.
     */ -}}
+    {{- $href := replace (replace (replace .Permalink "(" "%28") ")" "%29") "'" "%27" -}}
     {{- $forms := slice -}}
-    {{- range slice $raw .Permalink -}}
+    {{- range slice $raw .Permalink $href -}}
         {{- $form := "" -}}
         {{- if and . (findRE `^[A-Za-z0-9._~:/?@!$&'()*+,;=%-]+$` .) (not (findRE `%([^0-9A-Fa-f]|.[^0-9A-Fa-f]|.?$)` .)) -}}
             {{- $url := dict -}}
@@ -83,7 +86,7 @@
             {{- $keys = $keys | append $key -}}
         {{- end -}}
         {{- /* A URL that names the permalink is the permalink. */ -}}
-        {{- $canonical = cond (eq (index $keys 0) (index $keys 1)) .Permalink $form -}}
+        {{- $canonical = cond (in (after 1 $keys) (index $keys 0)) .Permalink $form -}}
     {{- end -}}
     {{- $where := .Path -}}
     {{- with .File -}}

@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 // Parentheses and quotes are kept as written in every output: a server may route them literally.
@@ -27,6 +28,8 @@ const posts = {
   // Pages with parentheses in their URL, as html/template writes it in an href.
   'paren.md': 'url: /paren-(x)/\ncanonicalURL: https://elsewhere.example/paren\n',
   'self-paren.md': 'url: /self-(x)/\n',
+  // Its canonical link, copied from the page, names the page.
+  'copied-href.md': 'url: /copied-(x)/\ncanonicalURL: https://example.org/blog/copied-%28x%29/\n',
   'empty.md': 'canonicalURL: ""\n',
   // A key with no value, as YAML reads it, is empty too.
   'null.md': 'canonicalURL:\n',
@@ -146,10 +149,20 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     assert.match(line, /Originally published at <a href="?https:\/\/medium\.com\/@someone\/hello-%E4%BD%A0-\(123\)\?source=rss&amp;x=&#39;1&#39;&amp;lt;"? rel="?noopener noreferrer"? target="?_blank"?>medium\.com<\/a>/);
 
     // GoatCounter counts the post under its own path, not under the canonical link.
-    const settings = html => attribute(html, /data-goatcounter-settings=(?:"([^"]*)"|([^\s>]*))/);
-    const goatCounter = html => settings(html) && JSON.parse(settings(html)).path;
+    // Runs the script that sets the default path of GoatCounter on the settings of a site.
+    const goatCounter = (html, settings) => {
+      const script = html.match(/<script>\s*(\(function \(own\).*?)<\/script>/s)?.[1];
+      if (!script) return undefined;
+      const window = settings === undefined ? {} : { goatcounter: settings };
+      vm.runInNewContext(script, { window });
+      return window.goatcounter.path;
+    };
     const ownPath = html => html.match(/var own = "([^"]*)"/)?.[1];
     assert.equal(goatCounter(html), '/blog/posts/syndicated/');
+    // The settings of the site are kept: a path, and a callback, which gets the own path.
+    assert.equal(goatCounter(html, { path: '/custom', no_onload: true }), '/custom');
+    assert.equal(goatCounter(html, { path: p => `${p}?seen` })('/blog/'), '/blog/posts/syndicated/?seen');
+    assert.equal(goatCounter(html, { path: () => null })('/blog/'), null);
     assert.equal(ownPath(html), '/blog/posts/syndicated/');
     // Other pages keep the default of GoatCounter: the path of their canonical link.
     assert.equal(goatCounter(page('plain')), undefined);
@@ -159,6 +172,10 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     assert.equal(goatCounter(html), '/blog/paren-%28x%29/');
     assert.equal(ownPath(html), '/blog/paren-%28x%29/');
     assert.equal(canonical(read('self-(x)/index.html')), 'https://example.org/blog/self-%28x%29/');
+    html = read('copied-(x)/index.html');
+    assert.equal(canonical(html), 'https://example.org/blog/copied-%28x%29/');
+    assert.equal(metaLine(html), undefined);
+    assert.equal(goatCounter(html), undefined);
 
     // linkToCanonical: false keeps the canonical URL and hides the line.
     html = page('hidden-link');
@@ -208,6 +225,7 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     for (const name of ['syndicated', 'hidden-link', 'normalized', 'other-port', 'kept-escapes']) assert.ok(!english.has(permalink(name)), name);
     for (const name of ['self', 'plain', 'empty', 'null', 'invalid-fragment']) assert.ok(english.has(permalink(name)), name);
     assert.ok(english.has(escaped));
+    assert.ok(english.has('https://example.org/blog/copied-(x)/'), 'copied-href');
     assert.ok(english.has('https://example.org/blog/'));
 
     // So is its hreflang link: the other translations keep theirs.
