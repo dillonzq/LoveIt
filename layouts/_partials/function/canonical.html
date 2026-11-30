@@ -14,8 +14,8 @@
 {{- if isset .Params "canonicalurl" -}}
     {{- $value := .Params.canonicalURL -}}
     {{- $raw := "" -}}
-    {{- /* An empty string, as in the archetype, keeps the permalink without a warning. */ -}}
-    {{- $empty := false -}}
+    {{- /* An empty string, as in the archetype, or no value keeps the permalink without a warning. */ -}}
+    {{- $empty := eq (printf "%T" $value) "<nil>" -}}
     {{- $valid := false -}}
     {{- if eq (printf "%T" $value) "string" -}}
         {{- $raw = strings.TrimSpace $value -}}
@@ -29,7 +29,8 @@
         internationalized one), non-ASCII characters and spaces in the path and
         query must be percent-encoded, every % must start an escape, and a
         fragment (#) is not part of the URL of a page. The first form is empty
-        when canonicalURL is not such a URL.
+        when canonicalURL is not such a URL. The comparison also ignores the
+        case of the hexadecimal digits of escapes (%e4 is %E4).
     */ -}}
     {{- $forms := slice -}}
     {{- range slice $raw .Permalink -}}
@@ -66,8 +67,16 @@
     {{- $form := index $forms 0 -}}
     {{- if $form -}}
         {{- $valid = true -}}
+        {{- $keys := slice -}}
+        {{- range $forms -}}
+            {{- $key := . -}}
+            {{- range findRE `%[0-9A-Fa-f]{2}` . | uniq -}}
+                {{- $key = replace $key . (upper .) -}}
+            {{- end -}}
+            {{- $keys = $keys | append $key -}}
+        {{- end -}}
         {{- /* A URL that names the permalink is the permalink. */ -}}
-        {{- $canonical = cond (eq $form (index $forms 1)) .Permalink $form -}}
+        {{- $canonical = cond (eq (index $keys 0) (index $keys 1)) .Permalink $form -}}
     {{- end -}}
     {{- $where := .Path -}}
     {{- with .File -}}

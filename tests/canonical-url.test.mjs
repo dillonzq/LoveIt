@@ -17,8 +17,14 @@ const posts = {
   'other-port.md': 'canonicalURL: http://Blog.Example.com:8080/a\n',
   // The permalink, written another way, is the permalink.
   'self.md': 'canonicalURL: HTTPS://EXAMPLE.org:443/blog/posts/self/\n',
+  // The permalink of a page with a non-ASCII slug, escaped in lowercase, is the permalink.
+  'lower-escapes.md': 'slug: 你好\ncanonicalURL: https://example.org/blog/posts/%e4%bd%a0%e5%a5%bd/\n',
+  // Escapes elsewhere are kept as written.
+  'kept-escapes.md': 'canonicalURL: https://elsewhere.example/%e4%bd%a0\n',
   'plain.md': '',
   'empty.md': 'canonicalURL: ""\n',
+  // A key with no value, as YAML reads it, is empty too.
+  'null.md': 'canonicalURL:\n',
 };
 const invalid = {
   relative: '/posts/plain/',
@@ -135,14 +141,14 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     assert.equal(canonical(html), 'https://dev.to/someone/hello');
     assert.equal(metaLine(html), undefined);
 
-    for (const [name, url] of [['normalized', 'https://blog.example.com/?p=1'], ['other-port', 'http://blog.example.com:8080/a']]) {
+    for (const [name, url] of [['normalized', 'https://blog.example.com/?p=1'], ['other-port', 'http://blog.example.com:8080/a'], ['kept-escapes', 'https://elsewhere.example/%e4%bd%a0']]) {
       html = page(name);
       assert.equal(canonical(html), url, name);
       assert.equal(ogURL(html), url, name);
       assert.equal(schema(html).url, url, name);
     }
 
-    for (const name of ['self', 'plain', 'empty', ...Object.keys(invalid).map(key => `invalid-${key}`)]) {
+    for (const name of ['self', 'plain', 'empty', 'null', ...Object.keys(invalid).map(key => `invalid-${key}`)]) {
       html = page(name);
       assert.equal(canonical(html), permalink(name), name);
       assert.equal(ogURL(html), permalink(name), name);
@@ -159,7 +165,11 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     }
     assert.equal(output.split('is not the http(s) URL').length - 1, Object.keys(invalid).length + 2);
     assert.doesNotMatch(output, /secret/);
-    assert.doesNotMatch(output, /canonicalURL of "posts\/(empty|plain|self)/);
+    assert.doesNotMatch(output, /canonicalURL of "posts\/(empty|null|plain|self|lower-escapes)/);
+    const escaped = 'https://example.org/blog/posts/%E4%BD%A0%E5%A5%BD/';
+    html = page('你好');
+    assert.equal(canonical(html), escaped);
+    assert.equal(metaLine(html), undefined);
 
     // The home page and sections keep their permalink, with a warning.
     for (const file of ['_index.md', 'posts/_index.md']) {
@@ -171,8 +181,9 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
 
     // A page whose canonical URL is another page is left out of the sitemap.
     const english = sitemapEntries(read('en/sitemap.xml'));
-    for (const name of ['syndicated', 'hidden-link', 'normalized', 'other-port']) assert.ok(!english.has(permalink(name)), name);
-    for (const name of ['self', 'plain', 'empty', 'invalid-fragment']) assert.ok(english.has(permalink(name)), name);
+    for (const name of ['syndicated', 'hidden-link', 'normalized', 'other-port', 'kept-escapes']) assert.ok(!english.has(permalink(name)), name);
+    for (const name of ['self', 'plain', 'empty', 'null', 'invalid-fragment']) assert.ok(english.has(permalink(name)), name);
+    assert.ok(english.has(escaped));
     assert.ok(english.has('https://example.org/blog/'));
 
     // So is its hreflang link: the other translations keep theirs.

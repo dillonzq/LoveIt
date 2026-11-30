@@ -179,7 +179,7 @@ seo:
   It must be an http(s) URL on a domain name, not an IP address, with no user or fragment: write an internationalized domain name in Punycode,
   and percent-encode the other non-ASCII characters and spaces, as a browser does when you copy a URL from its address bar.
   If the domain name of your site is internationalized, write `baseURL` in Punycode as well, so that a `canonicalURL` naming the page itself is recognized.
-  An empty value keeps the permalink; any other value, or one on the home page, a section or a taxonomy, prints a build warning and is not used.
+  An empty value, such as `canonicalURL: ""`, keeps the permalink; an invalid value, or any value on the home page, a section or a taxonomy, prints a build warning and is not used.
 
 * **tags**: the tags for the content.
 * **categories**: the categories for the content.
