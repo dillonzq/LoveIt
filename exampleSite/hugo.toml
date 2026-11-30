@@ -416,6 +416,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # whether to hide a page from search results
     # 是否在搜索结果中隐藏一篇文章
     hiddenFromSearch = false
+    # whether to ask search engines not to index a page and leave it out of the sitemap
+    # 是否要求搜索引擎不收录一篇文章并将其从站点地图中排除
+    hiddenFromSearchEngines = false
     # whether to enable twemoji
     # 是否使用 twemoji
     twemoji = false

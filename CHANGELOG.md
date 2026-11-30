@@ -51,6 +51,11 @@ This file starts at 0.4.0. Older releases are described on the
 - A `value` field in `assets/data/deprecations.yml` deprecates a single value
   of an option; its warning ID ends with the value, for example
   `loveit-deprecated-params-search-type-lunr`.
+- `hiddenFromSearchEngines` in the front matter of a page, or in
+  `params.page` for every page, gives the page a
+  `<meta name="robots" content="noindex">` tag and leaves it out of
+  `sitemap.xml`, both its own entry and the `hreflang` alternates of its
+  translations.
 
 ### Changed
 
@@ -62,6 +67,20 @@ This file starts at 0.4.0. Older releases are described on the
 - `params.search.fuse.ignoreLocation` defaults to `true`, so Fuse.js finds a
   word anywhere in the content of a page instead of only near its start, as
   Lunr.js did. Set it to `false` to restore the earlier ranking.
+- Outside the `production` environment, such as a staging build with
+  `hugo --environment staging`, every page and alias redirect has
+  `<meta name="robots" content="noindex, nofollow">`, so search engines that
+  crawl a preview deployment keep it out of their results. `robots.txt` still
+  lets them crawl it, so that they can read the tag, and does not link the
+  sitemap. Deploy only `production` builds, Hugo's default for `hugo`, as the
+  public site, and protect previews with a password on the host when even
+  their URLs and files such as images must stay private.
+- The obsolete `<meta name="robots" content="noodp">` is gone: in the
+  `production` environment, pages that search engines may index have no
+  robots meta tag.
+- Alias redirects are rendered by the `layouts/alias.html` of the theme,
+  which adds the robots meta tag above; a `layouts/alias.html` in your
+  project still takes precedence.
 
 ### Deprecated
 
@@ -77,6 +96,42 @@ This file starts at 0.4.0. Older releases are described on the
   data files and the `lunrLanguageCode`, `lunrLanguageLib` and
   `lunrSegmentitLib` translation keys. Sites that override these keys or
   reference those files need to drop them.
+- The rules of `robots.txt` that blocked a list of crawlers by name
+  (UptimeRobot, AhrefsBot, MJ12bot and others). Many of the names were
+  outdated, and blocking UptimeRobot could stop the uptime monitoring of the
+  site itself. The default `robots.txt` now allows all crawlers in the
+  `production` environment; to keep blocking some of them, copy
+  `layouts/robots.txt` of the theme to your project and add the rules there.
+
+### Fixed
+
+- `sitemap.xml` has no entry for a page with `sitemap.disable: true`, as in
+  Hugo; the page can still appear as an `hreflang` alternate of its
+  translations. Pages that are not rendered (`build.render: never`) no
+  longer add entries with an empty URL.
+- The `Sitemap` line of `robots.txt` linked a file that does not exist when
+  the default language is served in a subdirectory, such as
+  `https://example.org/en/sitemap.xml` for
+  `baseURL = "https://example.org/project/"`, or when the sitemap has another
+  `filename`.
+- The Pinterest, VK, Buffer, Weibo and Douban share buttons and the RSS feeds
+  give the featured image as an absolute URL, instead of the `featuredImage`
+  value as written (feeds made it relative to the site root, which missed page
+  bundle images and the path of `baseURL`). A page resource or a file under
+  `assets/` is published and linked by its permalink. Any other path, a file
+  under `static/`, points where Hugo publishes it, under `baseURL`, with or
+  without a leading `/` and whatever `canonifyURLs` and `relativeURLs` do to
+  the page's own links; a path that already starts with the path of `baseURL`
+  is kept. The query and fragment of a path are kept. A scheme-relative URL
+  gets the scheme of `baseURL`. A `featured-image` page resource, which the
+  page shows, is used in place of `featuredImage`, and the share buttons also
+  use a `featuredImage` set in `params.page`, as the page does.
+- The Buffer share button and the `twitter:site` tag use the X account of
+  `params.social.X`, or of the old `Twitter` key when `X` has no account,
+  instead of reading only `Twitter`. An account given as a map gives its
+  `id`: `twitter:site` left such an account out, and the Weibo button sent
+  the whole map. A numeric Weibo ID from a JSON configuration keeps its
+  digits instead of being written in scientific notation.
 
 ## [0.4.2] - 2026-11-28
 
