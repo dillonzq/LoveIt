@@ -6,16 +6,15 @@ import path from 'node:path';
 import test from 'node:test';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
-// Parentheses and quotes are percent-encoded in every output, as the href of a link encodes them.
-const written = "https://medium.com/@someone/hello-%E4%BD%A0-(123)?source=rss&x='1'";
-const original = 'https://medium.com/@someone/hello-%E4%BD%A0-%28123%29?source=rss&x=%271%27';
+// Parentheses and quotes are kept as written in every output: a server may route them literally.
+const original = "https://medium.com/@someone/hello-%E4%BD%A0-(123)?source=rss&x='1'&lt;";
 const posts = {
   // canonicalURL is read case-insensitively, as Hugo reads front matter keys; spaces around it are trimmed.
-  'syndicated.md': `canonicalURL: ${JSON.stringify(` ${written} `)}\n`,
+  'syndicated.md': `canonicalURL: ${JSON.stringify(` ${original} `)}\n`,
   'hidden-link.md': 'canonicalurl: https://dev.to/someone/hello\nlinkToCanonical: false\n',
   // The scheme and host in lowercase, without the default port; an empty path is "/".
   'normalized.md': 'canonicalURL: HTTPS://Blog.Example.COM:0443?p=1\n',
-  'other-port.md': 'canonicalURL: http://[::1]:8080/a\n',
+  'other-port.md': 'canonicalURL: http://Blog.Example.com:8080/a\n',
   // The permalink, written another way, is the permalink.
   'self.md': 'canonicalURL: HTTPS://EXAMPLE.org:443/blog/posts/self/\n',
   'plain.md': '',
@@ -30,6 +29,13 @@ const invalid = {
   'big-port': 'https://example.com:99999/hello',
   'zero-port': 'https://example.com:0/hello',
   'bracket-host': 'https://[example.com]/hello',
+  // Only domain names: no IP address in brackets, valid or not.
+  ipv6: 'https://[::1]/hello',
+  'bad-ipv6': 'https://[1:2:3]/hello',
+  'bracket-ipv4': 'https://[127.0.0.1]/hello',
+  label: 'https://-example.com/hello',
+  // An internationalized domain name is written in Punycode.
+  'escaped-host': 'https://%C3%A9.example/article',
   credentials: 'https://user:secret@example.com/hello',
   fragment: 'https://example.org/blog/posts/plain/#intro',
   escape: 'https://example.com/%ZZ',
@@ -57,6 +63,9 @@ function build(binary, site) {
   write('posts/both.md', front('both'));
   write('posts/both.de.md', front('both'));
   write('posts/both.fr.md', front('both', 'canonicalURL: https://example.org/blog/posts/both/\n'));
+  // A page whose only translation is a copy of another page.
+  write('posts/solo.md', front('solo'));
+  write('posts/solo.de.md', front('solo', 'canonicalURL: https://elsewhere.example/solo\n'));
   // Two bad translations warn once each.
   write('posts/bad.md', front('bad', 'canonicalURL: nope\n'));
   write('posts/bad.de.md', front('bad', 'canonicalURL: nope\n'));
@@ -113,14 +122,14 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     assert.deepEqual(schema(html).mainEntityOfPage, { '@type': 'WebPage', '@id': original });
     const line = metaLine(html);
     assert.ok(line, 'the post shows where it was first published');
-    assert.match(line, /Originally published at <a href="?https:\/\/medium\.com\/@someone\/hello-%E4%BD%A0-%28123%29\?source=rss&amp;x=%271%27"? target="?_blank"? rel="?noopener noreferrer ?"?>medium\.com<\/a>/);
+    assert.match(line, /Originally published at <a href="?https:\/\/medium\.com\/@someone\/hello-%E4%BD%A0-\(123\)\?source=rss&amp;x=&#39;1&#39;&amp;lt;"? rel="?noopener noreferrer"? target="?_blank"?>medium\.com<\/a>/);
 
     // linkToCanonical: false keeps the canonical URL and hides the line.
     html = page('hidden-link');
     assert.equal(canonical(html), 'https://dev.to/someone/hello');
     assert.equal(metaLine(html), undefined);
 
-    for (const [name, url] of [['normalized', 'https://blog.example.com/?p=1'], ['other-port', 'http://[::1]:8080/a']]) {
+    for (const [name, url] of [['normalized', 'https://blog.example.com/?p=1'], ['other-port', 'http://blog.example.com:8080/a']]) {
       html = page(name);
       assert.equal(canonical(html), url, name);
       assert.equal(ogURL(html), url, name);
@@ -137,10 +146,10 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
 
     // One warning for each bad value, naming the file but not quoting the URL.
     for (const name of Object.keys(invalid)) {
-      assert.match(output, new RegExp(`WARN.*The canonicalURL of "posts/invalid-${name}\\.md" is not the http\\(s\\) URL`), name);
+      assert.match(output, new RegExp(`WARN.*The canonicalURL of "posts/invalid-${name}\\.md" \\(en\\) is not the http\\(s\\) URL`), name);
     }
     for (const file of ['bad.md', 'bad.de.md']) {
-      assert.match(output, new RegExp(`WARN.*The canonicalURL of "posts/${file.replaceAll('.', '\\.')}" is not the http\\(s\\) URL`), file);
+      assert.match(output, new RegExp(`WARN.*The canonicalURL of "posts/${file.replaceAll('.', '\\.')}" \\((en|de)\\) is not the http\\(s\\) URL`), file);
     }
     assert.equal(output.split('is not the http(s) URL').length - 1, Object.keys(invalid).length + 2);
     assert.doesNotMatch(output, /secret/);
@@ -148,7 +157,7 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
 
     // The home page and sections keep their permalink, with a warning.
     for (const file of ['_index.md', 'posts/_index.md']) {
-      assert.match(output, new RegExp(`WARN.*The canonicalURL of "${file.replaceAll('.', '\\.')}" is ignored: only regular pages`), file);
+      assert.match(output, new RegExp(`WARN.*The canonicalURL of "${file.replaceAll('.', '\\.')}" \\(en\\) is ignored: only regular pages`), file);
     }
     assert.equal(canonical(read('index.html')), 'https://example.org/blog/');
     assert.equal(ogURL(read('index.html')), 'https://example.org/blog/');
@@ -167,7 +176,38 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     assert.ok(!sitemapEntries(read('fr/sitemap.xml')).has(permalink('both', 'fr')));
     assert.equal(canonical(page('both', 'fr')), permalink('both'));
     // A page left with no other translation in the sitemap has no hreflang links.
-    assert.deepEqual(english.get(permalink('plain')), {});
+    assert.deepEqual(english.get(permalink('solo')), {});
+    assert.ok(!sitemapEntries(read('de/sitemap.xml')).has(permalink('solo', 'de')));
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test('canonicalURL naming the permalink keeps the page when baseURL has the default port', async () => {
+  const { binary } = await getHugo();
+  const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-canonical-port-'));
+  try {
+    const site = path.join(temporary, 'site');
+    mkdirSync(path.join(site, 'content/posts'), { recursive: true });
+    writeFileSync(path.join(site, 'hugo.toml'), [
+      'baseURL = "https://example.org:443/blog/"',
+      `theme = ${JSON.stringify(path.basename(root))}`,
+      `themesDir = ${JSON.stringify(path.dirname(root))}`,
+    ].join('\n'));
+    // The exact permalink, and the same URL without the port.
+    writeFileSync(path.join(site, 'content/posts/exact.md'), front('exact', 'canonicalURL: https://example.org:443/blog/posts/exact/\n'));
+    writeFileSync(path.join(site, 'content/posts/short.md'), front('short', 'canonicalURL: https://example.org/blog/posts/short/\n'));
+    const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.stdout + result.stderr, /canonicalURL/);
+    const sitemap = sitemapEntries(readFileSync(path.join(site, 'public/sitemap.xml'), 'utf8'));
+    for (const name of ['exact', 'short']) {
+      const html = readFileSync(path.join(site, 'public/posts', name, 'index.html'), 'utf8');
+      const permalink = `https://example.org:443/blog/posts/${name}/`;
+      assert.equal(canonical(html), permalink, name);
+      assert.equal(metaLine(html), undefined, name);
+      assert.ok(sitemap.has(permalink), name);
+    }
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

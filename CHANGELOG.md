@@ -41,9 +41,10 @@ This file starts at 0.4.0. Older releases are described on the
   "Originally published at" with a link to the original under its title,
   unless `linkToCanonical = false` in `params.page` or the front matter. An
   empty value keeps the permalink. A value that is not the http(s) URL of a
-  page (with no user or fragment, and non-ASCII characters percent-encoded),
-  or one on the home page, a section or a taxonomy, prints a build warning
-  (`loveit-canonical-url`) and the permalink is used.
+  page on a domain name (with no user or fragment, Punycode for an
+  internationalized domain name and the other non-ASCII characters
+  percent-encoded), or one on the home page, a section or a taxonomy, prints
+  a build warning (`loveit-canonical-url`) and the permalink is used.
 - A `value` field in `assets/data/deprecations.yml` deprecates a single value
   of an option; its warning ID ends with the value, for example
   `loveit-deprecated-params-search-type-lunr`.

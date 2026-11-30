@@ -63,7 +63,8 @@
             {{- if and $params.linktocanonical (ne $canonical .Permalink) -}}
                 <div class="post-meta-line">
                     <span class="post-canonical">
-                        {{- $link := dict "Destination" $canonical "Content" ((urls.Parse $canonical).Host | htmlEscape) | partial "plugin/a.html" -}}
+                        {{- /* HTML escaping only, as in the canonical link of head/link.html. */ -}}
+                        {{- $link := printf `<a href="%s" rel="noopener noreferrer" target="_blank">%s</a>` (htmlEscape $canonical) (htmlEscape (urls.Parse $canonical).Host) -}}
                         {{- dict "Class" "fas fa-globe" | partial "plugin/icon.html" -}}&nbsp;{{- dict "Link" $link | T "originallyPublishedAt" | safeHTML -}}
                     </span>
                 </div>
