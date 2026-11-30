@@ -40,8 +40,9 @@ This file starts at 0.4.0. Older releases are described on the
   the page and its hreflang links are left out of the sitemap. A post shows
   "Originally published at" with a link to the original under its title,
   unless `linkToCanonical = false` in `params.page` or the front matter.
-  GoatCounter keeps counting the page under its own path. An empty value
-  keeps the permalink. A value that is not the http(s) URL of a page on a
+  GoatCounter counts the page under its own path by default, instead of the
+  canonical one; a `path` set by the site in `window.goatcounter` still
+  applies. An empty value keeps the permalink. A value that is not the http(s) URL of a page on a
   domain name (not an IP address, with no user or fragment, Punycode for an
   internationalized domain name and the other non-ASCII characters
   percent-encoded), or a nonempty value on the home page, a section or a
