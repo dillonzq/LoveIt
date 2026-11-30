@@ -6,11 +6,18 @@ import path from 'node:path';
 import test from 'node:test';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
-const original = 'https://medium.com/@someone/hello-123?source=rss&x=1';
+// Parentheses and quotes are percent-encoded in every output, as the href of a link encodes them.
+const written = "https://medium.com/@someone/hello-%E4%BD%A0-(123)?source=rss&x='1'";
+const original = 'https://medium.com/@someone/hello-%E4%BD%A0-%28123%29?source=rss&x=%271%27';
 const posts = {
-  // canonicalURL is read case-insensitively, as Hugo reads front matter keys.
-  'syndicated.md': `canonicalURL: ${JSON.stringify(` ${original} `)}\n`,
+  // canonicalURL is read case-insensitively, as Hugo reads front matter keys; spaces around it are trimmed.
+  'syndicated.md': `canonicalURL: ${JSON.stringify(` ${written} `)}\n`,
   'hidden-link.md': 'canonicalurl: https://dev.to/someone/hello\nlinkToCanonical: false\n',
+  // The scheme and host in lowercase, without the default port; an empty path is "/".
+  'normalized.md': 'canonicalURL: HTTPS://Blog.Example.COM:0443?p=1\n',
+  'other-port.md': 'canonicalURL: http://[::1]:8080/a\n',
+  // The permalink, written another way, is the permalink.
+  'self.md': 'canonicalURL: HTTPS://EXAMPLE.org:443/blog/posts/self/\n',
   'plain.md': '',
   'empty.md': 'canonicalURL: ""\n',
 };
@@ -19,22 +26,43 @@ const invalid = {
   'no-scheme': 'example.com/posts/plain/',
   ftp: 'ftp://example.com/hello',
   script: 'javascript:alert(1)//example.com',
-  port: 'https://:8443/hello',
+  'port-only': 'https://:8443/hello',
+  'big-port': 'https://example.com:99999/hello',
+  'zero-port': 'https://example.com:0/hello',
+  'bracket-host': 'https://[example.com]/hello',
   credentials: 'https://user:secret@example.com/hello',
+  fragment: 'https://example.org/blog/posts/plain/#intro',
   escape: 'https://example.com/%ZZ',
+  'query-escape': 'https://example.com/a?q=%ZZ',
+  'short-escape': 'https://example.com/a%4',
+  space: 'https://example.com/a b',
+  unicode: 'https://example.com/你好',
+  quote: 'https://example.com/a"b',
   number: 42,
+  zero: 0,
+  false: false,
 };
 for (const [name, value] of Object.entries(invalid)) posts[`invalid-${name}.md`] = `canonicalURL: ${JSON.stringify(value)}\n`;
 
+const front = (title, extra = '') => `---\ntitle: ${title}\ndate: 2025-01-01\n${extra}---\n\nText.\n`;
+
 function build(binary, site) {
-  for (const [file, frontMatter] of Object.entries(posts)) {
-    const target = path.join(site, 'content/posts', file);
+  const write = (file, content) => {
+    const target = path.join(site, 'content', file);
     mkdirSync(path.dirname(target), { recursive: true });
-    writeFileSync(target, `---\ntitle: ${file}\ndate: 2025-01-01\n${frontMatter}---\n\nText.\n`);
-  }
-  // A translated page whose translation is a copy of another page.
-  writeFileSync(path.join(site, 'content/posts/both.md'), '---\ntitle: both\ndate: 2025-01-01\n---\n\nText.\n');
-  writeFileSync(path.join(site, 'content/posts/both.fr.md'), '---\ntitle: both\ndate: 2025-01-01\ncanonicalURL: https://example.org/blog/posts/both/\n---\n\nTexte.\n');
+    writeFileSync(target, content);
+  };
+  for (const [file, frontMatter] of Object.entries(posts)) write(`posts/${file}`, front(file, frontMatter));
+  // A page in three languages, whose French version is a copy of the English one.
+  write('posts/both.md', front('both'));
+  write('posts/both.de.md', front('both'));
+  write('posts/both.fr.md', front('both', 'canonicalURL: https://example.org/blog/posts/both/\n'));
+  // Two bad translations warn once each.
+  write('posts/bad.md', front('bad', 'canonicalURL: nope\n'));
+  write('posts/bad.de.md', front('bad', 'canonicalURL: nope\n'));
+  // Only regular pages set it.
+  write('_index.md', front('home', 'canonicalURL: https://elsewhere.example/\n'));
+  write('posts/_index.md', front('posts', 'canonicalURL: https://elsewhere.example/posts/\n'));
   writeFileSync(path.join(site, 'hugo.toml'), [
     'baseURL = "https://example.org/blog/"',
     `theme = ${JSON.stringify(path.basename(root))}`,
@@ -42,47 +70,64 @@ function build(binary, site) {
     'defaultContentLanguage = "en"',
     '[languages.en]',
     'weight = 1',
-    '[languages.fr]',
+    '[languages.de]',
     'weight = 2',
+    '[languages.fr]',
+    'weight = 3',
   ].join('\n'));
   return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
 }
 
-const attribute = (html, pattern) => html.match(pattern)?.slice(1).find(value => value !== undefined);
+const decode = value => value?.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&#43;', '+').replaceAll('&#34;', '"');
+const attribute = (html, pattern) => decode(html.match(pattern)?.slice(1).find(value => value !== undefined));
 const canonical = html => attribute(html, /<link rel="?canonical"? href=(?:"([^"]*)"|([^\s>]*))/);
 const ogURL = html => attribute(html, /<meta property="?og:url"? content=(?:"([^"]*)"|([^\s>]*))/);
 const schema = html => JSON.parse(html.match(/<script type="?application\/ld\+json"?>(.*?)<\/script>/s)[1]);
 const metaLine = html => html.match(/<span class="?post-canonical"?>(.*?)<\/span>/s)?.[1];
-const unescape = value => value?.replaceAll('&amp;', '&').replaceAll('&#43;', '+');
+
+// The <url> entries of a sitemap: the location and the hreflang links of each.
+function sitemapEntries(xml) {
+  return new Map([...xml.matchAll(/<url>(.*?)<\/url>/gs)].map(([, entry]) => [
+    entry.match(/<loc>\s*(.*?)\s*<\/loc>/s)[1],
+    Object.fromEntries([...entry.matchAll(/<xhtml:link\s+rel="alternate"\s+hreflang="([^"]*)"\s+href="([^"]*)"\s*\/>/g)].map(([, lang, href]) => [lang, href])),
+  ]));
+}
 
 test('canonicalURL in the front matter replaces the permalink as the canonical URL', async () => {
   const { binary } = await getHugo();
-  build.binary = binary;
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-canonical-'));
   try {
     const site = path.join(temporary, 'site');
     const result = build(binary, site);
     assert.equal(result.status, 0, result.stderr);
     const output = result.stdout + result.stderr;
-    const page = (name, lang = '') => readFileSync(path.join(site, 'public', lang, 'posts', name, 'index.html'), 'utf8');
-    const permalink = name => `https://example.org/blog/posts/${name}/`;
+    const read = file => readFileSync(path.join(site, 'public', file), 'utf8');
+    const page = (name, lang = '') => read(path.join(lang, 'posts', name, 'index.html'));
+    const permalink = (name, lang = '') => `https://example.org/blog/${lang ? `${lang}/` : ''}posts/${name}/`;
 
-    // The trimmed URL of the original, in the link, og:url and the structured data, and linked under the title.
+    // The URL of the original, in the link, og:url and the structured data, and linked under the title.
     let html = page('syndicated');
-    assert.equal(unescape(canonical(html)), original);
-    assert.equal(unescape(ogURL(html)), original);
+    assert.equal(canonical(html), original);
+    assert.equal(ogURL(html), original);
     assert.equal(schema(html).url, original);
     assert.deepEqual(schema(html).mainEntityOfPage, { '@type': 'WebPage', '@id': original });
     const line = metaLine(html);
     assert.ok(line, 'the post shows where it was first published');
-    assert.match(line, /Originally published at <a href="?https:\/\/medium\.com\/@someone\/hello-123\?source=rss&amp;x=1"? target="?_blank"? rel="?noopener noreferrer ?"?>medium\.com<\/a>/);
+    assert.match(line, /Originally published at <a href="?https:\/\/medium\.com\/@someone\/hello-%E4%BD%A0-%28123%29\?source=rss&amp;x=%271%27"? target="?_blank"? rel="?noopener noreferrer ?"?>medium\.com<\/a>/);
 
     // linkToCanonical: false keeps the canonical URL and hides the line.
     html = page('hidden-link');
     assert.equal(canonical(html), 'https://dev.to/someone/hello');
     assert.equal(metaLine(html), undefined);
 
-    for (const name of ['plain', 'empty', ...Object.keys(invalid).map(key => `invalid-${key}`)]) {
+    for (const [name, url] of [['normalized', 'https://blog.example.com/?p=1'], ['other-port', 'http://[::1]:8080/a']]) {
+      html = page(name);
+      assert.equal(canonical(html), url, name);
+      assert.equal(ogURL(html), url, name);
+      assert.equal(schema(html).url, url, name);
+    }
+
+    for (const name of ['self', 'plain', 'empty', ...Object.keys(invalid).map(key => `invalid-${key}`)]) {
       html = page(name);
       assert.equal(canonical(html), permalink(name), name);
       assert.equal(ogURL(html), permalink(name), name);
@@ -90,27 +135,39 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
       assert.equal(metaLine(html), undefined, name);
     }
 
-    // One warning for each bad URL, naming the page but not quoting the URL.
+    // One warning for each bad value, naming the file but not quoting the URL.
     for (const name of Object.keys(invalid)) {
-      assert.match(output, new RegExp(`WARN.*The canonicalURL of "/posts/invalid-${name}" is not the http\\(s\\) URL`), name);
+      assert.match(output, new RegExp(`WARN.*The canonicalURL of "posts/invalid-${name}\\.md" is not the http\\(s\\) URL`), name);
     }
-    assert.equal(output.split('The canonicalURL of').length - 1, Object.keys(invalid).length);
+    for (const file of ['bad.md', 'bad.de.md']) {
+      assert.match(output, new RegExp(`WARN.*The canonicalURL of "posts/${file.replaceAll('.', '\\.')}" is not the http\\(s\\) URL`), file);
+    }
+    assert.equal(output.split('is not the http(s) URL').length - 1, Object.keys(invalid).length + 2);
     assert.doesNotMatch(output, /secret/);
+    assert.doesNotMatch(output, /canonicalURL of "posts\/(empty|plain|self)/);
 
-    // A page whose canonical URL is another page is not in the sitemap, nor in the hreflang links of its translations.
-    const sitemap = readFileSync(path.join(site, 'public/en/sitemap.xml'), 'utf8');
-    for (const name of ['syndicated', 'hidden-link', 'invalid-ftp']) {
-      assert.equal(sitemap.includes(`<loc>${permalink(name)}</loc>`), name !== 'syndicated' && name !== 'hidden-link', name);
+    // The home page and sections keep their permalink, with a warning.
+    for (const file of ['_index.md', 'posts/_index.md']) {
+      assert.match(output, new RegExp(`WARN.*The canonicalURL of "${file.replaceAll('.', '\\.')}" is ignored: only regular pages`), file);
     }
-    // Its translation keeps its entry, without hreflang links: no other version is in the sitemap.
-    const both = sitemap.match(new RegExp(`<url>\\s*<loc>${permalink('both')}</loc>(.*?)</url>`, 's'))?.[1];
-    assert.ok(both !== undefined, 'the English page is in the sitemap');
-    assert.doesNotMatch(both, /xhtml:link/);
-    // Other translated pages keep both hreflang links.
-    assert.match(sitemap, /hreflang="?fr"?\s+href="?https:\/\/example\.org\/blog\/fr\/posts\/"?/);
-    const french = readFileSync(path.join(site, 'public/fr/sitemap.xml'), 'utf8');
-    assert.doesNotMatch(french, /posts\/both/);
+    assert.equal(canonical(read('index.html')), 'https://example.org/blog/');
+    assert.equal(ogURL(read('index.html')), 'https://example.org/blog/');
+    assert.equal(canonical(read('posts/index.html')), 'https://example.org/blog/posts/');
+
+    // A page whose canonical URL is another page is left out of the sitemap.
+    const english = sitemapEntries(read('en/sitemap.xml'));
+    for (const name of ['syndicated', 'hidden-link', 'normalized', 'other-port']) assert.ok(!english.has(permalink(name)), name);
+    for (const name of ['self', 'plain', 'empty', 'invalid-fragment']) assert.ok(english.has(permalink(name)), name);
+    assert.ok(english.has('https://example.org/blog/'));
+
+    // So is its hreflang link: the other translations keep theirs.
+    const both = { en: permalink('both'), de: permalink('both', 'de') };
+    assert.deepEqual(english.get(permalink('both')), both);
+    assert.deepEqual(sitemapEntries(read('de/sitemap.xml')).get(permalink('both', 'de')), both);
+    assert.ok(!sitemapEntries(read('fr/sitemap.xml')).has(permalink('both', 'fr')));
     assert.equal(canonical(page('both', 'fr')), permalink('both'));
+    // A page left with no other translation in the sitemap has no hreflang links.
+    assert.deepEqual(english.get(permalink('plain')), {});
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

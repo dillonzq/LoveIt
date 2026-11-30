@@ -33,14 +33,16 @@ This file starts at 0.4.0. Older releases are described on the
   Twikoo 2.0.18 client is bundled in `assets/lib/twikoo` and listed in the CDN
   data files. The client is shown in the language of the page when Twikoo has
   a translation for it and in English otherwise; `lang` chooses another one.
-- `canonicalURL` in the front matter of a page, for content first published
-  elsewhere: the http(s) URL of the original replaces the permalink of the
-  page in `<link rel="canonical">`, `og:url` and the `url` and
-  `mainEntityOfPage` of the structured data, and the page and its hreflang
-  links are left out of the sitemap. A post shows "Originally published at"
-  with a link to the original under its title, unless `linkToCanonical =
-  false` in `params.page` or the front matter. A value that is not the
-  http(s) URL of a page prints a build warning
+- `canonicalURL` in the front matter of a regular page that duplicates
+  another, such as a post first published elsewhere: the http(s) URL of the
+  original replaces the permalink of the page in `<link rel="canonical">`,
+  `og:url` and the `url` and `mainEntityOfPage` of the structured data, and
+  the page and its hreflang links are left out of the sitemap. A post shows
+  "Originally published at" with a link to the original under its title,
+  unless `linkToCanonical = false` in `params.page` or the front matter. An
+  empty value keeps the permalink. A value that is not the http(s) URL of a
+  page (with no user or fragment, and non-ASCII characters percent-encoded),
+  or one on the home page, a section or a taxonomy, prints a build warning
   (`loveit-canonical-url`) and the permalink is used.
 - A `value` field in `assets/data/deprecations.yml` deprecates a single value
   of an option; its warning ID ends with the value, for example

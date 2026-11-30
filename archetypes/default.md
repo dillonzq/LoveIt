@@ -26,7 +26,6 @@ ruby: true
 fraction: true
 fontawesome: true
 linkToMarkdown: true
-linkToCanonical: true
 rssFullText: false
 
 toc:

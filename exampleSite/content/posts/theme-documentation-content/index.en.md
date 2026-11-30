@@ -172,9 +172,12 @@ seo:
 * **description**: the description for the content.
 * **license**: the special license for this content.
 * **images**: page images for Open Graph and Twitter Cards.
-* **canonicalURL**: {{< version 0.4.2 >}} the URL of the original, for content first published elsewhere, such as on Medium or dev.to, or a copy of another page.
-  It replaces the permalink of the page in `<link rel="canonical">`, `og:url` and the structured data, so search engines index the original;
-  the page is left out of the sitemap. It must be an http(s) URL; any other value prints a build warning and is not used.
+* **canonicalURL**: {{< version 0.4.2 >}} the URL of the original of a regular page that duplicates it, such as a post first published on Medium or dev.to.
+  It replaces the permalink of the page in `<link rel="canonical">`, `og:url` and the structured data, telling search engines which URL you prefer them to show;
+  they may still choose another one. A canonical URL other than the permalink also leaves the page out of the sitemap,
+  and shows "Originally published at" with a link to it under the title of a post (see `linkToCanonical`).
+  It must be an http(s) URL with no user or fragment, with non-ASCII characters percent-encoded.
+  An empty value keeps the permalink; any other value, or one on the home page, a section or a taxonomy, prints a build warning and is not used.
 
 * **tags**: the tags for the content.
 * **categories**: the categories for the content.

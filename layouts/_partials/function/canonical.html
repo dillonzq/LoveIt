@@ -1,33 +1,78 @@
 {{- /*
-    The canonical URL of a page: canonicalURL in its front matter, when it is
-    the http(s) URL of a page, otherwise the permalink of the page. A page
-    published first elsewhere, or a copy of another page, sets canonicalURL to
-    the URL of the original so search engines index that one instead.
+    The canonical URL of a page: canonicalURL in the front matter of a regular
+    page, when it is the http(s) URL of a page, otherwise the permalink of the
+    page. A page published first elsewhere, or a copy of another page, sets
+    canonicalURL to the URL of the original.
 
     The link rel="canonical", og:url, the url of the structured data, the
-    sitemap and the "Originally published at" line of a post use it.
+    sitemap and the "Originally published at" line of a post use it, and
+    compare it with the permalink to know whether it is another page. So the
+    URL is returned in one form: the scheme and the host in lowercase, without
+    the default port, and the path and query as written but for the characters
+    that the href of a link percent-encodes. A URL that only
+    differs from the permalink in that form is the permalink.
 */ -}}
 {{- $canonical := .Permalink -}}
-{{- with .Params.canonicalURL -}}
+{{- if isset .Params "canonicalurl" -}}
+    {{- $value := .Params.canonicalURL -}}
     {{- $raw := "" -}}
-    {{- if eq (printf "%T" .) "string" -}}
-        {{- $raw = strings.TrimSpace . -}}
+    {{- /* An empty string, as in the archetype, keeps the permalink without a warning. */ -}}
+    {{- $empty := false -}}
+    {{- $valid := false -}}
+    {{- if eq (printf "%T" $value) "string" -}}
+        {{- $raw = strings.TrimSpace $value -}}
+        {{- $empty = not $raw -}}
     {{- end -}}
-    {{- /* A URL that does not parse warns like any other bad URL. */ -}}
-    {{- $url := dict -}}
-    {{- with $raw -}}
-        {{- with try (urls.Parse .) -}}
+    {{- /*
+        Only printable ASCII that the href of a link keeps as it is, so every
+        output has the same URL: non-ASCII characters and spaces must be
+        percent-encoded, every % must start an escape, and a fragment (#) is
+        not part of the URL of a page.
+    */ -}}
+    {{- if and $raw (findRE `^[A-Za-z0-9._~:/?@!$&'()*+,;=%\[\]-]+$` $raw) (not (findRE `%([^0-9A-Fa-f]|.[^0-9A-Fa-f]|.?$)` $raw)) -}}
+        {{- $url := dict -}}
+        {{- with try (urls.Parse $raw) -}}
             {{- if not .Err -}}
                 {{- $url = .Value -}}
             {{- end -}}
         {{- end -}}
+        {{- /* Browsers accept no port outside 1 to 65535 (urls.Parse only checks for digits). */ -}}
+        {{- $port := strings.TrimLeft "0" ($url.Port | default "") -}}
+        {{- $portValid := or (not $url.Port) (and $port (le (len $port) 5) (le (int $port) 65535)) -}}
+        {{- /* A host name, or an IPv6 address in brackets; a user name or password is no part of a public URL. */ -}}
+        {{- $hostValid := findRE `^(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+)(:[0-9]+)?$` ($url.Host | default "") -}}
+        {{- if and (in (slice "https" "http") $url.Scheme) $url.Hostname $hostValid $portValid (not $url.User) -}}
+            {{- $host := lower $url.Hostname -}}
+            {{- if strings.Contains $host ":" -}}
+                {{- $host = printf "[%s]" $host -}}
+            {{- end -}}
+            {{- if and $port (ne $port (cond (eq $url.Scheme "https") "443" "80")) -}}
+                {{- $host = printf "%s:%s" $host $port -}}
+            {{- end -}}
+            {{- /* The path and query as written: what follows "scheme://host". */ -}}
+            {{- $rest := substr $raw (add (len $url.Scheme) 3 (len $url.Host)) -}}
+            {{- if not (strings.HasPrefix $rest "/") -}}
+                {{- $rest = printf "/%s" $rest -}}
+            {{- end -}}
+            {{- /* The href of a link percent-encodes these, so every output does. */ -}}
+            {{- $rest = replace (replace (replace $rest "(" "%28") ")" "%29") "'" "%27" -}}
+            {{- $canonical = printf "%s://%s%s" $url.Scheme $host $rest -}}
+            {{- $valid = true -}}
+        {{- end -}}
     {{- end -}}
-    {{- /* Host would accept a port alone (https://:8443); a user name or password is no part of a public URL. */ -}}
-    {{- if and (in (slice "https" "http") $url.Scheme) $url.Hostname (not $url.User) -}}
-        {{- $canonical = $raw -}}
-    {{- else -}}
+    {{- $where := .Path -}}
+    {{- with .File -}}
+        {{- $where = .Path -}}
+    {{- end -}}
+    {{- if $empty -}}
+        {{- $canonical = .Permalink -}}
+    {{- else if not .IsPage -}}
+        {{- $canonical = .Permalink -}}
+        {{- warnidf "loveit-canonical-url" "The canonicalURL of %q is ignored: only regular pages, not the home page, sections or taxonomies, can set it." $where -}}
+    {{- else if not $valid -}}
+        {{- $canonical = .Permalink -}}
         {{- /* The message does not quote the URL, which could hold a password or a token. */ -}}
-        {{- warnidf "loveit-canonical-url" "The canonicalURL of %q is not the http(s) URL of a page with no user, such as https://example.com/posts/hello/. The permalink of the page is used as its canonical URL." $.Path -}}
+        {{- warnidf "loveit-canonical-url" "The canonicalURL of %q is not the http(s) URL of a page, such as https://example.com/posts/hello/ (with no user or fragment, and non-ASCII characters percent-encoded). The permalink of the page is used as its canonical URL." $where -}}
     {{- end -}}
 {{- end -}}
 {{- return $canonical -}}
