@@ -24,7 +24,7 @@
 | [Twikoo](https://github.com/twikoojs/twikoo)                                        | twikoo            |  2.0.18 | MIT                                     |
 | [TypeIt](https://github.com/alexmacarthur/typeit)                                   | typeit            |   8.8.7 | **GPL-3.0-only OR Commercial**          |
 | [Valine](https://github.com/xCss/Valine)                                            | valine            |   1.5.3 | **GPL-2.0-only**                        |
-| [Waline](https://github.com/walinejs/waline)                                        | waline            |  3.16.2 | MIT                                     |
+| [Waline](https://github.com/walinejs/waline)                                        | waline            |  3.16.3 | MIT                                     |
 
 Licenses are SPDX identifiers taken from each library's published package and
 the license header of the bundled file. LoveIt itself is MIT-licensed, but every

@@ -1,9 +1,61 @@
+@use "sass:color";
+
 #comments {
   padding: 8rem 0 2rem;
 
   .vemoji {
     max-width: 1.5em;
     max-height: 1.5em;
+  }
+}
+
+// Waline colors, from the colors of the theme. Waline reads them from --waline-*
+// custom properties, which it sets on :root and, in the dark theme, on
+// body[theme=dark]; set on #waline, these take precedence. Text colors are
+// adjusted where needed to keep 4.5:1 contrast with the backgrounds they are on.
+// $shift is the lightness step from the page background to the input, code and
+// label backgrounds: darker in the light theme, lighter in the dark one.
+// #waline is kept out of .single so that _custom.scss can override these on
+// #waline and [theme=dark] #waline.
+@mixin waline-colors($background, $font, $secondary, $link, $link-hover, $border, $shift) {
+  $surface: round-rgb(color.adjust($background, $lightness: $shift, $space: hsl));
+  $hover: round-rgb(color.adjust($background, $lightness: $shift * 2.5, $space: hsl));
+  $secondary: readable-color($secondary, ($background, $surface));
+  $link: readable-color($link, ($background, $surface));
+  $link-hover: readable-color($link-hover, ($background, $surface));
+
+  --waline-color: #{readable-color($font, ($background, $surface))};
+  --waline-bg-color: #{$background};
+  --waline-bg-color-light: #{$surface};
+  --waline-bg-color-hover: #{$hover};
+  --waline-bq-color: #{$surface};
+  --waline-border-color: #{round-rgb(color.adjust($border, $lightness: $shift * 2.5, $space: hsl))};
+  // Links, the active sort order, the submit button and the vote count of a chosen reaction.
+  --waline-theme-color: #{$link};
+  --waline-active-color: #{$link-hover};
+  // Text on the submit button and on the vote count of a chosen reaction.
+  --waline-white: #{readable-color($background, ($link, $link-hover))};
+  --waline-badge-color: #{$link};
+  // The nickname, dates, word count, sort order, browser and system labels.
+  --waline-dark-grey: #{$secondary};
+  --waline-light-grey: #{$secondary};
+  --waline-info-color: #{$secondary};
+  --waline-info-bg-color: #{$surface};
+  --waline-disable-color: #{readable-color($secondary, ($hover,))};
+  --waline-disable-bg-color: #{$hover};
+}
+
+@at-root #waline {
+  @include waline-colors(
+    $global-background-color, $global-font-color, $global-font-secondary-color,
+    $single-link-color, $single-link-hover-color, $global-border-color, -3%
+  );
+
+  [theme=dark] & {
+    @include waline-colors(
+      $global-background-color-dark, $global-font-color-dark, $global-font-secondary-color-dark,
+      $single-link-color-dark, $single-link-hover-color-dark, $global-border-color-dark, 4%
+    );
   }
 }
 

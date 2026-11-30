@@ -48,9 +48,9 @@ libFiles:
   # cookieconsent@3.1.1 https://github.com/osano/cookieconsent
   cookieconsentCSS: cookieconsent@3.1.1/build/cookieconsent.min.css
   cookieconsentJS: cookieconsent@3.1.1/build/cookieconsent.min.js
-  # waline@3.16.2 https://waline.js.org/
-  walineCSS: "@waline/client@3.16.2/dist/waline.css"
-  walineJS: "@waline/client@3.16.2/dist/waline.umd.js"
+  # waline@3.16.3 https://waline.js.org/
+  walineCSS: "@waline/client@3.16.3/dist/waline.css"
+  walineJS: "@waline/client@3.16.3/dist/waline.umd.js"
   # twikoo@2.0.18 https://twikoo.js.org/
   twikooJS: twikoo@2.0.18/dist/twikoo.min.js
   twikooAllJS: twikoo@2.0.18/dist/twikoo.all.min.js

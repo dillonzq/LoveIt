@@ -47,6 +47,17 @@ This file starts at 0.4.0. Older releases are described on the
 - `params.search.fuse.ignoreLocation` defaults to `true`, so Fuse.js finds a
   word anywhere in the content of a page instead of only near its start, as
   Lunr.js did. Set it to `false` to restore the earlier ranking.
+- Waline comments take the colors of the theme in place of the green and
+  grays of Waline: links, buttons and badges use the link colors of the
+  theme, and text, backgrounds and borders follow its light and dark colors.
+  Dates, word counts, the sort order and other secondary text, and the submit
+  button, now keep at least 4.5:1 contrast in both themes. To change them, set
+  Waline's `--waline-*` custom properties on `#waline` and
+  `[theme=dark] #waline` in `assets/css/_custom.scss`.
+- Waline is upgraded to 3.16.3 in `assets/lib/waline` and the CDN data files.
+  It names its edit and delete buttons for screen readers, makes the sort
+  order, reactions and star rating usable from the keyboard, and fixes a
+  crash when a required field is not shown.
 
 ### Deprecated
 

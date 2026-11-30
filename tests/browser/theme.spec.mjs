@@ -1212,11 +1212,17 @@ test('Waline loads its UMD build, renders comments and follows the dark theme', 
   await expect(page.locator('script[src*="waline"]')).toHaveCount(1);
   await expect(page.locator('#waline .wl-card .wl-content')).toHaveText('Mocked comment');
   expect(requests).toContain('/api/comment?en');
-  const background = () => page.locator('#waline').evaluate(element => getComputedStyle(element).getPropertyValue('--waline-bg-color').trim());
-  await page.evaluate(() => document.body.setAttribute('theme', 'light'));
-  expect(await background()).toBe('#fff');
-  await page.evaluate(() => document.body.setAttribute('theme', 'dark'));
-  expect(await background()).toBe('#1e1e1e');
+  // Waline takes the colors of the theme, and its text keeps at least 4.5:1 contrast in both themes.
+  const color = name => page.locator('#waline').evaluate((element, name) => getComputedStyle(element).getPropertyValue(name).trim(), name);
+  for (const [theme, background, link] of [['light', '#fff', 'rgb(29, 111, 148)'], ['dark', '#292a2d', 'rgb(85, 189, 226)']]) {
+    await page.evaluate(theme => document.body.setAttribute('theme', theme), theme);
+    expect(await color('--waline-bg-color')).toBe(background);
+    expect(await color('--waline-theme-color')).toBe(link);
+    // Waline buttons fade to the new colors; check them once the transitions end.
+    await page.locator('#waline').evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)));
+    const { violations } = await new AxeBuilder({ page }).include('#waline').withRules(['color-contrast']).analyze();
+    expect(violations.flatMap(violation => violation.nodes.map(node => node.target.join(' ')))).toEqual([]);
+  }
   expect(errors).toEqual([]);
 });
 
