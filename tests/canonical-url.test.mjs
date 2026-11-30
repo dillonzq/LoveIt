@@ -24,6 +24,9 @@ const posts = {
   // Escapes elsewhere are kept as written.
   'kept-escapes.md': 'canonicalURL: https://elsewhere.example/%e4%bd%a0\n',
   'plain.md': '',
+  // Pages with parentheses in their URL, as html/template writes it in an href.
+  'paren.md': 'url: /paren-(x)/\ncanonicalURL: https://elsewhere.example/paren\n',
+  'self-paren.md': 'url: /self-(x)/\n',
   'empty.md': 'canonicalURL: ""\n',
   // A key with no value, as YAML reads it, is empty too.
   'null.md': 'canonicalURL:\n',
@@ -143,13 +146,19 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     assert.match(line, /Originally published at <a href="?https:\/\/medium\.com\/@someone\/hello-%E4%BD%A0-\(123\)\?source=rss&amp;x=&#39;1&#39;&amp;lt;"? rel="?noopener noreferrer"? target="?_blank"?>medium\.com<\/a>/);
 
     // GoatCounter counts the post under its own path, not under the canonical link.
-    const goatCounter = html => html.match(/window\.goatcounter = \{ path: "([^"]*)" \};/)?.[1];
+    const settings = html => attribute(html, /data-goatcounter-settings=(?:"([^"]*)"|([^\s>]*))/);
+    const goatCounter = html => settings(html) && JSON.parse(settings(html)).path;
     const ownPath = html => html.match(/var own = "([^"]*)"/)?.[1];
     assert.equal(goatCounter(html), '/blog/posts/syndicated/');
     assert.equal(ownPath(html), '/blog/posts/syndicated/');
     // Other pages keep the default of GoatCounter: the path of their canonical link.
     assert.equal(goatCounter(page('plain')), undefined);
     assert.equal(ownPath(page('plain')), '');
+    // Its own path is the one the href of its canonical link would have without canonicalURL.
+    html = read('paren-(x)/index.html');
+    assert.equal(goatCounter(html), '/blog/paren-%28x%29/');
+    assert.equal(ownPath(html), '/blog/paren-%28x%29/');
+    assert.equal(canonical(read('self-(x)/index.html')), 'https://example.org/blog/self-%28x%29/');
 
     // linkToCanonical: false keeps the canonical URL and hides the line.
     html = page('hidden-link');

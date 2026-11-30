@@ -57,14 +57,15 @@
 
 {{- /* Goat Counter */ -}}
 {{- with $analytics.goatCounter.code -}}
-    {{- /* GoatCounter counts a page under the path of its canonical link on the same host. */ -}}
-    {{- /* A page whose canonicalURL is another page keeps its own path, as without one. */ -}}
+    {{- /*
+        GoatCounter counts a page under the path of its canonical link on the
+        same host. A page whose canonicalURL is another page keeps its own path,
+        as the href of its canonical link would write it without canonicalURL:
+        html/template percent-encodes parentheses and quotes.
+    */ -}}
     {{- $ownPath := "" -}}
     {{- if ne (partial "function/canonical.html" $) $.Permalink -}}
-        {{- $ownPath = $.RelPermalink -}}
-    {{- end -}}
-    {{- with $ownPath -}}
-        <script>window.goatcounter = { path: {{ . }} };</script>
+        {{- $ownPath = replace (replace (replace $.RelPermalink "(" "%28") ")" "%29") "'" "%27" -}}
     {{- end -}}
     <script>
         let r = new XMLHttpRequest();
@@ -99,6 +100,8 @@
             r.send()
         }
     </script>
+    {{- /* The settings of the script tag are merged with window.goatcounter, so the other settings are kept. */ -}}
     <script data-goatcounter="https://{{ . }}.goatcounter.com/count"
+            {{- with $ownPath }} data-goatcounter-settings="{{ dict "path" . | jsonify }}"{{ end }}
             async src="//gc.zgo.at/count.js"></script>
 {{- end -}}

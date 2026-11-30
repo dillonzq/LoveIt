@@ -564,7 +564,7 @@ enableEmoji = true
     fontawesomeCSS = "auto"
     # whether to show link to Raw Markdown content of the content
     linkToMarkdown = true
-    # {{< version 0.4.2 >}} whether to show "Originally published at" with a link to canonicalURL in the front matter of a post
+    # {{< version 0.4.3 >}} whether to show "Originally published at" with a link to canonicalURL in the front matter of a post
     linkToCanonical = true
     # {{< version 0.2.4 >}} whether to show the full text content in RSS
     rssFullText = false
