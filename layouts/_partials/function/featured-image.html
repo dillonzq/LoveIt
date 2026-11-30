@@ -1,0 +1,64 @@
+{{- /*
+    The featured image of a page as an absolute URL, for share services and feeds.
+    Input: a page. Returns "" when the page has none.
+    The "featured-image" page resource, which the page shows, comes before featuredImage
+    (of the page, or else of params.page), which is used only when it is a string.
+    A page resource or a file under assets/ is published and gives its permalink.
+    Any other path is a file under static/, which Hugo publishes under baseURL, whatever
+    canonifyURLs and relativeURLs do to the <img> of the page: the URL points at that file.
+    The query and fragment of a path are kept.
+    A URL is kept, and a scheme-relative one gets the scheme of baseURL.
+*/ -}}
+{{- $url := "" -}}
+{{- $featured := (partial "function/params.html" .).featuredimage -}}
+{{- with .Resources.GetMatch "featured-image" -}}
+    {{- $featured = .Name -}}
+{{- end -}}
+{{- if eq (printf "%T" $featured) "string" -}}
+    {{- with strings.TrimSpace $featured -}}
+        {{- $path := . -}}
+        {{- $parsed := urls.Parse $path -}}
+        {{- $suffix := "" -}}
+        {{- with $parsed.RawQuery -}}
+            {{- $suffix = printf "?%s" . -}}
+        {{- end -}}
+        {{- with $parsed.EscapedFragment -}}
+            {{- $suffix = printf "%s#%s" $suffix . -}}
+        {{- end -}}
+        {{- with dict "Path" $path "Resources" $.Resources | partial "function/resource.html" -}}
+            {{- $url = printf "%s%s" .Permalink $suffix -}}
+        {{- else -}}
+            {{- if and $parsed.Host (not $parsed.Scheme) -}}
+                {{- $url = printf "%s:%s" ((urls.Parse $.Site.BaseURL).Scheme | default "https") $path -}}
+            {{- else if $parsed.Scheme -}}
+                {{- $url = $path -}}
+            {{- else -}}
+                {{- /*
+                    A file under static/ is published under baseURL, so a path that does not already
+                    start with the path of baseURL is taken from baseURL. The path is joined escaped,
+                    without absURL, which would decode an escaped "/" (%2F). Its segments are compared
+                    decoded with those of baseURL, so "/caf%c3%a9/" matches a baseURL of "/caf%C3%A9/".
+                */ -}}
+                {{- $baseURL := printf "%s/" (strings.TrimSuffix "/" $.Site.BaseURL) -}}
+                {{- $bases := after 1 (split (strings.TrimSuffix "/" (urls.Parse $baseURL).EscapedPath) "/") -}}
+                {{- $segments := split $parsed.EscapedPath "/" -}}
+                {{- $prefixed := false -}}
+                {{- if and (strings.HasPrefix $parsed.EscapedPath "/") (gt (len $segments) (add (len $bases) 1)) -}}
+                    {{- $prefixed = true -}}
+                    {{- range $i, $base := $bases -}}
+                        {{- $segment := index $segments (add $i 1) -}}
+                        {{- if ne (urls.Parse (printf "/%s" $segment)).Path (urls.Parse (printf "/%s" $base)).Path -}}
+                            {{- $prefixed = false -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $rest := strings.TrimLeft "/" $parsed.EscapedPath -}}
+                {{- if $prefixed -}}
+                    {{- $rest = delimit (after (add (len $bases) 1) $segments) "/" -}}
+                {{- end -}}
+                {{- $url = printf "%s%s%s" $baseURL $rest $suffix -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $url -}}

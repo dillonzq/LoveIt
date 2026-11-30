@@ -1,0 +1,26 @@
+{{- /*
+    The account ID of a params.social entry, whose value is either the ID or a map with an "id".
+    Input: dict "Site" (the site) "Keys" (entry names, the first non-empty one is used).
+    Returns "" when none is set.
+*/ -}}
+{{- $id := "" -}}
+{{- $social := .Site.Params.social -}}
+{{- if reflect.IsMap $social -}}
+    {{- range .Keys -}}
+        {{- if not $id -}}
+            {{- $value := index $social (lower .) -}}
+            {{- if reflect.IsMap $value -}}
+                {{- $value = $value.id -}}
+            {{- end -}}
+            {{- /* A boolean says nothing about the account, and a list or map is not an ID. */ -}}
+            {{- if or (eq (printf "%T" $value) "bool") (reflect.IsMap $value) (reflect.IsSlice $value) -}}
+                {{- $value = "" -}}
+            {{- end -}}
+            {{- with $value -}}
+                {{- /* string keeps the digits of a number, which JSON configurations give as a float. */ -}}
+                {{- $id = string . | strings.TrimSpace -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $id -}}

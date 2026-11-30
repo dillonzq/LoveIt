@@ -1,12 +1,16 @@
 {{- $share := (.Scratch.Get "params").share | default dict -}}
 
 {{- if $share.enable -}}
+    {{- $socialX := dict "Site" .Site "Keys" (slice "X" "Twitter") | partial "function/social-id.html" -}}
+    {{- $socialWeibo := dict "Site" .Site "Keys" (slice "Weibo") | partial "function/social-id.html" -}}
+    {{- /* Only the services that take an image publish it. */ -}}
+    {{- $image := "" -}}
+    {{- if or $share.Pinterest $share.VK $share.Buffer $share.Weibo $share.Douban -}}
+        {{- $image = partial "function/featured-image.html" . -}}
+    {{- end -}}
+
     {{- /* 001: X */ -}}
     {{- if $share.X | default $share.Twitter -}}
-        {{- $socialX := .Site.Params.Social.X | default .Site.Params.Social.Twitter -}}
-        {{- if reflect.IsMap $socialX -}}
-            {{- $socialX = $socialX.id -}}
-        {{- end -}}
         <button type="button" class="link-like" title="{{ T `shareOn` }} X" aria-label="{{ T `shareOn` }} X" data-sharer="x" data-url="{{ .Permalink }}" data-title="{{ .Title }}"{{ with $socialX }} data-via="{{ . }}"{{ end }}{{ with .Params.tags }} data-hashtags="{{ delimit . `,` }}"{{ end }}>
             {{- dict "Class" "fab fa-x-twitter" | partial "plugin/icon.html" -}}
         </button>
@@ -49,7 +53,7 @@
 
     {{- /* 007: Pinterest */ -}}
     {{- if $share.Pinterest -}}
-        <button type="button" class="link-like" title="{{ T `shareOn` }} Pinterest" aria-label="{{ T `shareOn` }} Pinterest" data-sharer="pinterest" data-url="{{ .Permalink }}"{{ with .Description }} data-description="{{ . }}"{{ end }}{{ with .Params.featuredImage }} data-image="{{ . }}"{{ end }}>
+        <button type="button" class="link-like" title="{{ T `shareOn` }} Pinterest" aria-label="{{ T `shareOn` }} Pinterest" data-sharer="pinterest" data-url="{{ .Permalink }}"{{ with .Description }} data-description="{{ . }}"{{ end }}{{ with $image }} data-image="{{ . }}"{{ end }}>
             {{- dict "Class" "fab fa-pinterest" | partial "plugin/icon.html" -}}
         </button>
     {{- end -}}
@@ -77,14 +81,14 @@
 
     {{- /* 011: VK */ -}}
     {{- if $share.VK -}}
-        <button type="button" class="link-like" title="{{ T `shareOn` }} VK" aria-label="{{ T `shareOn` }} VK" data-sharer="vk" data-url="{{ .Permalink }}" data-title="{{ .Title }}"{{ with .Description }} data-caption="{{ . }}"{{ end }}{{ with .Params.featuredImage }} data-image="{{ . }}"{{ end }}>
+        <button type="button" class="link-like" title="{{ T `shareOn` }} VK" aria-label="{{ T `shareOn` }} VK" data-sharer="vk" data-url="{{ .Permalink }}" data-title="{{ .Title }}"{{ with .Description }} data-caption="{{ . }}"{{ end }}{{ with $image }} data-image="{{ . }}"{{ end }}>
             {{- dict "Class" "fab fa-vk" | partial "plugin/icon.html" -}}
         </button>
     {{- end -}}
 
     {{- /* 012: Buffer */ -}}
     {{- if $share.Buffer -}}
-        <button type="button" class="link-like" title="{{ T `shareOn` }} Buffer" aria-label="{{ T `shareOn` }} Buffer" data-sharer="buffer" data-url="{{ .Permalink }}" data-title="{{ .Title }}"{{ with .Site.Params.Social.Twitter }} data-via="{{ . }}"{{ end }}{{ with .Params.featuredImage }} data-picture="{{ . }}"{{ end }}>
+        <button type="button" class="link-like" title="{{ T `shareOn` }} Buffer" aria-label="{{ T `shareOn` }} Buffer" data-sharer="buffer" data-url="{{ .Permalink }}" data-title="{{ .Title }}"{{ with $socialX }} data-via="{{ . }}"{{ end }}{{ with $image }} data-picture="{{ . }}"{{ end }}>
             {{- dict "Class" "fab fa-buffer" | partial "plugin/icon.html" -}}
         </button>
     {{- end -}}
@@ -119,7 +123,7 @@
 
     {{- /* 018: Weibo */ -}}
     {{- if $share.Weibo -}}
-        <button type="button" class="link-like" title="{{ T `shareOn` }} 微博" aria-label="{{ T `shareOn` }} 微博" data-sharer="weibo" data-url="{{ .Permalink }}" data-title="{{ .Title }}"{{ with .Params.featuredImage }} data-image="{{ . }}"{{ end }}{{ with .Site.Params.Social.Weibo }} data-ralateuid="{{ . }}"{{ end }}>
+        <button type="button" class="link-like" title="{{ T `shareOn` }} 微博" aria-label="{{ T `shareOn` }} 微博" data-sharer="weibo" data-url="{{ .Permalink }}" data-title="{{ .Title }}"{{ with $image }} data-image="{{ . }}"{{ end }}{{ with $socialWeibo }} data-ralateuid="{{ . }}"{{ end }}>
             {{- dict "Class" "fab fa-weibo" | partial "plugin/icon.html" -}}
         </button>
     {{- end -}}
@@ -189,7 +193,7 @@
 
     {{- /* 030: Douban */ -}}
     {{- if $share.Douban -}}
-        <button type="button" class="link-like" title="{{ T `shareOn` }} 豆瓣" aria-label="{{ T `shareOn` }} 豆瓣" data-sharer="douban" data-url="{{ .Permalink }}" data-name="{{ .Title }}"{{ with .Description }} data-description="{{ . }}"{{ end }}{{ with .Params.featuredImage }} data-image="{{ . }}"{{ end }}>
+        <button type="button" class="link-like" title="{{ T `shareOn` }} 豆瓣" aria-label="{{ T `shareOn` }} 豆瓣" data-sharer="douban" data-url="{{ .Permalink }}" data-name="{{ .Title }}"{{ with .Description }} data-description="{{ . }}"{{ end }}{{ with $image }} data-image="{{ . }}"{{ end }}>
             {{- dict "Simpleicons" "douban" "Prefix" (.Scratch.Get "cdn" | default dict).simpleIconsPrefix | partial "plugin/icon.html" -}}
         </button>
     {{- end -}}

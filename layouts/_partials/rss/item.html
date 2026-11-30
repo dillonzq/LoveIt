@@ -21,9 +21,9 @@
     </guid>
     <description>
         {{- "<![CDATA[" | safeHTML -}}
-        {{- with $params.featuredimage -}}
+        {{- with partial "function/featured-image.html" .Page -}}
             <div class="featured-image">
-                <img src="{{ . | relURL }}" referrerpolicy="no-referrer">
+                <img src="{{ . }}" referrerpolicy="no-referrer">
             </div>
         {{- end -}}
         {{- $content := .Page.Description -}}
