@@ -118,6 +118,16 @@ const ogURL = html => attribute(html, /<meta property="?og:url"? content=(?:"([^
 const schema = html => JSON.parse(html.match(/<script type="?application\/ld\+json"?>(.*?)<\/script>/s)[1]);
 const metaLine = html => html.match(/<span class="?post-canonical"?>(.*?)<\/span>/s)?.[1];
 
+// Runs the script that sets the default path of GoatCounter on the settings of a site.
+const goatCounter = (html, settings) => {
+  const script = html.match(/<script>\s*(\(function \(own\).*?)<\/script>/s)?.[1];
+  if (!script) return undefined;
+  const window = settings === undefined ? {} : { goatcounter: settings };
+  vm.runInNewContext(script, { window });
+  return window.goatcounter.path;
+};
+const ownPath = html => html.match(/var own = "([^"]*)"/)?.[1];
+
 // The <url> entries of a sitemap: the location and the hreflang links of each.
 function sitemapEntries(xml) {
   return new Map([...xml.matchAll(/<url>(.*?)<\/url>/gs)].map(([, entry]) => [
@@ -149,20 +159,13 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     assert.match(line, /Originally published at <a href="?https:\/\/medium\.com\/@someone\/hello-%E4%BD%A0-\(123\)\?source=rss&amp;x=&#39;1&#39;&amp;lt;"? rel="?noopener noreferrer"? target="?_blank"?>medium\.com<\/a>/);
 
     // GoatCounter counts the post under its own path, not under the canonical link.
-    // Runs the script that sets the default path of GoatCounter on the settings of a site.
-    const goatCounter = (html, settings) => {
-      const script = html.match(/<script>\s*(\(function \(own\).*?)<\/script>/s)?.[1];
-      if (!script) return undefined;
-      const window = settings === undefined ? {} : { goatcounter: settings };
-      vm.runInNewContext(script, { window });
-      return window.goatcounter.path;
-    };
-    const ownPath = html => html.match(/var own = "([^"]*)"/)?.[1];
     assert.equal(goatCounter(html), '/blog/posts/syndicated/');
     // The settings of the site are kept: a path, and a callback, which gets the own path.
     assert.equal(goatCounter(html, { path: '/custom', no_onload: true }), '/custom');
     assert.equal(goatCounter(html, { path: p => `${p}?seen` })('/blog/'), '/blog/posts/syndicated/?seen');
     assert.equal(goatCounter(html, { path: () => null })('/blog/'), null);
+    // An empty path, which GoatCounter does not count, is kept too.
+    assert.equal(goatCounter(html, { path: '' }), '');
     assert.equal(ownPath(html), '/blog/posts/syndicated/');
     // Other pages keep the default of GoatCounter: the path of their canonical link.
     assert.equal(goatCounter(page('plain')), undefined);
@@ -250,9 +253,16 @@ test('canonicalURL naming the permalink keeps the page when baseURL has the defa
     mkdirSync(path.join(site, 'content/posts'), { recursive: true });
     writeFileSync(path.join(site, 'hugo.toml'), [
       'baseURL = "https://example.org:443/blog/"',
+      // Relative URLs lose the path of baseURL.
+      'canonifyURLs = true',
       `theme = ${JSON.stringify(path.basename(root))}`,
       `themesDir = ${JSON.stringify(path.dirname(root))}`,
+      '[params.analytics]',
+      'enable = true',
+      '[params.analytics.goatCounter]',
+      'code = "loveit"',
     ].join('\n'));
+    writeFileSync(path.join(site, 'content/posts/away.md'), front('away', 'canonicalURL: https://example.org/blog/\n'));
     // The exact permalink, the same URL without the port, and with an escaped unreserved character.
     writeFileSync(path.join(site, 'content/posts/tilde.md'), front('tilde', 'canonicalURL: https://example.org/%62log/posts/tilde/\n'));
     writeFileSync(path.join(site, 'content/posts/exact.md'), front('exact', 'canonicalURL: https://example.org:443/blog/posts/exact/\n'));
@@ -268,6 +278,10 @@ test('canonicalURL naming the permalink keeps the page when baseURL has the defa
       assert.equal(metaLine(html), undefined, name);
       assert.ok(sitemap.has(permalink), name);
     }
+    // GoatCounter keeps the path of baseURL.
+    const away = readFileSync(path.join(site, 'public/posts/away/index.html'), 'utf8');
+    assert.equal(goatCounter(away), '/blog/posts/away/');
+    assert.equal(ownPath(away), '/blog/posts/away/');
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

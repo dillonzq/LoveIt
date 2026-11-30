@@ -65,7 +65,8 @@
     */ -}}
     {{- $ownPath := "" -}}
     {{- if ne (partial "function/canonical.html" $) $.Permalink -}}
-        {{- $ownPath = replace (replace (replace $.RelPermalink "(" "%28") ")" "%29") "'" "%27" -}}
+        {{- /* The path of the permalink, which keeps the path of baseURL even with canonifyURLs. */ -}}
+        {{- $ownPath = replace (replace (replace (urls.Parse $.Permalink).EscapedPath "(" "%28") ")" "%29") "'" "%27" -}}
     {{- end -}}
     {{- with $ownPath -}}
         {{- /*
@@ -79,7 +80,7 @@
                 var path = settings.path;
                 if (typeof path === 'function') {
                     settings.path = function () { return path(own); };
-                } else if (path === undefined || path === null || path === '') {
+                } else if (path === undefined || path === null) {
                     settings.path = own;
                 }
             })({{ . }});
