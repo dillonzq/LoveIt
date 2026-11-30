@@ -50,7 +50,8 @@ function site(name, environment, { config = '', baseURL = 'https://example.org/'
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   const read = file => {
     const target = path.join(directory, 'public', file);
-    return existsSync(target) ? readFileSync(target, 'utf8') : undefined;
+    // Hugo keeps the line endings of the templates, which are CRLF in a checkout with core.autocrlf.
+    return existsSync(target) ? readFileSync(target, 'utf8').replaceAll('\r\n', '\n') : undefined;
   };
   return read;
 }

@@ -8,18 +8,22 @@
 {{- with $target -}}
     {{- $robots = partial "function/robots.html" . -}}
 {{- end -}}
-{{- /* Since Hugo 0.154.4, the canonical URL is the one of the canonical output format, such as HTML for an AMP alias. */ -}}
-{{- $canonical := .Permalink -}}
+{{- /* As in Hugo: since Hugo 0.154.4, the canonical link is the one of the canonical output format, such as HTML for */ -}}
+{{- /* an AMP alias, and there is none when the page has no canonical output format; before, it is the alias target. */ -}}
+{{- $canonical := dict "rel" "canonical" "permalink" .Permalink -}}
 {{- if ge hugo.Version "0.154.4" -}}
+    {{- $canonical = dict -}}
     {{- with .OutputFormats.Canonical -}}
-        {{- $canonical = .Permalink -}}
+        {{- $canonical = dict "rel" .Rel "permalink" .Permalink -}}
     {{- end -}}
 {{- end -}}
 <!DOCTYPE html>
 <html lang="{{ (partialCached "function/language.html" site site.Language.Lang).locale }}">
     <head>
         <title>{{ .Permalink }}</title>
-        <link rel="canonical" href="{{ $canonical }}">
+        {{- with $canonical }}
+        <link rel="{{ .rel }}" href="{{ .permalink }}">
+        {{- end }}
         {{- with $robots }}
         <meta name="robots" content="{{ . }}">
         {{- end }}
