@@ -192,6 +192,9 @@ other = "更新於 {{ .Date }}"
 [readMarkdown]
 other = "閱讀原始文檔"
 
+[originallyPublishedAt]
+other = "原文發佈於 {{ .Link }}"
+
 [back]
 other = "返回"
 

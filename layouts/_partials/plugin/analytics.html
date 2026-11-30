@@ -57,11 +57,45 @@
 
 {{- /* Goat Counter */ -}}
 {{- with $analytics.goatCounter.code -}}
+    {{- /*
+        GoatCounter counts a page under the path of its canonical link on the
+        same host. A page whose canonicalURL is another page keeps its own path,
+        as the href of its canonical link would write it without canonicalURL:
+        html/template percent-encodes parentheses and quotes.
+    */ -}}
+    {{- $ownPath := "" -}}
+    {{- if ne (partial "function/canonical.html" $) $.Permalink -}}
+        {{- /* The path of the permalink, which keeps the path of baseURL even with canonifyURLs. */ -}}
+        {{- $ownPath = replace (replace (replace (urls.Parse $.Permalink).EscapedPath "(" "%28") ")" "%29") "'" "%27" -}}
+    {{- end -}}
+    {{- with $ownPath -}}
+        {{- /*
+            The own path is the default path: a path set by the site in
+            window.goatcounter is kept, and a path callback gets the own path
+            as the default instead of the canonical one.
+        */ -}}
+        <script>
+            (function (own) {
+                var settings = window.goatcounter = window.goatcounter || {};
+                var path = settings.path;
+                if (typeof path === 'function') {
+                    settings.path = function () { return path(own); };
+                } else if (path === undefined || path === null) {
+                    settings.path = own;
+                }
+            })({{ . }});
+        </script>
+    {{- end -}}
     <script>
         let r = new XMLHttpRequest();
         let views = document.getElementById("page-views");
 
         var get_path = function() {
+            var own = {{ $ownPath }};
+            if (own) {
+                if (own.endsWith('/')) own = own.slice(0, -1);
+                return own || '/';
+            }
             var loc = location,
                 c = document.querySelector('link[rel="canonical"][href]')
             if (c) {  // May be relative or point to different domain.

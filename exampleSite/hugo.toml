@@ -416,6 +416,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # whether to hide a page from search results
     # 是否在搜索结果中隐藏一篇文章
     hiddenFromSearch = false
+    # whether to ask search engines not to index a page and leave it out of the sitemap
+    # 是否要求搜索引擎不收录一篇文章并将其从站点地图中排除
+    hiddenFromSearchEngines = false
     # whether to enable twemoji
     # 是否使用 twemoji
     twemoji = false
@@ -441,6 +444,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # whether to show link to Raw Markdown content of the content
     # 是否显示原始 Markdown 文档内容的链接
     linkToMarkdown = true
+    # whether to show "Originally published at" with a link to canonicalURL in the front matter of a post
+    # 是否在文章中显示 "原文发布于" 及指向前置参数 canonicalURL 的链接
+    linkToCanonical = true
     # whether to show the full text content in RSS
     # 是否在 RSS 中显示全文内容
     rssFullText = false

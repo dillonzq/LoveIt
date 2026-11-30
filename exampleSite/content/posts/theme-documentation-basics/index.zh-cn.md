@@ -549,6 +549,8 @@ enableEmoji = true
     hiddenFromHomePage = false
     # {{< version 0.2.0 >}} 是否在搜索结果中隐藏一篇文章
     hiddenFromSearch = false
+    # {{< version 0.4.3 >}} 是否要求搜索引擎不收录一篇文章, 参考下面的 "搜索引擎和 robots.txt"
+    hiddenFromSearchEngines = false
     # {{< version 0.2.0 >}} 是否使用 twemoji
     twemoji = false
     # 是否使用 lightgallery
@@ -565,6 +567,8 @@ enableEmoji = true
     fontawesomeCSS = "auto"
     # 是否在文章页面显示原始 Markdown 文档链接
     linkToMarkdown = true
+    # {{< version 0.4.3 >}} 是否在文章中显示 "原文发布于" 及指向前置参数 canonicalURL 的链接
+    linkToCanonical = true
     # {{< version 0.2.4 >}} 是否在 RSS 中显示全文内容
     rssFullText = false
     # {{< version 0.2.0 >}} 目录配置
@@ -983,6 +987,7 @@ enableEmoji = true
 
 由于本地 `development` 环境的限制,
 **评论系统**, **CDN** 和 **fingerprint** 不会在 `development` 环境下启用.
+{{< version 0.4.3 >}} 在 `production` 以外的环境中, 每个页面还会要求搜索引擎不要收录它 (参考 [搜索引擎和 robots.txt](#robots)).
 
 你可以使用 `hugo serve -e production` 命令来开启这些特性.
 {{< /admonition >}}
@@ -1242,6 +1247,31 @@ $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospac
 在加入 `llms` 输出格式之前删除这两项, 并在 `page` 的 outputs 中使用 `markdown`.
 否则 `text/plain` 文件会以 `.md` 结尾: Hugo 会查找 `home.llms.md` 而不生成 `llms.txt`, 并且再也找不到页面的 Markdown 模板.
 {{< /admonition >}}
+
+### 3.5 搜索引擎和 robots.txt {#robots}
+
+{{< version 0.4.3 >}}
+
+在 `production` 以外的[运行环境](https://gohugo.io/methods/hugo/environment/)中, 例如使用 `hugo --environment staging` 构建的预发布网站,
+每个页面和别名重定向页面都有 `<meta name="robots" content="noindex, nofollow">`,
+这样抓取了预览部署的搜索引擎会把它排除在搜索结果之外.
+只把 `production` 环境的构建结果部署为公开网站. Hugo 默认在 `production` 环境中构建.
+
+{{< admonition warning "搜索引擎必须能够抓取页面" >}}
+搜索引擎只有在可以抓取一个页面时才能看到它的 `noindex` meta 标签.
+主题的 `robots.txt` 允许爬虫抓取所有页面, 在 `production` 以外的环境中也是如此; 对一个页面使用 `Disallow` 规则反而可能让它的 URL 留在搜索结果中.
+必须保密的预览需要在托管平台上使用密码或其他身份验证: `noindex` 只能把公开的页面排除在搜索结果之外.
+这个 meta 标签也不覆盖图片和 PDF 等文件; 对于必须排除在搜索结果之外的公开文件, 请让托管平台发送 `X-Robots-Tag: noindex` 响应头.
+{{< /admonition >}}
+
+在 `production` 环境中, front matter 中设置了 `hiddenFromSearchEngines: true` 的页面会有 `<meta name="robots" content="noindex">`, 并且不会出现在 `sitemap.xml` 中, 包括其翻译页面的 `hreflang` 备用链接.
+在 `[params.page]` 中设置 `hiddenFromSearchEngines = true` 可以默认隐藏所有页面, 然后在页面的 front matter 中设置 `hiddenFromSearchEngines: false` 重新显示这个页面.
+front matter 中设置了 `sitemap.disable: true` 的页面在 `sitemap.xml` 中没有自己的条目, 但和 Hugo 一样, 仍然可能作为其翻译页面的备用链接出现.
+
+在 `enableRobotsTXT = true` 时, `robots.txt` 允许所有爬虫.
+在 `production` 环境中, 它还会链接 `baseURL` 下以[站点地图配置](https://gohugo.io/configuration/sitemap/)中的 `filename` (默认为 `sitemap.xml`) 命名的站点地图.
+爬虫只读取主机根目录下的 `robots.txt`: 如果 `baseURL` 带有路径, 例如 `https://example.org/project/`, 请把规则和 `Sitemap` 行放到主机根目录的 `robots.txt` 中.
+如果要添加你自己的规则, 或者在关闭站点地图后删除 `Sitemap` 行, 把主题的 `layouts/robots.txt` 复制到你项目的 `layouts/robots.txt` 并编辑它.
 
 ## 4 多语言和 i18n
 

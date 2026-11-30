@@ -194,6 +194,9 @@ other = "Actualitzat el {{ .Date }}"
 [readMarkdown]
 other = "Llegeix Markdown"
 
+[originallyPublishedAt]
+other = "Publicat originalment a {{ .Link }}"
+
 [back]
 other = "Tornar"
 

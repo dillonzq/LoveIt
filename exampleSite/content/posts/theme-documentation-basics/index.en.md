@@ -548,6 +548,8 @@ enableEmoji = true
     hiddenFromHomePage = false
     # {{< version 0.2.0 >}} whether to hide a page from search results
     hiddenFromSearch = false
+    # {{< version 0.4.3 >}} whether to ask search engines not to index a page, see "Search Engines and robots.txt" below
+    hiddenFromSearchEngines = false
     # {{< version 0.2.0 >}} whether to enable twemoji
     twemoji = false
     # whether to enable lightgallery
@@ -564,6 +566,8 @@ enableEmoji = true
     fontawesomeCSS = "auto"
     # whether to show link to Raw Markdown content of the content
     linkToMarkdown = true
+    # {{< version 0.4.3 >}} whether to show "Originally published at" with a link to canonicalURL in the front matter of a post
+    linkToCanonical = true
     # {{< version 0.2.4 >}} whether to show the full text content in RSS
     rssFullText = false
     # {{< version 0.2.0 >}} Table of the contents config
@@ -982,6 +986,7 @@ Default environments are `development` with `hugo serve` and `production` with `
 
 Due to limitations in the local `development` environment,
 the **comment system**, **CDN** and **fingerprint** will not be enabled in the `development` environment.
+{{< version 0.4.3 >}} Outside the `production` environment, every page also asks search engines not to index it (see [Search Engines and robots.txt](#robots)).
 
 You could enable these features with `hugo serve -e production`.
 {{< /admonition >}}
@@ -1243,6 +1248,31 @@ Site configurations based on the example of earlier versions make the `.md` file
 Remove both before you add the `llms` output format, and use `markdown` in the outputs of `page`.
 Otherwise `text/plain` files end in `.md`: Hugo looks for `home.llms.md` and publishes no `llms.txt`, and it no longer finds the Markdown template of the pages.
 {{< /admonition >}}
+
+### 3.5 Search Engines and robots.txt {#robots}
+
+{{< version 0.4.3 >}}
+
+Outside the `production` [environment](https://gohugo.io/methods/hugo/environment/), for example a staging site built with `hugo --environment staging`,
+every page and alias redirect has `<meta name="robots" content="noindex, nofollow">`,
+so that search engines that crawl a preview deployment keep it out of their results.
+Deploy only `production` builds as the public website. Hugo builds in the `production` environment by default.
+
+{{< admonition warning "Search engines must be able to crawl the pages" >}}
+A search engine only sees the `noindex` meta tag of a page it may crawl.
+The `robots.txt` of the theme lets crawlers crawl every page, also outside the `production` environment; a `Disallow` rule for a page could leave its URL in search results.
+A preview that must stay private needs a password or another kind of authentication on the host: `noindex` only keeps public pages out of search results.
+The meta tag does not cover files such as images and PDFs either; for public files that must stay out of search results, have the host send an `X-Robots-Tag: noindex` header.
+{{< /admonition >}}
+
+In the `production` environment, a page with `hiddenFromSearchEngines: true` in its front matter has `<meta name="robots" content="noindex">` and is left out of `sitemap.xml`, including the `hreflang` alternates of its translations.
+Set `hiddenFromSearchEngines = true` in `[params.page]` to hide every page by default, then `hiddenFromSearchEngines: false` in the front matter of a page to show it again.
+A page with `sitemap.disable: true` in its front matter has no entry of its own in `sitemap.xml`, but it can still appear as an alternate of its translations, as in Hugo.
+
+With `enableRobotsTXT = true`, `robots.txt` allows all crawlers.
+In the `production` environment it also links the sitemap at the `baseURL`, named after the `filename` of the [sitemap configuration](https://gohugo.io/configuration/sitemap/) (`sitemap.xml` by default).
+Crawlers only read `robots.txt` at the root of a host: when the `baseURL` has a path, such as `https://example.org/project/`, put the rules and the `Sitemap` line in the `robots.txt` at the root of the host instead.
+To add your own rules, or to drop the `Sitemap` line when you turn off the sitemap, copy `layouts/robots.txt` of the theme to `layouts/robots.txt` in your project and edit it.
 
 ## 4 Multilingual and i18n
 

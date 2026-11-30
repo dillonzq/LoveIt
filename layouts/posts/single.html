@@ -77,6 +77,17 @@
                     {{- end -}}
                 {{- end -}}
             </div>
+            {{- /* A post published first elsewhere links to the original. */ -}}
+            {{- $canonical := partial "function/canonical.html" . -}}
+            {{- if and $params.linktocanonical (ne $canonical .Permalink) -}}
+                <div class="post-meta-line">
+                    <span class="post-canonical">
+                        {{- /* HTML escaping only, as in the canonical link of head/link.html. */ -}}
+                        {{- $link := printf `<a href="%s" rel="noopener noreferrer" target="_blank">%s</a>` (htmlEscape $canonical) (htmlEscape (urls.Parse $canonical).Host) -}}
+                        {{- dict "Class" "fas fa-globe" | partial "plugin/icon.html" -}}&nbsp;{{- dict "Link" $link | T "originallyPublishedAt" | safeHTML -}}
+                    </span>
+                </div>
+            {{- end -}}
         </div>
 
         {{- /* Featured image */ -}}

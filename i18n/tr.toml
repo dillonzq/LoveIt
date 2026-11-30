@@ -194,6 +194,9 @@ other = "{{ .Date }} tarihinde güncellendi"
 [readMarkdown]
 other = "Markdown Oku"
 
+[originallyPublishedAt]
+other = "İlk olarak {{ .Link }} adresinde yayımlandı"
+
 [back]
 other = "Geri"
 

@@ -1,0 +1,9 @@
+{{- /* The content of the robots meta tag of a page: "noindex, nofollow" outside the production environment, */ -}}
+{{- /* "noindex" for a page hidden from search engines and "" for the other pages, which search engines may index. */ -}}
+{{- $robots := "" -}}
+{{- if not hugo.IsProduction -}}
+    {{- $robots = "noindex, nofollow" -}}
+{{- else if partial "function/hidden-from-search-engines.html" . -}}
+    {{- $robots = "noindex" -}}
+{{- end -}}
+{{- return $robots -}}

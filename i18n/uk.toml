@@ -194,6 +194,9 @@ other = "Оновлено {{ .Date }}"
 [readMarkdown]
 other = "Читати Markdown"
 
+[originallyPublishedAt]
+other = "Уперше опубліковано на {{ .Link }}"
+
 [back]
 other = "Повернутися"
 

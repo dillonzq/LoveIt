@@ -194,6 +194,9 @@ other = "संशोधित किया गया {{ .Date }}"
 [readMarkdown]
 other = "मार्कडाउन पढ़ें"
 
+[originallyPublishedAt]
+other = "मूल रूप से {{ .Link }} पर प्रकाशित"
+
 [back]
 other = "पीछे"
 

@@ -36,23 +36,42 @@ This file starts at 0.4.0. Older releases are described on the
 - Page views and comment counts from Waline: `pageview = true` and
   `comment = true` under `params.page.comment.waline` show the page views and
   the number of comments of a post in its post meta; the comment count links
-  to the comments. The comment count mirrors the total that the Waline
-  widget shows, and changes when that total does. Each count appears once
-  it loads, and stays hidden while the comments reload or if it cannot be
-  loaded. Page views are counted
-  while `pageview` is on, on posts, by the decoded path of the page, as
-  Valine stored them: a Waline server that keeps the `Counter` table of
-  Valine (in LeanCloud, or migrated with the comments) continues the counts
+  to the comments. The comment count mirrors the total that the Waline widget shows,
+  and changes when that total does. Each count appears once it loads, and
+  stays hidden while the comments reload or if it cannot be loaded. Page views
+  are counted while `pageview` is on, on posts, by the decoded path of the
+  page, as Valine stored them: a Waline server that keeps the `Counter` table
+  of Valine (in LeanCloud, or migrated with the comments) continues the counts
   of pages whose stored URLs match these paths, also outside ASCII, and the
   comments of a page carry over the same way. A page visited at
   `.../index.html` is counted under that path, where Valine dropped
-  `index.html`. When Valine with `visitor` and Waline with `pageview` are
-  both enabled, posts show and count only the Waline page views, so a visit
-  is not counted twice; a custom layout that shows the Valine view count
-  instead keeps counting with Valine.
+  `index.html`. When Valine with `visitor` and Waline with `pageview` are both
+  enabled, posts show and count only the Waline page views, so a visit is not
+  counted twice; a custom layout that shows the Valine view count instead
+  keeps counting with Valine.
+- `canonicalURL` in the front matter of a regular page that duplicates
+  another, such as a post first published elsewhere: the http(s) URL of the
+  original replaces the permalink of the page in `<link rel="canonical">`,
+  `og:url` and the `url` and `mainEntityOfPage` of the structured data, and
+  the page and its hreflang links are left out of the sitemap. A post shows
+  "Originally published at" with a link to the original under its title,
+  unless `linkToCanonical = false` in `params.page` or the front matter.
+  GoatCounter counts the page under its own path by default, instead of the
+  canonical one; a `path` set by the site in `window.goatcounter` still
+  applies. An empty value keeps the permalink. A value that is not the
+  http(s) URL of a page on a domain name (not an IP address, with no user or
+  fragment, Punycode for an internationalized domain name and the other
+  non-ASCII characters percent-encoded), or a nonempty value on the home
+  page, a section or a taxonomy, prints a build warning
+  (`loveit-canonical-url`) and the permalink is used.
 - A `value` field in `assets/data/deprecations.yml` deprecates a single value
   of an option; its warning ID ends with the value, for example
   `loveit-deprecated-params-search-type-lunr`.
+- `hiddenFromSearchEngines` in the front matter of a page, or in
+  `params.page` for every page, gives the page a
+  `<meta name="robots" content="noindex">` tag and leaves it out of
+  `sitemap.xml`, both its own entry and the `hreflang` alternates of its
+  translations.
 
 ### Changed
 
@@ -79,6 +98,20 @@ This file starts at 0.4.0. Older releases are described on the
   order, reactions and star rating usable from the keyboard, ignores a second
   click on the submit button while a comment is sent, and fixes a crash when
   a required field is not shown.
+- Outside the `production` environment, such as a staging build with
+  `hugo --environment staging`, every page and alias redirect has
+  `<meta name="robots" content="noindex, nofollow">`, so search engines that
+  crawl a preview deployment keep it out of their results. `robots.txt` still
+  lets them crawl it, so that they can read the tag, and does not link the
+  sitemap. Deploy only `production` builds, Hugo's default for `hugo`, as the
+  public site, and protect previews with a password on the host when even
+  their URLs and files such as images must stay private.
+- The obsolete `<meta name="robots" content="noodp">` is gone: in the
+  `production` environment, pages that search engines may index have no
+  robots meta tag.
+- Alias redirects are rendered by the `layouts/alias.html` of the theme,
+  which adds the robots meta tag above; a `layouts/alias.html` in your
+  project still takes precedence.
 
 ### Deprecated
 
@@ -94,9 +127,42 @@ This file starts at 0.4.0. Older releases are described on the
   data files and the `lunrLanguageCode`, `lunrLanguageLib` and
   `lunrSegmentitLib` translation keys. Sites that override these keys or
   reference those files need to drop them.
+- The rules of `robots.txt` that blocked a list of crawlers by name
+  (UptimeRobot, AhrefsBot, MJ12bot and others). Many of the names were
+  outdated, and blocking UptimeRobot could stop the uptime monitoring of the
+  site itself. The default `robots.txt` now allows all crawlers in the
+  `production` environment; to keep blocking some of them, copy
+  `layouts/robots.txt` of the theme to your project and add the rules there.
 
 ### Fixed
 
+- `sitemap.xml` has no entry for a page with `sitemap.disable: true`, as in
+  Hugo; the page can still appear as an `hreflang` alternate of its
+  translations. Pages that are not rendered (`build.render: never`) no
+  longer add entries with an empty URL.
+- The `Sitemap` line of `robots.txt` linked a file that does not exist when
+  the default language is served in a subdirectory, such as
+  `https://example.org/en/sitemap.xml` for
+  `baseURL = "https://example.org/project/"`, or when the sitemap has another
+  `filename`.
+- The Pinterest, VK, Buffer, Weibo and Douban share buttons and the RSS feeds
+  give the featured image as an absolute URL, instead of the `featuredImage`
+  value as written (feeds made it relative to the site root, which missed page
+  bundle images and the path of `baseURL`). A page resource or a file under
+  `assets/` is published and linked by its permalink. Any other path, a file
+  under `static/`, points where Hugo publishes it, under `baseURL`, with or
+  without a leading `/` and whatever `canonifyURLs` and `relativeURLs` do to
+  the page's own links; a path that already starts with the path of `baseURL`
+  is kept. The query and fragment of a path are kept. A scheme-relative URL
+  gets the scheme of `baseURL`. A `featured-image` page resource, which the
+  page shows, is used in place of `featuredImage`, and the share buttons also
+  use a `featuredImage` set in `params.page`, as the page does.
+- The Buffer share button and the `twitter:site` tag use the X account of
+  `params.social.X`, or of the old `Twitter` key when `X` has no account,
+  instead of reading only `Twitter`. An account given as a map gives its
+  `id`: `twitter:site` left such an account out, and the Weibo button sent
+  the whole map. A numeric Weibo ID from a JSON configuration keeps its
+  digits instead of being written in scientific notation.
 - The documentation gives Waline server 1.27.1, the first with the `/api`
   routes that the bundled Waline 3 client calls, as the minimum version
   instead of 1.27.0.

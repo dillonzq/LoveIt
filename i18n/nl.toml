@@ -195,6 +195,9 @@ other = "Aangepast op {{ .Date }}"
 [readMarkdown]
 other = "Lees markdown"
 
+[originallyPublishedAt]
+other = "Oorspronkelijk gepubliceerd op {{ .Link }}"
+
 [back]
 other = "Terug"
 

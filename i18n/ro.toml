@@ -194,6 +194,9 @@ other = "Actualizat la {{ .Date }}"
 [readMarkdown]
 other = "Citire Markdown"
 
+[originallyPublishedAt]
+other = "Publicat inițial pe {{ .Link }}"
+
 [back]
 other = "Înapoi"
 

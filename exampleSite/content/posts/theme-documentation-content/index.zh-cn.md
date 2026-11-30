@@ -97,6 +97,7 @@ authorAvatar: ""
 description: ""
 license: ""
 images: []
+canonicalURL: ""
 
 tags: []
 categories: []
@@ -106,12 +107,14 @@ featuredImagePreview: ""
 
 hiddenFromHomePage: false
 hiddenFromSearch: false
+hiddenFromSearchEngines: false
 twemoji: false
 lightgallery: true
 ruby: true
 fraction: true
 fontawesome: true
 linkToMarkdown: true
+linkToCanonical: true
 rssFullText: false
 
 toc:
@@ -167,6 +170,14 @@ seo:
 * **description**: 文章内容的描述.
 * **license**: 这篇文章特殊的许可.
 * **images**: 页面图片, 用于 Open Graph 和 Twitter Cards.
+* **canonicalURL**: {{< version 0.4.3 >}} 普通页面所转载的原文的链接, 例如首发在 Medium 或 dev.to 的文章.
+  它会代替页面的永久链接用在 `<link rel="canonical">`, `og:url` 和结构化数据中, 告诉搜索引擎你希望展示哪个链接;
+  搜索引擎仍可能选择其他链接. 与永久链接不同的规范链接还会让这个页面不出现在网站地图中,
+  并在文章标题下方显示 "原文发布于" 及指向它的链接 (见 `linkToCanonical`).
+  它必须是使用域名 (而不是 IP 地址), 且不含用户名和片段 (`#`) 的 http(s) 链接: 国际化域名需写成 Punycode,
+  路径和查询中的其他非 ASCII 字符和空格需经过百分号编码, 就像从浏览器地址栏复制链接时那样.
+  如果网站使用国际化域名, `baseURL` 也需写成 Punycode, 这样指向页面自身的 `canonicalURL` 才能被识别.
+  空值 (例如 `canonicalURL: ""`) 使用永久链接; 无效的值, 或者在主页, 栏目和分类页面中设置的任何非空值, 会输出构建警告并且不会被使用.
 
 * **tags**: 文章的标签.
 * **categories**: 文章所属的类别.
@@ -176,12 +187,14 @@ seo:
 
 * **hiddenFromHomePage**: 如果设为 `true`, 这篇文章将不会显示在主页上.
 * **hiddenFromSearch**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章将不会显示在搜索结果中.
+* **hiddenFromSearchEngines**: {{< version 0.4.3 >}} 如果设为 `true`, 这篇文章会要求搜索引擎不要收录它, 并且不会出现在站点地图中 (参考 [搜索引擎和 robots.txt](../theme-documentation-basics#robots)).
 * **twemoji**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章会使用 twemoji.
 * **lightgallery**: 如果设为 `true`, 文章中的图片将可以按照画廊形式呈现.
 * **ruby**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章会使用 [上标注释扩展语法](#ruby).
 * **fraction**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章会使用 [分数扩展语法](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章会使用 [Font Awesome 扩展语法](#fontawesome).
 * **linkToMarkdown**: 如果设为 `true`, 内容的页脚将显示指向原始 Markdown 文件的链接.
+* **linkToCanonical**: {{< version 0.4.3 >}} 如果设为 `true`, 设置了 `canonicalURL` 的文章会在标题下方显示 "原文发布于" 及指向它的链接.
 * **rssFullText**: {{< version 0.2.4 >}} 如果设为 `true`, 在 RSS 中将会显示全文内容.
 
 * **toc**: {{< version 0.2.9 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.toc` 部分相同, 包括 `enable`, `keepStatic` (是否保持使用文章前面的静态目录) 和 `auto`.

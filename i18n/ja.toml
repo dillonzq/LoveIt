@@ -193,6 +193,9 @@ other = "更新日 {{ .Date }}"
 [readMarkdown]
 other = "マークダウンを見る"
 
+[originallyPublishedAt]
+other = "初出: {{ .Link }}"
+
 [back]
 other = "戻る"
 

@@ -194,6 +194,9 @@ other = "수정: {{ .Date }}"
 [readMarkdown]
 other = "마크다운 읽기"
 
+[originallyPublishedAt]
+other = "원문 게시: {{ .Link }}"
+
 [back]
 other = "뒤로"
 
