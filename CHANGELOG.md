@@ -42,12 +42,12 @@ This file starts at 0.4.0. Older releases are described on the
   unless `linkToCanonical = false` in `params.page` or the front matter.
   GoatCounter counts the page under its own path by default, instead of the
   canonical one; a `path` set by the site in `window.goatcounter` still
-  applies. An empty value keeps the permalink. A value that is not the http(s) URL of a page on a
-  domain name (not an IP address, with no user or fragment, Punycode for an
-  internationalized domain name and the other non-ASCII characters
-  percent-encoded), or a nonempty value on the home page, a section or a
-  taxonomy, prints a build warning (`loveit-canonical-url`) and the
-  permalink is used.
+  applies. An empty value keeps the permalink. A value that is not the
+  http(s) URL of a page on a domain name (not an IP address, with no user or
+  fragment, Punycode for an internationalized domain name and the other
+  non-ASCII characters percent-encoded), or a nonempty value on the home
+  page, a section or a taxonomy, prints a build warning
+  (`loveit-canonical-url`) and the permalink is used.
 - A `value` field in `assets/data/deprecations.yml` deprecates a single value
   of an option; its warning ID ends with the value, for example
   `loveit-deprecated-params-search-type-lunr`.
