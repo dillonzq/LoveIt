@@ -30,7 +30,8 @@
         query must be percent-encoded, every % must start an escape, and a
         fragment (#) is not part of the URL of a page. The first form is empty
         when canonicalURL is not such a URL. The comparison also ignores the
-        case of the hexadecimal digits of escapes (%e4 is %E4).
+        case of the hexadecimal digits of escapes (%e4 is %E4) and decodes
+        the escapes of unreserved characters (%7e is ~), as RFC 3986 does.
     */ -}}
     {{- $forms := slice -}}
     {{- range slice $raw .Permalink -}}
@@ -72,6 +73,12 @@
             {{- $key := . -}}
             {{- range findRE `%[0-9A-Fa-f]{2}` . | uniq -}}
                 {{- $key = replace $key . (upper .) -}}
+            {{- end -}}
+            {{- if strings.Contains $key "%" -}}
+                {{- /* printf "%X" writes the bytes of a string in hexadecimal: "~" is "7E". */ -}}
+                {{- range split "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~" "" -}}
+                    {{- $key = replace $key (printf "%%%X" .) . -}}
+                {{- end -}}
             {{- end -}}
             {{- $keys = $keys | append $key -}}
         {{- end -}}

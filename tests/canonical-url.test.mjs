@@ -11,6 +11,8 @@ const original = "https://medium.com/@someone/hello-%E4%BD%A0-(123)?source=rss&x
 const posts = {
   // canonicalURL is read case-insensitively, as Hugo reads front matter keys; spaces around it are trimmed.
   'syndicated.md': `canonicalURL: ${JSON.stringify(` ${original} `)}\n`,
+  // An escaped unreserved character elsewhere is kept as written.
+  'escaped-tilde.md': 'canonicalURL: https://elsewhere.example/%7ealice/\n',
   'hidden-link.md': 'canonicalurl: https://dev.to/someone/hello\nlinkToCanonical: false\n',
   // The scheme and host in lowercase, without the default port; an empty path is "/".
   'normalized.md': 'canonicalURL: HTTPS://Blog.Example.COM:0443?p=1\n',
@@ -141,7 +143,7 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     assert.equal(canonical(html), 'https://dev.to/someone/hello');
     assert.equal(metaLine(html), undefined);
 
-    for (const [name, url] of [['normalized', 'https://blog.example.com/?p=1'], ['other-port', 'http://blog.example.com:8080/a'], ['kept-escapes', 'https://elsewhere.example/%e4%bd%a0']]) {
+    for (const [name, url] of [['normalized', 'https://blog.example.com/?p=1'], ['other-port', 'http://blog.example.com:8080/a'], ['kept-escapes', 'https://elsewhere.example/%e4%bd%a0'], ['escaped-tilde', 'https://elsewhere.example/%7ealice/']]) {
       html = page(name);
       assert.equal(canonical(html), url, name);
       assert.equal(ogURL(html), url, name);
@@ -211,14 +213,15 @@ test('canonicalURL naming the permalink keeps the page when baseURL has the defa
       `theme = ${JSON.stringify(path.basename(root))}`,
       `themesDir = ${JSON.stringify(path.dirname(root))}`,
     ].join('\n'));
-    // The exact permalink, and the same URL without the port.
+    // The exact permalink, the same URL without the port, and with an escaped unreserved character.
+    writeFileSync(path.join(site, 'content/posts/tilde.md'), front('tilde', 'canonicalURL: https://example.org/%62log/posts/tilde/\n'));
     writeFileSync(path.join(site, 'content/posts/exact.md'), front('exact', 'canonicalURL: https://example.org:443/blog/posts/exact/\n'));
     writeFileSync(path.join(site, 'content/posts/short.md'), front('short', 'canonicalURL: https://example.org/blog/posts/short/\n'));
     const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /canonicalURL/);
     const sitemap = sitemapEntries(readFileSync(path.join(site, 'public/sitemap.xml'), 'utf8'));
-    for (const name of ['exact', 'short']) {
+    for (const name of ['exact', 'short', 'tilde']) {
       const html = readFileSync(path.join(site, 'public/posts', name, 'index.html'), 'utf8');
       const permalink = `https://example.org:443/blog/posts/${name}/`;
       assert.equal(canonical(html), permalink, name);
