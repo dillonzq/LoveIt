@@ -27,9 +27,10 @@ toc:
 
 ## 1 准备
 
-由于 Hugo 提供的便利性, [Hugo](https://gohugo.io/) 是这个主题唯一的依赖.
+安装满足你操作系统 (**Windows**, **Linux**, **macOS**) 的最新版本 [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/)
+和用于编译主题样式的 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).
 
-直接安装满足你操作系统 (**Windows**, **Linux**, **macOS**) 的最新版本 [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/).
+如果以推荐的 [Hugo 模块](#hugo-module) 方式安装主题, 还需要安装 [Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads).
 
 {{< admonition note "LoveIt 0.4.X 需要 Dart Sass" >}}
 {{< version 0.4.0 >}}
@@ -57,34 +58,72 @@ cd my_website
 
 **LoveIt** 主题的仓库是: [https://github.com/dillonzq/LoveIt](https://github.com/dillonzq/LoveIt).
 
-你可以下载主题的 [发布版本 :(far fa-file-archive): .zip 文件](https://github.com/dillonzq/LoveIt/releases) 并且解压放到 `themes` 目录.
+请安装主题的发布版本, 下面的每种方式都是这样做的.
+`release` 分支始终指向最新发布版本.
+`master` 分支是主题的开发分支, 可能包含尚未发布且不稳定的修改.
+之后如何升级主题, 参见 [升级主题](#upgrade-the-theme).
 
-另外, 也可以直接把这个主题克隆到 `themes` 目录:
+#### 2.2.1 Hugo 模块 (推荐) {#hugo-module}
+
+使用 [Hugo 模块](https://gohugo.io/hugo-modules/) 时, Hugo 会自己下载主题并在 `go.mod` 中记录它的版本,
+你的网站中不需要保存一份主题的副本. 这需要安装 [Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads).
+用任意模块路径 (例如你的仓库路径) 把网站初始化为 Hugo 模块, 然后获取主题.
+Hugo 会选择它的最新发布版本:
 
 ```bash
-git clone https://github.com/dillonzq/LoveIt.git themes/LoveIt
+hugo mod init github.com/username/my_website
+hugo mod get github.com/dillonzq/LoveIt
 ```
 
-或者, 初始化你的项目目录为 git 仓库, 并且把主题仓库作为你的网站目录的子模块:
+请把 `go.mod` 和 `go.sum` 随网站一起提交.
+下面的 [基础配置](#basic-configuration) 通过 `theme = "github.com/dillonzq/LoveIt"` 使用主题.
+
+下面几种方式则把主题放在 `themes/LoveIt` 目录中.
+使用它们时, 请在基础配置中设置 `theme = "LoveIt"`.
+
+#### 2.2.2 Git 子模块
+
+初始化你的网站目录为 Git 仓库, 并把主题的 `release` 分支添加为子模块:
 
 ```bash
 git init
-git submodule add https://github.com/dillonzq/LoveIt.git themes/LoveIt
+git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
+```
+
+你的网站仓库会记录主题的版本, `-b release` 让你之后可以 [升级](#upgrade-the-theme) 到下一个发布版本.
+
+#### 2.2.3 发布版本 .zip 文件
+
+打开主题的 [最新发布版本](https://github.com/dillonzq/LoveIt/releases/latest)
+并下载它的 **:(far fa-file-archive): Source code (zip)**.
+压缩包解压后是一个 `LoveIt-x.y.z` 目录 (`x.y.z` 是版本号):
+把它移动到 `themes` 目录并重命名为 `LoveIt`, 使主题文件直接位于 `themes/LoveIt` 中.
+
+#### 2.2.4 Git 克隆
+
+或者, 把这个主题的 `release` 分支克隆到 `themes` 目录:
+
+```bash
+git clone -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 ```
 
 {{< admonition warning "从 Git 仓库部署" >}}
 Netlify, Vercel, Cloudflare Pages 和 GitHub Actions 等构建服务从你的网站仓库构建,
-所以主题必须作为子模块 (如上所示的 `git submodule add`) 存在于仓库中.
+所以主题必须如上所示作为 Hugo 模块, 子模块或提交到仓库中的发布版本 .zip 文件存在于仓库中.
+使用 Hugo 模块时, 构建服务上还需要安装 Go.
 如果你用 `git clone` 把主题克隆到网站仓库的 `themes/` 目录中再提交,
 Git 只会记录对这个嵌套仓库的引用, 而不包含它的文件.
 这样网站在你的电脑上可以构建, 在构建服务上却会失败,
 并报告 `template for shortcode "typeit" not found`
 或 `found no layout file for "html" for kind "home"` 之类的错误.
-如果已经提交了这样的克隆, 可以把它改为子模块 (`git submodule add` 会复用已有的克隆):
+如果已经提交了这样的克隆, 可以把它切换到 `release` 分支并改为子模块
+(`git submodule add` 会复用已有的克隆, 并记录它当前检出的提交):
 
 ```bash
+git -C themes/LoveIt fetch origin
+git -C themes/LoveIt checkout -B release origin/release
 git rm --cached themes/LoveIt
-git submodule add https://github.com/dillonzq/LoveIt.git themes/LoveIt
+git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 git commit -m "Add LoveIt as a submodule"
 ```
 
@@ -115,7 +154,8 @@ git commit -m "Add LoveIt as a submodule"
 baseURL = "http://example.org/"
 
 # 更改使用 Hugo 构建网站时使用的默认主题
-theme = "LoveIt"
+# 作为 Hugo 模块时为主题的模块路径, 主题位于 "themes/LoveIt" 目录时为 "LoveIt"
+theme = "github.com/dillonzq/LoveIt"
 
 # 网站标题
 title = "我的全新 Hugo 网站"
@@ -220,8 +260,10 @@ hugo
 会生成一个 `public` 目录, 其中包含你网站的所有静态内容和资源. 现在可以将其部署在任何 Web 服务器上.
 
 {{< admonition tip >}}
-网站内容可以通过 [Netlify](https://www.netlify.com/) 自动发布和托管 (了解有关[通过 Netlify 进行 HUGO 自动化部署](https://www.netlify.com/blog/2015/07/30/hosting-hugo-on-netlifyinsanely-fast-deploys/) 的更多信息).
-或者, 您可以使用 [AWS Amplify](https://gohugo.io/hosting-and-deployment/hosting-on-aws-amplify/), [Github pages](https://gohugo.io/hosting-and-deployment/hosting-on-github/), [Render](https://gohugo.io/hosting-and-deployment/hosting-on-render/) 以及更多...
+网站可以通过 [Netlify](https://gohugo.io/host-and-deploy/deploy-to-netlify/),
+[GitHub Pages](https://gohugo.io/host-and-deploy/deploy-to-github-pages/), [AWS Amplify](https://gohugo.io/host-and-deploy/deploy-to-aws-amplify/),
+[Render](https://gohugo.io/host-and-deploy/deploy-to-render/) 以及 [更多服务](https://gohugo.io/host-and-deploy/) 自动发布和托管.
+请按照这些指南在服务上安装 Dart Sass, 使用 Hugo 模块时还需要安装 Go.
 {{< /admonition >}}
 
 ## 3 配置
@@ -236,7 +278,8 @@ hugo
 baseURL = "http://example.org/"
 
 # 更改使用 Hugo 构建网站时使用的默认主题
-theme = "LoveIt"
+# 作为 Hugo 模块时为主题的模块路径, 主题位于 "themes/LoveIt" 目录时为 "LoveIt"
+theme = "github.com/dillonzq/LoveIt"
 
 # 网站标题
 title = "我的全新 Hugo 网站"
@@ -710,7 +753,7 @@ enableEmoji = true
         serverURLs = ""
         # {{< version 0.2.6 >}} emoji 数据文件名称, 默认是 "google.yml"
         # ["apple.yml", "google.yml", "facebook.yml", "twitter.yml"]
-        # 位于 "themes/LoveIt/assets/lib/valine/emoji/" 目录
+        # 位于主题的 "assets/lib/valine/emoji/" 目录
         # 可以在你的项目下相同路径存放你自己的数据文件:
         # "assets/lib/valine/emoji/"
         emoji = ""
@@ -905,7 +948,7 @@ enableEmoji = true
   [params.cdn]
     # CDN 数据文件名称, 默认是 "jsdelivr.yml", 设置为 "" 时使用主题自带的本地文件
     # ["jsdelivr.yml"]
-    # 位于 "themes/LoveIt/assets/data/cdn/" 目录
+    # 位于主题的 "assets/data/cdn/" 目录
     # 可以在你的项目下相同路径存放你自己的数据文件:
     # "assets/data/cdn/"
     data = "jsdelivr.yml"
@@ -1113,7 +1156,7 @@ Comentario 3.18.0 及以上版本会在切换主题时立即重绘评论, 更早
 ```
 
 CDN 默认启用, 使用 `jsdelivr.yml`. 将 `data` 设置为 `""` 可改用主题自带的库文件.
-默认的 CDN 数据文件位于 `themes/LoveIt/assets/data/cdn/` 目录.
+默认的 CDN 数据文件位于主题的 `assets/data/cdn/` 目录.
 可以在你的项目下相同路径存放你自己的数据文件: `assets/data/cdn/`.
 如果 `data` 指定的文件不存在, 构建时会输出警告, 并使用主题自带的本地文件.
 {{< /admonition >}}
@@ -1145,7 +1188,7 @@ CDN 默认启用, 使用 `jsdelivr.yml`. 将 `data` 设置为 `""` 可改用主�
     title = "Mastodon"
 ```
 
-所有支持的社交链接的默认数据位于 `themes/LoveIt/assets/data/social.yml`.
+所有支持的社交链接的默认数据位于主题的 `assets/data/social.yml`.
 你可以参考它来配置你的社交链接.
 {{< /admonition >}}
 
@@ -1181,7 +1224,7 @@ CDN 默认启用, 使用 `jsdelivr.yml`. 将 `data` 设置为 `""` 可改用主�
 
 包含自定义 `.scss` 样式文件的目录相对于 **你的项目根目录** 的路径为 `assets/css`.
 
-在 `assets/css/_override.scss` 中, 你可以覆盖 `themes/LoveIt/assets/css/_variables.scss` 中的变量以自定义样式.
+在 `assets/css/_override.scss` 中, 你可以覆盖主题的 `assets/css/_variables.scss` 中的变量以自定义样式.
 
 这是一个例子:
 
@@ -1434,7 +1477,7 @@ defaultContentLanguage = "zh-cn"
 翻译字符串用于在主题中使用的常见默认值.
 目前提供[一些语言](#language-compatibility)的翻译, 但你可能自定义其他语言或覆盖默认值.
 
-要覆盖默认值, 请在你项目的 i18n 目录 `i18n/<languageCode>.toml` 中创建一个新文件，并从 `themes/LoveIt/i18n/en.toml` 中获得提示.
+要覆盖默认值, 请在你项目的 i18n 目录 `i18n/<languageCode>.toml` 中创建一个新文件，并从主题的 `i18n/en.toml` 中获得提示.
 
 另外, 由于你的翻译可能会帮助到其他人, 请花点时间通过 [:(fas fa-code-branch): 创建一个 PR](https://github.com/dillonzq/LoveIt/pulls) 来贡献主题翻译, 谢谢!
 
@@ -1543,13 +1586,55 @@ npx pagefind --site public --output-subdir _pagefind --serve
 多主机站点需要逐个语言预览, 例如 `npx pagefind --site public/en --output-subdir _pagefind --serve`.
 {{< /admonition >}}
 
-## 6 从 0.3.X 升级 {#upgrade-from-0-3}
+## 6 版本迁移 {#migration}
+
+本节介绍如何升级主题, 以及升级到新版本时需要检查的内容.
+如果跳过了若干版本, 请依次按照从你的版本到新版本之间每个版本的指南处理.
+
+### 6.1 升级主题 {#upgrade-the-theme}
+
+升级之前, 请阅读下面的指南和 [更新日志](https://github.com/dillonzq/LoveIt/blob/master/CHANGELOG.md).
+然后按照你安装主题的方式, 把主题切换到最新发布版本:
+
+* **Hugo 模块.** 获取最新发布版本, 然后提交 `go.mod` 和 `go.sum`:
+
+  ```bash
+  hugo mod get github.com/dillonzq/LoveIt@latest
+  ```
+
+* **Git 子模块.** 让子模块跟随 `release` 分支 (没有使用 `-b release` 添加的子模块跟随 `master`),
+  把它更新到该分支的最新提交,
+  然后在你的网站仓库中提交新的版本, 构建服务才会使用它构建:
+
+  ```bash
+  git submodule set-branch --branch release themes/LoveIt
+  git submodule update --remote themes/LoveIt
+  git add .gitmodules themes/LoveIt
+  git commit -m "Upgrade LoveIt"
+  ```
+
+* **Git 克隆.** 获取 `release` 分支并切换到它的最新提交 (没有使用 `-b release` 的克隆位于 `master`):
+
+  ```bash
+  git -C themes/LoveIt fetch origin
+  git -C themes/LoveIt checkout -B release origin/release
+  ```
+
+* **发布版本 .zip 文件.** 下载 [最新发布版本](https://github.com/dillonzq/LoveIt/releases/latest) 的 **Source code (zip)**,
+  用解压出的 `LoveIt-x.y.z` 目录替换 `themes/LoveIt` 目录, 并将其重命名为 `LoveIt`.
+
+如需使用指定的版本, 请改用它的 tag,
+例如 `hugo mod get github.com/dillonzq/LoveIt@v0.4.2` 或 `git -C themes/LoveIt checkout v0.4.2`.
+使用子模块时, 随后要提交 `themes/LoveIt`, 构建服务才会使用那个版本构建.
+如需回到最新发布版本, 再次按照上面的步骤操作即可.
+
+### 6.2 从 0.3.X 升级到 0.4.X {#upgrade-from-0-3}
 
 {{< version 0.4.0 >}}
 
 从 **LoveIt 0.3.X** 升级到 **0.4.X** 时, 请检查以下内容.
 
-### 6.1 必须处理的事项
+#### 6.2.1 必须处理的事项
 
 * **将 Hugo 升级到 0.146.0 或更新版本.** LoveIt 0.3.X 支持的是 Hugo 0.128.0 - 0.145.0.
 * **安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).**
@@ -1561,21 +1646,21 @@ npx pagefind --site public --output-subdir _pagefind --serve
   位于 `layouts/_partials`, `layouts/_shortcodes` 和 `layouts/_markup`.
   如果你的网站覆盖了主题模板, 请和新的模板对照一遍.
 
-### 6.2 行为变化
+#### 6.2.2 行为变化
 
 * **语言配置.** 在 Hugo 0.158.0 或更新版本中, 请使用 `locale` 和 `label` 代替已废弃的 `languageCode` 和 `languageName`.
 * **Polyfill.** 在 0.4.X 中 `params.compatibility.polyfill` 改为从 `cdnjs.cloudflare.com` 加载, 不再使用 `polyfill.io`. LoveIt 0.4.2 移除了 Polyfill 服务, 参见 [弃用的配置](#deprecated-options).
 * **音乐.** 默认的 Meting API 已更换. 可以在 `[params.page.music]` 中设置 `api` 来使用你自己的服务.
 * **Waline.** 内置客户端为 Waline v3, 需要 v1.27.1 及以上的 Waline 服务端.
 
-### 6.3 新增功能
+#### 6.2.3 新增功能
 
 * [Fuse.js 和 Pagefind](#5-搜索) 搜索引擎
 * [Content-Security-Policy](#site-configuration) meta 标签 (`[params.security]`)
 * 数学公式的服务端渲染, Markdown 表格和引用块提示 (alert) 的渲染钩子
 * 主页个人信息副标题下方的额外文本 (`[params.home.profile]` 中的 `extra`)
 
-## 7 弃用的配置 {#deprecated-options}
+### 6.3 弃用的配置 {#deprecated-options}
 
 {{< version 0.4.2 >}}
 

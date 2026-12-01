@@ -134,6 +134,23 @@ I hope you will LoveIt ❤️!
 * **Person** shortcode
 * ...
 
+## Quick Start
+
+Install [Hugo](https://gohugo.io/installation/) 0.146.0 or later, [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass),
+[Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads).
+Then create a site that uses the latest release of LoveIt as a [Hugo Module](https://gohugo.io/hugo-modules/):
+
+```bash
+hugo new site my_website
+cd my_website
+hugo mod init github.com/username/my_website
+hugo mod get github.com/dillonzq/LoveIt
+```
+
+Add `theme = "github.com/dillonzq/LoveIt"` to `hugo.toml`, then run `hugo server`.
+To install the theme as a Git submodule or a `.zip` file instead, and to configure it,
+see the [installation guide](https://hugoloveit.com/theme-documentation-basics/#2-installation).
+
 ## [Documentation](https://hugoloveit.com/categories/documentation/)
 
 Build Documentation Locally:

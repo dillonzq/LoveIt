@@ -27,9 +27,10 @@ Discover what the Hugo - **LoveIt** theme is all about and the core-concepts beh
 
 ## 1 Requirements
 
-Thanks to the simplicity of Hugo, [Hugo](https://gohugo.io/) is the only dependency of this theme.
+Install the latest edition of [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/) for your OS (**Windows**, **Linux**, **macOS**)
+and [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass), which compiles the styles of the theme.
 
-Just install latest edition of [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/) for your OS (**Windows**, **Linux**, **macOS**).
+To install the theme as a [Hugo Module](#hugo-module), the recommended way, also install [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads).
 
 {{< admonition note "LoveIt 0.4.X requires Dart Sass" >}}
 {{< version 0.4.0 >}}
@@ -57,35 +58,72 @@ cd my_website
 
 The **LoveIt** theme's repository is: [https://github.com/dillonzq/LoveIt](https://github.com/dillonzq/LoveIt).
 
-You can download the [release :(far fa-file-archive): .zip file](https://github.com/dillonzq/LoveIt/releases) of the theme and extract it in the `themes` directory.
+Install a released version of the theme, as each method below does.
+The `release` branch always points to the latest release.
+The `master` branch is where the theme is developed, so it may contain unreleased and unstable changes.
+To upgrade the theme later, see [Upgrade the Theme](#upgrade-the-theme).
 
-Alternatively, clone this repository to the `themes` directory:
+#### 2.2.1 Hugo Module (Recommended) {#hugo-module}
+
+With [Hugo Modules](https://gohugo.io/hugo-modules/), Hugo downloads the theme itself and records its version in `go.mod`,
+so you do not keep a copy of the theme in your site. This needs [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads).
+Make your site a Hugo Module with any module path, such as the path of your repository, then get the theme.
+Hugo picks its latest release:
 
 ```bash
-git clone https://github.com/dillonzq/LoveIt.git themes/LoveIt
+hugo mod init github.com/username/my_website
+hugo mod get github.com/dillonzq/LoveIt
 ```
 
-Or, create an empty git repository and make this repository a submodule of your site directory:
+Commit `go.mod` and `go.sum` with your site.
+The [basic configuration](#basic-configuration) below uses the theme with `theme = "github.com/dillonzq/LoveIt"`.
+
+The following methods put the theme in the `themes/LoveIt` directory instead.
+With them, set `theme = "LoveIt"` in the basic configuration.
+
+#### 2.2.2 Git Submodule
+
+Make your site directory a Git repository and add the `release` branch of the theme as a submodule:
 
 ```bash
 git init
-git submodule add https://github.com/dillonzq/LoveIt.git themes/LoveIt
+git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
+```
+
+Your site repository records the version of the theme, and `-b release` lets you [upgrade it](#upgrade-the-theme) to the next release.
+
+#### 2.2.3 Release .zip File
+
+Open the [latest release](https://github.com/dillonzq/LoveIt/releases/latest) of the theme
+and download its **:(far fa-file-archive): Source code (zip)**.
+The archive extracts to a `LoveIt-x.y.z` directory (`x.y.z` is the version):
+move it to the `themes` directory and rename it to `LoveIt`, so that the theme files are directly in `themes/LoveIt`.
+
+#### 2.2.4 Git Clone
+
+Or, clone the `release` branch of this repository to the `themes` directory:
+
+```bash
+git clone -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 ```
 
 {{< admonition warning "Deploying from a Git repository" >}}
 Build services such as Netlify, Vercel, Cloudflare Pages and GitHub Actions build from your site's repository,
-so the theme must be in it as a submodule (`git submodule add`, as above).
+so the theme must be in it as a Hugo Module, a submodule or the committed files of a release .zip, as above.
+A Hugo Module also needs Go on the build service.
 If you `git clone` the theme into `themes/` inside your site repository and commit it,
 Git records only a reference to the nested repository, not its files.
 The site then builds on your computer but not on the service,
 which reports errors such as `template for shortcode "typeit" not found`
 or `found no layout file for "html" for kind "home"`.
-If you have already committed such a clone, turn it into a submodule
-(`git submodule add` reuses the existing clone):
+If you have already committed such a clone, switch it to the `release` branch and turn it into a submodule
+(`git submodule add` reuses the existing clone and records the commit it has checked out):
 
 ```bash
+git -C themes/LoveIt fetch origin
+git -C themes/LoveIt checkout -B release origin/release
 git rm --cached themes/LoveIt
-git submodule add https://github.com/dillonzq/LoveIt.git themes/LoveIt
+git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 git commit -m "Add LoveIt as a submodule"
 ```
 
@@ -116,7 +154,8 @@ The following is a basic configuration for the LoveIt theme:
 baseURL = "http://example.org/"
 
 # Change the default theme to be used when building the site with Hugo
-theme = "LoveIt"
+# the module path of the theme as a Hugo Module, or "LoveIt" for the theme in the "themes/LoveIt" directory
+theme = "github.com/dillonzq/LoveIt"
 
 # website title
 title = "My New Hugo Site"
@@ -219,8 +258,10 @@ hugo
 A `public` folder will be generated, containing all static content and assets for your website. It can now be deployed on any web server.
 
 {{< admonition tip >}}
-The website can be automatically published and hosted with [Netlify](https://www.netlify.com/) (Read more about [Automated HUGO deployments with Netlify](https://www.netlify.com/blog/2015/07/30/hosting-hugo-on-netlifyinsanely-fast-deploys/)).
-Alternatively, you can use [AWS Amplify](https://gohugo.io/hosting-and-deployment/hosting-on-aws-amplify/), [Github pages](https://gohugo.io/hosting-and-deployment/hosting-on-github/), [Render](https://gohugo.io/hosting-and-deployment/hosting-on-render/) and more...
+The website can be automatically published and hosted with [Netlify](https://gohugo.io/host-and-deploy/deploy-to-netlify/),
+[GitHub Pages](https://gohugo.io/host-and-deploy/deploy-to-github-pages/), [AWS Amplify](https://gohugo.io/host-and-deploy/deploy-to-aws-amplify/),
+[Render](https://gohugo.io/host-and-deploy/deploy-to-render/) and [more](https://gohugo.io/host-and-deploy/).
+Set up Dart Sass on the service as these guides describe, and Go as well for a Hugo Module.
 {{< /admonition >}}
 
 ## 3 Configuration
@@ -235,7 +276,8 @@ Please open the code block below to view the complete sample configuration :(far
 baseURL = "http://example.org/"
 
 # Change the default theme to be used when building the site with Hugo
-theme = "LoveIt"
+# the module path of the theme as a Hugo Module, or "LoveIt" for the theme in the "themes/LoveIt" directory
+theme = "github.com/dillonzq/LoveIt"
 
 # website title
 title = "My New Hugo Site"
@@ -709,7 +751,7 @@ enableEmoji = true
         serverURLs = ""
         # {{< version 0.2.6 >}} emoji data file name, default is "google.yml"
         # ["apple.yml", "google.yml", "facebook.yml", "twitter.yml"]
-        # located in "themes/LoveIt/assets/lib/valine/emoji/" directory
+        # located in the "assets/lib/valine/emoji/" directory of the theme
         # you can store your own data files in the same path under your project:
         # "assets/lib/valine/emoji/"
         emoji = ""
@@ -905,7 +947,7 @@ enableEmoji = true
   [params.cdn]
     # CDN data file name, default is "jsdelivr.yml", set to "" to serve the bundled local files
     # ["jsdelivr.yml"]
-    # located in "themes/LoveIt/assets/data/cdn/" directory
+    # located in the "assets/data/cdn/" directory of the theme
     # you can store your own data files in the same path under your project:
     # "assets/data/cdn/"
     data = "jsdelivr.yml"
@@ -1114,7 +1156,7 @@ A URL that is not the http(s) URL of a server (with no user, query or fragment) 
 ```
 
 The CDN is enabled by default and uses `jsdelivr.yml`. Set `data = ""` to serve the library files bundled with the theme instead.
-The default CDN data files are located in `themes/LoveIt/assets/data/cdn/` directory.
+The default CDN data files are located in the `assets/data/cdn/` directory of the theme.
 You can store your own data file in the same path under your project: `assets/data/cdn/`.
 If `data` names a file that does not exist, the build prints a warning and the bundled local files are used.
 {{< /admonition >}}
@@ -1146,7 +1188,7 @@ Or You can set more options through a dict:
     title = "Mastodon"
 ```
 
-The default data of all supported social links is located in `themes/LoveIt/assets/data/social.yml`,
+The default data of all supported social links is located in `assets/data/social.yml` of the theme,
 which is you can refer to.
 {{< /admonition >}}
 
@@ -1182,7 +1224,7 @@ Existing `_override.scss` and `_custom.scss` customizations remain supported.
 
 The directory including the custom `.scss` style files is `assets/css` relative to **your project root directory**.
 
-In `assets/css/_override.scss`, you can override the variables in `themes/LoveIt/assets/css/_variables.scss` to customize the style.
+In `assets/css/_override.scss`, you can override the variables in `assets/css/_variables.scss` of the theme to customize the style.
 
 Here is a example:
 
@@ -1434,7 +1476,7 @@ Use [Front Matter parameter](https://gohugo.io/content-management/multilingual#t
 
 Translations strings are used for common default values used in the theme. Translations are available in [some languages](#language-compatibility), but you may use another language or want to override default values.
 
-To override these values, create a new file in your local i18n folder `i18n/<languageCode>.toml` and inspire yourself from `themes/LoveIt/i18n/en.toml`.
+To override these values, create a new file in your local i18n folder `i18n/<languageCode>.toml` and inspire yourself from `i18n/en.toml` of the theme.
 
 By the way, as these translations could be used by other people, please take the time to propose a translation by [:(fas fa-code-branch): making a PR](https://github.com/dillonzq/LoveIt/pulls) to the theme!
 
@@ -1547,13 +1589,55 @@ The preview serves `public` at the root. If your `baseURL` contains a subpath, b
 On a multihost site, preview one language at a time, for example with `npx pagefind --site public/en --output-subdir _pagefind --serve`.
 {{< /admonition >}}
 
-## 6 Upgrade from 0.3.X {#upgrade-from-0-3}
+## 6 Version Migration {#migration}
+
+This section explains how to upgrade the theme and what to check when you upgrade to a new version.
+If you skip versions, follow the guide of every version between yours and the new one.
+
+### 6.1 Upgrade the Theme {#upgrade-the-theme}
+
+Before you upgrade, read the guides below and the [changelog](https://github.com/dillonzq/LoveIt/blob/master/CHANGELOG.md).
+Then switch the theme to the latest release, with the method you installed it with:
+
+* **Hugo Module.** Get the latest release, then commit `go.mod` and `go.sum`:
+
+  ```bash
+  hugo mod get github.com/dillonzq/LoveIt@latest
+  ```
+
+* **Git submodule.** Make the submodule follow the `release` branch (a submodule added without `-b release` follows `master`),
+  update it to the latest commit of that branch,
+  then commit the new version in your site repository, so that your build service builds it:
+
+  ```bash
+  git submodule set-branch --branch release themes/LoveIt
+  git submodule update --remote themes/LoveIt
+  git add .gitmodules themes/LoveIt
+  git commit -m "Upgrade LoveIt"
+  ```
+
+* **Git clone.** Fetch the `release` branch and switch to its latest commit (a clone made without `-b release` is on `master`):
+
+  ```bash
+  git -C themes/LoveIt fetch origin
+  git -C themes/LoveIt checkout -B release origin/release
+  ```
+
+* **Release .zip file.** Download the **Source code (zip)** of the [latest release](https://github.com/dillonzq/LoveIt/releases/latest)
+  and replace the `themes/LoveIt` directory with its extracted `LoveIt-x.y.z` directory, renamed to `LoveIt`.
+
+To use a specific version, use its tag instead,
+such as `hugo mod get github.com/dillonzq/LoveIt@v0.4.2` or `git -C themes/LoveIt checkout v0.4.2`.
+For a submodule, then commit `themes/LoveIt`, so that your build service builds that version.
+To return to the latest release, follow the steps above again.
+
+### 6.2 Upgrade from 0.3.X to 0.4.X {#upgrade-from-0-3}
 
 {{< version 0.4.0 >}}
 
 Check the following when you upgrade from **LoveIt 0.3.X** to **0.4.X**.
 
-### 6.1 What You Must Do
+#### 6.2.1 What You Must Do
 
 * **Upgrade Hugo to 0.146.0 or later.** LoveIt 0.3.X supported Hugo 0.128.0 - 0.145.0.
 * **Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).**
@@ -1565,21 +1649,21 @@ Check the following when you upgrade from **LoveIt 0.3.X** to **0.4.X**.
   and live in `layouts/_partials`, `layouts/_shortcodes` and `layouts/_markup`.
   If your site overrides theme templates, compare them with the new ones.
 
-### 6.2 What Has Changed
+#### 6.2.2 What Has Changed
 
 * **Language configuration.** On Hugo 0.158.0 or later, use `locale` and `label` instead of the deprecated `languageCode` and `languageName`.
 * **Polyfill.** `params.compatibility.polyfill` loads from `cdnjs.cloudflare.com` instead of `polyfill.io` in 0.4.X. LoveIt 0.4.2 removes the Polyfill service, see [Deprecated Options](#deprecated-options).
 * **Music.** The default Meting API has been replaced. Set `api` in `[params.page.music]` to use your own.
 * **Waline.** The bundled client is Waline v3, which requires a Waline server v1.27.1 or later.
 
-### 6.3 What Is New
+#### 6.2.3 What Is New
 
 * [Fuse.js and Pagefind](#5-search) search engines
 * [Content-Security-Policy](#site-configuration) meta tag (`[params.security]`)
 * Server-side rendering of mathematical formulas, Markdown table and blockquote alert render hooks
 * Extra text below the subtitle of the home page profile (`extra` in `[params.home.profile]`)
 
-## 7 Deprecated Options {#deprecated-options}
+### 6.3 Deprecated Options {#deprecated-options}
 
 {{< version 0.4.2 >}}
 
