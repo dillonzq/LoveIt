@@ -27,9 +27,8 @@ toc:
 
 ## 1 准备
 
-由于 Hugo 提供的便利性, [Hugo](https://gohugo.io/) 是这个主题唯一的依赖.
-
-直接安装满足你操作系统 (**Windows**, **Linux**, **macOS**) 的最新版本 [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/).
+安装满足你操作系统 (**Windows**, **Linux**, **macOS**) 的最新版本 [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/)
+和用于编译主题样式的 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).
 
 如果以推荐的 [Hugo 模块](#hugo-module) 方式安装主题, 还需要安装 [Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads).
 

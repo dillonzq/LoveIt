@@ -27,9 +27,8 @@ Discover what the Hugo - **LoveIt** theme is all about and the core-concepts beh
 
 ## 1 Requirements
 
-Thanks to the simplicity of Hugo, [Hugo](https://gohugo.io/) is the only dependency of this theme.
-
-Just install latest edition of [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/) for your OS (**Windows**, **Linux**, **macOS**).
+Install the latest edition of [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/) for your OS (**Windows**, **Linux**, **macOS**)
+and [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass), which compiles the styles of the theme.
 
 To install the theme as a [Hugo Module](#hugo-module), the recommended way, also install [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads).
 
