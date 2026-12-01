@@ -1628,8 +1628,8 @@ Then switch the theme to the latest release, with the method you installed it wi
 
 To use a specific version, use its tag instead,
 such as `hugo mod get github.com/dillonzq/LoveIt@v0.4.2` or `git -C themes/LoveIt checkout v0.4.2`.
-With Git, check out `release` again to follow the latest release.
-For a submodule, commit `themes/LoveIt` after either checkout, so that your build service builds that version.
+For a submodule, then commit `themes/LoveIt`, so that your build service builds that version.
+To return to the latest release, follow the steps above again.
 
 ### 6.2 Upgrade from 0.3.X to 0.4.X {#upgrade-from-0-3}
 

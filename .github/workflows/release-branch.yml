@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
       - run: |
-          tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' origin/master)
+          tag=$(git tag --merged origin/master --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
           commit=$(git rev-parse "refs/tags/$tag^{commit}")
           if ! git merge-base --is-ancestor origin/release "$commit"; then
             echo "::notice::$tag is older than the release branch, so the release branch is left unchanged."

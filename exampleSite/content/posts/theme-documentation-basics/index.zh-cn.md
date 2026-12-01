@@ -1625,8 +1625,8 @@ npx pagefind --site public --output-subdir _pagefind --serve
 
 如需使用指定的版本, 请改用它的 tag,
 例如 `hugo mod get github.com/dillonzq/LoveIt@v0.4.2` 或 `git -C themes/LoveIt checkout v0.4.2`.
-使用 Git 时, 重新检出 `release` 即可回到最新发布版本.
-使用子模块时, 两种检出之后都要提交 `themes/LoveIt`, 构建服务才会使用那个版本构建.
+使用子模块时, 随后要提交 `themes/LoveIt`, 构建服务才会使用那个版本构建.
+如需回到最新发布版本, 再次按照上面的步骤操作即可.
 
 ### 6.2 从 0.3.X 升级到 0.4.X {#upgrade-from-0-3}
 
