@@ -125,7 +125,7 @@ configuration sets `ignore-scripts`, add `--ignore-scripts=false`.
 
 Tag a commit on `master`. Pushing the tag runs the Release branch workflow
 (`.github/workflows/release-branch.yml`), which fast-forwards the `release`
-branch to it. Netlify publishes hugoloveit.com from `release`, so the
+branch to the newest release tag on `master`. Netlify publishes hugoloveit.com from `release`, so the
 documentation site describes the latest release, while `master` is only a
 branch deploy. Do not push to `release` by hand.
 

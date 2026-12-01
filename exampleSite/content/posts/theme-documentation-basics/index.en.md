@@ -109,16 +109,19 @@ git clone -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 
 {{< admonition warning "Deploying from a Git repository" >}}
 Build services such as Netlify, Vercel, Cloudflare Pages and GitHub Actions build from your site's repository,
-so the theme must be in it as a Hugo Module or a submodule, as above. A Hugo Module also needs Go on the build service.
+so the theme must be in it as a Hugo Module, a submodule or the committed files of a release .zip, as above.
+A Hugo Module also needs Go on the build service.
 If you `git clone` the theme into `themes/` inside your site repository and commit it,
 Git records only a reference to the nested repository, not its files.
 The site then builds on your computer but not on the service,
 which reports errors such as `template for shortcode "typeit" not found`
 or `found no layout file for "html" for kind "home"`.
-If you have already committed such a clone, turn it into a submodule
-(`git submodule add` reuses the existing clone):
+If you have already committed such a clone, switch it to the `release` branch and turn it into a submodule
+(`git submodule add` reuses the existing clone and records the commit it has checked out):
 
 ```bash
+git -C themes/LoveIt fetch origin
+git -C themes/LoveIt checkout release
 git rm --cached themes/LoveIt
 git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 git commit -m "Add LoveIt as a submodule"
@@ -1602,18 +1605,22 @@ Then switch the theme to the latest release, with the method you installed it wi
   hugo mod get github.com/dillonzq/LoveIt@latest
   ```
 
-* **Git submodule.** Update the submodule to the latest commit of the `release` branch,
+* **Git submodule.** Make the submodule follow the `release` branch (a submodule added without `-b release` follows `master`),
+  update it to the latest commit of that branch,
   then commit the new version in your site repository, so that your build service builds it:
 
   ```bash
+  git submodule set-branch --branch release themes/LoveIt
   git submodule update --remote themes/LoveIt
-  git add themes/LoveIt
+  git add .gitmodules themes/LoveIt
   git commit -m "Upgrade LoveIt"
   ```
 
-* **Git clone.** Pull the `release` branch:
+* **Git clone.** Switch to the `release` branch (a clone made without `-b release` is on `master`) and pull it:
 
   ```bash
+  git -C themes/LoveIt fetch origin
+  git -C themes/LoveIt checkout release
   git -C themes/LoveIt pull
   ```
 
@@ -1623,6 +1630,7 @@ Then switch the theme to the latest release, with the method you installed it wi
 To use a specific version, use its tag instead,
 such as `hugo mod get github.com/dillonzq/LoveIt@v0.4.2` or `git -C themes/LoveIt checkout v0.4.2`.
 With Git, check out `release` again to follow the latest release.
+For a submodule, commit `themes/LoveIt` after either checkout, so that your build service builds that version.
 
 ### 6.2 Upgrade from 0.3.X to 0.4.X {#upgrade-from-0-3}
 

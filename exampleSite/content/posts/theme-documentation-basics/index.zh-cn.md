@@ -109,15 +109,19 @@ git clone -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 
 {{< admonition warning "从 Git 仓库部署" >}}
 Netlify, Vercel, Cloudflare Pages 和 GitHub Actions 等构建服务从你的网站仓库构建,
-所以主题必须如上所示作为 Hugo 模块或子模块存在于仓库中. 使用 Hugo 模块时, 构建服务上还需要安装 Go.
+所以主题必须如上所示作为 Hugo 模块, 子模块或提交到仓库中的发布版本 .zip 文件存在于仓库中.
+使用 Hugo 模块时, 构建服务上还需要安装 Go.
 如果你用 `git clone` 把主题克隆到网站仓库的 `themes/` 目录中再提交,
 Git 只会记录对这个嵌套仓库的引用, 而不包含它的文件.
 这样网站在你的电脑上可以构建, 在构建服务上却会失败,
 并报告 `template for shortcode "typeit" not found`
 或 `found no layout file for "html" for kind "home"` 之类的错误.
-如果已经提交了这样的克隆, 可以把它改为子模块 (`git submodule add` 会复用已有的克隆):
+如果已经提交了这样的克隆, 可以把它切换到 `release` 分支并改为子模块
+(`git submodule add` 会复用已有的克隆, 并记录它当前检出的提交):
 
 ```bash
+git -C themes/LoveIt fetch origin
+git -C themes/LoveIt checkout release
 git rm --cached themes/LoveIt
 git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 git commit -m "Add LoveIt as a submodule"
@@ -1598,18 +1602,22 @@ npx pagefind --site public --output-subdir _pagefind --serve
   hugo mod get github.com/dillonzq/LoveIt@latest
   ```
 
-* **Git 子模块.** 把子模块更新到 `release` 分支的最新提交,
+* **Git 子模块.** 让子模块跟随 `release` 分支 (没有使用 `-b release` 添加的子模块跟随 `master`),
+  把它更新到该分支的最新提交,
   然后在你的网站仓库中提交新的版本, 构建服务才会使用它构建:
 
   ```bash
+  git submodule set-branch --branch release themes/LoveIt
   git submodule update --remote themes/LoveIt
-  git add themes/LoveIt
+  git add .gitmodules themes/LoveIt
   git commit -m "Upgrade LoveIt"
   ```
 
-* **Git 克隆.** 拉取 `release` 分支:
+* **Git 克隆.** 切换到 `release` 分支 (没有使用 `-b release` 的克隆位于 `master`) 并拉取它:
 
   ```bash
+  git -C themes/LoveIt fetch origin
+  git -C themes/LoveIt checkout release
   git -C themes/LoveIt pull
   ```
 
@@ -1619,6 +1627,7 @@ npx pagefind --site public --output-subdir _pagefind --serve
 如需使用指定的版本, 请改用它的 tag,
 例如 `hugo mod get github.com/dillonzq/LoveIt@v0.4.2` 或 `git -C themes/LoveIt checkout v0.4.2`.
 使用 Git 时, 重新检出 `release` 即可回到最新发布版本.
+使用子模块时, 两种检出之后都要提交 `themes/LoveIt`, 构建服务才会使用那个版本构建.
 
 ### 6.2 从 0.3.X 升级到 0.4.X {#upgrade-from-0-3}
 

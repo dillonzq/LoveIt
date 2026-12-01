@@ -2,7 +2,9 @@ name: Release branch
 
 # Netlify publishes hugoloveit.com from the release branch, so the documentation
 # site describes the latest release rather than master. When a release tag is
-# pushed, this workflow fast-forwards the branch to it.
+# pushed, this workflow fast-forwards the branch to the newest release tag on
+# master. Every run looks for the newest tag rather than the one that triggered
+# it, so a pending run that concurrency replaces is not missed.
 on:
   push:
     tags: [ "v[0-9]+.[0-9]+.[0-9]+" ]
@@ -22,16 +24,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: true
-      - env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          commit=$(git rev-parse "refs/tags/$TAG^{commit}")
-          if ! git merge-base --is-ancestor "$commit" origin/master; then
-            echo "::notice::$TAG is not on master, so the release branch is left unchanged."
-            exit 0
-          fi
+      - run: |
+          tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' origin/master)
+          commit=$(git rev-parse "refs/tags/$tag^{commit}")
           if ! git merge-base --is-ancestor origin/release "$commit"; then
-            echo "::notice::$TAG is older than the release branch, so the release branch is left unchanged."
+            echo "::notice::$tag is older than the release branch, so the release branch is left unchanged."
             exit 0
           fi
+          echo "Moving the release branch to $tag"
           git push origin "$commit:refs/heads/release"
