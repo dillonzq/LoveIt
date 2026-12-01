@@ -121,7 +121,7 @@ Git 只会记录对这个嵌套仓库的引用, 而不包含它的文件.
 
 ```bash
 git -C themes/LoveIt fetch origin
-git -C themes/LoveIt checkout release
+git -C themes/LoveIt checkout -B release origin/release
 git rm --cached themes/LoveIt
 git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 git commit -m "Add LoveIt as a submodule"
@@ -1613,12 +1613,11 @@ npx pagefind --site public --output-subdir _pagefind --serve
   git commit -m "Upgrade LoveIt"
   ```
 
-* **Git 克隆.** 切换到 `release` 分支 (没有使用 `-b release` 的克隆位于 `master`) 并拉取它:
+* **Git 克隆.** 获取 `release` 分支并切换到它的最新提交 (没有使用 `-b release` 的克隆位于 `master`):
 
   ```bash
   git -C themes/LoveIt fetch origin
-  git -C themes/LoveIt checkout release
-  git -C themes/LoveIt pull
+  git -C themes/LoveIt checkout -B release origin/release
   ```
 
 * **发布版本 .zip 文件.** 下载 [最新发布版本](https://github.com/dillonzq/LoveIt/releases/latest) 的 **Source code (zip)**,

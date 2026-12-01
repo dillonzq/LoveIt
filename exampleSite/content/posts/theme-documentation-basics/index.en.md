@@ -121,7 +121,7 @@ If you have already committed such a clone, switch it to the `release` branch an
 
 ```bash
 git -C themes/LoveIt fetch origin
-git -C themes/LoveIt checkout release
+git -C themes/LoveIt checkout -B release origin/release
 git rm --cached themes/LoveIt
 git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 git commit -m "Add LoveIt as a submodule"
@@ -1616,12 +1616,11 @@ Then switch the theme to the latest release, with the method you installed it wi
   git commit -m "Upgrade LoveIt"
   ```
 
-* **Git clone.** Switch to the `release` branch (a clone made without `-b release` is on `master`) and pull it:
+* **Git clone.** Fetch the `release` branch and switch to its latest commit (a clone made without `-b release` is on `master`):
 
   ```bash
   git -C themes/LoveIt fetch origin
-  git -C themes/LoveIt checkout release
-  git -C themes/LoveIt pull
+  git -C themes/LoveIt checkout -B release origin/release
   ```
 
 * **Release .zip file.** Download the **Source code (zip)** of the [latest release](https://github.com/dillonzq/LoveIt/releases/latest)
