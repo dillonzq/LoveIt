@@ -123,6 +123,12 @@ script regenerates the partial. Review and commit the three files, then tag
 the release (`v<version>`) once that commit is merged. If your npm
 configuration sets `ignore-scripts`, add `--ignore-scripts=false`.
 
+Tag a commit on `master`. Pushing the tag runs the Release branch workflow
+(`.github/workflows/release-branch.yml`), which fast-forwards the `release`
+branch to it. Netlify publishes hugoloveit.com from `release`, so the
+documentation site describes the latest release, while `master` is only a
+branch deploy. Do not push to `release` by hand.
+
 `npm test` fails when `package-lock.json` or the partial does not match
 `package.json` (run `npm run version` to regenerate the partial), and checks
 that the documented command changes the version in the footer of sites using
