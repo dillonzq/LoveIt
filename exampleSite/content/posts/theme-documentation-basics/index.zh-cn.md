@@ -256,8 +256,10 @@ hugo
 会生成一个 `public` 目录, 其中包含你网站的所有静态内容和资源. 现在可以将其部署在任何 Web 服务器上.
 
 {{< admonition tip >}}
-网站内容可以通过 [Netlify](https://www.netlify.com/) 自动发布和托管 (了解有关[通过 Netlify 进行 HUGO 自动化部署](https://www.netlify.com/blog/2015/07/30/hosting-hugo-on-netlifyinsanely-fast-deploys/) 的更多信息).
-或者, 您可以使用 [AWS Amplify](https://gohugo.io/hosting-and-deployment/hosting-on-aws-amplify/), [Github pages](https://gohugo.io/hosting-and-deployment/hosting-on-github/), [Render](https://gohugo.io/hosting-and-deployment/hosting-on-render/) 以及更多...
+网站可以通过 [Netlify](https://gohugo.io/host-and-deploy/deploy-to-netlify/),
+[GitHub Pages](https://gohugo.io/host-and-deploy/deploy-to-github-pages/), [AWS Amplify](https://gohugo.io/host-and-deploy/deploy-to-aws-amplify/),
+[Render](https://gohugo.io/host-and-deploy/deploy-to-render/) 以及 [更多服务](https://gohugo.io/host-and-deploy/) 自动发布和托管.
+请按照这些指南在服务上安装 Dart Sass, 使用 Hugo 模块时还需要安装 Go.
 {{< /admonition >}}
 
 ## 3 配置

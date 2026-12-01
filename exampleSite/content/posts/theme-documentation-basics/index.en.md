@@ -255,8 +255,10 @@ hugo
 A `public` folder will be generated, containing all static content and assets for your website. It can now be deployed on any web server.
 
 {{< admonition tip >}}
-The website can be automatically published and hosted with [Netlify](https://www.netlify.com/) (Read more about [Automated HUGO deployments with Netlify](https://www.netlify.com/blog/2015/07/30/hosting-hugo-on-netlifyinsanely-fast-deploys/)).
-Alternatively, you can use [AWS Amplify](https://gohugo.io/hosting-and-deployment/hosting-on-aws-amplify/), [Github pages](https://gohugo.io/hosting-and-deployment/hosting-on-github/), [Render](https://gohugo.io/hosting-and-deployment/hosting-on-render/) and more...
+The website can be automatically published and hosted with [Netlify](https://gohugo.io/host-and-deploy/deploy-to-netlify/),
+[GitHub Pages](https://gohugo.io/host-and-deploy/deploy-to-github-pages/), [AWS Amplify](https://gohugo.io/host-and-deploy/deploy-to-aws-amplify/),
+[Render](https://gohugo.io/host-and-deploy/deploy-to-render/) and [more](https://gohugo.io/host-and-deploy/).
+Set up Dart Sass on the service as these guides describe, and Go as well for a Hugo Module.
 {{< /admonition >}}
 
 ## 3 Configuration

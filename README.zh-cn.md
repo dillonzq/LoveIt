@@ -129,6 +129,22 @@
 * 支持**人物标签**的 shortcode
 * ...
 
+## 快速开始
+
+安装 [Hugo](https://gohugo.io/installation/) 0.146.0 或更新版本、[Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass)、
+[Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads)。
+然后创建一个以 [Hugo 模块](https://gohugo.io/hugo-modules/) 方式使用 LoveIt 最新发布版本的网站：
+
+```bash
+hugo new site my_website
+cd my_website
+hugo mod init github.com/username/my_website
+hugo mod get github.com/dillonzq/LoveIt
+```
+
+在 `hugo.toml` 中添加 `theme = "github.com/dillonzq/LoveIt"`，然后运行 `hugo server`。
+如需以 Git 子模块或 `.zip` 文件方式安装主题，以及配置主题，请参阅[安装指南](https://hugoloveit.com/zh-cn/theme-documentation-basics/#2-安装)。
+
 ## [文档](https://hugoloveit.com/zh-cn/categories/documentation/)
 
 在本地构建文档:
