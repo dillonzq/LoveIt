@@ -52,9 +52,10 @@
                 {{ dict "Class" "fas fa-pencil-alt" | partial "plugin/icon.html" }}&nbsp;{{ T "wordCount" .WordCount }}&nbsp;
                 {{ dict "Class" "far fa-clock" | partial "plugin/icon.html" }}&nbsp;{{ T "readingTime" .ReadingTime }}&nbsp;
                 {{- $comment := .Scratch.Get "comment" | default dict -}}
+                {{- $valine := $comment.valine | default dict -}}
                 {{- $waline := $comment.waline | default dict -}}
                 {{- /* Each counts the views only where its element is on the page. */ -}}
-                {{- if eq $comment.type "valine" | and $comment.valine.visitor -}}
+                {{- if and (eq $comment.type "valine") $valine.visitor -}}
                     <span id="{{ .RelPermalink }}" class="leancloud_visitors" data-flag-title="{{ .Title }}">
                         {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span class=leancloud-visitors-count></span>&nbsp;{{ T "views" }}
                     </span>&nbsp;

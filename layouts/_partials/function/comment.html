@@ -18,19 +18,29 @@
 
 {{- /* Deprecated: each comment system had an "enable" of its own. The site configuration warns about it in */ -}}
 {{- /* function/config.html (assets/data/deprecations.yml); the front matter warns here, once per comment system. */ -}}
+{{- /* Until the removal, "enable: false" in the front matter still hides that comment system on the page. */ -}}
 {{- $enabled := slice -}}
+{{- $disabled := slice -}}
 {{- if reflect.IsMap $front -}}
     {{- $deprecations := resources.Get "data/deprecations.yml" | transform.Unmarshal -}}
     {{- range $name := $names -}}
         {{- $system := index $front $name -}}
-        {{- if and (reflect.IsMap $system) $system.enable -}}
-            {{- $enabled = $enabled | append $name -}}
+        {{- if and (reflect.IsMap $system) (isset $system "enable") -}}
+            {{- $instead := printf `Set "comment.type" to %q instead.` $name -}}
+            {{- $insteadZH := printf `请改为将 "comment.type" 设为 %q.` $name -}}
+            {{- if $system.enable -}}
+                {{- $enabled = $enabled | append $name -}}
+            {{- else if eq $system.enable false -}}
+                {{- $disabled = $disabled | append $name -}}
+                {{- $instead = `Set "comment: false" to hide the comments of the page instead.` -}}
+                {{- $insteadZH = `请改为设置 "comment: false" 隐藏页面的评论.` -}}
+            {{- end -}}
             {{- $key := printf "params.page.comment.%v.enable" $name -}}
-            {{- with index (where $deprecations "key" $key) 0 -}}
+            {{- with and (or $system.enable (eq $system.enable false)) (index (where $deprecations "key" $key) 0) -}}
                 {{- $label := printf "comment.%v.enable" $name -}}
                 {{- warnidf (printf "loveit-deprecated-front-matter-comment-%v-enable" $name)
-                    "LoveIt: %q in the front matter is deprecated since v%v and will be removed in v%v. Set \"comment.type\" to %q instead.\nLoveIt: 前置参数中的 %q 已于 v%v 弃用, 将在 v%v 移除. 请改为将 \"comment.type\" 设为 %q.\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#deprecated-options\n"
-                    $label .since .removal $name $label .since .removal $name
+                    "LoveIt: %q in the front matter is deprecated since v%v and will be removed in v%v. %v\nLoveIt: 前置参数中的 %q 已于 v%v 弃用, 将在 v%v 移除. %v\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#deprecated-options\n"
+                    $label .since .removal $instead $label .since .removal $insteadZH
                 -}}
             {{- end -}}
         {{- end -}}
@@ -38,7 +48,9 @@
 {{- end -}}
 {{- /* Without a type, the page shows the first comment system with "enable" on: those of the front matter */ -}}
 {{- /* come before those of the site configuration. */ -}}
-{{- if not $type -}}
+{{- if not $comment.enable -}}
+    {{- $type = "" -}}
+{{- else if not $type -}}
     {{- range $names -}}
         {{- $system := index $comment . -}}
         {{- if and (reflect.IsMap $system) $system.enable (not (in $enabled .)) -}}
@@ -63,8 +75,15 @@
     -}}
     {{- $type = "" -}}
 {{- end -}}
-{{- if not $comment.enable -}}
+{{- if in $disabled $type -}}
     {{- $type = "" -}}
+{{- end -}}
+{{- /* The Mastodon comments are the replies to a post, so a page without the URL of a post has none. */ -}}
+{{- if eq $type "mastodon" -}}
+    {{- $mastodon := $comment.mastodon -}}
+    {{- if not (and (reflect.IsMap $mastodon) $mastodon.url) -}}
+        {{- $type = "" -}}
+    {{- end -}}
 {{- end -}}
 
 {{- return merge $comment (dict "enable" (ne $type "") "type" $type) -}}

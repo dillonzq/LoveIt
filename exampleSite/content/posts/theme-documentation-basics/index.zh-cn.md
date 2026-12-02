@@ -1046,6 +1046,7 @@ enableEmoji = true
 这个 `enable` 已[弃用](#deprecated-options): 在 0.5.0 之前, 没有设置 `type` 的页面
 按上面配置中的顺序显示第一个 `enable = true` 的评论系统 (前置参数中开启的优先),
 开启了多个时构建会输出警告.
+前置参数中某个评论系统下的 `enable: false` 仍会在页面上隐藏该评论系统; 请改用 `comment: false`.
 {{< /admonition >}}
 
 {{< admonition warning "关于评论系统" >}}
@@ -1701,5 +1702,5 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 Polyfill 服务, 主题支持的浏览器也不需要它. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
-| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable` 改为 `comment.type: <name>`. 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
+| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, `comment.<name>.enable: false` 改为 `comment: false`. 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |

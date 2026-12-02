@@ -125,3 +125,37 @@ test('the deprecated enable of each comment system warns and shows the first one
   // A type wins over the old keys.
   assert.deepEqual(systems(site.html('typed')), { containers: ['utterances'], config: ['utterances'] });
 });
+
+test('the old ways still work until the removal: enable: false in the front matter hides that comment system', () => {
+  const enabled = options.replace('[params.page.comment.valine]', '[params.page.comment.valine]\nenable = true')
+    .replace('[params.page.comment.giscus]', '[params.page.comment.giscus]\nenable = true');
+  const { output, html } = build('legacy-off', 'enable = true\ntype = "giscus"', {
+    // A page that turned the comment system off the old way stays without comments.
+    off: 'comment:\n  giscus:\n    enable: false\n',
+    // Turning off another comment system changes nothing.
+    other: 'comment:\n  valine:\n    enable: false\n',
+    // An unused section may be empty.
+    empty: 'comment:\n  valine: null\n',
+  });
+  assert.equal(count(output, 'LoveIt: "comment.giscus.enable" in the front matter is deprecated since v0.4.3 and will be removed in v0.5.0. Set "comment: false" to hide the comments of the page instead.'), 1, output);
+  assert.equal(count(output, "'loveit-deprecated-front-matter-comment-valine-enable'"), 1, output);
+  assert.doesNotMatch(html('off'), /id="?comments"?/);
+  assert.deepEqual(systems(html('other')), { containers: ['giscus'], config: ['giscus'] });
+  assert.deepEqual(systems(html('empty')), { containers: ['giscus'], config: ['giscus'] });
+
+  // With the comments off, the old keys only warn that they are deprecated.
+  const disabled = build('legacy-disabled', 'enable = false', { site: '' }, enabled);
+  assert.doesNotMatch(disabled.output, /loveit-comment-several/);
+  assert.equal(count(disabled.output, 'loveit-deprecated-params-page-comment-'), 2, disabled.output);
+  assert.doesNotMatch(disabled.html('site'), /id="?comments"?/);
+});
+
+test('a page without the URL of a Mastodon post has no comments section', () => {
+  const { output, html } = build('mastodon', 'enable = true\ntype = "mastodon"', {
+    none: '',
+    post: 'comment:\n  mastodon:\n    url: https://mastodon.example/@user/123\n',
+  });
+  assert.doesNotMatch(output, /WARN/);
+  assert.doesNotMatch(html('none'), /id="?comments"?/);
+  assert.deepEqual(systems(html('post')), { containers: ['mastodon'], config: ['mastodon'] });
+});
