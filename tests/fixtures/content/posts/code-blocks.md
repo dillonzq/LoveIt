@@ -9,7 +9,7 @@ echo one
 echo three
 ```
 
-```kql {lineNoStart=5}
+```kql {lineNoStart=5 lineNos=true}
 let answer = 42;
 print answer
 ```

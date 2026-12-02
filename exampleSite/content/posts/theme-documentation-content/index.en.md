@@ -127,7 +127,7 @@ toc:
 code:
   copy: true
   maxShownLines: 50
-  lineNos: true
+  lineNos: false
   wrap: false
   render:
     goat: true
@@ -327,21 +327,21 @@ A highlighted button means the feature is on.
 The `lineNos` and `wrap` options set the state of a code block when the page loads.
 A code block option overrides the front matter of the page (`code.lineNos` / `code.wrap`),
 which overrides `lineNos` / `wrap` under `[params.page.code]` in your [site configuration](../theme-documentation-basics#site-configuration).
-By default, line numbers are shown and long lines are not wrapped.
+By default, line numbers are hidden and long lines are not wrapped.
 
 ````markdown
-```bash {lineNos=false wrap=true}
+```bash {lineNos=true wrap=true}
 echo "a long line that wraps instead of scrolling"
 ```
 ````
 
 The rendered output looks like this:
 
-```bash {lineNos=false wrap=true}
+```bash {lineNos=true wrap=true}
 echo "a long line that wraps instead of scrolling: the quick brown fox jumps over the lazy dog, the quick brown fox jumps over the lazy dog"
 ```
 
-The [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) takes the same options in its options string, such as `"lineNos=false,wrap=true"`.
+The [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) takes the same options in its options string, such as `"lineNos=true,wrap=true"`.
 
 ### Diagrams
 

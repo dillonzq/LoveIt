@@ -641,7 +641,7 @@ enableEmoji = true
       maxShownLines = 50
       # {{< version 0.4.2 >}} whether to show the line numbers of code blocks by default
       # readers can toggle them with a button in the header of a code block
-      lineNos = true
+      lineNos = false
       # {{< version 0.4.2 >}} whether to wrap the long lines of code blocks by default
       # readers can toggle it with a button in the header of a code block
       wrap = false

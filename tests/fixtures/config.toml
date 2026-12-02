@@ -32,7 +32,7 @@ direction = "rtl"
 
 # Site code options opposite to the defaults, for the code block toggle tests.
 [languages.ar.params.page.code]
-lineNos = false
+lineNos = true
 wrap = true
 
 # A remote thumbnail exercises the string branch of the home JSON-LD image helper.

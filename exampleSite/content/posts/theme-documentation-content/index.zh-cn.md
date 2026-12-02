@@ -124,7 +124,7 @@ toc:
 code:
   copy: true
   maxShownLines: 50
-  lineNos: true
+  lineNos: false
   wrap: false
   render:
     goat: true
@@ -323,21 +323,21 @@ SVG 图片不会用于 Open Graph 和 Twitter Cards, 因为社交网络无法显
 `lineNos` 和 `wrap` 选项决定了页面加载时代码块的状态.
 代码块的选项会覆盖页面前置参数中的 `code.lineNos` / `code.wrap`,
 后者又会覆盖 [网站配置](../theme-documentation-basics#site-configuration) 中 `[params.page.code]` 下的 `lineNos` / `wrap`.
-默认显示行号, 并且不自动换行.
+默认不显示行号, 并且不自动换行.
 
 ````markdown
-```bash {lineNos=false wrap=true}
+```bash {lineNos=true wrap=true}
 echo "这一行很长, 会自动换行而不是横向滚动"
 ```
 ````
 
 呈现的输出效果如下:
 
-```bash {lineNos=false wrap=true}
+```bash {lineNos=true wrap=true}
 echo "这一行很长, 会自动换行而不是横向滚动: 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗"
 ```
 
-[`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) 在其选项字符串中接受同样的选项, 例如 `"lineNos=false,wrap=true"`.
+[`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) 在其选项字符串中接受同样的选项, 例如 `"lineNos=true,wrap=true"`.
 
 ### 图表 {#diagrams}
 
