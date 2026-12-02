@@ -1576,7 +1576,8 @@ Hugo 不会从 `public` 中删除已删除或改名的页面, Pagefind 会再次
 `--output-subdir` 必须和 `[params.search.pagefind]` 中的 `basePath` 是同一个目录.
 设置了 `hiddenFromSearch` 的页面, 以及关闭了搜索或使用其他搜索引擎的语言的页面, 都不会被索引. 单主机站点运行一次即可索引所有语言.
 [多主机](https://gohugo.io/configuration/languages/#multihost) 站点的每种语言会生成到单独的目录中, 例如 `public/en`.
-请对每个目录分别运行一次命令, 例如 `npx pagefind --site public/en --output-subdir _pagefind`, 使每个主机都有自己的索引.
+请对每种使用 Pagefind 搜索的语言的目录分别运行一次命令, 例如 `npx pagefind --site public/en --output-subdir _pagefind`, 使每个主机都有自己的索引.
+请跳过其他语言的目录; 没有语言使用 Pagefind 搜索时也不要运行这个命令: Pagefind 找不到可索引的页面时会报错.
 
 `hugo server` 不会生成索引. 要预览搜索效果, 请先构建网站, 再启动 Pagefind 自带的服务:
 

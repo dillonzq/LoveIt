@@ -1579,7 +1579,8 @@ Also delete it after turning search off or switching to another engine: the old 
 `--output-subdir` must be the same directory as `basePath` in `[params.search.pagefind]`.
 Pages with `hiddenFromSearch` and the pages of a language whose search is off or uses another engine are not indexed. On a single-host site, one run indexes all languages.
 On a [multihost](https://gohugo.io/configuration/languages/#multihost) site, each language is built into its own directory, such as `public/en`.
-Run the command once for each of these directories, for example `npx pagefind --site public/en --output-subdir _pagefind`, so that each host serves its own index.
+Run the command once for the directory of each language that searches with Pagefind, for example `npx pagefind --site public/en --output-subdir _pagefind`, so that each host serves its own index.
+Skip the directories of the other languages, and skip the command when no language searches with Pagefind: Pagefind fails when it finds no page to index.
 
 `hugo server` does not generate the index. To preview the search, build the site and serve the output:
 
