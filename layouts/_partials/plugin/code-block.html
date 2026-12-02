@@ -7,7 +7,7 @@
 {{- /* lineNos and wrap: the site and page params set the default state of every block, */ -}}
 {{- /* the options of a block override it, and readers switch it with the header buttons. */ -}}
 {{- /* Option names are case-insensitive (lineNos or linenos): read them by their lower-case names. */ -}}
-{{- $options := dict "linenostart" 1 "linenos" ($params.code.lineNos | default true) "wrap" ($params.code.wrap | default false) -}}
+{{- $options := dict "linenostart" 1 "linenos" ($params.code.lineNos | default false) "wrap" ($params.code.wrap | default false) -}}
 {{- /* CSS numbers the lines, and wrap is the theme's option, not one of Chroma's. */ -}}
 {{- $highlightOptions := dict "noClasses" false "lineNos" false -}}
 {{- range $key, $value := .Options | partial "function/dict.html" -}}

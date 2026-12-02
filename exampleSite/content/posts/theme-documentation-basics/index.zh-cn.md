@@ -630,7 +630,7 @@ enableEmoji = true
       maxShownLines = 50
       # {{< version 0.4.2 >}} 是否默认显示代码块的行号
       # 读者可以通过代码块标题栏中的按钮切换
-      lineNos = true
+      lineNos = false
       # {{< version 0.4.2 >}} 是否默认对代码块的长行自动换行
       # 读者可以通过代码块标题栏中的按钮切换
       wrap = false

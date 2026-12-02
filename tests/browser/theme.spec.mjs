@@ -2028,12 +2028,12 @@ test('line numbers and wrapping follow the site, page and block options and read
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 600, height: 800 });
-  // The site defaults: line numbers on, wrapping off.
+  // The site defaults: line numbers off, wrapping off.
   await page.goto('/fuse/blog/code-blocks/');
   const plain = page.locator('.code-block').first();
-  await expect(plain).toHaveClass(/\bcode-line-numbers\b/);
+  await expect(plain).not.toHaveClass(/\bcode-line-numbers\b/);
   await expect(plain).not.toHaveClass(/\bcode-wrap\b/);
-  await expect(plain.getByRole('button', { name: 'Line numbers' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(plain.getByRole('button', { name: 'Line numbers' })).toHaveAttribute('aria-pressed', 'false');
   await expect(plain.getByRole('button', { name: 'Wrap lines' })).toHaveAttribute('aria-pressed', 'false');
 
   // The page turns line numbers off and wrapping on; the second block and the shortcode turn them back.
@@ -2123,16 +2123,20 @@ test('code block options are case-insensitive and toggle states are true or fals
 });
 
 test('the site code options set the initial state of code blocks without options', async ({ page }) => {
-  // The Arabic site turns line numbers off and wrapping on.
+  // The Arabic site turns line numbers and wrapping on, and a page or a block turns them off.
+  await page.goto('/fuse/blog/ar/code-page/');
+  const pageBlock = page.locator('.code-block');
+  await expect(pageBlock).toHaveCount(1);
+  await expect(pageBlock).not.toHaveClass(/\bcode-line-numbers\b/);
+  await expect(pageBlock).toHaveClass(/\bcode-wrap\b/);
   await page.goto('/fuse/blog/ar/code-site/');
   const blocks = page.locator('.code-block');
   await expect(blocks).toHaveCount(2);
-  await expect(blocks.first()).not.toHaveClass(/\bcode-line-numbers\b/);
+  await expect(blocks.first()).toHaveClass(/\bcode-line-numbers\b/);
   await expect(blocks.first()).toHaveClass(/\bcode-wrap\b/);
-  await expect(blocks.nth(1)).toHaveClass(/\bcode-line-numbers\b/);
+  await expect(blocks.nth(1)).not.toHaveClass(/\bcode-line-numbers\b/);
   await expect(blocks.nth(1)).not.toHaveClass(/\bcode-wrap\b/);
   // Right to left, a wrapped line continues to the left of its number.
-  await blocks.first().locator('.line-numbers-toggle').click();
   await page.setViewportSize({ width: 400, height: 800 });
   const line = blocks.first().locator('span.line');
   const cl = await line.locator('.cl').boundingBox();
