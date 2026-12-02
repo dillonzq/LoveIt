@@ -2409,3 +2409,102 @@ test('footnotes and their references are highlighted when a link jumps to them',
   await expect(reducedNote).toHaveCSS('animation-name', 'none');
   await context.close();
 });
+
+test('tables: inline code breaks cleanly, prose columns stay readable and wrappers are keyboard-focusable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/fuse/blog/tables/');
+
+  const wrappers = page.locator('#content .table-wrapper');
+  await expect(wrappers).toHaveCount(7);
+
+  // Page itself must not overflow horizontally on phones.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  // Table 1 (EN): dotted code breaks only at dots (not mid-word), copied text stays exact,
+  // and only the description column gets the wide floor.
+  const en = wrappers.nth(0);
+  await expect(en).toHaveAttribute('tabindex', '0');
+  await expect(en.locator('thead th').nth(0)).not.toHaveClass(/\btable-col-wide\b/);
+  await expect(en.locator('thead th').nth(1)).not.toHaveClass(/\btable-col-wide\b/);
+  await expect(en.locator('thead th').nth(2)).not.toHaveClass(/\btable-col-wide\b/);
+  await expect(en.locator('thead th').nth(3)).toHaveClass(/\btable-col-wide\b/);
+  await expect(en.locator('tbody td:first-child code').first()).toHaveText('params.compatibility.polyfill');
+  expect(await en.locator('tbody td:first-child code').first().locator('wbr').count()).toBe(2);
+  const firstCodeBox = await en.locator('tbody td:first-child code').first().boundingBox();
+  expect(firstCodeBox.width).toBeGreaterThanOrEqual(110);
+  expect(firstCodeBox.height).toBeLessThan(90);
+  expect((await en.locator('thead th').nth(3).boundingBox()).width).toBeGreaterThanOrEqual(150);
+
+  // Table 2 (ZH): short CJK headers stay on one line and the pure-CJK description column is not crushed.
+  const zh = wrappers.nth(1);
+  await expect(zh.locator('thead th').nth(3)).toHaveClass(/\btable-col-wide\b/);
+  for (const header of await zh.locator('thead th').all()) {
+    await expect(header).toHaveClass(/\btable-head-keep\b/);
+    expect((await header.boundingBox()).height).toBeLessThan(44);
+  }
+  expect((await zh.locator('thead th').nth(3).boundingBox()).width).toBeGreaterThanOrEqual(150);
+
+  // Table 3 (2-col): compact tables fit the viewport without horizontal scrolling.
+  const compact = wrappers.nth(2);
+  expect(await compact.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+  // Table 4 (Languages with shortcode): shortcode placeholder does not mark Language wide,
+  // and short hyphenated code like zh-cn / pt-br stays on one line.
+  const langs = wrappers.nth(3);
+  await expect(langs.locator('thead th').nth(0)).not.toHaveClass(/\btable-col-wide\b/);
+  for (const code of await langs.locator('tbody code').all()) {
+    expect((await code.boundingBox()).height).toBeLessThan(36);
+  }
+
+  // Table 5 (multi-word inline code): wraps at spaces instead of stretching to one 700px+ line.
+  const multi = wrappers.nth(4);
+  expect(await multi.evaluate(el => el.scrollWidth)).toBeLessThan(500);
+
+  // Table 6 (long CJK header without spaces): does not get table-head-keep and wraps cleanly even at 320px.
+  const longHead = wrappers.nth(5);
+  await expect(longHead.locator('thead th').first()).not.toHaveClass(/\btable-head-keep\b/);
+
+  // Table 7 (two wide prose columns): fits phones at 390px and 320px without horizontal scrolling.
+  const twoProse = wrappers.nth(6);
+  await expect(twoProse.locator('thead th').nth(0)).toHaveClass(/\btable-col-wide\b/);
+  await expect(twoProse.locator('thead th').nth(1)).toHaveClass(/\btable-col-wide\b/);
+  expect(await twoProse.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  expect(await longHead.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await twoProse.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  // Raw HTML table without .table-wrapper keeps wrapping without causing page overflow at 320px.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  // Accessibility: scrollable wrappers pass scrollable-region-focusable and landmark-unique.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const axeMobile = await new AxeBuilder({ page })
+    .include('#content')
+    .withRules(['scrollable-region-focusable', 'landmark-unique'])
+    .analyze();
+  expect(axeMobile.violations).toEqual([]);
+
+  // Tablet and laptop widths: Deprecated Options, Languages and multi-word inline code fit without scrolling.
+  for (const width of [768, 1180, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await en.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await langs.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await multi.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  const axeDesktop = await new AxeBuilder({ page })
+    .include('#content')
+    .withRules(['scrollable-region-focusable', 'landmark-unique'])
+    .analyze();
+  expect(axeDesktop.violations).toEqual([]);
+
+  // At the default 16px font size (the fixture overrides it to 17px), EN Deprecated Options
+  // also fits without scrolling at 1024px (iPad landscape with TOC sidebar) and 681px.
+  await page.evaluate(() => { document.documentElement.style.fontSize = '16px'; });
+  for (const width of [681, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await en.evaluate(el => el.scrollWidth - el.clientWidth), `en at ${width}px`).toBeLessThanOrEqual(0);
+    expect(await langs.evaluate(el => el.scrollWidth - el.clientWidth), `langs at ${width}px`).toBeLessThanOrEqual(0);
+  }
+  await page.setViewportSize({ width: 1000, height: 800 });
+  expect(await langs.evaluate(el => el.scrollWidth - el.clientWidth), 'langs at 1000px').toBeLessThanOrEqual(0);
+});
