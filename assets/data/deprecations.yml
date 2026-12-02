@@ -54,3 +54,138 @@
       将其改为 "fuse": Lunr.js 已移除, 搜索已改用 Fuse.js, 使用同一个 index.json.
       继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的类型.
       也可以改用 "algolia" 或 "pagefind".
+
+# A page shows one comment system, the one params.page.comment.type names. Until the removal, a page
+# without a type shows the first comment system with enable on (see layouts/_partials/function/comment.html).
+
+- key: params.page.comment.disqus.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "disqus" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "disqus" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.gitalk.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "gitalk" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "gitalk" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.valine.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "valine" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "valine" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.facebook.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "facebook" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "facebook" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.telegram.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "telegram" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "telegram" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.commento.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "commento" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "commento" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.utterances.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "utterances" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "utterances" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.giscus.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "giscus" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "giscus" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.waline.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "waline" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "waline" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.twikoo.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "twikoo" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "twikoo" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.mastodon.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "mastodon" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "mastodon" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.page.comment.comentario.enable
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Set params.page.comment.type = "comentario" and remove it: a page shows one comment system, the one
+      the type names. Until then, a page without a type shows the first comment system with enable on.
+    zh: >-
+      改为设置 params.page.comment.type = "comentario" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
+      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.

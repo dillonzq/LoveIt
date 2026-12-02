@@ -45,10 +45,7 @@ This file starts at 0.4.0. Older releases are described on the
   comments) continues the counts of pages whose stored URLs match these paths,
   also outside ASCII, and the comments of a page carry over the same way. A
   page visited at `.../index.html` is counted under that path, where Valine
-  dropped `index.html`. When Valine with `visitor` and Waline with `pageview`
-  are both enabled, posts show and count only the Waline page views, so a
-  visit is not counted twice; a custom layout that shows the Valine view count
-  instead keeps counting with Valine.
+  dropped `index.html`.
 - `canonicalURL` in the front matter of a regular page that duplicates
   another, such as a post first published elsewhere: the http(s) URL of the
   original replaces the permalink of the page in `<link rel="canonical">`,
@@ -81,6 +78,17 @@ This file starts at 0.4.0. Older releases are described on the
   header of a code block. Set `lineNos = true` under `[params.page.code]`
   to show them on page load again, `lineNos: true` under `code` in the
   front matter of a page, or `{lineNos=true}` on a single code block.
+- A page shows one comment system, the one that the new
+  `params.page.comment.type` names (`"giscus"`, `"waline"`, ...), with the
+  options in its section; the sections of other comment systems are not used.
+  The front matter of a page can choose another one with `comment.type`.
+  Before, each comment system had an `enable` of its own, and a page showed
+  every one that was on, one under the other. Set `type` to the comment
+  system you use. Until 0.5.0, a page without a `type` shows the first comment
+  system with `enable` on (those turned on in its front matter first, then in
+  the order of the theme configuration), and the build warns when several are
+  on. A page without a comment system no longer has an empty comments section
+  or the button that scrolls to it.
 - The default search engine is Fuse.js: `params.search.type` defaults to
   `"fuse"` instead of `"lunr"`. Sites that enable search without setting
   `type` now load Fuse.js, which searches the same `index.json` in the
@@ -124,6 +132,10 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Deprecated
 
+- `params.page.comment.<name>.enable` of each comment system, and
+  `comment.<name>.enable` in the front matter. Each warns until 0.5.0; set
+  `params.page.comment.type = "<name>"` (or `comment.type: <name>` in the
+  front matter) instead.
 - `params.search.type = "lunr"`. It searches with Fuse.js and warns until
   0.5.0. Set it to `"fuse"`, or remove it where the inherited type is Fuse.js
   (a language-level `type` otherwise falls back to the site-level one); or
@@ -153,6 +165,9 @@ This file starts at 0.4.0. Older releases are described on the
   on with Pagefind are marked for Pagefind (`data-pagefind-body`), so one
   Pagefind run over a multilingual site leaves out the languages that turn
   search off or use another engine.
+- `comment: true` in the front matter of a page shows the comments of the
+  site on the page. It read the `params.comment` section of LoveIt 0.1, which
+  current configurations do not have, and showed no comments.
 - `sitemap.xml` has no entry for a page with `sitemap.disable: true`, as in
   Hugo; the page can still appear as an `hreflang` alternate of its
   translations. Pages that are not rendered (`build.render: never`) no

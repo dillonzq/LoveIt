@@ -1330,7 +1330,7 @@ test('Waline counts stay hidden when they cannot be loaded', async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
-test('Waline page views take the place of the Valine visitor count when both are enabled', async ({ page }) => {
+test('A page with Waline shows only Waline and its page views, whatever its Valine options', async ({ page }) => {
   const errors = [];
   const articles = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -1364,12 +1364,14 @@ test('Waline page views take the place of the Valine visitor count when both are
     window.AV = { version: '4.0.0', applicationId: 'test', applicationKey: 'test', init() {}, Query, Object };
   });
   await page.goto('/fuse/blog/waline-valine/');
-  await expect(page.locator('#valine')).toHaveCount(1);
+  // One comment system per page: the Valine options do not load Valine.
+  await expect(page.locator('#valine')).toHaveCount(0);
+  expect(await page.evaluate(() => 'valine' in (window.config.comment ?? {}))).toBe(false);
   await expect(page.locator('.post-meta .waline-pageview [data-count]')).toHaveText('42');
   // With no comments yet, the widget shows none and the post meta shows 0.
   await expect(page.locator('#waline .wl-empty')).toBeVisible();
   await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('0');
-  // One view count, counted once: by Waline, not also by Valine in the same Counter table.
+  // One view count, counted once: by Waline, not by Valine in the same Counter table.
   await expect(page.locator('.post-meta .leancloud_visitors')).toHaveCount(0);
   await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);
   expect(articles).toEqual(['POST']);

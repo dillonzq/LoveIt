@@ -6,11 +6,9 @@ date: 2025-01-05
 url: /waline-评论-%2541/
 comment:
   enable: true
-  # The example site enables Valine; this page tests Waline alone.
-  valine:
-    enable: false
+  # The example site uses Valine; this page uses Waline.
+  type: waline
   waline:
-    enable: true
     serverURL: https://waline.test
     emoji: ['https://emoji.test/tw-emoji']
     pageview: true

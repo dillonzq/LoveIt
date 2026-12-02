@@ -3,8 +3,8 @@ title: 'Twikoo'
 date: 2025-01-05
 comment:
   enable: true
+  type: twikoo
   twikoo:
-    enable: true
     envId: https://twikoo.test/
     lang: ja
 ---

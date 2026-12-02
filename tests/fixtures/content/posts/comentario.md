@@ -3,11 +3,9 @@ title: 'Comentario'
 date: 2025-01-05
 comment:
   enable: true
-  # Only the Comentario comments; the example site turns Valine on.
-  valine:
-    enable: false
+  # The example site uses Valine; this page uses Comentario.
+  type: comentario
   comentario:
-    enable: true
     url: https://comentario.test/sub/
     lang: fr
     maxLevel: 3

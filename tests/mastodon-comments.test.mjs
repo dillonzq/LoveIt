@@ -38,8 +38,7 @@ function build(binary, site, cdn) {
     `data = ${JSON.stringify(cdn)}`,
     '[params.page.comment]',
     'enable = true',
-    '[params.page.comment.mastodon]',
-    'enable = true',
+    'type = "mastodon"',
   ].join('\n'));
   return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
 }

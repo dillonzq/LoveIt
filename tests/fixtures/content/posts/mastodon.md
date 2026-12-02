@@ -3,11 +3,9 @@ title: 'Mastodon'
 date: 2025-01-05
 comment:
   enable: true
-  # Only the Mastodon comments; the example site turns Valine on.
-  valine:
-    enable: false
+  # The example site uses Valine; this page uses Mastodon.
+  type: mastodon
   mastodon:
-    enable: true
     url: https://mastodon.test/@author/100
 ---
 

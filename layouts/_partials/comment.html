@@ -2,12 +2,14 @@
 {{- $fingerprint := .Scratch.Get "fingerprint" -}}
 {{- $comment := .Scratch.Get "comment" | default dict -}}
 {{- $commentConfig := dict -}}
+{{- /* The one comment system of the page, chosen by function/comment.html. */ -}}
+{{- $type := $comment.type | default "" -}}
 
-{{- if $comment.enable -}}
+{{- if $type -}}
     <div id="comments">
         {{- /* Disqus Comment System */ -}}
         {{- $disqus := $comment.disqus | default dict -}}
-        {{- if $disqus.enable -}}
+        {{- if eq $type "disqus" -}}
             <div id="disqus_thread" class="comment"></div>
             {{- $source := printf "https://%v.disqus.com/embed.js" $disqus.shortname -}}
             {{- dict "Source" $source "Defer" true | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
@@ -18,7 +20,7 @@
 
         {{- /* Gitalk Comment System */ -}}
         {{- $gitalk := $comment.gitalk | default dict -}}
-        {{- if $gitalk.enable -}}
+        {{- if eq $type "gitalk" -}}
             <div id="gitalk" class="comment"></div>
             {{- $source := $cdn.gitalkCSS | default "lib/gitalk/gitalk.css" -}}
             {{- dict "Source" $source "Minify" true "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
@@ -32,7 +34,7 @@
 
         {{- /* Valine Comment System */ -}}
         {{- $valine := $comment.valine | default dict -}}
-        {{- if $valine.enable -}}
+        {{- if eq $type "valine" -}}
             <div id="valine" class="comment"></div>
             {{- $options := dict "targetPath" "lib/valine/valine.min.css" "outputStyle" "compressed" -}}
             {{- dict "Source" "lib/valine/valine.scss" "ToCSS" $options | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
@@ -59,7 +61,7 @@
 
         {{- /* Facebook Comment System */ -}}
         {{- $facebook := $comment.facebook | default dict -}}
-        {{- if $facebook.enable -}}
+        {{- if eq $type "facebook" -}}
             <div id="fb-root" class="comment"></div>
             <div
                 class="fb-comments"
@@ -76,7 +78,7 @@
 
         {{- /* Telegram Comments System */ -}}
         {{- $telegram := $comment.telegram | default dict -}}
-        {{- if $telegram.enable -}}
+        {{- if eq $type "telegram" -}}
             <div id="telegram-comments" class="comment">
                 {{- $attr := printf `data-comments-app-website="%v"` $telegram.siteID -}}
                 {{- $attr = printf `%v data-limit="%v"` $attr ($telegram.limit | default 5) -}}
@@ -104,7 +106,7 @@
 
         {{- /* Commento Comment System */ -}}
         {{- $commento := $comment.commento | default dict -}}
-        {{- if $commento.enable -}}
+        {{- if eq $type "commento" -}}
             <div id="commento" class="comment"></div>
             {{- dict "Source" "https://cdn.commento.io/js/commento.js" "Defer" true | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
             <noscript>
@@ -114,7 +116,7 @@
 
         {{- /* utterances Comment System */ -}}
         {{- $utterances := $comment.utterances | default dict -}}
-        {{- if $utterances.enable -}}
+        {{- if eq $type "utterances" -}}
             <div id="utterances" class="comment"></div>
             {{- $commentConfig = dict "repo" $utterances.repo | dict "utterances" | merge $commentConfig -}}
             {{- $commentConfig = $utterances.issueTerm | default "pathname" | dict "issueTerm" | dict "utterances" | merge $commentConfig -}}
@@ -128,7 +130,7 @@
 
         {{- /* giscus Comment System */ -}}
         {{- $giscus := $comment.giscus | default dict -}}
-        {{- if $giscus.enable -}}
+        {{- if eq $type "giscus" -}}
             <div id="giscus" class="comment"></div>
             {{- $commentConfig = dict "repo" $giscus.repo | dict "giscus" | merge $commentConfig -}}
             {{- $commentConfig = dict "repoId" $giscus.repoId | dict "giscus" | merge $commentConfig -}}
@@ -149,7 +151,7 @@
 
         {{- /* Waline Comment System */ -}}
         {{- $waline := $comment.waline | default dict -}}
-        {{- if $waline.enable -}}
+        {{- if eq $type "waline" -}}
             <div id="waline" class="comment"></div>
             {{- $source := $cdn.walineCSS | default "lib/waline/waline.css" -}}
             {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
@@ -166,7 +168,7 @@
 
         {{- /* Twikoo Comment System */ -}}
         {{- $twikoo := $comment.twikoo | default dict -}}
-        {{- if $twikoo.enable -}}
+        {{- if eq $type "twikoo" -}}
             {{- $envId := $twikoo.envId | default "" | printf "%v" | strings.TrimSpace -}}
             {{- if $envId -}}
                 {{- /* Twikoo renders a "#twikoo" element of its own in this one. */ -}}
@@ -236,7 +238,7 @@
 
         {{- /* Mastodon (Fediverse) Comment System: the replies to a post, read from the Mastodon API */ -}}
         {{- $mastodon := $comment.mastodon | default dict -}}
-        {{- if and $mastodon.enable $mastodon.url -}}
+        {{- if and (eq $type "mastodon") $mastodon.url -}}
             {{- /* A URL that does not parse (such as one with a bad %-escape) warns like any other bad URL. */ -}}
             {{- $url := dict -}}
             {{- with try (urls.Parse $mastodon.url) -}}
@@ -269,7 +271,7 @@
 
         {{- /* Comentario Comment System: the <comentario-comments> web component of a self-hosted Comentario server */ -}}
         {{- $comentario := $comment.comentario | default dict -}}
-        {{- if $comentario.enable -}}
+        {{- if eq $type "comentario" -}}
             {{- /* A URL that does not parse warns like any other bad URL. */ -}}
             {{- $raw := $comentario.url | default "" -}}
             {{- $url := dict -}}
