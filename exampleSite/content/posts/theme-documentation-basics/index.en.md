@@ -720,6 +720,7 @@ enableEmoji = true
       # {{< version 0.4.3 >}} the comment system of the pages, see "One comment system per page" below
       # one of "disqus", "gitalk", "valine", "facebook", "telegram", "commento", "utterances",
       # "giscus", "waline", "twikoo", "mastodon" and "comentario"; no comments are shown when empty
+      # (until 0.5.0, the first comment system with the deprecated enable on is shown)
       type = ""
       # {{< link "https://disqus.com/" Disqus >}} comment config
       [params.page.comment.disqus]

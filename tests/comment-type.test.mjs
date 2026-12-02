@@ -159,3 +159,11 @@ test('a page without the URL of a Mastodon post has no comments section', () => 
   assert.doesNotMatch(html('none'), /id="?comments"?/);
   assert.deepEqual(systems(html('post')), { containers: ['mastodon'], config: ['mastodon'] });
 });
+
+test('Twikoo without envId and Comentario without url warn once and leave no comments section', () => {
+  for (const type of ['twikoo', 'comentario']) {
+    const { output, html } = build(`missing-${type}`, `enable = true\ntype = "${type}"`, { first: '', second: '' });
+    assert.equal(count(output, `'loveit-${type === 'twikoo' ? 'twikoo-envid' : 'comentario-url'}'`), 1, output);
+    for (const page of ['first', 'second']) assert.doesNotMatch(html(page), /id="?comments"?/, `${type} ${page}`);
+  }
+});

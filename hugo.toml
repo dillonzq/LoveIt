@@ -505,8 +505,10 @@
       enable = false
       # the comment system of the pages, one of "disqus", "gitalk", "valine", "facebook", "telegram", "commento",
       # "utterances", "giscus", "waline", "twikoo", "mastodon" and "comentario"; none when empty
+      # (until 0.5.0, the first comment system with the deprecated enable on)
       # 页面使用的评论系统, 可选 "disqus", "gitalk", "valine", "facebook", "telegram", "commento",
       # "utterances", "giscus", "waline", "twikoo", "mastodon" 和 "comentario"; 为空时不显示评论
+      # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = ""
       # Disqus comment config (https://disqus.com/)
       # Disqus 评论系统设置 (https://disqus.com/)

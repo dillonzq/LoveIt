@@ -169,6 +169,7 @@
         {{- /* Twikoo Comment System */ -}}
         {{- $twikoo := $comment.twikoo | default dict -}}
         {{- if eq $type "twikoo" -}}
+            {{- /* function/comment.html warns about an empty envId and leaves the comments out. */ -}}
             {{- $envId := $twikoo.envId | default "" | printf "%v" | strings.TrimSpace -}}
             {{- if $envId -}}
                 {{- /* Twikoo renders a "#twikoo" element of its own in this one. */ -}}
@@ -231,8 +232,6 @@
                 <noscript>
                     Please enable JavaScript to view the comments powered by <a href="https://twikoo.js.org/">Twikoo</a>.
                 </noscript>
-            {{- else -}}
-                {{- warnidf "loveit-twikoo-envid" "The Twikoo comments are enabled without comment.twikoo.envId, the URL of the Twikoo server or the ID of the Tencent CloudBase environment. The comments are not shown." -}}
             {{- end -}}
         {{- end -}}
 
@@ -304,12 +303,9 @@
                 </noscript>
             {{- else -}}
                 {{- /* The URL is usually set for the whole site, so the message names no page and Hugo prints it once. */ -}}
-                {{- /* It does not quote the URL either, which could hold a password or a token. */ -}}
-                {{- if $raw -}}
-                    {{- warnidf "loveit-comentario-url" "The Comentario server URL (comment.comentario.url) is not the http(s) URL of a server with no user, query or fragment, such as https://comments.example.com. The Comentario comments are not shown on the pages that use it." -}}
-                {{- else -}}
-                    {{- warnidf "loveit-comentario-url" "Comentario comments are enabled, but params.page.comment.comentario.url is empty. Set it to the URL of your Comentario server, such as https://comments.example.com; the Comentario comments are not shown until then." -}}
-                {{- end -}}
+                {{- /* It does not quote the URL either, which could hold a password or a token. An empty URL warns */ -}}
+                {{- /* in function/comment.html. */ -}}
+                {{- warnidf "loveit-comentario-url" "The Comentario server URL (comment.comentario.url) is not the http(s) URL of a server with no user, query or fragment, such as https://comments.example.com. The Comentario comments are not shown on the pages that use it." -}}
             {{- end -}}
         {{- end -}}
     </div>

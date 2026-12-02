@@ -722,6 +722,7 @@ enableEmoji = true
       # {{< version 0.4.3 >}} 页面使用的评论系统, 见下文 "每个页面一个评论系统"
       # 可选 "disqus", "gitalk", "valine", "facebook", "telegram", "commento", "utterances",
       # "giscus", "waline", "twikoo", "mastodon" 和 "comentario"; 为空时不显示评论
+      # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = ""
       # {{< link "https://disqus.com/" Disqus >}} 评论系统设置
       [params.page.comment.disqus]

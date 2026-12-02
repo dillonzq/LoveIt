@@ -78,12 +78,21 @@
 {{- if in $disabled $type -}}
     {{- $type = "" -}}
 {{- end -}}
-{{- /* The Mastodon comments are the replies to a post, so a page without the URL of a post has none. */ -}}
-{{- if eq $type "mastodon" -}}
-    {{- $mastodon := $comment.mastodon -}}
-    {{- if not (and (reflect.IsMap $mastodon) $mastodon.url) -}}
-        {{- $type = "" -}}
-    {{- end -}}
+{{- /* A comment system without the setting it cannot work without shows nothing, so the page has no comments */ -}}
+{{- /* section. A setting that is set but not valid is checked where it is used, in comment.html. */ -}}
+{{- $options := cond (eq $type "") dict (index $comment $type) -}}
+{{- if not (reflect.IsMap $options) -}}
+    {{- $options = dict -}}
+{{- end -}}
+{{- if and (eq $type "twikoo") (not ($options.envId | default "" | printf "%v" | strings.TrimSpace)) -}}
+    {{- warnidf "loveit-twikoo-envid" "The Twikoo comments are enabled without comment.twikoo.envId, the URL of the Twikoo server or the ID of the Tencent CloudBase environment. The comments are not shown." -}}
+    {{- $type = "" -}}
+{{- else if and (eq $type "comentario") (not $options.url) -}}
+    {{- warnidf "loveit-comentario-url" "Comentario comments are enabled, but params.page.comment.comentario.url is empty. Set it to the URL of your Comentario server, such as https://comments.example.com; the Comentario comments are not shown until then." -}}
+    {{- $type = "" -}}
+{{- else if and (eq $type "mastodon") (not $options.url) -}}
+    {{- /* The Mastodon comments are the replies to a post, so a page without the URL of a post has none. */ -}}
+    {{- $type = "" -}}
 {{- end -}}
 
 {{- return merge $comment (dict "enable" (ne $type "") "type" $type) -}}
