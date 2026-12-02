@@ -79,8 +79,8 @@ This file starts at 0.4.0. Older releases are described on the
   `params.page.code` defaults to `false` instead of `true`, in the theme and
   in the example site. Readers can still show them with the button in the
   header of a code block. Set `lineNos = true` under `[params.page.code]`
-  to show them on page load again, or `code.lineNos: true` in the front
-  matter of a page, or `{lineNos=true}` on a single code block.
+  to show them on page load again, `lineNos: true` under `code` in the
+  front matter of a page, or `{lineNos=true}` on a single code block.
 - The default search engine is Fuse.js: `params.search.type` defaults to
   `"fuse"` instead of `"lunr"`. Sites that enable search without setting
   `type` now load Fuse.js, which searches the same `index.json` in the
