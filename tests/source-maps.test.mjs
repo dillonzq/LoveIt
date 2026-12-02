@@ -11,10 +11,16 @@ const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-source-maps-'));
 test.after(() => rmSync(temporary, { recursive: true, force: true }));
 
 // The bundled libraries (no CDN) whose source maps the theme used to publish:
-// Mermaid, and the APlayer dark style compiled from Sass.
+// Mermaid, the APlayer dark style compiled from Sass, and local files of
+// params.page.library with a map next to them.
 function site(environment) {
   const directory = path.join(temporary, environment);
   mkdirSync(path.join(directory, 'content/posts'), { recursive: true });
+  mkdirSync(path.join(directory, 'assets/lib/custom'), { recursive: true });
+  for (const file of ['custom.js', 'custom.css']) {
+    writeFileSync(path.join(directory, 'assets/lib/custom', file), `/* ${file} */\n/*# sourceMappingURL=${file}.map */\n`);
+    writeFileSync(path.join(directory, 'assets/lib/custom', `${file}.map`), '{"version":3,"sources":[],"mappings":""}');
+  }
   writeFileSync(path.join(directory, 'content/posts/libraries.md'), [
     '---',
     'title: Libraries',
@@ -36,6 +42,10 @@ function site(environment) {
     'data = ""',
     '[params.page.mermaid]',
     'renderer = "mermaid"',
+    '[params.page.library.css]',
+    'custom = "lib/custom/custom.css"',
+    '[params.page.library.js]',
+    'custom = "lib/custom/custom.js"',
   ].join('\n'));
   const result = spawnSync(binary, ['--source', directory, '--environment', environment, '--noBuildLock'], { cwd: directory, env: toolEnv, encoding: 'utf8' });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
@@ -49,6 +59,8 @@ test('a production build publishes the bundled libraries without source maps', (
   assert.ok(files.some(file => /^mermaid\/mermaid\.min\.[\w.]*js$/.test(file)), files.join('\n'));
   const dark = files.find(file => /^aplayer\/dark\.min\.[\w.]*css$/.test(file));
   assert.ok(dark, files.join('\n'));
+  assert.ok(files.some(file => /^custom\/custom\.[\w.]*js$/.test(file)), files.join('\n'));
+  assert.ok(files.some(file => /^custom\/custom\.[\w.]*css$/.test(file)), files.join('\n'));
   assert.deepEqual(files.filter(file => file.endsWith('.map')), []);
   assert.doesNotMatch(read(dark), /sourceMappingURL/);
 });

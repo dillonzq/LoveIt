@@ -190,7 +190,9 @@ This file starts at 0.4.0. Older releases are described on the
   for horizontal scrolling.
 - The dark style of APlayer has a source map only in the `development`
   environment, like the style of the theme. Other builds published one that
-  held the absolute path of the site on the build machine.
+  held the absolute path of the site on the build machine. Hugo does not
+  delete files it no longer writes, so build into an empty directory or with
+  `--cleanDestinationDir` once to drop the maps of earlier builds.
 
 ## [0.4.2] - 2026-11-28
 
