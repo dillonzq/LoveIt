@@ -1,5 +1,8 @@
+{{- /* Whether Pagefind indexes the page (data-pagefind-body): a page not hidden from search, in a language whose search is on with Pagefind. */ -}}
+{{- /* The other pages are ignored (data-pagefind-ignore="all"), so one Pagefind run over a multilingual site leaves out the languages that turn search off. */ -}}
+{{- $search := .Site.Params.search | default dict -}}
 {{- $hidden := .Site.Params.page.hiddenFromSearch | default false -}}
 {{- if isset .Params "hiddenfromsearch" -}}
     {{- $hidden = .Params.hiddenfromsearch -}}
 {{- end -}}
-{{- return (and .IsPage (not $hidden)) -}}
+{{- return (and $search.enable (eq $search.type "pagefind") .IsPage (not $hidden)) -}}

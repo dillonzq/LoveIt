@@ -1492,6 +1492,7 @@ defaultContentLanguage = "zh-cn"
 
 为了生成搜索功能所需要的 `index.json`, 请在你的 [网站配置](#site-configuration) 中添加 `JSON` 输出文件类型到 `outputs` 部分的 `home` 字段中.
 `fuse` 和 `algolia` 需要这个文件; `pagefind` 自行生成索引, 不需要它.
+{{< version 0.4.3 changed >}} 只有 `params.search.enable` 为 `true` 且 `type` 不是 `"pagefind"` 时, 这个文件才会列出页面; 否则它是一个空数组 `[]`.
 
 ```toml
 [outputs]
@@ -1568,13 +1569,15 @@ npx pagefind --site public --output-subdir _pagefind
 ```
 
 Hugo 不会从 `public` 中删除已删除或改名的页面, Pagefind 会再次索引它们.
-删除或改名页面后, 请先删除 `public` 再运行 `hugo`. 不是由 Hugo 生成的文件请放在 `static` 中.
+删除或改名页面后, 请先删除 `public` 再运行 `hugo`.
+关闭搜索或改用其他搜索引擎后也要删除它: 旧的索引会留在 `public` 中并被发布. 不是由 Hugo 生成的文件请放在 `static` 中.
 `npx` 随 [Node.js](https://nodejs.org/) 一起安装; 如果没有 Node.js, 可以使用 [Pagefind 独立可执行文件](https://pagefind.app/docs/installation/), 参数相同.
 
 `--output-subdir` 必须和 `[params.search.pagefind]` 中的 `basePath` 是同一个目录.
-设置了 `hiddenFromSearch` 的页面不会被索引. 单主机站点运行一次即可索引所有语言.
+设置了 `hiddenFromSearch` 的页面, 以及关闭了搜索或使用其他搜索引擎的语言的页面, 都不会被索引. 单主机站点运行一次即可索引所有语言.
 [多主机](https://gohugo.io/configuration/languages/#multihost) 站点的每种语言会生成到单独的目录中, 例如 `public/en`.
-请对每个目录分别运行一次命令, 例如 `npx pagefind --site public/en --output-subdir _pagefind`, 使每个主机都有自己的索引.
+请对每种使用 Pagefind 搜索的语言的目录分别运行一次命令, 例如 `npx pagefind --site public/en --output-subdir _pagefind`, 使每个主机都有自己的索引.
+请跳过其他语言的目录; 没有语言使用 Pagefind 搜索时也不要运行这个命令: Pagefind 找不到可索引的页面时会报错.
 
 `hugo server` 不会生成索引. 要预览搜索效果, 请先构建网站, 再启动 Pagefind 自带的服务:
 
