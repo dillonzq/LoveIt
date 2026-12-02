@@ -142,6 +142,13 @@ This file starts at 0.4.0. Older releases are described on the
   site itself. The default `robots.txt` now allows all crawlers in the
   `production` environment; to keep blocking some of them, copy
   `layouts/robots.txt` of the theme to your project and add the rules there.
+- The source maps of the bundled Mermaid and DOMPurify
+  (`assets/lib/mermaid/mermaid.min.js.map` and
+  `assets/lib/dompurify/purify.min.js.map`). The Mermaid map, about 19 MB,
+  was published with every site that serves Mermaid from the theme, although
+  the script does not link it. The theme no longer publishes a `.map` file
+  found next to a local script or style, including those of
+  `params.page.library`; to publish one, put it under `static/`.
 
 ### Fixed
 
@@ -189,6 +196,13 @@ This file starts at 0.4.0. Older releases are described on the
   `.` and `_`, short headers keep CJK words intact, prose columns keep a
   readable minimum width on phones, and `.table-wrapper` is keyboard-focusable
   for horizontal scrolling.
+- The dark style of APlayer has a source map only in the `development`
+  environment, like the style of the theme. Other builds published one that
+  held the absolute path of the site on the build machine. Hugo does not
+  delete files it no longer writes, so the maps of earlier builds stay in the
+  destination directory (`public/` by default): after upgrading, build into
+  an empty directory, or delete the `.map` files under its `lib/` directory
+  and those next to the files of `params.page.library`.
 
 ## [0.4.2] - 2026-11-28
 
