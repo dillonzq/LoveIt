@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
+
+const { binary } = await getHugo();
+const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-search-index-'));
+test.after(() => rmSync(temporary, { recursive: true, force: true }));
+
+// Builds a site with JSON in the outputs of home and returns the parsed index.json of each language.
+function build(name, config) {
+  const directory = path.join(temporary, name);
+  for (const [file, text] of Object.entries({
+    'content/posts/post.en.md': '---\ntitle: Post\n---\nSecret body text.\n',
+    'content/posts/post.zh-cn.md': '---\ntitle: 文章\n---\n正文。\n',
+  })) {
+    mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
+    writeFileSync(path.join(directory, file), text);
+  }
+  writeFileSync(path.join(directory, 'hugo.toml'), [
+    'baseURL = "https://example.org/"',
+    'title = "Test Site"',
+    `themesDir = ${JSON.stringify(path.dirname(path.resolve(root)))}`,
+    `theme = ${JSON.stringify(path.basename(path.resolve(root)))}`,
+    'defaultContentLanguage = "en"',
+    // The deprecated "lunr" warns, and --panicOnWarning turns any other warning into an error.
+    "ignoreLogs = ['loveit-deprecated-params-search-type-lunr']",
+    'disableKinds = ["taxonomy", "term"]',
+    '[outputs]\nhome = ["HTML", "JSON"]',
+    config,
+  ].join('\n'));
+  const result = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], {
+    cwd: directory, env: toolEnv, encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  const read = file => JSON.parse(readFileSync(path.join(directory, 'public', file), 'utf8'));
+  return { en: read('index.json'), zh: read('zh-cn/index.json') };
+}
+
+const languages = '[languages.en]\nweight = 1\n[languages.zh-cn]\nweight = 2';
+
+test('index.json holds no content while search is off, which is the theme default', () => {
+  assert.deepEqual(build('default', languages), { en: [], zh: [] });
+  assert.deepEqual(build('off', `[params.search]\nenable = false\n${languages}`), { en: [], zh: [] });
+});
+
+test('index.json indexes the pages for Fuse.js, the deprecated "lunr" and Algolia', () => {
+  for (const type of ['fuse', 'lunr', 'algolia']) {
+    const { en, zh } = build(type, `[params.search]\nenable = true\ntype = "${type}"\n${languages}`);
+    assert.deepEqual(en.map(item => item.content), ['Secret body text. '], type);
+    assert.deepEqual(zh.map(item => item.title), ['文章'], type);
+  }
+});
+
+test('index.json holds no content for Pagefind, which builds its own index', () => {
+  assert.deepEqual(build('pagefind', `[params.search]\nenable = true\ntype = "pagefind"\n${languages}`), { en: [], zh: [] });
+});
+
+test('a language that turns search on or off gets its own index.json', () => {
+  const { en, zh } = build('per-language', [
+    '[params.search]\nenable = true',
+    languages,
+    '[languages.zh-cn.params.search]\nenable = false',
+  ].join('\n'));
+  assert.equal(en.length, 1);
+  assert.deepEqual(zh, []);
+  const reversed = build('per-language-on', [
+    '[params.search]\nenable = false',
+    languages,
+    '[languages.zh-cn.params.search]\nenable = true\ntype = "fuse"',
+  ].join('\n'));
+  assert.deepEqual(reversed.en, []);
+  assert.equal(reversed.zh.length, 1);
+});

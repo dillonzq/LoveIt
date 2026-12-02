@@ -1,4 +1,8 @@
-{{- if .Site.Params.search -}}
+{{- /* The search index of Fuse.js and Algolia: an empty array while search is off or Pagefind, which builds its own index, is the engine. */ -}}
+{{- $search := .Site.Params.search | default dict -}}
+{{- if or (not $search.enable) (eq $search.type "pagefind") -}}
+    []
+{{- else -}}
     {{- $index := slice -}}
     {{- $pages := .Site.RegularPages -}}
     {{- if .Site.Params.page.hiddenFromSearch -}}
@@ -8,7 +12,7 @@
     {{- end -}}
     {{- range $pages -}}
         {{- $uri := .RelPermalink -}}
-        {{- if $.Site.Params.search.absoluteURL -}}
+        {{- if $search.absoluteURL -}}
             {{- $uri = .Permalink -}}
         {{- end -}}
         {{- $meta := dict "uri" $uri "title" .Title "tags" .Params.tags "categories" .Params.categories -}}
@@ -31,8 +35,8 @@
                 {{- end -}}
                 {{/* Plainify, unescape and remove (\n, \t) */}}
                 {{- $contentj = $contentj | plainify | htmlUnescape | replaceRE `[\n\t ]+` " " -}}
-                {{- if gt $.Site.Params.search.contentLength 0 -}}
-                    {{- $contentj = substr $contentj 0 $.Site.Params.search.contentLength -}}
+                {{- if gt $search.contentLength 0 -}}
+                    {{- $contentj = substr $contentj 0 $search.contentLength -}}
                 {{- end -}}
                 {{- if $contentj | and (ne $contentj " ") -}}
                     {{- $one := printf "%v:%v:%v" $uri $i $j | dict "content" $contentj "objectID" | merge $meta -}}

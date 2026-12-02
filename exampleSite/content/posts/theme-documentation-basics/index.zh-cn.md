@@ -1492,6 +1492,7 @@ defaultContentLanguage = "zh-cn"
 
 为了生成搜索功能所需要的 `index.json`, 请在你的 [网站配置](#site-configuration) 中添加 `JSON` 输出文件类型到 `outputs` 部分的 `home` 字段中.
 `fuse` 和 `algolia` 需要这个文件; `pagefind` 自行生成索引, 不需要它.
+{{< version 0.4.3 changed >}} 只有 `params.search.enable` 为 `true` 且 `type` 不是 `"pagefind"` 时, 这个文件才会列出页面; 否则它是一个空数组 `[]`.
 
 ```toml
 [outputs]

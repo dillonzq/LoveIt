@@ -1491,6 +1491,7 @@ Based on [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/) or [
 
 In order to generate `index.json` for searching, add `JSON` output file type to the `home` of the `outputs` part in your [site configuration](#site-configuration).
 `fuse` and `algolia` need this file; `pagefind` builds its own index and does not.
+{{< version 0.4.3 changed >}} The file lists the pages only while `params.search.enable` is `true` and `type` is not `"pagefind"`; otherwise it is an empty array `[]`.
 
 ```toml
 [outputs]
