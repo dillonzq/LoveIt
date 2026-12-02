@@ -191,9 +191,9 @@ This file starts at 0.4.0. Older releases are described on the
 - The dark style of APlayer has a source map only in the `development`
   environment, like the style of the theme. Other builds published one that
   held the absolute path of the site on the build machine. Hugo does not
-  delete files it no longer writes, so delete the destination directory
-  (`public/` by default) before the first build after upgrading to drop the
-  maps of earlier builds.
+  delete files it no longer writes, so the maps of earlier builds stay in the
+  destination directory (`public/` by default): after upgrading, build into
+  an empty directory, or delete the `.map` files under its `lib/` directory.
 
 ## [0.4.2] - 2026-11-28
 
