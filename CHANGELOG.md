@@ -193,7 +193,8 @@ This file starts at 0.4.0. Older releases are described on the
   held the absolute path of the site on the build machine. Hugo does not
   delete files it no longer writes, so the maps of earlier builds stay in the
   destination directory (`public/` by default): after upgrading, build into
-  an empty directory, or delete the `.map` files under its `lib/` directory.
+  an empty directory, or delete the `.map` files under its `lib/` directory
+  and those next to the files of `params.page.library`.
 
 ## [0.4.2] - 2026-11-28
 
