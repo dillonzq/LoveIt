@@ -215,8 +215,46 @@
       overflow-x: auto;
       margin: .625rem 0;
 
+      &:focus-visible {
+        outline: 2px solid $single-link-color;
+        outline-offset: 2px;
+
+        [theme=dark] & {
+          outline-color: $single-link-color-dark;
+        }
+      }
+
       > table {
         margin: 0;
+        max-width: none;
+
+        .table-head-keep {
+          word-break: keep-all;
+        }
+
+        // On phones, a zero-height block strut keeps prose columns readable when
+        // a wide table scrolls, clamped to half the viewport so two-column prose
+        // tables still fit without scrolling.
+        @media only screen and (max-width: 680px) {
+          .table-col-wide::after {
+            content: "";
+            display: block;
+            width: min(11rem, calc(50vw - 3rem));
+            height: 0;
+          }
+        }
+
+        // Inside scrollable tables, undo line-break: anywhere so inline code
+        // breaks only at spaces, hyphens or <wbr> points inserted in table.html.
+        :not(pre) > code {
+          @include line-break(auto);
+          padding: 0 .25rem;
+
+          &.nowrap {
+            max-width: none;
+            white-space: nowrap;
+          }
+        }
       }
 
       &::-webkit-scrollbar {
@@ -254,6 +292,10 @@
 
         [theme=dark] & {
           border-color: color.adjust($table-thead-color-dark, $lightness: -2%, $space: hsl);
+        }
+
+        @media only screen and (max-width: 1280px) {
+          padding: .35rem .625rem;
         }
       }
     }

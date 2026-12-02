@@ -169,6 +169,12 @@ This file starts at 0.4.0. Older releases are described on the
 - The documentation gives Waline server 1.27.1, the first with the `/api`
   routes that the bundled Waline 3 client calls, as the minimum version
   instead of 1.27.0.
+- Markdown tables on narrow screens no longer break inline code mid-word or
+  crush prose description columns to a few characters wide: short single-token
+  inline code stays on one line, dotted and underscored identifiers break at
+  `.` and `_`, short headers keep CJK words intact, prose columns keep a
+  readable minimum width on phones, and `.table-wrapper` is keyboard-focusable
+  for horizontal scrolling.
 
 ## [0.4.2] - 2026-11-28
 

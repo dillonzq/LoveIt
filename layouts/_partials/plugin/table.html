@@ -1,13 +1,45 @@
-<div class="table-wrapper">
+{{- /* Columns carrying prose get a minimum readable width so an overflowing table
+       does not crush descriptions down to a single word or CJK character per line.
+       Short headers keep CJK words intact; long headers still wrap normally. */ -}}
+{{- $wideCols := dict -}}
+{{- range .TBody -}}
+  {{- range $i, $cell := . -}}
+    {{- $key := printf "%d" $i -}}
+    {{- if not (index $wideCols $key) -}}
+      {{- $raw := strings.TrimSpace (string $cell.Text) -}}
+      {{- $nonCode := $raw | replaceRE `<code>[^<]+</code>` "" | replaceRE `HAHAHUGOSHORTCODE[\w-]*?HBHB` "" | plainify | htmlUnescape | strings.TrimSpace -}}
+      {{- if $nonCode -}}
+        {{- $plain := $raw | replaceRE `HAHAHUGOSHORTCODE[\w-]*?HBHB` "" | plainify | htmlUnescape | strings.TrimSpace -}}
+        {{- $ascii := $plain | replaceRE `[^\x00-\x7F]` "" -}}
+        {{- $nonAscii := sub (strings.RuneCount $plain) (strings.RuneCount $ascii) -}}
+        {{- $width := add (strings.RuneCount $ascii) (mul $nonAscii 2) -}}
+        {{- if ge $width 30 -}}
+          {{- $wideCols = merge $wideCols (dict $key true) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<div class="table-wrapper" tabindex="0">
   <table
     {{- range $k, $v := .Attributes }}
       {{- printf " %s=%q" $k $v | safeHTMLAttr -}}
     {{- end }}>
     <thead>
-      {{- range .THead }}
+      {{- range $row, $cells := .THead }}
       <tr>
-        {{- range . }}
-        <th{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ .Text }}</th>
+        {{- range $i, $cell := $cells }}
+        {{- $classes := slice -}}
+        {{- if and (eq $row 0) (index $wideCols (printf "%d" $i)) -}}
+          {{- $classes = $classes | append "table-col-wide" -}}
+        {{- end -}}
+        {{- $plain := string $cell.Text | replaceRE `HAHAHUGOSHORTCODE[\w-]*?HBHB` "" | plainify | htmlUnescape | strings.TrimSpace -}}
+        {{- $ascii := $plain | replaceRE `[^\x00-\x7F]` "" -}}
+        {{- $nonAscii := sub (strings.RuneCount $plain) (strings.RuneCount $ascii) -}}
+        {{- if le (add (strings.RuneCount $ascii) (mul $nonAscii 2)) 16 -}}
+          {{- $classes = $classes | append "table-head-keep" -}}
+        {{- end -}}
+        <th{{ with $classes }} class="{{ delimit . " " }}"{{ end }}{{ with $cell.Alignment }} style="text-align: {{ . }}"{{ end }}>{{ partial "inline/table-cell-code.html" (string $cell.Text) | safeHTML }}</th>
         {{- end }}
       </tr>
       {{- end }}
@@ -16,10 +48,28 @@
       {{- range .TBody }}
       <tr>
         {{- range . }}
-        <td{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ .Text }}</td>
+        <td{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ partial "inline/table-cell-code.html" (string .Text) | safeHTML }}</td>
         {{- end }}
       </tr>
       {{- end }}
     </tbody>
   </table>
 </div>
+{{- define "_partials/inline/table-cell-code.html" -}}
+  {{- $html := . -}}
+  {{- if not (strings.Contains $html "<pre") -}}
+    {{- range findRE `<code>[^<]+</code>` $html | uniq -}}
+      {{- $inner := strings.TrimSuffix "</code>" (strings.TrimPrefix "<code>" .) -}}
+      {{- $unescaped := htmlUnescape $inner -}}
+      {{- if and (not (findRE `\s` $unescaped)) (le (strings.RuneCount $unescaped) 12) -}}
+        {{- $html = replace $html . (printf `<code class="nowrap">%s</code>` $inner) -}}
+      {{- else -}}
+        {{- $broken := replaceRE `([._])([^._/\s])` "$1<wbr>$2" $inner -}}
+        {{- if ne $broken $inner -}}
+          {{- $html = replace $html . (printf "<code>%s</code>" $broken) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- return $html -}}
+{{- end -}}
