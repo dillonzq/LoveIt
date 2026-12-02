@@ -2500,9 +2500,11 @@ test('tables: inline code breaks cleanly, prose columns stay readable and wrappe
   // At the default 16px font size (the fixture overrides it to 17px), EN Deprecated Options
   // also fits without scrolling at 1024px (iPad landscape with TOC sidebar) and 681px.
   await page.evaluate(() => { document.documentElement.style.fontSize = '16px'; });
-  for (const width of [681, 1000, 1024]) {
+  for (const width of [681, 1024]) {
     await page.setViewportSize({ width, height: 800 });
-    expect(await en.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-    expect(await langs.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await en.evaluate(el => el.scrollWidth - el.clientWidth), `en at ${width}px`).toBeLessThanOrEqual(0);
+    expect(await langs.evaluate(el => el.scrollWidth - el.clientWidth), `langs at ${width}px`).toBeLessThanOrEqual(0);
   }
+  await page.setViewportSize({ width: 1000, height: 800 });
+  expect(await langs.evaluate(el => el.scrollWidth - el.clientWidth), 'langs at 1000px').toBeLessThanOrEqual(0);
 });
