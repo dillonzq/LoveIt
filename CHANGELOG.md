@@ -143,7 +143,10 @@ This file starts at 0.4.0. Older releases are described on the
   off (`params.search.enable = false`, the default) or uses Pagefind, which
   builds its own index: it is an empty array `[]` then, also for a language
   that turns search off. Fuse.js, the deprecated `"lunr"` and Algolia still
-  get the full index.
+  get the full index. Likewise, only the pages of a language whose search is
+  on with Pagefind are marked for Pagefind (`data-pagefind-body`), so one
+  Pagefind run over a multilingual site leaves out the languages that turn
+  search off or use another engine.
 - `sitemap.xml` has no entry for a page with `sitemap.disable: true`, as in
   Hugo; the page can still appear as an `hreflang` alternate of its
   translations. Pages that are not rendered (`build.render: never`) no

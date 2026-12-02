@@ -10,7 +10,7 @@ const { binary } = await getHugo();
 const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-search-index-'));
 test.after(() => rmSync(temporary, { recursive: true, force: true }));
 
-// Builds a site with JSON in the outputs of home and returns the parsed index.json of each language.
+// Builds a site with JSON in the outputs of home and returns the parsed index.json of each language and a reader of the published files.
 function build(name, config) {
   const directory = path.join(temporary, name);
   for (const [file, text] of Object.entries({
@@ -36,15 +36,16 @@ function build(name, config) {
     cwd: directory, env: toolEnv, encoding: 'utf8',
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  const read = file => JSON.parse(readFileSync(path.join(directory, 'public', file), 'utf8'));
-  return { en: read('index.json'), zh: read('zh-cn/index.json') };
+  const read = file => readFileSync(path.join(directory, 'public', file), 'utf8');
+  return { en: JSON.parse(read('index.json')), zh: JSON.parse(read('zh-cn/index.json')), read };
 }
 
 const languages = '[languages.en]\nweight = 1\n[languages.zh-cn]\nweight = 2';
 
 test('index.json holds no content while search is off, which is the theme default', () => {
-  assert.deepEqual(build('default', languages), { en: [], zh: [] });
-  assert.deepEqual(build('off', `[params.search]\nenable = false\n${languages}`), { en: [], zh: [] });
+  for (const site of [build('default', languages), build('off', `[params.search]\nenable = false\n${languages}`)]) {
+    assert.deepEqual([site.en, site.zh], [[], []]);
+  }
 });
 
 test('index.json indexes the pages for Fuse.js, the deprecated "lunr" and Algolia', () => {
@@ -56,7 +57,8 @@ test('index.json indexes the pages for Fuse.js, the deprecated "lunr" and Algoli
 });
 
 test('index.json holds no content for Pagefind, which builds its own index', () => {
-  assert.deepEqual(build('pagefind', `[params.search]\nenable = true\ntype = "pagefind"\n${languages}`), { en: [], zh: [] });
+  const { en, zh } = build('pagefind', `[params.search]\nenable = true\ntype = "pagefind"\n${languages}`);
+  assert.deepEqual([en, zh], [[], []]);
 });
 
 test('a language that turns search on or off gets its own index.json', () => {
@@ -74,4 +76,17 @@ test('a language that turns search on or off gets its own index.json', () => {
   ].join('\n'));
   assert.deepEqual(reversed.en, []);
   assert.equal(reversed.zh.length, 1);
+});
+
+test('only the pages of a language whose search is on with Pagefind are marked for Pagefind', () => {
+  const pagefind = build('pagefind-per-language', [
+    '[params.search]\nenable = true\ntype = "pagefind"',
+    languages,
+    '[languages.zh-cn.params.search]\nenable = false',
+  ].join('\n'));
+  assert.match(pagefind.read('posts/post/index.html'), /data-pagefind-body/);
+  assert.doesNotMatch(pagefind.read('zh-cn/posts/post/index.html'), /data-pagefind-body/);
+  assert.match(pagefind.read('zh-cn/posts/post/index.html'), /<body[^>]* data-pagefind-ignore="?all/);
+  const fuse = build('fuse-attributes', `[params.search]\nenable = true\ntype = "fuse"\n${languages}`);
+  assert.doesNotMatch(fuse.read('posts/post/index.html'), /data-pagefind-body/);
 });
