@@ -136,8 +136,9 @@ This file starts at 0.4.0. Older releases are described on the
   `comment.<name>.enable` in the front matter. Each warns until 0.5.0; set
   `params.page.comment.type = "<name>"` (or `comment.type: <name>` in the
   front matter) instead. A page that hides a comment system with
-  `comment.<name>.enable: false` keeps it hidden until then; use
-  `comment: false` instead.
+  `comment.<name>.enable: false` keeps it hidden until then; remove it, and
+  set `comment: false` where the page should have no comments, or
+  `comment.type` to show another comment system.
 - `params.search.type = "lunr"`. It searches with Fuse.js and warns until
   0.5.0. Set it to `"fuse"`, or remove it where the inherited type is Fuse.js
   (a language-level `type` otherwise falls back to the site-level one); or

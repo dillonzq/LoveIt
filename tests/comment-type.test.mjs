@@ -137,7 +137,7 @@ test('the old ways still work until the removal: enable: false in the front matt
     // An unused section may be empty.
     empty: 'comment:\n  valine: null\n',
   });
-  assert.equal(count(output, 'LoveIt: "comment.giscus.enable" in the front matter is deprecated since v0.4.3 and will be removed in v0.5.0. Set "comment: false" to hide the comments of the page instead.'), 1, output);
+  assert.equal(count(output, 'LoveIt: "comment.giscus.enable" in the front matter is deprecated since v0.4.3 and will be removed in v0.5.0. Remove it. To hide all the comments of the page, set "comment: false"; to show another comment system, set "comment.type" to it.'), 1, output);
   assert.equal(count(output, "'loveit-deprecated-front-matter-comment-valine-enable'"), 1, output);
   assert.doesNotMatch(html('off'), /id="?comments"?/);
   assert.deepEqual(systems(html('other')), { containers: ['giscus'], config: ['giscus'] });

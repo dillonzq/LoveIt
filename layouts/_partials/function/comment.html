@@ -32,8 +32,8 @@
                 {{- $enabled = $enabled | append $name -}}
             {{- else if eq $system.enable false -}}
                 {{- $disabled = $disabled | append $name -}}
-                {{- $instead = `Set "comment: false" to hide the comments of the page instead.` -}}
-                {{- $insteadZH = `请改为设置 "comment: false" 隐藏页面的评论.` -}}
+                {{- $instead = `Remove it. To hide all the comments of the page, set "comment: false"; to show another comment system, set "comment.type" to it.` -}}
+                {{- $insteadZH = `请删除该配置. 要隐藏页面的所有评论, 请设置 "comment: false"; 要显示其他评论系统, 请将 "comment.type" 设为该评论系统.` -}}
             {{- end -}}
             {{- $key := printf "params.page.comment.%v.enable" $name -}}
             {{- with and (or $system.enable (eq $system.enable false)) (index (where $deprecations "key" $key) 0) -}}

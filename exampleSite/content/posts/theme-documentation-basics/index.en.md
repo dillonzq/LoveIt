@@ -1044,8 +1044,8 @@ Each comment system used to have an `enable` of its own, and several could be sh
 That `enable` is [deprecated](#deprecated-options): until 0.5.0, a page without a `type`
 shows the first comment system with `enable = true`, those in its front matter first,
 in the order of the configuration above, and the build warns when more than one is on.
-`enable: false` under a comment system in the front matter still hides that comment system on the page;
-use `comment: false` instead.
+`enable: false` under a comment system in the front matter still hides that comment system on the page.
+Remove it, and set `comment: false` if the page should have no comments, or `comment.type` to show another comment system.
 {{< /admonition >}}
 
 {{< admonition warning "Notes about comment systems" >}}
@@ -1707,5 +1707,5 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
-| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` becomes `comment: false`. A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
+| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
