@@ -80,8 +80,7 @@ function build(binary, site, { fingerprint, cdn, data }) {
     `data = ${JSON.stringify(cdn)}`,
     '[params.page.comment]',
     'enable = true',
-    '[params.page.comment.twikoo]',
-    'enable = true',
+    'type = "twikoo"',
   ].join('\n'));
   return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
 }

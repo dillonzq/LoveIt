@@ -503,17 +503,22 @@
     # 评论系统设置
     [params.page.comment]
       enable = false
+      # the comment system of the pages, one of "disqus", "gitalk", "valine", "facebook", "telegram", "commento",
+      # "utterances", "giscus", "waline", "twikoo", "mastodon" and "comentario"; none when empty
+      # (until 0.5.0, the first comment system with the deprecated enable on)
+      # 页面使用的评论系统, 可选 "disqus", "gitalk", "valine", "facebook", "telegram", "commento",
+      # "utterances", "giscus", "waline", "twikoo", "mastodon" 和 "comentario"; 为空时不显示评论
+      # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
+      type = ""
       # Disqus comment config (https://disqus.com/)
       # Disqus 评论系统设置 (https://disqus.com/)
       [params.page.comment.disqus]
-        enable = false
         # Disqus shortname to use Disqus in posts
         # Disqus 的 shortname，用来在文章中启用 Disqus 评论系统
         shortname = ""
       # Gitalk comment config (https://github.com/gitalk/gitalk)
       # Gitalk 评论系统设置 (https://github.com/gitalk/gitalk)
       [params.page.comment.gitalk]
-        enable = false
         owner = ""
         repo = ""
         clientId = ""
@@ -521,7 +526,6 @@
       # Valine comment config (https://github.com/xCss/Valine)
       # Valine 评论系统设置 (https://github.com/xCss/Valine)
       [params.page.comment.valine]
-        enable = false
         appId = ""
         appKey = ""
         placeholder = ""
@@ -550,7 +554,6 @@
       # Facebook comment config (https://developers.facebook.com/docs/plugins/comments)
       # Facebook 评论系统设置 (https://developers.facebook.com/docs/plugins/comments)
       [params.page.comment.facebook]
-        enable = false
         width = "100%"
         numPosts = 10
         appId = ""
@@ -560,7 +563,6 @@
       # Telegram comments config (https://comments.app/)
       # Telegram comments 评论系统设置 (https://comments.app/)
       [params.page.comment.telegram]
-        enable = false
         siteID = ""
         limit = 5
         height = ""
@@ -571,11 +573,9 @@
       # Commento comment config (https://commento.io/)
       # Commento comment 评论系统设置 (https://commento.io/)
       [params.page.comment.commento]
-        enable = false
       # utterances comment config (https://utteranc.es/)
       # utterances comment 评论系统设置 (https://utteranc.es/)
       [params.page.comment.utterances]
-        enable = false
         # owner/repo
         repo = ""
         issueTerm = "pathname"
@@ -587,7 +587,6 @@
       [params.page.comment.giscus]
         # You can refer to the official documentation of giscus to use the following configuration.
         # 你可以参考官方文档来使用下列配置
-        enable = false
         repo = ""
         repoId = ""
         category = "Announcements"
@@ -605,7 +604,6 @@
       # Twikoo comment config (https://twikoo.js.org/)
       # Twikoo 评论系统设置 (https://twikoo.js.org/)
       [params.page.comment.twikoo]
-        enable = false
         # URL of the Twikoo server, or the ID of the Tencent CloudBase environment
         # Twikoo 服务端地址, 或腾讯云云开发环境的 ID
         envId = ""
@@ -618,14 +616,12 @@
       # Mastodon (Fediverse) comment config: the replies to a post on a server with the Mastodon API
       # Mastodon (联邦宇宙) 评论系统设置: 显示一条嘟文 (支持 Mastodon API 的服务器上的帖子) 的回复
       [params.page.comment.mastodon]
-        enable = false
         # URL of the post whose replies are the comments, set it in the front matter of each page
         # 评论来源的帖子链接, 在每个页面的前置参数中设置
         url = ""
       # Comentario comment config (https://comentario.app/), needs your own Comentario server
       # Comentario 评论系统设置 (https://comentario.app/), 需要自托管的 Comentario 服务器
       [params.page.comment.comentario]
-        enable = false
         # URL of your Comentario server, which serves "/comentario.js"
         # Comentario 服务器的地址, 它提供 "/comentario.js"
         url = ""

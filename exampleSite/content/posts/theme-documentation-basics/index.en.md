@@ -717,17 +717,18 @@ enableEmoji = true
     # {{< version 0.2.0 changed >}} Comment config
     [params.page.comment]
       enable = false
+      # {{< version 0.4.3 >}} the comment system of the pages, see "One comment system per page" below
+      # one of "disqus", "gitalk", "valine", "facebook", "telegram", "commento", "utterances",
+      # "giscus", "waline", "twikoo", "mastodon" and "comentario"; no comments are shown when empty
+      # (until 0.5.0, the first comment system with the deprecated enable on is shown)
+      type = ""
       # {{< link "https://disqus.com/" Disqus >}} comment config
       [params.page.comment.disqus]
-        # {{< version 0.1.1 >}}
-        enable = false
         # Disqus shortname to use Disqus in posts
         shortname = ""
       # {{< link "https://github.com/gitalk/gitalk" Gitalk >}} comment config
       # clientSecret is published in any page with Gitalk enabled, see "Notes about comment systems" below
       [params.page.comment.gitalk]
-        # {{< version 0.1.1 >}}
-        enable = false
         owner = ""
         repo = ""
         clientId = ""
@@ -735,7 +736,6 @@ enableEmoji = true
       # {{< link "https://github.com/xCss/Valine" Valine >}} comment config
       # GPL-2.0-only, stores comments in LeanCloud, see "Notes about comment systems" below
       [params.page.comment.valine]
-        enable = false
         appId = ""
         appKey = ""
         placeholder = ""
@@ -757,7 +757,6 @@ enableEmoji = true
         emoji = ""
       # {{< link "https://developers.facebook.com/docs/plugins/comments" "Facebook comment" >}} config
       [params.page.comment.facebook]
-        enable = false
         width = "100%"
         numPosts = 10
         appId = ""
@@ -765,7 +764,6 @@ enableEmoji = true
         languageCode = ""
       # {{< version 0.2.0 >}} {{< link "https://comments.app/" "Telegram comments" >}} config
       [params.page.comment.telegram]
-        enable = false
         siteID = ""
         limit = 5
         height = ""
@@ -776,10 +774,8 @@ enableEmoji = true
       # {{< version 0.2.0 >}} {{< link "https://gitlab.com/commento/commento" "Commento" >}} comment config
       # the hosted Commento script no longer serves Commento, see "Notes about comment systems" below
       [params.page.comment.commento]
-        enable = false
       # {{< version 0.2.5 >}} {{< link "https://utteranc.es/" "utterances" >}} comment config
       [params.page.comment.utterances]
-        enable = false
         # owner/repo
         repo = ""
         issueTerm = "pathname"
@@ -789,7 +785,6 @@ enableEmoji = true
       # giscus comment config (https://giscus.app/)
       [params.page.comment.giscus]
         # You can refer to the official documentation of giscus to use the following configuration.
-        enable = false
         repo = ""
         repoId = ""
         category = "Announcements"
@@ -806,7 +801,6 @@ enableEmoji = true
       # {{< version 0.3.1 >}} {{< link "https://waline.js.org/" "Waline" >}} comment config
       # {{< version 0.4.0 changed >}} the bundled client is Waline v3, which requires a Waline server v1.27.1 or later
       [params.page.comment.waline]
-        enable = false
         serverURL = ""
         # automatically adapt the current theme i18n configuration when empty
         lang = ""
@@ -817,13 +811,11 @@ enableEmoji = true
         # that keeps the Counter table of Valine (in LeanCloud, or migrated with the comments) continues its counts
         # where the stored URLs match these paths; a page visited at ".../index.html" is counted under that path,
         # where Valine dropped "index.html"
-        # when Valine "visitor" is also on, only Waline counts and shows the page views
         pageview = false
         # {{< version 0.4.3 >}} show the comment count of a post in its post meta
         comment = false
       # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} comment config, see "Twikoo comments" below
       [params.page.comment.twikoo]
-        enable = false
         # URL of the Twikoo server, or the ID of the Tencent CloudBase environment
         envId = ""
         # region of the Tencent CloudBase environment, such as "ap-guangzhou", the Twikoo default is used when empty
@@ -832,12 +824,10 @@ enableEmoji = true
         lang = ""
       # {{< version 0.4.2 >}} Mastodon (Fediverse) comment config, see "Mastodon comments" below
       [params.page.comment.mastodon]
-        enable = false
         # URL of the post whose replies are the comments, set it in the front matter of each page
         url = ""
       # {{< version 0.4.3 >}} {{< link "https://comentario.app/" "Comentario" >}} comment config, see "Comentario comments" below
       [params.page.comment.comentario]
-        enable = false
         # URL of your Comentario server, which serves "/comentario.js"
         url = ""
         # the language of the page when empty
@@ -1033,6 +1023,32 @@ the **comment system**, **CDN** and **fingerprint** will not be enabled in the `
 You could enable these features with `hugo serve -e production`.
 {{< /admonition >}}
 
+{{< admonition tip "One comment system per page" >}}
+{{< version 0.4.3 changed >}}
+
+A page shows one comment system: the one that `type` names, with the options in its own section.
+The other sections can stay in the configuration; they are not used.
+A page can choose another comment system with `comment.type` in its front matter,
+and `comment: false` (or `enable: false` under `comment`) hides the comments of a page.
+`comment: true` shows them on a page even where `enable = false` in the site configuration.
+
+```toml
+[params.page.comment]
+  enable = true
+  type = "giscus"
+  [params.page.comment.giscus]
+    repo = "owner/repo"
+    # ...
+```
+
+Each comment system used to have an `enable` of its own, and several could be shown on a page.
+That `enable` is [deprecated](#deprecated-options): until 0.5.0, a page without a `type`
+shows the first comment system with `enable = true`, those in its front matter first,
+in the order of the configuration above, and the build warns when more than one is on.
+`enable: false` under a comment system in the front matter still hides that comment system on the page.
+Remove it, and set `comment: false` if the page should have no comments, or `comment.type` to show another comment system.
+{{< /admonition >}}
+
 {{< admonition warning "Notes about comment systems" >}}
 For a new site, [giscus](https://giscus.app/) is recommended.
 It stores comments in GitHub Discussions and does not need any secret in your site.
@@ -1081,8 +1097,8 @@ Set `envId` to the URL of the server, or to the ID of the environment for a serv
 ```toml
 [params.page.comment]
   enable = true
+  type = "twikoo"
   [params.page.comment.twikoo]
-    enable = true
     envId = "https://twikoo.example.com"
 ```
 
@@ -1098,15 +1114,15 @@ from `lib/twikoo/locales/`, which the theme deploys with it.
 {{< admonition tip "Mastodon comments" >}}
 {{< version 0.4.2 >}}
 
-With `params.page.comment.mastodon`, the comments of a page are the public replies to a post
+With `type = "mastodon"`, the comments of a page are the public replies to a post
 on [Mastodon](https://joinmastodon.org/) or another Fediverse server with the Mastodon API.
 Publish a post about the page, then set its URL in the front matter of the page:
 
 ```yaml
 comment:
   enable: true
+  type: mastodon
   mastodon:
-    enable: true
     url: https://mastodon.social/@user/113456789012345678
 ```
 
@@ -1131,8 +1147,8 @@ Register the domain of your site in the Comentario administration UI, then set t
 ```toml
 [params.page.comment]
   enable = true
+  type = "comentario"
   [params.page.comment.comentario]
-    enable = true
     url = "https://comments.example.com"
 ```
 
@@ -1692,4 +1708,5 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
+| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |

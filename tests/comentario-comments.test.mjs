@@ -43,8 +43,8 @@ function build(binary, site, url, pages) {
     `themesDir = ${JSON.stringify(path.dirname(root))}`,
     '[params.page.comment]',
     'enable = true',
+    'type = "comentario"',
     '[params.page.comment.comentario]',
-    'enable = true',
     `url = ${JSON.stringify(url)}`,
   ].join('\n'));
   return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });

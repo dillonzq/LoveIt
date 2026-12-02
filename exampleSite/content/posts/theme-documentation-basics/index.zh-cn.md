@@ -719,17 +719,18 @@ enableEmoji = true
     # {{< version 0.2.0 changed >}} 评论系统设置
     [params.page.comment]
       enable = false
+      # {{< version 0.4.3 >}} 页面使用的评论系统, 见下文 "每个页面一个评论系统"
+      # 可选 "disqus", "gitalk", "valine", "facebook", "telegram", "commento", "utterances",
+      # "giscus", "waline", "twikoo", "mastodon" 和 "comentario"; 为空时不显示评论
+      # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
+      type = ""
       # {{< link "https://disqus.com/" Disqus >}} 评论系统设置
       [params.page.comment.disqus]
-        # {{< version 0.1.1 >}}
-        enable = false
         # Disqus 的 shortname，用来在文章中启用 Disqus 评论系统
         shortname = ""
       # {{< link "https://github.com/gitalk/gitalk" Gitalk >}} 评论系统设置
       # clientSecret 会公开在启用 Gitalk 的页面中, 参见下文的 "关于评论系统"
       [params.page.comment.gitalk]
-        # {{< version 0.1.1 >}}
-        enable = false
         owner = ""
         repo = ""
         clientId = ""
@@ -737,7 +738,6 @@ enableEmoji = true
       # {{< link "https://github.com/xCss/Valine" Valine >}} 评论系统设置
       # GPL-2.0-only 许可, 评论存储在 LeanCloud, 参见下文的 "关于评论系统"
       [params.page.comment.valine]
-        enable = false
         appId = ""
         appKey = ""
         placeholder = ""
@@ -759,7 +759,6 @@ enableEmoji = true
         emoji = ""
       # {{< link "https://developers.facebook.com/docs/plugins/comments" "Facebook 评论系统" >}}设置
       [params.page.comment.facebook]
-        enable = false
         width = "100%"
         numPosts = 10
         appId = ""
@@ -767,7 +766,6 @@ enableEmoji = true
         languageCode = ""
       # {{< version 0.2.0 >}} {{< link "https://comments.app/" "Telegram Comments" >}} 评论系统设置
       [params.page.comment.telegram]
-        enable = false
         siteID = ""
         limit = 5
         height = ""
@@ -778,10 +776,8 @@ enableEmoji = true
       # {{< version 0.2.0 >}} {{< link "https://gitlab.com/commento/commento" "Commento" >}} 评论系统设置
       # Commento 托管服务的脚本地址已不再提供 Commento, 参见下文的 "关于评论系统"
       [params.page.comment.commento]
-        enable = false
       # {{< version 0.2.5 >}} {{< link "https://utteranc.es/" "utterances" >}} 评论系统设置
       [params.page.comment.utterances]
-        enable = false
         # owner/repo
         repo = ""
         issueTerm = "pathname"
@@ -791,7 +787,6 @@ enableEmoji = true
       # giscus comment 评论系统设置 (https://giscus.app/zh-CN)
       [params.page.comment.giscus]
         # 你可以参考官方文档来使用下列配置
-        enable = false
         repo = ""
         repoId = ""
         category = "Announcements"
@@ -808,7 +803,6 @@ enableEmoji = true
       # {{< version 0.3.1 >}} {{< link "https://waline.js.org/" "Waline" >}} 评论系统设置
       # {{< version 0.4.0 changed >}} 内置客户端为 Waline v3, 需要 v1.27.1 及以上的 Waline 服务端
       [params.page.comment.waline]
-        enable = false
         serverURL = ""
         # 为空时自动适配当前主题 i18n 配置
         lang = ""
@@ -818,13 +812,11 @@ enableEmoji = true
         # 浏览量按解码后的页面路径查找, 与 Valine 的存储方式相同, 因此 Waline 服务端保留 Valine 的 Counter 表
         # (仍在 LeanCloud 中, 或与评论一起迁移) 时, 存储的 URL 与这些路径一致的页面会接着原来的计数;
         # 通过 ".../index.html" 访问的页面按这个路径计数, 而 Valine 会去掉 "index.html"
-        # 同时开启 Valine 的 "visitor" 时, 只由 Waline 统计和显示浏览量
         pageview = false
         # {{< version 0.4.3 >}} 在文章元信息中显示文章的评论数
         comment = false
       # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} 评论系统设置, 见下文 "Twikoo 评论"
       [params.page.comment.twikoo]
-        enable = false
         # Twikoo 服务端地址, 或腾讯云云开发环境的 ID
         envId = ""
         # 腾讯云云开发环境的地域, 例如 "ap-guangzhou", 为空时使用 Twikoo 的默认值
@@ -833,12 +825,10 @@ enableEmoji = true
         lang = ""
       # {{< version 0.4.2 >}} Mastodon (联邦宇宙) 评论系统设置, 见下文 "Mastodon 评论"
       [params.page.comment.mastodon]
-        enable = false
         # 评论来源的帖子链接, 在每个页面的前置参数中设置
         url = ""
       # {{< version 0.4.3 >}} {{< link "https://comentario.app/" "Comentario" >}} 评论系统设置, 见下文 "Comentario 评论"
       [params.page.comment.comentario]
-        enable = false
         # Comentario 服务器的地址, 它提供 "/comentario.js"
         url = ""
         # 为空时使用页面的语言
@@ -1035,6 +1025,32 @@ enableEmoji = true
 你可以使用 `hugo serve -e production` 命令来开启这些特性.
 {{< /admonition >}}
 
+{{< admonition tip "每个页面一个评论系统" >}}
+{{< version 0.4.3 changed >}}
+
+每个页面只显示一个评论系统: `type` 指定的那个, 使用它自己部分中的配置.
+其他评论系统的部分可以留在配置中, 它们不会被使用.
+页面可以在前置参数中用 `comment.type` 选择其他评论系统,
+`comment: false` (或 `comment` 下的 `enable: false`) 隐藏页面的评论.
+`comment: true` 即使在网站配置中 `enable = false` 时也会在页面上显示评论.
+
+```toml
+[params.page.comment]
+  enable = true
+  type = "giscus"
+  [params.page.comment.giscus]
+    repo = "owner/repo"
+    # ...
+```
+
+此前每个评论系统都有自己的 `enable`, 一个页面可以同时显示多个评论系统.
+这个 `enable` 已[弃用](#deprecated-options): 在 0.5.0 之前, 没有设置 `type` 的页面
+按上面配置中的顺序显示第一个 `enable = true` 的评论系统 (前置参数中开启的优先),
+开启了多个时构建会输出警告.
+前置参数中某个评论系统下的 `enable: false` 仍会在页面上隐藏该评论系统.
+请删除它: 页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`.
+{{< /admonition >}}
+
 {{< admonition warning "关于评论系统" >}}
 新网站推荐使用 [giscus](https://giscus.app/zh-CN).
 它把评论存储在 GitHub Discussions 中, 网站中不需要放置任何密钥.
@@ -1082,8 +1098,8 @@ LeanCloud 已于 2026 年 1 月 12 日[停止新用户注册和新建应用](htt
 ```toml
 [params.page.comment]
   enable = true
+  type = "twikoo"
   [params.page.comment.twikoo]
-    enable = true
     envId = "https://twikoo.example.com"
 ```
 
@@ -1098,15 +1114,15 @@ Twikoo 有页面语言的翻译 (英语, 简体中文, 繁体中文, 日语, 韩
 {{< admonition tip "Mastodon 评论" >}}
 {{< version 0.4.2 >}}
 
-启用 `params.page.comment.mastodon` 后, 页面的评论就是 [Mastodon](https://joinmastodon.org/)
+设置 `type = "mastodon"` 后, 页面的评论就是 [Mastodon](https://joinmastodon.org/)
 或其他支持 Mastodon API 的联邦宇宙服务器上一条帖子的公开回复.
 先发布一条介绍该页面的帖子, 再在页面的前置参数中设置它的链接:
 
 ```yaml
 comment:
   enable: true
+  type: mastodon
   mastodon:
-    enable: true
     url: https://mastodon.social/@user/113456789012345678
 ```
 
@@ -1131,8 +1147,8 @@ comment:
 ```toml
 [params.page.comment]
   enable = true
+  type = "comentario"
   [params.page.comment.comentario]
-    enable = true
     url = "https://comments.example.com"
 ```
 
@@ -1688,4 +1704,5 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 Polyfill 服务, 主题支持的浏览器也不需要它. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
+| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
