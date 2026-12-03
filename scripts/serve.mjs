@@ -37,7 +37,8 @@ function negotiate(header) {
     const q = params.map(param => param.match(/^q\s*=\s*([\d.]+)$/)?.[1]).find(value => value !== undefined);
     weights.set(name, q === undefined ? 1 : Number(q) || 0);
   }
-  const weight = name => weights.get(name) ?? weights.get('*') ?? (name === 'identity' ? 1 : 0);
+  // Identity is acceptable unless named with q=0 or excluded by *;q=0.
+  const weight = name => weights.get(name) ?? (name === 'identity' ? Number(weights.get('*') !== 0) : weights.get('*') ?? 0);
   let best = null;
   for (const name of [...Object.keys(encoders), 'identity']) {
     if (weight(name) > 0 && (best === null || weight(name) > weight(best))) best = name;

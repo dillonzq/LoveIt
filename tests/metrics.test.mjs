@@ -120,7 +120,7 @@ test('static server compresses text with brotli or gzip, falls back to 404.html 
     assert.equal(gunzipSync(body).toString(), '<p>post, edited</p>', header);
   }
 
-  for (const header of [undefined, '', 'br;q=0, gzip;q=0', 'deflate']) {
+  for (const header of [undefined, '', 'br;q=0, gzip;q=0', 'deflate', 'br;q=0.5, *;q=0.1']) {
     ({ response, body } = await raw('/post/', header === undefined ? {} : { 'Accept-Encoding': header }));
     assert.equal(response.headers.get('content-encoding'), null, header);
     assert.equal(body.toString(), '<p>post, edited</p>', header);
