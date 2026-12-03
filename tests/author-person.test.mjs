@@ -16,6 +16,8 @@ const posts = {
   // Another author is a Person of its own, without the profiles of the site author.
   'guest.md': 'author: Guest\n',
   'linked-guest.md': 'author: Guest\nauthorLink: https://guest.example.com/\n',
+  // A relative link is written as in the byline, so that it resolves against the page the same way.
+  'relative-guest.md': 'author: Guest\nauthorLink: profile/\n',
 };
 
 function build(site, author) {
@@ -58,7 +60,8 @@ const variants = {
       jobTitle: 'Platform Engineer',
       sameAs: ['https://github.com/someone', 'https://social.example/@someone'],
     },
-    link: 'https://example.org/blog/about/',
+    // The JSON-LD resolves the link against baseURL; the link tag is written as in the byline.
+    link: 'about/',
   },
   // One profile can be written as a string; a link elsewhere is kept as it is.
   single: {
@@ -111,6 +114,9 @@ test('the site author is one Person in the structured data and the author link',
       const linkedGuest = read('posts/linked-guest/index.html');
       assert.deepEqual(schema(linkedGuest).author, { '@type': 'Person', name: 'Guest' }, label('linked-guest'));
       assert.deepEqual(authorLinks(linkedGuest), ['https://guest.example.com/'], label('linked-guest'));
+      const relativeGuest = read('posts/relative-guest/index.html');
+      assert.deepEqual(authorLinks(relativeGuest), ['profile/'], label('relative-guest'));
+      assert.match(relativeGuest, /<a href="?profile\/"?[^>]*rel="?author"?/, label('relative-guest'));
     }
   } finally {
     rmSync(temporary, { recursive: true, force: true });

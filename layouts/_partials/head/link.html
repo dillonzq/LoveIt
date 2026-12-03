@@ -24,7 +24,8 @@
         <link rel="canonical" {{ htmlEscape . | printf `href="%s"` | safeHTMLAttr }} />
     {{- end -}}
 {{- end -}}
-{{- /* The author of the page, as linked in the byline: authorLink, or params.author.link for the site author. */ -}}
+{{- /* The author of the page, as linked in the byline: authorLink, or params.author.link for the site author.
+    The link is written as in the byline (plugin/author.html), so a relative link resolves the same way. */ -}}
 {{- $params := .Scratch.Get "params" | default dict -}}
 {{- $authorLink := $params.authorlink -}}
 {{- with .Site.Params.Author -}}
@@ -33,7 +34,7 @@
     {{- end -}}
 {{- end -}}
 {{- with $authorLink -}}
-    <link rel="author" href="{{ absURL . }}" />
+    <link rel="author" href="{{ . | safeURL }}" />
 {{- end -}}
 {{- if .PrevInSection -}}
     <link rel="prev" href="{{ .PrevInSection.Permalink }}" />
