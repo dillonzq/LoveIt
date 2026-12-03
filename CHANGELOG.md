@@ -33,6 +33,15 @@ This file starts at 0.4.0. Older releases are described on the
   `authorLink` of the post as its `url`. Pages also get a
   `<link rel="author">` to the absolute URL of their author: the
   `authorLink` of the page, or `params.author.link` for the site author.
+- A Content-Security-Policy per page: `[params.security.csp]` builds the
+  policy from directives, such as `script-src = ["'self'"]`, and the
+  `security.csp` front matter of a page adds sources to them, for example
+  `'wasm-unsafe-eval'` or the host of an API, without allowing them on every
+  page. `false` removes a directive from a page, and
+  `security.contentSecurityPolicy` in the front matter replaces the whole
+  policy of a page. `[params.security.csp]` replaces `contentSecurityPolicy`
+  when both are set. `hugo server` adds the WebSocket of its live reload to
+  `connect-src`.
 - Remark42 comments: `type = "remark42"` with the `host` of a self-hosted
   [Remark42](https://remark42.com/) server (1.17.0 or later) loads
   `web/embed.mjs` from that server and shows the comments of the page, kept by its permalink. The

@@ -1,0 +1,38 @@
+{{- /* The sources of one Content-Security-Policy directive of params.security.csp or the security.csp */ -}}
+{{- /* front matter: a list of strings, or one string of sources separated by spaces. An empty list or */ -}}
+{{- /* string, or true, gives the directive without sources (upgrade-insecure-requests); false removes it. */ -}}
+{{- /* Returns {sources: [...], remove: bool}; a value of another type warns and is ignored. */ -}}
+{{- $value := .value -}}
+{{- $sources := slice -}}
+{{- $remove := false -}}
+{{- $valid := true -}}
+{{- $type := printf "%T" $value -}}
+{{- if eq $type "bool" -}}
+    {{- $remove = not $value -}}
+{{- else if eq $type "string" -}}
+    {{- $sources = split ($value | strings.TrimSpace | replaceRE `\s+` " ") " " -}}
+{{- else if reflect.IsSlice $value -}}
+    {{- range $value -}}
+        {{- if eq (printf "%T" .) "string" -}}
+            {{- $sources = $sources | append (split (. | strings.TrimSpace | replaceRE `\s+` " ") " ") -}}
+        {{- else -}}
+            {{- $valid = false -}}
+        {{- end -}}
+    {{- end -}}
+{{- else -}}
+    {{- $valid = false -}}
+{{- end -}}
+{{- /* A source contains no ; or , (they separate directives and policies), and no quote except */ -}}
+{{- /* around a keyword such as 'self'. */ -}}
+{{- $sources = complement (slice "") $sources -}}
+{{- range $sources -}}
+    {{- if or (findRE `[;,]` .) (and (findRE `'` .) (not (findRE `^'[^']+'$` .))) -}}
+        {{- $valid = false -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $valid -}}
+    {{- warnidf "loveit-csp-sources" "%s.%s %q is not a list of Content-Security-Policy sources and is ignored. Use a list of strings, such as [\"'self'\", \"https://example.com\"], true for a directive without sources, or false to remove the directive." .key .name (printf "%v" $value) -}}
+    {{- $sources = slice -}}
+    {{- $remove = false -}}
+{{- end -}}
+{{- return dict "sources" $sources "remove" $remove "valid" $valid -}}
