@@ -7,24 +7,26 @@
 {{- $site = cond (reflect.IsMap $site) $site dict -}}
 {{- $page := .Params.security -}}
 {{- $page = cond (reflect.IsMap $page) $page dict -}}
-{{- /* A csp that is not a map warns and is unset, so that contentSecurityPolicy still applies. */ -}}
-{{- $siteDirectives := $site.csp -}}
-{{- if and $siteDirectives (not (reflect.IsMap $siteDirectives)) -}}
-    {{- warnidf "loveit-csp-site" "params.security.csp must be a map of Content-Security-Policy directives, such as script-src = [\"'self'\"]. It is ignored." -}}
-    {{- $siteDirectives = dict -}}
-{{- end -}}
-{{- $policy := "" -}}
-{{- with $page.contentSecurityPolicy -}}
-    {{- $policy = printf "%v" . | strings.TrimSpace -}}
-{{- else -}}
-    {{- with $siteDirectives -}}
-        {{- $directives := newScratch -}}
+{{- /* The valid directives of the site. A csp that is not a map, or that has no valid directive, counts as */ -}}
+{{- /* unset, so that contentSecurityPolicy still applies: a mistake in csp never removes the policy of the site. */ -}}
+{{- $directives := newScratch -}}
+{{- with $site.csp -}}
+    {{- if reflect.IsMap . -}}
         {{- range $name, $value := . -}}
             {{- $result := partial "function/csp-sources.html" (dict "key" "params.security.csp" "name" $name "value" $value) -}}
             {{- if and $result.valid (not $result.remove) -}}
                 {{- $directives.SetInMap "csp" (lower $name) $result.sources -}}
             {{- end -}}
         {{- end -}}
+    {{- else -}}
+        {{- warnidf "loveit-csp-site" "params.security.csp must be a map of Content-Security-Policy directives, such as script-src = [\"'self'\"]. It is ignored." -}}
+    {{- end -}}
+{{- end -}}
+{{- $policy := "" -}}
+{{- with $page.contentSecurityPolicy -}}
+    {{- $policy = printf "%v" . | strings.TrimSpace -}}
+{{- else -}}
+    {{- with $directives.Get "csp" -}}
         {{- with $page.csp -}}
             {{- if reflect.IsMap . -}}
                 {{- range $name, $value := . -}}
@@ -54,7 +56,8 @@
             {{- else -}}
                 {{- $connect = index $csp "default-src" -}}
             {{- end -}}
-            {{- $socket := printf "%s://%s" (cond (eq $url.Scheme "https") "wss" "ws") $url.Host -}}
+            {{- /* Any port: the client connects to the port of --liveReloadPort, which templates cannot read. */ -}}
+            {{- $socket := printf "%s://%s:*" (cond (eq $url.Scheme "https") "wss" "ws") (replaceRE `:[0-9]*$` "" $url.Host) -}}
             {{- $directives.SetInMap "csp" "connect-src" (union (complement (slice "'none'") $connect) (slice $socket)) -}}
             {{- $csp = $directives.Get "csp" -}}
         {{- end -}}
@@ -65,7 +68,7 @@
         {{- $policy = delimit $parts "; " -}}
     {{- else -}}
         {{- with $page.csp -}}
-            {{- warnidf "loveit-csp-page-without-site" "The security.csp front matter of %q is ignored: it extends the directives of params.security.csp, which the site does not set or leaves empty. Set directives in params.security.csp, or replace the whole policy of the page with security.contentSecurityPolicy." $.Path -}}
+            {{- warnidf "loveit-csp-page-without-site" "The security.csp front matter of %q is ignored: it extends the directives of params.security.csp, which the site does not set or has no valid directive in. Set directives in params.security.csp, or replace the whole policy of the page with security.contentSecurityPolicy." $.Path -}}
         {{- end -}}
         {{- with $site.contentSecurityPolicy -}}
             {{- $policy = printf "%v" . | strings.TrimSpace -}}

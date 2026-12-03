@@ -39,9 +39,10 @@ This file starts at 0.4.0. Older releases are described on the
   `'wasm-unsafe-eval'` or the host of an API, without allowing them on every
   page. `false` removes a directive from a page, and
   `security.contentSecurityPolicy` in the front matter replaces the whole
-  policy of a page. `[params.security.csp]` with at least one directive
-  replaces `contentSecurityPolicy`. With `[params.security.csp]`,
-  `hugo server` adds the WebSocket of its live reload to `connect-src`
+  policy of a page. `[params.security.csp]` with at least one valid
+  directive replaces `contentSecurityPolicy`; without one,
+  `contentSecurityPolicy` still applies. With `[params.security.csp]`,
+  `hugo server` adds the WebSocket of its live reload (any port) to `connect-src`
   (created from the sources of `default-src` when it is missing); a
   `contentSecurityPolicy` string is used as it is.
 - Remark42 comments: `type = "remark42"` with the `host` of a self-hosted

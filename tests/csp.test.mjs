@@ -60,6 +60,12 @@ const cases = [
     home: undefined, post: undefined, warnings: [/params\.security\.csp must be a map/, /security\.csp front matter of "\/posts\/post" is ignored/],
   },
   {
+    name: 'invalid directives keep the static policy', security: "contentSecurityPolicy = \"default-src 'none'\"\n[params.security.csp]\nscript-src = [1]\nimg-src = \"self'\"\nframe-src = false\n",
+    frontMatter: 'security:\n  csp:\n    connect-src: ["https://api.example.com"]\n',
+    home: "default-src 'none'", post: "default-src 'none'",
+    warnings: [/params\.security\.csp\.script-src/, /params\.security\.csp\.img-src/, /has no valid directive/],
+  },
+  {
     name: 'invalid map keeps the static policy', security: "contentSecurityPolicy = \"default-src 'none'\"\ncsp = \"invalid\"\n",
     home: "default-src 'none'", post: "default-src 'none'", warnings: [/params\.security\.csp must be a map/],
   },
