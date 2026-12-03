@@ -60,6 +60,9 @@ This applies to Markdown images, the `image` shortcode, featured images and the 
 * JPEG, PNG and WebP images get their `width` and `height`, which keeps the page from shifting while they load,
   and a `srcset` with a WebP copy up to 800 pixels wide,
   so browsers download a size that fits the screen.
+  {{< version 0.4.3 >}} `widths` and `sizes` under `params.image` in the
+  [site configuration](../theme-documentation-basics#site-configuration) set the widths of the copies and the `sizes` attribute,
+  for example `widths = [480, 768, 1024, 1440, 1920]` for screenshots that are read on phones and wide screens.
   The original file is the last `srcset` candidate when it is wider, and the `src` of the image.
   Images follow their Exif orientation. Before Hugo 0.155.0, PNG and WebP images
   keep the original file so the browser can apply that orientation.

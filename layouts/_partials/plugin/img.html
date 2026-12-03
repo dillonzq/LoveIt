@@ -15,7 +15,9 @@
     - Lazy: false loads the image at once without raising its priority.
       Other images are lazy-loaded natively and decoded asynchronously.
     - Widths: widths of the WebP copies in srcset; an empty slice disables them.
+      Without it, params.image.widths of the site, else 800.
     - Sizes: the sizes attribute that goes with srcset.
+      Without it, params.image.sizes of the site, else a size for the content column.
 
     Page resources and global resources (assets/) in JPEG, PNG or WebP get
     width, height and a srcset of WebP copies made with Hugo's image
@@ -28,8 +30,36 @@
 {{- $src := .Src -}}
 {{- $width := .Width -}}
 {{- $height := .Height -}}
-{{- $widths := cond (isset . "Widths") .Widths (slice 800) -}}
-{{- $sizes := .Sizes | default "(max-width: 680px) 100vw, (max-width: 960px) 80vw, (max-width: 1280px) 52vw, (max-width: 1440px) 56vw, (max-width: 1688px) 64vw, 1080px" -}}
+{{- $widths := slice 800 -}}
+{{- $sizes := "(max-width: 680px) 100vw, (max-width: 960px) 80vw, (max-width: 1280px) 52vw, (max-width: 1440px) 56vw, (max-width: 1688px) 64vw, 1080px" -}}
+{{- with site.Params.image -}}
+    {{- /* An empty list in the site configuration turns the copies off. */ -}}
+    {{- if isset . "widths" -}}
+        {{- $widths = .widths -}}
+    {{- end -}}
+    {{- with .sizes -}}
+        {{- $sizes = . -}}
+    {{- end -}}
+{{- end -}}
+{{- if isset . "Widths" -}}
+    {{- $widths = .Widths -}}
+{{- end -}}
+{{- with .Sizes -}}
+    {{- $sizes = . -}}
+{{- end -}}
+{{- /* Whole pixels: JSON and YAML configurations may give floats. A single number is a list of one; other values are left out. */ -}}
+{{- if not (reflect.IsSlice $widths) -}}
+    {{- $widths = slice $widths -}}
+{{- end -}}
+{{- $pixels := slice -}}
+{{- range $widths -}}
+    {{- with (try (int .)).Value -}}
+        {{- if gt . 0 -}}
+            {{- $pixels = $pixels | append . -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $widths = $pixels -}}
 {{- $candidates := slice -}}
 {{- $thumbnail := "" -}}
 

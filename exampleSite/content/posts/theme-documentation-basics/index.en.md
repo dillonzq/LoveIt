@@ -591,6 +591,16 @@ enableEmoji = true
     Phone = ""
     RSS = "" # {{< version 0.2.0 >}}
 
+  # {{< version 0.4.3 >}} Image config
+  [params.image]
+    # widths in pixels of the WebP copies in the srcset of content images
+    # (Markdown images, the image shortcode, featured images), smallest to largest;
+    # widths not below the width of an image become one copy at its own width; [] turns the copies off
+    widths = [800]
+    # sizes attribute of those images, which tells the browser how wide the image is shown
+    # ("" uses the width of the content column of the theme)
+    sizes = ""
+
   # {{< version 0.2.0 changed >}} Page global config
   [params.page]
     # {{< version 0.2.0 >}} whether to hide a page from home page

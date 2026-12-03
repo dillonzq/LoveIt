@@ -339,6 +339,20 @@
     Phone = ""
     RSS = ""
 
+  # Image config
+  # 图片配置
+  [params.image]
+    # widths in pixels of the WebP copies in the srcset of content images
+    # (Markdown images, the image shortcode, featured images), smallest to largest;
+    # widths not below the width of an image become one copy at its own width; [] turns the copies off
+    # 内容图片 (Markdown 图片, image shortcode, 特色图片) srcset 中 WebP 副本的宽度 (像素), 从小到大;
+    # 不小于图片宽度的值会合并为一个原始宽度的副本; [] 关闭副本
+    widths = [800]
+    # sizes attribute of those images, which tells the browser how wide the image is shown
+    # ("" uses the width of the content column of the theme)
+    # 这些图片的 sizes 属性, 告诉浏览器图片显示的宽度 ("" 使用主题内容栏的宽度)
+    sizes = ""
+
   # Page global config
   # 文章页面全局配置
   [params.page]

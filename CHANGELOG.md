@@ -94,6 +94,12 @@ This file starts at 0.4.0. Older releases are described on the
   `<meta name="robots" content="noindex">` tag and leaves it out of
   `sitemap.xml`, both its own entry and the `hreflang` alternates of its
   translations.
+- `widths` and `sizes` under `params.image` set the widths of the WebP copies
+  in the `srcset` of content images and their `sizes` attribute for the whole
+  site ([#1112]). Markdown images, the `image` shortcode and featured images
+  use them; the header logo, the home page avatar and author avatars keep
+  their own. `widths = [800]` and the `sizes` of the content column stay the
+  defaults, and `widths = []` turns the copies off.
 
 ### Changed
 
@@ -721,5 +727,6 @@ for the full upgrade guide.
 [#1096]: https://github.com/dillonzq/LoveIt/pull/1096
 [#1098]: https://github.com/dillonzq/LoveIt/pull/1098
 [#1101]: https://github.com/dillonzq/LoveIt/pull/1101
+[#1112]: https://github.com/dillonzq/LoveIt/issues/1112
 [#1115]: https://github.com/dillonzq/LoveIt/issues/1115
 [#1120]: https://github.com/dillonzq/LoveIt/issues/1120
