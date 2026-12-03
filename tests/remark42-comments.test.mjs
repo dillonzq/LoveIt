@@ -145,7 +145,7 @@ test('Remark42 is shown in the language of each site, or in English when it has 
     const site = path.join(temporary, 'site');
     // The site language and the language Remark42 is shown in, with a default language other than English:
     // a language without a translation file of the theme (Finnish, Danish) does not take the default one.
-    const expected = { fr: 'fr', fi: 'fi', da: 'en', 'zh-hk': 'zh-tw', 'zh-cn': 'zh', 'zh-hans-hk': 'zh', 'zh-hant': 'zh-tw', 'zh-hans-x-hant': 'zh', 'pt-pt': 'pt-BR', 'en-gb': 'en', hi: 'en' };
+    const expected = { fr: 'fr', fi: 'fi', da: 'en', 'zh-hk': 'zh-tw', 'zh-cn': 'zh', 'zh-hans-hk': 'zh', 'zh-hant': 'zh-tw', 'zh-hans-x-hant': 'zh', 'zh-latn-hk': 'zh', 'pt-pt': 'pt-BR', 'en-gb': 'en', hi: 'en' };
     const languages = ['defaultContentLanguage = "fr"', ...Object.keys(expected).flatMap((lang, weight) => [`[languages.${lang}]`, `weight = ${weight + 1}`])].join('\n');
     const pages = Object.fromEntries(Object.keys(expected).map(lang => [lang === 'fr' ? 'post.md' : `post.${lang}.md`, front('post')]));
     pages['locale.md'] = front('locale', '  remark42:\n    locale: ja\n');

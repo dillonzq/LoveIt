@@ -7,7 +7,7 @@
 {{- $locale := "en" -}}
 {{- if eq $primary "zh" -}}
     {{- /* Traditional Chinese for its script, or without a script for the regions that use it; */ -}}
-    {{- /* Simplified Chinese otherwise (zh-Hans-HK is Simplified Chinese). */ -}}
+    {{- /* Simplified Chinese otherwise. */ -}}
     {{- $locale = "zh" -}}
     {{- /* The script and the region come before the first singleton, which starts an extension or private use. */ -}}
     {{- $rest := slice -}}
@@ -20,9 +20,18 @@
             {{- $rest = $rest | append . -}}
         {{- end -}}
     {{- end -}}
-    {{- if in $rest "hant" -}}
-        {{- $locale = "zh-tw" -}}
-    {{- else if not (in $rest "hans") -}}
+    {{- /* A script is the four-letter subtag (zh-Hans-HK and zh-Latn-HK are not Traditional Chinese). */ -}}
+    {{- $script := "" -}}
+    {{- range $rest -}}
+        {{- if findRE `^[a-z]{4}$` . -}}
+            {{- $script = . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $script -}}
+        {{- if eq $script "hant" -}}
+            {{- $locale = "zh-tw" -}}
+        {{- end -}}
+    {{- else -}}
         {{- range $rest -}}
             {{- if in (slice "tw" "hk" "mo") . -}}
                 {{- $locale = "zh-tw" -}}
