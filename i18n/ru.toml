@@ -84,6 +84,9 @@ other = "ru-RU"
 [twikooLang]
 other = "en"
 
+[remark42Locale]
+other = "ru"
+
 [mastodonPrompt]
 other = "Ответьте на {{ .Post }} из аккаунта Mastodon или другого сервера Федиверса, чтобы оставить комментарий."
 

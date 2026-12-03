@@ -84,6 +84,9 @@ other = "id"
 [twikooLang]
 other = "id-ID"
 
+[remark42Locale]
+other = "en"
+
 [mastodonPrompt]
 other = "Balas {{ .Post }} dari akun Mastodon atau akun Fediverse lainnya untuk berkomentar."
 

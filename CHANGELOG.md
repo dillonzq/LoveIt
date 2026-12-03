@@ -17,6 +17,15 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Added
 
+- Remark42 comments: `type = "remark42"` with the `host` of a self-hosted
+  [Remark42](https://remark42.com/) server loads `web/embed.mjs` from that
+  server and shows the comments of the page, kept by its permalink. The
+  comments follow the light or dark theme of the site, also when it switches,
+  and are shown in the language of the page when Remark42 has a translation
+  for it. `siteId` (`remark` by default), `locale`, `maxShownComments`,
+  `showEmailSubscription`, `showRssSubscription`, `simpleView` and `noFooter`
+  set the options of the widget. A `host` that is not the http(s) URL of a
+  server prints a build warning and shows no comments.
 - Comentario comments: with `params.page.comment.comentario` and the `url`
   of a self-hosted [Comentario](https://comentario.app/) server, the theme
   loads `comentario.js` from that server and shows the comments of the page

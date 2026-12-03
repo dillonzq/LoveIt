@@ -84,6 +84,9 @@ other = "pt-BR"
 [twikooLang]
 other = "en"
 
+[remark42Locale]
+other = "pt-BR"
+
 [mastodonPrompt]
 other = "Responda a {{ .Post }} com uma conta do Mastodon ou de outro servidor do Fediverso para comentar."
 

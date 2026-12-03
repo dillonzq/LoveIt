@@ -719,7 +719,7 @@ enableEmoji = true
       enable = false
       # {{< version 0.4.3 >}} the comment system of the pages, see "One comment system per page" below
       # one of "disqus", "gitalk", "valine", "facebook", "telegram", "commento", "utterances",
-      # "giscus", "waline", "twikoo", "mastodon" and "comentario"; no comments are shown when empty
+      # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; no comments are shown when empty
       # (until 0.5.0, the first comment system with the deprecated enable on is shown)
       type = ""
       # {{< link "https://disqus.com/" Disqus >}} comment config
@@ -840,6 +840,24 @@ enableEmoji = true
         noFonts = true
         # URL of a stylesheet that overrides the Comentario styles, or "false" to load no Comentario styles
         cssOverride = ""
+      # {{< version 0.4.3 >}} {{< link "https://remark42.com/" "Remark42" >}} comment config, see "Remark42 comments" below
+      [params.page.comment.remark42]
+        # URL of your Remark42 server (its REMARK_URL), which serves "/web/embed.mjs"
+        host = ""
+        # site ID, the SITE of the server, "remark" (the Remark42 default) when empty
+        siteId = ""
+        # the language of the page when empty
+        locale = ""
+        # number of top-level comments shown at first, the Remark42 default when 0
+        maxShownComments = 0
+        # let readers subscribe to the replies by email
+        showEmailSubscription = true
+        # let readers subscribe to the comments by RSS
+        showRssSubscription = true
+        # hide the formatting toolbar and the preview button
+        simpleView = false
+        # hide the footer with the links to Remark42
+        noFooter = false
     # {{< version 0.2.7 >}} Third-party library config
     [params.page.library]
       [params.page.library.css]
@@ -1158,6 +1176,31 @@ Comentario keeps the comments of a page by the path of its URL, so each translat
 The `theme` attribute of the element follows the theme of the site.
 Comentario 3.18.0 or later repaints the comments when the theme switches; an older server shows the new theme after a reload.
 With `lang` empty, Comentario uses the language of the page and falls back to English if it does not support that language.
+A URL that is not the http(s) URL of a server (with no user, query or fragment) prints a build warning and no comments are shown.
+{{< /admonition >}}
+
+{{< admonition tip "Remark42 comments" >}}
+{{< version 0.4.3 >}}
+
+[Remark42](https://remark42.com/) is an open source comment server that you run yourself.
+It can import comments from Disqus, WordPress and Commento.
+Set the URL of your server (its `REMARK_URL`), and its `SITE` if that is not the default `remark`.
+If the server sets `ALLOWED_HOSTS`, it must include the domain of your site.
+
+```toml
+[params.page.comment]
+  enable = true
+  type = "remark42"
+  [params.page.comment.remark42]
+    host = "https://remark42.example.com"
+    siteId = "remark"
+```
+
+The theme loads `web/embed.mjs` from that URL, which shows the comments in an iframe,
+so the browser of each visitor connects to your Remark42 server.
+Remark42 keeps the comments of a page by its permalink, so each translation of a page has its own comments.
+The comments follow the theme of the site, also when it switches.
+With `locale` empty, Remark42 uses the language of the page, and English if it does not support that language.
 A URL that is not the http(s) URL of a server (with no user, query or fragment) prints a build warning and no comments are shown.
 {{< /admonition >}}
 

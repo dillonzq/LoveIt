@@ -85,6 +85,9 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[remark42Locale]
+other = "en"
+
 [mastodonPrompt]
 other = "মন্তব্য করতে Mastodon বা অন্য কোনো ফেডিভার্স অ্যাকাউন্ট থেকে {{ .Post }} উত্তর দিন।"
 

@@ -109,6 +109,7 @@ I hope you will LoveIt ❤️!
 * **Twikoo** comment system supported by [Twikoo](https://twikoo.js.org/)
 * **Mastodon** comments: the replies to a post on [Mastodon](https://joinmastodon.org/) or another Fediverse server
 * **Comentario** comment system supported by [Comentario](https://comentario.app/)
+* **Remark42** comment system supported by [Remark42](https://remark42.com/)
 
 ### Extended Features
 

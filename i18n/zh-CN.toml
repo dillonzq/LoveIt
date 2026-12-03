@@ -84,6 +84,9 @@ other = "zh-CN"
 [twikooLang]
 other = "zh-CN"
 
+[remark42Locale]
+other = "zh"
+
 [mastodonPrompt]
 other = "使用 Mastodon 或其他联邦宇宙账号回复{{ .Post }}即可发表评论。"
 

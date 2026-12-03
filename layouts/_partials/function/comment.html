@@ -1,7 +1,7 @@
 {{- /* The comment configuration of a page: params.page.comment with the "comment" front matter over it, */ -}}
 {{- /* where "type" is the one comment system the page shows, or "" when it shows none. */ -}}
 {{- /* Front matter "comment: true" shows the comments of the site on the page, and "comment: false" hides them. */ -}}
-{{- $names := slice "disqus" "gitalk" "valine" "facebook" "telegram" "commento" "utterances" "giscus" "waline" "twikoo" "mastodon" "comentario" -}}
+{{- $names := slice "disqus" "gitalk" "valine" "facebook" "telegram" "commento" "utterances" "giscus" "waline" "twikoo" "mastodon" "comentario" "remark42" -}}
 {{- $site := .Site.Params.page.comment | default dict -}}
 {{- $front := .Params.comment -}}
 {{- $comment := $site -}}
@@ -89,6 +89,9 @@
     {{- $type = "" -}}
 {{- else if and (eq $type "comentario") (not $options.url) -}}
     {{- warnidf "loveit-comentario-url" "Comentario comments are enabled, but params.page.comment.comentario.url is empty. Set it to the URL of your Comentario server, such as https://comments.example.com; the Comentario comments are not shown until then." -}}
+    {{- $type = "" -}}
+{{- else if and (eq $type "remark42") (not ($options.host | default "" | printf "%v" | strings.TrimSpace)) -}}
+    {{- warnidf "loveit-remark42-host" "Remark42 comments are enabled, but params.page.comment.remark42.host is empty. Set it to the URL of your Remark42 server, such as https://remark42.example.com; the Remark42 comments are not shown until then." -}}
     {{- $type = "" -}}
 {{- else if and (eq $type "mastodon") (not $options.url) -}}
     {{- /* The Mastodon comments are the replies to a post, so a page without the URL of a post has none. */ -}}

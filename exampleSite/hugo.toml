@@ -578,10 +578,10 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     [params.page.comment]
       enable = true
       # the comment system of the pages, one of "disqus", "gitalk", "valine", "facebook", "telegram", "commento",
-      # "utterances", "giscus", "waline", "twikoo", "mastodon" and "comentario"; none when empty
+      # "utterances", "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; none when empty
       # (until 0.5.0, the first comment system with the deprecated enable on)
       # 页面使用的评论系统, 可选 "disqus", "gitalk", "valine", "facebook", "telegram", "commento",
-      # "utterances", "giscus", "waline", "twikoo", "mastodon" 和 "comentario"; 为空时不显示评论
+      # "utterances", "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
       # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = "valine"
       # Disqus comment config (https://disqus.com/)
@@ -734,6 +734,33 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         # URL of a stylesheet that overrides the Comentario styles, or "false" to load no Comentario styles
         # 覆盖 Comentario 样式的样式表地址, 或设为 "false" 不加载 Comentario 的样式
         cssOverride = ""
+      # Remark42 comment config (https://remark42.com/), needs your own Remark42 server
+      # Remark42 评论系统设置 (https://remark42.com/), 需要自托管的 Remark42 服务器
+      [params.page.comment.remark42]
+        # URL of your Remark42 server (its REMARK_URL), which serves "/web/embed.mjs"
+        # Remark42 服务器的地址 (即其 REMARK_URL), 它提供 "/web/embed.mjs"
+        host = ""
+        # site ID, the SITE of the server, "remark" (the Remark42 default) when empty
+        # 站点 ID, 即服务器的 SITE, 为空时使用 Remark42 的默认值 "remark"
+        siteId = ""
+        # the language of the page when empty
+        # 为空时使用页面的语言
+        locale = ""
+        # number of top-level comments shown at first, the Remark42 default when 0
+        # 初始显示的顶层评论数, 为 0 时使用 Remark42 的默认值
+        maxShownComments = 0
+        # let readers subscribe to the replies by email
+        # 允许读者通过邮件订阅回复
+        showEmailSubscription = true
+        # let readers subscribe to the comments by RSS
+        # 允许读者通过 RSS 订阅评论
+        showRssSubscription = true
+        # hide the formatting toolbar and the preview button
+        # 隐藏格式工具栏和预览按钮
+        simpleView = false
+        # hide the footer with the links to Remark42
+        # 隐藏带有 Remark42 链接的页脚
+        noFooter = false
     # Third-party library config
     # 第三方库配置
     [params.page.library]

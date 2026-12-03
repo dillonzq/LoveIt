@@ -104,6 +104,7 @@
 * 支持 **[Twikoo](https://twikoo.js.org/)** 评论系统
 * 支持 **Mastodon** 评论: 显示 [Mastodon](https://joinmastodon.org/) 或其他联邦宇宙服务器上一条帖子的回复
 * 支持 **[Comentario](https://comentario.app/)** 评论系统
+* 支持 **[Remark42](https://remark42.com/)** 评论系统
 
 ### 扩展功能
 
