@@ -74,6 +74,25 @@
       margin: 0 auto;
       overflow: hidden;
     }
+
+    .featured-image-caption {
+      margin-top: .4rem;
+      font-size: .8rem;
+      text-align: center;
+      color: $global-font-secondary-color;
+
+      [theme=dark] & {
+        color: $global-font-secondary-color-dark;
+      }
+
+      @include link(false, true);
+
+      // Underline links so they stand apart from the caption text by more than color.
+      a {
+        text-decoration: underline;
+        text-underline-offset: .2em;
+      }
+    }
   }
 
   .content {

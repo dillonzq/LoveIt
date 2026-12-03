@@ -103,6 +103,7 @@ tags: []
 categories: []
 
 featuredImage: ""
+featuredImageCaption: ""
 featuredImagePreview: ""
 
 hiddenFromHomePage: false
@@ -183,6 +184,7 @@ seo:
 * **categories**: 文章所属的类别.
 
 * **featuredImage**: 文章的特色图片.
+* **featuredImageCaption**: {{< version 0.4.3 >}} 显示在文章特色图片下方的说明, 支持行内 Markdown, 例如图片的署名: `Photo by [Jane Doe](https://example.com/jane) on [Pexels](https://www.pexels.com/)`. 只能在文章的前置参数中设置.
 * **featuredImagePreview**: 用在主页预览的文章特色图片.
 
 * **hiddenFromHomePage**: 如果设为 `true`, 这篇文章将不会显示在主页上.

@@ -16,6 +16,7 @@ tags: []
 categories: []
 
 featuredImage: ""
+featuredImageCaption: ""
 featuredImagePreview: ""
 
 hiddenFromHomePage: false
