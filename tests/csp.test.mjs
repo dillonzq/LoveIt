@@ -66,6 +66,17 @@ const cases = [
     warnings: [/params\.security\.csp\.script-src/, /params\.security\.csp\.img-src/, /has no valid directive/],
   },
   {
+    name: 'unknown directives keep the static policy', security: "contentSecurityPolicy = \"default-src 'none'\"\n[params.security.csp]\ndefault_src = [\"'self'\"]\n",
+    frontMatter: 'security:\n  csp:\n    connect_src: ["https://api.example.com"]\n',
+    home: "default-src 'none'", post: "default-src 'none'",
+    warnings: [/params\.security\.csp\.default_src is not a Content-Security-Policy directive/, /has no valid directive/],
+  },
+  {
+    name: 'unknown page directive', security: site,
+    frontMatter: 'security:\n  csp:\n    conect-src: ["https://api.example.com"]\n',
+    home: sitePolicy, post: sitePolicy, warnings: [/security\.csp\.conect-src is not a Content-Security-Policy directive/],
+  },
+  {
     name: 'invalid map keeps the static policy', security: "contentSecurityPolicy = \"default-src 'none'\"\ncsp = \"invalid\"\n",
     home: "default-src 'none'", post: "default-src 'none'", warnings: [/params\.security\.csp must be a map/],
   },

@@ -1424,7 +1424,7 @@ security:
 * 一条指令是一个来源列表, 或者一个用空格分隔来源的字符串. `true` 或空列表表示没有来源的指令, 例如 `upgrade-insecure-requests`.
 * 在前置参数中, 一条指令的来源会添加到网站同名指令的来源中, 新的指令会添加到策略中. `false` 在这个页面上去掉网站的这条指令.
 * 前置参数中的 `security.contentSecurityPolicy` 会代替这个页面的整条策略.
-* `[params.security.csp]` 至少有一条有效指令时, 它会代替 `contentSecurityPolicy`. 无效的指令会给出警告并被忽略; 表为空, 不是表或没有有效指令时视为未设置, `contentSecurityPolicy` 仍然生效. 前置参数中的 `security.csp` 需要包含有效指令的 `[params.security.csp]`: 没有时, 构建会给出警告, 页面保持网站的策略.
+* `[params.security.csp]` 至少有一条有效指令时, 它会代替 `contentSecurityPolicy`. 名称未知 (例如 `default_src`) 或来源无效的指令会给出警告并被忽略, 网站配置和前置参数中都是如此; 表为空, 不是表或没有有效指令时视为未设置, `contentSecurityPolicy` 仍然生效. 前置参数中的 `security.csp` 需要包含有效指令的 `[params.security.csp]`: 没有时, 构建会给出警告, 页面保持网站的策略.
 * 设置了 `[params.security.csp]` 时, `hugo server` 会把实时重载的 WebSocket (例如 `ws://localhost:1313`) 添加到 `connect-src`, 允许任意端口 (`ws://localhost:*`), 因此 `--liveReloadPort` 也能使用. 没有 `connect-src` 时, 它会添加一条包含 `default-src` 的来源和该 WebSocket 的 `connect-src`. 网站或页面的 `contentSecurityPolicy` 字符串会原样使用: 如果浏览器需要, 请自行在其中允许该 WebSocket.
 
 meta 标签不能设置 `frame-ancestors`, `report-uri` 和 `sandbox`, 浏览器会忽略它们. 如果需要, 请通过响应头发送.

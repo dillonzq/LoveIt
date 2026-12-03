@@ -30,6 +30,17 @@
         {{- $valid = false -}}
     {{- end -}}
 {{- end -}}
+{{- /* Only known directives: a misspelt name (default_src) would replace the policy of the site with one that restricts nothing. */ -}}
+{{- $directives := slice
+    "base-uri" "block-all-mixed-content" "child-src" "connect-src" "default-src" "fenced-frame-src" "font-src"
+    "form-action" "frame-ancestors" "frame-src" "img-src" "manifest-src" "media-src" "object-src" "report-to"
+    "report-uri" "require-trusted-types-for" "sandbox" "script-src" "script-src-attr" "script-src-elem"
+    "style-src" "style-src-attr" "style-src-elem" "trusted-types" "upgrade-insecure-requests" "worker-src"
+-}}
+{{- if not (in $directives (lower .name)) -}}
+    {{- warnidf "loveit-csp-directive" "%s.%s is not a Content-Security-Policy directive and is ignored." .key .name -}}
+    {{- return dict "sources" slice "remove" false "valid" false -}}
+{{- end -}}
 {{- if not $valid -}}
     {{- warnidf "loveit-csp-sources" "%s.%s %q is not a list of Content-Security-Policy sources and is ignored. Use a list of strings, such as [\"'self'\", \"https://example.com\"], true for a directive without sources, or false to remove the directive." .key .name (printf "%v" $value) -}}
     {{- $sources = slice -}}
