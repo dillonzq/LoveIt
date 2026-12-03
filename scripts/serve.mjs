@@ -24,11 +24,11 @@ const encoders = {
   gzip: body => gzipAsync(body),
 };
 
-// Picks the coding with the highest weight in Accept-Encoding, brotli first on a
-// tie (RFC 9110, section 12.5.3). Returns 'identity' to send the file as is and
-// null when the client excludes every coding the server has. Without the header
-// the file is sent as is.
-function negotiate(header) {
+// Picks the coding with the highest weight in Accept-Encoding among `codings`
+// and identity, the earlier coding first on a tie (RFC 9110, section 12.5.3).
+// Returns 'identity' to send the file as is and null when the client excludes
+// every coding the server has for it. Without the header the file is sent as is.
+function negotiate(header, codings) {
   if (header === undefined) return 'identity';
   const weights = new Map();
   for (const part of header.toLowerCase().split(',')) {
@@ -40,7 +40,7 @@ function negotiate(header) {
   // Identity is acceptable unless named with q=0 or excluded by *;q=0.
   const weight = name => weights.get(name) ?? (name === 'identity' ? Number(weights.get('*') !== 0) : weights.get('*') ?? 0);
   let best = null;
-  for (const name of [...Object.keys(encoders), 'identity']) {
+  for (const name of [...codings, 'identity']) {
     if (weight(name) > 0 && (best === null || weight(name) > weight(best))) best = name;
   }
   return best;
@@ -76,11 +76,23 @@ async function resolveFile(directory, pathname) {
 // Brotli at quality 11 takes up to a few hundred milliseconds on a large page,
 // which would skew the timings Lighthouse measures, so serve() compresses every
 // compressible file before it listens, a few files at a time. A file that
-// cannot be read is left for the request that asks for it.
+// or directory that cannot be read is left for the request that asks for it.
 async function precompress(cache, directory) {
-  const files = (await readdir(directory, { recursive: true, withFileTypes: true }))
-    .filter(entry => (entry.isFile() || entry.isSymbolicLink()) && compressible.test(types[path.extname(entry.name).toLowerCase()] || ''))
-    .map(entry => path.join(entry.parentPath, entry.name));
+  const files = [];
+  const walk = async folder => {
+    let entries;
+    try {
+      entries = await readdir(folder, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const file = path.join(folder, entry.name);
+      if (entry.isDirectory()) await walk(file);
+      else if ((entry.isFile() || entry.isSymbolicLink()) && compressible.test(types[path.extname(entry.name).toLowerCase()] || '')) files.push(file);
+    }
+  };
+  await walk(directory);
   const worker = async () => {
     for (let file = files.pop(); file !== undefined; file = files.pop()) {
       try {
@@ -109,7 +121,7 @@ export async function serve(directory, port, host = '127.0.0.1') {
       }
       const type = types[path.extname(file).toLowerCase()] || 'application/octet-stream';
       const headers = { 'Content-Type': type, 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' };
-      const encoding = compressible.test(type) ? negotiate(request.headers['accept-encoding']) : 'identity';
+      const encoding = negotiate(request.headers['accept-encoding'], compressible.test(type) ? Object.keys(encoders) : []);
       if (!encoding) { response.writeHead(406, { Vary: 'Accept-Encoding' }).end(); return; }
       let body;
       if (encoding === 'identity') {

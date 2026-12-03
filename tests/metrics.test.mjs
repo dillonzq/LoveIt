@@ -126,8 +126,11 @@ test('static server compresses text with brotli or gzip, falls back to 404.html 
     assert.equal(body.toString(), '<p>post, edited</p>', header);
   }
 
-  // A client that excludes every coding, identity included, gets 406.
+  // A client that excludes every coding, identity included, gets 406, also for
+  // a file the server never compresses.
   ({ response } = await raw('/post/', { 'Accept-Encoding': 'gzip;q=0, *;q=0' }));
+  assert.equal(response.status, 406);
+  ({ response } = await raw('/font.woff2', { 'Accept-Encoding': 'br, identity;q=0' }));
   assert.equal(response.status, 406);
 
   ({ response, body } = await raw('/font.woff2', { 'Accept-Encoding': 'gzip, br' }));
@@ -143,14 +146,20 @@ test('static server compresses text with brotli or gzip, falls back to 404.html 
   assert.equal(body.toString(), '<p>missing</p>');
 });
 
-test('static server starts when a file cannot be compressed in advance', {
+test('static server starts when a file or directory cannot be compressed in advance', {
   skip: process.platform === 'win32' || process.getuid?.() === 0 ? 'file modes do not stop this user from reading' : false,
 }, async t => {
   const site = mkdtempSync(path.join(tmpdir(), 'loveit-serve-'));
-  t.after(() => rmSync(site, { recursive: true, force: true }));
+  t.after(() => {
+    chmodSync(path.join(site, 'locked'), 0o700);
+    rmSync(site, { recursive: true, force: true });
+  });
   writeFileSync(path.join(site, 'index.html'), '<p>home</p>');
   writeFileSync(path.join(site, 'locked.css'), 'p{}');
   chmodSync(path.join(site, 'locked.css'), 0);
+  mkdirSync(path.join(site, 'locked'));
+  writeFileSync(path.join(site, 'locked/index.html'), '<p>locked</p>');
+  chmodSync(path.join(site, 'locked'), 0);
   const server = await serve(site, 0);
   t.after(() => server.close());
   const origin = `http://127.0.0.1:${server.address().port}`;
