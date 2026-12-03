@@ -9,7 +9,17 @@
     {{- /* Traditional Chinese for its script, or without a script for the regions that use it; */ -}}
     {{- /* Simplified Chinese otherwise (zh-Hans-HK is Simplified Chinese). */ -}}
     {{- $locale = "zh" -}}
-    {{- $rest := after 1 $subtags -}}
+    {{- /* The script and the region come before the first singleton, which starts an extension or private use. */ -}}
+    {{- $rest := slice -}}
+    {{- $done := false -}}
+    {{- range after 1 $subtags -}}
+        {{- if eq (len .) 1 -}}
+            {{- $done = true -}}
+        {{- end -}}
+        {{- if not $done -}}
+            {{- $rest = $rest | append . -}}
+        {{- end -}}
+    {{- end -}}
     {{- if in $rest "hant" -}}
         {{- $locale = "zh-tw" -}}
     {{- else if not (in $rest "hans") -}}
