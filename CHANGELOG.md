@@ -23,6 +23,13 @@ This file starts at 0.4.0. Older releases are described on the
   source. The featured image is now a `<figure>` with the caption as its
   `<figcaption>`; the class `featured-image` is unchanged
   ([#1135](https://github.com/dillonzq/LoveIt/issues/1135)).
+- The site author is one `Person` in the structured data: the WebSite and
+  every post by `params.author.name` name it with the same `@id` (the root
+  URL of the site with `#person`), with `params.author.link` as its `url`
+  and the new optional `params.author.jobTitle` and `params.author.sameAs`
+  (the profile URLs of the author, such as GitHub, LinkedIn or Mastodon).
+  Posts by another author keep a `Person` with only a name. Pages also get a
+  `<link rel="author">` to the author link shown in the byline.
 - Remark42 comments: `type = "remark42"` with the `host` of a self-hosted
   [Remark42](https://remark42.com/) server (1.17.0 or later) loads
   `web/embed.mjs` from that server and shows the comments of the page, kept by its permalink. The

@@ -364,6 +364,10 @@ enableEmoji = true
     link = ""
     # {{< version 0.4.2 >}} 文章元信息中代替用户图标显示的作者头像 (位于 "static/" 或 "assets/" 下的路径, 或者 URL)
     avatar = ""
+    # {{< version 0.4.3 >}} 结构化数据 (JSON-LD) 中作者的职位
+    jobTitle = ""
+    # {{< version 0.4.3 >}} 结构化数据 (JSON-LD) 中作者的个人主页 URL, 例如 GitHub, LinkedIn 或 Mastodon
+    sameAs = []
 
   # 页面头部导航栏配置
   [params.header]

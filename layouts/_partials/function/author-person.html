@@ -1,0 +1,43 @@
+{{- /*
+    The site author (params.author) as a schema.org Person for the JSON-LD.
+    Input: the site. Call it with partialCached per language.
+
+    The Person has an @id, so that the WebSite and every post by the site
+    author name the same person, and search engines can connect them. The
+    @id is the root URL of the site with "#person", the same in every
+    language. url is params.author.link, jobTitle and sameAs (the profile
+    URLs of the author, a list or one URL) are optional.
+
+    Returns "" without params.author.name. The image is left to the callers:
+    a post may have an avatar of its own (function/author-avatar.html).
+*/ -}}
+{{- $person := "" -}}
+{{- with .Params.Author -}}
+    {{- with .name -}}
+        {{- $person = dict
+            "@type" "Person"
+            "@id" (printf "%s#person" ("" | absURL))
+            "name" (printf "%v" .)
+        -}}
+    {{- end -}}
+    {{- if $person -}}
+        {{- with .link -}}
+            {{- $person = merge $person (dict "url" (absURL .)) -}}
+        {{- end -}}
+        {{- with .jobTitle -}}
+            {{- $person = merge $person (dict "jobTitle" (printf "%v" .)) -}}
+        {{- end -}}
+        {{- with .sameAs -}}
+            {{- $sameAs := slice -}}
+            {{- range (cond (reflect.IsSlice .) . (slice .)) -}}
+                {{- with . -}}
+                    {{- $sameAs = $sameAs | append (printf "%v" .) -}}
+                {{- end -}}
+            {{- end -}}
+            {{- with $sameAs -}}
+                {{- $person = merge $person (dict "sameAs" .) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $person -}}

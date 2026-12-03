@@ -117,6 +117,12 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # author avatar shown in the post meta instead of the user icon (path under "static/" or "assets/", or URL)
     # 文章元信息中代替用户图标显示的作者头像 (位于 "static/" 或 "assets/" 下的路径, 或者 URL)
     avatar = ""
+    # job title of the author in the structured data (JSON-LD)
+    # 结构化数据 (JSON-LD) 中作者的职位
+    jobTitle = ""
+    # profile URLs of the author in the structured data (JSON-LD), such as GitHub, LinkedIn or Mastodon
+    # 结构化数据 (JSON-LD) 中作者的个人主页 URL, 例如 GitHub, LinkedIn 或 Mastodon
+    sameAs = []
 
   # Header config
   # 页面头部导航栏配置

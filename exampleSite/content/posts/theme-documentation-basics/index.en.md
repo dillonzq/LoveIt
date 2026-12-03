@@ -362,6 +362,10 @@ enableEmoji = true
     link = ""
     # {{< version 0.4.2 >}} author avatar shown in the post meta instead of the user icon (path under "static/" or "assets/", or URL)
     avatar = ""
+    # {{< version 0.4.3 >}} job title of the author in the structured data (JSON-LD)
+    jobTitle = ""
+    # {{< version 0.4.3 >}} profile URLs of the author in the structured data (JSON-LD), such as GitHub, LinkedIn or Mastodon
+    sameAs = []
 
   # Header config
   [params.header]

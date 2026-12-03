@@ -24,6 +24,17 @@
         <link rel="canonical" {{ htmlEscape . | printf `href="%s"` | safeHTMLAttr }} />
     {{- end -}}
 {{- end -}}
+{{- /* The author of the page, as linked in the byline: authorLink, or params.author.link for the site author. */ -}}
+{{- $params := .Scratch.Get "params" | default dict -}}
+{{- $authorLink := $params.authorlink -}}
+{{- with .Site.Params.Author -}}
+    {{- if not $authorLink | and (not $params.author | or (eq (printf "%v" $params.author) (printf "%v" (.name | default "")))) -}}
+        {{- $authorLink = .link -}}
+    {{- end -}}
+{{- end -}}
+{{- with $authorLink -}}
+    <link rel="author" href="{{ absURL . }}" />
+{{- end -}}
 {{- if .PrevInSection -}}
     <link rel="prev" href="{{ .PrevInSection.Permalink }}" />
 {{- end -}}
