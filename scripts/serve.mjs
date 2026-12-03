@@ -2,6 +2,7 @@
 // brotli, or gzip for clients without it, so transfer sizes measured against it
 // are comparable to a real host or CDN.
 import { createServer } from 'node:http';
+import { availableParallelism } from 'node:os';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -22,29 +23,41 @@ const encoders = {
   br: body => brotliAsync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: body.length } }),
   gzip: body => gzipAsync(body),
 };
-// Compressed bodies are kept per file, size and modification time, and serve()
-// fills the cache before it listens: brotli at quality 11 takes up to a few
-// hundred milliseconds on a large page, which would skew the timings Lighthouse
-// measures.
-const compressed = new Map();
 
-function negotiate(header = '') {
-  const accepted = new Map();
+// Picks the coding with the highest weight in Accept-Encoding, brotli first on a
+// tie (RFC 9110, section 12.5.3). Returns 'identity' to send the file as is and
+// null when the client excludes every coding the server has. Without the header
+// the file is sent as is.
+function negotiate(header) {
+  if (header === undefined) return 'identity';
+  const weights = new Map();
   for (const part of header.toLowerCase().split(',')) {
-    const [name, ...params] = part.trim().split(';');
-    const q = params.map(param => param.trim().match(/^q=([\d.]+)$/)?.[1]).find(Boolean);
-    if (name) accepted.set(name, q === undefined ? 1 : Number(q));
+    const [name, ...params] = part.split(';').map(item => item.trim());
+    if (!name) continue;
+    const q = params.map(param => param.match(/^q\s*=\s*([\d.]+)$/)?.[1]).find(value => value !== undefined);
+    weights.set(name, q === undefined ? 1 : Number(q) || 0);
   }
-  return Object.keys(encoders).find(name => (accepted.get(name) ?? accepted.get('*') ?? 0) > 0);
+  const weight = name => weights.get(name) ?? weights.get('*') ?? (name === 'identity' ? 1 : 0);
+  let best = null;
+  for (const name of [...Object.keys(encoders), 'identity']) {
+    if (weight(name) > 0 && (best === null || weight(name) > weight(best))) best = name;
+  }
+  return best;
 }
 
-async function encode(file, info, encoding) {
-  const key = `${encoding}\0${file}`;
-  const cached = compressed.get(key);
-  if (cached?.mtimeMs === info.mtimeMs && cached.size === info.size) return cached.body;
-  const body = await encoders[encoding](await readFile(file));
-  compressed.set(key, { mtimeMs: info.mtimeMs, size: info.size, body });
-  return body;
+// Returns the bodies of a file in the given codings, compressing each one at
+// most once per file size and modification time.
+async function compress(cache, file, encodings) {
+  const info = await stat(file);
+  const fresh = entry => entry?.mtimeMs === info.mtimeMs && entry.size === info.size;
+  const missing = encodings.filter(encoding => !fresh(cache.get(`${encoding}\0${file}`)));
+  if (missing.length) {
+    const input = await readFile(file);
+    await Promise.all(missing.map(async encoding => {
+      cache.set(`${encoding}\0${file}`, { mtimeMs: info.mtimeMs, size: info.size, body: await encoders[encoding](input) });
+    }));
+  }
+  return encodings.map(encoding => cache.get(`${encoding}\0${file}`).body);
 }
 
 async function resolveFile(directory, pathname) {
@@ -59,19 +72,30 @@ async function resolveFile(directory, pathname) {
   }
 }
 
-async function precompress(directory) {
-  const entries = await readdir(directory, { recursive: true, withFileTypes: true });
-  await Promise.all(entries.filter(entry => entry.isFile() && compressible.test(types[path.extname(entry.name).toLowerCase()] || ''))
-    .map(async entry => {
-      const file = path.join(entry.parentPath, entry.name);
-      const info = await stat(file);
-      await Promise.all(Object.keys(encoders).map(encoding => encode(file, info, encoding)));
-    }));
+// Brotli at quality 11 takes up to a few hundred milliseconds on a large page,
+// which would skew the timings Lighthouse measures, so serve() compresses every
+// compressible file before it listens, a few files at a time. A file that
+// cannot be read is left for the request that asks for it.
+async function precompress(cache, directory) {
+  const files = (await readdir(directory, { recursive: true, withFileTypes: true }))
+    .filter(entry => (entry.isFile() || entry.isSymbolicLink()) && compressible.test(types[path.extname(entry.name).toLowerCase()] || ''))
+    .map(entry => path.join(entry.parentPath, entry.name));
+  const worker = async () => {
+    for (let file = files.pop(); file !== undefined; file = files.pop()) {
+      try {
+        if ((await stat(file)).isFile()) await compress(cache, file, Object.keys(encoders));
+      } catch {
+        // Requests for this file report the error.
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, availableParallelism()) }, worker));
 }
 
 export async function serve(directory, port, host = '127.0.0.1') {
   const base = path.resolve(directory);
-  await precompress(base);
+  const cache = new Map();
+  await precompress(cache, base);
   const server = createServer(async (request, response) => {
     try {
       const { pathname } = new URL(request.url, 'http://localhost');
@@ -84,13 +108,14 @@ export async function serve(directory, port, host = '127.0.0.1') {
       }
       const type = types[path.extname(file).toLowerCase()] || 'application/octet-stream';
       const headers = { 'Content-Type': type, 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' };
-      const encoding = compressible.test(type) ? negotiate(request.headers['accept-encoding']) : undefined;
+      const encoding = compressible.test(type) ? negotiate(request.headers['accept-encoding']) : 'identity';
+      if (!encoding) { response.writeHead(406, { Vary: 'Accept-Encoding' }).end(); return; }
       let body;
-      if (encoding) {
-        body = await encode(file, await stat(file), encoding);
-        headers['Content-Encoding'] = encoding;
-      } else {
+      if (encoding === 'identity') {
         body = await readFile(file);
+      } else {
+        [body] = await compress(cache, file, [encoding]);
+        headers['Content-Encoding'] = encoding;
       }
       headers['Content-Length'] = body.length;
       response.writeHead(status, headers);

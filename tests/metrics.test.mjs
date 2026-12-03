@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -114,15 +114,21 @@ test('static server compresses text with brotli or gzip, falls back to 404.html 
   ({ response, body } = await raw('/post/', { 'Accept-Encoding': 'br' }));
   assert.equal(brotliDecompressSync(body).toString(), '<p>post, edited</p>');
 
-  for (const header of ['gzip', 'br;q=0, gzip', 'gzip;q=0.5, *;q=0']) {
+  for (const header of ['gzip', 'br;q=0, gzip', 'br ;q=0, gzip', 'br;q=0.1, gzip', 'gzip;q=0.5, *;q=0']) {
     ({ response, body } = await raw('/post/', { 'Accept-Encoding': header }));
     assert.equal(response.headers.get('content-encoding'), 'gzip', header);
     assert.equal(gunzipSync(body).toString(), '<p>post, edited</p>', header);
   }
 
-  ({ response, body } = await raw('/post/', { 'Accept-Encoding': 'br;q=0, gzip;q=0' }));
-  assert.equal(response.headers.get('content-encoding'), null);
-  assert.equal(body.toString(), '<p>post, edited</p>');
+  for (const header of [undefined, '', 'br;q=0, gzip;q=0', 'deflate']) {
+    ({ response, body } = await raw('/post/', header === undefined ? {} : { 'Accept-Encoding': header }));
+    assert.equal(response.headers.get('content-encoding'), null, header);
+    assert.equal(body.toString(), '<p>post, edited</p>', header);
+  }
+
+  // A client that excludes every coding, identity included, gets 406.
+  ({ response } = await raw('/post/', { 'Accept-Encoding': 'gzip;q=0, *;q=0' }));
+  assert.equal(response.status, 406);
 
   ({ response, body } = await raw('/font.woff2', { 'Accept-Encoding': 'gzip, br' }));
   assert.equal(response.headers.get('content-encoding'), null);
@@ -135,4 +141,19 @@ test('static server compresses text with brotli or gzip, falls back to 404.html 
   ({ response, body } = await raw('/x%2F..%2F..%2F..%2Fetc%2Fpasswd', { 'Accept-Encoding': 'identity' }));
   assert.equal(response.status, 404);
   assert.equal(body.toString(), '<p>missing</p>');
+});
+
+test('static server starts when a file cannot be compressed in advance', {
+  skip: process.platform === 'win32' || process.getuid?.() === 0 ? 'file modes do not stop this user from reading' : false,
+}, async t => {
+  const site = mkdtempSync(path.join(tmpdir(), 'loveit-serve-'));
+  t.after(() => rmSync(site, { recursive: true, force: true }));
+  writeFileSync(path.join(site, 'index.html'), '<p>home</p>');
+  writeFileSync(path.join(site, 'locked.css'), 'p{}');
+  chmodSync(path.join(site, 'locked.css'), 0);
+  const server = await serve(site, 0);
+  t.after(() => server.close());
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  assert.equal((await fetch(`${origin}/`)).status, 200);
+  assert.equal((await fetch(`${origin}/locked.css`)).status, 500);
 });
