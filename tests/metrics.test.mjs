@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { parseHugoTotal, renderMarkdown, summarizeAxe, summarizeLighthouse } from '../scripts/metrics-report.mjs';
 import { serve } from '../scripts/serve.mjs';
 
@@ -73,7 +75,7 @@ test('renders every section of the summary', () => {
   assert.match(markdown, /`assets\/lib`: 3\.0 MiB in 10 files/);
 });
 
-test('static server gzips text, falls back to 404.html and stays inside the site', async t => {
+test('static server compresses text with brotli or gzip, falls back to 404.html and stays inside the site', async t => {
   const site = mkdtempSync(path.join(tmpdir(), 'loveit-serve-'));
   t.after(() => rmSync(site, { recursive: true, force: true }));
   mkdirSync(path.join(site, 'post'));
@@ -83,22 +85,46 @@ test('static server gzips text, falls back to 404.html and stays inside the site
   const server = await serve(site, 0);
   t.after(() => server.close());
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const raw = async (pathname, headers = {}) => {
-    const response = await fetch(`${origin}${pathname}`, { headers });
-    return { response, body: Buffer.from(await response.arrayBuffer()) };
-  };
+  // node:http leaves the body as sent; fetch() would decompress it.
+  const raw = (pathname, headers = {}) => new Promise((resolve, reject) => {
+    get(`${origin}${pathname}`, { headers }, message => {
+      const chunks = [];
+      message.on('data', chunk => chunks.push(chunk));
+      message.on('end', () => resolve({
+        response: { status: message.statusCode, headers: new Headers(Object.entries(message.headers).map(([name, value]) => [name, String(value)])) },
+        body: Buffer.concat(chunks),
+      }));
+    }).once('error', reject);
+  });
 
-  // fetch() decompresses transparently; request identity to compare raw bytes.
   let { response, body } = await raw('/post/', { 'Accept-Encoding': 'identity' });
   assert.equal(response.status, 200);
   assert.equal(body.toString(), '<p>post</p>');
   assert.equal(response.headers.get('content-encoding'), null);
 
-  response = await fetch(`${origin}/post/`, { headers: { 'Accept-Encoding': 'gzip' } });
-  assert.equal(response.headers.get('content-encoding'), 'gzip');
-  assert.equal(await response.text(), '<p>post</p>');
+  // Brotli is preferred whatever the order; gzip is the fallback.
+  ({ response, body } = await raw('/post/', { 'Accept-Encoding': 'gzip, deflate, br, zstd' }));
+  assert.equal(response.headers.get('content-encoding'), 'br');
+  assert.equal(response.headers.get('vary'), 'Accept-Encoding');
+  assert.equal(brotliDecompressSync(body).toString(), '<p>post</p>');
+  assert.equal(Number(response.headers.get('content-length')), body.length);
 
-  ({ response, body } = await raw('/font.woff2', { 'Accept-Encoding': 'gzip' }));
+  // A cached body is replaced when the file changes.
+  writeFileSync(path.join(site, 'post/index.html'), '<p>post, edited</p>');
+  ({ response, body } = await raw('/post/', { 'Accept-Encoding': 'br' }));
+  assert.equal(brotliDecompressSync(body).toString(), '<p>post, edited</p>');
+
+  for (const header of ['gzip', 'br;q=0, gzip', 'gzip;q=0.5, *;q=0']) {
+    ({ response, body } = await raw('/post/', { 'Accept-Encoding': header }));
+    assert.equal(response.headers.get('content-encoding'), 'gzip', header);
+    assert.equal(gunzipSync(body).toString(), '<p>post, edited</p>', header);
+  }
+
+  ({ response, body } = await raw('/post/', { 'Accept-Encoding': 'br;q=0, gzip;q=0' }));
+  assert.equal(response.headers.get('content-encoding'), null);
+  assert.equal(body.toString(), '<p>post, edited</p>');
+
+  ({ response, body } = await raw('/font.woff2', { 'Accept-Encoding': 'gzip, br' }));
   assert.equal(response.headers.get('content-encoding'), null);
   assert.equal(response.headers.get('content-type'), 'font/woff2');
 
