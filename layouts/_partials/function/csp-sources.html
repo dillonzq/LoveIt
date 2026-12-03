@@ -39,11 +39,11 @@
 -}}
 {{- if not (in $directives (lower .name)) -}}
     {{- warnidf "loveit-csp-directive" "%s.%s is not a Content-Security-Policy directive and is ignored." .key .name -}}
-    {{- return dict "sources" slice "remove" false "valid" false -}}
-{{- end -}}
-{{- if not $valid -}}
+    {{- $sources = slice -}}
+    {{- $remove = false -}}
+{{- else if not $valid -}}
     {{- warnidf "loveit-csp-sources" "%s.%s %q is not a list of Content-Security-Policy sources and is ignored. Use a list of strings, such as [\"'self'\", \"https://example.com\"], true for a directive without sources, or false to remove the directive." .key .name (printf "%v" $value) -}}
     {{- $sources = slice -}}
     {{- $remove = false -}}
 {{- end -}}
-{{- return dict "sources" $sources "remove" $remove "valid" $valid -}}
+{{- return dict "sources" $sources "remove" $remove "valid" (and $valid (in $directives (lower .name))) -}}
