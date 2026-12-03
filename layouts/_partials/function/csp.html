@@ -7,21 +7,23 @@
 {{- $site = cond (reflect.IsMap $site) $site dict -}}
 {{- $page := .Params.security -}}
 {{- $page = cond (reflect.IsMap $page) $page dict -}}
+{{- /* A csp that is not a map warns and is unset, so that contentSecurityPolicy still applies. */ -}}
+{{- $siteDirectives := $site.csp -}}
+{{- if and $siteDirectives (not (reflect.IsMap $siteDirectives)) -}}
+    {{- warnidf "loveit-csp-site" "params.security.csp must be a map of Content-Security-Policy directives, such as script-src = [\"'self'\"]. It is ignored." -}}
+    {{- $siteDirectives = dict -}}
+{{- end -}}
 {{- $policy := "" -}}
 {{- with $page.contentSecurityPolicy -}}
     {{- $policy = printf "%v" . | strings.TrimSpace -}}
 {{- else -}}
-    {{- with $site.csp -}}
+    {{- with $siteDirectives -}}
         {{- $directives := newScratch -}}
-        {{- if reflect.IsMap . -}}
-            {{- range $name, $value := . -}}
-                {{- $result := partial "function/csp-sources.html" (dict "key" "params.security.csp" "name" $name "value" $value) -}}
-                {{- if and $result.valid (not $result.remove) -}}
-                    {{- $directives.SetInMap "csp" (lower $name) $result.sources -}}
-                {{- end -}}
+        {{- range $name, $value := . -}}
+            {{- $result := partial "function/csp-sources.html" (dict "key" "params.security.csp" "name" $name "value" $value) -}}
+            {{- if and $result.valid (not $result.remove) -}}
+                {{- $directives.SetInMap "csp" (lower $name) $result.sources -}}
             {{- end -}}
-        {{- else -}}
-            {{- warnidf "loveit-csp-site" "params.security.csp must be a map of Content-Security-Policy directives, such as script-src = [\"'self'\"]. It is ignored." -}}
         {{- end -}}
         {{- with $page.csp -}}
             {{- if reflect.IsMap . -}}
@@ -41,14 +43,20 @@
         {{- end -}}
         {{- $csp := $directives.Get "csp" | default dict -}}
         {{- /* hugo server reloads the page over a WebSocket to its own host, which 'self' matches only in browsers that follow CSP Level 3. */ -}}
-        {{- if hugo.IsServer -}}
-            {{- $url := urls.Parse $.Site.BaseURL -}}
-            {{- $target := cond (isset $csp "connect-src") "connect-src" (cond (isset $csp "default-src") "default-src" "") -}}
-            {{- if and $target $url.Host -}}
-                {{- $socket := printf "%s://%s" (cond (eq $url.Scheme "https") "wss" "ws") $url.Host -}}
-                {{- $directives.SetInMap "csp" $target (union (index $csp $target) (slice $socket)) -}}
-                {{- $csp = $directives.Get "csp" -}}
+        {{- /* The socket goes into connect-src only: in default-src, ws://host:port would also allow http://host:port */ -}}
+        {{- /* for scripts, images and the rest. Without connect-src, it starts from the sources of default-src, */ -}}
+        {{- /* its fallback, without 'none' (a list with other sources ignores it); without either, nothing blocks the socket. */ -}}
+        {{- $url := urls.Parse $.Site.BaseURL -}}
+        {{- if and hugo.IsServer $url.Host (or (isset $csp "connect-src") (isset $csp "default-src")) -}}
+            {{- $connect := slice -}}
+            {{- if isset $csp "connect-src" -}}
+                {{- $connect = index $csp "connect-src" -}}
+            {{- else -}}
+                {{- $connect = index $csp "default-src" -}}
             {{- end -}}
+            {{- $socket := printf "%s://%s" (cond (eq $url.Scheme "https") "wss" "ws") $url.Host -}}
+            {{- $directives.SetInMap "csp" "connect-src" (union (complement (slice "'none'") $connect) (slice $socket)) -}}
+            {{- $csp = $directives.Get "csp" -}}
         {{- end -}}
         {{- $parts := slice -}}
         {{- range $name, $sources := $csp -}}
@@ -57,7 +65,7 @@
         {{- $policy = delimit $parts "; " -}}
     {{- else -}}
         {{- with $page.csp -}}
-            {{- warnidf "loveit-csp-page-without-site" "The security.csp front matter of %q is ignored: it extends the directives of params.security.csp, which the site does not set. Set params.security.csp, or replace the whole policy of the page with security.contentSecurityPolicy." $.Path -}}
+            {{- warnidf "loveit-csp-page-without-site" "The security.csp front matter of %q is ignored: it extends the directives of params.security.csp, which the site does not set or leaves empty. Set directives in params.security.csp, or replace the whole policy of the page with security.contentSecurityPolicy." $.Path -}}
         {{- end -}}
         {{- with $site.contentSecurityPolicy -}}
             {{- $policy = printf "%v" . | strings.TrimSpace -}}

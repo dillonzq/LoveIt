@@ -1424,8 +1424,8 @@ security:
 * 一条指令是一个来源列表, 或者一个用空格分隔来源的字符串. `true` 或空列表表示没有来源的指令, 例如 `upgrade-insecure-requests`.
 * 在前置参数中, 一条指令的来源会添加到网站同名指令的来源中, 新的指令会添加到策略中. `false` 在这个页面上去掉网站的这条指令.
 * 前置参数中的 `security.contentSecurityPolicy` 会代替这个页面的整条策略.
-* 设置了 `[params.security.csp]` 时, 它会代替 `contentSecurityPolicy`. 前置参数中的 `security.csp` 需要 `[params.security.csp]`: 没有它时, 构建会给出警告, 页面保持网站的策略.
-* `hugo server` 会把实时重载的 WebSocket (例如 `ws://localhost:1313`) 添加到 `connect-src`, 没有 `connect-src` 时添加到 `default-src`.
+* `[params.security.csp]` 至少有一条指令时, 它会代替 `contentSecurityPolicy`. 前置参数中的 `security.csp` 需要这样的 `[params.security.csp]`: 表为空或没有设置时, 构建会给出警告, 页面保持网站的策略.
+* 设置了 `[params.security.csp]` 时, `hugo server` 会把实时重载的 WebSocket (例如 `ws://localhost:1313`) 添加到 `connect-src`. 没有 `connect-src` 时, 它会添加一条包含 `default-src` 的来源和该 WebSocket 的 `connect-src`. 网站或页面的 `contentSecurityPolicy` 字符串会原样使用: 如果浏览器需要, 请自行在其中允许该 WebSocket.
 
 meta 标签不能设置 `frame-ancestors`, `report-uri` 和 `sandbox`, 浏览器会忽略它们. 如果需要, 请通过响应头发送.
 策略必须允许主题和你的配置加载的内容, 例如 CDN 的脚本和样式, 网站分析和评论系统.

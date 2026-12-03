@@ -57,7 +57,11 @@ const cases = [
   },
   {
     name: 'invalid maps', security: "csp = \"default-src 'self'\"\n", frontMatter: 'security:\n  csp: connect-src\n',
-    home: undefined, post: undefined, warnings: [/params\.security\.csp must be a map/, /security\.csp front matter of "\/posts\/post" must be a map/],
+    home: undefined, post: undefined, warnings: [/params\.security\.csp must be a map/, /security\.csp front matter of "\/posts\/post" is ignored/],
+  },
+  {
+    name: 'invalid map keeps the static policy', security: "contentSecurityPolicy = \"default-src 'none'\"\ncsp = \"invalid\"\n",
+    home: "default-src 'none'", post: "default-src 'none'", warnings: [/params\.security\.csp must be a map/],
   },
 ];
 

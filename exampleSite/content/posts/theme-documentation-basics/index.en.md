@@ -1424,8 +1424,8 @@ The page then has `connect-src 'self' https://api.example.com; default-src 'self
 * A directive is a list of sources, or one string of sources separated by spaces. `true` or an empty list gives a directive without sources, such as `upgrade-insecure-requests`.
 * In the front matter, the sources of a directive are added to the sources of the same directive of the site, and a new directive is added to the policy. `false` removes a directive of the site from the page.
 * `security.contentSecurityPolicy` in the front matter replaces the whole policy for that page.
-* When `[params.security.csp]` is set, it replaces `contentSecurityPolicy`. `security.csp` in the front matter needs `[params.security.csp]`: without it, the page warns and keeps the policy of the site.
-* `hugo server` adds the WebSocket of its live reload, such as `ws://localhost:1313`, to `connect-src`, or to `default-src` when there is no `connect-src`.
+* When `[params.security.csp]` has at least one directive, it replaces `contentSecurityPolicy`. `security.csp` in the front matter needs such a `[params.security.csp]`: with an empty table or without one, the page warns and keeps the policy of the site.
+* With `[params.security.csp]`, `hugo server` adds the WebSocket of its live reload, such as `ws://localhost:1313`, to `connect-src`. Without `connect-src`, it adds `connect-src` with the sources of `default-src` and the WebSocket. A `contentSecurityPolicy` string, of the site or of a page, is used as it is: allow the WebSocket there yourself if your browser needs it.
 
 A meta tag cannot set `frame-ancestors`, `report-uri` or `sandbox`; browsers ignore them there. Send those in a header if you need them.
 The policy must allow what the theme and your configuration load, such as the scripts and styles of a CDN, analytics and comment systems.
