@@ -47,15 +47,16 @@
 {{- with .Sizes -}}
     {{- $sizes = . -}}
 {{- end -}}
-{{- /* Whole pixels: JSON and YAML configurations may give floats. A single number is a list of one; other values are left out. */ -}}
+{{- /* Whole pixels: floats (JSON configurations give only floats) are rounded. A single number is a list of one; other values are left out. */ -}}
 {{- if not (reflect.IsSlice $widths) -}}
     {{- $widths = slice $widths -}}
 {{- end -}}
 {{- $pixels := slice -}}
 {{- range $widths -}}
-    {{- with (try (int .)).Value -}}
-        {{- if gt . 0 -}}
-            {{- $pixels = $pixels | append . -}}
+    {{- with (try (float .)).Value -}}
+        {{- $pixel := math.Round . | int -}}
+        {{- if gt $pixel 0 -}}
+            {{- $pixels = $pixels | append $pixel -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}

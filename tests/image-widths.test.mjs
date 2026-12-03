@@ -37,6 +37,8 @@ const variants = {
   list: { config: '[params.image]\nwidths = [200, 400]\nsizes = "(max-width: 600px) 100vw, 600px"', widths: ['200w', '400w', '600w'], sizes: '(max-width: 600px) 100vw, 600px' },
   // Widths at or above the image width become one copy at its own width.
   wide: { config: '[params.image]\nwidths = [300, 1024, 1440]', widths: ['300w', '600w'] },
+  // Fractional widths are rounded to whole pixels; values that are not positive numbers are left out.
+  rounded: { config: '[params.image]\nwidths = [199.6, 400.4, 0, -5, "x"]', widths: ['200w', '400w', '600w'] },
   // A single number is a list of one.
   single: { config: '[params.image]\nwidths = 300', widths: ['300w', '600w'] },
   // An empty list turns the copies off; the size stays.
