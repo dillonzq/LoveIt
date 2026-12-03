@@ -84,9 +84,6 @@ other = "en"
 [twikooLang]
 other = "en"
 
-[remark42Locale]
-other = "ar"
-
 [mastodonPrompt]
 other = "للتعليق، ردّ على {{ .Post }} من حساب Mastodon أو حساب آخر في الفديفرس."
 

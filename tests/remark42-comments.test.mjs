@@ -11,6 +11,11 @@ const valid = {
   path: ['https://remark42.example/comments/', 'https://remark42.example/comments'],
   port: ['http://remark42.example:8080', 'http://remark42.example:8080'],
   ipv6: ['https://[::1]:8443/', 'https://[::1]:8443'],
+  ipv4: ['https://192.168.0.255', 'https://192.168.0.255'],
+  // A trailing dot is part of the domain name.
+  dot: ['https://remark42.example./', 'https://remark42.example.'],
+  // A last label that is not a number is part of a domain name.
+  'not-hex': ['https://remark42.0x1g', 'https://remark42.0x1g'],
 };
 const invalid = {
   ftp: 'ftp://remark42.example',
@@ -21,6 +26,10 @@ const invalid = {
   fragment: 'https://remark42.example/#comments',
   script: 'javascript:alert(1)//remark42.example',
   escape: 'https://remark42.example/%ZZ',
+  // Browsers refuse a host whose last label is a number when it is not an IPv4 address.
+  'bad-ipv4': 'https://256.1.1.1',
+  'ipv4-label': 'https://remark42.123',
+  'hex-label': 'https://remark42.0x1f',
 };
 
 const front = (title, comment) => `---\ntitle: ${JSON.stringify(title)}\ndate: 2025-01-01\n${comment ? `comment:\n${comment}` : ''}---\n\nText.\n`;
@@ -125,35 +134,27 @@ test('Remark42 comments pass the server URL and the options of the page to remar
   }
 });
 
-test('Remark42 is shown in the language of each translation, or in English when it has no translation for it', async () => {
+test('Remark42 is shown in the language of each site, or in English when it has no translation for it', async () => {
   const { binary } = await getHugo();
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-remark42-'));
   try {
     const site = path.join(temporary, 'site');
-    const languages = [
-      'defaultContentLanguage = "en"',
-      '[languages.en]',
-      'weight = 1',
-      '[languages.zh-tw]',
-      'weight = 2',
-      '[languages.pt-br]',
-      'weight = 3',
-      '[languages.hi]',
-      'weight = 4',
-    ].join('\n');
-    const result = build(binary, site, 'https://remark42.example', {
-      'post.md': front('post'),
-      'post.zh-tw.md': front('文章'),
-      'post.pt-br.md': front('post'),
-      'post.hi.md': front('post'),
-    }, languages);
+    // The site language and the language Remark42 is shown in, with a default language other than English:
+    // a language without a translation file of the theme (Finnish, Danish) does not take the default one.
+    const expected = { fr: 'fr', fi: 'fi', da: 'en', 'zh-hk': 'zh-tw', 'zh-cn': 'zh', 'pt-pt': 'pt-BR', 'en-gb': 'en', hi: 'en' };
+    const languages = ['defaultContentLanguage = "fr"', ...Object.keys(expected).flatMap((lang, weight) => [`[languages.${lang}]`, `weight = ${weight + 1}`])].join('\n');
+    const pages = Object.fromEntries(Object.keys(expected).map(lang => [lang === 'fr' ? 'post.md' : `post.${lang}.md`, front('post')]));
+    pages['locale.md'] = front('locale', '  remark42:\n    locale: ja\n');
+    const result = build(binary, site, 'https://remark42.example', pages, languages);
     assert.equal(result.status, 0, result.stderr);
     const remark42 = file => config(readFileSync(path.join(site, 'public', file), 'utf8')).comment.remark42;
-    assert.equal(remark42('posts/post/index.html').locale, 'en');
-    assert.equal(remark42('zh-tw/posts/post/index.html').locale, 'zh-tw');
-    assert.equal(remark42('zh-tw/posts/post/index.html').url, 'https://example.org/zh-tw/posts/post/');
-    assert.equal(remark42('pt-br/posts/post/index.html').locale, 'pt-BR');
-    assert.equal(remark42('hi/posts/post/index.html').locale, 'en');
+    for (const [lang, locale] of Object.entries(expected)) {
+      const prefix = lang === 'fr' ? '' : `${lang}/`;
+      assert.equal(remark42(`${prefix}posts/post/index.html`).locale, locale, lang);
+    }
+    assert.equal(remark42('zh-hk/posts/post/index.html').url, 'https://example.org/zh-hk/posts/post/');
+    // The locale option wins.
+    assert.equal(remark42('posts/locale/index.html').locale, 'ja');
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

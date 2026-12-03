@@ -307,7 +307,7 @@
                 <div id="remark42" class="comment"></div>
                 {{- /* The remark_config of Remark42, with the theme set by the script. Remark42 keeps the comments */ -}}
                 {{- /* of a page by its URL, so each translation of a page has its own comments. */ -}}
-                {{- $config := dict "host" $host "site_id" ($remark42.siteId | default "remark" | printf "%v") "url" .Permalink "locale" ($remark42.locale | default (T "remark42Locale") | printf "%v") -}}
+                {{- $config := dict "host" $host "site_id" ($remark42.siteId | default "remark" | printf "%v") "url" .Permalink "locale" ($remark42.locale | default (partialCached "function/remark42-locale.html" .Site .Site.Language.Lang) | printf "%v") -}}
                 {{- with .Title -}}
                     {{- $config = dict "page_title" (plainify . | htmlUnescape) | merge $config -}}
                 {{- end -}}

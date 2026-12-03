@@ -18,8 +18,8 @@ This file starts at 0.4.0. Older releases are described on the
 ### Added
 
 - Remark42 comments: `type = "remark42"` with the `host` of a self-hosted
-  [Remark42](https://remark42.com/) server loads `web/embed.mjs` from that
-  server and shows the comments of the page, kept by its permalink. The
+  [Remark42](https://remark42.com/) server (1.17.0 or later) loads
+  `web/embed.mjs` from that server and shows the comments of the page, kept by its permalink. The
   comments follow the light or dark theme of the site, also when it switches,
   and are shown in the language of the page when Remark42 has a translation
   for it. `siteId` (`remark` by default), `locale`, `maxShownComments`,

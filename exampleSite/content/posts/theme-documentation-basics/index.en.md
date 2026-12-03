@@ -1182,7 +1182,7 @@ A URL that is not the http(s) URL of a server (with no user, query or fragment) 
 {{< admonition tip "Remark42 comments" >}}
 {{< version 0.4.3 >}}
 
-[Remark42](https://remark42.com/) is an open source comment server that you run yourself.
+[Remark42](https://remark42.com/) is an open source comment server that you run yourself (version 1.17.0 or later).
 It can import comments from Disqus, WordPress and Commento.
 Set the URL of your server (its `REMARK_URL`), and its `SITE` if that is not the default `remark`.
 If the server sets `ALLOWED_HOSTS`, it must include the domain of your site.
@@ -1198,6 +1198,7 @@ If the server sets `ALLOWED_HOSTS`, it must include the domain of your site.
 
 The theme loads `web/embed.mjs` from that URL, which shows the comments in an iframe,
 so the browser of each visitor connects to your Remark42 server.
+Remark42 serves `web/embed.mjs` since 1.17.0; an older server, or a proxy or CDN that only serves `web/embed.js`, shows no comments.
 Remark42 keeps the comments of a page by its permalink, so each translation of a page has its own comments.
 The comments follow the theme of the site, also when it switches.
 With `locale` empty, Remark42 uses the language of the page, and English if it does not support that language.

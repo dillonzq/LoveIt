@@ -84,9 +84,6 @@ other = "ko"
 [twikooLang]
 other = "ko-KR"
 
-[remark42Locale]
-other = "ko"
-
 [mastodonPrompt]
 other = "Mastodon 또는 다른 연합우주 계정으로 {{ .Post }}에 답글을 달면 댓글이 됩니다."
 

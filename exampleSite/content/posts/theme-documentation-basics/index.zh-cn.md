@@ -1182,7 +1182,7 @@ Comentario 3.18.0 及以上版本会在切换主题时立即重绘评论, 更早
 {{< admonition tip "Remark42 评论" >}}
 {{< version 0.4.3 >}}
 
-[Remark42](https://remark42.com/) 是一个需要你自行部署的开源评论服务器,
+[Remark42](https://remark42.com/) 是一个需要你自行部署的开源评论服务器 (1.17.0 及以上版本),
 可以导入 Disqus, WordPress 和 Commento 的评论.
 设置服务器的地址 (即其 `REMARK_URL`), 以及其 `SITE` (不是默认的 `remark` 时).
 服务器设置了 `ALLOWED_HOSTS` 时, 其中须包含你网站的域名.
@@ -1198,6 +1198,7 @@ Comentario 3.18.0 及以上版本会在切换主题时立即重绘评论, 更早
 
 主题从这个地址加载 `web/embed.mjs`, 它在 iframe 中显示评论,
 因此每位访客的浏览器都会连接你的 Remark42 服务器.
+Remark42 从 1.17.0 起提供 `web/embed.mjs`; 更早版本的服务器, 或只提供 `web/embed.js` 的代理或 CDN, 不会显示评论.
 Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言版本各有各的评论.
 评论跟随网站的主题, 切换主题时也会立即切换.
 `locale` 为空时, Remark42 使用页面的语言, 不支持该语言时使用英语.

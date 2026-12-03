@@ -734,8 +734,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         # URL of a stylesheet that overrides the Comentario styles, or "false" to load no Comentario styles
         # 覆盖 Comentario 样式的样式表地址, 或设为 "false" 不加载 Comentario 的样式
         cssOverride = ""
-      # Remark42 comment config (https://remark42.com/), needs your own Remark42 server
-      # Remark42 评论系统设置 (https://remark42.com/), 需要自托管的 Remark42 服务器
+      # Remark42 comment config (https://remark42.com/), needs your own Remark42 server, 1.17.0 or later
+      # Remark42 评论系统设置 (https://remark42.com/), 需要自托管的 Remark42 服务器, 1.17.0 及以上版本
       [params.page.comment.remark42]
         # URL of your Remark42 server (its REMARK_URL), which serves "/web/embed.mjs"
         # Remark42 服务器的地址 (即其 REMARK_URL), 它提供 "/web/embed.mjs"

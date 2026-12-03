@@ -1,0 +1,24 @@
+{{- /* The Remark42 locale of a site language: its language, or a variant of it, when Remark42 has a */ -}}
+{{- /* translation for it (https://remark42.com/docs/configuration/frontend/#locales), and "en" otherwise. */ -}}
+{{- $tag := lower (replace (partialCached "function/language.html" . .Language.Lang).locale "_" "-") -}}
+{{- $subtags := split $tag "-" -}}
+{{- $primary := index $subtags 0 -}}
+{{- $supported := slice "en" "ru" "de" "fi" "es" "tr" "bg" "uk" "pl" "vi" "be" "fr" "ja" "ko" "it" "ar" "th" "cs" "fa" "mk" "ro" "sv" "he" "nl" "is" "hu" -}}
+{{- $locale := "en" -}}
+{{- if eq $primary "zh" -}}
+    {{- /* Traditional Chinese for the script or the regions that use it, Simplified Chinese otherwise. */ -}}
+    {{- $locale = "zh" -}}
+    {{- range after 1 $subtags -}}
+        {{- if in (slice "hant" "tw" "hk" "mo") . -}}
+            {{- $locale = "zh-tw" -}}
+        {{- end -}}
+    {{- end -}}
+{{- else if eq $primary "pt" -}}
+    {{- /* Remark42 has one Portuguese translation, Brazilian Portuguese. */ -}}
+    {{- $locale = "pt-BR" -}}
+{{- else if eq $primary "iw" -}}
+    {{- $locale = "he" -}}
+{{- else if in $supported $primary -}}
+    {{- $locale = $primary -}}
+{{- end -}}
+{{- return $locale -}}

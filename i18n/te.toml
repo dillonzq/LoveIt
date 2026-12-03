@@ -85,9 +85,6 @@ other = "en"
 [twikooLang]
 other = "en"
 
-[remark42Locale]
-other = "en"
-
 [mastodonPrompt]
 other = "వ్యాఖ్యానించడానికి Mastodon లేదా మరొక ఫెడివర్స్ ఖాతా నుండి {{ .Post }} ప్రత్యుత్తరం ఇవ్వండి."
 
