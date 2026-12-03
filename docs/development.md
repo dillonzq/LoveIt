@@ -211,7 +211,8 @@ npm run metrics:compare -- --baseline path/to/master/summary.json
 
 `npm run metrics` builds the example site into `build/metrics/site` twice, from
 empty caches and again with them warm, and records the build time Hugo reports.
-It then serves the output locally with gzip and runs Lighthouse CI
+It then serves the output locally with brotli (gzip for clients without it)
+and runs Lighthouse CI
 (`lighthouserc.json`, three runs) on the home page and an article twice: with
 Lighthouse's mobile defaults and with its desktop preset
 (`build/metrics/lighthouse-desktop`). It runs `@axe-core/playwright` on the
