@@ -69,6 +69,7 @@ math:
 * :(far fa-comments): **Twikoo** comment system supported by [Twikoo](https://twikoo.js.org/)
 * :(fab fa-mastodon): **Mastodon** comments: the replies to a post on [Mastodon](https://joinmastodon.org/) or another Fediverse server
 * :(fas fa-comment-dots): **Comentario** comment system supported by [Comentario](https://comentario.app/)
+* :(fas fa-comment-dots): **Remark42** comment system supported by [Remark42](https://remark42.com/)
 
 ### Extended Features
 

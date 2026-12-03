@@ -721,7 +721,7 @@ enableEmoji = true
       enable = false
       # {{< version 0.4.3 >}} 页面使用的评论系统, 见下文 "每个页面一个评论系统"
       # 可选 "disqus", "gitalk", "valine", "facebook", "telegram", "commento", "utterances",
-      # "giscus", "waline", "twikoo", "mastodon" 和 "comentario"; 为空时不显示评论
+      # "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
       # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = ""
       # {{< link "https://disqus.com/" Disqus >}} 评论系统设置
@@ -841,6 +841,24 @@ enableEmoji = true
         noFonts = true
         # 覆盖 Comentario 样式的样式表地址, 或设为 "false" 不加载 Comentario 的样式
         cssOverride = ""
+      # {{< version 0.4.3 >}} {{< link "https://remark42.com/" "Remark42" >}} 评论系统设置, 见下文 "Remark42 评论"
+      [params.page.comment.remark42]
+        # Remark42 服务器的地址 (即其 REMARK_URL), 它提供 "/web/embed.mjs"
+        host = ""
+        # 站点 ID, 即服务器的 SITE, 为空时使用 Remark42 的默认值 "remark"
+        siteId = ""
+        # 为空时使用页面的语言
+        locale = ""
+        # 初始显示的顶层评论数, 为 0 时使用 Remark42 的默认值
+        maxShownComments = 0
+        # 允许读者通过邮件订阅回复
+        showEmailSubscription = true
+        # 允许读者通过 RSS 订阅评论
+        showRssSubscription = true
+        # 隐藏格式工具栏和预览按钮
+        simpleView = false
+        # 隐藏带有 Remark42 链接的页脚
+        noFooter = false
     # {{< version 0.2.7 >}} 第三方库配置
     [params.page.library]
       [params.page.library.css]
@@ -1158,6 +1176,32 @@ Comentario 按页面 URL 的路径保存评论, 因此同一页面的不同语�
 元素的 `theme` 属性跟随网站的主题.
 Comentario 3.18.0 及以上版本会在切换主题时立即重绘评论, 更早版本的服务器需要刷新页面后才显示新的主题.
 `lang` 为空时, Comentario 使用页面的语言, 不支持该语言时使用英语.
+地址不是服务器的 http(s) 地址 (或带有用户名, 查询参数或片段) 时, 构建时会输出警告, 页面不显示评论.
+{{< /admonition >}}
+
+{{< admonition tip "Remark42 评论" >}}
+{{< version 0.4.3 >}}
+
+[Remark42](https://remark42.com/) 是一个需要你自行部署的开源评论服务器 (1.17.0 及以上版本),
+可以导入 Disqus, WordPress 和 Commento 的评论.
+设置服务器的地址 (即其 `REMARK_URL`), 以及其 `SITE` (不是默认的 `remark` 时).
+服务器设置了 `ALLOWED_HOSTS` 时, 其中须包含你网站的域名.
+
+```toml
+[params.page.comment]
+  enable = true
+  type = "remark42"
+  [params.page.comment.remark42]
+    host = "https://remark42.example.com"
+    siteId = "remark"
+```
+
+主题从这个地址加载 `web/embed.mjs`, 它在 iframe 中显示评论,
+因此每位访客的浏览器都会连接你的 Remark42 服务器.
+Remark42 从 1.17.0 起提供 `web/embed.mjs`; 更早版本的服务器, 或只提供 `web/embed.js` 的代理或 CDN, 不会显示评论.
+Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言版本各有各的评论.
+评论跟随网站的主题, 切换主题时也会立即切换.
+`locale` 为空时, Remark42 使用页面的语言, 不支持该语言时使用英语.
 地址不是服务器的 http(s) 地址 (或带有用户名, 查询参数或片段) 时, 构建时会输出警告, 页面不显示评论.
 {{< /admonition >}}
 

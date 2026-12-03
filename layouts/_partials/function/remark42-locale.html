@@ -1,0 +1,49 @@
+{{- /* The Remark42 locale of a site language: its language, or a variant of it, when Remark42 has a */ -}}
+{{- /* translation for it (https://remark42.com/docs/configuration/frontend/#locales), and "en" otherwise. */ -}}
+{{- $tag := lower (replace (partialCached "function/language.html" . .Language.Lang).locale "_" "-") -}}
+{{- $subtags := split $tag "-" -}}
+{{- $primary := index $subtags 0 -}}
+{{- $supported := slice "en" "ru" "de" "fi" "es" "tr" "bg" "uk" "pl" "vi" "be" "fr" "ja" "ko" "it" "ar" "th" "cs" "fa" "mk" "ro" "sv" "he" "nl" "is" "hu" -}}
+{{- $locale := "en" -}}
+{{- if eq $primary "zh" -}}
+    {{- /* Traditional Chinese for its script, or without a script for the regions that use it; */ -}}
+    {{- /* Simplified Chinese otherwise. */ -}}
+    {{- $locale = "zh" -}}
+    {{- /* The script and the region come before the first singleton, which starts an extension or private use. */ -}}
+    {{- $rest := slice -}}
+    {{- $done := false -}}
+    {{- range after 1 $subtags -}}
+        {{- if eq (len .) 1 -}}
+            {{- $done = true -}}
+        {{- end -}}
+        {{- if not $done -}}
+            {{- $rest = $rest | append . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- /* A script is the four-letter subtag (zh-Hans-HK and zh-Latn-HK are not Traditional Chinese). */ -}}
+    {{- $script := "" -}}
+    {{- range $rest -}}
+        {{- if findRE `^[a-z]{4}$` . -}}
+            {{- $script = . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $script -}}
+        {{- if eq $script "hant" -}}
+            {{- $locale = "zh-tw" -}}
+        {{- end -}}
+    {{- else -}}
+        {{- range $rest -}}
+            {{- if in (slice "tw" "hk" "mo") . -}}
+                {{- $locale = "zh-tw" -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- else if eq $primary "pt" -}}
+    {{- /* Remark42 has one Portuguese translation, Brazilian Portuguese. */ -}}
+    {{- $locale = "pt-BR" -}}
+{{- else if eq $primary "iw" -}}
+    {{- $locale = "he" -}}
+{{- else if in $supported $primary -}}
+    {{- $locale = $primary -}}
+{{- end -}}
+{{- return $locale -}}

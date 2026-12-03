@@ -272,19 +272,8 @@
         {{- $comentario := $comment.comentario | default dict -}}
         {{- if eq $type "comentario" -}}
             {{- /* A URL that does not parse warns like any other bad URL. */ -}}
-            {{- $raw := $comentario.url | default "" -}}
-            {{- $url := dict -}}
-            {{- with try (urls.Parse $raw) -}}
-                {{- if not .Err -}}
-                    {{- $url = .Value -}}
-                {{- end -}}
-            {{- end -}}
-            {{- /* Browsers load no script from a port outside 1 to 65535 (urls.Parse only checks for digits). */ -}}
-            {{- $port := strings.TrimLeft "0" ($url.Port | default "") -}}
-            {{- $portValid := or (not $url.Port) (and $port (le (len $port) 5) (le (int $port) 65535)) -}}
-            {{- /* Host would accept a port alone (https://:8443). A literal ? or # starts a query or a fragment, */ -}}
-            {{- /* even an empty one, that the script URL would drop; %3F and %23 in the path are kept. */ -}}
-            {{- if and (in (slice "https" "http") $url.Scheme) $url.Hostname $portValid (not $url.User) (not (findRE `[?#]` $raw)) -}}
+            {{- $server := partial "function/server-url.html" $comentario.url -}}
+            {{- if $server -}}
                 <div id="comentario" class="comment">
                     {{- /* The theme attribute follows the site theme; the script sets it before Comentario starts. */ -}}
                     <comentario-comments
@@ -296,7 +285,7 @@
                         {{- with $comentario.cssOverride }} css-override="{{ . }}"{{ end -}}
                     ></comentario-comments>
                 </div>
-                {{- $source := printf "%v://%v%v/comentario.js" $url.Scheme $url.Host (strings.TrimSuffix "/" $url.EscapedPath) -}}
+                {{- $source := printf "%v/comentario.js" $server -}}
                 {{- $commentConfig = dict "source" $source | dict "comentario" | merge $commentConfig -}}
                 <noscript>
                     Please enable JavaScript to view the comments powered by <a href="https://comentario.app/">Comentario</a>.
@@ -306,6 +295,45 @@
                 {{- /* It does not quote the URL either, which could hold a password or a token. An empty URL warns */ -}}
                 {{- /* in function/comment.html. */ -}}
                 {{- warnidf "loveit-comentario-url" "The Comentario server URL (comment.comentario.url) is not the http(s) URL of a server with no user, query or fragment, such as https://comments.example.com. The Comentario comments are not shown on the pages that use it." -}}
+            {{- end -}}
+        {{- end -}}
+
+        {{- /* Remark42 Comment System: the embed widget of a self-hosted Remark42 server */ -}}
+        {{- $remark42 := $comment.remark42 | default dict -}}
+        {{- if eq $type "remark42" -}}
+            {{- $host := partial "function/server-url.html" $remark42.host -}}
+            {{- if $host -}}
+                {{- /* Remark42 shows the comments in an iframe that it adds to the element with the id "remark42". */ -}}
+                <div id="remark42" class="comment"></div>
+                {{- /* The remark_config of Remark42, with the theme set by the script. Remark42 keeps the comments */ -}}
+                {{- /* of a page by its URL, so each translation of a page has its own comments. */ -}}
+                {{- $config := dict "host" $host "site_id" ($remark42.siteId | default "remark" | printf "%v") "url" .Permalink "locale" ($remark42.locale | default (partialCached "function/remark42-locale.html" .Site .Site.Language.Lang) | printf "%v") -}}
+                {{- with .Title -}}
+                    {{- $config = dict "page_title" (plainify . | htmlUnescape) | merge $config -}}
+                {{- end -}}
+                {{- with $remark42.maxShownComments -}}
+                    {{- $config = dict "max_shown_comments" (int .) | merge $config -}}
+                {{- end -}}
+                {{- if eq $remark42.showEmailSubscription false -}}
+                    {{- $config = dict "show_email_subscription" false | merge $config -}}
+                {{- end -}}
+                {{- if eq $remark42.showRssSubscription false -}}
+                    {{- $config = dict "show_rss_subscription" false | merge $config -}}
+                {{- end -}}
+                {{- if eq $remark42.simpleView true -}}
+                    {{- $config = dict "simple_view" true | merge $config -}}
+                {{- end -}}
+                {{- if eq $remark42.noFooter true -}}
+                    {{- $config = dict "no_footer" true | merge $config -}}
+                {{- end -}}
+                {{- $commentConfig = dict "remark42" $config | merge $commentConfig -}}
+                <noscript>
+                    Please enable JavaScript to view the comments powered by <a href="https://remark42.com/">Remark42</a>.
+                </noscript>
+            {{- else -}}
+                {{- /* Like the Comentario URL, the message names no page and does not quote the URL. An empty URL */ -}}
+                {{- /* warns in function/comment.html. */ -}}
+                {{- warnidf "loveit-remark42-host" "The Remark42 server URL (comment.remark42.host) is not the http(s) URL of a server with no user, query or fragment, such as https://remark42.example.com. The Remark42 comments are not shown on the pages that use it." -}}
             {{- end -}}
         {{- end -}}
     </div>

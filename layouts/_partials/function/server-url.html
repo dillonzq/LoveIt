@@ -1,0 +1,33 @@
+{{- /* The URL of a self-hosted comment server, such as Comentario or Remark42, which the page loads a script from: */ -}}
+{{- /* the scheme, host and path of an http(s) URL with no user, query or fragment, without the trailing slash */ -}}
+{{- /* of its path; "" when the URL is not one. */ -}}
+{{- $raw := . | default "" | printf "%v" -}}
+{{- /* A URL that does not parse (such as one with a bad %-escape) is not one. */ -}}
+{{- $url := dict -}}
+{{- with try (urls.Parse $raw) -}}
+    {{- if not .Err -}}
+        {{- $url = .Value -}}
+    {{- end -}}
+{{- end -}}
+{{- /* Browsers load no script from a port outside 1 to 65535 (urls.Parse only checks for digits). */ -}}
+{{- $port := strings.TrimLeft "0" ($url.Port | default "") -}}
+{{- $portValid := or (not $url.Port) (and $port (le (len $port) 5) (le (int $port) 65535)) -}}
+{{- /* Browsers read a host name whose last label is a number as an IPv4 address, and refuse it when it */ -}}
+{{- /* is not one (https://256.1.1.1); only the dotted-decimal form, without leading zeros, is accepted here. */ -}}
+{{- /* They read fullwidth and ideographic dots as dots, and fullwidth digits and letters as ASCII ones, so */ -}}
+{{- /* a label with those is a number as well, which is refused. A trailing dot is ignored. */ -}}
+{{- $hostname := $url.Hostname | default "" -}}
+{{- $name := strings.TrimSuffix "." (replaceRE `[．。｡]` "." $hostname) -}}
+{{- $label := index (last 1 (split $name ".")) 0 -}}
+{{- $hostValid := true -}}
+{{- if and (not (strings.Contains $hostname ":")) (findRE `^([0-9０-９]+|[0０][xXｘＸ][0-9a-fA-F０-９ａ-ｆＡ-Ｆ]*)$` $label) -}}
+    {{- $octet := `(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])` -}}
+    {{- $hostValid = findRE (printf `^%v(\.%v){3}$` $octet $octet) $name -}}
+{{- end -}}
+{{- /* Host would accept a port alone (https://:8443). A literal ? or # starts a query or a fragment, */ -}}
+{{- /* even an empty one, that the script URL would drop; %3F and %23 in the path are kept. */ -}}
+{{- $server := "" -}}
+{{- if and (in (slice "https" "http") $url.Scheme) $url.Hostname $hostValid $portValid (not $url.User) (not (findRE `[?#]` $raw)) -}}
+    {{- $server = printf "%v://%v%v" $url.Scheme $url.Host (strings.TrimSuffix "/" $url.EscapedPath) -}}
+{{- end -}}
+{{- return $server -}}

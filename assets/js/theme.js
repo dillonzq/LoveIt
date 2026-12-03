@@ -27,6 +27,7 @@ const features = [
     { name: 'twikoo', when: comment('twikoo'), load: () => import('./features/comment/twikoo.js') },
     { name: 'mastodon', when: comment('mastodon'), load: () => import('./features/comment/mastodon.js') },
     { name: 'comentario', when: comment('comentario'), load: () => import('./features/comment/comentario.js') },
+    { name: 'remark42', when: comment('remark42'), load: () => import('./features/comment/remark42.js') },
 ];
 
 let started = false;

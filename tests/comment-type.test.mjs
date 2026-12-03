@@ -50,7 +50,7 @@ function build(name, comment, pages, systemOptions = options) {
 const config = html => JSON.parse(html.match(/window\.config=(\{.*?\});/s)[1]);
 // The comment systems on a page: their containers, and those that get a configuration.
 const systems = html => ({
-  containers: [...html.matchAll(/<div id="?(disqus_thread|gitalk|valine|fb-root|telegram-comments|commento|utterances|giscus|waline|tcomment|mastodon|comentario)"? class="?comment"?/g)].map(match => match[1]),
+  containers: [...html.matchAll(/<div id="?(disqus_thread|gitalk|valine|fb-root|telegram-comments|commento|utterances|giscus|waline|tcomment|mastodon|comentario|remark42)"? class="?comment"?/g)].map(match => match[1]),
   config: Object.keys(config(html).comment ?? {}),
 });
 const count = (text, search) => text.split(search).length - 1;
@@ -160,10 +160,11 @@ test('a page without the URL of a Mastodon post has no comments section', () => 
   assert.deepEqual(systems(html('post')), { containers: ['mastodon'], config: ['mastodon'] });
 });
 
-test('Twikoo without envId and Comentario without url warn once and leave no comments section', () => {
-  for (const type of ['twikoo', 'comentario']) {
+test('Twikoo without envId, and Comentario and Remark42 without url, warn once and leave no comments section', () => {
+  const ids = { twikoo: 'twikoo-envid', comentario: 'comentario-url', remark42: 'remark42-host' };
+  for (const [type, id] of Object.entries(ids)) {
     const { output, html } = build(`missing-${type}`, `enable = true\ntype = "${type}"`, { first: '', second: '' });
-    assert.equal(count(output, `'loveit-${type === 'twikoo' ? 'twikoo-envid' : 'comentario-url'}'`), 1, output);
+    assert.equal(count(output, `'loveit-${id}'`), 1, output);
     for (const page of ['first', 'second']) assert.doesNotMatch(html(page), /id="?comments"?/, `${type} ${page}`);
   }
 });

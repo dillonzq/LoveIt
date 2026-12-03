@@ -1611,6 +1611,51 @@ test('Comentario loads the script of its server once and its theme follows the s
   expect(errors).toEqual([]);
 });
 
+test('Remark42 loads the embed script of its server once and its theme follows the site theme', async ({ page }) => {
+  const errors = [];
+  const requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  // A stand-in for embed.mjs: it records remark_config as it starts and the themes it is given afterwards.
+  await page.route(/^https:\/\/remark42\.test\//, route => {
+    requests.push(new URL(route.request().url()).pathname);
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `window.remark42Start = structuredClone(window.remark_config);
+        window.remark42Themes = [];
+        window.REMARK42 = { changeTheme: theme => window.remark42Themes.push(theme) };
+        window.dispatchEvent(new Event('REMARK42::ready'));`,
+    });
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/fuse/blog/remark42/');
+  await expect.poll(() => page.evaluate(() => window.remark42Start)).toEqual({
+    host: 'https://remark42.test/sub',
+    site_id: 'blog',
+    url: 'http://127.0.0.1:48137/fuse/blog/remark42/',
+    page_title: 'Remark42',
+    locale: 'fr',
+    no_footer: true,
+    components: ['embed'],
+    theme: 'light',
+  });
+  await expect(page.locator('script[src="https://remark42.test/sub/web/embed.mjs"][type="module"]')).toHaveCount(1);
+  expect(requests).toEqual(['/sub/web/embed.mjs']);
+
+  const themes = () => page.evaluate(() => window.remark42Themes.at(-1));
+  // The switch cycles auto -> light -> dark.
+  for (let i = 0; i < 3 && await page.locator('body').getAttribute('theme') !== 'dark'; i++) await page.locator('#header-desktop .theme-switch').click();
+  await expect.poll(themes).toBe('dark');
+  // In the auto mode, the theme follows the color scheme of the system.
+  for (let i = 0; i < 3 && await page.locator('body').getAttribute('cfg-theme') !== 'auto'; i++) await page.locator('#header-desktop .theme-switch').click();
+  await expect.poll(themes).toBe('light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(themes).toBe('dark');
+  expect(await page.evaluate(() => window.remark_config.theme)).toBe('dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(themes).toBe('light');
+  expect(errors).toEqual([]);
+});
+
 test('fixed buttons fade in after scrolling down and the auto header hides until scrolling up', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
