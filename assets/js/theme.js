@@ -1,33 +1,43 @@
-// Entry of the theme script, built by js.Build (layouts/_partials/assets.html) and loaded
-// as a module. The core runs on every page; each feature below has its own module under
-// features/, loaded only when the page uses the feature. The features start in this
-// order, which keeps the order the theme has always used: math is typeset before the
-// diagrams are drawn, and the TOC is placed after the content above it is laid out.
+// Entry of the theme script, built by js.Build (layouts/_partials/assets.html) and loaded as
+// a module. The core and the features most pages use (search, code blocks, the TOC) are in
+// this file. Each optional feature is a module of its own under features/, built by
+// layouts/_partials/function/theme-modules.html, which passes their URLs as LOVEIT_MODULES:
+// a page downloads one only when it uses the feature.
+//
+// The features start in this order, which keeps the order the theme has always used: math is
+// typeset before the diagrams are drawn, and the TOC is placed after the content above it is
+// laid out. A feature waits for the modules of the features before it, so the core features
+// that other scripts may expect come first: on a page without optional features before them,
+// they start before the DOMContentLoaded handlers that later scripts (the script shortcode)
+// add, as they did when the theme was a classic script.
 import Theme from './core.js';
+import initSearch from './features/search.js';
+import initCode from './features/code.js';
+import initToc from './features/toc.js';
 
 const comment = name => theme => theme.config.comment?.[name];
 
 const features = [
-    { name: 'search', when: theme => theme.config.search && document.getElementById('search-dialog'), load: () => import('./features/search.js') },
-    { name: 'gallery', when: theme => theme.config.lightgallery, load: () => import('./features/gallery.js') },
-    { name: 'code', when: () => document.querySelector('.code-block'), load: () => import('./features/code.js') },
-    { name: 'math', when: theme => theme.config.math, load: () => import('./features/math.js') },
+    { name: 'search', when: theme => theme.config.search && document.getElementById('search-dialog'), load: () => ({ default: initSearch }) },
+    { name: 'code', when: () => document.querySelector('.code-block'), load: () => ({ default: initCode }) },
+    { name: 'gallery', when: theme => theme.config.lightgallery, load: () => import(LOVEIT_MODULES['gallery']) },
+    { name: 'math', when: theme => theme.config.math, load: () => import(LOVEIT_MODULES['math']) },
     // A site's own layout can draw diagrams with the Mermaid library it loads itself.
-    { name: 'mermaid', when: theme => theme.config.mermaid || (typeof mermaid !== 'undefined' && document.querySelector('.mermaid')), load: () => import('./features/mermaid.js') },
-    { name: 'echarts', when: theme => theme.config.echarts, load: () => import('./features/echarts.js') },
-    { name: 'typeit', when: theme => theme.config.typeit, load: () => import('./features/typeit.js') },
-    { name: 'mapbox', when: theme => theme.config.mapbox, load: () => import('./features/mapbox.js') },
-    { name: 'consent', when: theme => theme.config.cookieconsent, load: () => import('./features/consent.js') },
-    { name: 'toc', when: () => document.getElementById('TableOfContents'), load: () => import('./features/toc.js') },
-    { name: 'gitalk', when: comment('gitalk'), load: () => import('./features/comment/gitalk.js') },
-    { name: 'valine', when: comment('valine'), load: () => import('./features/comment/valine.js') },
-    { name: 'utterances', when: comment('utterances'), load: () => import('./features/comment/utterances.js') },
-    { name: 'giscus', when: comment('giscus'), load: () => import('./features/comment/giscus.js') },
-    { name: 'waline', when: comment('waline'), load: () => import('./features/comment/waline.js') },
-    { name: 'twikoo', when: comment('twikoo'), load: () => import('./features/comment/twikoo.js') },
-    { name: 'mastodon', when: comment('mastodon'), load: () => import('./features/comment/mastodon.js') },
-    { name: 'comentario', when: comment('comentario'), load: () => import('./features/comment/comentario.js') },
-    { name: 'remark42', when: comment('remark42'), load: () => import('./features/comment/remark42.js') },
+    { name: 'mermaid', when: theme => theme.config.mermaid || (typeof mermaid !== 'undefined' && document.querySelector('.mermaid')), load: () => import(LOVEIT_MODULES['mermaid']) },
+    { name: 'echarts', when: theme => theme.config.echarts, load: () => import(LOVEIT_MODULES['echarts']) },
+    { name: 'typeit', when: theme => theme.config.typeit, load: () => import(LOVEIT_MODULES['typeit']) },
+    { name: 'mapbox', when: theme => theme.config.mapbox, load: () => import(LOVEIT_MODULES['mapbox']) },
+    { name: 'consent', when: theme => theme.config.cookieconsent, load: () => import(LOVEIT_MODULES['consent']) },
+    { name: 'toc', when: () => document.getElementById('TableOfContents'), load: () => ({ default: initToc }) },
+    { name: 'gitalk', when: comment('gitalk'), load: () => import(LOVEIT_MODULES['comment/gitalk']) },
+    { name: 'valine', when: comment('valine'), load: () => import(LOVEIT_MODULES['comment/valine']) },
+    { name: 'utterances', when: comment('utterances'), load: () => import(LOVEIT_MODULES['comment/utterances']) },
+    { name: 'giscus', when: comment('giscus'), load: () => import(LOVEIT_MODULES['comment/giscus']) },
+    { name: 'waline', when: comment('waline'), load: () => import(LOVEIT_MODULES['comment/waline']) },
+    { name: 'twikoo', when: comment('twikoo'), load: () => import(LOVEIT_MODULES['comment/twikoo']) },
+    { name: 'mastodon', when: comment('mastodon'), load: () => import(LOVEIT_MODULES['comment/mastodon']) },
+    { name: 'comentario', when: comment('comentario'), load: () => import(LOVEIT_MODULES['comment/comentario']) },
+    { name: 'remark42', when: comment('remark42'), load: () => import(LOVEIT_MODULES['comment/remark42']) },
 ];
 
 let started = false;

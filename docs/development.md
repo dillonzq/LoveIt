@@ -103,7 +103,7 @@ the index after editing content. Fuse works with the normal live server.
 Algolia requires an index and a search-only key; automated tests use a mock.
 
 Search implementation lives in `assets/js/search.mjs`; Hugo bundles it with
-`assets/js/theme.js` using `js.Build`.
+`assets/js/theme.js` using `js.Build`, as search is a core feature.
 
 ## Theme script
 
@@ -113,10 +113,22 @@ and the order they start in; `assets/js/core.js` holds what every page has
 (header, mobile menu, theme switch, scroll and resize events) and
 `assets/js/util.js` the shared helpers. Each feature is a module under
 `assets/js/features/` whose default export receives the core object, reads
-`theme.config` and subscribes to its event sets. The entry imports a feature
-with `import()` only when the page uses it; `js.Build` bundles every feature
-into the one file, and a feature runs only once imported. A feature that throws
-while starting is logged and the others still start. The theme starts on
+`theme.config` and subscribes to its event sets.
+
+The core features that most pages use (search, code blocks, the TOC) are
+imported statically and bundled into `js/theme.js`. Every other module under
+`assets/js/features/` is an optional feature:
+`layouts/_partials/function/theme-modules.html` builds each with `js.Build` into
+a file of its own (`js/features/gallery.js`, `js/features/comment/giscus.js`,
+...) and passes their URLs to the entry as the `LOVEIT_MODULES` define. The
+entry imports an optional feature with `import(LOVEIT_MODULES[name])` only when
+the page uses it, so other pages never download it. To make a feature core,
+import it in `theme.js` and add its name to the list in `theme-modules.html`.
+Features start in the order of the list in `theme.js`, and each waits for the
+modules of the features before it: keep the core features before the optional
+ones where the order allows, so that they start before later `DOMContentLoaded`
+handlers. A feature that fails to load or throws while starting is logged and
+the others still start. The theme starts on
 `DOMContentLoaded` from a handler that the inline config script registers
 (`window.loveitStart`) while the document is loading, so it runs before the
 handlers of classic scripts that come after the theme script, as it did when the

@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
+
+const image = path.join(root, 'exampleSite/assets/images/lighthouse-small.jpg');
+
+// Each post: its content. Only an image with a title (Markdown) or a caption (shortcode)
+// links to the gallery.
+const posts = {
+  captioned: '![Lighthouse](lighthouse.jpg "The lighthouse")',
+  shortcode: '{{< image src="lighthouse.jpg" caption="The lighthouse" >}}',
+  plain: '![Lighthouse](lighthouse.jpg)',
+  unlinked: '{{< image src="lighthouse.jpg" caption="The lighthouse" linked=false >}}',
+  text: 'Text only.',
+};
+
+function build(binary, site, config = []) {
+  for (const [name, content] of Object.entries(posts)) {
+    const directory = path.join(site, 'content/posts', name);
+    mkdirSync(directory, { recursive: true });
+    copyFileSync(image, path.join(directory, 'lighthouse.jpg'));
+    writeFileSync(path.join(directory, 'index.md'), `---\ntitle: ${name}\ndate: 2025-01-01\n---\n\n${content}\n`);
+  }
+  writeFileSync(path.join(site, 'hugo.toml'), [
+    'baseURL = "https://example.org/blog/"',
+    `theme = ${JSON.stringify(path.basename(root))}`,
+    `themesDir = ${JSON.stringify(path.dirname(root))}`,
+    '[params]',
+    ...config,
+    '[params.page]',
+    'lightgallery = true',
+    '[params.page.share]',
+    'enable = true',
+    'X = true',
+  ].join('\n'));
+  return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
+}
+
+const read = (site, page) => readFileSync(path.join(site, 'public', page, 'index.html'), 'utf8');
+const themeScript = html => html.match(/<script src="([^"]*\/js\/theme\.[^"]*)"[^>]*>/);
+
+test('lightGallery and Sharer.js load only on the pages that use them', async t => {
+  const { binary } = await getHugo();
+  const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-optional-'));
+  t.after(() => rmSync(site, { recursive: true, force: true }));
+  const result = build(binary, site);
+  assert.equal(result.status, 0, result.stderr);
+
+  for (const name of Object.keys(posts)) {
+    const html = read(site, `posts/${name}`);
+    const gallery = ['captioned', 'shortcode'].includes(name);
+    assert.equal(html.includes('class="lightgallery"'), gallery, `${name}: gallery link`);
+    assert.equal(html.includes('lightgallery.min.js'), gallery, `${name}: lightGallery script`);
+    assert.equal(html.includes('lightgallery-bundle.min.css'), gallery, `${name}: lightGallery style`);
+    assert.equal(/"lightgallery":true/.test(html), gallery, `${name}: lightGallery config`);
+    // Every post has share buttons.
+    assert.match(html, /data-sharer="x"/, `${name}: share buttons`);
+    assert.match(html, /sharer\.min\.js/, `${name}: Sharer.js`);
+  }
+  // The home page shows the summaries: lightGallery for their gallery links, no share buttons.
+  const home = read(site, '');
+  assert.match(home, /class="lightgallery"/);
+  assert.match(home, /lightgallery\.min\.js/);
+  assert.doesNotMatch(home, /sharer\.min\.js/);
+  // The list of the section shows no content: neither, although the site enables both.
+  assert.doesNotMatch(read(site, 'posts'), /lightgallery|sharer\.min\.js/);
+});
+
+test('the theme script imports the module of an optional feature only by its URL', async t => {
+  const { binary } = await getHugo();
+  for (const [label, config, name] of [
+    ['without fingerprint', [], /^gallery\.js$/],
+    ['with fingerprint', ['fingerprint = "sha384"'], /^gallery\.[0-9a-f]{32}\.js$/],
+  ]) {
+    const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-modules-'));
+    t.after(() => rmSync(site, { recursive: true, force: true }));
+    const result = build(binary, site, config);
+    assert.equal(result.status, 0, result.stderr);
+    const html = read(site, 'posts/captioned');
+    const [, src] = themeScript(html) ?? [];
+    assert.ok(src, `${label}: theme script`);
+    const theme = readFileSync(path.join(site, 'public', new URL(src, 'https://example.org/').pathname.replace(/^\/blog\//, '')), 'utf8');
+    // The core holds no code of the optional features, only the URLs of their modules.
+    assert.doesNotMatch(theme, /lightGallery\(|cookieconsent\.initialise|renderMathInElement/, label);
+    const modules = path.join(site, 'public/js/features');
+    const gallery = readdirSync(modules).find(file => file.startsWith('gallery.'));
+    assert.match(gallery ?? '', name, label);
+    assert.ok(theme.includes(`"/blog/js/features/${gallery}"`), `${label}: URL of the gallery module`);
+    assert.match(readFileSync(path.join(modules, gallery), 'utf8'), /lightGallery\(/, label);
+    assert.ok(existsSync(path.join(modules, 'comment')), `${label}: comment modules`);
+    // The core features are part of the theme script, not modules of their own.
+    for (const core of ['search', 'code', 'toc']) {
+      assert.ok(!readdirSync(modules).some(file => file.startsWith(`${core}.`)), `${label}: ${core}`);
+    }
+    if (config.length) assert.match(html, /<script src="[^"]*\/js\/theme\.[0-9a-f]{96}\.js" type="module" integrity="sha384-/, label);
+  }
+});

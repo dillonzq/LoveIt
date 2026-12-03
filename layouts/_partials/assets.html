@@ -74,8 +74,8 @@
     {{- $config = dict "twemoji" true | merge $config -}}
 {{- end -}}
 
-{{- /* lightgallery */ -}}
-{{- if $params.lightgallery -}}
+{{- /* lightgallery, only on pages whose content (or a summary on the home page) links images to the gallery */ -}}
+{{- if $params.lightgallery | and (or $contentAssets.lightgallery $this.lightgallery) -}}
     {{- $source := $cdn.lightgalleryCSS | default "lib/lightgallery/css/lightgallery-bundle.min.css" -}}
     {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
     {{- if not $cdn.lightgalleryCSS -}}
@@ -90,8 +90,8 @@
     {{- $config = dict "lightgallery" true | merge $config -}}
 {{- end -}}
 
-{{- /* Sharer.js */ -}}
-{{- if $params.share.enable -}}
+{{- /* Sharer.js, only on pages with share buttons (plugin/share.html) */ -}}
+{{- if $this.share -}}
     {{- $source := $cdn.sharerJS | default "lib/sharer/sharer.min.js" -}}
     {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
 {{- end -}}
@@ -283,8 +283,11 @@
 {{- $start := `if(document.readyState==="loading"){window.loveitStart=null;document.addEventListener("DOMContentLoaded",function(){var s=window.loveitStart;window.loveitStart=true;if(typeof s==="function")s()})}else window.loveitStart=true;` -}}
 {{- printf "window.config=%s;%s" ($config | jsonify) $start | dict "Content" | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
 
-{{- /* Theme script: the core and the feature modules (assets/js/features) in one module script. */ -}}
-{{- dict "Source" "js/theme.js" "JSBuild" true "Module" true "Minify" true "TargetPath" "js/theme.js" "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
+{{- /* Theme script: the core and the features most pages use in one module script, which imports */ -}}
+{{- /* the module of an optional feature (assets/js/features) only on a page that uses it. */ -}}
+{{- $modules := partialCached "function/theme-modules.html" ($fingerprint | default "") ($fingerprint | default "") -}}
+{{- $defines := dict "LOVEIT_MODULES" ($modules | jsonify) -}}
+{{- dict "Source" "js/theme.js" "JSBuild" true "Module" true "Minify" true "Defines" $defines "TargetPath" "js/theme.js" "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
 
 {{- with $scriptArr -}}
     {{- delimit . "\n" | dict "Content" | dict "Scratch" $.Scratch "Data" | partial "scratch/script.html" -}}

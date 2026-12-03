@@ -120,6 +120,20 @@ This file starts at 0.4.0. Older releases are described on the
   development build no longer publishes a source map of the APlayer dark
   style. A site that overrides one of the `.scss` files needs to override the
   `.css` file instead.
+- The theme script loads the code of an optional feature only on the pages
+  that use it. `js/theme.js` holds the core and the features most pages use
+  (search, code blocks, the TOC); lightGallery, KaTeX, Mermaid, ECharts,
+  TypeIt, Mapbox, Cookie Consent and each comment system are modules of their
+  own under `js/features/`, which `js/theme.js` imports with `import()` when
+  the page uses the feature. `js/theme.js` of the example site shrinks from
+  34.6 KB (12.2 KB gzip) to 20.1 KB (7.0 KB gzip). With `params.fingerprint`,
+  the module files carry an MD5 hash in their names: `import()` checks no
+  integrity, so the hash serves the cache only.
+- lightGallery (its scripts and style) loads only on pages whose content links
+  an image to the gallery, and on the home page when a summary does, instead
+  of on every page where `lightgallery` is on. Sharer.js loads only on pages
+  with share buttons instead of on every page where `share.enable` is on, such
+  as the home page and lists.
 - Code blocks hide their line numbers by default: `lineNos` under
   `params.page.code` defaults to `false` instead of `true`, in the theme and
   in the example site. Readers can still show them with the button in the
