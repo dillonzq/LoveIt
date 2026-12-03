@@ -16,6 +16,7 @@ const valid = {
   dot: ['https://remark42.example./', 'https://remark42.example.'],
   // A last label that is not a number is part of a domain name.
   'not-hex': ['https://remark42.0x1g', 'https://remark42.0x1g'],
+  'ipv4-dot': ['http://192.168.0.1.:8080', 'http://192.168.0.1.:8080'],
 };
 const invalid = {
   ftp: 'ftp://remark42.example',
@@ -30,6 +31,9 @@ const invalid = {
   'bad-ipv4': 'https://256.1.1.1',
   'ipv4-label': 'https://remark42.123',
   'hex-label': 'https://remark42.0x1f',
+  // Browsers read fullwidth digits and dots as ASCII ones.
+  fullwidth: 'https://256.1.1.１',
+  'fullwidth-dot': 'https://256．1．1．1',
 };
 
 const front = (title, comment) => `---\ntitle: ${JSON.stringify(title)}\ndate: 2025-01-01\n${comment ? `comment:\n${comment}` : ''}---\n\nText.\n`;

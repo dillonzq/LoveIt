@@ -14,12 +14,15 @@
 {{- $portValid := or (not $url.Port) (and $port (le (len $port) 5) (le (int $port) 65535)) -}}
 {{- /* Browsers read a host name whose last label is a number as an IPv4 address, and refuse it when it */ -}}
 {{- /* is not one (https://256.1.1.1); only the dotted-decimal form, without leading zeros, is accepted here. */ -}}
+{{- /* They read fullwidth and ideographic dots as dots, and fullwidth digits and letters as ASCII ones, so */ -}}
+{{- /* a label with those is a number as well, which is refused. A trailing dot is ignored. */ -}}
 {{- $hostname := $url.Hostname | default "" -}}
-{{- $label := index (last 1 (split (strings.TrimSuffix "." $hostname) ".")) 0 -}}
+{{- $name := strings.TrimSuffix "." (replaceRE `[．。｡]` "." $hostname) -}}
+{{- $label := index (last 1 (split $name ".")) 0 -}}
 {{- $hostValid := true -}}
-{{- if and (not (strings.Contains $hostname ":")) (findRE `^([0-9]+|0[xX][0-9a-fA-F]*)$` $label) -}}
+{{- if and (not (strings.Contains $hostname ":")) (findRE `^([0-9０-９]+|[0０][xXｘＸ][0-9a-fA-F０-９ａ-ｆＡ-Ｆ]*)$` $label) -}}
     {{- $octet := `(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])` -}}
-    {{- $hostValid = findRE (printf `^%v(\.%v){3}$` $octet $octet) $hostname -}}
+    {{- $hostValid = findRE (printf `^%v(\.%v){3}$` $octet $octet) $name -}}
 {{- end -}}
 {{- /* Host would accept a port alone (https://:8443). A literal ? or # starts a query or a fragment, */ -}}
 {{- /* even an empty one, that the script URL would drop; %3F and %23 in the path are kept. */ -}}
