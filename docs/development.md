@@ -123,7 +123,9 @@ a file of its own (`js/features/gallery.js`, `js/features/comment/giscus.js`,
 ...) and passes their URLs to the entry as the `LOVEIT_MODULES` define. The
 entry imports an optional feature with `import(LOVEIT_MODULES[name])` only when
 the page uses it, so other pages never download it. To make a feature core,
-import it in `theme.js` and add its name to the list in `theme-modules.html`.
+import it in `theme.js`, change its `load` to return the import as the default
+export (`load: () => ({ default: initGallery })`, as for `search`), and add its
+name to the list in `theme-modules.html`.
 Features start in the order of the list in `theme.js`, and each waits for the
 modules of the features before it: keep the core features before the optional
 ones where the order allows, so that they start before later `DOMContentLoaded`
@@ -133,6 +135,20 @@ the others still start. The theme starts on
 (`window.loveitStart`) while the document is loading, so it runs before the
 handlers of classic scripts that come after the theme script, as it did when the
 theme script was classic.
+
+Optional libraries load only where a page asks for them. A template that
+renders content for a library sets a flag in the page store, as
+`layouts/_markup/render-image.html` and the `image` shortcode do for
+lightGallery:
+
+```go-html-template
+{{- .Page.Store.SetInMap "contentAssets" "lightgallery" true -}}
+```
+
+`layouts/_partials/assets.html` reads these flags (`lightgallery`, `mermaid`,
+`echarts`, `mapbox`, `music`). A site's own render hook or template that writes
+`<a class="lightgallery">` must set the flag too, else the page loads neither
+lightGallery nor the gallery feature and the links stay plain image links.
 
 ## Theme version
 

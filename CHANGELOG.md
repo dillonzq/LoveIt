@@ -133,7 +133,10 @@ This file starts at 0.4.0. Older releases are described on the
   an image to the gallery, and on the home page when a summary does, instead
   of on every page where `lightgallery` is on. Sharer.js loads only on pages
   with share buttons instead of on every page where `share.enable` is on, such
-  as the home page and lists.
+  as the home page and lists. A site's own render hook or template that writes
+  `<a class="lightgallery">` sets
+  `.Page.Store.SetInMap "contentAssets" "lightgallery" true`, as the theme's
+  image render hook does (see `docs/development.md`).
 - Code blocks hide their line numbers by default: `lineNos` under
   `params.page.code` defaults to `false` instead of `true`, in the theme and
   in the example site. Readers can still show them with the button in the
