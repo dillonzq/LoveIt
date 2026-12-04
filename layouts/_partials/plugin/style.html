@@ -24,7 +24,11 @@
             {{- /* Compile now, so an error, such as a missing Dart Sass, also says why the theme compiles it. */ -}}
             {{- with try (partial "function/sass.html" $resource) -}}
                 {{- with .Err -}}
-                    {{- errorf "LoveIt compiles %s with Dart Sass (https://gohugo.io/functions/css/sass/#dart-sass) because %s, and it failed: %v" $.Path $.Why . -}}
+                    {{- $because := "" -}}
+                    {{- with $.Why -}}
+                        {{- $because = printf " because %s" . -}}
+                    {{- end -}}
+                    {{- errorf "LoveIt compiles %s with Dart Sass (https://gohugo.io/functions/css/sass/#dart-sass)%s, and it failed: %v" ($.Path | default $.Source) $because . -}}
                 {{- end -}}
             {{- end -}}
         {{- end -}}

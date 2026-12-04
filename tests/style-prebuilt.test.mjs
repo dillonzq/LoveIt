@@ -12,11 +12,12 @@ const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-style-'));
 test.after(() => rmSync(temporary, { recursive: true, force: true }));
 const prebuilt = readFileSync(path.join(root, stylesheet), 'utf8');
 
-// PATH without Dart Sass: no directory with a sass executable, such as node_modules/.bin.
-const sassless = {
-  ...toolEnv,
-  PATH: toolEnv.PATH.split(path.delimiter).filter(directory => directory && !['sass', 'sass.cmd', 'sass.bat'].some(name => existsSync(path.join(directory, name)))).join(path.delimiter),
-};
+// PATH without Dart Sass: no directory with a Dart Sass executable, such as node_modules/.bin.
+const executables = ['sass', 'dart-sass'].flatMap(name => ['', '.exe', '.cmd', '.bat'].map(extension => name + extension));
+const sassless = Object.fromEntries(Object.entries(toolEnv).filter(([key]) => key.toUpperCase() !== 'PATH'));
+sassless.PATH = toolEnv.PATH.split(path.delimiter)
+  .filter(directory => directory && !executables.some(name => existsSync(path.join(directory, name))))
+  .join(path.delimiter);
 
 let count = 0;
 function build({ files = {}, sass = false } = {}) {
@@ -67,7 +68,7 @@ test('a site that keeps the theme styles builds without Dart Sass', () => {
 test('override files with only comments, and theme files with CRLF line endings, keep the prebuilt stylesheet', () => {
   const { status, output, css } = build({
     files: {
-      'assets/css/_override.scss': '﻿// Override variables\n/* none yet */\n\n',
+      'assets/css/_override.scss': '\ufeff// Override variables\n/* none yet */\n\n',
       'assets/css/_custom.scss': '',
       'assets/css/_core/_base.scss': theme('css/_core/_base.scss').replaceAll('\n', '\r\n'),
     },
@@ -79,6 +80,10 @@ test('override files with only comments, and theme files with CRLF line endings,
 test('a site that changes the theme styles needs Dart Sass, and the error names the changed files', () => {
   for (const files of [
     { 'assets/css/_custom.scss': '.custom { color: red; }\n' },
+    // A "/*" in a line comment starts no block comment, and a lone CR ends a line comment.
+    { 'assets/css/_custom.scss': '// note /*\n.custom { color: red; }\n/* end */\n' },
+    { 'assets/css/_custom.scss': '// /*\n.custom { color: red; }\n// */\n' },
+    { 'assets/css/_override.scss': '// comment\r$global-font-size: 18px;\n' },
     { 'assets/css/_override.scss': '/*! loud */\n' },
     { 'assets/css/_core/_base.scss': `${theme('css/_core/_base.scss')}\n.base { color: red; }\n` },
     { 'assets/css/_extra.sass': '' },

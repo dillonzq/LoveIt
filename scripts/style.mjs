@@ -44,10 +44,15 @@ export function hashes() {
 
 export async function compile() {
   const sass = await import('sass-embedded');
+  // Hugo builds the example site with --panicOnWarning, but it uses this file rather than
+  // compiling the sources, so a Sass warning fails here instead.
+  const warnings = [];
   const { css } = await sass.compileAsync(path.join(assets, 'css/style.scss'), {
     style: 'compressed',
     silenceDeprecations: ['import'],
+    logger: { warn: (message, { span }) => warnings.push(span ? `${message} (${span.url}:${span.start.line + 1})` : message) },
   });
+  if (warnings.length) throw new Error(`Sass warnings:\n${warnings.join('\n')}`);
   return css;
 }
 
