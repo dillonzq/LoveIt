@@ -30,6 +30,9 @@ function build(site, config) {
   ].join('\n'));
 }
 
+// The sizes of the content column, the default of plugin/img.html.
+const contentSizes = '(max-width: 680px) 100vw, (max-width: 960px) 80vw, (max-width: 1280px) 52vw, (max-width: 1440px) 56vw, (max-width: 1688px) 64vw, 1080px';
+
 const variants = {
   // The theme default: one copy, at the width of the image because 800 is not below it.
   default: { config: '', widths: ['600w'] },
@@ -65,8 +68,7 @@ test('params.image sets the widths and sizes of content images', async () => {
         assert.deepEqual(widthsOf(tag), widths, `${variant}: srcset of the ${name} image`);
         assert.equal(attribute(tag, 'width'), '600', `${variant}: width of the ${name} image`);
         if (widths.length) {
-          assert.equal(attribute(tag, 'sizes'), sizes ?? attribute(tags.markdown, 'sizes'), `${variant}: sizes of the ${name} image`);
-          assert.match(attribute(tag, 'sizes'), /\S/, `${variant}: sizes of the ${name} image`);
+          assert.equal(attribute(tag, 'sizes'), sizes ?? contentSizes, `${variant}: sizes of the ${name} image`);
         } else {
           assert.equal(attribute(tag, 'sizes'), undefined, `${variant}: sizes of the ${name} image`);
         }
