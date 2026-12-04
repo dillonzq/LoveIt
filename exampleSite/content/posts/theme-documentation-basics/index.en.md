@@ -951,14 +951,14 @@ enableEmoji = true
       dismiss = ""
       link = ""
 
-  # {{< version 0.2.7 changed >}} CDN config for third-party library files
+  # {{< version 0.4.3 changed >}} CDN config for third-party library files
   [params.cdn]
-    # CDN data file name, default is "jsdelivr.yml", set to "" to serve the bundled local files
-    # ["jsdelivr.yml"]
+    # CDN data file name, default is "" (serve the library files bundled with the theme)
+    # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
     # located in the "assets/data/cdn/" directory of the theme
     # you can store your own data files in the same path under your project:
     # "assets/data/cdn/"
-    data = "jsdelivr.yml"
+    data = ""
 
 # Markup related config in Hugo
 [markup]
@@ -1095,8 +1095,8 @@ is supported with `params.page.comment.comentario` (see "Comentario comments" be
 
 **Valine**: Valine is licensed under GPL-2.0-only
 (its package declares the SPDX identifier `GPL-2.0`),
-and when it is enabled the theme loads it from the configured CDN (jsDelivr by default),
-or serves the bundled copy (`assets/lib/valine/Valine.min.js`) when no CDN is used.
+and when it is enabled the theme serves the bundled copy (`assets/lib/valine/Valine.min.js`),
+or loads it from the CDN that `params.cdn.data` configures.
 Valine has no server of its own: it stores comments in a [LeanCloud](https://docs.leancloud.cn/) app,
 which is what `appId`, `appKey` and `serverURLs` refer to.
 LeanCloud [stopped new sign-ups and new apps](https://docs.leancloud.cn/en/sdk/announcements/sunset-announcement/)
@@ -1120,7 +1120,7 @@ Set `envId` to the URL of the server, or to the ID of the environment for a serv
     envId = "https://twikoo.example.com"
 ```
 
-The theme bundles the Twikoo client, which it loads from the configured CDN or serves from `assets/lib/twikoo/`.
+The theme bundles the Twikoo client, which it serves from `assets/lib/twikoo/`, or loads from the CDN that `params.cdn.data` configures.
 For an `envId` that is not an `http://` or `https://` URL, it loads the larger build with the Tencent CloudBase SDK.
 The client is shown in the language of the page when Twikoo has a translation for it
 (English, Simplified and Traditional Chinese, Japanese, Korean, Vietnamese or Indonesian), and in English otherwise.
@@ -1151,7 +1151,7 @@ so that server sees the visitor's IP address.
 Only the public and unlisted replies that this server knows of are shown,
 and a server that requires a login for its API cannot be used.
 The replies are sanitized with [DOMPurify](https://github.com/cure53/DOMPurify),
-which the theme loads from the configured CDN or serves from `assets/lib/dompurify/`.
+which the theme serves from `assets/lib/dompurify/`, or loads from the CDN that `params.cdn.data` configures.
 With `params.fingerprint` set, a CDN URL of the bundled version (`dompurify@<version>/dist/purify.min.js`, as in the theme's CDN data files) is checked against the bundled file with SRI.
 {{< /admonition >}}
 
@@ -1206,16 +1206,18 @@ A URL that is not the http(s) URL of a server (with no user, query or fragment) 
 {{< /admonition >}}
 
 {{< admonition tip "Tips about CDN Configuration" >}}
-{{< version 0.2.7 changed >}}
+{{< version 0.4.3 changed >}}
 
 ```toml
 [params.cdn]
-  # CDN data file name, default is "jsdelivr.yml", set to "" to serve the bundled local files
-  # ["jsdelivr.yml"]
-  data = "jsdelivr.yml"
+  # CDN data file name, default is "" (serve the library files bundled with the theme)
+  # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
+  data = ""
 ```
 
-The CDN is enabled by default and uses `jsdelivr.yml`. Set `data = ""` to serve the library files bundled with the theme instead.
+By default, the theme serves the third-party library files bundled with it from your site, so pages load no library from a CDN.
+Set `data = "jsdelivr.yml"` (or another CDN data file) to load them from a CDN instead.
+The CDN is used only in the `production` environment; other environments always serve the bundled files.
 The default CDN data files are located in the `assets/data/cdn/` directory of the theme.
 You can store your own data file in the same path under your project: `assets/data/cdn/`.
 If `data` names a file that does not exist, the build prints a warning and the bundled local files are used.

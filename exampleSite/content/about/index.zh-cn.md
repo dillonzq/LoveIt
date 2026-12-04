@@ -36,7 +36,7 @@ math:
 * :(fas fa-chart-column): 支持 **[Plausible Analytics](https://plausible.io/)**
 * :(fab fa-yandex-international): 支持 **[Yandex Metrica](https://metrica.yandex.com/)**
 * :(fas fa-sitemap): 支持搜索引擎的**网站验证** (Google, Bing, Yandex 和 Baidu)
-* :(fas fa-tachometer-alt): 支持所有第三方库的 **CDN**
+* :(fas fa-tachometer-alt): 第三方库默认**从你的网站提供**, 可选使用 **CDN**
 * :(fas fa-cloud-download-alt): 基于 Hugo 图片处理的**响应式图片**, 带有 WebP 副本, `width`/`height` 和浏览器原生懒加载
 
 ### 外观和布局

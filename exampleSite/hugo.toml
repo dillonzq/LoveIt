@@ -860,17 +860,17 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   # CDN config for third-party library files
   # 第三方库文件的 CDN 设置
   [params.cdn]
-    # CDN data file name, disabled by default
-    # ["jsdelivr.yml"]
+    # CDN data file name, default is "" (serve the library files bundled with the theme)
+    # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
     # located in the "assets/data/cdn/" directory of the theme
     # you can store your own data files in the same path under your project:
     # "assets/data/cdn/"
-    # CDN 数据文件名称, 默认不启用
-    # ["jsdelivr.yml"]
+    # CDN 数据文件名称, 默认是 "" (使用主题自带的库文件)
+    # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
     # 位于主题的 "assets/data/cdn/" 目录
     # 可以在你的项目下相同路径存放你自己的数据文件:
     # "assets/data/cdn/"
-    data = "jsdelivr.yml"
+    data = ""
 
 # Markup related configuration in Hugo
 # Hugo 解析文档的配置

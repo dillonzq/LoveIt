@@ -952,14 +952,14 @@ enableEmoji = true
       dismiss = ""
       link = ""
 
-  # {{< version 0.2.7 changed >}} 第三方库文件的 CDN 设置
+  # {{< version 0.4.3 changed >}} 第三方库文件的 CDN 设置
   [params.cdn]
-    # CDN 数据文件名称, 默认是 "jsdelivr.yml", 设置为 "" 时使用主题自带的本地文件
-    # ["jsdelivr.yml"]
+    # CDN 数据文件名称, 默认是 "" (使用主题自带的库文件)
+    # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
     # 位于主题的 "assets/data/cdn/" 目录
     # 可以在你的项目下相同路径存放你自己的数据文件:
     # "assets/data/cdn/"
-    data = "jsdelivr.yml"
+    data = ""
 
 # Hugo 解析文档的配置
 [markup]
@@ -1096,8 +1096,8 @@ enableEmoji = true
 
 **Valine**: Valine 使用 GPL-2.0-only 许可
 (它的软件包声明的 SPDX 标识符是 `GPL-2.0`),
-启用后主题会从配置的 CDN (默认是 jsDelivr) 加载它,
-不使用 CDN 时则提供内置的副本 (`assets/lib/valine/Valine.min.js`).
+启用后主题会提供内置的副本 (`assets/lib/valine/Valine.min.js`),
+或从 `params.cdn.data` 配置的 CDN 加载它.
 Valine 没有自己的服务器: 它把评论存储在 [LeanCloud](https://docs.leancloud.cn/) 应用中,
 `appId`, `appKey` 和 `serverURLs` 指的就是这个应用.
 LeanCloud 已于 2026 年 1 月 12 日[停止新用户注册和新建应用](https://docs.leancloud.cn/sdk/announcements/sunset-announcement/),
@@ -1121,7 +1121,7 @@ LeanCloud 已于 2026 年 1 月 12 日[停止新用户注册和新建应用](htt
     envId = "https://twikoo.example.com"
 ```
 
-主题内置了 Twikoo 客户端, 从配置的 CDN 加载它, 或使用 `assets/lib/twikoo/` 中的内置文件.
+主题内置了 Twikoo 客户端, 使用 `assets/lib/twikoo/` 中的内置文件, 或从 `params.cdn.data` 配置的 CDN 加载它.
 `envId` 不是 `http://` 或 `https://` 链接时, 主题会加载包含腾讯云云开发 SDK 的较大版本.
 Twikoo 有页面语言的翻译 (英语, 简体中文, 繁体中文, 日语, 韩语, 越南语或印度尼西亚语) 时,
 客户端使用页面的语言, 否则使用英语.
@@ -1151,7 +1151,7 @@ comment:
 只显示该服务器已知的公开和不公开列出的回复,
 需要登录才能访问 API 的服务器无法使用.
 回复内容经过 [DOMPurify](https://github.com/cure53/DOMPurify) 过滤,
-主题从配置的 CDN 加载它, 或使用 `assets/lib/dompurify/` 中的内置文件.
+主题使用 `assets/lib/dompurify/` 中的内置文件, 或从 `params.cdn.data` 配置的 CDN 加载它.
 设置了 `params.fingerprint` 时, 指向内置版本的 CDN 链接 (`dompurify@<版本>/dist/purify.min.js`, 与主题的 CDN 数据文件相同) 会通过 SRI 与内置文件比对校验.
 {{< /admonition >}}
 
@@ -1206,16 +1206,18 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 {{< /admonition >}}
 
 {{< admonition tip "关于 CDN 配置的技巧" >}}
-{{< version 0.2.7 changed >}}
+{{< version 0.4.3 changed >}}
 
 ```toml
 [params.cdn]
-  # CDN 数据文件名称, 默认是 "jsdelivr.yml", 设置为 "" 时使用主题自带的本地文件
-  # ["jsdelivr.yml"]
-  data = "jsdelivr.yml"
+  # CDN 数据文件名称, 默认是 "" (使用主题自带的库文件)
+  # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
+  data = ""
 ```
 
-CDN 默认启用, 使用 `jsdelivr.yml`. 将 `data` 设置为 `""` 可改用主题自带的库文件.
+主题默认从你的网站提供主题自带的第三方库文件, 页面不会从 CDN 加载任何库.
+将 `data` 设置为 `"jsdelivr.yml"` (或其他 CDN 数据文件) 可改为从 CDN 加载.
+只有 `production` 环境会使用 CDN, 其他环境始终使用主题自带的库文件.
 默认的 CDN 数据文件位于主题的 `assets/data/cdn/` 目录.
 可以在你的项目下相同路径存放你自己的数据文件: `assets/data/cdn/`.
 如果 `data` 指定的文件不存在, 构建时会输出警告, 并使用主题自带的本地文件.

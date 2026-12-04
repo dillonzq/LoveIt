@@ -48,31 +48,32 @@ const cases = [
     referrer: 'strict-origin-when-cross-origin', mermaid: mermaid('strict'), warnings: [/referrerPolicy "false"/, /mermaidSecurityLevel "true"/],
   },
   // Pele is the default renderer; it has no securityLevel, so "loose" only warns.
+  // Without a CDN data file (the default), the bundled copy is served.
   { name: 'Pele by default', security: '', referrer: 'strict-origin-when-cross-origin', mermaid: pele, noWarnings: [/renderer/] },
-  { name: 'Pele bundled', security: '', extra: '[params.cdn]\ndata = ""\n', referrer: 'strict-origin-when-cross-origin', mermaid: pele, localPele: true },
+  { name: 'Pele from jsDelivr', security: '', extra: '[params.cdn]\ndata = "jsdelivr.yml"\n', referrer: 'strict-origin-when-cross-origin', mermaid: pele, localPele: false },
   // A CDN data file may point a library at its bundled path.
   {
     name: 'Pele by local path', security: '', extra: '[params.cdn]\ndata = "local.yml"\n',
     files: { 'assets/data/cdn/local.yml': 'prefix:\n  libFiles: ""\nlibFiles:\n  peleJS: lib/pele/pele.global.js\n' },
-    referrer: 'strict-origin-when-cross-origin', mermaid: pele, localPele: true,
+    referrer: 'strict-origin-when-cross-origin', mermaid: pele,
   },
   {
     name: 'Pele by relative path', security: '', extra: '[params.cdn]\ndata = "local.yml"\n',
     files: { 'assets/data/cdn/local.yml': 'prefix:\n  libFiles: ""\nlibFiles:\n  peleJS: ./lib/pele/pele.global.js\n' },
-    referrer: 'strict-origin-when-cross-origin', mermaid: pele, localPele: true,
+    referrer: 'strict-origin-when-cross-origin', mermaid: pele,
   },
   {
     name: 'Pele by absolute path', security: '', extra: '[params.cdn]\ndata = "local.yml"\n',
     files: { 'assets/data/cdn/local.yml': 'prefix:\n  libFiles: ""\nlibFiles:\n  peleJS: /lib/pele/pele.global.js\n' },
-    referrer: 'strict-origin-when-cross-origin', mermaid: pele, localPele: true,
+    referrer: 'strict-origin-when-cross-origin', mermaid: pele,
   },
   // A CDN data file may also give a whole <script> tag, which is used as is.
   {
     name: 'Pele by script tag', security: '', extra: '[params.cdn]\ndata = "tag.yml"\n',
     files: { 'assets/data/cdn/tag.yml': 'prefix:\n  libFiles: ""\nlibFiles:\n  peleJS: \'<script src="https://cdn.example.com/pele.global.js"></script>\'\n' },
-    referrer: 'strict-origin-when-cross-origin', mermaid: pele,
+    referrer: 'strict-origin-when-cross-origin', mermaid: pele, localPele: false,
   },
-  { name: 'Mermaid bundled', security: '', page: useMermaid, extra: '[params.cdn]\ndata = ""\n', referrer: 'strict-origin-when-cross-origin', mermaid: mermaid('strict') },
+  { name: 'Mermaid from jsDelivr', security: '', page: useMermaid, extra: '[params.cdn]\ndata = "jsdelivr.yml"\n', referrer: 'strict-origin-when-cross-origin', mermaid: mermaid('strict'), cdnMermaid: true },
   { name: 'Pele by name', security: '', page: 'renderer = "pele"\n', referrer: 'strict-origin-when-cross-origin', mermaid: pele, noWarnings: [/renderer/] },
   {
     name: 'Pele with loose', security: 'mermaidSecurityLevel = "loose"\n',
@@ -104,7 +105,7 @@ test('referrer policy, Mermaid renderer and securityLevel defaults, overrides an
   const { binary } = await getHugo();
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-security-'));
   try {
-    for (const { name, security, page = '', extra = '', files = {}, localPele: expectedLocalPele = false, frontMatter = '', referrer: expectedReferrer, mermaid: expectedMermaid, diagram = true, warnings = [], noWarnings = [] } of cases) {
+    for (const { name, security, page = '', extra = '', files = {}, localPele: expectedLocalPele = true, cdnMermaid = false, frontMatter = '', referrer: expectedReferrer, mermaid: expectedMermaid, diagram = true, warnings = [], noWarnings = [] } of cases) {
       for (const environment of ['production', 'development']) {
         const site = path.join(temporary, `${name.replaceAll(' ', '-')}-${environment}`);
         mkdirSync(path.join(site, 'content/posts'), { recursive: true });
@@ -138,7 +139,11 @@ test('referrer policy, Mermaid renderer and securityLevel defaults, overrides an
         const renderer = diagram ? expectedMermaid.renderer : undefined;
         assert.equal(scripts.some(src => /pele[@./]/.test(src)), renderer === 'pele', label);
         assert.equal(scripts.some(src => /mermaid[@./]/.test(src)), renderer === 'mermaid', label);
-        // A self-hosted Pele script (always in development) is deployed with its license.
+        // Mermaid comes from the CDN only when a CDN data file is used (never in development).
+        const remoteMermaid = renderer === 'mermaid' && cdnMermaid && environment === 'production';
+        assert.equal(scripts.some(src => src.startsWith('https://cdn.jsdelivr.net/npm/mermaid@')), remoteMermaid, label);
+        assert.equal(scripts.some(src => src.includes('lib/mermaid/')), renderer === 'mermaid' && !remoteMermaid, label);
+        // A self-hosted Pele script (always in development, and by default) is deployed with its license.
         const localPele = renderer === 'pele' && (expectedLocalPele || environment === 'development');
         assert.equal(scripts.some(src => src.includes('lib/pele/')), localPele, label);
         assert.equal(existsSync(path.join(site, 'public/lib/pele/LICENSE')), localPele, label);

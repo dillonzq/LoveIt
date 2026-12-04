@@ -54,7 +54,7 @@ Compared to the original LeaveIt theme and the KeepIt theme, the LoveIt theme ha
 * **Bilibili** player supported
 * Kinds of **admonitions** shortcode supported
 * Custom style shortcodes supported
-* **CDN** for all third-party libraries supported
+* Third-party libraries **served from your site** by default, with an optional **CDN**
 * ...
 
 In short,
@@ -76,7 +76,7 @@ I hope you will LoveIt ❤️!
 * **[Plausible Analytics](https://plausible.io/)** supported
 * **[Yandex Metrica](https://metrica.yandex.com/)** supported
 * Search engine **verification** supported (Google, Bing, Yandex and Baidu)
-* **CDN** for third-party libraries supported
+* Third-party libraries **served from your site** by default, with an optional **CDN**
 * **Responsive images** processed by Hugo, with WebP copies, `width`/`height` and native lazy loading
 
 ### Appearance and Layout
