@@ -6,9 +6,9 @@
     author name the same person, and search engines can connect them. The
     @id is the root URL of the site with "#person", the same in every
     language unless the languages have a baseURL of their own. url is
-    params.author.link resolved against baseURL, as in
-    function/author-link.html; jobTitle and sameAs (the profile URLs of the
-    author, a list or one URL) are optional.
+    params.author.link resolved against baseURL by function/author-link.html;
+    jobTitle and sameAs (the profile URLs of the author, a list or one URL)
+    are optional.
 
     Returns "" without params.author.name. The image is left to the callers:
     a post may have an avatar of its own (function/author-avatar.html).
@@ -23,8 +23,8 @@
         -}}
     {{- end -}}
     {{- if $person -}}
-        {{- with .link -}}
-            {{- $person = merge $person (dict "url" (absURL .)) -}}
+        {{- with dict "Page" $.Home "Params" dict | partial "function/author-link.html" -}}
+            {{- $person = merge $person (dict "url" .) -}}
         {{- end -}}
         {{- with .jobTitle -}}
             {{- $person = merge $person (dict "jobTitle" (printf "%v" .)) -}}

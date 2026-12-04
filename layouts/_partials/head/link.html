@@ -24,8 +24,9 @@
         <link rel="canonical" {{ htmlEscape . | printf `href="%s"` | safeHTMLAttr }} />
     {{- end -}}
 {{- end -}}
-{{- /* The author of the page: authorLink, or params.author.link for the site author (see function/author-link.html). */ -}}
-{{- with dict "Page" . "Params" (.Scratch.Get "params" | default dict) | partial "function/author-link.html" -}}
+{{- /* The author of the page: authorLink, or params.author.link for the site author (see function/author-link.html).
+    A page that is no post has the author of the site, as the WebSite of the home page in head/seo.html. */ -}}
+{{- with dict "Page" . "Params" (cond .IsPage (.Scratch.Get "params" | default dict) dict) | partial "function/author-link.html" -}}
     <link rel="author" href="{{ . }}" />
 {{- end -}}
 {{- if .PrevInSection -}}

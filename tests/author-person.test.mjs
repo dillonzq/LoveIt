@@ -22,6 +22,8 @@ const posts = {
   'relative-guest.md': 'author: Guest\nauthorLink: profile/\n',
   // The name of the site author with a link of another person is not the Person of the site.
   'namesake.md': 'author: Site Author\nauthorLink: https://namesake.example/\n',
+  // An authorLink to the link of the site author keeps the Person of the site.
+  'same-link.md': 'author: Site Author\nauthorLink: /blog/about/\n',
 };
 
 function build(site, author) {
@@ -81,6 +83,21 @@ const variants = {
     link: 'https://someone.example/',
     href: () => 'https://someone.example/',
   },
+  // A protocol-relative link takes the scheme of baseURL.
+  protocol: {
+    config: 'name = "Site Author"\nlink = "//someone.example/about/"\n',
+    person: { '@type': 'Person', '@id': 'https://example.org/blog/#person', name: 'Site Author', url: 'https://someone.example/about/' },
+    link: 'https://someone.example/about/',
+    href: () => '//someone.example/about/',
+  },
+  // The author of params.page is the author of the posts, not of the site: the home page keeps the site author.
+  staff: {
+    config: 'name = "Site Author"\nlink = "about/"\n[params.page]\nauthor = "Staff"\nauthorLink = "staff/"\n',
+    person: { '@type': 'Person', '@id': 'https://example.org/blog/#person', name: 'Site Author', url: 'https://example.org/blog/about/' },
+    link: 'https://example.org/blog/about/',
+    href: () => '/blog/about/',
+    posts: [],
+  },
   plain: {
     config: 'name = "Site Author"\n',
     person: { '@type': 'Person', '@id': 'https://example.org/blog/#person', name: 'Site Author' },
@@ -94,7 +111,7 @@ test('the site author is one Person in the structured data and the author link',
   const { binary } = await getHugo();
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-person-'));
   try {
-    for (const [variant, { config, person, link, href }] of Object.entries(variants)) {
+    for (const [variant, { config, person, link, href, posts: own = ['site', 'named'] }] of Object.entries(variants)) {
       const site = path.join(temporary, variant);
       build(site, config);
       const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: site, env: toolEnv, encoding: 'utf8' });
@@ -109,7 +126,7 @@ test('the site author is one Person in the structured data and the author link',
         assert.deepEqual(schema(home).author, person, label(`${prefix}home`));
         assert.deepEqual(authorLinks(home), link ? [link] : [], label(`${prefix}home`));
         assert.equal(footerLink(home), href(prefix), label(`${prefix}home footer`));
-        for (const name of ['site', 'named']) {
+        for (const name of own) {
           const html = read(`${prefix}posts/${name}/index.html`);
           assert.deepEqual(schema(html).author, person, label(`${prefix}${name}`));
           assert.deepEqual(authorLinks(html), link ? [link] : [], label(`${prefix}${name}`));
@@ -117,6 +134,9 @@ test('the site author is one Person in the structured data and the author link',
           assert.equal(footerLink(html), href(prefix), label(`${prefix}${name} footer`));
         }
       }
+
+      // The posts below take the author and the authorLink of params.page in this variant.
+      if (variant === 'staff') continue;
 
       // Another author gets neither the Person nor the link of the site author, but a link of its own.
       const guest = read('posts/guest/index.html');
@@ -133,6 +153,11 @@ test('the site author is one Person in the structured data and the author link',
         assert.deepEqual(schema(relativeGuest).author, { '@type': 'Person', name: 'Guest', url }, label(`${prefix}relative-guest`));
         assert.deepEqual(authorLinks(relativeGuest), [url], label(`${prefix}relative-guest`));
         assert.equal(bylineLink(relativeGuest), 'profile/', label(`${prefix}relative-guest byline`));
+      }
+      if (variant === 'full') {
+        const sameLink = read('posts/same-link/index.html');
+        assert.deepEqual(schema(sameLink).author, person, label('same-link'));
+        assert.deepEqual(authorLinks(sameLink), [link], label('same-link'));
       }
       const namesake = read('posts/namesake/index.html');
       assert.deepEqual(schema(namesake).author, { '@type': 'Person', name: 'Site Author', url: 'https://namesake.example/' }, label('namesake'));
