@@ -13,7 +13,14 @@
 {{- $page := .Page -}}
 {{- $params := .Params -}}
 {{- $author := $params.author | default $page.Site.Params.Author.name | default (T "author") -}}
-{{- $authorLink := $params.authorlink | default $page.Site.Params.Author.link | default $page.Site.Home.RelPermalink -}}
+{{- /* authorLink resolves against the page; params.author.link, a link of the site, against baseURL. */ -}}
+{{- $authorLink := $params.authorlink -}}
+{{- if not $authorLink -}}
+    {{- with $page.Site.Params.Author.link -}}
+        {{- $authorLink = partial "function/rel-url.html" . -}}
+    {{- end -}}
+{{- end -}}
+{{- $authorLink = $authorLink | default $page.Site.Home.RelPermalink -}}
 {{- $options := dict "Class" "author" "Destination" $authorLink "Title" "Author" "Rel" "author" "Content" $author -}}
 {{- with dict "Page" $page "Params" $params | partial "function/author-avatar.html" -}}
     {{- /* The avatar is decorative: the author name next to it names the link. */ -}}

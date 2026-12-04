@@ -31,6 +31,8 @@ const posts = {
 };
 
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>';
+// The site author is one Person, named by the same @id on every page.
+const sitePerson = { '@type': 'Person', '@id': 'https://example.org/blog/#person', name: 'Site Author' };
 const assetsAvatar = { '@type': 'ImageObject', url: 'https://example.org/blog/images/avatar.png', width: 528, height: 560 };
 
 const variants = {
@@ -94,7 +96,7 @@ test('author avatar in the byline and the structured data', async () => {
       assert.equal(attribute(link, 'target'), '_blank');
       assert.equal(attribute(link, 'rel'), 'noopener noreferrer author');
       assert.equal(attribute(link, 'title'), 'Author');
-      assert.deepEqual(author(guest), { '@type': 'Person', name: 'Guest' }, label('guest'));
+      assert.deepEqual(author(guest), { '@type': 'Person', name: 'Guest', url: 'https://guest.example.com/' }, label('guest'));
 
       const siteAuthor = variant === 'inherited' ? 'Staff' : 'Site Author';
       for (const name of ['site', 'named', 'shadow']) {
@@ -104,7 +106,7 @@ test('author avatar in the byline and the structured data', async () => {
         if (variant === 'plain' || shown !== 'Site Author') {
           assert.equal(avatar(html), undefined, label(name));
           assert.match(byline(html), new RegExp(`<svg class="?icon"?.*${shown}</a>$`, 's'), label(name));
-          assert.deepEqual(author(html), { '@type': 'Person', name: shown }, label(name));
+          assert.deepEqual(author(html), shown === 'Site Author' ? sitePerson : { '@type': 'Person', name: shown }, label(name));
           continue;
         }
         // An image under assets/ is published below the base path, with resized copies.
@@ -116,7 +118,7 @@ test('author avatar in the byline and the structured data', async () => {
         assert.equal(attribute(img, 'height'), '20', label(name));
         assert.doesNotMatch(byline(html), /<svg class="?icon"?/, label(name));
         assert.match(byline(html), /Site Author<\/a>$/, label(name));
-        assert.deepEqual(author(html), { '@type': 'Person', name: 'Site Author', image: assetsAvatar }, label(name));
+        assert.deepEqual(author(html), { ...sitePerson, image: assetsAvatar }, label(name));
       }
 
       // The home page JSON-LD uses the site author; its summaries lazy-load the avatar.
@@ -127,11 +129,12 @@ test('author avatar in the byline and the structured data', async () => {
         const img = avatar(summary);
         assert.equal(attribute(img, 'src'), '/blog/images/avatar.png');
         assert.equal(attribute(img, 'loading'), 'lazy');
-        assert.deepEqual(author(home), { '@type': 'Person', name: 'Site Author', image: assetsAvatar });
+        assert.deepEqual(author(home), { ...sitePerson, image: assetsAvatar });
       } else {
         assert.equal(avatar(summary), undefined, label('home'));
         assert.match(byline(summary), /<svg class="?icon"?/, label('home'));
         assert.equal(author(home).name, 'Site Author', label('home'));
+        assert.equal(author(home)['@id'], sitePerson['@id'], label('home'));
       }
 
       // Front matter avatars: a page resource, a remote URL and a file under static/.

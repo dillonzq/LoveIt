@@ -1,0 +1,15 @@
+{{- /*
+    relURL for a link of the site author, which keeps the link as written.
+    Input: a URL or path.
+
+    relURL joins the whole reference as a path, which collapses repeated
+    slashes, such as in ?next=https://example.com/ or in profiles//alice/.
+    So an absolute, protocol-relative or root-relative link is kept as it
+    is, and a relative link is appended as written to relURL of the root,
+    which also follows canonifyURLs.
+*/ -}}
+{{- $link := printf "%v" . -}}
+{{- if not (findRE `^([A-Za-z][A-Za-z0-9+.-]*:|/)` $link) -}}
+    {{- $link = printf "%s%s" (strings.TrimSuffix "/" (relURL "")) (printf "/%s" $link) -}}
+{{- end -}}
+{{- return $link -}}
