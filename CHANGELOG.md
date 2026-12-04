@@ -144,6 +144,9 @@ This file starts at 0.4.0. Older releases are described on the
 - Alias redirects are rendered by the `layouts/alias.html` of the theme,
   which adds the robots meta tag above; a `layouts/alias.html` in your
   project still takes precedence.
+- The repository locks Hugo 0.171.0 (standard edition) for development and
+  CI; the minimum supported version is unchanged. Image processing checks the
+  Hugo version before `hugo.IsExtended`, which Hugo 0.171.0 deprecates.
 
 ### Deprecated
 

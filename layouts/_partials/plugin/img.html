@@ -92,7 +92,7 @@
 
         {{- /* WebP encoding needs the extended edition before Hugo 0.153.0. */ -}}
         {{- $canOrient := or (eq $type "jpeg") (and $modernMetadata (in (slice "png" "webp") $type)) -}}
-        {{- $process := and $widths $canOrient (or hugo.IsExtended (ge hugo.Version "0.153.0")) -}}
+        {{- $process := and $widths $canOrient (or (ge hugo.Version "0.153.0") hugo.IsExtended) -}}
 
         {{- /*
             Animated PNG and WebP keep only their size, like GIF: WebP copies would be still or fail
