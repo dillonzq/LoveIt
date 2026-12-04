@@ -66,14 +66,16 @@ test('a site that keeps the theme styles builds without Dart Sass', () => {
 });
 
 test('override files with only comments, and theme files with CRLF line endings, keep the prebuilt stylesheet', () => {
-  const { status, output, css } = build({
+  const { status, output, css, compiled } = build({
     files: {
       'assets/css/_override.scss': '\ufeff// Override variables\n/* none yet */\n\n',
-      'assets/css/_custom.scss': '',
-      'assets/css/_core/_base.scss': theme('css/_core/_base.scss').replaceAll('\n', '\r\n'),
+      // A loud comment marker in a line comment is part of the line comment.
+      'assets/css/_custom.scss': '// /*! license marker */\n',
+      'assets/css/_core/_base.scss': theme('css/_core/_base.scss').replaceAll('\r\n', '\n').replaceAll('\n', '\r\n'),
     },
   });
   assert.equal(status, 0, output);
+  assert.equal(compiled, false);
   assert.equal(css, prebuilt);
 });
 

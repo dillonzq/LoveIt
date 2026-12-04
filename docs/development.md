@@ -60,8 +60,8 @@ Sass sources under `assets/css` and `assets/lib/modern-normalize`).
 `layouts/_partials/function/style-changed.html` hashes the same files of the
 site, with CRLF line endings read as LF, and publishes the prebuilt file as
 `css/style.min.css` when they all match. An `_override.scss` or `_custom.scss`
-with only comments matches too. Otherwise Hugo compiles the Sass sources with
-Dart Sass into `css/style.custom.min.css`, with a source map in development.
+with only comments matches too, unless one is a `/*! */` comment, which Sass
+keeps. Otherwise Hugo compiles the Sass sources with Dart Sass into `css/style.custom.min.css`, with a source map in development.
 
 **Run `npm run style` after changing anything under `assets/css` or
 `assets/lib/modern-normalize`, or upgrading `sass-embedded`, and commit

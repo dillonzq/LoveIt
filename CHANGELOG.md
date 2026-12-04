@@ -90,7 +90,8 @@ This file starts at 0.4.0. Older releases are described on the
 - A site that keeps the theme styles builds without Dart Sass. The theme
   ships its stylesheet compiled (`assets/css/dist`) and uses it unless the
   site changes the Sass sources: an `assets/css/_override.scss` or
-  `assets/css/_custom.scss` with more than comments, another `.scss` or
+  `assets/css/_custom.scss` with more than comments (a `/*! */` comment
+  counts, as Sass keeps it), another `.scss` or
   `.sass` file under `assets/css`, or a file under
   `assets/lib/modern-normalize`. Then Hugo compiles the styles with Dart Sass
   as before, and if Dart Sass is missing, the error lists these files. The

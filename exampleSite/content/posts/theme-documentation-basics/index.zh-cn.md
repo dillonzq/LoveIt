@@ -1284,7 +1284,8 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 {{< version 0.4.3 changed >}} 主题附带由 :(fab fa-sass): SCSS 编译好的 :(fab fa-css3): CSS.
 当你的网站修改了主题样式时, Hugo 会使用 [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass) 重新编译, 这时需要安装它.
 
-以下情况算作修改了主题样式: `assets/css/_override.scss` 或 `assets/css/_custom.scss` 中除了注释还有其他内容,
+以下情况算作修改了主题样式: `assets/css/_override.scss` 或 `assets/css/_custom.scss` 中除了注释还有其他内容
+(`/*! ... */` 注释也算, 因为 Sass 会把它保留在 CSS 中),
 或者 `assets/css` 下有其他 `.scss` 或 `.sass` 文件, 或者 `assets/lib/modern-normalize` 下有文件, 即使样式没有导入它们.
 如果没有安装 Dart Sass, 构建会失败, 错误信息中会列出这些文件.
 {{< /admonition >}}

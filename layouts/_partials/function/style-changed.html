@@ -3,8 +3,9 @@
 {{- /* that can change the compiled css/style.scss: the Sass sources under assets/css and the */ -}}
 {{- /* modern-normalize CSS they import. The site sees these files merged with its own, so a */ -}}
 {{- /* file the site adds, removes or overrides makes Hugo compile the stylesheet with Dart Sass. */ -}}
-{{- /* An _override.scss or _custom.scss with only comments and blank lines changes nothing. One */ -}}
-{{- /* left-to-right pass removes the comments, so a "/*" in a line comment starts no block comment. */ -}}
+{{- /* An _override.scss or _custom.scss with only comments and blank lines changes nothing, but a */ -}}
+{{- /* loud comment, one that starts with "/*!", does: Sass keeps it. One left-to-right pass removes the */ -}}
+{{- /* other comments, so a "/*" or "/*!" in a line comment starts no block comment. */ -}}
 {{- $expected := (resources.Get "css/dist/style.json" | transform.Unmarshal).files -}}
 {{- $changed := slice -}}
 {{- $seen := slice -}}
@@ -14,8 +15,8 @@
     {{- $seen = $seen | append $name -}}
     {{- if ne (sha256 $content) (index $expected $name) -}}
         {{- $blank := false -}}
-        {{- if in (slice "css/_override.scss" "css/_custom.scss") $name | and (not (strings.Contains $content "/*!")) -}}
-            {{- $blank = $content | strings.TrimPrefix "\ufeff" | replaceRE `(?s)/\*.*?\*/|//[^\n\r\f]*` "" | strings.TrimSpace | not -}}
+        {{- if in (slice "css/_override.scss" "css/_custom.scss") $name -}}
+            {{- $blank = $content | strings.TrimPrefix "\ufeff" | replaceRE `(?s)(/\*!.*?\*/)|/\*.*?\*/|//[^\n\r\f]*` "$1" | strings.TrimSpace | not -}}
         {{- end -}}
         {{- if not $blank -}}
             {{- $changed = $changed | append $name -}}
