@@ -43,8 +43,8 @@ function build(binary, site, cdn) {
   return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
 }
 
-// SHA-384 of dist/purify.min.js as published in dompurify@3.4.18 on npm (and the CDNs).
-const integrity = 'sha384-lkArbWjiZKuE+bzKbj1vOEF7DKYBDNvgwZMCt5OH8bdRB92zpzyNska9Q/XKPHQD';
+// SHA-384 of dist/purify.min.js as published in dompurify@3.5.1 on npm (and the CDNs).
+const integrity = 'sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV';
 const escape = text => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const config = html => JSON.parse(html.match(/window\.config=(\{.*?\});/s)[1]);
 
@@ -76,7 +76,7 @@ test('Mastodon comments read the post from its URL and load DOMPurify', async ()
         const scripts = html.match(/<script[^>]*src=[^>]*purify[^>]*>/g);
         assert.equal(scripts?.length, 1, name);
         if (cdn) {
-          assert.match(scripts[0], /src="?https:\/\/cdn\.jsdelivr\.net\/npm\/dompurify@3\.4\.18\/dist\/purify\.min\.js"?/);
+          assert.match(scripts[0], /src="?https:\/\/cdn\.jsdelivr\.net\/npm\/dompurify@3\.5\.1\/dist\/purify\.min\.js"?/);
           assert.match(scripts[0], new RegExp(`integrity="?${escape(integrity)}"?`));
           assert.match(scripts[0], /crossorigin="?anonymous"?/);
         } else {
