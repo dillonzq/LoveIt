@@ -951,14 +951,14 @@ enableEmoji = true
       dismiss = ""
       link = ""
 
-  # {{< version 0.2.7 changed >}} CDN config for third-party library files
+  # {{< version 0.4.3 changed >}} CDN config for third-party library files
   [params.cdn]
-    # CDN data file name, default is "jsdelivr.yml", set to "" to serve the bundled local files
-    # ["jsdelivr.yml"]
+    # CDN data file name, default is "" (serve the library files bundled with the theme)
+    # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
     # located in the "assets/data/cdn/" directory of the theme
     # you can store your own data files in the same path under your project:
     # "assets/data/cdn/"
-    data = "jsdelivr.yml"
+    data = ""
 
 # Markup related config in Hugo
 [markup]
@@ -1095,8 +1095,8 @@ is supported with `params.page.comment.comentario` (see "Comentario comments" be
 
 **Valine**: Valine is licensed under GPL-2.0-only
 (its package declares the SPDX identifier `GPL-2.0`),
-and when it is enabled the theme loads it from the configured CDN (jsDelivr by default),
-or serves the bundled copy (`assets/lib/valine/Valine.min.js`) when no CDN is used.
+and when it is enabled the theme serves the bundled copy (`assets/lib/valine/Valine.min.js`),
+or loads it from the CDN that `params.cdn.data` configures.
 Valine has no server of its own: it stores comments in a [LeanCloud](https://docs.leancloud.cn/) app,
 which is what `appId`, `appKey` and `serverURLs` refer to.
 LeanCloud [stopped new sign-ups and new apps](https://docs.leancloud.cn/en/sdk/announcements/sunset-announcement/)
@@ -1206,16 +1206,17 @@ A URL that is not the http(s) URL of a server (with no user, query or fragment) 
 {{< /admonition >}}
 
 {{< admonition tip "Tips about CDN Configuration" >}}
-{{< version 0.2.7 changed >}}
+{{< version 0.4.3 changed >}}
 
 ```toml
 [params.cdn]
-  # CDN data file name, default is "jsdelivr.yml", set to "" to serve the bundled local files
-  # ["jsdelivr.yml"]
-  data = "jsdelivr.yml"
+  # CDN data file name, default is "" (serve the library files bundled with the theme)
+  # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
+  data = ""
 ```
 
-The CDN is enabled by default and uses `jsdelivr.yml`. Set `data = ""` to serve the library files bundled with the theme instead.
+By default, the theme serves the third-party library files bundled with it from your site, so pages load no library from a CDN.
+Set `data = "jsdelivr.yml"` (or another CDN data file) to load them from a CDN instead.
 The default CDN data files are located in the `assets/data/cdn/` directory of the theme.
 You can store your own data file in the same path under your project: `assets/data/cdn/`.
 If `data` names a file that does not exist, the build prints a warning and the bundled local files are used.

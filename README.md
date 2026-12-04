@@ -76,7 +76,7 @@ I hope you will LoveIt ❤️!
 * **[Plausible Analytics](https://plausible.io/)** supported
 * **[Yandex Metrica](https://metrica.yandex.com/)** supported
 * Search engine **verification** supported (Google, Bing, Yandex and Baidu)
-* **CDN** for third-party libraries supported
+* Third-party libraries **served from your site** by default, with an optional **CDN**
 * **Responsive images** processed by Hugo, with WebP copies, `width`/`height` and native lazy loading
 
 ### Appearance and Layout

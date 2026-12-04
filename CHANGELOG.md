@@ -81,6 +81,12 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Changed
 
+- Third-party libraries are served from the site by default:
+  `params.cdn.data` defaults to `""` instead of `"jsdelivr.yml"`, in the theme
+  and in the example site, so pages load the library files bundled with the
+  theme (Font Awesome, KaTeX, Mermaid, the comment system clients, ...) and
+  no library from a CDN. Set `data = "jsdelivr.yml"` (or another file in
+  `assets/data/cdn/`) under `[params.cdn]` to load them from a CDN again.
 - Code blocks hide their line numbers by default: `lineNos` under
   `params.page.code` defaults to `false` instead of `true`, in the theme and
   in the example site. Readers can still show them with the button in the

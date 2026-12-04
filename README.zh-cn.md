@@ -71,7 +71,7 @@
 * 支持 **[Plausible Analytics](https://plausible.io/)**
 * 支持 **[Yandex Metrica](https://metrica.yandex.com/)**
 * 支持搜索引擎的**网站验证** (Google, Bing, Yandex 和 Baidu)
-* 支持所有第三方库的 **CDN**
+* 第三方库默认**从你的网站提供**, 可选使用 **CDN**
 * 基于 Hugo 图片处理的**响应式图片**, 带有 WebP 副本, `width`/`height` 和浏览器原生懒加载
 
 ### 外观和布局
