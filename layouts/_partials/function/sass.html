@@ -1,4 +1,6 @@
-{{- /* Returns the Sass resource after compiling it: reading its content makes Hugo compile it here, */ -}}
-{{- /* where try catches the error, rather than later when the page publishes it. */ -}}
-{{- $_ := .Content -}}
-{{- return . -}}
+{{- /* Compiles the Resource with css.Sass and the Options, and returns it compiled: reading its content */ -}}
+{{- /* makes Hugo compile it here, where try catches the error, rather than later when the page publishes it. */ -}}
+{{- /* Some Hugo versions report a missing Dart Sass from css.Sass itself, so it is called here too. */ -}}
+{{- $resource := css.Sass .Options .Resource -}}
+{{- $_ := $resource.Content -}}
+{{- return $resource -}}

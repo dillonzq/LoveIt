@@ -20,15 +20,16 @@
         {{- with .ToCSS -}}
             {{- /* Keep @import-based user overrides until the public Sass API can migrate. */ -}}
             {{- $options := merge . (dict "transpiler" "dartsass" "silenceDeprecations" (slice "import")) -}}
-            {{- $resource = $resource | css.Sass $options -}}
             {{- /* Compile now, so an error, such as a missing Dart Sass, also says why the theme compiles it. */ -}}
-            {{- with try (partial "function/sass.html" $resource) -}}
+            {{- with try (partial "function/sass.html" (dict "Resource" $resource "Options" $options)) -}}
                 {{- with .Err -}}
                     {{- $because := "" -}}
                     {{- with $.Why -}}
                         {{- $because = printf " because %s" . -}}
                     {{- end -}}
                     {{- errorf "LoveIt compiles %s with Dart Sass (https://gohugo.io/functions/css/sass/#dart-sass)%s, and it failed: %v" ($.Path | default $.Source) $because . -}}
+                {{- else -}}
+                    {{- $resource = .Value -}}
                 {{- end -}}
             {{- end -}}
         {{- end -}}
