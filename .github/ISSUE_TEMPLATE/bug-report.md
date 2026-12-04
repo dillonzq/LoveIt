@@ -25,7 +25,7 @@ If applicable, add screenshots to help explain your problem.
 
 - OS: [e.g. Windows 11, macOS, Ubuntu]
 - Theme version/commit [e.g. 0.4.2, 2ccba79]
-- Hugo version and edition, the output of `hugo version` [e.g. hugo v0.170.1 ... linux/amd64]
+- Hugo version and edition, the output of `hugo version` [e.g. hugo v0.171.0 ... linux/amd64]
 - Dart Sass version, the output of `sass --version` [e.g. 1.108.2]
 
 LoveIt requires Hugo 0.146.0 or later and Dart Sass. Please check both before opening the issue.
