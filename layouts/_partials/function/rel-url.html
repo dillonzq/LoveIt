@@ -10,8 +10,8 @@
     relURL.
 */ -}}
 {{- $link := printf "%v" . -}}
-{{- if findRE `^([A-Za-z][A-Za-z0-9+.-]*:|//)` $link -}}
-    {{- return $link -}}
+{{- if not (findRE `^([A-Za-z][A-Za-z0-9+.-]*:|//)` $link) -}}
+    {{- $path := replaceRE `[?#].*$` "" $link -}}
+    {{- $link = printf "%s%s" (relURL $path) (strings.TrimPrefix $path $link) -}}
 {{- end -}}
-{{- $path := replaceRE `[?#].*$` "" $link -}}
-{{- return printf "%s%s" (relURL $path) (strings.TrimPrefix $path $link) -}}
+{{- return $link -}}
