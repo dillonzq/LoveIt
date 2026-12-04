@@ -97,6 +97,13 @@ const variants = {
     link: 'https://example.org/blog/about/?next=https://profile.example/#me',
     href: () => '/blog/about/?next=https://profile.example/#me',
   },
+  // A relative link keeps its empty path segments and its query.
+  segments: {
+    config: 'name = "Site Author"\nlink = "profiles//alice/?next=https://profile.example/"\n',
+    person: { '@type': 'Person', '@id': 'https://example.org/blog/#person', name: 'Site Author', url: 'https://example.org/blog/profiles//alice/?next=https://profile.example/' },
+    link: 'https://example.org/blog/profiles//alice/?next=https://profile.example/',
+    href: () => '/blog/profiles//alice/?next=https://profile.example/',
+  },
   // An absolute link on the host of the site is kept as written.
   'same-host': {
     config: 'name = "Site Author"\nlink = "https://example.org/blog/profiles//alice/"\n',
