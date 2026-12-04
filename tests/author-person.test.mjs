@@ -97,6 +97,13 @@ const variants = {
     link: 'https://example.org/blog/about/?next=https://profile.example/#me',
     href: () => '/blog/about/?next=https://profile.example/#me',
   },
+  // An absolute link on the host of the site is kept as written.
+  'same-host': {
+    config: 'name = "Site Author"\nlink = "https://example.org/blog/profiles//alice/"\n',
+    person: { '@type': 'Person', '@id': 'https://example.org/blog/#person', name: 'Site Author', url: 'https://example.org/blog/profiles//alice/' },
+    link: 'https://example.org/blog/profiles//alice/',
+    href: () => 'https://example.org/blog/profiles//alice/',
+  },
   // The author of params.page is the author of the posts, not of the site: the home page keeps the site author.
   staff: {
     config: 'name = "Site Author"\nlink = "about/"\n[params.page]\nauthor = "Staff"\nauthorLink = "staff/"\n',

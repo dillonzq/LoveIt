@@ -1,11 +1,17 @@
 {{- /*
-    relURL that keeps the query and the fragment as written.
+    relURL for a link of the site author, which keeps the link as written
+    where relURL would change it.
     Input: a URL or path.
 
     relURL joins the whole reference as a path, which collapses repeated
-    slashes in a query, such as ?next=https://example.com/. Only the part
-    before ? or # goes through relURL.
+    slashes, such as in ?next=https://example.com/ or in a path of a URL on
+    the host of the site. An absolute or protocol-relative URL is kept as it
+    is, and only the part before ? or # of a relative link goes through
+    relURL.
 */ -}}
 {{- $link := printf "%v" . -}}
+{{- if findRE `^([A-Za-z][A-Za-z0-9+.-]*:|//)` $link -}}
+    {{- return $link -}}
+{{- end -}}
 {{- $path := replaceRE `[?#].*$` "" $link -}}
 {{- return printf "%s%s" (relURL $path) (strings.TrimPrefix $path $link) -}}
