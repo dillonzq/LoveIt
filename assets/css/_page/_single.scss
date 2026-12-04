@@ -71,7 +71,8 @@
   .featured-image {
     margin: .5rem 0 1rem 0;
 
-    img {
+    // The featured image only, not the images in its caption, such as emoji.
+    > img {
       display: block;
       width: 100%;
       height: auto;

@@ -15,6 +15,10 @@ const posts = {
   plain: 'featuredImage: photo.jpg',
   // A caption without a featured image shows nothing.
   orphan: 'featuredImageCaption: "Not shown"',
+  // The "featured-image" page resource is a featured image too.
+  resource: 'resources:\n  - name: featured-image\n    src: photo.jpg\nfeaturedImageCaption: "Photo by Jane"',
+  // A caption of only spaces leaves no empty figcaption.
+  blank: 'featuredImage: photo.jpg\nfeaturedImageCaption: "   "',
 };
 
 const figure = html => html.match(/<figure class="?featured-image"?>(.*?)<\/figure>/s)?.[1];
@@ -49,6 +53,13 @@ test('featured image caption', async () => {
 
     assert.match(figure(page('plain')), /<img /);
     assert.equal(caption(page('plain')), undefined);
+    assert.doesNotMatch(page('plain'), /Site default/);
+
+    assert.match(figure(page('resource')), /<img /);
+    assert.equal(caption(page('resource')), 'Photo by Jane');
+
+    assert.match(figure(page('blank')), /<img /);
+    assert.doesNotMatch(page('blank'), /featured-image-caption/);
 
     assert.equal(figure(page('orphan')), undefined);
     assert.doesNotMatch(page('orphan'), /Not shown|Site default/);
