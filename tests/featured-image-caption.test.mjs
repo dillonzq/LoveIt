@@ -19,6 +19,8 @@ const posts = {
   resource: 'resources:\n  - name: featured-image\n    src: photo.jpg\nfeaturedImageCaption: "Photo by Jane"',
   // A caption of only spaces leaves no empty figcaption.
   blank: 'featuredImage: photo.jpg\nfeaturedImageCaption: "   "',
+  // The caption is Markdown whatever the markup of the content.
+  org: 'markup: org\nfeaturedImage: photo.jpg\nfeaturedImageCaption: "Photo by [Jane](https://example.com/jane)"',
 };
 
 const figure = html => html.match(/<figure class="?featured-image"?>(.*?)<\/figure>/s)?.[1];
@@ -38,6 +40,9 @@ test('featured image caption', async () => {
       'baseURL = "https://example.org/"',
       `theme = ${JSON.stringify(path.basename(root))}`,
       `themesDir = ${JSON.stringify(path.dirname(root))}`,
+      // Recent Hugo versions refuse content in Org unless it is allowed.
+      '[security]',
+      "allowContent = ['! ^text/html$']",
       // A site-wide value is not a caption of every image.
       '[params.page]',
       'featuredImageCaption = "Site default"',
@@ -60,6 +65,8 @@ test('featured image caption', async () => {
 
     assert.match(figure(page('blank')), /<img /);
     assert.doesNotMatch(page('blank'), /featured-image-caption/);
+
+    assert.match(caption(page('org')), /^Photo by <a href="?https:\/\/example\.com\/jane"?[^>]*>Jane<\/a>$/);
 
     assert.equal(figure(page('orphan')), undefined);
     assert.doesNotMatch(page('orphan'), /Not shown|Site default/);
