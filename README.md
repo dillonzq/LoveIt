@@ -54,7 +54,7 @@ Compared to the original LeaveIt theme and the KeepIt theme, the LoveIt theme ha
 * **Bilibili** player supported
 * Kinds of **admonitions** shortcode supported
 * Custom style shortcodes supported
-* **CDN** for all third-party libraries supported
+* Third-party libraries **served from your site** by default, with an optional **CDN**
 * ...
 
 In short,

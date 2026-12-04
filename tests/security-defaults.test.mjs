@@ -73,7 +73,7 @@ const cases = [
     files: { 'assets/data/cdn/tag.yml': 'prefix:\n  libFiles: ""\nlibFiles:\n  peleJS: \'<script src="https://cdn.example.com/pele.global.js"></script>\'\n' },
     referrer: 'strict-origin-when-cross-origin', mermaid: pele, localPele: false,
   },
-  { name: 'Mermaid bundled', security: '', page: useMermaid, extra: '[params.cdn]\ndata = ""\n', referrer: 'strict-origin-when-cross-origin', mermaid: mermaid('strict') },
+  { name: 'Mermaid from jsDelivr', security: '', page: useMermaid, extra: '[params.cdn]\ndata = "jsdelivr.yml"\n', referrer: 'strict-origin-when-cross-origin', mermaid: mermaid('strict'), cdnMermaid: true },
   { name: 'Pele by name', security: '', page: 'renderer = "pele"\n', referrer: 'strict-origin-when-cross-origin', mermaid: pele, noWarnings: [/renderer/] },
   {
     name: 'Pele with loose', security: 'mermaidSecurityLevel = "loose"\n',
@@ -105,7 +105,7 @@ test('referrer policy, Mermaid renderer and securityLevel defaults, overrides an
   const { binary } = await getHugo();
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-security-'));
   try {
-    for (const { name, security, page = '', extra = '', files = {}, localPele: expectedLocalPele = true, frontMatter = '', referrer: expectedReferrer, mermaid: expectedMermaid, diagram = true, warnings = [], noWarnings = [] } of cases) {
+    for (const { name, security, page = '', extra = '', files = {}, localPele: expectedLocalPele = true, cdnMermaid = false, frontMatter = '', referrer: expectedReferrer, mermaid: expectedMermaid, diagram = true, warnings = [], noWarnings = [] } of cases) {
       for (const environment of ['production', 'development']) {
         const site = path.join(temporary, `${name.replaceAll(' ', '-')}-${environment}`);
         mkdirSync(path.join(site, 'content/posts'), { recursive: true });
@@ -139,6 +139,10 @@ test('referrer policy, Mermaid renderer and securityLevel defaults, overrides an
         const renderer = diagram ? expectedMermaid.renderer : undefined;
         assert.equal(scripts.some(src => /pele[@./]/.test(src)), renderer === 'pele', label);
         assert.equal(scripts.some(src => /mermaid[@./]/.test(src)), renderer === 'mermaid', label);
+        // Mermaid comes from the CDN only when a CDN data file is used (never in development).
+        const remoteMermaid = renderer === 'mermaid' && cdnMermaid && environment === 'production';
+        assert.equal(scripts.some(src => src.startsWith('https://cdn.jsdelivr.net/npm/mermaid@')), remoteMermaid, label);
+        assert.equal(scripts.some(src => src.includes('lib/mermaid/')), renderer === 'mermaid' && !remoteMermaid, label);
         // A self-hosted Pele script (always in development, and by default) is deployed with its license.
         const localPele = renderer === 'pele' && (expectedLocalPele || environment === 'development');
         assert.equal(scripts.some(src => src.includes('lib/pele/')), localPele, label);

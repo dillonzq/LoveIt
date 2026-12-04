@@ -1121,7 +1121,7 @@ LeanCloud 已于 2026 年 1 月 12 日[停止新用户注册和新建应用](htt
     envId = "https://twikoo.example.com"
 ```
 
-主题内置了 Twikoo 客户端, 从配置的 CDN 加载它, 或使用 `assets/lib/twikoo/` 中的内置文件.
+主题内置了 Twikoo 客户端, 使用 `assets/lib/twikoo/` 中的内置文件, 或从 `params.cdn.data` 配置的 CDN 加载它.
 `envId` 不是 `http://` 或 `https://` 链接时, 主题会加载包含腾讯云云开发 SDK 的较大版本.
 Twikoo 有页面语言的翻译 (英语, 简体中文, 繁体中文, 日语, 韩语, 越南语或印度尼西亚语) 时,
 客户端使用页面的语言, 否则使用英语.
@@ -1151,7 +1151,7 @@ comment:
 只显示该服务器已知的公开和不公开列出的回复,
 需要登录才能访问 API 的服务器无法使用.
 回复内容经过 [DOMPurify](https://github.com/cure53/DOMPurify) 过滤,
-主题从配置的 CDN 加载它, 或使用 `assets/lib/dompurify/` 中的内置文件.
+主题使用 `assets/lib/dompurify/` 中的内置文件, 或从 `params.cdn.data` 配置的 CDN 加载它.
 设置了 `params.fingerprint` 时, 指向内置版本的 CDN 链接 (`dompurify@<版本>/dist/purify.min.js`, 与主题的 CDN 数据文件相同) 会通过 SRI 与内置文件比对校验.
 {{< /admonition >}}
 

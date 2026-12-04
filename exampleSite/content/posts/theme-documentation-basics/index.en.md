@@ -1120,7 +1120,7 @@ Set `envId` to the URL of the server, or to the ID of the environment for a serv
     envId = "https://twikoo.example.com"
 ```
 
-The theme bundles the Twikoo client, which it loads from the configured CDN or serves from `assets/lib/twikoo/`.
+The theme bundles the Twikoo client, which it serves from `assets/lib/twikoo/`, or loads from the CDN that `params.cdn.data` configures.
 For an `envId` that is not an `http://` or `https://` URL, it loads the larger build with the Tencent CloudBase SDK.
 The client is shown in the language of the page when Twikoo has a translation for it
 (English, Simplified and Traditional Chinese, Japanese, Korean, Vietnamese or Indonesian), and in English otherwise.
@@ -1151,7 +1151,7 @@ so that server sees the visitor's IP address.
 Only the public and unlisted replies that this server knows of are shown,
 and a server that requires a login for its API cannot be used.
 The replies are sanitized with [DOMPurify](https://github.com/cure53/DOMPurify),
-which the theme loads from the configured CDN or serves from `assets/lib/dompurify/`.
+which the theme serves from `assets/lib/dompurify/`, or loads from the CDN that `params.cdn.data` configures.
 With `params.fingerprint` set, a CDN URL of the bundled version (`dompurify@<version>/dist/purify.min.js`, as in the theme's CDN data files) is checked against the bundled file with SRI.
 {{< /admonition >}}
 
