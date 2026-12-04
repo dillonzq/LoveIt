@@ -1217,6 +1217,7 @@ A URL that is not the http(s) URL of a server (with no user, query or fragment) 
 
 By default, the theme serves the third-party library files bundled with it from your site, so pages load no library from a CDN.
 Set `data = "jsdelivr.yml"` (or another CDN data file) to load them from a CDN instead.
+The CDN is used only in the `production` environment; other environments always serve the bundled files.
 The default CDN data files are located in the `assets/data/cdn/` directory of the theme.
 You can store your own data file in the same path under your project: `assets/data/cdn/`.
 If `data` names a file that does not exist, the build prints a warning and the bundled local files are used.
