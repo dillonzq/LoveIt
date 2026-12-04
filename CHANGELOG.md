@@ -17,6 +17,12 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Added
 
+- Featured image caption: `featuredImageCaption` in the front matter of a
+  post shows a caption under its featured image, in inline Markdown, for
+  example the credit of a photo with links to the photographer and the
+  source. The featured image is now a `<figure>` with the caption as its
+  `<figcaption>`; the class `featured-image` is unchanged
+  ([#1135](https://github.com/dillonzq/LoveIt/issues/1135)).
 - Remark42 comments: `type = "remark42"` with the `host` of a self-hosted
   [Remark42](https://remark42.com/) server (1.17.0 or later) loads
   `web/embed.mjs` from that server and shows the comments of the page, kept by its permalink. The

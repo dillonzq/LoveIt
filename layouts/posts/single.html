@@ -95,9 +95,16 @@
             {{- $image = .Name -}}
         {{- end -}}
         {{- with $image -}}
-            <div class="featured-image">
+            <figure class="featured-image">
                 {{- dict "Src" . "Title" $.Description "Resources" $.Resources "Eager" true | partial "plugin/img.html" -}}
-            </div>
+                {{- /* A credit or caption for the image, in inline Markdown whatever the markup of the content */ -}}
+                {{- with $.Params.featuredimagecaption -}}
+                    {{- $caption := $.RenderString (dict "markup" "markdown") (string .) -}}
+                    {{- if strings.TrimSpace $caption -}}
+                        <figcaption class="featured-image-caption">{{ $caption }}</figcaption>
+                    {{- end -}}
+                {{- end -}}
+            </figure>
         {{- end -}}
 
         {{- /* Static TOC */ -}}

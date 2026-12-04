@@ -106,6 +106,7 @@ tags: []
 categories: []
 
 featuredImage: ""
+featuredImageCaption: ""
 featuredImagePreview: ""
 
 hiddenFromHomePage: false
@@ -186,6 +187,7 @@ seo:
 * **categories**: the categories for the content.
 
 * **featuredImage**: the featured image for the content.
+* **featuredImageCaption**: {{< version 0.4.3 >}} a caption under the featured image of the content, in inline Markdown, for example the credit of a photo: `Photo by [Jane Doe](https://example.com/jane) on [Pexels](https://www.pexels.com/)`. It is set per page.
 * **featuredImagePreview**: the featured image for the content preview in the home page.
 
 * **hiddenFromHomePage**: if `true`, the content will not be shown in the home page.
