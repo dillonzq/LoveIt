@@ -98,11 +98,19 @@ This file starts at 0.4.0. Older releases are described on the
   in the `srcset` of content images and their `sizes` attribute for the whole
   site ([#1112]). Markdown images, the `image` shortcode and featured images
   use them; the header logo, the home page avatar and author avatars keep
-  their own. `widths = [800]` and the `sizes` of the content column stay the
-  defaults, and `widths = []` turns the copies off.
+  their own. The `sizes` of the content column stay the default, and
+  `widths = []` turns the copies off.
 
 ### Changed
 
+- Content images get WebP copies 480, 768, 1024, 1440 and 1920 pixels wide
+  instead of one at 800 pixels, so phones load a small copy and wide or
+  high-density screens a sharp one ([#1112]). The largest width caps the
+  copies: an image wider than it no longer lists the original file in
+  `srcset`. The `src` is the widest copy of at most 1024 pixels instead of the
+  original file; lightGallery still opens the original. A build makes up to
+  five copies per image instead of one; `widths = [800]` under
+  `params.image` keeps the single copy.
 - Third-party libraries are served from the site by default:
   `params.cdn.data` defaults to `""` instead of `"jsdelivr.yml"`, in the theme
   and in the example site, so pages load the library files bundled with the

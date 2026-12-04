@@ -15,14 +15,16 @@
     - Lazy: false loads the image at once without raising its priority.
       Other images are lazy-loaded natively and decoded asynchronously.
     - Widths: widths of the WebP copies in srcset; an empty slice disables them.
-      Without it, params.image.widths of the site, else 800.
+      Without it, params.image.widths of the site, else 480, 768, 1024, 1440
+      and 1920. The largest width caps the copies.
     - Sizes: the sizes attribute that goes with srcset.
       Without it, params.image.sizes of the site, else a size for the content column.
 
     Page resources and global resources (assets/) in JPEG, PNG or WebP get
     width, height and a srcset of WebP copies made with Hugo's image
-    processing, followed by the original file when it is wider than the
-    largest copy. GIF, BMP, TIFF and animated PNG or WebP only get their size.
+    processing, no wider than the largest width. The src is the widest copy
+    of at most 1024 pixels, else the narrowest; lightGallery links the
+    original file. GIF, BMP, TIFF and animated PNG or WebP only get their size.
     Before Hugo 0.155.0, PNG and WebP are kept as originals to preserve orientation.
     SVG, other formats, files under static/ and remote URLs are linked as
     they are.
@@ -30,7 +32,7 @@
 {{- $src := .Src -}}
 {{- $width := .Width -}}
 {{- $height := .Height -}}
-{{- $widths := slice 800 -}}
+{{- $widths := slice 480 768 1024 1440 1920 -}}
 {{- $sizes := "(max-width: 680px) 100vw, (max-width: 960px) 80vw, (max-width: 1280px) 52vw, (max-width: 1440px) 56vw, (max-width: 1688px) 64vw, 1080px" -}}
 {{- with site.Params.image -}}
     {{- /* An empty list in the site configuration turns the copies off. */ -}}
@@ -63,6 +65,7 @@
 {{- $widths = $pixels -}}
 {{- $candidates := slice -}}
 {{- $thumbnail := "" -}}
+{{- $imgSrc := "" -}}
 
 {{- with dict "Path" $src "Resources" .Resources | partial "function/resource.html" -}}
     {{- $src = .RelPermalink -}}
@@ -171,7 +174,8 @@
                     {{- end -}}
                 {{- end -}}
             {{- end -}}
-            {{- /* Copies narrower than the image, plus one at its own width when a width reaches it. */ -}}
+            {{- /* Copies narrower than the image, plus one at its own width when a width reaches it; */ -}}
+            {{- /* an image wider than every width gets none at its own width: the largest width is the cap. */ -}}
             {{- $copies := slice -}}
             {{- range $widths -}}
                 {{- if lt . $imageWidth -}}
@@ -190,7 +194,7 @@
                     {{- if .Err -}}
                         {{- $failed = true -}}
                     {{- else -}}
-                        {{- $candidates = $candidates | append (dict "URL" .Value.RelPermalink "Descriptor" (printf "%dw" .Value.Width)) -}}
+                        {{- $candidates = $candidates | append (dict "URL" .Value.RelPermalink "Width" .Value.Width "Descriptor" (printf "%dw" .Value.Width)) -}}
                     {{- end -}}
                 {{- end -}}
             {{- end -}}
@@ -198,8 +202,11 @@
                 {{- $candidates = slice -}}
             {{- else if $candidates -}}
                 {{- $thumbnail = (index $candidates 0).URL -}}
-                {{- if not $covered -}}
-                    {{- $candidates = $candidates | append (dict "URL" $src "Descriptor" (printf "%dw" $imageWidth)) -}}
+                {{- $imgSrc = $thumbnail -}}
+                {{- range $candidates -}}
+                    {{- if le .Width 1024 -}}
+                        {{- $imgSrc = .URL -}}
+                    {{- end -}}
                 {{- end -}}
             {{- end -}}
         {{- end -}}
@@ -233,7 +240,7 @@
     <a class="lightgallery" href="{{ $large | safeURL }}"{{ with $label }} title="{{ . }}"{{ end }} data-thumbnail="{{ $thumbnail | safeURL }}"{{ with .Caption }} data-sub-html="<h2>{{ . }}</h2>{{ with $.Title }}<p>{{ . }}</p>{{ end }}"{{ end }}{{ with .Rel }} rel="{{ . }}"{{ end }}>
 {{- end -}}
 <img
-    {{- with .Class }} class="{{ . }}"{{ end }} src="{{ $src | safeURL }}"
+    {{- with .Class }} class="{{ . }}"{{ end }} src="{{ $imgSrc | default $src | safeURL }}"
     {{- with $srcset }} srcset="{{ range $i, $c := . }}{{ if $i }}, {{ end }}{{ $c.URL | safeURL }}{{ with $c.Descriptor }} {{ . }}{{ end }}{{ end }}"{{ end }}
     {{- if $candidates }} sizes="{{ $sizes }}"{{ end }} alt="{{ $alt }}"
     {{- if not $.Linked }}{{ with $.Title | default $alt }} title="{{ . }}"{{ end }}{{ end }}

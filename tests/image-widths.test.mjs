@@ -34,16 +34,16 @@ function build(site, config) {
 const contentSizes = '(max-width: 680px) 100vw, (max-width: 960px) 80vw, (max-width: 1280px) 52vw, (max-width: 1440px) 56vw, (max-width: 1688px) 64vw, 1080px';
 
 const variants = {
-  // The theme default: one copy, at the width of the image because 800 is not below it.
-  default: { config: '', widths: ['600w'] },
-  // Copies below the image width, then the original.
-  list: { config: '[params.image]\nwidths = [200, 400]\nsizes = "(max-width: 600px) 100vw, 600px"', widths: ['200w', '400w', '600w'], sizes: '(max-width: 600px) 100vw, 600px' },
+  // The theme default (480, 768, 1024, 1440, 1920): 480, then one copy at the width of the image.
+  default: { config: '', widths: ['480w', '600w'] },
+  // The largest width caps the copies: the original is no candidate.
+  list: { config: '[params.image]\nwidths = [200, 400]\nsizes = "(max-width: 600px) 100vw, 600px"', widths: ['200w', '400w'], sizes: '(max-width: 600px) 100vw, 600px' },
   // Widths at or above the image width become one copy at its own width.
   wide: { config: '[params.image]\nwidths = [300, 1024, 1440]', widths: ['300w', '600w'] },
   // Fractional widths are rounded to whole pixels; values that are not positive numbers are left out.
-  rounded: { config: '[params.image]\nwidths = [199.6, 400.4, 0, -5, "x"]', widths: ['200w', '400w', '600w'] },
+  rounded: { config: '[params.image]\nwidths = [199.6, 400.4, 0, -5, "x"]', widths: ['200w', '400w'] },
   // A single number is a list of one.
-  single: { config: '[params.image]\nwidths = 300', widths: ['300w', '600w'] },
+  single: { config: '[params.image]\nwidths = 300', widths: ['300w'] },
   // An empty list turns the copies off; the size stays.
   off: { config: '[params.image]\nwidths = []', widths: [] },
 };
@@ -67,6 +67,10 @@ test('params.image sets the widths and sizes of content images', async () => {
         assert.ok(tag, `${variant}: no ${name} image`);
         assert.deepEqual(widthsOf(tag), widths, `${variant}: srcset of the ${name} image`);
         assert.equal(attribute(tag, 'width'), '600', `${variant}: width of the ${name} image`);
+        // The src is the widest copy (all are at most 1024 pixels here); without copies, the original.
+        const candidates = (attribute(tag, 'srcset') ?? '').split(', ').filter(Boolean).map(candidate => candidate.split(' ')[0]);
+        if (widths.length) assert.equal(attribute(tag, 'src'), candidates.at(-1), `${variant}: src of the ${name} image`);
+        else assert.match(attribute(tag, 'src'), /\/(photo|featured-image)\.jpg$/, `${variant}: src of the ${name} image`);
         if (widths.length) {
           assert.equal(attribute(tag, 'sizes'), sizes ?? contentSizes, `${variant}: sizes of the ${name} image`);
         } else {
@@ -76,5 +80,26 @@ test('params.image sets the widths and sizes of content images', async () => {
     }
   } finally {
     rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test('the default widths stop at 1920 pixels and the src at 1024', async () => {
+  const { binary } = await getHugo();
+  const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-image-cap-'));
+  try {
+    build(site, '');
+    // A 2958 pixels wide photo replaces the small one.
+    copyFileSync(path.join(root, 'exampleSite/assets/images/lighthouse-large.jpg'), path.join(site, 'content/posts/photo/photo.jpg'));
+    const result = spawnSync(binary, ['--source', site, '--quiet'], { env: toolEnv, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const html = readFileSync(path.join(site, 'public/posts/photo/index.html'), 'utf8');
+    const tag = html.match(/<img[^>]*alt="?Markdown"?[^>]*>/)?.[0];
+    assert.deepEqual(widthsOf(tag), ['480w', '768w', '1024w', '1440w', '1920w']);
+    const src = attribute(tag, 'srcset').split(', ').find(candidate => candidate.endsWith(' 1024w')).split(' ')[0];
+    assert.equal(attribute(tag, 'src'), src);
+    assert.equal(attribute(tag, 'width'), '2958');
+    assert.doesNotMatch(attribute(tag, 'srcset'), /photo\.jpg/);
+  } finally {
+    rmSync(site, { recursive: true, force: true });
   }
 });
