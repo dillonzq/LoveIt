@@ -13,7 +13,7 @@ test.after(() => rmSync(temporary, { recursive: true, force: true }));
 const prebuilt = readFileSync(path.join(root, stylesheet), 'utf8');
 
 // PATH without Dart Sass: no directory with a Dart Sass executable, such as node_modules/.bin.
-const executables = ['sass', 'dart-sass'].flatMap(name => ['', '.exe', '.cmd', '.bat'].map(extension => name + extension));
+const executables = ['sass', 'dart-sass', 'dart-sass-embedded'].flatMap(name => ['', '.exe', '.cmd', '.bat'].map(extension => name + extension));
 const sassless = Object.fromEntries(Object.entries(toolEnv).filter(([key]) => key.toUpperCase() !== 'PATH'));
 sassless.PATH = toolEnv.PATH.split(path.delimiter)
   .filter(directory => directory && !executables.some(name => existsSync(path.join(directory, name))))
