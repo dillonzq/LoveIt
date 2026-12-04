@@ -1,0 +1,42 @@
+{{- /*
+    The absolute URL of the author of a page, for the author link tag and
+    the structured data.
+
+    Options:
+    - Page: the page.
+    - Params: the page parameters merged with params.page.
+
+    authorLink resolves against the page, as the byline links it.
+    params.author.link, the link of the site author, resolves against
+    baseURL, as the byline and the Person of the site author
+    (function/author-person.html) link it. Another author without an
+    authorLink has no link: the byline falls back to params.author.link, which
+    is not the link of that author.
+
+    Returns "" without a link, or with an authorLink that is no URL.
+*/ -}}
+{{- $page := .Page -}}
+{{- $params := .Params -}}
+{{- $link := "" -}}
+{{- with $params.authorlink -}}
+    {{- $authorLink := printf "%v" . -}}
+    {{- with try (urls.Parse $page.Permalink) -}}
+        {{- if not .Err -}}
+            {{- $base := .Value -}}
+            {{- with try (urls.Parse $authorLink) -}}
+                {{- if not .Err -}}
+                    {{- $link = ($base.ResolveReference .Value).String -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- else -}}
+    {{- with $page.Site.Params.Author -}}
+        {{- if not $params.author | or (eq (printf "%v" $params.author) (printf "%v" (.name | default ""))) -}}
+            {{- with .link -}}
+                {{- $link = absURL . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $link -}}

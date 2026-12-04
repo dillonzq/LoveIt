@@ -8,6 +8,8 @@ import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 const schema = html => JSON.parse(html.match(/<script type="?application\/ld\+json"?>(.*?)<\/script>/s)[1]);
 const authorLinks = html => [...html.matchAll(/<link rel="?author"? href=(?:"([^"]*)"|([^\s>]*))/g)].map(match => match[1] ?? match[2]);
+const bylineLink = html => html.match(/<a href=(?:"([^"]*)"|([^\s>]*))[^>]*class="?author"?/).slice(1).find(Boolean);
+const footerLink = html => html.match(/<span class="?author"? itemprop="?copyrightHolder"?>&nbsp;<a href=(?:"([^"]*)"|([^\s>]*))/).slice(1).find(Boolean);
 
 const posts = {
   'site.md': '',
@@ -16,8 +18,10 @@ const posts = {
   // Another author is a Person of its own, without the profiles of the site author.
   'guest.md': 'author: Guest\n',
   'linked-guest.md': 'author: Guest\nauthorLink: https://guest.example.com/\n',
-  // A relative link is written as in the byline, so that it resolves against the page the same way.
+  // A relative authorLink resolves against the page, as in the byline.
   'relative-guest.md': 'author: Guest\nauthorLink: profile/\n',
+  // The name of the site author with a link of another person is not the Person of the site.
+  'namesake.md': 'author: Site Author\nauthorLink: https://namesake.example/\n',
 };
 
 function build(site, author) {
@@ -60,8 +64,9 @@ const variants = {
       jobTitle: 'Platform Engineer',
       sameAs: ['https://github.com/someone', 'https://social.example/@someone'],
     },
-    // The JSON-LD resolves the link against baseURL; the link tag is written as in the byline.
-    link: 'about/',
+    // A relative link of the site resolves against baseURL, on every page.
+    link: 'https://example.org/blog/about/',
+    href: () => '/blog/about/',
   },
   // One profile can be written as a string; a link elsewhere is kept as it is.
   single: {
@@ -74,11 +79,14 @@ const variants = {
       sameAs: ['https://github.com/someone'],
     },
     link: 'https://someone.example/',
+    href: () => 'https://someone.example/',
   },
   plain: {
     config: 'name = "Site Author"\n',
     person: { '@type': 'Person', '@id': 'https://example.org/blog/#person', name: 'Site Author' },
     link: undefined,
+    // Without a link, the byline and the footer link the home page of the language.
+    href: prefix => `/blog/${prefix}`,
   },
 };
 
@@ -86,7 +94,7 @@ test('the site author is one Person in the structured data and the author link',
   const { binary } = await getHugo();
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-person-'));
   try {
-    for (const [variant, { config, person, link }] of Object.entries(variants)) {
+    for (const [variant, { config, person, link, href }] of Object.entries(variants)) {
       const site = path.join(temporary, variant);
       build(site, config);
       const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: site, env: toolEnv, encoding: 'utf8' });
@@ -100,23 +108,35 @@ test('the site author is one Person in the structured data and the author link',
         assert.equal(schema(home)['@type'], 'WebSite', label(`${prefix}home`));
         assert.deepEqual(schema(home).author, person, label(`${prefix}home`));
         assert.deepEqual(authorLinks(home), link ? [link] : [], label(`${prefix}home`));
+        assert.equal(footerLink(home), href(prefix), label(`${prefix}home footer`));
         for (const name of ['site', 'named']) {
           const html = read(`${prefix}posts/${name}/index.html`);
           assert.deepEqual(schema(html).author, person, label(`${prefix}${name}`));
           assert.deepEqual(authorLinks(html), link ? [link] : [], label(`${prefix}${name}`));
+          assert.equal(bylineLink(html), href(prefix), label(`${prefix}${name} byline`));
+          assert.equal(footerLink(html), href(prefix), label(`${prefix}${name} footer`));
         }
       }
 
-      // Another author gets neither the Person nor the link of the site author.
+      // Another author gets neither the Person nor the link of the site author, but a link of its own.
       const guest = read('posts/guest/index.html');
       assert.deepEqual(schema(guest).author, { '@type': 'Person', name: 'Guest' }, label('guest'));
       assert.deepEqual(authorLinks(guest), [], label('guest'));
       const linkedGuest = read('posts/linked-guest/index.html');
-      assert.deepEqual(schema(linkedGuest).author, { '@type': 'Person', name: 'Guest' }, label('linked-guest'));
-      assert.deepEqual(authorLinks(linkedGuest), ['https://guest.example.com/'], label('linked-guest'));
-      const relativeGuest = read('posts/relative-guest/index.html');
-      assert.deepEqual(authorLinks(relativeGuest), ['profile/'], label('relative-guest'));
-      assert.match(relativeGuest, /<a href="?profile\/"?[^>]*rel="?author"?/, label('relative-guest'));
+      const guestPerson = { '@type': 'Person', name: 'Guest', url: 'https://guest.example.com/' };
+      assert.deepEqual(schema(linkedGuest).author, guestPerson, label('linked-guest'));
+      assert.deepEqual(authorLinks(linkedGuest), [guestPerson.url], label('linked-guest'));
+      // The byline keeps a relative authorLink as written, so the browser resolves it against the page.
+      for (const prefix of ['', 'de/']) {
+        const relativeGuest = read(`${prefix}posts/relative-guest/index.html`);
+        const url = `https://example.org/blog/${prefix}posts/relative-guest/profile/`;
+        assert.deepEqual(schema(relativeGuest).author, { '@type': 'Person', name: 'Guest', url }, label(`${prefix}relative-guest`));
+        assert.deepEqual(authorLinks(relativeGuest), [url], label(`${prefix}relative-guest`));
+        assert.equal(bylineLink(relativeGuest), 'profile/', label(`${prefix}relative-guest byline`));
+      }
+      const namesake = read('posts/namesake/index.html');
+      assert.deepEqual(schema(namesake).author, { '@type': 'Person', name: 'Site Author', url: 'https://namesake.example/' }, label('namesake'));
+      assert.deepEqual(authorLinks(namesake), ['https://namesake.example/'], label('namesake'));
     }
   } finally {
     rmSync(temporary, { recursive: true, force: true });

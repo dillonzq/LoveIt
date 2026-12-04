@@ -28,8 +28,11 @@ This file starts at 0.4.0. Older releases are described on the
   URL of the site with `#person`), with `params.author.link` as its `url`
   and the new optional `params.author.jobTitle` and `params.author.sameAs`
   (the profile URLs of the author, such as GitHub, LinkedIn or Mastodon).
-  Posts by another author keep a `Person` with only a name. Pages also get a
-  `<link rel="author">` to the author link shown in the byline.
+  A post by another author, or by an author of the same name with an
+  `authorLink` of another URL, has a `Person` of its own, with the
+  `authorLink` of the post as its `url`. Pages also get a
+  `<link rel="author">` to the absolute URL of their author: the
+  `authorLink` of the page, or `params.author.link` for the site author.
 - Remark42 comments: `type = "remark42"` with the `host` of a self-hosted
   [Remark42](https://remark42.com/) server (1.17.0 or later) loads
   `web/embed.mjs` from that server and shows the comments of the page, kept by its permalink. The
@@ -220,6 +223,10 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Fixed
 
+- A relative `params.author.link`, such as `about/`, links the same page from
+  every page: the author link of the post byline and of the footer resolve it
+  against `baseURL`, not against the page that shows it. A relative
+  `authorLink` in the front matter still resolves against its page.
 - `index.json` no longer publishes the content of every page when search is
   off (`params.search.enable = false`, the default) or uses Pagefind, which
   builds its own index: it is an empty array `[]` then, also for a language

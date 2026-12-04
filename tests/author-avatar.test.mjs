@@ -96,7 +96,7 @@ test('author avatar in the byline and the structured data', async () => {
       assert.equal(attribute(link, 'target'), '_blank');
       assert.equal(attribute(link, 'rel'), 'noopener noreferrer author');
       assert.equal(attribute(link, 'title'), 'Author');
-      assert.deepEqual(author(guest), { '@type': 'Person', name: 'Guest' }, label('guest'));
+      assert.deepEqual(author(guest), { '@type': 'Person', name: 'Guest', url: 'https://guest.example.com/' }, label('guest'));
 
       const siteAuthor = variant === 'inherited' ? 'Staff' : 'Site Author';
       for (const name of ['site', 'named', 'shadow']) {
