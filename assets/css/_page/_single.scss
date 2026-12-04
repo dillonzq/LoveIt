@@ -24,18 +24,11 @@
     line-height: 100%;
   }
 
-  .post-meta {
+  // Secondary text: the post meta and the caption of the featured image.
+  .post-meta,
+  .featured-image-caption {
     font-size: .875rem;
     color: $global-font-secondary-color;
-
-    span {
-      display: inline-block;
-
-      // Counts that a script shows once they load, such as those of Waline.
-      &[hidden] {
-        display: none;
-      }
-    }
 
     [theme=dark] & {
       color: $global-font-secondary-color-dark;
@@ -43,10 +36,21 @@
 
     @include link(false, true);
 
-    // Underline links so they stand apart from the meta text by more than color.
+    // Underline links so they stand apart from the text by more than color.
     a {
       text-decoration: underline;
       text-underline-offset: .2em;
+    }
+  }
+
+  .post-meta {
+    span {
+      display: inline-block;
+
+      // Counts that a script shows once they load, such as those of Waline.
+      &[hidden] {
+        display: none;
+      }
     }
 
     .author {
@@ -77,21 +81,7 @@
 
     .featured-image-caption {
       margin-top: .4rem;
-      font-size: .8rem;
       text-align: center;
-      color: $global-font-secondary-color;
-
-      [theme=dark] & {
-        color: $global-font-secondary-color-dark;
-      }
-
-      @include link(false, true);
-
-      // Underline links so they stand apart from the caption text by more than color.
-      a {
-        text-decoration: underline;
-        text-underline-offset: .2em;
-      }
     }
   }
 
