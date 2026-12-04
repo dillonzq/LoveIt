@@ -130,6 +130,11 @@ This file starts at 0.4.0. Older releases are described on the
   order, reactions and star rating usable from the keyboard, ignores a second
   click on the submit button while a comment is sent, and fixes a crash when
   a required field is not shown.
+- DOMPurify, which sanitizes the replies of Mastodon comments, is upgraded to
+  3.5.1 in `assets/lib/dompurify` and the CDN data files. It fixes several
+  ways to get a template expression past `SAFE_FOR_TEMPLATES` and hardens
+  `IN_PLACE` sanitization; neither option is used by the theme, so the
+  replies are kept as before.
 - Outside the `production` environment, such as a staging build with
   `hugo --environment staging`, every page and alias redirect has
   `<meta name="robots" content="noindex, nofollow">`, so search engines that
