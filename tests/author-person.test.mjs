@@ -90,6 +90,13 @@ const variants = {
     link: 'https://someone.example/about/',
     href: () => '//someone.example/about/',
   },
+  // The query and the fragment are kept as written.
+  query: {
+    config: 'name = "Site Author"\nlink = "/blog/about/?next=https://profile.example/#me"\n',
+    person: { '@type': 'Person', '@id': 'https://example.org/blog/#person', name: 'Site Author', url: 'https://example.org/blog/about/?next=https://profile.example/#me' },
+    link: 'https://example.org/blog/about/?next=https://profile.example/#me',
+    href: () => '/blog/about/?next=https://profile.example/#me',
+  },
   // The author of params.page is the author of the posts, not of the site: the home page keeps the site author.
   staff: {
     config: 'name = "Site Author"\nlink = "about/"\n[params.page]\nauthor = "Staff"\nauthorLink = "staff/"\n',

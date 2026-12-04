@@ -17,7 +17,7 @@
 {{- $authorLink := $params.authorlink -}}
 {{- if not $authorLink -}}
     {{- with $page.Site.Params.Author.link -}}
-        {{- $authorLink = relURL . -}}
+        {{- $authorLink = partial "function/rel-url.html" . -}}
     {{- end -}}
 {{- end -}}
 {{- $authorLink = $authorLink | default $page.Site.Home.RelPermalink -}}

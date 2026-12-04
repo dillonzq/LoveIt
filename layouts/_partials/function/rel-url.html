@@ -1,0 +1,11 @@
+{{- /*
+    relURL that keeps the query and the fragment as written.
+    Input: a URL or path.
+
+    relURL joins the whole reference as a path, which collapses repeated
+    slashes in a query, such as ?next=https://example.com/. Only the part
+    before ? or # goes through relURL.
+*/ -}}
+{{- $link := printf "%v" . -}}
+{{- $path := replaceRE `[?#].*$` "" $link -}}
+{{- return printf "%s%s" (relURL $path) (strings.TrimPrefix $path $link) -}}
