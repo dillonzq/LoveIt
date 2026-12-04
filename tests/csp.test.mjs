@@ -56,6 +56,12 @@ const cases = [
     warnings: [/params\.security\.csp\.frame-src/, /security\.csp\.connect-src/, /security\.csp\.img-src/],
   },
   {
+    name: 'quotes in the path of a source', security: site,
+    frontMatter: "security:\n  csp:\n    connect-src: [\"https://api.example.com/O'Reilly/\"]\n    img-src: [\"'self\", \"https://img.example.com'/\"]\n",
+    home: sitePolicy, post: sitePolicy.replace('stats.example.org;', "stats.example.org https://api.example.com/O'Reilly/;"),
+    warnings: [/security\.csp\.img-src/],
+  },
+  {
     name: 'invalid maps', security: "csp = \"default-src 'self'\"\n", frontMatter: 'security:\n  csp: connect-src\n',
     home: undefined, post: undefined, warnings: [/params\.security\.csp must be a map/, /security\.csp front matter of "\/posts\/post" is ignored/],
   },

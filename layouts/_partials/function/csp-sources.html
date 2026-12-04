@@ -22,11 +22,13 @@
 {{- else -}}
     {{- $valid = false -}}
 {{- end -}}
-{{- /* A source contains no ; or , (they separate directives and policies), and no quote except */ -}}
-{{- /* around a keyword such as 'self'. */ -}}
+{{- /* A source contains no ; or , (they separate directives and policies). A quote is allowed around */ -}}
+{{- /* a keyword such as 'self', and in the path of a host source, where a URL may have one. */ -}}
 {{- $sources = complement (slice "") $sources -}}
 {{- range $sources -}}
-    {{- if or (findRE `[;,]` .) (and (findRE `'` .) (not (findRE `^'[^']+'$` .))) -}}
+    {{- $keyword := findRE `^'[^']+'$` . -}}
+    {{- $beforePath := replaceRE `^[a-zA-Z][a-zA-Z0-9+.-]*://` "" . | replaceRE `/.*$` "" -}}
+    {{- if or (findRE `[;,]` .) (and (not $keyword) (findRE `'` $beforePath)) -}}
         {{- $valid = false -}}
     {{- end -}}
 {{- end -}}
