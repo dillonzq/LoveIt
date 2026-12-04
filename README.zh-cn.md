@@ -132,8 +132,8 @@
 
 ## 快速开始
 
-安装 [Hugo](https://gohugo.io/installation/) 0.146.0 或更新版本、[Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass)、
-[Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads)。
+安装 [Hugo](https://gohugo.io/installation/) 0.146.0 或更新版本、[Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads)，
+[自定义样式](https://hugoloveit.com/zh-cn/theme-documentation-basics/#style-customization)时还需要安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass)。
 然后创建一个以 [Hugo 模块](https://gohugo.io/hugo-modules/) 方式使用 LoveIt 最新发布版本的网站：
 
 ```bash

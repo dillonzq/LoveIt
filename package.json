@@ -25,7 +25,8 @@
     "test:browser": "playwright test",
     "metrics": "node scripts/metrics.mjs",
     "metrics:compare": "node scripts/metrics-gate.mjs",
-    "version": "node scripts/version.mjs"
+    "version": "node scripts/version.mjs",
+    "style": "node scripts/style.mjs"
   },
   "repository": {
     "type": "git",

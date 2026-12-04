@@ -1,0 +1,4 @@
+{{- /* Returns the Sass resource after compiling it: reading its content makes Hugo compile it here, */ -}}
+{{- /* where try catches the error, rather than later when the page publishes it. */ -}}
+{{- $_ := .Content -}}
+{{- return . -}}

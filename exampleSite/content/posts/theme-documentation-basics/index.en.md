@@ -27,16 +27,19 @@ Discover what the Hugo - **LoveIt** theme is all about and the core-concepts beh
 
 ## 1 Requirements
 
-Install the latest edition of [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/) for your OS (**Windows**, **Linux**, **macOS**)
-and [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass), which compiles the styles of the theme.
+Install the latest edition of [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/) for your OS (**Windows**, **Linux**, **macOS**).
+The theme ships its styles compiled, so [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) is needed only when you [customize the styles](#style-customization)
+or use the [`style` shortcode](../theme-documentation-extended-shortcodes#1-style).
 
 To install the theme as a [Hugo Module](#hugo-module), the recommended way, also install [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads).
 
-{{< admonition note "LoveIt 0.4.X requires Dart Sass" >}}
+{{< admonition note "LoveIt 0.4.X requires Hugo 0.146.0 or later" >}}
 {{< version 0.4.0 >}}
 
-**LoveIt 0.4.X** requires **Hugo 0.146.0 or later** and [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass).
-Install Dart Sass next to Hugo; the extended edition of Hugo is not enough, and Hugo 0.170.0 no longer ships one.
+**LoveIt 0.4.X** requires **Hugo 0.146.0 or later**.
+When the theme compiles its styles, it does so with [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass):
+install it next to Hugo, as the extended edition of Hugo is not enough, and Hugo 0.170.0 no longer ships one.
+{{< version 0.4.3 changed >}} A site that keeps the theme styles builds without Dart Sass.
 
 If you are upgrading from LoveIt 0.3.X, read [Upgrade from 0.3.X](#upgrade-from-0-3) first.
 {{< /admonition >}}
@@ -261,7 +264,7 @@ A `public` folder will be generated, containing all static content and assets fo
 The website can be automatically published and hosted with [Netlify](https://gohugo.io/host-and-deploy/deploy-to-netlify/),
 [GitHub Pages](https://gohugo.io/host-and-deploy/deploy-to-github-pages/), [AWS Amplify](https://gohugo.io/host-and-deploy/deploy-to-aws-amplify/),
 [Render](https://gohugo.io/host-and-deploy/deploy-to-render/) and [more](https://gohugo.io/host-and-deploy/).
-Set up Dart Sass on the service as these guides describe, and Go as well for a Hugo Module.
+Set up Go on the service for a Hugo Module, and Dart Sass if the site [needs it](#1-requirements), as these guides describe.
 {{< /admonition >}}
 
 ## 3 Configuration
@@ -1277,9 +1280,13 @@ The theme does not reference `browserconfig.xml`, so it is not needed.
 
 {{< version 0.2.8 changed >}}
 
-{{< admonition note "Dart Sass is required" >}}
-{{< version 0.4.0 >}} Hugo uses [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass) to process :(fab fa-sass): SCSS to :(fab fa-css3): CSS.
-Existing `_override.scss` and `_custom.scss` customizations remain supported.
+{{< admonition note "Customized styles need Dart Sass" >}}
+{{< version 0.4.3 changed >}} The theme ships its :(fab fa-sass): SCSS compiled to :(fab fa-css3): CSS.
+When your site changes the theme styles, Hugo compiles them again with [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass), which you then need to install.
+
+Your site changes the theme styles when `assets/css/_override.scss` or `assets/css/_custom.scss` has more than comments,
+or when it has other `.scss` or `.sass` files under `assets/css`, or files under `assets/lib/modern-normalize`, even ones that the styles do not import.
+If Dart Sass is missing, the build fails with an error that lists these files.
 {{< /admonition >}}
 
 **LoveIt** theme has been built to be as configurable as possible by defining custom `.scss` style files.
@@ -1705,9 +1712,10 @@ Check the following when you upgrade from **LoveIt 0.3.X** to **0.4.X**.
 #### 6.2.1 What You Must Do
 
 * **Upgrade Hugo to 0.146.0 or later.** LoveIt 0.3.X supported Hugo 0.128.0 - 0.145.0.
-* **Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).**
-  The theme no longer compiles with LibSass and no longer ships prebuilt CSS, so the extended edition of Hugo alone is not enough.
-  Install Dart Sass on your build service (Netlify, Vercel, GitHub Actions...) as well.
+* **Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) if your site needs it.**
+  The theme no longer compiles with LibSass, so the extended edition of Hugo alone is not enough to compile its styles.
+  Since 0.4.3, Dart Sass is needed only for [customized styles](#style-customization) and the `style` shortcode;
+  install it on your build service (Netlify, Vercel, GitHub Actions...) as well.
 * **Check your custom styles.** `assets/css/_override.scss` and `assets/css/_custom.scss` work as before,
   but they are now compiled by Dart Sass, which may warn about or reject syntax that LibSass accepted.
 * **Check your template overrides.** The theme templates now follow the [new template system](https://gohugo.io/templates/lookup-order/) of Hugo

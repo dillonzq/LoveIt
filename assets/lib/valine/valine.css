@@ -1,0 +1,102 @@
+/* Valine comments, styled to match the theme in the light and dark themes. */
+.v[data-class=v] .vcards .vcard .vcontent.expand::before, .v[data-class=v] .vcards .vcard .vcontent.expand::after {
+  z-index: 50;
+}
+.v[data-class=v] .vwrap,
+.v[data-class=v] .vwrap .vheader .vinput,
+.v[data-class=v] .vcards .vcard .vh,
+.v[data-class=v] .vcards .vcard .vquote,
+.v[data-class=v] blockquote {
+  border-color: #f0f0f0;
+}
+[theme=dark] .v[data-class=v] .vwrap,
+[theme=dark] .v[data-class=v] .vwrap .vheader .vinput,
+[theme=dark] .v[data-class=v] .vcards .vcard .vh,
+[theme=dark] .v[data-class=v] .vcards .vcard .vquote,
+[theme=dark] .v[data-class=v] blockquote {
+  border-color: #363636;
+}
+.v[data-class=v] code, .v[data-class=v] pre, .v[data-class=v] pre code {
+  font-size: 90%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  -webkit-line-break: anywhere;
+  -ms-line-break: anywhere;
+  line-break: anywhere;
+  -moz-tab-size: 4;
+  -o-tab-size: 4;
+  tab-size: 4;
+  color: #c0392b;
+  background: #f5f5f5;
+}
+[theme=dark] .v[data-class=v] code, [theme=dark] .v[data-class=v] pre, [theme=dark] .v[data-class=v] pre code {
+  color: #E5BF78;
+  background: #272C34;
+}
+/* Valine injects its own stylesheet after this one, so these overrides
+   carry the #valine id to win over its low-contrast defaults. */
+#valine.v[data-class=v] .vpower,
+#valine.v[data-class=v] .vtime,
+#valine.v[data-class=v] .vsys {
+  color: #666670;
+}
+[theme=dark] #valine.v[data-class=v] .vpower,
+[theme=dark] #valine.v[data-class=v] .vtime,
+[theme=dark] #valine.v[data-class=v] .vsys {
+  color: #a0a0aa;
+}
+#valine.v[data-class=v] a,
+#valine.v[data-class=v] .vcards .vcard .vh .vmeta .vat {
+  color: #1d6f94;
+}
+[theme=dark] #valine.v[data-class=v] a,
+[theme=dark] #valine.v[data-class=v] .vcards .vcard .vh .vmeta .vat {
+  color: #55bde2;
+}
+#valine.v[data-class=v] a:hover {
+  color: #c62f6c;
+}
+[theme=dark] #valine.v[data-class=v] a:hover {
+  color: #bdebfc;
+}
+/* Underline links in comments so they stand apart from the text by more than color. */
+#valine.v[data-class=v] .vcontent a[href] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+[theme=dark] #valine.v[data-class=v] p,
+[theme=dark] #valine.v[data-class=v] .vinput,
+[theme=dark] #valine.v[data-class=v] .veditor,
+[theme=dark] #valine.v[data-class=v] .vempty,
+[theme=dark] #valine.v[data-class=v] .status-bar {
+  color: #c9c9d0;
+}
+[theme=dark] #valine.v[data-class=v] .vbtn {
+  color: #b2b2b5;
+  border-color: #b2b2b5;
+}
+.v[data-class=v] .emoji, .v[data-class=v] .vemoji {
+  max-width: 1.5em;
+  vertical-align: text-bottom;
+}
+/* Fix the pulse animation of the page title, which the stylesheet of valine.js overrides. */
+@keyframes pulse {
+  0% {
+    -webkit-transform: scaleX(1);
+    -ms-transform: scaleX(1);
+    -o-transform: scaleX(1);
+    transform: scaleX(1);
+  }
+  50% {
+    -webkit-transform: scale3d(1.05, 1.05, 1.05);
+    -ms-transform: scale3d(1.05, 1.05, 1.05);
+    -o-transform: scale3d(1.05, 1.05, 1.05);
+    transform: scale3d(1.05, 1.05, 1.05);
+  }
+  to {
+    -webkit-transform: scaleX(1);
+    -ms-transform: scaleX(1);
+    -o-transform: scaleX(1);
+    transform: scaleX(1);
+  }
+}

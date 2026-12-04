@@ -87,6 +87,22 @@ This file starts at 0.4.0. Older releases are described on the
   theme (Font Awesome, KaTeX, Mermaid, the comment system clients, ...) and
   no library from a CDN. Set `data = "jsdelivr.yml"` (or another file in
   `assets/data/cdn/`) under `[params.cdn]` to load them from a CDN again.
+- A site that keeps the theme styles builds without Dart Sass. The theme
+  ships its stylesheet compiled (`assets/css/dist`) and uses it unless the
+  site changes the Sass sources: an `assets/css/_override.scss` or
+  `assets/css/_custom.scss` with more than comments, another `.scss` or
+  `.sass` file under `assets/css`, or a file under
+  `assets/lib/modern-normalize`. Then Hugo compiles the styles with Dart Sass
+  as before, and if Dart Sass is missing, the error lists these files. The
+  compiled stylesheet of such a site is published as
+  `css/style.custom.min.css` instead of `css/style.min.css`. The `style`
+  shortcode still needs Dart Sass.
+- The dark style of APlayer and the Valine style are plain CSS:
+  `assets/lib/aplayer/dark.scss` and `assets/lib/valine/valine.scss` are
+  replaced by `dark.css` and `valine.css`, which Hugo minifies, and a
+  development build no longer publishes a source map of the APlayer dark
+  style. A site that overrides one of the `.scss` files needs to override the
+  `.css` file instead.
 - Code blocks hide their line numbers by default: `lineNos` under
   `params.page.code` defaults to `false` instead of `true`, in the theme and
   in the example site. Readers can still show them with the button in the

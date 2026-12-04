@@ -1,0 +1,29 @@
+{{- /* The files of the site that change the theme stylesheet, empty when the prebuilt one fits. */ -}}
+{{- /* assets/css/dist/style.json, written by scripts/style.mjs, lists the hash of every file */ -}}
+{{- /* that can change the compiled css/style.scss: the Sass sources under assets/css and the */ -}}
+{{- /* modern-normalize CSS they import. The site sees these files merged with its own, so a */ -}}
+{{- /* file the site adds, removes or overrides makes Hugo compile the stylesheet with Dart Sass. */ -}}
+{{- /* An _override.scss or _custom.scss with only comments and blank lines changes nothing. */ -}}
+{{- $expected := (resources.Get "css/dist/style.json" | transform.Unmarshal).files -}}
+{{- $changed := slice -}}
+{{- $seen := slice -}}
+{{- range (resources.Match "css/**.{scss,sass}") | append (resources.Match "lib/modern-normalize/**") -}}
+    {{- $name := strings.TrimPrefix "/" .Name -}}
+    {{- $content := replace .Content "\r\n" "\n" -}}
+    {{- $seen = $seen | append $name -}}
+    {{- if ne (sha256 $content) (index $expected $name) -}}
+        {{- $blank := false -}}
+        {{- if in (slice "css/_override.scss" "css/_custom.scss") $name | and (not (strings.Contains $content "/*!")) -}}
+            {{- $blank = $content | replaceRE `(?s)/\*.*?\*/` "" | replaceRE `//[^\n]*` "" | strings.TrimLeft "\ufeff" | strings.TrimSpace | not -}}
+        {{- end -}}
+        {{- if not $blank -}}
+            {{- $changed = $changed | append $name -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- range $name, $_ := $expected -}}
+    {{- if not (in $seen $name) -}}
+        {{- $changed = $changed | append $name -}}
+    {{- end -}}
+{{- end -}}
+{{- return $changed -}}
