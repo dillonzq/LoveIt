@@ -137,8 +137,8 @@ I hope you will LoveIt ❤️!
 
 ## Quick Start
 
-Install [Hugo](https://gohugo.io/installation/) 0.146.0 or later, [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass),
-[Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads).
+Install [Hugo](https://gohugo.io/installation/) 0.146.0 or later, [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads),
+and [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) if you [customize the styles](https://hugoloveit.com/theme-documentation-basics/#style-customization).
 Then create a site that uses the latest release of LoveIt as a [Hugo Module](https://gohugo.io/hugo-modules/):
 
 ```bash

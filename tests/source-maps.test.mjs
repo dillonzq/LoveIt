@@ -11,8 +11,8 @@ const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-source-maps-'));
 test.after(() => rmSync(temporary, { recursive: true, force: true }));
 
 // The bundled libraries (no CDN) whose source maps the theme used to publish:
-// Mermaid, the APlayer dark style compiled from Sass, and local files of
-// params.page.library with a map next to them.
+// Mermaid, the APlayer dark style, and local files of params.page.library with
+// a map next to them.
 function site(environment) {
   const directory = path.join(temporary, environment);
   mkdirSync(path.join(directory, 'content/posts'), { recursive: true });
@@ -65,8 +65,10 @@ test('a production build publishes the bundled libraries without source maps', (
   assert.doesNotMatch(read(dark), /sourceMappingURL/);
 });
 
-test('a development build keeps the source map of the APlayer dark style', () => {
+test('a development build publishes no source maps of the bundled libraries either', () => {
   const { files, read } = site('development');
-  assert.deepEqual(files.filter(file => file.endsWith('.map')), ['aplayer/dark.min.css.map']);
-  assert.match(read('aplayer/dark.min.css'), /sourceMappingURL=dark\.min\.css\.map/);
+  const dark = files.find(file => /^aplayer\/dark\.min\.[\w.]*css$/.test(file));
+  assert.ok(dark, files.join('\n'));
+  assert.deepEqual(files.filter(file => file.endsWith('.map')), []);
+  assert.doesNotMatch(read(dark), /sourceMappingURL/);
 });

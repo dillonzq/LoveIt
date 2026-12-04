@@ -27,16 +27,19 @@ toc:
 
 ## 1 准备
 
-安装满足你操作系统 (**Windows**, **Linux**, **macOS**) 的最新版本 [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/)
-和用于编译主题样式的 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).
+安装满足你操作系统 (**Windows**, **Linux**, **macOS**) 的最新版本 [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/).
+主题附带编译好的样式, 只有 [自定义样式](#style-customization) 或使用 [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) 时
+才需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).
 
 如果以推荐的 [Hugo 模块](#hugo-module) 方式安装主题, 还需要安装 [Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads).
 
-{{< admonition note "LoveIt 0.4.X 需要 Dart Sass" >}}
+{{< admonition note "LoveIt 0.4.X 需要 Hugo 0.146.0 或更新版本" >}}
 {{< version 0.4.0 >}}
 
-**LoveIt 0.4.X** 需要 **Hugo 0.146.0 或更新版本**和 [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass).
-请在安装 Hugo 的同时安装 Dart Sass; 只安装 Hugo extended 版本是不够的, 并且 Hugo 从 0.170.0 起不再提供 extended 版本.
+**LoveIt 0.4.X** 需要 **Hugo 0.146.0 或更新版本**.
+主题编译样式时使用 [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass):
+请在安装 Hugo 的同时安装它; 只安装 Hugo extended 版本是不够的, 并且 Hugo 从 0.170.0 起不再提供 extended 版本.
+{{< version 0.4.3 changed >}} 保留主题样式的网站构建时不需要 Dart Sass.
 
 如果你从 LoveIt 0.3.X 升级, 请先阅读 [从 0.3.X 升级](#upgrade-from-0-3).
 {{< /admonition >}}
@@ -263,7 +266,7 @@ hugo
 网站可以通过 [Netlify](https://gohugo.io/host-and-deploy/deploy-to-netlify/),
 [GitHub Pages](https://gohugo.io/host-and-deploy/deploy-to-github-pages/), [AWS Amplify](https://gohugo.io/host-and-deploy/deploy-to-aws-amplify/),
 [Render](https://gohugo.io/host-and-deploy/deploy-to-render/) 以及 [更多服务](https://gohugo.io/host-and-deploy/) 自动发布和托管.
-请按照这些指南在服务上安装 Dart Sass, 使用 Hugo 模块时还需要安装 Go.
+使用 Hugo 模块时请按照这些指南在服务上安装 Go, 网站 [需要](#1-准备) Dart Sass 时还需要安装它.
 {{< /admonition >}}
 
 ## 3 配置
@@ -1277,9 +1280,14 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 
 {{< version 0.2.8 changed >}}
 
-{{< admonition note "Dart Sass 是必需的" >}}
-{{< version 0.4.0 >}} Hugo 使用 [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass) 将 :(fab fa-sass): SCSS 转换为 :(fab fa-css3): CSS.
-`_override.scss` 和 `_custom.scss` 的覆盖方式保持不变.
+{{< admonition note "自定义样式需要 Dart Sass" >}}
+{{< version 0.4.3 changed >}} 主题附带由 :(fab fa-sass): SCSS 编译好的 :(fab fa-css3): CSS.
+当你的网站修改了主题样式时, Hugo 会使用 [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass) 重新编译, 这时需要安装它.
+
+以下情况算作修改了主题样式: `assets/css/_override.scss` 或 `assets/css/_custom.scss` 中除了注释还有其他内容
+(`/*! ... */` 注释也算, 因为 Sass 会把它保留在 CSS 中),
+或者 `assets/css` 下有其他 `.scss` 或 `.sass` 文件, 或者 `assets/lib/modern-normalize` 下有文件, 即使样式没有导入它们.
+如果没有安装 Dart Sass, 构建会失败, 错误信息中会列出这些文件.
 {{< /admonition >}}
 
 通过定义自定义 `.scss` 样式文件, **LoveIt** 主题支持可配置的样式.
@@ -1702,9 +1710,10 @@ npx pagefind --site public --output-subdir _pagefind --serve
 #### 6.2.1 必须处理的事项
 
 * **将 Hugo 升级到 0.146.0 或更新版本.** LoveIt 0.3.X 支持的是 Hugo 0.128.0 - 0.145.0.
-* **安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).**
-  主题不再使用 LibSass 编译, 也不再附带预编译的 CSS, 所以只安装 Hugo extended 版本是不够的.
-  你的构建服务 (Netlify, Vercel, GitHub Actions...) 上同样需要安装 Dart Sass.
+* **如果网站需要, 安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).**
+  主题不再使用 LibSass 编译, 所以只安装 Hugo extended 版本不足以编译主题样式.
+  从 0.4.3 起, 只有 [自定义样式](#style-customization) 和 `style` shortcode 需要 Dart Sass;
+  你的构建服务 (Netlify, Vercel, GitHub Actions...) 上同样需要安装它.
 * **检查自定义样式.** `assets/css/_override.scss` 和 `assets/css/_custom.scss` 的用法不变,
   但它们现在由 Dart Sass 编译, 一些 LibSass 能接受的写法可能会产生警告或被拒绝.
 * **检查覆盖的模板.** 主题模板已迁移到 Hugo 的 [新模板系统](https://gohugo.io/templates/lookup-order/),

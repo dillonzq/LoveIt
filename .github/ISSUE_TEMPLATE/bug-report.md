@@ -26,10 +26,10 @@ If applicable, add screenshots to help explain your problem.
 - OS: [e.g. Windows 11, macOS, Ubuntu]
 - Theme version/commit [e.g. 0.4.2, 2ccba79]
 - Hugo version and edition, the output of `hugo version` [e.g. hugo v0.171.0 ... linux/amd64]
-- Dart Sass version, the output of `sass --version` [e.g. 1.108.2]
+- Dart Sass version, if installed, the output of `sass --version` [e.g. 1.108.2]
 
-LoveIt requires Hugo 0.146.0 or later and Dart Sass. Please check both before opening the issue.
-LoveIt 需要 Hugo 0.146.0 及以上版本和 Dart Sass, 请在创建 issue 之前先确认.
+LoveIt requires Hugo 0.146.0 or later, and Dart Sass for customized styles. Please check both before opening the issue.
+LoveIt 需要 Hugo 0.146.0 及以上版本, 自定义样式时还需要 Dart Sass, 请在创建 issue 之前先确认.
 
 ### Preview Environment 预览环境
 

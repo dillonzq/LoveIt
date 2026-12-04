@@ -48,11 +48,17 @@
     <link rel="feed" href="{{ .RelPermalink }}" type="application/rss+xml" title="{{ $.Site.Title }}">
 {{- end -}}
 
-{{- /* style.min.css */ -}}
-{{- $options := dict "Source" "css/style.scss" "Fingerprint" $fingerprint -}}
-{{- $toCSS := dict "targetPath" "css/style.min.css" "outputStyle" "compressed" "enableSourceMap" hugo.IsDevelopment -}}
-{{- $options = dict "Context" . "ToCSS" $toCSS | merge $options -}}
-{{- partial "plugin/style.html" $options -}}
+{{- /* The prebuilt stylesheet, or one compiled with Dart Sass when the site changes the theme styles. */ -}}
+{{- /* They have their own paths: Hugo publishes an unchanged resource once, so in a server that */ -}}
+{{- /* switches back to the prebuilt one, a shared path would keep serving the compiled one. */ -}}
+{{- $changed := partialCached "function/style-changed.html" . "style" -}}
+{{- if $changed -}}
+    {{- $toCSS := dict "targetPath" "css/style.custom.min.css" "outputStyle" "compressed" "enableSourceMap" hugo.IsDevelopment -}}
+    {{- $why := delimit $changed ", " | printf "the site changes these files of the theme styles: %s" -}}
+    {{- dict "Source" "css/style.scss" "Path" "css/style.scss" "ToCSS" $toCSS "Why" $why "Fingerprint" $fingerprint | partial "plugin/style.html" -}}
+{{- else -}}
+    {{- dict "Source" "css/dist/style.min.css" "TargetPath" "css/style.min.css" "Fingerprint" $fingerprint | partial "plugin/style.html" -}}
+{{- end -}}
 
 {{- /* Font Awesome, only for content and configured HTML that use its classes */ -}}
 {{- if partial "function/fontawesome-css.html" . -}}

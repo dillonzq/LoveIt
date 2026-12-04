@@ -28,6 +28,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
+      # A change to the Sass sources must commit the prebuilt stylesheet that
+      # sites without Dart Sass use; `npm run style` updates it.
+      - name: Check the prebuilt stylesheet
+        run: npm run style -- --check
       - uses: actions/cache@v6
         with:
           path: |
