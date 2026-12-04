@@ -35,7 +35,7 @@ function build({ files = {}, sass = false } = {}) {
     `theme = ${JSON.stringify(path.basename(path.resolve(root)))}`,
     'disableKinds = ["taxonomy", "term", "section", "page", "rss", "sitemap"]',
   ].join('\n'));
-  const result = spawnSync(binary, ['--source', directory, '--noBuildLock'], { cwd: directory, env: sass ? toolEnv : sassless, encoding: 'utf8' });
+  const result = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock'], { cwd: directory, env: sass ? toolEnv : sassless, encoding: 'utf8' });
   const output = `${result.stdout}\n${result.stderr}`;
   const [css, ...others] = ['style.min.css', 'style.custom.min.css'].map(file => path.join(directory, 'public/css', file)).filter(file => existsSync(file));
   assert.equal(others.length, 0, 'a site publishes one theme stylesheet');
