@@ -107,8 +107,9 @@ This file starts at 0.4.0. Older releases are described on the
   instead of one at 800 pixels, so phones load a small copy and wide or
   high-density screens a sharp one ([#1112]). The largest width caps the
   copies: an image wider than it no longer lists the original file in
-  `srcset`. The `src` is the widest copy of at most 1024 pixels instead of the
-  original file; lightGallery still opens the original. A build makes up to
+  `srcset`. The `src` is the widest copy of at most 1024 pixels (the narrowest
+  copy when all are wider) instead of the original file; lightGallery still
+  opens the original. The home page avatar keeps its own widths. A build makes up to
   five copies per image instead of one; `widths = [800]` under
   `params.image` keeps the single copy.
 - Third-party libraries are served from the site by default:

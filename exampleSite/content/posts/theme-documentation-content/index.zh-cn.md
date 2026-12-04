@@ -58,12 +58,13 @@ Markdown 图片, `image` shortcode, 文章特色图片和主页头像都会这�
 
 * JPEG, PNG 和 WebP 图片会带上 `width` 和 `height`, 避免图片加载时页面发生偏移,
   并带上包含 WebP 副本的 `srcset`, 浏览器会下载适合屏幕的尺寸.
-  {{< version 0.4.3 changed >}} 副本宽度为 480, 768, 1024, 1440 和 1920 像素 (之前为 800),
+  {{< version 0.4.3 changed >}} Markdown 图片, `image` shortcode 和特色图片的副本宽度为 480, 768, 1024, 1440 和 1920 像素 (之前为 800),
   只生成比图片窄的副本, 再加上一个原始宽度的副本, 最宽不超过 1920 像素.
-  图片的 `src` 是不超过 1024 像素的最宽副本; lightGallery 打开原图.
+  它们的 `src` 是不超过 1024 像素的最宽副本, 所有副本都更宽时使用最窄的副本; lightGallery 打开原图.
   {{< version 0.4.3 >}} [网站配置](../theme-documentation-basics#site-configuration)中 `params.image` 下的
-  `widths` 和 `sizes` 用来设置副本的宽度和 `sizes` 属性,
+  `widths` 和 `sizes` 用来设置这些副本的宽度和 `sizes` 属性,
   例如 `widths = [800]` 会恢复之前版本的单个副本.
+  主页头像保留自己的宽度 (160, 320 和 480 像素), 不受这些设置影响.
   图片会按照 Exif 方向信息旋转. Hugo 0.155.0 之前的版本会保留 PNG 和 WebP 原图,
   由浏览器按方向信息显示.
 * GIF, BMP, TIFF 图片和 PNG, WebP 动图只会带上 `width` 和 `height`, 因此动图仍然会动.

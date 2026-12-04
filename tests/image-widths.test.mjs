@@ -11,6 +11,13 @@ const photo = path.join(root, 'tests/fixtures/content/posts/image-processing/fea
 const attribute = (tag, name) => tag?.match(new RegExp(`\\s${name}=(?:"([^"]*)"|([^\\s>]*))`))?.slice(1).find(value => value !== undefined);
 const widthsOf = tag => (attribute(tag, 'srcset') ?? '').split(', ').filter(Boolean).map(candidate => candidate.split(' ')[1]);
 
+// WebP copies need the extended edition of Hugo before 0.153.0; without them, img.html keeps the original.
+const encodesWebP = version => {
+  const [major, minor] = version.match(/v(\d+)\.(\d+)\./).slice(1).map(Number);
+  return version.includes('+extended') || major > 0 || minor >= 153;
+};
+const noWebP = 'this Hugo cannot encode WebP (standard edition before 0.153.0)';
+
 function build(site, config) {
   const post = path.join(site, 'content/posts/photo');
   mkdirSync(post, { recursive: true });
@@ -48,8 +55,9 @@ const variants = {
   off: { config: '[params.image]\nwidths = []', widths: [] },
 };
 
-test('params.image sets the widths and sizes of content images', async () => {
-  const { binary } = await getHugo();
+test('params.image sets the widths and sizes of content images', async t => {
+  const { binary, version } = await getHugo();
+  if (!encodesWebP(version)) return t.skip(noWebP);
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-image-widths-'));
   try {
     for (const [variant, { config, widths, sizes }] of Object.entries(variants)) {
@@ -83,8 +91,9 @@ test('params.image sets the widths and sizes of content images', async () => {
   }
 });
 
-test('the default widths stop at 1920 pixels and the src at 1024', async () => {
-  const { binary } = await getHugo();
+test('the default widths stop at 1920 pixels and the src at 1024', async t => {
+  const { binary, version } = await getHugo();
+  if (!encodesWebP(version)) return t.skip(noWebP);
   const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-image-cap-'));
   try {
     build(site, '');

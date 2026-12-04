@@ -59,12 +59,14 @@ This applies to Markdown images, the `image` shortcode, featured images and the 
 
 * JPEG, PNG and WebP images get their `width` and `height`, which keeps the page from shifting while they load,
   and a `srcset` of WebP copies, so browsers download a size that fits the screen.
-  {{< version 0.4.3 changed >}} The copies are 480, 768, 1024, 1440 and 1920 pixels wide (800 before),
-  only those narrower than the image plus one at its own width, and 1920 pixels at most.
-  The `src` of the image is the widest copy of at most 1024 pixels; lightGallery opens the original file.
+  {{< version 0.4.3 changed >}} Markdown images, the `image` shortcode and featured images get copies
+  480, 768, 1024, 1440 and 1920 pixels wide (800 before): only those narrower than the image plus one at its own width,
+  and 1920 pixels at most. Their `src` is the widest copy of at most 1024 pixels, or the narrowest copy when every copy is wider;
+  lightGallery opens the original file.
   {{< version 0.4.3 >}} `widths` and `sizes` under `params.image` in the
-  [site configuration](../theme-documentation-basics#site-configuration) set the widths of the copies and the `sizes` attribute,
+  [site configuration](../theme-documentation-basics#site-configuration) set the widths of these copies and the `sizes` attribute,
   for example `widths = [800]` for the single copy of earlier versions.
+  The home page avatar keeps its own widths (160, 320 and 480 pixels) and is not affected by them.
   Images follow their Exif orientation. Before Hugo 0.155.0, PNG and WebP images
   keep the original file so the browser can apply that orientation.
 * GIF, BMP, TIFF and animated PNG or WebP images get their `width` and `height` only, so animations keep playing.

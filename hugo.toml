@@ -345,10 +345,11 @@
     # widths in pixels of the WebP copies in the srcset of content images
     # (Markdown images, the image shortcode, featured images), smallest to largest;
     # widths not below the width of an image become one copy at its own width, and the largest width
-    # caps the copies; the src is the widest copy of at most 1024 pixels; [] turns the copies off
+    # caps the copies; the src is the widest copy of at most 1024 pixels (else the narrowest copy);
+    # [] turns the copies off
     # 内容图片 (Markdown 图片, image shortcode, 特色图片) srcset 中 WebP 副本的宽度 (像素), 从小到大;
     # 不小于图片宽度的值会合并为一个原始宽度的副本, 最大的宽度是副本宽度的上限;
-    # src 使用不超过 1024 像素的最宽副本; [] 关闭副本
+    # src 使用不超过 1024 像素的最宽副本 (没有时使用最窄的副本); [] 关闭副本
     widths = [480, 768, 1024, 1440, 1920]
     # sizes attribute of those images, which tells the browser how wide the image is shown
     # ("" uses the width of the content column of the theme)
