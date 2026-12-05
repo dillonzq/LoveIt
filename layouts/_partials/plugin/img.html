@@ -55,10 +55,13 @@
 {{- end -}}
 {{- $pixels := slice -}}
 {{- range $widths -}}
-    {{- with (try (float .)).Value -}}
-        {{- $pixel := math.Round . | int -}}
-        {{- if gt $pixel 0 -}}
-            {{- $pixels = $pixels | append $pixel -}}
+    {{- /* float reads true as 1: booleans are no widths. */ -}}
+    {{- if ne (printf "%T" .) "bool" -}}
+        {{- with (try (float .)).Value -}}
+            {{- $pixel := math.Round . | int -}}
+            {{- if gt $pixel 0 -}}
+                {{- $pixels = $pixels | append $pixel -}}
+            {{- end -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}
