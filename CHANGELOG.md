@@ -100,6 +100,20 @@ This file starts at 0.4.0. Older releases are described on the
   use them; the header logo, the home page avatar and author avatars keep
   their own. The `sizes` of the content column stay the default, and
   `widths = []` turns the copies off.
+- Several authors of a post: `authors` in the front matter, such as
+  `authors: [alice, bob]`, replaces `author`, and the post meta shows the
+  authors separated by commas, like the tags. The new `params.authors`
+  configures the other authors of the site once, with the options of
+  `params.author` except `email`: `[params.authors.alice]` with `name`,
+  `link`, `avatar`, `jobTitle` and `sameAs`. A post sets `author` or each
+  value of `authors` to the key of an author (in any case), the name of the
+  site author or the name of an author of `params.authors`; the post shows
+  the link and the avatar of that author, and its structured data a
+  `Person` with the `@id` of the root URL with `#person-<key>`, the same on
+  every post. Several authors are a list of `Person` in the structured data
+  and one `<link rel="author">` each. With an `authors` taxonomy, an author
+  without a link links to its term page. `author` stays one author: a list
+  in it warns (`loveit-author-list`) and is shown as before.
 
 ### Changed
 
@@ -228,6 +242,10 @@ This file starts at 0.4.0. Older releases are described on the
 - The repository locks Hugo 0.171.0 (standard edition) for development and
   CI; the minimum supported version is unchanged. Image processing checks the
   Hugo version before `hugo.IsExtended`, which Hugo 0.171.0 deprecates.
+- An author of a post other than the site author, without a link of its
+  own, has no link in the post meta: it showed the link of the site author,
+  or the home page. Only the site author falls back to the home page. Add
+  the author to `params.authors` with its `link` to link it.
 
 ### Deprecated
 
@@ -242,6 +260,11 @@ This file starts at 0.4.0. Older releases are described on the
   0.5.0. Set it to `"fuse"`, or remove it where the inherited type is Fuse.js
   (a language-level `type` otherwise falls back to the site-level one); or
   choose `"algolia"` or `"pagefind"`.
+- `authorLink` and `authorAvatar` in the front matter, and
+  `params.page.authorLink` and `params.page.authorAvatar`. Each warns until
+  0.5.0; add the author to `params.authors` with its `link` and `avatar`, and
+  set `author` to its key. Until then, they are still the link and the avatar
+  of the one author of a page, and are ignored on a page with `authors`.
 
 ### Removed
 
@@ -324,6 +347,9 @@ This file starts at 0.4.0. Older releases are described on the
   destination directory (`public/` by default): after upgrading, build into
   an empty directory, or delete the `.map` files under its `lib/` directory
   and those next to the files of `params.page.library`.
+- The `publisher` of the structured data of a post has the name of the
+  author (or of `params.page.seo.publisher.name` when it is set), not an
+  empty name: the empty default of `seo.publisher.name` replaced it.
 
 ## [0.4.2] - 2026-11-28
 

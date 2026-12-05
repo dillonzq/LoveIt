@@ -5,7 +5,6 @@ date: 2020-03-06T21:40:32+08:00
 lastmod: 2020-03-06T21:40:32+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "探索 Hugo - LoveIt 主题的全部内容和背后的核心概念."
 images: []
 resources:
@@ -367,6 +366,15 @@ enableEmoji = true
     # {{< version 0.4.3 >}} 结构化数据 (JSON-LD) 中作者的职位
     jobTitle = ""
     # {{< version 0.4.3 >}} 结构化数据 (JSON-LD) 中作者的个人主页 URL, 例如 GitHub, LinkedIn 或 Mastodon
+    sameAs = []
+
+  # {{< version 0.4.3 >}} 其他作者, 在前置参数中用其键名引用, 例如 "author: alice" 或 "authors: [alice, bob]"
+  # 选项与 params.author 相同 (email 除外)
+  [params.authors.alice]
+    name = "Alice"
+    link = ""
+    avatar = ""
+    jobTitle = ""
     sameAs = []
 
   # 页面头部导航栏配置
@@ -1774,3 +1782,5 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
 | `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
+| `params.page.authorLink`, 前置参数中的 `authorLink` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `link`, 例如 `params.authors.alice.link`, 并在前置参数中设置 `author: alice`. 在此之前, `authorLink` 仍是页面唯一作者的链接, 相对于页面解析; 设置了 `authors` 的页面会忽略它. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authorlink` 警告. |
+| `params.page.authorAvatar`, 前置参数中的 `authorAvatar` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `avatar`, 例如 `params.authors.alice.avatar`, 并在前置参数中设置 `author: alice`. 在此之前, 前置参数中的 `authorAvatar` 仍是页面唯一作者的头像; 设置了 `authors` 的页面会忽略它, 它在网站配置中不起作用. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authoravatar` 警告. |

@@ -5,7 +5,6 @@ date: 2020-03-03T13:29:59+08:00
 lastmod: 2020-03-03T13:29:59+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "mapbox shortcode 使用 Mapbox GL JS 库提供互动式地图的功能."
 images: []
 resources:

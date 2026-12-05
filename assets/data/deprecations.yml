@@ -189,3 +189,28 @@
     zh: >-
       改为设置 params.page.comment.type = "comentario" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
       在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+# The author link and avatar of one page: the front matter warns in layouts/_partials/function/authors.html.
+- key: params.page.authorLink
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Add the author to params.authors with its link, such as params.authors.alice.link, and set the
+      author of the page to its key: author: alice. Until then, authorLink is still the link of the one
+      author of the page.
+    zh: >-
+      改为在 params.authors 中添加该作者及其链接, 例如 params.authors.alice.link, 并将页面的作者设为其键名:
+      author: alice. 在此之前, authorLink 仍是页面唯一作者的链接.
+
+- key: params.page.authorAvatar
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Add the author to params.authors with its avatar, such as params.authors.alice.avatar, and set the
+      author of the page to its key: author: alice. Until then, authorAvatar of the front matter is still
+      the avatar of the one author of the page; in the site configuration it has no effect.
+    zh: >-
+      改为在 params.authors 中添加该作者及其头像, 例如 params.authors.alice.avatar, 并将页面的作者设为其键名:
+      author: alice. 在此之前, 前置参数中的 authorAvatar 仍是页面唯一作者的头像; 它在站点配置中不起作用.

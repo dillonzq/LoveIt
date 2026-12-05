@@ -1,0 +1,171 @@
+{{- /*
+    The authors of a page, for the byline, the author link tags and the
+    structured data.
+
+    Options:
+    - Page: the page.
+    - Params: the page parameters merged with params.page, or an empty dict
+      for the site author.
+
+    The authors are "authors" (a list, or one value) or else "author" (one
+    value) of the params, or else the site author. Each value is the key of
+    an author in params.authors, the name of the site author
+    (params.author.name), the name of an author in params.authors, or the
+    name of an author the site does not configure, in this order.
+
+    Returns a list of dict:
+    - name: the name to show, as written (it may contain HTML).
+    - link: the link of the byline: the link of the author as written,
+      resolved by the browser, or "".
+    - url: the absolute URL of the author, for <link rel="author"> and the
+      JSON-LD, or "".
+    - avatar: as function/author-avatar.html returns it.
+    - person: the schema.org Person of the author, without the image.
+
+    The link of an author of the site configuration is resolved against
+    baseURL. An author without a link has the term page of the "authors"
+    taxonomy, when the site has one with that author; else the site author
+    has the home page in the byline, and another author no link.
+
+    Deprecated (until 0.5.0): with one author, authorLink (also from
+    params.page) and authorAvatar of the front matter are the link and the
+    avatar of that author. authorLink resolves against the page. A link that
+    is not the URL of the configured author makes the Person another person
+    of the same name.
+*/ -}}
+{{- $page := .Page -}}
+{{- $params := .Params -}}
+{{- $site := $page.Site.Params.Author -}}
+{{- if not (reflect.IsMap $site) -}}
+    {{- $site = dict -}}
+{{- end -}}
+{{- $registry := $page.Site.Params.authors -}}
+{{- if not (reflect.IsMap $registry) -}}
+    {{- $registry = dict -}}
+{{- end -}}
+{{- $siteName := printf "%v" ($site.name | default "") -}}
+{{- $base := "" | absURL -}}
+
+{{- /* Deprecated front matter: the site configuration warns in function/config.html (assets/data/deprecations.yml). */ -}}
+{{- $deprecations := resources.Get "data/deprecations.yml" | transform.Unmarshal -}}
+{{- range $label := slice "authorLink" "authorAvatar" -}}
+    {{- if index $page.Params (lower $label) -}}
+        {{- with index (where $deprecations "key" (printf "params.page.%s" $label)) 0 -}}
+            {{- warnidf (printf "loveit-deprecated-front-matter-%s" (lower $label))
+                "LoveIt: %q in the front matter is deprecated since v%v and will be removed in v%v. %v\nLoveIt: 前置参数中的 %q 已于 v%v 弃用, 将在 v%v 移除. %v\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#deprecated-options\n"
+                $label .since .removal .hint.en $label .since .removal .hint.zh
+            -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* The values: "authors", or else "author". */ -}}
+{{- $values := slice -}}
+{{- with $params.authors -}}
+    {{- range cond (reflect.IsSlice .) . (slice .) -}}
+        {{- with . -}}
+            {{- $values = $values | append (printf "%v" .) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $single := not $values -}}
+{{- if $single -}}
+    {{- with $params.author -}}
+        {{- if reflect.IsSlice . -}}
+            {{- warnidf "loveit-author-list"
+                "LoveIt: \"author\" in the front matter is one author. Set several authors with \"authors\", such as authors: [alice, bob].\nLoveIt: 前置参数中的 \"author\" 只是一位作者. 请用 \"authors\" 设置多位作者, 例如 authors: [alice, bob].\n"
+            -}}
+        {{- end -}}
+        {{- $values = slice (printf "%v" .) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $authors := slice -}}
+{{- range $value := $values | default (slice "") -}}
+    {{- /* The author of the site configuration: its key in params.authors ("" for the site author) and its configuration. */ -}}
+    {{- $key := "" -}}
+    {{- $config := "" -}}
+    {{- $name := $value -}}
+    {{- if not $value -}}
+        {{- $config = $site -}}
+        {{- $name = $siteName | default (T "author") -}}
+    {{- else -}}
+        {{- with index $registry (lower $value) -}}
+            {{- if reflect.IsMap . -}}
+                {{- $key = lower $value -}}
+                {{- $config = . -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if not $config | and $siteName | and (eq $value $siteName) -}}
+            {{- $config = $site -}}
+        {{- end -}}
+        {{- if not $config -}}
+            {{- range $k, $v := $registry -}}
+                {{- if reflect.IsMap $v -}}
+                    {{- if eq (printf "%v" ($v.name | default "")) $value -}}
+                        {{- $key = $k -}}
+                        {{- $config = $v -}}
+                        {{- break -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- with $config -}}
+            {{- $name = printf "%v" (.name | default $value) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $isSite := and $config (not $key) -}}
+
+    {{- $link := "" -}}
+    {{- $url := "" -}}
+    {{- $avatar := "" -}}
+    {{- $person := "" -}}
+    {{- with $config -}}
+        {{- with .link -}}
+            {{- $link = partial "function/rel-url.html" . -}}
+            {{- $url = dict "Link" . "Base" $base | partial "function/resolve-url.html" -}}
+        {{- end -}}
+        {{- $avatar = dict "Page" $page "Avatar" .avatar "Resources" "" | partial "function/author-avatar.html" -}}
+        {{- $person = partialCached "function/author-person.html" (dict "Site" $page.Site "Key" $key) $page.Site.Language.Lang $key -}}
+    {{- end -}}
+
+    {{- /* Deprecated: authorLink and authorAvatar of one author. */ -}}
+    {{- if $single -}}
+        {{- with $params.authorlink -}}
+            {{- $own := dict "Link" . "Base" $page.Permalink | partial "function/resolve-url.html" -}}
+            {{- /* The same URL keeps the Person of the configured author. */ -}}
+            {{- if ne $own $url -}}
+                {{- $person = "" -}}
+            {{- end -}}
+            {{- $link = printf "%v" . -}}
+            {{- $url = $own -}}
+        {{- end -}}
+        {{- with $page.Params.authoravatar -}}
+            {{- $avatar = dict "Page" $page "Avatar" . "Resources" $page.Resources | partial "function/author-avatar.html" -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- if not $link -}}
+        {{- with $value | and (index $page.Site.Taxonomies "authors") -}}
+            {{- with partialCached "function/path.html" $value $value | printf "/authors/%v" | $page.Site.GetPage -}}
+                {{- if eq .Kind "term" -}}
+                    {{- $link = .RelPermalink -}}
+                    {{- $url = .Permalink -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not $link | and $isSite -}}
+        {{- $link = $page.Site.Home.RelPermalink -}}
+    {{- end -}}
+
+    {{- if not $person -}}
+        {{- $person = dict "@type" "Person" "name" $name -}}
+    {{- end -}}
+    {{- /* A term page is the URL of an author without a link of its own. */ -}}
+    {{- if not $person.url | and $url -}}
+        {{- $person = merge $person (dict "url" $url) -}}
+    {{- end -}}
+    {{- $authors = $authors | append (dict "name" $name "link" $link "url" $url "avatar" $avatar "person" $person) -}}
+{{- end -}}
+{{- return $authors -}}

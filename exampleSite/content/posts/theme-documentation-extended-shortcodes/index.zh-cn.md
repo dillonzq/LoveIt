@@ -5,7 +5,6 @@ date: 2020-03-03T16:29:59+08:00
 lastmod: 2020-06-12T10:10:13+03:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "LoveIt 主题在 Hugo 内置的 shortcode 的基础上提供多个扩展的 shortcode."
 images: []
 resources:
