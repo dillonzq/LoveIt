@@ -928,6 +928,11 @@ enableEmoji = true
     # {{< version 0.4.2 >}} Mermaid securityLevel ["strict", "loose"], used when params.page.mermaid.renderer is "mermaid"
     # "loose" allows click events and HTML labels in diagrams
     mermaidSecurityLevel = "strict"
+    # {{< version 0.4.3 >}} Content-Security-Policy built from directives, which a page can extend
+    # it replaces contentSecurityPolicy when set, see "Content-Security-Policy" below
+    [params.security.csp]
+      # default-src = ["'self'"]
+      # script-src = ["'self'", "'unsafe-inline'"]
 
   # {{< version 0.2.10 >}} Site SEO config
   [params.seo]
@@ -1401,6 +1406,41 @@ With `enableRobotsTXT = true`, `robots.txt` allows all crawlers.
 In the `production` environment it also links the sitemap at the `baseURL`, named after the `filename` of the [sitemap configuration](https://gohugo.io/configuration/sitemap/) (`sitemap.xml` by default).
 Crawlers only read `robots.txt` at the root of a host: when the `baseURL` has a path, such as `https://example.org/project/`, put the rules and the `Sitemap` line in the `robots.txt` at the root of the host instead.
 To add your own rules, or to drop the `Sitemap` line when you turn off the sitemap, copy `layouts/robots.txt` of the theme to `layouts/robots.txt` in your project and edit it.
+
+### 3.6 Content-Security-Policy {#csp}
+
+{{< version 0.4.3 >}}
+
+When your host cannot send a `Content-Security-Policy` header, the theme can write the policy into a [meta tag](https://content-security-policy.com/examples/meta/) of every page.
+`contentSecurityPolicy` in `[params.security]` is one policy for the whole site.
+Some pages need more than the others, such as a page with a WebAssembly demo that needs `'wasm-unsafe-eval'`, or a page that calls an API.
+To allow that only on those pages, build the policy from directives in `[params.security.csp]` instead, and extend them in the front matter of a page:
+
+```toml
+[params.security.csp]
+  default-src = ["'self'"]
+  script-src = ["'self'", "'unsafe-inline'"]
+  connect-src = ["'self'"]
+  upgrade-insecure-requests = true
+```
+
+```yaml
+security:
+  csp:
+    script-src: ["'wasm-unsafe-eval'"]
+    connect-src: ["https://api.example.com"]
+```
+
+The page then has `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`, and every other page the policy of the site.
+
+* A directive is a list of sources, or one string of sources separated by spaces. `true` or an empty list gives a directive without sources, such as `upgrade-insecure-requests`.
+* In the front matter, the sources of a directive are added to the sources of the same directive of the site, and a new directive is added to the policy. `false` removes a directive of the site from the page.
+* `security.contentSecurityPolicy` in the front matter replaces the whole policy for that page.
+* When `[params.security.csp]` has at least one valid directive, it replaces `contentSecurityPolicy`. A directive with an unknown name (such as `default_src`) or invalid sources warns and is left out, in the site configuration and in the front matter; a table that is empty, is not a table or has no valid directive counts as unset, so `contentSecurityPolicy` still applies. `security.csp` in the front matter needs a `[params.security.csp]` with a valid directive: without one, the page warns and keeps the policy of the site.
+* With `[params.security.csp]`, `hugo server` adds the WebSocket of its live reload, such as `ws://localhost:1313`, to `connect-src`, with any port (`ws://localhost:*`) so that `--liveReloadPort` works too. Without `connect-src`, it adds `connect-src` with the sources of `default-src` and the WebSocket. A `contentSecurityPolicy` string, of the site or of a page, is used as it is: allow the WebSocket there yourself if your browser needs it.
+
+A meta tag cannot set `frame-ancestors`, `report-uri` or `sandbox`; browsers ignore them there. Send those in a header if you need them.
+The policy must allow what the theme and your configuration load, such as the scripts and styles of a CDN, analytics and comment systems.
 
 ## 4 Multilingual and i18n
 

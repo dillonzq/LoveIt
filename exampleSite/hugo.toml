@@ -238,6 +238,11 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # Mermaid securityLevel ["strict", "loose"], used when params.page.mermaid.renderer is "mermaid"
     # "loose" allows click events and HTML labels in diagrams
     mermaidSecurityLevel = "strict"
+    # Content-Security-Policy built from directives; it replaces contentSecurityPolicy when set,
+    # and the security.csp front matter of a page adds sources to its directives
+    # [params.security.csp]
+    #   default-src = ["'self'"]
+    #   script-src = ["'self'", "'unsafe-inline'"]
 
   # Search config
   # 搜索配置

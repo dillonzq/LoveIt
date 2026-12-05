@@ -926,6 +926,11 @@ enableEmoji = true
     # {{< version 0.4.2 >}} Mermaid 安全级别 ["strict", "loose"], 在 params.page.mermaid.renderer 为 "mermaid" 时使用
     # "loose" 允许图表中的点击事件和 HTML 标签
     mermaidSecurityLevel = "strict"
+    # {{< version 0.4.3 >}} 由指令组成的 Content-Security-Policy, 页面可以扩展它
+    # 设置后它会代替 contentSecurityPolicy, 见下文 "Content-Security-Policy"
+    [params.security.csp]
+      # default-src = ["'self'"]
+      # script-src = ["'self'", "'unsafe-inline'"]
 
   # {{< version 0.2.10 >}} 网站 SEO 配置
   [params.seo]
@@ -1398,6 +1403,41 @@ front matter 中设置了 `sitemap.disable: true` 的页面在 `sitemap.xml` 中
 在 `production` 环境中, 它还会链接 `baseURL` 下以[站点地图配置](https://gohugo.io/configuration/sitemap/)中的 `filename` (默认为 `sitemap.xml`) 命名的站点地图.
 爬虫只读取主机根目录下的 `robots.txt`: 如果 `baseURL` 带有路径, 例如 `https://example.org/project/`, 请把规则和 `Sitemap` 行放到主机根目录的 `robots.txt` 中.
 如果要添加你自己的规则, 或者在关闭站点地图后删除 `Sitemap` 行, 把主题的 `layouts/robots.txt` 复制到你项目的 `layouts/robots.txt` 并编辑它.
+
+### 3.6 Content-Security-Policy {#csp}
+
+{{< version 0.4.3 >}}
+
+当你的托管服务无法发送 `Content-Security-Policy` 响应头时, 主题可以把策略写入每个页面的 [meta 标签](https://content-security-policy.com/examples/meta/).
+`[params.security]` 中的 `contentSecurityPolicy` 是整个网站的一条策略.
+有些页面需要的比其他页面多, 例如需要 `'wasm-unsafe-eval'` 的 WebAssembly 演示页面, 或者调用某个 API 的页面.
+为了只在这些页面上允许, 可以改用 `[params.security.csp]` 中的指令组成策略, 并在页面的前置参数中扩展它们:
+
+```toml
+[params.security.csp]
+  default-src = ["'self'"]
+  script-src = ["'self'", "'unsafe-inline'"]
+  connect-src = ["'self'"]
+  upgrade-insecure-requests = true
+```
+
+```yaml
+security:
+  csp:
+    script-src: ["'wasm-unsafe-eval'"]
+    connect-src: ["https://api.example.com"]
+```
+
+这个页面的策略就是 `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`, 其他页面使用网站的策略.
+
+* 一条指令是一个来源列表, 或者一个用空格分隔来源的字符串. `true` 或空列表表示没有来源的指令, 例如 `upgrade-insecure-requests`.
+* 在前置参数中, 一条指令的来源会添加到网站同名指令的来源中, 新的指令会添加到策略中. `false` 在这个页面上去掉网站的这条指令.
+* 前置参数中的 `security.contentSecurityPolicy` 会代替这个页面的整条策略.
+* `[params.security.csp]` 至少有一条有效指令时, 它会代替 `contentSecurityPolicy`. 名称未知 (例如 `default_src`) 或来源无效的指令会给出警告并被忽略, 网站配置和前置参数中都是如此; 表为空, 不是表或没有有效指令时视为未设置, `contentSecurityPolicy` 仍然生效. 前置参数中的 `security.csp` 需要包含有效指令的 `[params.security.csp]`: 没有时, 构建会给出警告, 页面保持网站的策略.
+* 设置了 `[params.security.csp]` 时, `hugo server` 会把实时重载的 WebSocket (例如 `ws://localhost:1313`) 添加到 `connect-src`, 允许任意端口 (`ws://localhost:*`), 因此 `--liveReloadPort` 也能使用. 没有 `connect-src` 时, 它会添加一条包含 `default-src` 的来源和该 WebSocket 的 `connect-src`. 网站或页面的 `contentSecurityPolicy` 字符串会原样使用: 如果浏览器需要, 请自行在其中允许该 WebSocket.
+
+meta 标签不能设置 `frame-ancestors`, `report-uri` 和 `sandbox`, 浏览器会忽略它们. 如果需要, 请通过响应头发送.
+策略必须允许主题和你的配置加载的内容, 例如 CDN 的脚本和样式, 网站分析和评论系统.
 
 ## 4 多语言和 i18n
 

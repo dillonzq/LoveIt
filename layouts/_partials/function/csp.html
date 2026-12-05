@@ -1,0 +1,78 @@
+{{- /* The Content-Security-Policy of a page, "" for none: */ -}}
+{{- /* 1. security.contentSecurityPolicy of the front matter replaces the policy of the site; */ -}}
+{{- /* 2. else the directives of params.security.csp, each extended by the sources of the same */ -}}
+{{- /*    directive in the security.csp front matter of the page; */ -}}
+{{- /* 3. else params.security.contentSecurityPolicy. */ -}}
+{{- $site := .Site.Params.security -}}
+{{- $site = cond (reflect.IsMap $site) $site dict -}}
+{{- $page := .Params.security -}}
+{{- $page = cond (reflect.IsMap $page) $page dict -}}
+{{- /* The valid directives of the site. A csp that is not a map, or that has no valid directive, counts as */ -}}
+{{- /* unset, so that contentSecurityPolicy still applies: a mistake in csp never removes the policy of the site. */ -}}
+{{- $directives := newScratch -}}
+{{- with $site.csp -}}
+    {{- if reflect.IsMap . -}}
+        {{- range $name, $value := . -}}
+            {{- $result := partial "function/csp-sources.html" (dict "key" "params.security.csp" "name" $name "value" $value) -}}
+            {{- if and $result.valid (not $result.remove) -}}
+                {{- $directives.SetInMap "csp" (lower $name) $result.sources -}}
+            {{- end -}}
+        {{- end -}}
+    {{- else -}}
+        {{- warnidf "loveit-csp-site" "params.security.csp must be a map of Content-Security-Policy directives, such as script-src = [\"'self'\"]. It is ignored." -}}
+    {{- end -}}
+{{- end -}}
+{{- $policy := "" -}}
+{{- with $page.contentSecurityPolicy -}}
+    {{- $policy = printf "%v" . | strings.TrimSpace -}}
+{{- else -}}
+    {{- with $directives.Get "csp" -}}
+        {{- with $page.csp -}}
+            {{- if reflect.IsMap . -}}
+                {{- range $name, $value := . -}}
+                    {{- $result := partial "function/csp-sources.html" (dict "key" "security.csp" "name" $name "value" $value) -}}
+                    {{- $name = lower $name -}}
+                    {{- if $result.remove -}}
+                        {{- $directives.DeleteInMap "csp" $name -}}
+                    {{- else if $result.valid -}}
+                        {{- $sources := index ($directives.Get "csp" | default dict) $name | default slice -}}
+                        {{- $directives.SetInMap "csp" $name (union $sources $result.sources) -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- else -}}
+                {{- warnidf "loveit-csp-page" "The security.csp front matter of %q must be a map of Content-Security-Policy directives, such as connect-src: [\"https://api.example.com\"]. It is ignored." $.Path -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $csp := $directives.Get "csp" | default dict -}}
+        {{- /* hugo server reloads the page over a WebSocket to its own host, which 'self' matches only in browsers that follow CSP Level 3. */ -}}
+        {{- /* The socket goes into connect-src only: in default-src, ws://host:port would also allow http://host:port */ -}}
+        {{- /* for scripts, images and the rest. Without connect-src, it starts from the sources of default-src, */ -}}
+        {{- /* its fallback, without 'none' (a list with other sources ignores it); without either, nothing blocks the socket. */ -}}
+        {{- $url := urls.Parse $.Site.BaseURL -}}
+        {{- if and hugo.IsServer $url.Host (or (isset $csp "connect-src") (isset $csp "default-src")) -}}
+            {{- $connect := slice -}}
+            {{- if isset $csp "connect-src" -}}
+                {{- $connect = index $csp "connect-src" -}}
+            {{- else -}}
+                {{- $connect = index $csp "default-src" -}}
+            {{- end -}}
+            {{- /* Any port: the client connects to the port of --liveReloadPort, which templates cannot read. */ -}}
+            {{- $socket := printf "%s://%s:*" (cond (eq $url.Scheme "https") "wss" "ws") (replaceRE `:[0-9]*$` "" $url.Host) -}}
+            {{- $directives.SetInMap "csp" "connect-src" (union (complement (slice "'none'") $connect) (slice $socket)) -}}
+            {{- $csp = $directives.Get "csp" -}}
+        {{- end -}}
+        {{- $parts := slice -}}
+        {{- range $name, $sources := $csp -}}
+            {{- $parts = $parts | append (delimit (slice $name | append $sources) " ") -}}
+        {{- end -}}
+        {{- $policy = delimit $parts "; " -}}
+    {{- else -}}
+        {{- with $page.csp -}}
+            {{- warnidf "loveit-csp-page-without-site" "The security.csp front matter of %q is ignored: it extends the directives of params.security.csp, which the site does not set or has no valid directive in. Set directives in params.security.csp, or replace the whole policy of the page with security.contentSecurityPolicy." $.Path -}}
+        {{- end -}}
+        {{- with $site.contentSecurityPolicy -}}
+            {{- $policy = printf "%v" . | strings.TrimSpace -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $policy -}}
