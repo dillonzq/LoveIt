@@ -198,11 +198,12 @@
     en: >-
       Add the author to params.authors with its link, such as params.authors.alice.link, and set the
       author of the page to its key: author: alice. That link resolves against baseURL, not the page:
-      write a page-relative authorLink, such as profile/, as its path from the site root or as a URL.
+      write a page-relative authorLink, such as profile/, as a path relative to the site root without
+      a leading slash, such as posts/example/profile/, so that it keeps the path of baseURL, or as a URL.
       Until then, authorLink is still the link of the one author of the page.
     zh: >-
       改为在 params.authors 中添加该作者及其链接, 例如 params.authors.alice.link, 并将页面的作者设为其键名:
-      author: alice. 该链接相对于 baseURL 而不是页面解析: 相对于页面的 authorLink (例如 profile/) 请改写为从网站根目录开始的路径或 URL.
+      author: alice. 该链接相对于 baseURL 而不是页面解析: 相对于页面的 authorLink (例如 profile/) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 posts/example/profile/), 以保留 baseURL 的路径, 或者 URL.
       在此之前, authorLink 仍是页面唯一作者的链接.
 
 - key: params.page.authorAvatar
