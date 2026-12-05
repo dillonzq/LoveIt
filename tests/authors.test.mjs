@@ -175,6 +175,8 @@ test('an "authors" taxonomy links the authors without a link of their own', () =
     // Two spellings of one term: Hugo keys the term by one of them.
     'spaced.md': 'authors: [Mixed Writer]\n',
     'hyphenated.md': 'authors: [mixed-writer]\n',
+    // Periods and a file extension stay in the term.
+    'initials.md': 'authors: [J. K. Writer, gnu.org, gnu]\n',
   });
   const { status, output } = build(directory, '--panicOnWarning');
   assert.equal(status, 0, output);
@@ -189,6 +191,7 @@ test('an "authors" taxonomy links the authors without a link of their own', () =
   for (const name of ['spaced', 'hyphenated']) {
     assert.deepEqual(bylineAuthors(read(directory, `posts/${name}/index.html`)).map(author => author.link), ['/blog/authors/mixed-writer/'], name);
   }
+  assert.deepEqual(bylineAuthors(read(directory, 'posts/initials/index.html')).map(author => author.link), ['/blog/authors/j.-k.-writer/', '/blog/authors/gnu.org/', '/blog/authors/gnu/']);
   // A configured publisher wins over the authors.
   assert.equal(schema(html).publisher.name, 'Example Media');
   // "author" is no term of the taxonomy.

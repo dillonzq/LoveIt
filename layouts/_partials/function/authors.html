@@ -153,11 +153,21 @@
     {{- end -}}
 
     {{- if not $link -}}
-        {{- /* The term page of the value as written, which Hugo finds whatever the term page urlizes
-            (O'Brien) and when the posts spell the term differently (Guest Writer, guest-writer). */ -}}
-        {{- if and $value (index $page.Site.Taxonomies "authors") -}}
-            {{- with $page.Site.GetPage (printf "/authors/%s" $value) -}}
-                {{- if and (eq .Kind "term") (eq .Data.Plural "authors") -}}
+        {{- /* The taxonomy keys a term by its lowercase value, but by one spelling only when the posts
+            spell it differently (Guest Writer, guest-writer): those spellings have the same URL. */ -}}
+        {{- with and $value (index $page.Site.Taxonomies "authors") -}}
+            {{- $term := index . (lower $value) -}}
+            {{- if not $term -}}
+                {{- $slug := urlize $value -}}
+                {{- range $k, $v := . -}}
+                    {{- if eq (urlize $k) $slug -}}
+                        {{- $term = $v -}}
+                        {{- break -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+            {{- with $term -}}
+                {{- with .Page -}}
                     {{- $link = .RelPermalink -}}
                     {{- $url = .Permalink -}}
                 {{- end -}}
