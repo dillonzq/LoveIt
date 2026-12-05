@@ -154,13 +154,13 @@
 
     {{- if not $link -}}
         {{- /* The taxonomy keys a term by its lowercase value, but by one spelling only when the posts
-            spell it differently (Guest Writer, guest-writer): those spellings have the same URL. */ -}}
+            spell it with spaces and with hyphens (Guest Writer, guest-writer), which Hugo merges. */ -}}
         {{- with and $value (index $page.Site.Taxonomies "authors") -}}
             {{- $term := index . (lower $value) -}}
             {{- if not $term -}}
-                {{- $slug := urlize $value -}}
+                {{- $hyphenated := replace (lower $value) " " "-" -}}
                 {{- range $k, $v := . -}}
-                    {{- if eq (urlize $k) $slug -}}
+                    {{- if eq (replace $k " " "-") $hyphenated -}}
                         {{- $term = $v -}}
                         {{- break -}}
                     {{- end -}}

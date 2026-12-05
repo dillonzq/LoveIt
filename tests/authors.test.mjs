@@ -177,6 +177,11 @@ test('an "authors" taxonomy links the authors without a link of their own', () =
     'hyphenated.md': 'authors: [mixed-writer]\n',
     // Periods and a file extension stay in the term.
     'initials.md': 'authors: [J. K. Writer, gnu.org, gnu]\n',
+    // Terms with the same URL slug but other characters are other terms.
+    'ampersand.md': 'authors: [Duo & Team]\n',
+    'duo-spaced.md': 'authors: [Duo Team]\n',
+    'duo-hyphenated.md': 'authors: [duo-team]\n',
+    'duo-single.md': 'author: Duo Team\n',
   });
   const { status, output } = build(directory, '--panicOnWarning');
   assert.equal(status, 0, output);
@@ -192,6 +197,12 @@ test('an "authors" taxonomy links the authors without a link of their own', () =
     assert.deepEqual(bylineAuthors(read(directory, `posts/${name}/index.html`)).map(author => author.link), ['/blog/authors/mixed-writer/'], name);
   }
   assert.deepEqual(bylineAuthors(read(directory, 'posts/initials/index.html')).map(author => author.link), ['/blog/authors/j.-k.-writer/', '/blog/authors/gnu.org/', '/blog/authors/gnu/']);
+  const duoLink = name => bylineAuthors(read(directory, `posts/${name}/index.html`))[0].link;
+  assert.equal(duoLink('duo-spaced'), '/blog/authors/duo-team/');
+  assert.equal(duoLink('duo-hyphenated'), '/blog/authors/duo-team/');
+  assert.notEqual(duoLink('ampersand'), '/blog/authors/duo-team/');
+  // Not a term of its own: "author" links the term of the same spelling, not "Duo & Team".
+  assert.equal(duoLink('duo-single'), '/blog/authors/duo-team/');
   // A configured publisher wins over the authors.
   assert.equal(schema(html).publisher.name, 'Example Media');
   // "author" is no term of the taxonomy.
