@@ -10,7 +10,8 @@
 */ -}}
 {{- $url := "" -}}
 {{- with .Link -}}
-    {{- $link := printf "%v" . -}}
+    {{- /* A browser trims the link, so " https://example.org/ " resolves too. */ -}}
+    {{- $link := printf "%v" . | strings.TrimSpace -}}
     {{- with try (urls.Parse $.Base) -}}
         {{- if not .Err -}}
             {{- $baseURL := .Value -}}

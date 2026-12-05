@@ -53,10 +53,8 @@
       }
     }
 
-    // Several authors wrap between authors, after the comma, never between an avatar and its name.
     .author {
       font-size: 1.05rem;
-      white-space: nowrap;
     }
 
     // A round crop of the author photo, about the size of the user icon it replaces.

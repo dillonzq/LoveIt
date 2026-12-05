@@ -62,6 +62,8 @@ function site(config, posts) {
     '[params.authors.dan]',
     'link = "https://dan.example/"',
     'jobTitle = "Reviewer"',
+    // An empty table is an author too.
+    '[params.authors.erin]',
   ].join('\n'));
   return directory;
 }
@@ -110,6 +112,7 @@ test('authors of the site configuration and of the front matter', () => {
     // An empty list leaves the author.
     'fallback.md': 'author: bob\nauthors: []\n',
     'nameless.md': 'author: Dan\n',
+    'empty-table.md': 'author: Erin\n',
     'site.md': '',
     // An author name that shows a Font Awesome icon loads Font Awesome.
     'icon.md': 'authors: [alice, \'<i class="fab fa-github"></i> Dev\']\n',
@@ -149,6 +152,7 @@ test('authors of the site configuration and of the front matter', () => {
   const nameless = page('nameless');
   assert.deepEqual(bylineAuthors(nameless), [{ tag: 'a', link: 'https://dan.example/', avatar: undefined, icon: true, name: 'Dan' }]);
   assert.deepEqual(schema(nameless).author, { '@type': 'Person', '@id': 'https://example.org/blog/#person-dan', name: 'Dan', url: 'https://dan.example/', jobTitle: 'Reviewer' });
+  assert.deepEqual(schema(page('empty-table')).author, { '@type': 'Person', '@id': 'https://example.org/blog/#person-erin', name: 'Erin' });
 
   // Without an author, the site author.
   const sitePage = page('site');

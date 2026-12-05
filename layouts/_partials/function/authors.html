@@ -87,49 +87,54 @@
 {{- $authors := slice -}}
 {{- range $value := $values | default (slice "") -}}
     {{- /* The author of the site configuration: its key in params.authors ("" for the site author) and its configuration. */ -}}
+    {{- /* An author of the site configuration is found even when its table is empty. */ -}}
     {{- $key := "" -}}
-    {{- $config := "" -}}
+    {{- $config := dict -}}
+    {{- $found := false -}}
     {{- $name := $value -}}
     {{- if not $value -}}
         {{- $config = $site -}}
+        {{- $found = true -}}
         {{- $name = $siteName | default (T "author") -}}
     {{- else -}}
-        {{- with index $registry (lower $value) -}}
-            {{- if reflect.IsMap . -}}
-                {{- $key = lower $value -}}
-                {{- $config = . -}}
-            {{- end -}}
+        {{- $entry := index $registry (lower $value) -}}
+        {{- if reflect.IsMap $entry -}}
+            {{- $key = lower $value -}}
+            {{- $config = $entry -}}
+            {{- $found = true -}}
         {{- end -}}
-        {{- if not $config | and $siteName | and (eq $value $siteName) -}}
+        {{- if not $found | and $siteName | and (eq $value $siteName) -}}
             {{- $config = $site -}}
+            {{- $found = true -}}
         {{- end -}}
-        {{- if not $config -}}
+        {{- if not $found -}}
             {{- range $k, $v := $registry -}}
                 {{- if reflect.IsMap $v -}}
                     {{- if eq (printf "%v" ($v.name | default "")) $value -}}
                         {{- $key = $k -}}
                         {{- $config = $v -}}
+                        {{- $found = true -}}
                         {{- break -}}
                     {{- end -}}
                 {{- end -}}
             {{- end -}}
         {{- end -}}
-        {{- with $config -}}
-            {{- $name = printf "%v" (.name | default $value) -}}
+        {{- if $found -}}
+            {{- $name = printf "%v" ($config.name | default $value) -}}
         {{- end -}}
     {{- end -}}
-    {{- $isSite := and $config (not $key) -}}
+    {{- $isSite := and $found (not $key) -}}
 
     {{- $link := "" -}}
     {{- $url := "" -}}
     {{- $avatar := "" -}}
     {{- $person := "" -}}
-    {{- with $config -}}
-        {{- with .link -}}
+    {{- if $found -}}
+        {{- with $config.link -}}
             {{- $link = partial "function/rel-url.html" . -}}
             {{- $url = dict "Link" . "Base" $base | partial "function/resolve-url.html" -}}
         {{- end -}}
-        {{- $avatar = dict "Page" $page "Avatar" .avatar "Resources" "" | partial "function/author-avatar.html" -}}
+        {{- $avatar = dict "Page" $page "Avatar" $config.avatar "Resources" "" | partial "function/author-avatar.html" -}}
         {{- with partialCached "function/author-person.html" (dict "Site" $page.Site "Key" $key) $page.Site.Language.Lang $key -}}
             {{- /* The name as shown: an author without a name of its own is named as the page names it. */ -}}
             {{- $person = merge . (dict "name" $name) -}}

@@ -197,11 +197,13 @@
   hint:
     en: >-
       Add the author to params.authors with its link, such as params.authors.alice.link, and set the
-      author of the page to its key: author: alice. Until then, authorLink is still the link of the one
-      author of the page.
+      author of the page to its key: author: alice. That link resolves against baseURL, not the page:
+      write a page-relative authorLink, such as profile/, as its path from the site root or as a URL.
+      Until then, authorLink is still the link of the one author of the page.
     zh: >-
       改为在 params.authors 中添加该作者及其链接, 例如 params.authors.alice.link, 并将页面的作者设为其键名:
-      author: alice. 在此之前, authorLink 仍是页面唯一作者的链接.
+      author: alice. 该链接相对于 baseURL 而不是页面解析: 相对于页面的 authorLink (例如 profile/) 请改写为从网站根目录开始的路径或 URL.
+      在此之前, authorLink 仍是页面唯一作者的链接.
 
 - key: params.page.authorAvatar
   since: 0.4.3
@@ -209,8 +211,10 @@
   hint:
     en: >-
       Add the author to params.authors with its avatar, such as params.authors.alice.avatar, and set the
-      author of the page to its key: author: alice. Until then, authorAvatar of the front matter is still
+      author of the page to its key: author: alice. That avatar is not looked up in the page resources:
+      move an avatar of a page bundle under assets/ or static/ and write its path there, or use a URL. Until then, authorAvatar of the front matter is still
       the avatar of the one author of the page; in the site configuration it has no effect.
     zh: >-
       改为在 params.authors 中添加该作者及其头像, 例如 params.authors.alice.avatar, 并将页面的作者设为其键名:
-      author: alice. 在此之前, 前置参数中的 authorAvatar 仍是页面唯一作者的头像; 它在站点配置中不起作用.
+      author: alice. 该头像不会在页面资源中查找: 请将页面包中的头像移到 assets/ 或 static/ 下并写其路径, 或者使用 URL.
+      在此之前, 前置参数中的 authorAvatar 仍是页面唯一作者的头像; 它在站点配置中不起作用.

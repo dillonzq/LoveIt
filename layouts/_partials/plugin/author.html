@@ -11,7 +11,7 @@
     avatar, the user icon is shown.
 */ -}}
 {{- range $index, $author := dict "Page" .Page "Params" .Params | partial "function/authors.html" -}}
-    {{- /* A plain space, so that the byline wraps between authors (each author does not wrap). */ -}}
+    {{- /* A plain space, so that the byline can wrap between authors. */ -}}
     {{- if gt $index 0 }}, {{ end -}}
     {{- $content := $author.name -}}
     {{- $icon := "" -}}

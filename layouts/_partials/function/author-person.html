@@ -25,7 +25,8 @@
 {{- $id := "#person" -}}
 {{- with .Key -}}
     {{- $config = index ($.Site.Params.authors | default dict) . -}}
-    {{- $id = printf "#person-%s" (urlize .) -}}
+    {{- /* Encoded, not urlized, so that keys such as "ada lee" and "ada-lee" stay two people. */ -}}
+    {{- $id = printf "#person-%s" (urlquery .) -}}
 {{- end -}}
 {{- $person := "" -}}
 {{- if reflect.IsMap $config -}}
