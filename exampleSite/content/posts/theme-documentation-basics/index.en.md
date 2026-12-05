@@ -5,7 +5,6 @@ date: 2020-03-06T21:29:01+08:00
 lastmod: 2020-03-06T21:29:01+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "Discover what the Hugo - LoveIt theme is all about and the core-concepts behind it."
 images: []
 resources:
@@ -365,6 +364,15 @@ enableEmoji = true
     # {{< version 0.4.3 >}} job title of the author in the structured data (JSON-LD)
     jobTitle = ""
     # {{< version 0.4.3 >}} profile URLs of the author in the structured data (JSON-LD), such as GitHub, LinkedIn or Mastodon
+    sameAs = []
+
+  # {{< version 0.4.3 >}} other authors, each referenced in the front matter by its key, such as "author: alice" or "authors: [alice, bob]"
+  # with the options of params.author except email
+  [params.authors.alice]
+    name = "Alice"
+    link = ""
+    avatar = ""
+    jobTitle = ""
     sameAs = []
 
   # Header config
@@ -1781,3 +1789,5 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
 | `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
+| `params.page.authorLink`, `authorLink` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `link`, such as `params.authors.alice.link`, and set `author: alice` in the front matter. That `link` resolves against `baseURL`, not the page: write a page-relative `authorLink`, such as `profile/`, as a path relative to the site root without a leading slash, such as `posts/example/profile/`, so that it keeps the path of `baseURL`, or as a URL. Until then, `authorLink` is still the link of the one author of the page, resolved against the page; it is ignored on a page with `authors`. The front matter key warns with the ID `loveit-deprecated-front-matter-authorlink`. |
+| `params.page.authorAvatar`, `authorAvatar` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `avatar`, such as `params.authors.alice.avatar`, and set `author: alice` in the front matter. That `avatar` is not looked up in the page resources: move an avatar of a page bundle under `assets/` or `static/` and write its path there, or use a URL. Until then, `authorAvatar` in the front matter is still the avatar of the one author of the page; it is ignored on a page with `authors`, and in the site configuration it has no effect. The front matter key warns with the ID `loveit-deprecated-front-matter-authoravatar`. |

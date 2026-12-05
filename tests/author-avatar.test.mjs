@@ -62,6 +62,8 @@ function build(site, config, top = '') {
   copyFileSync(path.join(root, 'exampleSite/assets/images/avatar.png'), path.join(site, 'assets/images/avatar.png'));
   writeFileSync(path.join(site, 'hugo.toml'), [
     'baseURL = "https://example.org/blog/"',
+    // authorLink and authorAvatar are deprecated, but still work until they are removed.
+    'ignoreLogs = ["loveit-deprecated-front-matter-authorlink", "loveit-deprecated-front-matter-authoravatar", "loveit-deprecated-params-page-authoravatar"]',
     top,
     `theme = ${JSON.stringify(path.basename(root))}`,
     `themesDir = ${JSON.stringify(path.dirname(root))}`,
@@ -105,7 +107,8 @@ test('author avatar in the byline and the structured data', async () => {
         if (name === 'shadow' && variant !== 'avatar') continue;
         if (variant === 'plain' || shown !== 'Site Author') {
           assert.equal(avatar(html), undefined, label(name));
-          assert.match(byline(html), new RegExp(`<svg class="?icon"?.*${shown}</a>$`, 's'), label(name));
+          // Another author without a link is no link: only the site author falls back to the home page.
+          assert.match(byline(html), new RegExp(`<svg class="?icon"?.*${shown}${shown === 'Site Author' ? '</a>' : ''}$`, 's'), label(name));
           assert.deepEqual(author(html), shown === 'Site Author' ? sitePerson : { '@type': 'Person', name: shown }, label(name));
           continue;
         }
@@ -154,7 +157,7 @@ test('author avatar in the byline and the structured data', async () => {
       assert.equal(attribute(avatar(fromStatic), 'loading'), undefined);
       assert.equal(attribute(avatar(remote), 'alt'), '');
       const numeric = page('numeric');
-      assert.match(byline(numeric), /<img[^>]*>123<\/a>$/);
+      assert.match(byline(numeric), /<span class="?author"?><img[^>]*>123$/);
       assert.equal(author(numeric).name, '123');
     }
   } finally {

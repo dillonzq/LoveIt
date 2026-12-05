@@ -38,6 +38,8 @@ function build(site, author) {
   }
   writeFileSync(path.join(site, 'hugo.toml'), [
     'baseURL = "https://example.org/blog/"',
+    // authorLink is deprecated, but still works until it is removed.
+    'ignoreLogs = ["loveit-deprecated-front-matter-authorlink", "loveit-deprecated-params-page-authorlink"]',
     `theme = ${JSON.stringify(path.basename(root))}`,
     `themesDir = ${JSON.stringify(path.dirname(root))}`,
     'defaultContentLanguage = "en"',

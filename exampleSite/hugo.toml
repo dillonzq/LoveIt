@@ -124,6 +124,13 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # 结构化数据 (JSON-LD) 中作者的个人主页 URL, 例如 GitHub, LinkedIn 或 Mastodon
     sameAs = []
 
+  # other authors, each referenced in the front matter by its key, such as "author: alice" or "authors: [alice, bob]",
+  # with the options of params.author except email
+  # 其他作者, 在前置参数中用其键名引用, 例如 "author: alice" 或 "authors: [alice, bob]", 选项与 params.author 相同 (email 除外)
+  [params.authors.dillon]
+    name = "Dillon"
+    link = "https://dillonzq.com"
+
   # Header config
   # 页面头部导航栏配置
   [params.header]

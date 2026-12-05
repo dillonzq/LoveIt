@@ -1,11 +1,12 @@
 {{- /*
-    The avatar of a page author.
-    Input: dict "Page" (the page) "Params" (its parameters merged with params.page).
+    An author avatar, resolved like other images.
 
-    authorAvatar in the front matter of the page, or else params.author.avatar
-    when the author shown (Params.author) is unset or is params.author.name,
-    so that a page by another author does not show the site author's photo.
-    Only authorAvatar is looked up in the page resources.
+    Options:
+    - Page: the page that shows it.
+    - Avatar: the avatar as written: a page resource name (with Resources), a
+      path under assets/ or static/, or a URL.
+    - Resources: the page resources to look it up in, or "" for an avatar of
+      the site configuration.
 
     Returns "" without an avatar, dict "Path" "Resources" for a page resource
     or a file under assets/ (for plugin/img.html and function/schema-image.html),
@@ -16,21 +17,9 @@
     absURL of the same path.
 */ -}}
 {{- $page := .Page -}}
-{{- $author := .Params.author -}}
-{{- $avatar := "" -}}
-{{- $resources := "" -}}
-{{- with $page.Params.authoravatar -}}
-    {{- $avatar = . -}}
-    {{- $resources = $page.Resources -}}
-{{- else -}}
-    {{- with $page.Site.Params.Author -}}
-        {{- if not $author | or (eq (printf "%v" $author) (printf "%v" (.name | default ""))) -}}
-            {{- $avatar = .avatar -}}
-        {{- end -}}
-    {{- end -}}
-{{- end -}}
+{{- $resources := .Resources -}}
 {{- $result := "" -}}
-{{- with $avatar -}}
+{{- with .Avatar -}}
     {{- $path := printf "%v" . -}}
     {{- if dict "Path" $path "Resources" $resources | partial "function/resource.html" -}}
         {{- $result = dict "Path" $path "Resources" $resources -}}

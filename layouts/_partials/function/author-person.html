@@ -1,35 +1,50 @@
 {{- /*
-    The site author (params.author) as a schema.org Person for the JSON-LD.
-    Input: the site. Call it with partialCached per language.
+    An author of the site as a schema.org Person for the JSON-LD: the site
+    author (params.author), or an author of params.authors.
 
-    The Person has an @id, so that the WebSite and every post by the site
-    author name the same person, and search engines can connect them. The
-    @id is the root URL of the site with "#person", the same in every
-    language unless the languages have a baseURL of their own. url is
-    params.author.link resolved against baseURL by function/author-link.html;
-    jobTitle and sameAs (the profile URLs of the author, a list or one URL)
-    are optional.
+    Options:
+    - Site: the site.
+    - Key: "" for the site author, or the key of an author in params.authors.
 
-    Returns "" without params.author.name. The image is left to the callers:
-    a post may have an avatar of its own (function/author-avatar.html).
+    Call it with partialCached per language and key:
+      partialCached "function/author-person.html" (dict "Site" .Site "Key" $key) .Site.Language.Lang $key
+
+    The Person has an @id, so that the WebSite and every post by that author
+    name the same person, and search engines can connect them. The @id is the
+    root URL of the site with "#person" for the site author, and with
+    "#person-<key>" for another author, the same in every language unless the
+    languages have a baseURL of their own. url is the link of the author
+    resolved against baseURL, as the byline links it; jobTitle and sameAs (the
+    profile URLs of the author, a list or one URL) are optional.
+
+    An author of params.authors without a name is named by its key; the
+    site author without a name has no Person: returns "". The image is left to the
+    callers: a post may have an avatar of its own (function/authors.html).
 */ -}}
+{{- $config := .Site.Params.Author -}}
+{{- $id := "#person" -}}
+{{- with .Key -}}
+    {{- $config = index ($.Site.Params.authors | default dict) . -}}
+    {{- /* Encoded, not urlized, so that keys such as "ada lee" and "ada-lee" stay two people. */ -}}
+    {{- $id = printf "#person-%s" (urlquery .) -}}
+{{- end -}}
 {{- $person := "" -}}
-{{- with .Params.Author -}}
-    {{- with .name -}}
+{{- if reflect.IsMap $config -}}
+    {{- with $config.name | default .Key -}}
         {{- $person = dict
             "@type" "Person"
-            "@id" (printf "%s#person" ("" | absURL))
+            "@id" (printf "%s%s" ("" | absURL) $id)
             "name" (printf "%v" .)
         -}}
     {{- end -}}
     {{- if $person -}}
-        {{- with dict "Page" $.Home "Params" dict | partial "function/author-link.html" -}}
+        {{- with dict "Link" $config.link "Base" ("" | absURL) | partial "function/resolve-url.html" -}}
             {{- $person = merge $person (dict "url" .) -}}
         {{- end -}}
-        {{- with .jobTitle -}}
+        {{- with $config.jobTitle -}}
             {{- $person = merge $person (dict "jobTitle" (printf "%v" .)) -}}
         {{- end -}}
-        {{- with .sameAs -}}
+        {{- with $config.sameAs -}}
             {{- $sameAs := slice -}}
             {{- range (cond (reflect.IsSlice .) . (slice .)) -}}
                 {{- with . -}}

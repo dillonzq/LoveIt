@@ -5,7 +5,6 @@ date: 2020-03-05T15:58:26+08:00
 lastmod: 2020-03-05T15:58:26+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "Find out how to create and organize your content quickly and intuitively in LoveIt theme."
 images: []
 resources:
@@ -106,8 +105,7 @@ date: 2020-03-04T15:58:26+08:00
 lastmod: 2020-03-04T15:58:26+08:00
 draft: true
 author: ""
-authorLink: ""
-authorAvatar: ""
+authors: []
 description: ""
 license: ""
 images: []
@@ -179,9 +177,13 @@ seo:
 * **date**: the datetime assigned to this page, which is usually fetched from the `date` field in front matter, but this behaviour is configurable in the [site configuration](../theme-documentation-basics#site-configuration).
 * **lastmod**: the datetime at which the content was last modified.
 * **draft**: if `true`, the content will not be rendered unless the `--buildDrafts`/`-D` flag is passed to the `hugo` command.
-* **author**: the author for the content.
-* **authorLink**: the link of the author.
-* **authorAvatar**: {{< version 0.4.2 >}} the avatar of the author, shown in the post meta instead of the user icon: the name of a page resource, a path under `static/` or `assets/`, or a URL. Without it, the post shows `params.author.avatar` from the [site configuration](../theme-documentation-basics#site-configuration), unless its `author` is another author.
+* **author**: the author for the content: the key of an author in `params.authors` (any case), or a name. Without it, the content is by the site author `params.author`.
+* **authors**: {{< version 0.4.3 >}} several authors for the content, such as `[alice, bob]`, each written like `author`. It replaces `author`. The post meta shows them separated by commas, like the tags.
+  A value is looked up as the key of an author in `params.authors`, then as the name of the site author `params.author.name`, then as the name of an author in `params.authors`.
+  An author found in the [site configuration](../theme-documentation-basics#site-configuration) shows its link and avatar, and its `jobTitle` and `sameAs` in the structured data.
+  Another author shows only the name and the user icon, without a link; if the site has an `authors` [taxonomy](https://gohugo.io/content-management/taxonomies/), an author without a link links to its term page.
+* **authorLink**: {{< version 0.4.3 deprecated >}} the link of the author. It is [deprecated](../theme-documentation-basics#deprecated-options): add the author to `params.authors` with its `link` and set `author` to its key. Until 0.5.0, it is still the link of the one author of the content, resolved against the page.
+* **authorAvatar**: {{< version 0.4.2 >}} {{< version 0.4.3 deprecated >}} the avatar of the author, shown in the post meta instead of the user icon: the name of a page resource, a path under `static/` or `assets/`, or a URL. It is [deprecated](../theme-documentation-basics#deprecated-options): add the author to `params.authors` with its `avatar` and set `author` to its key. Until 0.5.0, it is still the avatar of the one author of the content.
 * **description**: the description for the content.
 * **license**: the special license for this content.
 * **images**: page images for Open Graph and Twitter Cards.

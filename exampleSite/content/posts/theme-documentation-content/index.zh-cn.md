@@ -5,7 +5,6 @@ date: 2020-03-05T16:30:05+08:00
 lastmod: 2020-03-05T16:30:05+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "了解如何在 LoveIt 主题中快速, 直观地创建和组织内容."
 images: []
 resources:
@@ -102,8 +101,7 @@ date: 2020-03-04T15:58:26+08:00
 lastmod: 2020-03-04T15:58:26+08:00
 draft: true
 author: ""
-authorLink: ""
-authorAvatar: ""
+authors: []
 description: ""
 license: ""
 images: []
@@ -175,9 +173,13 @@ seo:
 * **date**: 这篇文章创建的日期时间. 它通常是从文章的前置参数中的 `date` 字段获取的, 但是也可以在 [网站配置](../theme-documentation-basics#site-configuration) 中设置.
 * **lastmod**: 上次修改内容的日期时间.
 * **draft**: 如果设为 `true`, 除非 `hugo` 命令使用了 `--buildDrafts`/`-D` 参数, 这篇文章不会被渲染.
-* **author**: 文章作者.
-* **authorLink**: 文章作者的链接.
-* **authorAvatar**: {{< version 0.4.2 >}} 文章作者的头像, 在文章元信息中代替用户图标显示: 页面资源的名称, 位于 `static/` 或 `assets/` 下的路径, 或者 URL. 如果没有设置, 文章会显示 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.author.avatar`, 除非它的 `author` 是另一位作者.
+* **author**: 文章作者: `params.authors` 中某位作者的键名 (不区分大小写), 或者作者名. 如果没有设置, 文章作者是网站作者 `params.author`.
+* **authors**: {{< version 0.4.3 >}} 文章的多位作者, 例如 `[alice, bob]`, 每一项的写法与 `author` 相同. 它会代替 `author`. 文章元信息中的作者像标签一样用逗号分隔.
+  每一项依次按 `params.authors` 中作者的键名, 网站作者的名字 `params.author.name`, `params.authors` 中作者的名字查找.
+  在 [网站配置](../theme-documentation-basics#site-configuration) 中找到的作者会显示其链接和头像, 并在结构化数据中包含其 `jobTitle` 和 `sameAs`.
+  其他作者只显示名字和用户图标, 没有链接; 如果网站有 `authors` [分类](https://gohugo.io/content-management/taxonomies/), 没有链接的作者会链接到其分类页面.
+* **authorLink**: {{< version 0.4.3 deprecated >}} 文章作者的链接. 该配置已[弃用](../theme-documentation-basics#deprecated-options): 请在 `params.authors` 中添加该作者及其 `link`, 并将 `author` 设为其键名. 在 0.5.0 之前, 它仍是文章唯一作者的链接, 相对于页面解析.
+* **authorAvatar**: {{< version 0.4.2 >}} {{< version 0.4.3 deprecated >}} 文章作者的头像, 在文章元信息中代替用户图标显示: 页面资源的名称, 位于 `static/` 或 `assets/` 下的路径, 或者 URL. 该配置已[弃用](../theme-documentation-basics#deprecated-options): 请在 `params.authors` 中添加该作者及其 `avatar`, 并将 `author` 设为其键名. 在 0.5.0 之前, 它仍是文章唯一作者的头像.
 * **description**: 文章内容的描述.
 * **license**: 这篇文章特殊的许可.
 * **images**: 页面图片, 用于 Open Graph 和 Twitter Cards.

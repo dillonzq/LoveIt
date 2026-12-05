@@ -5,7 +5,6 @@ date: 2020-03-03T14:29:41+08:00
 lastmod: 2020-03-03T14:29:41+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "The echarts shortcode supports data visualization in Hugo with ECharts library."
 images: []
 resources:
