@@ -172,6 +172,9 @@ test('an "authors" taxonomy links the authors without a link of their own', () =
     // A term with characters that its URL leaves out.
     'taxonomy.md': 'authors: [Guest Writer, alice, bob, "O\'Brien (Guest)"]\n',
     'single.md': 'author: Other\n',
+    // Two spellings of one term: Hugo keys the term by one of them.
+    'spaced.md': 'authors: [Mixed Writer]\n',
+    'hyphenated.md': 'authors: [mixed-writer]\n',
   });
   const { status, output } = build(directory, '--panicOnWarning');
   assert.equal(status, 0, output);
@@ -183,6 +186,9 @@ test('an "authors" taxonomy links the authors without a link of their own', () =
     { ...bobPerson, url: 'https://example.org/blog/authors/bob/' },
     { '@type': 'Person', name: "O'Brien (Guest)", url: 'https://example.org/blog/authors/obrien-guest/' },
   ]);
+  for (const name of ['spaced', 'hyphenated']) {
+    assert.deepEqual(bylineAuthors(read(directory, `posts/${name}/index.html`)).map(author => author.link), ['/blog/authors/mixed-writer/'], name);
+  }
   // A configured publisher wins over the authors.
   assert.equal(schema(html).publisher.name, 'Example Media');
   // "author" is no term of the taxonomy.
