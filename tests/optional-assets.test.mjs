@@ -63,11 +63,11 @@ test('lightGallery and Sharer.js load only on the pages that use them', async t 
     assert.match(html, /data-sharer="x"/, `${name}: share buttons`);
     assert.match(html, /sharer\.min\.js/, `${name}: Sharer.js`);
   }
-  // The home page shows the summaries: lightGallery for their gallery links, no share buttons.
+  // The home page shows the summaries with their gallery links, but the gallery binds to the
+  // content of a page only (#content): neither lightGallery nor its module, and no share buttons.
   const home = read(site, '');
   assert.match(home, /class="lightgallery"/);
-  assert.match(home, /lightgallery\.min\.js/);
-  assert.doesNotMatch(home, /sharer\.min\.js/);
+  assert.doesNotMatch(home, /lightgallery\.min\.js|lightgallery-bundle|"lightgallery":true|features\/gallery|sharer\.min\.js/);
   // The list of the section shows no content: neither, although the site enables both.
   assert.doesNotMatch(read(site, 'posts'), /lightgallery|sharer\.min\.js|modulepreload/);
 });

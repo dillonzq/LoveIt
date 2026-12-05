@@ -74,7 +74,8 @@
     {{- $config = dict "twemoji" true | merge $config -}}
 {{- end -}}
 
-{{- /* lightgallery, only on pages whose content (or a summary on the home page) links images to the gallery */ -}}
+{{- /* lightgallery, only on pages whose content links images to the gallery. It binds to #content */ -}}
+{{- /* (assets/js/features/gallery.js), so the summaries of the home page, outside it, need none. */ -}}
 {{- if $params.lightgallery | and (or $contentAssets.lightgallery $this.lightgallery) -}}
     {{- $source := $cdn.lightgalleryCSS | default "lib/lightgallery/css/lightgallery-bundle.min.css" -}}
     {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}

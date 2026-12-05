@@ -131,8 +131,8 @@ This file starts at 0.4.0. Older releases are described on the
   the module files carry an MD5 hash in their names: `import()` checks no
   integrity, so the hash serves the cache only.
 - lightGallery (its scripts and style) loads only on pages whose content links
-  an image to the gallery, and on the home page when a summary does, instead
-  of on every page where `lightgallery` is on. Sharer.js loads only on pages
+  an image to the gallery, instead of on every page where `lightgallery` is
+  on, such as the home page, whose summaries never opened the gallery. Sharer.js loads only on pages
   with share buttons instead of on every page where `share.enable` is on, such
   as the home page and lists. A site's own render hook or template that writes
   `<a class="lightgallery">` sets
