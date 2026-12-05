@@ -59,9 +59,13 @@
     {{- end -}}
 {{- end -}}
 
-{{- /* The values: "authors", or else "author". */ -}}
+{{- /* The values: "authors", or else "author". "authors" of params.page does not replace "author" of the front matter. */ -}}
 {{- $values := slice -}}
-{{- with $params.authors -}}
+{{- $list := $params.authors -}}
+{{- if and (index $params "author") $page.Params.author (not $page.Params.authors) -}}
+    {{- $list = "" -}}
+{{- end -}}
+{{- with $list -}}
     {{- range cond (reflect.IsSlice .) . (slice .) -}}
         {{- with . -}}
             {{- $values = $values | append (printf "%v" .) -}}
@@ -126,7 +130,10 @@
             {{- $url = dict "Link" . "Base" $base | partial "function/resolve-url.html" -}}
         {{- end -}}
         {{- $avatar = dict "Page" $page "Avatar" .avatar "Resources" "" | partial "function/author-avatar.html" -}}
-        {{- $person = partialCached "function/author-person.html" (dict "Site" $page.Site "Key" $key) $page.Site.Language.Lang $key -}}
+        {{- with partialCached "function/author-person.html" (dict "Site" $page.Site "Key" $key) $page.Site.Language.Lang $key -}}
+            {{- /* The name as shown: an author without a name of its own is named as the page names it. */ -}}
+            {{- $person = merge . (dict "name" $name) -}}
+        {{- end -}}
     {{- end -}}
 
     {{- /* Deprecated: authorLink and authorAvatar of one author. */ -}}
@@ -146,9 +153,10 @@
     {{- end -}}
 
     {{- if not $link -}}
-        {{- with $value | and (index $page.Site.Taxonomies "authors") -}}
-            {{- with partialCached "function/path.html" $value $value | printf "/authors/%v" | $page.Site.GetPage -}}
-                {{- if eq .Kind "term" -}}
+        {{- /* The taxonomy keys its terms by their lowercase value, which the term page urlizes. */ -}}
+        {{- with and $value (index $page.Site.Taxonomies "authors") -}}
+            {{- with index . (lower $value) -}}
+                {{- with .Page -}}
                     {{- $link = .RelPermalink -}}
                     {{- $url = .Permalink -}}
                 {{- end -}}

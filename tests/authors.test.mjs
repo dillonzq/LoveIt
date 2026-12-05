@@ -58,6 +58,10 @@ function site(config, posts) {
     '[params.authors.carol]',
     'name = "Carol Smith"',
     'link = "/carol/"',
+    // Without a name, the author is named as the page names it.
+    '[params.authors.dan]',
+    'link = "https://dan.example/"',
+    'jobTitle = "Reviewer"',
   ].join('\n'));
   return directory;
 }
@@ -105,6 +109,7 @@ test('authors of the site configuration and of the front matter', () => {
     'empty.md': 'authors: ["", alice]\n',
     // An empty list leaves the author.
     'fallback.md': 'author: bob\nauthors: []\n',
+    'nameless.md': 'author: Dan\n',
     'site.md': '',
     // An author name that shows a Font Awesome icon loads Font Awesome.
     'icon.md': 'authors: [alice, \'<i class="fab fa-github"></i> Dev\']\n',
@@ -132,7 +137,7 @@ test('authors of the site configuration and of the front matter', () => {
     { tag: 'span', link: undefined, avatar: undefined, icon: true, name: 'Guest' },
     { tag: 'span', link: undefined, avatar: undefined, icon: true, name: 'Bob' },
   ]);
-  assert.equal(byline(several).match(/<\/(?:a|span)>(.*?)<(?:a|span)\b/gs).map(between => between.replace(/^<\/(?:a|span)>|<(?:a|span)$/g, '')).join('|'), ',&nbsp;|,&nbsp;|,&nbsp;');
+  assert.equal(byline(several).match(/<\/(?:a|span)>(.*?)<(?:a|span)\b/gs).map(between => between.replace(/^<\/(?:a|span)>|<(?:a|span)$/g, '')).join('|'), ', |, |, ');
   assert.deepEqual(schema(several).author, [alicePerson, sitePerson, { '@type': 'Person', name: 'Guest' }, bobPerson]);
   assert.equal(schema(several).publisher.name, 'Alice');
   assert.deepEqual(authorLinks(several), ['https://alice.example/', 'https://example.org/blog/about/']);
@@ -141,6 +146,9 @@ test('authors of the site configuration and of the front matter', () => {
   assert.deepEqual(schema(page('scalar')).author, alicePerson);
   assert.deepEqual(schema(page('empty')).author, alicePerson);
   assert.deepEqual(schema(page('fallback')).author, bobPerson);
+  const nameless = page('nameless');
+  assert.deepEqual(bylineAuthors(nameless), [{ tag: 'a', link: 'https://dan.example/', avatar: undefined, icon: true, name: 'Dan' }]);
+  assert.deepEqual(schema(nameless).author, { '@type': 'Person', '@id': 'https://example.org/blog/#person-dan', name: 'Dan', url: 'https://dan.example/', jobTitle: 'Reviewer' });
 
   // Without an author, the site author.
   const sitePage = page('site');
@@ -161,22 +169,39 @@ test('authors of the site configuration and of the front matter', () => {
 
 test('an "authors" taxonomy links the authors without a link of their own', () => {
   const directory = site('[taxonomies]\nauthor = "authors"\ntag = "tags"\ncategory = "categories"\n[params.page.seo.publisher]\nname = "Example Media"', {
-    'taxonomy.md': 'authors: [Guest Writer, alice, bob]\n',
+    // A term with characters that its URL leaves out.
+    'taxonomy.md': 'authors: [Guest Writer, alice, bob, "O\'Brien (Guest)"]\n',
     'single.md': 'author: Other\n',
   });
   const { status, output } = build(directory, '--panicOnWarning');
   assert.equal(status, 0, output);
   const html = read(directory, 'posts/taxonomy/index.html');
-  assert.deepEqual(bylineAuthors(html).map(author => author.link), ['/blog/authors/guest-writer/', 'https://alice.example/', '/blog/authors/bob/']);
+  assert.deepEqual(bylineAuthors(html).map(author => author.link), ['/blog/authors/guest-writer/', 'https://alice.example/', '/blog/authors/bob/', '/blog/authors/obrien-guest/']);
   assert.deepEqual(schema(html).author, [
     { '@type': 'Person', name: 'Guest Writer', url: 'https://example.org/blog/authors/guest-writer/' },
     alicePerson,
     { ...bobPerson, url: 'https://example.org/blog/authors/bob/' },
+    { '@type': 'Person', name: "O'Brien (Guest)", url: 'https://example.org/blog/authors/obrien-guest/' },
   ]);
   // A configured publisher wins over the authors.
   assert.equal(schema(html).publisher.name, 'Example Media');
   // "author" is no term of the taxonomy.
   assert.deepEqual(bylineAuthors(read(directory, 'posts/single/index.html')).map(author => author.link), [undefined]);
+});
+
+test('"authors" of params.page does not replace "author" of the front matter', () => {
+  const directory = site('[params.page]\nauthors = ["alice"]', {
+    'default.md': '',
+    'own.md': 'author: bob\n',
+    'list.md': 'authors: [carol]\n',
+  });
+  const { status, output } = build(directory, '--panicOnWarning');
+  assert.equal(status, 0, output);
+  const page = name => read(directory, `posts/${name}/index.html`);
+  assert.deepEqual(schema(page('default')).author, alicePerson);
+  assert.deepEqual(schema(page('own')).author, bobPerson);
+  assert.equal(schema(page('own')).publisher.name, 'Bob');
+  assert.deepEqual(schema(page('list')).author, carolPerson);
 });
 
 test('deprecated author front matter warns once per build', () => {

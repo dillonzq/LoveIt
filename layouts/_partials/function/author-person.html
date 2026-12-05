@@ -17,7 +17,8 @@
     resolved against baseURL, as the byline links it; jobTitle and sameAs (the
     profile URLs of the author, a list or one URL) are optional.
 
-    Returns "" without the name of the author. The image is left to the
+    An author of params.authors without a name is named by its key; the
+    site author without a name has no Person: returns "". The image is left to the
     callers: a post may have an avatar of its own (function/authors.html).
 */ -}}
 {{- $config := .Site.Params.Author -}}
@@ -28,7 +29,7 @@
 {{- end -}}
 {{- $person := "" -}}
 {{- if reflect.IsMap $config -}}
-    {{- with $config.name -}}
+    {{- with $config.name | default .Key -}}
         {{- $person = dict
             "@type" "Person"
             "@id" (printf "%s%s" ("" | absURL) $id)

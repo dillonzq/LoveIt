@@ -263,8 +263,10 @@ This file starts at 0.4.0. Older releases are described on the
 - `authorLink` and `authorAvatar` in the front matter, and
   `params.page.authorLink` and `params.page.authorAvatar`. Each warns until
   0.5.0; add the author to `params.authors` with its `link` and `avatar`, and
-  set `author` to its key. Until then, they are still the link and the avatar
-  of the one author of a page, and are ignored on a page with `authors`.
+  set `author` to its key. Until then, `authorLink` (also from `params.page`)
+  and `authorAvatar` of the front matter are still the link and the avatar of
+  the one author of a page, and are ignored on a page with `authors`;
+  `params.page.authorAvatar` has no effect, as before.
 
 ### Removed
 
