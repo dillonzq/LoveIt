@@ -111,8 +111,9 @@ test('author avatar in the byline and the structured data', async () => {
         }
         // An image under assets/ is published below the base path, with resized copies.
         const img = avatar(html);
-        assert.equal(attribute(img, 'src'), '/blog/images/avatar.png', label(name));
-        if (resizesPng) assert.match(attribute(img, 'srcset'), /\/blog\/images\/avatar_[^ ]+\.webp 20w, .+ 40w, .+ 60w/, label(name));
+        // The src is the widest copy (60w); without copies, the original.
+        assert.equal(attribute(img, 'src'), resizesPng ? attribute(img, 'srcset').split(', ').at(-1).split(' ')[0] : '/blog/images/avatar.png', label(name));
+        if (resizesPng) assert.match(attribute(img, 'srcset'), /^\/blog\/images\/avatar_[^ ]+\.webp 20w, .+ 40w, .+ 60w$/, label(name));
         assert.equal(attribute(img, 'alt'), '', label(name));
         assert.equal(attribute(img, 'width'), '20', label(name));
         assert.equal(attribute(img, 'height'), '20', label(name));
@@ -127,7 +128,7 @@ test('author avatar in the byline and the structured data', async () => {
       if (variant === 'avatar') {
         assert.equal(attribute(avatar(page('site')), 'loading'), undefined);
         const img = avatar(summary);
-        assert.equal(attribute(img, 'src'), '/blog/images/avatar.png');
+        assert.equal(attribute(img, 'src'), attribute(avatar(page('site')), 'src'));
         assert.equal(attribute(img, 'loading'), 'lazy');
         assert.deepEqual(author(home), { ...sitePerson, image: assetsAvatar });
       } else {

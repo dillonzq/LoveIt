@@ -94,9 +94,31 @@ This file starts at 0.4.0. Older releases are described on the
   `<meta name="robots" content="noindex">` tag and leaves it out of
   `sitemap.xml`, both its own entry and the `hreflang` alternates of its
   translations.
+- `widths` and `sizes` under `params.image` set the widths of the WebP copies
+  in the `srcset` of content images and their `sizes` attribute for the whole
+  site ([#1112]). Markdown images, the `image` shortcode and featured images
+  use them; the header logo, the home page avatar and author avatars keep
+  their own. The `sizes` of the content column stay the default, and
+  `widths = []` turns the copies off.
 
 ### Changed
 
+- Content images get WebP copies 480, 768, 1024, 1440 and 1920 pixels wide
+  instead of one at 800 pixels, so phones load a small copy and wide or
+  high-density screens a sharp one ([#1112]). The largest width caps the
+  copies: an image wider than it no longer lists the original file in
+  `srcset`. The `src` is the widest copy of at most 1024 pixels (the narrowest
+  copy when all are wider) instead of the original file; lightGallery still
+  opens the original. The cap and the `src` also apply to the home page avatar
+  and author avatars, which keep their own widths: an avatar wider than its
+  largest width no longer lists its original file either. A build makes up to
+  five copies per image instead of one, so a build without Hugo's resource
+  cache (`resources/_gen` by default) takes noticeably longer; later builds
+  reuse the cached copies. `widths = [480, 768, 1024]` under `params.image`
+  builds faster, but images are less sharp on high-density screens.
+  `widths = [800]` makes a single copy again, but without the original file in
+  `srcset`, so browsers load images wider than 800 pixels as an 800 pixels wide
+  copy; add a larger width to keep them sharp on wide or high-density screens.
 - Third-party libraries are served from the site by default:
   `params.cdn.data` defaults to `""` instead of `"jsdelivr.yml"`, in the theme
   and in the example site, so pages load the library files bundled with the
@@ -739,5 +761,6 @@ for the full upgrade guide.
 [#1096]: https://github.com/dillonzq/LoveIt/pull/1096
 [#1098]: https://github.com/dillonzq/LoveIt/pull/1098
 [#1101]: https://github.com/dillonzq/LoveIt/pull/1101
+[#1112]: https://github.com/dillonzq/LoveIt/issues/1112
 [#1115]: https://github.com/dillonzq/LoveIt/issues/1115
 [#1120]: https://github.com/dillonzq/LoveIt/issues/1120
