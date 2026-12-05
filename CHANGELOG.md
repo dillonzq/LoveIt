@@ -112,10 +112,13 @@ This file starts at 0.4.0. Older releases are described on the
   opens the original. The cap and the `src` also apply to the home page avatar
   and author avatars, which keep their own widths: an avatar wider than its
   largest width no longer lists its original file either. A build makes up to
-  five copies per image instead of one. `widths = [800]` under `params.image`
-  makes a single copy again, but without the original file in `srcset`, so
-  browsers load images wider than 800 pixels as an 800 pixels wide copy; add a
-  larger width to keep them sharp on wide or high-density screens.
+  five copies per image instead of one, so a build without Hugo's resource
+  cache (`resources/_gen` by default) takes noticeably longer; later builds
+  reuse the cached copies. `widths = [480, 768, 1024]` under `params.image`
+  builds faster, but images are less sharp on high-density screens.
+  `widths = [800]` makes a single copy again, but without the original file in
+  `srcset`, so browsers load images wider than 800 pixels as an 800 pixels wide
+  copy; add a larger width to keep them sharp on wide or high-density screens.
 - Third-party libraries are served from the site by default:
   `params.cdn.data` defaults to `""` instead of `"jsdelivr.yml"`, in the theme
   and in the example site, so pages load the library files bundled with the

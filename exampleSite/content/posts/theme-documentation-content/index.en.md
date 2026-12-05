@@ -68,7 +68,9 @@ This applies to Markdown images, the `image` shortcode, featured images and the 
   for example `widths = [800]` for a single copy as in earlier versions.
   Unlike earlier versions, the original file is no longer added to `srcset`,
   so browsers load images wider than 800 pixels as an 800 pixels wide copy; add a larger width to keep them sharp on wide or high-density screens.
-  The home page avatar keeps its own widths (160, 320 and 480 pixels) and is not affected by them,
+  Up to five copies per image make a build without Hugo's resource cache (`resources/_gen` by default) noticeably slower;
+  later builds reuse the cached copies. `widths = [480, 768, 1024]` builds faster, but images are less sharp on high-density screens.
+  The home page avatar keeps its own widths (160, 320 and 480 pixels) and is not affected by these settings,
   but the same rules apply to it: its copies stop at 480 pixels and its `src` is the widest copy.
   Images follow their Exif orientation. Before Hugo 0.155.0, PNG and WebP images
   keep the original file so the browser can apply that orientation.
