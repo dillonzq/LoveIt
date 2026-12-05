@@ -6,7 +6,7 @@
 //
 // The features start in this order, which keeps the order the theme has always used: math is
 // typeset before the diagrams are drawn, and the TOC is placed after the content above it is
-// laid out. A feature waits for the modules of the features before it, so the core features
+// laid out. Only the consent banner, which changes no layout, now starts after the TOC. A feature waits for the modules of the features before it, so the core features
 // that other scripts may expect come first: on a page without optional features before them,
 // they start before the DOMContentLoaded handlers that later scripts (the script shortcode)
 // add, as they did when the theme was a classic script.
@@ -27,8 +27,9 @@ const features = [
     { name: 'echarts', when: theme => theme.config.echarts, load: () => import(LOVEIT_MODULES['echarts']) },
     { name: 'typeit', when: theme => theme.config.typeit, load: () => import(LOVEIT_MODULES['typeit']) },
     { name: 'mapbox', when: theme => theme.config.mapbox, load: () => import(LOVEIT_MODULES['mapbox']) },
-    { name: 'consent', when: theme => theme.config.cookieconsent, load: () => import(LOVEIT_MODULES['consent']) },
     { name: 'toc', when: () => document.getElementById('TableOfContents'), load: () => ({ default: initToc }) },
+    // The consent banner changes no layout: it starts after the TOC, which then waits for no module of it.
+    { name: 'consent', when: theme => theme.config.cookieconsent, load: () => import(LOVEIT_MODULES['consent']) },
     { name: 'gitalk', when: comment('gitalk'), load: () => import(LOVEIT_MODULES['comment/gitalk']) },
     { name: 'valine', when: comment('valine'), load: () => import(LOVEIT_MODULES['comment/valine']) },
     { name: 'utterances', when: comment('utterances'), load: () => import(LOVEIT_MODULES['comment/utterances']) },

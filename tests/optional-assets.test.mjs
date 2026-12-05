@@ -57,6 +57,8 @@ test('lightGallery and Sharer.js load only on the pages that use them', async t 
     assert.equal(html.includes('lightgallery.min.js'), gallery, `${name}: lightGallery script`);
     assert.equal(html.includes('lightgallery-bundle.min.css'), gallery, `${name}: lightGallery style`);
     assert.equal(/"lightgallery":true/.test(html), gallery, `${name}: lightGallery config`);
+    // The module of the gallery feature downloads beside the theme script on these pages only.
+    assert.equal(/<link rel="modulepreload" href="[^"]*\/js\/features\/gallery\.js">/.test(html), gallery, `${name}: gallery module preload`);
     // Every post has share buttons.
     assert.match(html, /data-sharer="x"/, `${name}: share buttons`);
     assert.match(html, /sharer\.min\.js/, `${name}: Sharer.js`);
@@ -67,7 +69,7 @@ test('lightGallery and Sharer.js load only on the pages that use them', async t 
   assert.match(home, /lightgallery\.min\.js/);
   assert.doesNotMatch(home, /sharer\.min\.js/);
   // The list of the section shows no content: neither, although the site enables both.
-  assert.doesNotMatch(read(site, 'posts'), /lightgallery|sharer\.min\.js/);
+  assert.doesNotMatch(read(site, 'posts'), /lightgallery|sharer\.min\.js|modulepreload/);
 });
 
 test('the theme script imports the module of an optional feature only by its URL', async t => {
@@ -96,6 +98,8 @@ test('the theme script imports the module of an optional feature only by its URL
     for (const core of ['search', 'code', 'toc']) {
       assert.ok(!readdirSync(modules).some(file => file.startsWith(`${core}.`)), `${label}: ${core}`);
     }
+    // The preload names the same file as the URL in the theme script.
+    assert.ok(html.includes(`<link rel="modulepreload" href="/blog/js/features/${gallery}">`), `${label}: gallery module preload`);
     if (config.length) assert.match(html, /<script src="[^"]*\/js\/theme\.[0-9a-f]{96}\.js" type="module" integrity="sha384-/, label);
   }
 });

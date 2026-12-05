@@ -125,7 +125,8 @@ This file starts at 0.4.0. Older releases are described on the
   (search, code blocks, the TOC); lightGallery, KaTeX, Mermaid, ECharts,
   TypeIt, Mapbox, Cookie Consent and each comment system are modules of their
   own under `js/features/`, which `js/theme.js` imports with `import()` when
-  the page uses the feature. `js/theme.js` of the example site shrinks from
+  the page uses the feature; a `<link rel="modulepreload">` lets the module
+  download beside `js/theme.js`. `js/theme.js` of the example site shrinks from
   34.6 KB (12.2 KB gzip) to 20.1 KB (7.0 KB gzip). With `params.fingerprint`,
   the module files carry an MD5 hash in their names: `import()` checks no
   integrity, so the hash serves the cache only.

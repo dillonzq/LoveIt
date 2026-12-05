@@ -122,7 +122,9 @@ imported statically and bundled into `js/theme.js`. Every other module under
 a file of its own (`js/features/gallery.js`, `js/features/comment/giscus.js`,
 ...) and passes their URLs to the entry as the `LOVEIT_MODULES` define. The
 entry imports an optional feature with `import(LOVEIT_MODULES[name])` only when
-the page uses it, so other pages never download it. To make a feature core,
+the page uses it, so other pages never download it; `assets.html` preloads the
+modules of the features the page starts (`<link rel="modulepreload">`), from
+the same `window.config` keys as their `when`. To make a feature core,
 import it in `theme.js`, change its `load` to return the import as the default
 export (`load: () => ({ default: initGallery })`, as for `search`), and add its
 name to the list in `theme-modules.html`.

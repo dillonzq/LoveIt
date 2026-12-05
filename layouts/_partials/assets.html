@@ -293,6 +293,18 @@
     {{- delimit . "\n" | dict "Content" | dict "Scratch" $.Scratch "Data" | partial "scratch/script.html" -}}
 {{- end -}}
 
+{{- /* Preload the modules of the optional features this page starts (the "when" of each in */ -}}
+{{- /* assets/js/theme.js), so that they download beside the theme script and not after it runs. */ -}}
+{{- $used := dict "gallery" $config.lightgallery "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "mapbox" $config.mapbox "consent" $config.cookieconsent -}}
+{{- range $name, $value := $config.comment -}}
+    {{- $used = dict (printf "comment/%v" $name) $value | merge $used -}}
+{{- end -}}
+{{- range $name, $value := $used -}}
+    {{- with and $value (index $modules $name) -}}
+        <link rel="modulepreload" href="{{ . }}">
+    {{- end -}}
+{{- end -}}
+
 {{- range (.Scratch.Get "this").style -}}
     {{- partial "plugin/style.html" . -}}
 {{- end -}}

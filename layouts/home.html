@@ -34,7 +34,8 @@
             {{- end -}}
             {{- range $pages.Pages -}}
                 {{- .Render "summary" -}}
-                {{- /* A summary that links images to the gallery needs lightGallery on the home page. */ -}}
+                {{- /* A summary that links images to the gallery needs lightGallery on the home page: */ -}}
+                {{- /* plugin/img.html writes such a link as <a class="lightgallery">. */ -}}
                 {{- if strings.Contains (string .Summary) `class="lightgallery"` -}}
                     {{- $.Scratch.SetInMap "this" "lightgallery" true -}}
                 {{- end -}}
