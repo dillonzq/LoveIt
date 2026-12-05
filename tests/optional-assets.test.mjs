@@ -103,3 +103,22 @@ test('the theme script imports the module of an optional feature only by its URL
     if (config.length) assert.match(html, /<script src="[^"]*\/js\/theme\.[0-9a-f]{96}\.js" type="module" integrity="sha384-/, label);
   }
 });
+
+test('a theme script built by an older assets.html names the missing module URLs', async t => {
+  const { binary } = await getHugo();
+  const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-old-assets-'));
+  t.after(() => rmSync(site, { recursive: true, force: true }));
+  // A site's own copy of assets.html from before the optional modules passes no LOVEIT_MODULES.
+  const assets = readFileSync(path.join(root, 'layouts/_partials/assets.html'), 'utf8');
+  assert.match(assets, / "Defines" \$defines/);
+  mkdirSync(path.join(site, 'layouts/_partials'), { recursive: true });
+  writeFileSync(path.join(site, 'layouts/_partials/assets.html'), assets.replace(/ "Defines" \$defines/, ''));
+  const result = build(binary, site);
+  assert.equal(result.status, 0, result.stderr);
+  const [, src] = themeScript(read(site, 'posts/captioned')) ?? [];
+  assert.ok(src, 'theme script');
+  const theme = readFileSync(path.join(site, 'public', new URL(src, 'https://example.org/').pathname.replace(/^\/blog\//, '')), 'utf8');
+  // An optional feature then fails with an error that says what to update, instead of a ReferenceError.
+  assert.match(theme, /typeof LOVEIT_MODULES/);
+  assert.match(theme, /update the site's own layouts\/_partials\/assets\.html from the theme/);
+});

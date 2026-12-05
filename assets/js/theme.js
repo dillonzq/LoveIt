@@ -17,27 +17,37 @@ import initToc from './features/toc.js';
 
 const comment = name => theme => theme.config.comment?.[name];
 
+// Imports the module of an optional feature by its URL in LOVEIT_MODULES, the define that
+// layouts/_partials/assets.html passes to js.Build. A site's own copy of an older assets.html
+// builds this file without it and publishes no module: the feature then fails with this error.
+const optional = name => {
+    if (typeof LOVEIT_MODULES === 'undefined') {
+        throw new Error(`LoveIt: the "${name}" feature needs LOVEIT_MODULES; update the site's own layouts/_partials/assets.html from the theme.`);
+    }
+    return import(LOVEIT_MODULES[name]);
+};
+
 const features = [
     { name: 'search', when: theme => theme.config.search && document.getElementById('search-dialog'), load: () => ({ default: initSearch }) },
     { name: 'code', when: () => document.querySelector('.code-block'), load: () => ({ default: initCode }) },
-    { name: 'gallery', when: theme => theme.config.lightgallery, load: () => import(LOVEIT_MODULES['gallery']) },
-    { name: 'math', when: theme => theme.config.math, load: () => import(LOVEIT_MODULES['math']) },
+    { name: 'gallery', when: theme => theme.config.lightgallery, load: () => optional('gallery') },
+    { name: 'math', when: theme => theme.config.math, load: () => optional('math') },
     // A site's own layout can draw diagrams with the Mermaid library it loads itself.
-    { name: 'mermaid', when: theme => theme.config.mermaid || (typeof mermaid !== 'undefined' && document.querySelector('.mermaid')), load: () => import(LOVEIT_MODULES['mermaid']) },
-    { name: 'echarts', when: theme => theme.config.echarts, load: () => import(LOVEIT_MODULES['echarts']) },
-    { name: 'typeit', when: theme => theme.config.typeit, load: () => import(LOVEIT_MODULES['typeit']) },
-    { name: 'mapbox', when: theme => theme.config.mapbox, load: () => import(LOVEIT_MODULES['mapbox']) },
+    { name: 'mermaid', when: theme => theme.config.mermaid || (typeof mermaid !== 'undefined' && document.querySelector('.mermaid')), load: () => optional('mermaid') },
+    { name: 'echarts', when: theme => theme.config.echarts, load: () => optional('echarts') },
+    { name: 'typeit', when: theme => theme.config.typeit, load: () => optional('typeit') },
+    { name: 'mapbox', when: theme => theme.config.mapbox, load: () => optional('mapbox') },
     { name: 'toc', when: () => document.getElementById('TableOfContents'), load: () => ({ default: initToc }) },
     // The consent banner changes no layout: it starts after the TOC, which then waits for no module of it.
-    { name: 'consent', when: theme => theme.config.cookieconsent, load: () => import(LOVEIT_MODULES['consent']) },
-    { name: 'gitalk', when: comment('gitalk'), load: () => import(LOVEIT_MODULES['comment/gitalk']) },
-    { name: 'valine', when: comment('valine'), load: () => import(LOVEIT_MODULES['comment/valine']) },
-    { name: 'utterances', when: comment('utterances'), load: () => import(LOVEIT_MODULES['comment/utterances']) },
-    { name: 'giscus', when: comment('giscus'), load: () => import(LOVEIT_MODULES['comment/giscus']) },
-    { name: 'waline', when: comment('waline'), load: () => import(LOVEIT_MODULES['comment/waline']) },
-    { name: 'twikoo', when: comment('twikoo'), load: () => import(LOVEIT_MODULES['comment/twikoo']) },
-    { name: 'mastodon', when: comment('mastodon'), load: () => import(LOVEIT_MODULES['comment/mastodon']) },
-    { name: 'comentario', when: comment('comentario'), load: () => import(LOVEIT_MODULES['comment/comentario']) },
+    { name: 'consent', when: theme => theme.config.cookieconsent, load: () => optional('consent') },
+    { name: 'gitalk', when: comment('gitalk'), load: () => optional('comment/gitalk') },
+    { name: 'valine', when: comment('valine'), load: () => optional('comment/valine') },
+    { name: 'utterances', when: comment('utterances'), load: () => optional('comment/utterances') },
+    { name: 'giscus', when: comment('giscus'), load: () => optional('comment/giscus') },
+    { name: 'waline', when: comment('waline'), load: () => optional('comment/waline') },
+    { name: 'twikoo', when: comment('twikoo'), load: () => optional('comment/twikoo') },
+    { name: 'mastodon', when: comment('mastodon'), load: () => optional('comment/mastodon') },
+    { name: 'comentario', when: comment('comentario'), load: () => optional('comment/comentario') },
     { name: 'remark42', when: comment('remark42'), load: () => import(LOVEIT_MODULES['comment/remark42']) },
 ];
 

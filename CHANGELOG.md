@@ -151,7 +151,10 @@ This file starts at 0.4.0. Older releases are described on the
   download beside `js/theme.js`. `js/theme.js` of the example site shrinks from
   34.6 KB (12.2 KB gzip) to 20.1 KB (7.0 KB gzip). With `params.fingerprint`,
   the module files carry an MD5 hash in their names: `import()` checks no
-  integrity, so the hash serves the cache only.
+  integrity, so the hash serves the cache only. A site with its own copy of
+  `layouts/_partials/assets.html` updates it from the theme: an older copy
+  builds `js/theme.js` without the module URLs (`LOVEIT_MODULES`), and every
+  optional feature then fails to start with an error in the console.
 - lightGallery (its scripts and style) loads only on pages whose content links
   an image to the gallery, instead of on every page where `lightgallery` is
   on, such as the home page, whose summaries never opened the gallery. Sharer.js loads only on pages
