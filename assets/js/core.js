@@ -159,7 +159,8 @@ export default class Theme {
     }
 
     // Loads the modules of the features the page uses at once and starts them in the
-    // given order, as each is ready. A module that fails to load or start is reported
+    // given order, as each is ready. `load` returns the module, or a promise of it for a
+    // feature in a chunk of its own. A module that fails to load or start is reported
     // and skipped.
     async start(features) {
         const used = features.filter(feature => {
@@ -171,7 +172,7 @@ export default class Theme {
             }
         });
         // Settled at once, so that a module failing while an earlier one loads is not an unhandled rejection.
-        const modules = used.map(feature => feature.load().then(module => ({ module }), error => ({ error })));
+        const modules = used.map(feature => Promise.resolve().then(feature.load).then(module => ({ module }), error => ({ error })));
         for (let i = 0; i < used.length; i++) {
             const { module, error } = await modules[i];
             try {

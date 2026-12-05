@@ -1,6 +1,8 @@
 {{- $share := (.Scratch.Get "params").share | default dict -}}
 
 {{- if $share.enable -}}
+    {{- /* The buttons need Sharer.js: load it on this page (layouts/_partials/assets.html). */ -}}
+    {{- .Scratch.SetInMap "this" "share" true -}}
     {{- $socialX := dict "Site" .Site "Keys" (slice "X" "Twitter") | partial "function/social-id.html" -}}
     {{- $socialWeibo := dict "Site" .Site "Keys" (slice "Weibo") | partial "function/social-id.html" -}}
     {{- /* Only the services that take an image publish it. */ -}}

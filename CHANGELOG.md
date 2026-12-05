@@ -142,6 +142,27 @@ This file starts at 0.4.0. Older releases are described on the
   development build no longer publishes a source map of the APlayer dark
   style. A site that overrides one of the `.scss` files needs to override the
   `.css` file instead.
+- The theme script loads the code of an optional feature only on the pages
+  that use it. `js/theme.js` holds the core and the features most pages use
+  (search, code blocks, the TOC); lightGallery, KaTeX, Mermaid, ECharts,
+  TypeIt, Mapbox, Cookie Consent and each comment system are modules of their
+  own under `js/features/`, which `js/theme.js` imports with `import()` when
+  the page uses the feature; a `<link rel="modulepreload">` lets the module
+  download beside `js/theme.js`. `js/theme.js` of the example site shrinks from
+  34.6 KB (12.2 KB gzip) to 20.1 KB (7.0 KB gzip). With `params.fingerprint`,
+  the module files carry an MD5 hash in their names: `import()` checks no
+  integrity, so the hash serves the cache only. A site with its own copy of
+  `layouts/_partials/assets.html` updates it from the theme: an older copy
+  builds `js/theme.js` without the module URLs (`LOVEIT_MODULES`), and every
+  optional feature then fails to start with an error in the console.
+- lightGallery (its scripts and style) loads only on pages whose content links
+  an image to the gallery, instead of on every page where `lightgallery` is
+  on, such as the home page, whose summaries never opened the gallery. Sharer.js loads only on pages
+  with share buttons instead of on every page where `share.enable` is on, such
+  as the home page and lists. A site's own render hook or template that writes
+  `<a class="lightgallery">` sets
+  `.Page.Store.SetInMap "contentAssets" "lightgallery" true`, as the theme's
+  image render hook does (see `docs/development.md`).
 - Code blocks hide their line numbers by default: `lineNos` under
   `params.page.code` defaults to `false` instead of `true`, in the theme and
   in the example site. Readers can still show them with the button in the

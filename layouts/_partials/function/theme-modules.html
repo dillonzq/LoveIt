@@ -1,0 +1,21 @@
+{{- /* Modules of the optional features */ -}}
+{{- /* Builds each optional feature of the theme script (assets/js/features, without the core */ -}}
+{{- /* features that assets/js/theme.js imports itself) as a module of its own and returns their */ -}}
+{{- /* URLs by name ("gallery", "comment/giscus", ...). theme.js gets the map as LOVEIT_MODULES */ -}}
+{{- /* and imports a module only on a page that uses its feature. */ -}}
+{{- /* Context: the fingerprint algorithm, or "" for none. Call it with partialCached. */ -}}
+{{- $core := slice "search" "code" "toc" -}}
+{{- $modules := dict -}}
+{{- range (resources.Match "js/features/**.js") -}}
+    {{- $name := .Name | strings.TrimPrefix "/" | strings.TrimPrefix "js/features/" | strings.TrimSuffix ".js" -}}
+    {{- if not (in $core $name) -}}
+        {{- $resource := . | js.Build (dict "target" "es2020" "format" "esm" "minify" true "targetPath" (printf "js/features/%s.js" $name)) -}}
+        {{- /* import() checks no integrity, so the fingerprint only renames the file for caching: */ -}}
+        {{- /* MD5 keeps the URLs short, whatever algorithm the site sets. */ -}}
+        {{- if $ -}}
+            {{- $resource = $resource | fingerprint "md5" -}}
+        {{- end -}}
+        {{- $modules = dict $name $resource.RelPermalink | merge $modules -}}
+    {{- end -}}
+{{- end -}}
+{{- return $modules -}}

@@ -1,33 +1,54 @@
-// Entry of the theme script, built by js.Build (layouts/_partials/assets.html) and loaded
-// as a module. The core runs on every page; each feature below has its own module under
-// features/, loaded only when the page uses the feature. The features start in this
-// order, which keeps the order the theme has always used: math is typeset before the
-// diagrams are drawn, and the TOC is placed after the content above it is laid out.
+// Entry of the theme script, built by js.Build (layouts/_partials/assets.html) and loaded as
+// a module. The core and the features most pages use (search, code blocks, the TOC) are in
+// this file. Each optional feature is a module of its own under features/, built by
+// layouts/_partials/function/theme-modules.html, which passes their URLs as LOVEIT_MODULES:
+// a page downloads one only when it uses the feature.
+//
+// The features start in this order, which keeps the order the theme has always used: math is
+// typeset before the diagrams are drawn, and the TOC is placed after the content above it is
+// laid out. Only the consent banner, which changes no layout, now starts after the TOC. A feature waits for the modules of the features before it, so the core features
+// that other scripts may expect come first: on a page without optional features before them,
+// they start before the DOMContentLoaded handlers that later scripts (the script shortcode)
+// add, as they did when the theme was a classic script.
 import Theme from './core.js';
+import initSearch from './features/search.js';
+import initCode from './features/code.js';
+import initToc from './features/toc.js';
 
 const comment = name => theme => theme.config.comment?.[name];
 
+// Imports the module of an optional feature by its URL in LOVEIT_MODULES, the define that
+// layouts/_partials/assets.html passes to js.Build. A site's own copy of an older assets.html
+// builds this file without it and publishes no module: the feature then fails with this error.
+const optional = name => {
+    if (typeof LOVEIT_MODULES === 'undefined') {
+        throw new Error(`LoveIt: the "${name}" feature needs LOVEIT_MODULES; update the site's own layouts/_partials/assets.html from the theme.`);
+    }
+    return import(LOVEIT_MODULES[name]);
+};
+
 const features = [
-    { name: 'search', when: theme => theme.config.search && document.getElementById('search-dialog'), load: () => import('./features/search.js') },
-    { name: 'gallery', when: theme => theme.config.lightgallery, load: () => import('./features/gallery.js') },
-    { name: 'code', when: () => document.querySelector('.code-block'), load: () => import('./features/code.js') },
-    { name: 'math', when: theme => theme.config.math, load: () => import('./features/math.js') },
+    { name: 'search', when: theme => theme.config.search && document.getElementById('search-dialog'), load: () => ({ default: initSearch }) },
+    { name: 'code', when: () => document.querySelector('.code-block'), load: () => ({ default: initCode }) },
+    { name: 'gallery', when: theme => theme.config.lightgallery, load: () => optional('gallery') },
+    { name: 'math', when: theme => theme.config.math, load: () => optional('math') },
     // A site's own layout can draw diagrams with the Mermaid library it loads itself.
-    { name: 'mermaid', when: theme => theme.config.mermaid || (typeof mermaid !== 'undefined' && document.querySelector('.mermaid')), load: () => import('./features/mermaid.js') },
-    { name: 'echarts', when: theme => theme.config.echarts, load: () => import('./features/echarts.js') },
-    { name: 'typeit', when: theme => theme.config.typeit, load: () => import('./features/typeit.js') },
-    { name: 'mapbox', when: theme => theme.config.mapbox, load: () => import('./features/mapbox.js') },
-    { name: 'consent', when: theme => theme.config.cookieconsent, load: () => import('./features/consent.js') },
-    { name: 'toc', when: () => document.getElementById('TableOfContents'), load: () => import('./features/toc.js') },
-    { name: 'gitalk', when: comment('gitalk'), load: () => import('./features/comment/gitalk.js') },
-    { name: 'valine', when: comment('valine'), load: () => import('./features/comment/valine.js') },
-    { name: 'utterances', when: comment('utterances'), load: () => import('./features/comment/utterances.js') },
-    { name: 'giscus', when: comment('giscus'), load: () => import('./features/comment/giscus.js') },
-    { name: 'waline', when: comment('waline'), load: () => import('./features/comment/waline.js') },
-    { name: 'twikoo', when: comment('twikoo'), load: () => import('./features/comment/twikoo.js') },
-    { name: 'mastodon', when: comment('mastodon'), load: () => import('./features/comment/mastodon.js') },
-    { name: 'comentario', when: comment('comentario'), load: () => import('./features/comment/comentario.js') },
-    { name: 'remark42', when: comment('remark42'), load: () => import('./features/comment/remark42.js') },
+    { name: 'mermaid', when: theme => theme.config.mermaid || (typeof mermaid !== 'undefined' && document.querySelector('.mermaid')), load: () => optional('mermaid') },
+    { name: 'echarts', when: theme => theme.config.echarts, load: () => optional('echarts') },
+    { name: 'typeit', when: theme => theme.config.typeit, load: () => optional('typeit') },
+    { name: 'mapbox', when: theme => theme.config.mapbox, load: () => optional('mapbox') },
+    { name: 'toc', when: () => document.getElementById('TableOfContents'), load: () => ({ default: initToc }) },
+    // The consent banner changes no layout: it starts after the TOC, which then waits for no module of it.
+    { name: 'consent', when: theme => theme.config.cookieconsent, load: () => optional('consent') },
+    { name: 'gitalk', when: comment('gitalk'), load: () => optional('comment/gitalk') },
+    { name: 'valine', when: comment('valine'), load: () => optional('comment/valine') },
+    { name: 'utterances', when: comment('utterances'), load: () => optional('comment/utterances') },
+    { name: 'giscus', when: comment('giscus'), load: () => optional('comment/giscus') },
+    { name: 'waline', when: comment('waline'), load: () => optional('comment/waline') },
+    { name: 'twikoo', when: comment('twikoo'), load: () => optional('comment/twikoo') },
+    { name: 'mastodon', when: comment('mastodon'), load: () => optional('comment/mastodon') },
+    { name: 'comentario', when: comment('comentario'), load: () => optional('comment/comentario') },
+    { name: 'remark42', when: comment('remark42'), load: () => optional('comment/remark42') },
 ];
 
 let started = false;
