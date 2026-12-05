@@ -1057,7 +1057,10 @@ test('first-screen avatar loads directly and scroll bursts share a frame', async
   await expect(avatar).not.toHaveAttribute('src', /loading\.svg/);
   if (readsPngOrientation) {
     await expect(avatar).toHaveAttribute('sizes', '6rem');
-    await expect(avatar).toHaveAttribute('srcset', /\.webp 480w, \S+avatar\.png 528w$/);
+    // The largest width (480) caps the copies, and the src is the widest copy.
+    await expect(avatar).toHaveAttribute('srcset', /\.webp 320w, (\S+\.webp) 480w$/);
+    const srcset = await avatar.getAttribute('srcset');
+    await expect(avatar).toHaveAttribute('src', srcset.split(', ').at(-1).split(' ')[0]);
   } else {
     await expect(avatar).not.toHaveAttribute('srcset');
   }
@@ -1710,9 +1713,8 @@ test('lightGallery opens linked images with thumbnails, zoom and SVG icons', asy
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) missing.push(response.url()); });
   await page.goto('/fuse/blog/gallery/');
-  // The image shortcode without alt uses its src.
+  // The image shortcode without alt uses the URL of its original file, which the gallery opens.
   const avatar = page.locator('#content img').nth(1);
-  await expect(avatar).toHaveAttribute('alt', await avatar.getAttribute('src'));
   await expect(avatar).toHaveAttribute('alt', /\/images\/avatar\.png$/);
   // lightGallery ignores navigation while a slide transition, including the
   // opening one, is running, so each step waits for its lgAfterSlide.
@@ -1753,7 +1755,8 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   const images = page.locator('#content img');
   // Exif orientation 6: the 600x400 JPEG is shown 400x600, and its WebP copy is rotated to match.
   const rotated = images.nth(0);
-  await expect(rotated).toHaveAttribute('src', /\/image-processing\/rotated\.jpg$/);
+  // The src is the widest WebP copy of at most 1024 pixels; without copies, the original.
+  await expect(rotated).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
   await expect(rotated).toHaveAttribute('width', '400');
   await expect(rotated).toHaveAttribute('height', '600');
   if (encodesWebP) {
@@ -1831,7 +1834,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(images.nth(2)).toHaveAttribute('alt', 'Static');
   await expect(images.nth(3)).toHaveAttribute('alt', 'Remote');
   const styled = page.getByAltText('A styled alt & text', { exact: true });
-  await expect(styled).toHaveAttribute('src', /\/image-processing\/rotated\.jpg$/);
+  await expect(styled).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
   await expect(styled).toHaveAttribute('title', 'A styled alt & text');
   const captioned = page.locator('#content figure').filter({ hasText: 'The caption' });
   await expect(captioned.locator('img')).toHaveAttribute('alt', 'Captioned alt');
@@ -1841,7 +1844,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(escaped.locator('a.lightgallery')).toHaveAttribute('title', 'Cost *extra* & fees');
   const decorative = page.locator('#content p > img[alt=""]');
   await expect(decorative).toHaveCount(1);
-  await expect(decorative).toHaveAttribute('src', /\/image-processing\/rotated\.jpg$/);
+  await expect(decorative).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
   await expect(decorative).not.toHaveAttribute('title');
   // A decorative image with a caption keeps its empty alt; the caption names the link to the gallery.
   const decorativeLink = page.getByRole('link', { name: 'Decorative caption', exact: true });
@@ -1853,7 +1856,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
 
   // The bundle's featured image is the first-screen image: loaded at once with a high priority.
   const featured = page.locator('.featured-image img');
-  await expect(featured).toHaveAttribute('src', /\/image-processing\/featured-image\.jpg$/);
+  await expect(featured).toHaveAttribute('src', encodesWebP ? /\/image-processing\/featured-image_hu_\w+\.webp$/ : /\/image-processing\/featured-image\.jpg$/);
   await expect(featured).toHaveAttribute('fetchpriority', 'high');
   await expect(featured).toHaveAttribute('loading', 'eager');
   await expect(featured).not.toHaveAttribute('decoding');
@@ -1861,7 +1864,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(featured).toHaveAttribute('height', '400');
   await expect.poll(() => featured.evaluate(img => img.offsetWidth === img.parentElement.clientWidth)).toBe(true);
   if (encodesWebP) {
-    await expect(featured).toHaveAttribute('srcset', /^\S+\.webp 600w$/);
+    await expect(featured).toHaveAttribute('srcset', /^\S+\.webp 480w, \S+\.webp 600w$/);
   } else {
     await expect(featured).not.toHaveAttribute('srcset');
   }

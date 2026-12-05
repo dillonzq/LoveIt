@@ -593,6 +593,15 @@ enableEmoji = true
     Phone = ""
     RSS = "" # {{< version 0.2.0 >}}
 
+  # {{< version 0.4.3 >}} 图片配置
+  [params.image]
+    # 内容图片 (Markdown 图片, image shortcode, 特色图片) srcset 中 WebP 副本的宽度 (像素), 从小到大;
+    # 不小于图片宽度的值会合并为一个原始宽度的副本, 最大的宽度是副本宽度的上限;
+    # src 使用不超过 1024 像素的最宽副本 (没有时使用最窄的副本); [] 关闭副本
+    widths = [480, 768, 1024, 1440, 1920]
+    # 这些图片的 sizes 属性, 告诉浏览器图片显示的宽度 ("" 使用主题内容栏的宽度)
+    sizes = ""
+
   # {{< version 0.2.0 changed >}} 文章页面全局配置
   [params.page]
     # {{< version 0.2.0 >}} 是否在主页隐藏一篇文章

@@ -58,9 +58,20 @@ This applies to Markdown images, the `image` shortcode, featured images and the 
 (the header logo only gets its `width` and `height`):
 
 * JPEG, PNG and WebP images get their `width` and `height`, which keeps the page from shifting while they load,
-  and a `srcset` with a WebP copy up to 800 pixels wide,
-  so browsers download a size that fits the screen.
-  The original file is the last `srcset` candidate when it is wider, and the `src` of the image.
+  and a `srcset` of WebP copies, so browsers download a size that fits the screen.
+  {{< version 0.4.3 changed >}} Markdown images, the `image` shortcode and featured images get copies
+  480, 768, 1024, 1440 and 1920 pixels wide (800 before): only those narrower than the image plus one at its own width,
+  and 1920 pixels at most. Their `src` is the widest copy of at most 1024 pixels, or the narrowest copy when every copy is wider;
+  lightGallery opens the original file.
+  {{< version 0.4.3 >}} `widths` and `sizes` under `params.image` in the
+  [site configuration](../theme-documentation-basics#site-configuration) set the widths of these copies and the `sizes` attribute,
+  for example `widths = [800]` for a single copy as in earlier versions.
+  Unlike earlier versions, the original file is no longer added to `srcset`,
+  so browsers load images wider than 800 pixels as an 800 pixels wide copy; add a larger width to keep them sharp on wide or high-density screens.
+  Up to five copies per image make a build without Hugo's resource cache (`resources/_gen` by default) noticeably slower;
+  later builds reuse the cached copies. `widths = [480, 768, 1024]` builds faster, but images are less sharp on high-density screens.
+  The home page avatar keeps its own widths (160, 320 and 480 pixels) and is not affected by these settings,
+  but the same rules apply to it: its copies stop at 480 pixels and its `src` is the widest copy.
   Images follow their Exif orientation. Before Hugo 0.155.0, PNG and WebP images
   keep the original file so the browser can apply that orientation.
 * GIF, BMP, TIFF and animated PNG or WebP images get their `width` and `height` only, so animations keep playing.
