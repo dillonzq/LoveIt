@@ -48,7 +48,7 @@ const features = [
     { name: 'twikoo', when: comment('twikoo'), load: () => optional('comment/twikoo') },
     { name: 'mastodon', when: comment('mastodon'), load: () => optional('comment/mastodon') },
     { name: 'comentario', when: comment('comentario'), load: () => optional('comment/comentario') },
-    { name: 'remark42', when: comment('remark42'), load: () => import(LOVEIT_MODULES['comment/remark42']) },
+    { name: 'remark42', when: comment('remark42'), load: () => optional('comment/remark42') },
 ];
 
 let started = false;

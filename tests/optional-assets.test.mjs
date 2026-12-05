@@ -118,6 +118,10 @@ test('a theme script built by an older assets.html names the missing module URLs
   const [, src] = themeScript(read(site, 'posts/captioned')) ?? [];
   assert.ok(src, 'theme script');
   const theme = readFileSync(path.join(site, 'public', new URL(src, 'https://example.org/').pathname.replace(/^\/blog\//, '')), 'utf8');
+  // Every optional feature loads through the one import() that checks the define.
+  const source = readFileSync(path.join(root, 'assets/js/theme.js'), 'utf8');
+  assert.equal(source.match(/\bimport\(/g)?.length, 1, 'one import() in assets/js/theme.js');
+  assert.equal(source.match(/LOVEIT_MODULES\[/g)?.length, 1, 'one LOVEIT_MODULES lookup in assets/js/theme.js');
   // An optional feature then fails with an error that says what to update, instead of a ReferenceError.
   assert.match(theme, /typeof LOVEIT_MODULES/);
   assert.match(theme, /update the site's own layouts\/_partials\/assets\.html from the theme/);
