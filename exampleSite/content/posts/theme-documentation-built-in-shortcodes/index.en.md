@@ -146,12 +146,12 @@ The rendered output looks like this:
 Example `param` input:
 
 ```markdown
-{{</* param description */>}}
+{{</* param author */>}}
 ```
 
 The rendered output looks like this:
 
-{{< param description >}}
+{{< param author >}}
 
 ## 6 x
 

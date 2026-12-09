@@ -1,5 +1,6 @@
+{{- /* A page without a content file gets a title Hugo generates: translate the name instead. */ -}}
 {{- define "title" -}}
-    {{- .Params.Title | default (T .Data.Plural) | default .Data.Plural | dict "Some" | T "allSome" }} - {{ .Site.Title -}}
+    {{- and .File .Title | default (T .Data.Plural) | default .Data.Plural | dict "Some" | T "allSome" }} - {{ .Site.Title -}}
 {{- end -}}
 
 {{- define "content" -}}
@@ -10,7 +11,7 @@
     <div class="page archive">
         {{- /* Title */ -}}
         <h2 class="single-title title-pulse">
-            {{- .Params.Title | default (T $taxonomies) | default $taxonomies | dict "Some" | T "allSome" -}}
+            {{- and .File .Title | default (T $taxonomies) | default $taxonomies | dict "Some" | T "allSome" -}}
         </h2>
 
         {{- /* Tag Cloud Page */ -}}

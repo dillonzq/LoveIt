@@ -1,6 +1,4 @@
-{{- $params := .Scratch.Get "params" -}}
-
-<meta name="Description" content="{{ $params.description | default .Site.Params.description }}">
+<meta name="Description" content="{{ .Description | default .Site.Params.description }}">
 
 {{- partial "opengraph.html" . -}}
 {{- partial "twitter_cards.html" . -}}

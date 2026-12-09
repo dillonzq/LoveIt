@@ -291,6 +291,14 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Fixed
 
+- Hugo 0.172.0 and later warn that section, taxonomy and posts RSS pages read
+  the title from `.Params.title`, so a site built with `--panicOnWarning`
+  fails when a section or taxonomy sets `title` in its `_index.md`. These
+  pages now read `.Title`; a page without an `_index.md` still shows the
+  translated name of its section or taxonomy. Likewise, the `Description`
+  meta tag reads `.Description` instead of the `description` page param,
+  which Hugo deprecates as well
+  ([#1164](https://github.com/dillonzq/LoveIt/issues/1164)).
 - A relative `params.author.link`, such as `about/`, links the same page from
   every page: the author link of the post byline and of the footer resolve it
   against `baseURL`, not against the page that shows it. A relative

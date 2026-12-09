@@ -147,12 +147,12 @@ func main() {
 一个 `param` 示例:
 
 ```markdown
-{{</* param description */>}}
+{{</* param author */>}}
 ```
 
 呈现的输出效果如下:
 
-{{< param description >}}
+{{< param author >}}
 
 ## 6 x
 
