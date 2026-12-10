@@ -21,7 +21,7 @@
 | [sharer.js](https://github.com/ellisonleao/sharer.js)                               | sharer            |   0.5.4 | MIT                                     |
 | [Simple Icons](https://github.com/simple-icons/simple-icons)                        | simple-icons      | 16.38.0 | CC0-1.0                                 |
 | [Twemoji](https://github.com/jdecked/twemoji)                                       | twemoji           |  17.0.3 | MIT AND CC-BY-4.0                       |
-| [Twikoo](https://github.com/twikoojs/twikoo)                                        | twikoo            |  2.0.18 | MIT                                     |
+| [Twikoo](https://github.com/twikoojs/twikoo)                                        | twikoo            |  2.0.20 | MIT                                     |
 | [TypeIt](https://github.com/alexmacarthur/typeit)                                   | typeit            |   8.8.7 | **GPL-3.0-only OR Commercial**          |
 | [Valine](https://github.com/xCss/Valine)                                            | valine            |   1.5.3 | **GPL-2.0-only**                        |
 | [Waline](https://github.com/walinejs/waline)                                        | waline            |  3.16.3 | MIT                                     |

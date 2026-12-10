@@ -55,7 +55,7 @@ This file starts at 0.4.0. Older releases are described on the
   `params.page.comment.twikoo` or the `comment.twikoo` front matter of a page.
   `envId` is the URL of a Twikoo server, or the ID of a Tencent CloudBase
   environment, for which the build with the CloudBase SDK is loaded. The
-  Twikoo 2.0.18 client is bundled in `assets/lib/twikoo` and listed in the CDN
+  Twikoo 2.0.20 client is bundled in `assets/lib/twikoo` and listed in the CDN
   data files. The client is shown in the language of the page when Twikoo has
   a translation for it and in English otherwise; `lang` chooses another one.
 - Page views and comment counts from Waline: `pageview = true` and

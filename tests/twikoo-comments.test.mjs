@@ -20,7 +20,7 @@ const pages = {
 const escape = text => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 // Each case builds a site and says where the client (a pattern of its URL) and its translations come from.
-const cdnBase = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.18/dist';
+const cdnBase = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist';
 const cases = {
   local: { fingerprint: '', cdn: '', src: file => escape(`/blog/lib/twikoo/${file}`), localeBaseUrl: () => '/blog/lib/twikoo' },
   // A fingerprinted client keeps the translations at their own paths, which Twikoo builds from the base.
