@@ -65,12 +65,6 @@ other = "Powered by {{ .Hugo }} | テーマ - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "ja"
-
-[valinePlaceholder]
-other = "コメント ..."
-
 [facebookLanguageCode]
 other = "ja_JP"
 

@@ -66,12 +66,6 @@ other = "Покреће {{ .Hugo }} | Тема - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "Ваш коментар ..."
-
 [facebookLanguageCode]
 other = "sr_RS"
 

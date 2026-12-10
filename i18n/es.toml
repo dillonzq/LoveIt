@@ -66,12 +66,6 @@ other = "Con la tecnología de {{ .Hugo }} | Tema - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "Tu comentario ..."
-
 [facebookLanguageCode]
 other = "es_MX"
 

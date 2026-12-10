@@ -66,12 +66,6 @@ other = "由 {{ .Hugo }} 强力驱动 | 主题 - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "zh-CN"
-
-[valinePlaceholder]
-other = "你的评论 ..."
-
 [facebookLanguageCode]
 other = "zh_CN"
 

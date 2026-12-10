@@ -65,12 +65,6 @@ other = "Працює на основі {{ .Hugo }} | Theme - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "Ваш коментар ..."
-
 [facebookLanguageCode]
 other = "uk_UA"
 

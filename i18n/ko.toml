@@ -66,12 +66,6 @@ other = "{{ .Hugo }}로 제작된 사이트 | 테마 - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "댓글 입력..."
-
 [facebookLanguageCode]
 other = "ko-KR"
 

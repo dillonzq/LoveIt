@@ -66,12 +66,6 @@ other = "Aangedreven door {{ .Hugo }} | Thema - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "nl"
-
-[valinePlaceholder]
-other = "Jouw opmerking"
-
 [facebookLanguageCode]
 other = "nl_nl"
 

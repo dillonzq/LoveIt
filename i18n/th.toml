@@ -66,12 +66,6 @@ other = "เว็บนี้สร้างโดย {{ .Hugo }} | ธีม -
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "ความคิดเห็นของคุณ ..."
-
 [facebookLanguageCode]
 other = "th_TH"
 

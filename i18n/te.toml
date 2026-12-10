@@ -66,13 +66,6 @@ other = "{{ .Hugo }} ద్వారా ఆధారితం | నేపథ్�
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-# not supported
-other = "en"
-
-[valinePlaceholder]
-other = "మీ వాఖ్యనం ..."
-
 [facebookLanguageCode]
 other = "te_IN"
 

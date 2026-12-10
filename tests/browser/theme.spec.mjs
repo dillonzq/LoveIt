@@ -1333,9 +1333,10 @@ test('Waline counts stay hidden when they cannot be loaded', async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
-test('A page with Waline shows only Waline and its page views, whatever its Valine options', async ({ page }) => {
+test('A page with Waline shows only Waline and its page views, whatever its Twikoo options', async ({ page }) => {
   const errors = [];
   const articles = [];
+  const twikoo = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route(/^https:\/\/waline\.test\//, route => {
     const request = route.request();
@@ -1345,40 +1346,22 @@ test('A page with Waline shows only Waline and its page views, whatever its Vali
     const data = url.pathname === '/api/article' ? [42] : url.pathname === '/api/comment' && url.searchParams.has('path') ? { page: 1, totalPages: 0, pageSize: 10, count: 0, data: [] } : [];
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data }) });
   });
-  // A stand-in LeanCloud SDK for Valine, which records the classes Valine queries.
-  await page.addInitScript(() => {
-    window.leancloudClasses = [];
-    class Query {
-      constructor(name) { window.leancloudClasses.push(typeof name === 'string' ? name : name?.className); }
-      static or() { return new Query(); }
-      static doCloudQuery() { return Promise.resolve({ results: [] }); }
-      doesNotExist() { return this; }
-      equalTo() { return this; }
-      containedIn() { return this; }
-      exists() { return this; }
-      addDescending() { return this; }
-      limit() { return this; }
-      skip() { return this; }
-      count() { return Promise.resolve(0); }
-      find() { return Promise.resolve([]); }
-    }
-    // Valine defines the Counter class in any case, and only queries it where its view count is on the page.
-    const Object = { extend: name => class { static className = name; } };
-    window.AV = { version: '4.0.0', applicationId: 'test', applicationKey: 'test', init() {}, Query, Object };
+  page.on('request', request => {
+    if (request.url().includes('twikoo.')) twikoo.push(request.url());
   });
-  await page.goto('/fuse/blog/waline-valine/');
-  // One comment system per page: the Valine options do not load Valine.
-  await expect(page.locator('#valine')).toHaveCount(0);
-  expect(await page.evaluate(() => 'valine' in (window.config.comment ?? {}))).toBe(false);
+  await page.goto('/fuse/blog/waline-twikoo/');
+  // One comment system per page: the Twikoo options do not load Twikoo.
+  await expect(page.locator('#tcomment')).toHaveCount(0);
+  expect(await page.evaluate(() => 'twikoo' in (window.config.comment ?? {}))).toBe(false);
   await expect(page.locator('.post-meta .waline-pageview [data-count]')).toHaveText('42');
   // With no comments yet, the widget shows none and the post meta shows 0.
   await expect(page.locator('#waline .wl-empty')).toBeVisible();
   await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('0');
-  // One view count, counted once: by Waline, not by Valine in the same Counter table.
-  await expect(page.locator('.post-meta .leancloud_visitors')).toHaveCount(0);
+  // One view count, counted once: by Waline, not by Twikoo.
+  await expect(page.locator('.post-meta .twikoo-pageview')).toHaveCount(0);
   await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);
   expect(articles).toEqual(['POST']);
-  expect(await page.evaluate(() => window.leancloudClasses)).not.toContain('Counter');
+  expect(twikoo).toEqual([]);
   expect(errors).toEqual([]);
 });
 
@@ -1464,48 +1447,6 @@ for (const [name, counter, shown] of [
     expect(errors).toEqual([]);
   });
 }
-
-test('Valine avatars are decorative on every page of comments and the example site skips the IP lookup', async ({ page }) => {
-  const errors = [];
-  const requests = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('request', request => requests.push(request.url()));
-  await page.route(/\/avatar\//, route => route.fulfill({ status: 204 }));
-  // Valine reuses a LeanCloud SDK that is already on the page, so a small stand-in
-  // serves three top-level comments, two per page, and one reply.
-  await page.addInitScript(() => {
-    const comment = (id, nick, extra = {}) => {
-      const fields = { nick, mail: `${id}@example.com`, link: '', ua: '', comment: `<p>Comment ${id}</p>`, insertedAt: new Date(Date.UTC(2025, 0, 6)), url: '/', ...extra };
-      return { id, get: key => fields[key] };
-    };
-    const comments = [comment('c1', 'First'), comment('c2', 'Second'), comment('c3', 'Third')];
-    class Query {
-      static or() { return new Query(); }
-      static doCloudQuery(cql) { return Promise.resolve({ results: cql.includes('"c1"') ? [comment('r1', 'Reply', { rid: 'c1' })] : [] }); }
-      doesNotExist() { return this; }
-      equalTo() { return this; }
-      exists() { return this; }
-      addDescending() { return this; }
-      limit(size) { this.size = size; return this; }
-      skip(start) { this.start = start; return this; }
-      count() { return Promise.resolve(comments.length); }
-      find() { return Promise.resolve(comments.slice(this.start, this.start + this.size)); }
-    }
-    window.AV = { version: '4.0.0', applicationId: 'test', applicationKey: 'test', init() {}, Query };
-  });
-  await page.goto('/fuse/blog/valine/');
-  const avatars = page.locator('#valine img.vimg');
-  const decorative = page.locator('#valine img.vimg[alt=""]');
-  await expect(page.locator('#valine .vcards > .vcard')).toHaveCount(2);
-  await expect(avatars).toHaveCount(3);
-  await expect(decorative).toHaveCount(3);
-  await page.locator('#valine .vpage .vmore').click();
-  await expect(page.locator('#valine .vcards > .vcard')).toHaveCount(3);
-  await expect(avatars).toHaveCount(4);
-  await expect(decorative).toHaveCount(4);
-  expect(requests.filter(url => url.includes('upaiyun.com'))).toEqual([]);
-  expect(errors).toEqual([]);
-});
 
 // A post on a mocked Mastodon server and its replies, in the thread order of /context.
 function mastodonThread() {

@@ -85,11 +85,12 @@
   removal: 0.5.0
   hint:
     en: >-
-      Set params.page.comment.type = "valine" and remove it: a page shows one comment system, the one
-      the type names. Until then, a page without a type shows the first comment system with enable on.
+      Remove it and set params.page.comment.type to another comment system, such as "twikoo" or "waline":
+      the theme no longer includes Valine, because LeanCloud, which stores its comments, shuts down on
+      January 12, 2027. Export the comments before that date.
     zh: >-
-      改为设置 params.page.comment.type = "valine" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
-      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+      删除该配置并将 params.page.comment.type 设为其他评论系统, 例如 "twikoo" 或 "waline": 主题不再包含 Valine,
+      因为存储其评论的 LeanCloud 将于 2027 年 1 月 12 日关闭. 请在此日期之前导出评论.
 
 - key: params.page.comment.facebook.enable
   since: 0.4.3

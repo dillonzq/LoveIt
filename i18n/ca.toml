@@ -66,12 +66,6 @@ other = "Impulsat per {{ .Hugo }} | Tema - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "El teu comentari ..."
-
 [facebookLanguageCode]
 other = "ca_ES"
 

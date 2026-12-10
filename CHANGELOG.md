@@ -153,12 +153,10 @@ This file starts at 0.4.0. Older releases are described on the
   compiled stylesheet of such a site is published as
   `css/style.custom.min.css` instead of `css/style.min.css`. The `style`
   shortcode still needs Dart Sass.
-- The dark style of APlayer and the Valine style are plain CSS:
-  `assets/lib/aplayer/dark.scss` and `assets/lib/valine/valine.scss` are
-  replaced by `dark.css` and `valine.css`, which Hugo minifies, and a
-  development build no longer publishes a source map of the APlayer dark
-  style. A site that overrides one of the `.scss` files needs to override the
-  `.css` file instead.
+- The dark style of APlayer is plain CSS: `assets/lib/aplayer/dark.scss` is
+  replaced by `dark.css`, which Hugo minifies, and a development build no
+  longer publishes a source map of it. A site that overrides the `.scss` file
+  needs to override the `.css` file instead.
 - The theme script loads the code of an optional feature only on the pages
   that use it. `js/theme.js` holds the core and the features most pages use
   (search, code blocks, the TOC); lightGallery, KaTeX, Mermaid, ECharts,
@@ -258,7 +256,8 @@ This file starts at 0.4.0. Older releases are described on the
   front matter) instead. A page that hides a comment system with
   `comment.<name>.enable: false` keeps it hidden until then; remove it, and
   set `comment: false` where the page should have no comments, or
-  `comment.type` to show another comment system.
+  `comment.type` to show another comment system. For Valine, which is
+  removed, set the type to another comment system.
 - `params.search.type = "lunr"`. It searches with Fuse.js and warns until
   0.5.0. Set it to `"fuse"`, or remove it where the inherited type is Fuse.js
   (a language-level `type` otherwise falls back to the site-level one); or
@@ -273,6 +272,15 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Removed
 
+- The Valine comment system: LeanCloud, which stores its comments, shuts down
+  on January 12, 2027. A page with `type = "valine"` shows no comments and no
+  page views, and the build warns (`loveit-comment-valine`). Export your
+  comments before that date and set `params.page.comment.type` to another
+  comment system; Twikoo and Waline can import the comments of Valine. Its
+  files (`assets/lib/valine`, with the emoji data), the `valineJS` entry of
+  the CDN data files and the `valineLang` and `valinePlaceholder` translation
+  keys are gone. Sites that override these keys or reference those files need
+  to drop them.
 - Lunr.js, with its language files, the Japanese and Thai segmenters and the
   Chinese segmentit build (`assets/lib/lunr`), the `lunrJS` entry of the CDN
   data files and the `lunrLanguageCode`, `lunrLanguageLib` and
@@ -294,6 +302,10 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Fixed
 
+- giscus comments without a `lang` are shown in the language of the page:
+  they read the `valineLang` translation key instead of `giscusLang`, so
+  German, Spanish, French, Korean, Russian and other pages showed them in
+  English.
 - Hugo 0.172.0 and later warn that section, taxonomy and posts RSS pages read
   the title from `.Params.title`, so a site built with `--panicOnWarning`
   fails when a section or taxonomy sets `title` in its `_index.md`. These

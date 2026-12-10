@@ -66,12 +66,6 @@ other = "Drivs av {{ .Hugo }} | Tema – {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "sv"
-
-[valinePlaceholder]
-other = "Din kommentar …"
-
 [facebookLanguageCode]
 other = "sv_SE"
 

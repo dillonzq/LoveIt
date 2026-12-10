@@ -66,12 +66,6 @@ other = "يعمل الموقع بنظام {{ .Hugo }} | التصميم مقدم 
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "تعليقك..."
-
 [facebookLanguageCode]
 other = "ar_AR"
 

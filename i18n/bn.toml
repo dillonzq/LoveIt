@@ -66,12 +66,6 @@ other = "{{ .Hugo }} দ্বারা চালিত | থিম - {{ .Theme 
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "আপনার মন্তব্য ..."
-
 [facebookLanguageCode]
 other = "bn_IN"
 
