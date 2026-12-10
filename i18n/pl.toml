@@ -66,12 +66,6 @@ other = "Napędzany przez {{ .Hugo }} | Szablon - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "Twój komentarz ..."
-
 [facebookLanguageCode]
 other = "pl"
 
@@ -83,6 +77,24 @@ other = "en"
 
 [twikooLang]
 other = "en"
+
+[twikooComment]
+other = "Twój komentarz"
+
+[twikooLike]
+other = "Lubię to"
+
+[twikooDislike]
+other = "Nie lubię tego"
+
+[twikooReply]
+other = "Odpowiedz"
+
+[twikooDelete]
+other = "Usuń"
+
+[twikooMarkdown]
+other = "Obsługuje Markdown"
 
 [mastodonPrompt]
 other = "Odpowiedz na {{ .Post }} z konta Mastodon lub innego konta w Fediwersum, aby dodać komentarz."

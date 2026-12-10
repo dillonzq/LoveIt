@@ -41,7 +41,6 @@ const features = [
     // The consent banner changes no layout: it starts after the TOC, which then waits for no module of it.
     { name: 'consent', when: theme => theme.config.cookieconsent, load: () => optional('consent') },
     { name: 'gitalk', when: comment('gitalk'), load: () => optional('comment/gitalk') },
-    { name: 'valine', when: comment('valine'), load: () => optional('comment/valine') },
     { name: 'utterances', when: comment('utterances'), load: () => optional('comment/utterances') },
     { name: 'giscus', when: comment('giscus'), load: () => optional('comment/giscus') },
     { name: 'waline', when: comment('waline'), load: () => optional('comment/waline') },

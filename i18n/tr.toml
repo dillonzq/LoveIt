@@ -66,12 +66,6 @@ other = "{{ .Hugo }} ile yapıldı | Tema - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "Yorumun..."
-
 [facebookLanguageCode]
 other = "tr_TR"
 
@@ -83,6 +77,24 @@ other = "en"
 
 [twikooLang]
 other = "en"
+
+[twikooComment]
+other = "Yorumunuz"
+
+[twikooLike]
+other = "Beğen"
+
+[twikooDislike]
+other = "Beğenme"
+
+[twikooReply]
+other = "Yanıtla"
+
+[twikooDelete]
+other = "Sil"
+
+[twikooMarkdown]
+other = "Markdown desteklenir"
 
 [mastodonPrompt]
 other = "Yorum yapmak için bir Mastodon ya da başka bir Fediverse hesabıyla {{ .Post }} yanıtlayın."

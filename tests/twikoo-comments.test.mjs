@@ -86,6 +86,11 @@ function build(binary, site, { fingerprint, cdn, data }) {
 }
 
 const config = html => JSON.parse(html.match(/window\.config=(\{.*?\});/s)[1]);
+// The names that the theme gives the controls of Twikoo, in the language of the page.
+const labels = {
+  en: { comment: 'Your comment', like: 'Like', dislike: 'Dislike', reply: 'Reply', delete: 'Delete', markdown: 'Markdown is supported' },
+  ja: { comment: 'コメント', like: '高評価', dislike: '低評価', reply: '返信', delete: '削除', markdown: 'Markdown に対応しています' },
+};
 const scripts = html => html.match(/<script[^>]*src=[^>]*twikoo[^>]*>/g) ?? [];
 const locales = readdirSync(path.join(root, 'assets/lib/twikoo/locales')).sort();
 
@@ -111,7 +116,7 @@ test('Twikoo comments load the build for the server and its translations', async
         assert.match(html, /<div id="?tcomment"? class="?comment"?><\/div>/, where);
         assert.doesNotMatch(html, /id="?twikoo"?/, where);
         const localeBaseUrl = options.localeBaseUrl(file);
-        assert.deepEqual(config(html).comment.twikoo, { el: '#tcomment', ...(localeBaseUrl && { localeBaseUrl }), ...expected }, where);
+        assert.deepEqual(config(html).comment.twikoo, { el: '#tcomment', labels: labels[lang || 'en'], ...(localeBaseUrl && { localeBaseUrl }), ...expected }, where);
         const tags = scripts(html);
         assert.equal(tags.length, 1, where);
         assert.match(tags[0], new RegExp(`src="?${options.src(file)}"?[ >]`), where);

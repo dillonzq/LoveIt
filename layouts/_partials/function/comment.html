@@ -1,7 +1,7 @@
 {{- /* The comment configuration of a page: params.page.comment with the "comment" front matter over it, */ -}}
 {{- /* where "type" is the one comment system the page shows, or "" when it shows none. */ -}}
 {{- /* Front matter "comment: true" shows the comments of the site on the page, and "comment: false" hides them. */ -}}
-{{- $names := slice "disqus" "gitalk" "valine" "facebook" "telegram" "commento" "utterances" "giscus" "waline" "twikoo" "mastodon" "comentario" "remark42" -}}
+{{- $names := slice "disqus" "gitalk" "facebook" "telegram" "commento" "utterances" "giscus" "waline" "twikoo" "mastodon" "comentario" "remark42" -}}
 {{- $site := .Site.Params.page.comment | default dict -}}
 {{- $front := .Params.comment -}}
 {{- $comment := $site -}}
@@ -23,12 +23,15 @@
 {{- $disabled := slice -}}
 {{- if reflect.IsMap $front -}}
     {{- $deprecations := resources.Get "data/deprecations.yml" | transform.Unmarshal -}}
-    {{- range $name := $names -}}
+    {{- range $name := $names | append "valine" -}}
         {{- $system := index $front $name -}}
         {{- if and (reflect.IsMap $system) (isset $system "enable") -}}
             {{- $instead := printf `Set "comment.type" to %q instead.` $name -}}
             {{- $insteadZH := printf `请改为将 "comment.type" 设为 %q.` $name -}}
-            {{- if $system.enable -}}
+            {{- if and $system.enable (eq $name "valine") -}}
+                {{- $instead = `Remove it and set "comment.type" to another comment system, because the theme no longer includes Valine.` -}}
+                {{- $insteadZH = `主题不再包含 Valine, 请删除该配置并将 "comment.type" 设为其他评论系统.` -}}
+            {{- else if $system.enable -}}
                 {{- $enabled = $enabled | append $name -}}
             {{- else if eq $system.enable false -}}
                 {{- $disabled = $disabled | append $name -}}
@@ -68,7 +71,13 @@
     {{- end -}}
 {{- end -}}
 
-{{- if and $type (not (in $names $type)) -}}
+{{- if eq $type "valine" -}}
+    {{- /* Removed in 0.4.3: its comments are stored in LeanCloud, which shuts down. */ -}}
+    {{- warnidf "loveit-comment-valine"
+        "LoveIt: Valine was removed in v0.4.3, because LeanCloud, which stores its comments, shuts down on January 12, 2027. No comments are shown where params.page.comment.type (or \"comment.type\" in the front matter) is \"valine\": export the comments before that date, and set it to another comment system, such as \"twikoo\" or \"waline\".\nLoveIt: Valine 已于 v0.4.3 移除, 因为存储其评论的 LeanCloud 将于 2027 年 1 月 12 日关闭. params.page.comment.type (或前置参数中的 \"comment.type\") 为 \"valine\" 的页面不显示评论: 请在此日期之前导出评论, 并将其设为其他评论系统, 例如 \"twikoo\" 或 \"waline\".\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#site-configuration\n"
+    -}}
+    {{- $type = "" -}}
+{{- else if and $type (not (in $names $type)) -}}
     {{- warnidf "loveit-comment-type"
         "LoveIt: %q is not a comment system of the theme, so no comments are shown where params.page.comment.type (or \"comment.type\" in the front matter) is set to it. Use one of: %v.\nLoveIt: %q 不是主题支持的评论系统, 设置了该 params.page.comment.type (或前置参数中的 \"comment.type\") 的页面不显示评论. 可选值: %v.\n"
         $type (delimit $names ", ") $type (delimit $names ", ")

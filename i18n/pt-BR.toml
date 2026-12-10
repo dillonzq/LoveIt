@@ -66,12 +66,6 @@ other = "Possibilitado por {{ .Hugo }} | Tema - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "O seu comentário ..."
-
 [facebookLanguageCode]
 other = "pt_BR"
 
@@ -83,6 +77,24 @@ other = "pt-BR"
 
 [twikooLang]
 other = "en"
+
+[twikooComment]
+other = "O seu comentário"
+
+[twikooLike]
+other = "Gostei"
+
+[twikooDislike]
+other = "Não gostei"
+
+[twikooReply]
+other = "Responder"
+
+[twikooDelete]
+other = "Excluir"
+
+[twikooMarkdown]
+other = "Suporta Markdown"
 
 [mastodonPrompt]
 other = "Responda a {{ .Post }} com uma conta do Mastodon ou de outro servidor do Fediverso para comentar."

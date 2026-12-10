@@ -607,13 +607,13 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # 评论系统设置
     [params.page.comment]
       enable = true
-      # the comment system of the pages, one of "disqus", "gitalk", "valine", "facebook", "telegram", "commento",
+      # the comment system of the pages, one of "disqus", "gitalk", "facebook", "telegram", "commento",
       # "utterances", "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; none when empty
       # (until 0.5.0, the first comment system with the deprecated enable on)
-      # 页面使用的评论系统, 可选 "disqus", "gitalk", "valine", "facebook", "telegram", "commento",
+      # 页面使用的评论系统, 可选 "disqus", "gitalk", "facebook", "telegram", "commento",
       # "utterances", "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
       # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
-      type = "valine"
+      type = "twikoo"
       # Disqus comment config (https://disqus.com/)
       # Disqus 评论系统设置 (https://disqus.com/)
       [params.page.comment.disqus]
@@ -627,38 +627,6 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         repo = ""
         clientId = ""
         clientSecret = ""
-      # Valine comment config (https://github.com/xCss/Valine)
-      # Valine 评论系统设置 (https://github.com/xCss/Valine)
-      [params.page.comment.valine]
-        appId = "QGzwQXOqs5JOhN4RGPOkR2mR-MdYXbMMI"
-        appKey = "WBmoGyJtbqUswvfLh6L8iEBr"
-        placeholder = ""
-        avatar = "mp"
-        meta= ""
-        pageSize = 10
-        # automatically adapt the current theme i18n configuration when empty
-        # 为空时自动适配当前主题 i18n 配置
-        lang = ""
-        visitor = true
-        # recordIP looks up every visitor's IP address with a third-party service as soon as
-        # the comment widget loads, over a protocol-relative URL (plain HTTP on an HTTP origin)
-        # recordIP 会在评论组件加载时就向第三方服务查询每位访客的 IP 地址,
-        # 使用协议相对地址 (在 HTTP 源上为明文 HTTP)
-        recordIP = false
-        highlight = true
-        enableQQ = false
-        serverURLs = "https://valine.hugoloveit.com"
-        # emoji data file name, default is "google.yml"
-        # ["apple.yml", "google.yml", "facebook.yml", "twitter.yml"]
-        # located in "themes/LoveIt/assets/lib/valine/emoji/" directory
-        # you can store your own data files in the same path under your project:
-        # "assets/lib/valine/emoji/"
-        # emoji 数据文件名称, 默认是 "google.yml"
-        # ["apple.yml", "google.yml", "facebook.yml", "twitter.yml"]
-        # 位于 "themes/LoveIt/assets/lib/valine/emoji/" 目录
-        # 可以在你的项目下相同路径存放你自己的数据文件:
-        # "assets/lib/valine/emoji/"
-        emoji = ""
       # Facebook comment config (https://developers.facebook.com/docs/plugins/comments)
       # Facebook 评论系统设置 (https://developers.facebook.com/docs/plugins/comments)
       [params.page.comment.facebook]
@@ -730,7 +698,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       [params.page.comment.twikoo]
         # URL of the Twikoo server, or the ID of the Tencent CloudBase environment
         # Twikoo 服务端地址, 或腾讯云云开发环境的 ID
-        envId = ""
+        envId = "https://hugoloveit-twikoo.netlify.app/.netlify/functions/twikoo"
         # region of the Tencent CloudBase environment, such as "ap-guangzhou", the Twikoo default is used when empty
         # 腾讯云云开发环境的地域, 例如 "ap-guangzhou", 为空时使用 Twikoo 的默认值
         region = ""
@@ -739,7 +707,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         lang = ""
         # show the page views of a post in its post meta, counted by the Twikoo server
         # 在文章元信息中显示文章的浏览量, 由 Twikoo 服务端统计
-        pageview = false
+        pageview = true
       # Mastodon (Fediverse) comment config: the replies to a post on a server with the Mastodon API
       # Mastodon (联邦宇宙) 评论系统设置: 显示一条嘟文 (支持 Mastodon API 的服务器上的帖子) 的回复
       [params.page.comment.mastodon]

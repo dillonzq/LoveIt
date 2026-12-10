@@ -7,7 +7,6 @@
 | [Cookie Consent](https://github.com/osano/cookieconsent)                            | cookieconsent     |   3.1.1 | MIT                                     |
 | [Apache ECharts](https://github.com/apache/echarts)                                 | echarts           |   6.1.0 | Apache-2.0                              |
 | [DOMPurify](https://github.com/cure53/DOMPurify)                                    | dompurify         |   3.5.1 | MPL-2.0 OR Apache-2.0                   |
-| [emoji-data](https://github.com/iamcal/emoji-data)                                  | emoji-data        |  15.1.2 | MIT (see [Emoji images](#emoji-images)) |
 | [Font Awesome Free](https://github.com/FortAwesome/Font-Awesome)                    | fontawesome-free  |   7.3.1 | CC-BY-4.0 AND OFL-1.1 AND MIT           |
 | [Fuse.js](https://github.com/krisk/Fuse)                                            | fuse              |   7.5.0 | Apache-2.0                              |
 | [Gitalk](https://github.com/gitalk/gitalk)                                          | gitalk            |   1.8.0 | MIT                                     |
@@ -23,7 +22,6 @@
 | [Twemoji](https://github.com/jdecked/twemoji)                                       | twemoji           |  17.0.3 | MIT AND CC-BY-4.0                       |
 | [Twikoo](https://github.com/twikoojs/twikoo)                                        | twikoo            |  2.0.20 | MIT                                     |
 | [TypeIt](https://github.com/alexmacarthur/typeit)                                   | typeit            |   8.8.7 | **GPL-3.0-only OR Commercial**          |
-| [Valine](https://github.com/xCss/Valine)                                            | valine            |   1.5.3 | **GPL-2.0-only**                        |
 | [Waline](https://github.com/walinejs/waline)                                        | waline            |  3.16.3 | MIT                                     |
 
 Licenses are SPDX identifiers taken from each library's published package and
@@ -51,10 +49,6 @@ features off. Turning a feature off only keeps its library out of the generated
 site. The theme source still contains the library, so anyone who redistributes
 that source must still follow the library's license.
 
-### Valine
-
-GPL-2.0-only. It loads only when the Valine comment system is enabled.
-
 ### Mapbox GL JS
 
 Since v2.0, Mapbox GL JS is not open source. Its use is governed by the
@@ -76,11 +70,5 @@ MIT) still load on pages whose content uses Font Awesome classes or the
 
 ### Emoji images
 
-These images are loaded from a CDN, not bundled, and have their own terms:
-
-- Twemoji graphics (`params.page.twemoji`, Valine `twitter.yml`): CC-BY-4.0,
-  which requires attribution.
-- Valine emoji presets come from emoji-data's image sets. `google.yml` (the
-  default) uses Noto images under Apache-2.0. emoji-data says Apple images
-  "are not licensed for commercial usage" and Facebook images "have no clear
-  licensing", so avoid `apple.yml` and `facebook.yml` on commercial sites.
+Twemoji graphics (`params.page.twemoji`) are loaded from a CDN, not bundled.
+They are CC-BY-4.0, which requires attribution.

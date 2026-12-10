@@ -744,7 +744,7 @@ enableEmoji = true
     [params.page.comment]
       enable = false
       # {{< version 0.4.3 >}} 页面使用的评论系统, 见下文 "每个页面一个评论系统"
-      # 可选 "disqus", "gitalk", "valine", "facebook", "telegram", "commento", "utterances",
+      # 可选 "disqus", "gitalk", "facebook", "telegram", "commento", "utterances",
       # "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
       # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = ""
@@ -759,28 +759,6 @@ enableEmoji = true
         repo = ""
         clientId = ""
         clientSecret = ""
-      # {{< link "https://github.com/xCss/Valine" Valine >}} 评论系统设置
-      # GPL-2.0-only 许可, 评论存储在 LeanCloud, 参见下文的 "关于评论系统"
-      [params.page.comment.valine]
-        appId = ""
-        appKey = ""
-        placeholder = ""
-        avatar = "mp"
-        meta= ""
-        pageSize = 10
-        # 为空时自动适配当前主题 i18n 配置
-        lang = ""
-        visitor = true
-        recordIP = true
-        highlight = true
-        enableQQ = false
-        serverURLs = ""
-        # {{< version 0.2.6 >}} emoji 数据文件名称, 默认是 "google.yml"
-        # ["apple.yml", "google.yml", "facebook.yml", "twitter.yml"]
-        # 位于主题的 "assets/lib/valine/emoji/" 目录
-        # 可以在你的项目下相同路径存放你自己的数据文件:
-        # "assets/lib/valine/emoji/"
-        emoji = ""
       # {{< link "https://developers.facebook.com/docs/plugins/comments" "Facebook 评论系统" >}}设置
       [params.page.comment.facebook]
         width = "100%"
@@ -1120,16 +1098,12 @@ enableEmoji = true
 [Comentario](https://comentario.app/) 是 Commento 的一个仍在维护的分支, 可以导入 Commento 的评论,
 主题通过 `params.page.comment.comentario` 支持它 (见下文 "Comentario 评论").
 
-**Valine**: Valine 使用 GPL-2.0-only 许可
-(它的软件包声明的 SPDX 标识符是 `GPL-2.0`),
-启用后主题会提供内置的副本 (`assets/lib/valine/Valine.min.js`),
-或从 `params.cdn.data` 配置的 CDN 加载它.
-Valine 没有自己的服务器: 它把评论存储在 [LeanCloud](https://docs.leancloud.cn/) 应用中,
-`appId`, `appKey` 和 `serverURLs` 指的就是这个应用.
-LeanCloud 已于 2026 年 1 月 12 日[停止新用户注册和新建应用](https://docs.leancloud.cn/sdk/announcements/sunset-announcement/),
-并将于 2027 年 1 月 12 日关闭所有对外服务.
-此后 Valine 将无法加载或保存评论, LeanCloud 表示会永久销毁留存的用户数据或对其进行匿名化处理.
-请在此日期之前导出你的评论并迁移到其他评论系统.
+**Valine**: {{< version 0.4.3 changed >}} 主题不再包含 Valine, `type = "valine"` 不显示评论, 构建时会输出警告.
+Valine 把评论存储在 [LeanCloud](https://docs.leancloud.cn/) 应用中,
+而 LeanCloud [将于 2027 年 1 月 12 日关闭所有对外服务](https://docs.leancloud.cn/sdk/announcements/sunset-announcement/),
+并表示此后会永久销毁留存的用户数据或对其进行匿名化处理.
+请在此日期之前导出你的评论并迁移到其他评论系统:
+[Twikoo](https://twikoo.js.org/) 和 [Waline](https://waline.js.org/migration/valine.html) 可以导入 Valine 的评论.
 {{< /admonition >}}
 
 {{< admonition tip "Twikoo 评论" >}}
@@ -1786,7 +1760,7 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 Polyfill 服务, 主题支持的浏览器也不需要它. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
-| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
+| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). Valine 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
 | `params.page.authorLink`, 前置参数中的 `authorLink` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `link`, 例如 `params.authors.alice.link`, 并在前置参数中设置 `author: alice`. 该 `link` 相对于 `baseURL` 而不是页面解析: 相对于页面的 `authorLink` (例如 `profile/`) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 `posts/example/profile/`), 以保留 `baseURL` 的路径, 或者 URL. 在此之前, `authorLink` 仍是页面唯一作者的链接, 相对于页面解析; 设置了 `authors` 的页面会忽略它. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authorlink` 警告. |
 | `params.page.authorAvatar`, 前置参数中的 `authorAvatar` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `avatar`, 例如 `params.authors.alice.avatar`, 并在前置参数中设置 `author: alice`. 该 `avatar` 不会在页面资源中查找: 请将页面包中的头像移到 `assets/` 或 `static/` 下并写其路径, 或者使用 URL. 在此之前, 前置参数中的 `authorAvatar` 仍是页面唯一作者的头像; 设置了 `authors` 的页面会忽略它, 它在网站配置中不起作用. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authoravatar` 警告. |

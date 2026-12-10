@@ -66,12 +66,6 @@ other = "{{ .Hugo }}로 제작된 사이트 | 테마 - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "댓글 입력..."
-
 [facebookLanguageCode]
 other = "ko-KR"
 
@@ -83,6 +77,24 @@ other = "ko"
 
 [twikooLang]
 other = "ko-KR"
+
+[twikooComment]
+other = "댓글"
+
+[twikooLike]
+other = "좋아요"
+
+[twikooDislike]
+other = "싫어요"
+
+[twikooReply]
+other = "답글"
+
+[twikooDelete]
+other = "삭제"
+
+[twikooMarkdown]
+other = "Markdown 지원"
 
 [mastodonPrompt]
 other = "Mastodon 또는 다른 연합우주 계정으로 {{ .Post }}에 답글을 달면 댓글이 됩니다."

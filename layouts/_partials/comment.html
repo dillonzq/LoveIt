@@ -32,32 +32,6 @@
             </noscript>
         {{- end -}}
 
-        {{- /* Valine Comment System */ -}}
-        {{- $valine := $comment.valine | default dict -}}
-        {{- if eq $type "valine" -}}
-            <div id="valine" class="comment"></div>
-            {{- dict "Source" "lib/valine/valine.css" "Minify" true | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
-            {{- $source := $cdn.valineJS | default "lib/valine/Valine.min.js" -}}
-            {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-            {{- $commentConfig = dict "el" "#valine" "appId" $valine.appId "appKey" $valine.appKey "lang" ($valine.lang | default (T "valineLang")) "visitor" $valine.visitor "recordIP" $valine.recordIP "placeholder" ($valine.placeholder | default (T "valinePlaceholder")) "highlight" (ne $valine.highlight false) "enableQQ" $valine.enableQQ | dict "valine" | merge $commentConfig -}}
-            {{- with $valine.avatar -}}
-                {{- $commentConfig = dict "avatar" . | dict "valine" | merge $commentConfig -}}
-            {{- end -}}
-            {{- with $valine.meta -}}
-                {{- $commentConfig = dict "meta" . | dict "valine" | merge $commentConfig -}}
-            {{- end -}}
-            {{- with $valine.pageSize -}}
-                {{- $commentConfig = dict "pageSize" . | dict "valine" | merge $commentConfig -}}
-            {{- end -}}
-            {{- with $valine.serverURLs -}}
-                {{- $commentConfig = dict "serverURLs" . | dict "valine" | merge $commentConfig -}}
-            {{- end -}}
-            {{- $commentConfig = $valine.emoji | default "google.yml" | printf "lib/valine/emoji/%v" | resources.Get | transform.Unmarshal | dict "valine" | merge $commentConfig -}}
-            <noscript>
-                Please enable JavaScript to view the comments powered by <a href="https://valine.js.org/">Valine</a>.
-            </noscript>
-        {{- end -}}
-
         {{- /* Facebook Comment System */ -}}
         {{- $facebook := $comment.facebook | default dict -}}
         {{- if eq $type "facebook" -}}
@@ -135,7 +109,7 @@
             {{- $commentConfig = dict "repoId" $giscus.repoId | dict "giscus" | merge $commentConfig -}}
             {{- $commentConfig = dict "category" $giscus.category | dict "giscus" | merge $commentConfig -}}
             {{- $commentConfig = dict "categoryId" $giscus.categoryId | dict "giscus" | merge $commentConfig -}}
-            {{- $commentConfig = $giscus.lang | default (T "valineLang") | dict "lang" | dict "giscus" | merge $commentConfig -}}
+            {{- $commentConfig = $giscus.lang | default (T "giscusLang") | dict "lang" | dict "giscus" | merge $commentConfig -}}
             {{- $commentConfig = $giscus.mapping | default "pathname" | dict "mapping" | dict "giscus" | merge $commentConfig -}}
             {{- $commentConfig = $giscus.reactionsEnabled | default "1" | dict "reactionsEnabled" | dict "giscus" | merge $commentConfig -}}
             {{- $commentConfig = $giscus.emitMetadata | default "0" | dict "emitMetadata" | dict "giscus" | merge $commentConfig -}}
@@ -180,6 +154,8 @@
                 {{- end -}}
                 {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
                 {{- $config := dict "el" "#tcomment" "envId" $envId "lang" ($twikoo.lang | default (T "twikooLang")) -}}
+                {{- /* The names that assets/js/features/comment/twikoo.js gives the controls of Twikoo. */ -}}
+                {{- $config = dict "comment" (T "twikooComment") "like" (T "twikooLike") "dislike" (T "twikooDislike") "reply" (T "twikooReply") "delete" (T "twikooDelete") "markdown" (T "twikooMarkdown") | dict "labels" | merge $config -}}
                 {{- /* Twikoo imports the translations other than English and Simplified Chinese from "<localeBaseUrl>/locales/<lang>.js". */ -}}
                 {{- /* The script is a path, a URL or a script tag (as the CDN data files allow), whose src is used. */ -}}
                 {{- $tag := strings.HasPrefix $source "<script" -}}

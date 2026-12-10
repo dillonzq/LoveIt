@@ -43,8 +43,6 @@ libFiles:
   # gitalk@1.8.0 https://github.com/gitalk/gitalk
   gitalkCSS: gitalk@1.8.0/dist/gitalk.min.css
   gitalkJS: gitalk@1.8.0/dist/gitalk.min.js
-  # valine@1.5.3 https://valine.js.org/
-  valineJS: valine@1.5.3/dist/Valine.min.js
   # cookieconsent@3.1.1 https://github.com/osano/cookieconsent
   cookieconsentCSS: cookieconsent@3.1.1/build/cookieconsent.min.css
   cookieconsentJS: cookieconsent@3.1.1/build/cookieconsent.min.js

@@ -65,12 +65,6 @@ other = "Працює на основі {{ .Hugo }} | Theme - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "Ваш коментар ..."
-
 [facebookLanguageCode]
 other = "uk_UA"
 
@@ -83,6 +77,24 @@ other = "en"
 
 [twikooLang]
 other = "en"
+
+[twikooComment]
+other = "Ваш коментар"
+
+[twikooLike]
+other = "Подобається"
+
+[twikooDislike]
+other = "Не подобається"
+
+[twikooReply]
+other = "Відповісти"
+
+[twikooDelete]
+other = "Видалити"
+
+[twikooMarkdown]
+other = "Підтримується Markdown"
 
 [mastodonPrompt]
 other = "Дайте відповідь на {{ .Post }} з облікового запису Mastodon або іншого сервера Федиверсу, щоб залишити коментар."

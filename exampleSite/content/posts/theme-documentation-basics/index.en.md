@@ -745,7 +745,7 @@ enableEmoji = true
     [params.page.comment]
       enable = false
       # {{< version 0.4.3 >}} the comment system of the pages, see "One comment system per page" below
-      # one of "disqus", "gitalk", "valine", "facebook", "telegram", "commento", "utterances",
+      # one of "disqus", "gitalk", "facebook", "telegram", "commento", "utterances",
       # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; no comments are shown when empty
       # (until 0.5.0, the first comment system with the deprecated enable on is shown)
       type = ""
@@ -760,28 +760,6 @@ enableEmoji = true
         repo = ""
         clientId = ""
         clientSecret = ""
-      # {{< link "https://github.com/xCss/Valine" Valine >}} comment config
-      # GPL-2.0-only, stores comments in LeanCloud, see "Notes about comment systems" below
-      [params.page.comment.valine]
-        appId = ""
-        appKey = ""
-        placeholder = ""
-        avatar = "mp"
-        meta= ""
-        pageSize = 10
-        # automatically adapt the current theme i18n configuration when empty
-        lang = ""
-        visitor = true
-        recordIP = true
-        highlight = true
-        enableQQ = false
-        serverURLs = ""
-        # {{< version 0.2.6 >}} emoji data file name, default is "google.yml"
-        # ["apple.yml", "google.yml", "facebook.yml", "twitter.yml"]
-        # located in the "assets/lib/valine/emoji/" directory of the theme
-        # you can store your own data files in the same path under your project:
-        # "assets/lib/valine/emoji/"
-        emoji = ""
       # {{< link "https://developers.facebook.com/docs/plugins/comments" "Facebook comment" >}} config
       [params.page.comment.facebook]
         width = "100%"
@@ -1122,16 +1100,12 @@ If you run your own Commento server, this option cannot be pointed at it.
 [Comentario](https://comentario.app/), a maintained fork of Commento that can import Commento's comments,
 is supported with `params.page.comment.comentario` (see "Comentario comments" below).
 
-**Valine**: Valine is licensed under GPL-2.0-only
-(its package declares the SPDX identifier `GPL-2.0`),
-and when it is enabled the theme serves the bundled copy (`assets/lib/valine/Valine.min.js`),
-or loads it from the CDN that `params.cdn.data` configures.
-Valine has no server of its own: it stores comments in a [LeanCloud](https://docs.leancloud.cn/) app,
-which is what `appId`, `appKey` and `serverURLs` refer to.
-LeanCloud [stopped new sign-ups and new apps](https://docs.leancloud.cn/en/sdk/announcements/sunset-announcement/)
-on January 12, 2026, and will shut down all public services on January 12, 2027.
-After that, Valine cannot load or save comments, and LeanCloud says it will permanently destroy or anonymize the user data it retains.
-Export your comments before that date and move to another comment system.
+**Valine**: {{< version 0.4.3 changed >}} the theme no longer includes Valine, and its `type = "valine"` shows no comments and prints a build warning.
+Valine stores its comments in a [LeanCloud](https://docs.leancloud.cn/) app,
+and LeanCloud [will shut down all public services](https://docs.leancloud.cn/en/sdk/announcements/sunset-announcement/)
+on January 12, 2027, after which it says it will permanently destroy or anonymize the user data it retains.
+Export your comments before that date and move to another comment system:
+[Twikoo](https://twikoo.js.org/) and [Waline](https://waline.js.org/en/migration/valine.html) can import the comments of Valine.
 {{< /admonition >}}
 
 {{< admonition tip "Twikoo comments" >}}
@@ -1793,7 +1767,7 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
-| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
+| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). Valine was removed, so instead of its `enable`, set `type` to another comment system (see "Notes about comment systems"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
 | `params.page.authorLink`, `authorLink` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `link`, such as `params.authors.alice.link`, and set `author: alice` in the front matter. That `link` resolves against `baseURL`, not the page: write a page-relative `authorLink`, such as `profile/`, as a path relative to the site root without a leading slash, such as `posts/example/profile/`, so that it keeps the path of `baseURL`, or as a URL. Until then, `authorLink` is still the link of the one author of the page, resolved against the page; it is ignored on a page with `authors`. The front matter key warns with the ID `loveit-deprecated-front-matter-authorlink`. |
 | `params.page.authorAvatar`, `authorAvatar` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `avatar`, such as `params.authors.alice.avatar`, and set `author: alice` in the front matter. That `avatar` is not looked up in the page resources: move an avatar of a page bundle under `assets/` or `static/` and write its path there, or use a URL. Until then, `authorAvatar` in the front matter is still the avatar of the one author of the page; it is ignored on a page with `authors`, and in the site configuration it has no effect. The front matter key warns with the ID `loveit-deprecated-front-matter-authoravatar`. |

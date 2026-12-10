@@ -66,13 +66,6 @@ other = "{{ .Hugo }} ద్వారా ఆధారితం | నేపథ్�
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-# not supported
-other = "en"
-
-[valinePlaceholder]
-other = "మీ వాఖ్యనం ..."
-
 [facebookLanguageCode]
 other = "te_IN"
 
@@ -84,6 +77,24 @@ other = "en"
 
 [twikooLang]
 other = "en"
+
+[twikooComment]
+other = "మీ వ్యాఖ్య"
+
+[twikooLike]
+other = "ఇష్టం"
+
+[twikooDislike]
+other = "అయిష్టం"
+
+[twikooReply]
+other = "ప్రత్యుత్తరం"
+
+[twikooDelete]
+other = "తొలగించు"
+
+[twikooMarkdown]
+other = "Markdown కు మద్దతు ఉంది"
 
 [mastodonPrompt]
 other = "వ్యాఖ్యానించడానికి Mastodon లేదా మరొక ఫెడివర్స్ ఖాతా నుండి {{ .Post }} ప్రత్యుత్తరం ఇవ్వండి."
