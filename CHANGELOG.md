@@ -58,6 +58,9 @@ This file starts at 0.4.0. Older releases are described on the
   Twikoo 2.0.20 client is bundled in `assets/lib/twikoo` and listed in the CDN
   data files. The client is shown in the language of the page when Twikoo has
   a translation for it and in English otherwise; `lang` chooses another one.
+  `pageview = true` shows the page views of a post, counted by the Twikoo
+  server, in its post meta. The count appears once it loads, and stays hidden
+  if it cannot be loaded and on `localhost`, where Twikoo counts no views.
 - Page views and comment counts from Waline: `pageview = true` and
   `comment = true` under `params.page.comment.waline` show the page views and
   the number of comments of a post in its post meta; the comment count links

@@ -81,6 +81,21 @@ test('"comment: true" in the front matter shows the comments of the site on the 
   assert.match(html('page'), /class="?leancloud_visitors"?/);
 });
 
+test('Twikoo counts the views of a page only where pageview is on', () => {
+  const { output, html } = build('twikoo-pageview', 'enable = true\ntype = "twikoo"', {
+    site: '',
+    page: 'comment:\n  twikoo:\n    pageview: false\n',
+    off: 'comment: false\n',
+    other: 'comment:\n  type: giscus\n',
+  }, `${options}\n[params.page.comment.twikoo]\nenvId = "https://twikoo.example/"\npageview = true`);
+  assert.doesNotMatch(output, /WARN/);
+  assert.match(html('site'), /<span class="?twikoo-pageview"? hidden>.*?<span id="?twikoo_visitors"? data-count><\/span>&nbsp;views/s);
+  assert.doesNotMatch(html('site'), /leancloud_visitors|waline-pageview/);
+  // The option is of the theme, not one that Twikoo takes.
+  assert.equal('pageview' in config(html('site')).comment.twikoo, false);
+  for (const page of ['page', 'off', 'other']) assert.doesNotMatch(html(page), /twikoo_visitors/, page);
+});
+
 test('without a type or with comments off, no comment system is shown', () => {
   for (const [name, comment] of [['no-type', 'enable = true'], ['off', 'enable = false\ntype = "giscus"']]) {
     const { output, html } = build(name, comment, { site: '' });

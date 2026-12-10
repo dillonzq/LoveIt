@@ -1408,8 +1408,53 @@ test('Twikoo loads its bundled build and translation, and renders comments', asy
   // The page sets the Japanese translation, which Twikoo imports from the published locales.
   expect(locales).toEqual(['/fuse/blog/lib/twikoo/locales/ja-JP.js']);
   await expect(page.locator('#tcomment .tk-submit button.tk-send')).toHaveText('送信');
+  // Twikoo counts no views on localhost, as here, so the post meta shows none.
+  expect(events).not.toContain('COUNTER_GET');
+  await expect(page.locator('.post-meta .twikoo-pageview')).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+for (const [name, counter, shown] of [
+  ['shows the page views', { data: {}, time: 1234, updated: 1 }, '1,234'],
+  ['shows 0 page views on the first visit', { data: {}, time: 0, updated: 1 }, '0'],
+  ['hides the page views that the server cannot count', { message: 'Mocked error' }, null],
+  ['hides the page views that cannot be loaded', null, null],
+]) {
+  test(`Twikoo ${name}`, async ({ page }) => {
+    const errors = [];
+    const counted = [];
+    page.on('pageerror', error => errors.push(error.message));
+    // Twikoo counts no views on localhost, so the site is served under another name.
+    await page.route(/^http:\/\/loveit\.test\//, async route => {
+      const url = new URL(route.request().url());
+      const response = await route.fetch({ url: `http://127.0.0.1:48137${url.pathname}${url.search}` });
+      await route.fulfill({ response });
+    });
+    await page.route(/^https:\/\/twikoo\.test\//, route => {
+      const body = route.request().postDataJSON();
+      let result = body.event === 'COMMENT_GET' ? { data: [], more: false, count: 0 } : { config: {} };
+      if (body.event === 'COUNTER_GET') {
+        counted.push(body.url);
+        if (!counter) return route.abort();
+        result = counter;
+      }
+      route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(result) });
+    });
+    await page.goto('http://loveit.test/fuse/blog/twikoo/');
+    await expect(page.locator('#tcomment .tk-submit')).toBeVisible();
+    const views = page.locator('.post-meta .twikoo-pageview');
+    await expect.poll(() => counted).toEqual(['/fuse/blog/twikoo/']);
+    if (shown) {
+      await expect(views).toBeVisible();
+      await expect(views.locator('[data-count]')).toHaveText(shown);
+      await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);
+    } else {
+      await page.waitForTimeout(500);
+      await expect(views).toBeHidden();
+    }
+    expect(errors).toEqual([]);
+  });
+}
 
 test('Valine avatars are decorative on every page of comments and the example site skips the IP lookup', async ({ page }) => {
   const errors = [];

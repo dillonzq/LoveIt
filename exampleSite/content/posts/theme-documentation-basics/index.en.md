@@ -849,6 +849,8 @@ enableEmoji = true
         region = ""
         # automatically adapt the current theme i18n configuration when empty
         lang = ""
+        # show the page views of a post in its post meta, counted by the Twikoo server, see "Twikoo comments" below
+        pageview = false
       # {{< version 0.4.2 >}} Mastodon (Fediverse) comment config, see "Mastodon comments" below
       [params.page.comment.mastodon]
         # URL of the post whose replies are the comments, set it in the front matter of each page
@@ -1154,6 +1156,10 @@ The client is shown in the language of the page when Twikoo has a translation fo
 Set `lang` to choose another translation, such as `zh-HK` or `uz-UZ`.
 A client served from the site imports the translations other than English and Simplified Chinese
 from `lib/twikoo/locales/`, which the theme deploys with it.
+
+Set `pageview = true` to show the page views of a post in its post meta.
+The Twikoo server counts them by the path of the page: every load counts, and the number shown does not include the current one.
+The views are neither counted nor shown on `localhost`, so check them on a deployed site.
 {{< /admonition >}}
 
 {{< admonition tip "Mastodon comments" >}}

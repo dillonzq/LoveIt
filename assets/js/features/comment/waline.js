@@ -1,29 +1,10 @@
+import { showCount } from '../../util.js';
+
 // Waline's server URL as Waline.init takes it: without a trailing slash, and with
 // https:// when it has no scheme.
 const serverURL = url => {
     const trimmed = url.replace(/\/$/, '');
     return /^(?:https?:)?\/\//.test(trimmed) ? trimmed : `https://${trimmed}`;
-};
-
-// A count in the language of the page. Hugo can write a locale such as en_US, which
-// Intl does not take; an unknown one falls back to the browser's formatting.
-const formatCount = count => {
-    const lang = document.documentElement.lang.replace(/_/g, '-');
-    try {
-        return count.toLocaleString(lang || undefined);
-    } catch {
-        return count.toLocaleString();
-    }
-};
-
-// Shows a count in the post meta, or hides it while it loads and if it fails.
-const showCount = (element, count) => {
-    if (!Number.isFinite(count)) {
-        element.hidden = true;
-        return;
-    }
-    element.querySelector('[data-count]').textContent = formatCount(count);
-    element.hidden = false;
 };
 
 // Mirrors the total that the Waline widget shows once its comments load: the number
