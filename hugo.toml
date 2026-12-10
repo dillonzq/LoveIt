@@ -646,6 +646,9 @@
         # automatically adapt the current theme i18n configuration when empty
         # 为空时自动适配当前主题 i18n 配置
         lang = ""
+        # show the page views of a post in its post meta, counted by the Twikoo server
+        # 在文章元信息中显示文章的浏览量, 由 Twikoo 服务端统计
+        pageview = false
       # Mastodon (Fediverse) comment config: the replies to a post on a server with the Mastodon API
       # Mastodon (联邦宇宙) 评论系统设置: 显示一条嘟文 (支持 Mastodon API 的服务器上的帖子) 的回复
       [params.page.comment.mastodon]

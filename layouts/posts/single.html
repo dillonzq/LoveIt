@@ -54,6 +54,7 @@
                 {{- $comment := .Scratch.Get "comment" | default dict -}}
                 {{- $valine := $comment.valine | default dict -}}
                 {{- $waline := $comment.waline | default dict -}}
+                {{- $twikoo := $comment.twikoo | default dict -}}
                 {{- /* Each counts the views only where its element is on the page. */ -}}
                 {{- if and (eq $comment.type "valine") $valine.visitor -}}
                     <span id="{{ .RelPermalink }}" class="leancloud_visitors" data-flag-title="{{ .Title }}">
@@ -74,6 +75,12 @@
                             </a>&nbsp;
                         </span>
                     {{- end -}}
+                {{- end -}}
+                {{- /* Twikoo counts the views where #twikoo_visitors is on the page; see assets/js/features/comment/twikoo.js. */ -}}
+                {{- if and (eq $comment.type "twikoo") (eq $twikoo.pageview true) -}}
+                    <span class="twikoo-pageview" hidden>
+                        {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span id="twikoo_visitors" data-count></span>&nbsp;{{ T "views" }}&nbsp;
+                    </span>
                 {{- end -}}
             </div>
             {{- /* A post published first elsewhere links to the original. */ -}}

@@ -847,6 +847,8 @@ enableEmoji = true
         region = ""
         # 为空时自动适配当前主题 i18n 配置
         lang = ""
+        # 在文章元信息中显示文章的浏览量, 由 Twikoo 服务端统计, 见下文 "Twikoo 评论"
+        pageview = false
       # {{< version 0.4.2 >}} Mastodon (联邦宇宙) 评论系统设置, 见下文 "Mastodon 评论"
       [params.page.comment.mastodon]
         # 评论来源的帖子链接, 在每个页面的前置参数中设置
@@ -1151,6 +1153,10 @@ Twikoo 有页面语言的翻译 (英语, 简体中文, 繁体中文, 日语, 韩
 客户端使用页面的语言, 否则使用英语.
 设置 `lang` 可以选择其他翻译, 例如 `zh-HK` 或 `uz-UZ`.
 由站点提供的客户端从 `lib/twikoo/locales/` 导入英语和简体中文以外的翻译, 主题会一并部署这些文件.
+
+设置 `pageview = true` 可以在文章元信息中显示文章的浏览量.
+浏览量由 Twikoo 服务端按页面路径统计: 每次加载都会计数, 显示的数字不含本次浏览.
+在 `localhost` 上既不统计也不显示浏览量, 请在部署后的站点上查看.
 {{< /admonition >}}
 
 {{< admonition tip "Mastodon 评论" >}}
