@@ -78,6 +78,21 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "Yorumunuz"
+
+[twikooLike]
+other = "Beğen"
+
+[twikooDislike]
+other = "Beğenme"
+
+[twikooReply]
+other = "Yanıtla"
+
+[twikooDelete]
+other = "Sil"
+
 [mastodonPrompt]
 other = "Yorum yapmak için bir Mastodon ya da başka bir Fediverse hesabıyla {{ .Post }} yanıtlayın."
 

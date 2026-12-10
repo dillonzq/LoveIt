@@ -78,6 +78,21 @@ other = "zh-TW"
 [twikooLang]
 other = "zh-TW"
 
+[twikooComment]
+other = "你的評論"
+
+[twikooLike]
+other = "讚"
+
+[twikooDislike]
+other = "倒讚"
+
+[twikooReply]
+other = "回覆"
+
+[twikooDelete]
+other = "刪除"
+
 [mastodonPrompt]
 other = "使用 Mastodon 或其他聯邦宇宙帳號回覆{{ .Post }}即可發表留言。"
 

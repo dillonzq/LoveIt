@@ -78,6 +78,21 @@ other = "de"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "Ihr Kommentar"
+
+[twikooLike]
+other = "Gefällt mir"
+
+[twikooDislike]
+other = "Gefällt mir nicht"
+
+[twikooReply]
+other = "Antworten"
+
+[twikooDelete]
+other = "Löschen"
+
 [mastodonPrompt]
 other = "Antworte mit einem Mastodon- oder anderen Fediverse-Konto auf {{ .Post }}, um zu kommentieren."
 

@@ -78,6 +78,21 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "आपकी टिप्पणी"
+
+[twikooLike]
+other = "पसंद"
+
+[twikooDislike]
+other = "नापसंद"
+
+[twikooReply]
+other = "उत्तर दें"
+
+[twikooDelete]
+other = "हटाएं"
+
 [mastodonPrompt]
 other = "टिप्पणी करने के लिए Mastodon या किसी अन्य फ़ेडिवर्स खाते से {{ .Post }} का जवाब दें।"
 

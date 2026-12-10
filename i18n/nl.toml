@@ -79,6 +79,21 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "Jouw opmerking"
+
+[twikooLike]
+other = "Vind ik leuk"
+
+[twikooDislike]
+other = "Vind ik niet leuk"
+
+[twikooReply]
+other = "Reageren"
+
+[twikooDelete]
+other = "Verwijderen"
+
 [mastodonPrompt]
 other = "Reageer op {{ .Post }} vanaf een Mastodon- of ander Fediverse-account om een opmerking te plaatsen."
 

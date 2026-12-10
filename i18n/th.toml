@@ -78,6 +78,21 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "ความคิดเห็นของคุณ"
+
+[twikooLike]
+other = "ถูกใจ"
+
+[twikooDislike]
+other = "ไม่ถูกใจ"
+
+[twikooReply]
+other = "ตอบกลับ"
+
+[twikooDelete]
+other = "ลบ"
+
 [mastodonPrompt]
 other = "ตอบกลับ{{ .Post }}จากบัญชี Mastodon หรือบัญชีเฟดิเวิร์สอื่นเพื่อแสดงความคิดเห็น"
 

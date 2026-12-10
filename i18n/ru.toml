@@ -78,6 +78,21 @@ other = "ru-RU"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "Ваш комментарий"
+
+[twikooLike]
+other = "Нравится"
+
+[twikooDislike]
+other = "Не нравится"
+
+[twikooReply]
+other = "Ответить"
+
+[twikooDelete]
+other = "Удалить"
+
 [mastodonPrompt]
 other = "Ответьте на {{ .Post }} из аккаунта Mastodon или другого сервера Федиверса, чтобы оставить комментарий."
 

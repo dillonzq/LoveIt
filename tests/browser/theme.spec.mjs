@@ -1397,6 +1397,39 @@ test('Twikoo loads its bundled build and translation, and renders comments', asy
   expect(errors).toEqual([]);
 });
 
+test('Twikoo controls have accessible names, also in reply forms', async ({ page }) => {
+  const comment = (id, extra = {}) => ({ id, nick: 'Visitor', comment: `<p>Comment ${id}</p>`, created: Date.UTC(2025, 0, 5), avatar: '', link: '', ups: 0, downs: 0, replies: [], ...extra });
+  let dislike = 'true';
+  await page.route(/^https:\/\/twikoo\.test\//, route => {
+    const result = route.request().postDataJSON().event === 'COMMENT_GET'
+      ? { data: [comment('1', { ups: 2, replies: [comment('3', { rid: '1', pid: '1' })] }), comment('2', { isOwner: true })], more: false, count: 2 }
+      : { config: { SHOW_DISLIKE: dislike } };
+    route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(result) });
+  });
+  const names = index => page.locator('#tcomment .tk-action').nth(index).getByRole('button');
+  await page.goto('/fuse/blog/twikoo/');
+  await expect(page.locator('#tcomment .tk-comment')).toHaveCount(3);
+  // The count beside an icon stays part of the name.
+  for (const [index, label] of ['Like 2', 'Dislike', 'Reply 1'].entries()) await expect(names(0).nth(index)).toHaveAccessibleName(label);
+  for (const [index, label] of ['Like', 'Dislike', 'Reply'].entries()) await expect(names(1).nth(index)).toHaveAccessibleName(label);
+  // The reader's own comment has a button to delete it.
+  for (const [index, label] of ['Delete', 'Like', 'Dislike', 'Reply'].entries()) await expect(names(2).nth(index)).toHaveAccessibleName(label);
+  await expect(page.locator('#tcomment').getByRole('textbox', { name: 'Your comment' })).toHaveCount(1);
+  await names(1).nth(2).click();
+  await expect(page.locator('#tcomment').getByRole('textbox', { name: 'Your comment' })).toHaveCount(2);
+  // The page sets the Japanese translation of Twikoo, which labels the fields.
+  await expect(page.locator('#tcomment input[name="nick"]').first()).toHaveAccessibleName('名前');
+  const { violations } = await new AxeBuilder({ page }).include('#tcomment').withRules(['button-name', 'label', 'link-name']).analyze();
+  expect(violations.flatMap(violation => violation.nodes.map(node => node.html))).toEqual([]);
+
+  dislike = 'false';
+  await page.reload();
+  await expect(page.locator('#tcomment .tk-comment')).toHaveCount(3);
+  await expect(names(0)).toHaveCount(2);
+  for (const [index, label] of ['Like 2', 'Reply 1'].entries()) await expect(names(0).nth(index)).toHaveAccessibleName(label);
+  for (const [index, label] of ['Delete', 'Like', 'Reply'].entries()) await expect(names(2).nth(index)).toHaveAccessibleName(label);
+});
+
 for (const [name, counter, shown] of [
   ['shows the page views', { data: {}, time: 1234, updated: 1 }, '1,234'],
   ['shows 0 page views on the first visit', { data: {}, time: 0, updated: 1 }, '0'],

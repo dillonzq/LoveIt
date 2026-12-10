@@ -79,6 +79,21 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "আপনার মন্তব্য"
+
+[twikooLike]
+other = "পছন্দ"
+
+[twikooDislike]
+other = "অপছন্দ"
+
+[twikooReply]
+other = "উত্তর দিন"
+
+[twikooDelete]
+other = "মুছুন"
+
 [mastodonPrompt]
 other = "মন্তব্য করতে Mastodon বা অন্য কোনো ফেডিভার্স অ্যাকাউন্ট থেকে {{ .Post }} উত্তর দিন।"
 

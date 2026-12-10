@@ -154,6 +154,8 @@
                 {{- end -}}
                 {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
                 {{- $config := dict "el" "#tcomment" "envId" $envId "lang" ($twikoo.lang | default (T "twikooLang")) -}}
+                {{- /* The names that assets/js/features/comment/twikoo.js gives the controls of Twikoo. */ -}}
+                {{- $config = dict "comment" (T "twikooComment") "like" (T "twikooLike") "dislike" (T "twikooDislike") "reply" (T "twikooReply") "delete" (T "twikooDelete") | dict "labels" | merge $config -}}
                 {{- /* Twikoo imports the translations other than English and Simplified Chinese from "<localeBaseUrl>/locales/<lang>.js". */ -}}
                 {{- /* The script is a path, a URL or a script tag (as the CDN data files allow), whose src is used. */ -}}
                 {{- $tag := strings.HasPrefix $source "<script" -}}

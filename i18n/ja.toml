@@ -77,6 +77,21 @@ other = "jp"
 [twikooLang]
 other = "ja-JP"
 
+[twikooComment]
+other = "コメント"
+
+[twikooLike]
+other = "高評価"
+
+[twikooDislike]
+other = "低評価"
+
+[twikooReply]
+other = "返信"
+
+[twikooDelete]
+other = "削除"
+
 [mastodonPrompt]
 other = "Mastodon などの Fediverse アカウントから{{ .Post }}に返信すると、コメントできます。"
 

@@ -78,6 +78,21 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "Din kommentar"
+
+[twikooLike]
+other = "Gilla"
+
+[twikooDislike]
+other = "Ogilla"
+
+[twikooReply]
+other = "Svara"
+
+[twikooDelete]
+other = "Ta bort"
+
 [mastodonPrompt]
 other = "Svara på {{ .Post }} från ett Mastodon-konto eller ett annat Fediverse-konto för att kommentera."
 

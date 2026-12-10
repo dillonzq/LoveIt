@@ -78,6 +78,21 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "మీ వ్యాఖ్య"
+
+[twikooLike]
+other = "ఇష్టం"
+
+[twikooDislike]
+other = "అయిష్టం"
+
+[twikooReply]
+other = "ప్రత్యుత్తరం"
+
+[twikooDelete]
+other = "తొలగించు"
+
 [mastodonPrompt]
 other = "వ్యాఖ్యానించడానికి Mastodon లేదా మరొక ఫెడివర్స్ ఖాతా నుండి {{ .Post }} ప్రత్యుత్తరం ఇవ్వండి."
 

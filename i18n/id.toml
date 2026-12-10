@@ -78,6 +78,21 @@ other = "id"
 [twikooLang]
 other = "id-ID"
 
+[twikooComment]
+other = "Komentar Anda"
+
+[twikooLike]
+other = "Suka"
+
+[twikooDislike]
+other = "Tidak suka"
+
+[twikooReply]
+other = "Balas"
+
+[twikooDelete]
+other = "Hapus"
+
 [mastodonPrompt]
 other = "Balas {{ .Post }} dari akun Mastodon atau akun Fediverse lainnya untuk berkomentar."
 

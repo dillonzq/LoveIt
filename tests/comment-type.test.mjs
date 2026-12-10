@@ -166,19 +166,21 @@ test('the old ways still work until the removal: enable: false in the front matt
 
 test('Valine, which is removed, warns and shows no comments', () => {
   const valine = `${options}\n[params.page.comment.valine]\nappId = "id"\nappKey = "key"\nvisitor = true`;
-  const site = build('valine', 'enable = true\ntype = "valine"', {
-    first: '',
-    second: 'comment:\n  type: valine\n',
-    typed: 'comment:\n  type: giscus\n',
-    hidden: 'comment: false\n',
-  }, valine);
-  assert.equal(count(site.output, "'loveit-comment-valine'"), 1, site.output);
-  assert.doesNotMatch(site.output, /loveit-comment-type/);
-  for (const page of ['first', 'second', 'hidden']) {
-    assert.doesNotMatch(site.html(page), /id="?comments"?|leancloud|valine/i, page);
-    assert.deepEqual(systems(site.html(page)), { containers: [], config: [] }, page);
+  const typed = 'comment:\n  type: giscus\n';
+  const hidden = 'comment: false\n';
+  for (const [name, type, pages] of [
+    ['valine-site', 'valine', { first: '', second: '', typed, hidden }],
+    ['valine-page', 'giscus', { first: 'comment:\n  type: valine\n', second: 'comment:\n  type: valine\n', typed, hidden }],
+  ]) {
+    const { output, html } = build(name, `enable = true\ntype = "${type}"`, pages, valine);
+    assert.equal(count(output, "'loveit-comment-valine'"), 1, output);
+    assert.doesNotMatch(output, /loveit-comment-type/);
+    for (const page of ['first', 'second', 'hidden']) {
+      assert.doesNotMatch(html(page), /id="?comments"?|leancloud|valine/i, `${name} ${page}`);
+      assert.deepEqual(systems(html(page)), { containers: [], config: [] }, `${name} ${page}`);
+    }
+    assert.deepEqual(systems(html('typed')), { containers: ['giscus'], config: ['giscus'] }, name);
   }
-  assert.deepEqual(systems(site.html('typed')), { containers: ['giscus'], config: ['giscus'] });
 
   // Its deprecated enable shows nothing either, and gives way to another comment system that is on.
   const legacy = valine.replace('[params.page.comment.valine]', '[params.page.comment.valine]\nenable = true');

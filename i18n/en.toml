@@ -77,6 +77,21 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "Your comment"
+
+[twikooLike]
+other = "Like"
+
+[twikooDislike]
+other = "Dislike"
+
+[twikooReply]
+other = "Reply"
+
+[twikooDelete]
+other = "Delete"
+
 [mastodonPrompt]
 other = "Reply to {{ .Post }} from a Mastodon or other Fediverse account to comment."
 

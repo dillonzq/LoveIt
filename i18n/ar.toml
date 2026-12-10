@@ -78,6 +78,21 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "تعليقك"
+
+[twikooLike]
+other = "أعجبني"
+
+[twikooDislike]
+other = "لم يعجبني"
+
+[twikooReply]
+other = "رد"
+
+[twikooDelete]
+other = "حذف"
+
 [mastodonPrompt]
 other = "للتعليق، ردّ على {{ .Post }} من حساب Mastodon أو حساب آخر في الفديفرس."
 

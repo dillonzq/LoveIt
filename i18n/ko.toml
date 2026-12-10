@@ -78,6 +78,21 @@ other = "ko"
 [twikooLang]
 other = "ko-KR"
 
+[twikooComment]
+other = "댓글"
+
+[twikooLike]
+other = "좋아요"
+
+[twikooDislike]
+other = "싫어요"
+
+[twikooReply]
+other = "답글"
+
+[twikooDelete]
+other = "삭제"
+
 [mastodonPrompt]
 other = "Mastodon 또는 다른 연합우주 계정으로 {{ .Post }}에 답글을 달면 댓글이 됩니다."
 

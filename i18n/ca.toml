@@ -78,6 +78,21 @@ other = "en"
 [twikooLang]
 other = "en"
 
+[twikooComment]
+other = "El teu comentari"
+
+[twikooLike]
+other = "M'agrada"
+
+[twikooDislike]
+other = "No m'agrada"
+
+[twikooReply]
+other = "Respon"
+
+[twikooDelete]
+other = "Suprimeix"
+
 [mastodonPrompt]
 other = "Respon a {{ .Post }} des d’un compte de Mastodon o d’un altre servidor del Fedivers per comentar."
 
