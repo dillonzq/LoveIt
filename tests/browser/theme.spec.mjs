@@ -1440,16 +1440,25 @@ for (const [name, counter, shown] of [
       }
       route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(result) });
     });
+    // Keeps the promise of twikoo.init, which the theme waits for before it shows the count.
+    await page.addInitScript(() => {
+      let client;
+      Object.defineProperty(window, 'twikoo', {
+        set: value => { client = value; },
+        get: () => client && { ...client, init: options => (window.twikooReady = client.init(options)) },
+      });
+    });
     await page.goto('http://loveit.test/fuse/blog/twikoo/');
     await expect(page.locator('#tcomment .tk-submit')).toBeVisible();
     const views = page.locator('.post-meta .twikoo-pageview');
-    await expect.poll(() => counted).toEqual(['/fuse/blog/twikoo/']);
+    await page.waitForFunction(() => Boolean(window.twikooReady));
+    await page.evaluate(() => window.twikooReady.then(() => {}));
+    expect(counted).toEqual(['/fuse/blog/twikoo/']);
     if (shown) {
       await expect(views).toBeVisible();
       await expect(views.locator('[data-count]')).toHaveText(shown);
       await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);
     } else {
-      await page.waitForTimeout(500);
       await expect(views).toBeHidden();
     }
     expect(errors).toEqual([]);
