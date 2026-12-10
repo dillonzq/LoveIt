@@ -93,6 +93,9 @@ other = "Balas"
 [twikooDelete]
 other = "Hapus"
 
+[twikooMarkdown]
+other = "Mendukung Markdown"
+
 [mastodonPrompt]
 other = "Balas {{ .Post }} dari akun Mastodon atau akun Fediverse lainnya untuk berkomentar."
 

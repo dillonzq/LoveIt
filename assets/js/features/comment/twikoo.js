@@ -13,7 +13,7 @@ const nameControls = (container, labels) => {
             const input = item.querySelector('input');
             if (input) name(input, item.querySelector('.tk-input-group__prepend')?.textContent.trim());
         });
-        container.querySelectorAll('a.__markdown').forEach(element => name(element, element.getAttribute('alt')));
+        container.querySelectorAll('a.__markdown').forEach(element => name(element, labels.markdown));
         container.querySelectorAll('.tk-action').forEach(action => {
             const buttons = [...action.querySelectorAll('.tk-action-link')];
             // "Delete", on the reader's own comments, comes before "Like": without it, Vue leaves a comment

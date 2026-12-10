@@ -93,6 +93,9 @@ other = "Răspunde"
 [twikooDelete]
 other = "Șterge"
 
+[twikooMarkdown]
+other = "Markdown este acceptat"
+
 [mastodonPrompt]
 other = "Răspunde la {{ .Post }} de pe un cont Mastodon sau de pe alt cont din Fediverse pentru a comenta."
 

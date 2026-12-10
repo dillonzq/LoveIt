@@ -93,6 +93,9 @@ other = "ప్రత్యుత్తరం"
 [twikooDelete]
 other = "తొలగించు"
 
+[twikooMarkdown]
+other = "Markdown కు మద్దతు ఉంది"
+
 [mastodonPrompt]
 other = "వ్యాఖ్యానించడానికి Mastodon లేదా మరొక ఫెడివర్స్ ఖాతా నుండి {{ .Post }} ప్రత్యుత్తరం ఇవ్వండి."
 

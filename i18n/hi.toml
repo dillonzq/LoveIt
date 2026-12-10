@@ -93,6 +93,9 @@ other = "उत्तर दें"
 [twikooDelete]
 other = "हटाएं"
 
+[twikooMarkdown]
+other = "Markdown समर्थित है"
+
 [mastodonPrompt]
 other = "टिप्पणी करने के लिए Mastodon या किसी अन्य फ़ेडिवर्स खाते से {{ .Post }} का जवाब दें।"
 

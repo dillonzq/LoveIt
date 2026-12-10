@@ -93,6 +93,9 @@ other = "Antworten"
 [twikooDelete]
 other = "Löschen"
 
+[twikooMarkdown]
+other = "Markdown wird unterstützt"
+
 [mastodonPrompt]
 other = "Antworte mit einem Mastodon- oder anderen Fediverse-Konto auf {{ .Post }}, um zu kommentieren."
 

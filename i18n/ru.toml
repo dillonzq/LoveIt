@@ -93,6 +93,9 @@ other = "Ответить"
 [twikooDelete]
 other = "Удалить"
 
+[twikooMarkdown]
+other = "Поддерживается Markdown"
+
 [mastodonPrompt]
 other = "Ответьте на {{ .Post }} из аккаунта Mastodon или другого сервера Федиверса, чтобы оставить комментарий."
 

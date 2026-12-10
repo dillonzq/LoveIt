@@ -93,6 +93,9 @@ other = "Répondre"
 [twikooDelete]
 other = "Supprimer"
 
+[twikooMarkdown]
+other = "Markdown est pris en charge"
+
 [mastodonPrompt]
 other = "Répondez à {{ .Post }} depuis un compte Mastodon ou d’un autre serveur du Fédivers pour commenter."
 

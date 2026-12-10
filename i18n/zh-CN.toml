@@ -93,6 +93,9 @@ other = "回复"
 [twikooDelete]
 other = "删除"
 
+[twikooMarkdown]
+other = "支持 Markdown"
+
 [mastodonPrompt]
 other = "使用 Mastodon 或其他联邦宇宙账号回复{{ .Post }}即可发表评论。"
 

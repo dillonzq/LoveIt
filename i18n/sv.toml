@@ -93,6 +93,9 @@ other = "Svara"
 [twikooDelete]
 other = "Ta bort"
 
+[twikooMarkdown]
+other = "Markdown stöds"
+
 [mastodonPrompt]
 other = "Svara på {{ .Post }} från ett Mastodon-konto eller ett annat Fediverse-konto för att kommentera."
 

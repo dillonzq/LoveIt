@@ -93,6 +93,9 @@ other = "Одговори"
 [twikooDelete]
 other = "Обриши"
 
+[twikooMarkdown]
+other = "Подржан је Markdown"
+
 [mastodonPrompt]
 other = "Одговорите на {{ .Post }} са Mastodon налога или другог налога на Федиверсу да бисте коментарисали."
 

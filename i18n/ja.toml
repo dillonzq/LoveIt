@@ -92,6 +92,9 @@ other = "返信"
 [twikooDelete]
 other = "削除"
 
+[twikooMarkdown]
+other = "Markdown に対応しています"
+
 [mastodonPrompt]
 other = "Mastodon などの Fediverse アカウントから{{ .Post }}に返信すると、コメントできます。"
 

@@ -92,6 +92,9 @@ other = "Reply"
 [twikooDelete]
 other = "Delete"
 
+[twikooMarkdown]
+other = "Markdown is supported"
+
 [mastodonPrompt]
 other = "Reply to {{ .Post }} from a Mastodon or other Fediverse account to comment."
 

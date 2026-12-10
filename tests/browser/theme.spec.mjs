@@ -1417,6 +1417,7 @@ test('Twikoo controls have accessible names, also in reply forms', async ({ page
   await expect(page.locator('#tcomment').getByRole('textbox', { name: 'Your comment' })).toHaveCount(1);
   await names(1).nth(2).click();
   await expect(page.locator('#tcomment').getByRole('textbox', { name: 'Your comment' })).toHaveCount(2);
+  await expect(page.locator('#tcomment').getByRole('link', { name: 'Markdown is supported' })).toHaveCount(2);
   // The page sets the Japanese translation of Twikoo, which labels the fields.
   await expect(page.locator('#tcomment input[name="nick"]').first()).toHaveAccessibleName('名前');
   const { violations } = await new AxeBuilder({ page }).include('#tcomment').withRules(['button-name', 'label', 'link-name']).analyze();

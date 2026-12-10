@@ -93,6 +93,9 @@ other = "ตอบกลับ"
 [twikooDelete]
 other = "ลบ"
 
+[twikooMarkdown]
+other = "รองรับ Markdown"
+
 [mastodonPrompt]
 other = "ตอบกลับ{{ .Post }}จากบัญชี Mastodon หรือบัญชีเฟดิเวิร์สอื่นเพื่อแสดงความคิดเห็น"
 

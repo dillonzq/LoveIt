@@ -93,6 +93,9 @@ other = "Responder"
 [twikooDelete]
 other = "Excluir"
 
+[twikooMarkdown]
+other = "Suporta Markdown"
+
 [mastodonPrompt]
 other = "Responda a {{ .Post }} com uma conta do Mastodon ou de outro servidor do Fediverso para comentar."
 
