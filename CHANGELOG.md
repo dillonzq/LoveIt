@@ -305,10 +305,11 @@ This file starts at 0.4.0. Older releases are described on the
   [Comments plugin](https://developers.facebook.com/docs/plugins/comments/)
   on February 10, 2026, and it shows nothing on other websites since then. A
   page with `type = "facebook"` shows no comments, and the build warns
-  (`loveit-comment-facebook`). Set `params.page.comment.type` to another
-  comment system. The options under `params.page.comment.facebook` and the
-  `facebookLanguageCode` translation key are gone; sites that set them need
-  to drop them.
+  (`loveit-comment-facebook`). Set `params.page.comment.type`, and
+  `comment.type` in the front matter of pages that set it to `facebook`, to
+  another comment system. The options under `params.page.comment.facebook`
+  and the `facebookLanguageCode` translation key are gone; sites that set
+  them need to drop them.
 - Lunr.js, with its language files, the Japanese and Thai segmenters and the
   Chinese segmentit build (`assets/lib/lunr`), the `lunrJS` entry of the CDN
   data files and the `lunrLanguageCode`, `lunrLanguageLib` and
