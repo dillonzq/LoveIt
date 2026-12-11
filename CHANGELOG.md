@@ -267,6 +267,9 @@ This file starts at 0.4.0. Older releases are described on the
   `prefers-color-scheme` follow the theme of the site in browsers that
   support it.
 - Pages are printed in the light theme, also while the site is dark.
+- The AngelList social link is now Wellfound, the new name of the service, and
+  links to `wellfound.com`: set `params.social.Wellfound`. The old
+  `params.social.Angellist` shows the same link.
 
 ### Deprecated
 
@@ -293,6 +296,9 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Removed
 
+- The Skype and Vine social links, because both services shut down.
+  `params.social.Skype` and `params.social.Vine` show no link and warn until
+  0.5.0; remove them.
 - The Valine comment system: LeanCloud, which stores its comments, shuts down
   on January 12, 2027. A page with `type = "valine"` shows no comments and no
   page views, and the build warns (`loveit-comment-valine`). Export your
@@ -338,6 +344,12 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Fixed
 
+- The SlideShare social link is named `Slideshare` in the configuration that
+  the theme ships and documents, which said `Slidershare`. That name never
+  worked; sites that copied it need to rename it. The link now goes to
+  `www.slideshare.net`.
+- The TikTok social link goes to the profile of `params.social.TikTok`, the
+  user name without the `@`, instead of to the TikTok home page.
 - giscus comments without a `lang` are shown in the language of the page:
   they read the `valineLang` translation key instead of `giscusLang`, so
   German, Spanish, French, Korean, Russian and other pages showed them in

@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
+
+const { binary } = await getHugo();
+const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-social-'));
+test.after(() => rmSync(temporary, { recursive: true, force: true }));
+
+// The links of the home profile, by title.
+function links(name, social, ...args) {
+  const directory = path.join(temporary, name);
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(path.join(directory, 'hugo.toml'), [
+    'baseURL = "https://example.org/"',
+    `themesDir = ${JSON.stringify(path.dirname(path.resolve(root)))}`,
+    `theme = ${JSON.stringify(path.basename(path.resolve(root)))}`,
+    '[params.home.profile]\nenable = true\nsocial = true',
+    '[params.social]',
+    ...social,
+  ].join('\n'));
+  const result = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', ...args], {
+    cwd: directory, env: toolEnv, encoding: 'utf8',
+  });
+  const output = `${result.stdout}\n${result.stderr}`;
+  assert.equal(result.status, 0, output);
+  const html = readFileSync(path.join(directory, 'public/index.html'), 'utf8').match(/<div class="?links"?>(.*?)<\/div>/s)[1];
+  const all = [...html.matchAll(/<a href="([^"]*)" title="([^"]*)"[^>]*>(.*?)<\/a>/gs)];
+  // No link is missed for having no title.
+  assert.equal(all.length, html.split('<a ').length - 1, html);
+  for (const [, , title, icon] of all) assert.match(icon, /<(svg|img|i) /, title);
+  return { output, links: all.map(([, href, title]) => [title, href]) };
+}
+
+test('social links go to the profile of the configured ID', () => {
+  const result = links('ids', [
+    'Wellfound = "someone"',
+    'Slideshare = "someone"',
+    'TikTok = "someone"',
+  ], '--panicOnWarning');
+  assert.deepEqual(result.links, [
+    ['Wellfound', 'https://wellfound.com/someone'],
+    ['SlideShare', 'https://www.slideshare.net/someone'],
+    ['TikTok', 'https://www.tiktok.com/@someone'],
+  ]);
+});
+
+test('the old AngelList key shows the Wellfound link, and a URL is kept', () => {
+  const result = links('aliases', [
+    'Angellist = "u/someone"',
+    'TikTok = { url = "https://www.tiktok.com/@else" }',
+  ], '--panicOnWarning');
+  assert.deepEqual(result.links, [
+    ['Wellfound', 'https://wellfound.com/u/someone'],
+    ['TikTok', 'https://www.tiktok.com/@else'],
+  ]);
+});
+
+test('Skype and Vine, whose services shut down, warn and show no link', () => {
+  const result = links('removed', ['GitHub = "someone"', 'Skype = "someone"', 'Vine = { id = "someone", weight = 1 }']);
+  assert.deepEqual(result.links, [['GitHub', 'https://github.com/someone']]);
+  for (const key of ['skype', 'vine']) {
+    assert.equal(result.output.split(`'loveit-deprecated-params-social-${key}'`).length - 1, 1, result.output);
+  }
+
+  // Empty values, as in the configurations of earlier versions, do not warn.
+  links('empty', ['GitHub = "someone"', 'Skype = ""', 'Vine = ""'], '--panicOnWarning');
+});
