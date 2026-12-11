@@ -747,7 +747,7 @@ enableEmoji = true
     [params.page.comment]
       enable = false
       # {{< version 0.4.3 >}} the comment system of the pages, see "One comment system per page" below
-      # one of "disqus", "gitalk", "telegram", "commento", "utterances",
+      # one of "disqus", "gitalk", "telegram", "utterances",
       # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; no comments are shown when empty
       # (until 0.5.0, the first comment system with the deprecated enable on is shown)
       type = ""
@@ -771,9 +771,6 @@ enableEmoji = true
         colorful = true
         dislikes = false
         outlined = false
-      # {{< version 0.2.0 >}} {{< link "https://gitlab.com/commento/commento" "Commento" >}} comment config
-      # the hosted Commento script no longer serves Commento, see "Notes about comment systems" below
-      [params.page.comment.commento]
       # {{< version 0.2.5 >}} {{< link "https://utteranc.es/" "utterances" >}} comment config
       [params.page.comment.utterances]
         # owner/repo
@@ -1083,17 +1080,10 @@ and the theme has no option to change this proxy.
 The [Gitalk repository](https://github.com/gitalk/gitalk) now marks the 1.x line as end-of-life.
 If you keep Gitalk, use an OAuth App that is only used for these comments.
 
-**Commento**: the theme loads the hosted Commento script from `https://cdn.commento.io/js/commento.js`
-and has no option for a self-hosted Commento server.
-Users [reported commento.io down](https://news.ycombinator.com/item?id=46196323) in December 2025,
-and on November 26, 2026 a request for `https://commento.io/` or for the script URL above
-was redirected to an unrelated third-party page (or answered with HTTP 404) instead of serving Commento.
-Do not enable this option, because the browser would load a script from a domain
-that no longer serves Commento.
-The [open source code](https://gitlab.com/commento/commento) has had no commits since February 2021.
-If you run your own Commento server, this option cannot be pointed at it.
-[Comentario](https://comentario.app/), a maintained fork of Commento that can import Commento's comments,
-is supported with `params.page.comment.comentario` (see "Comentario comments" below).
+**Commento**: {{< version 0.4.3 changed >}} the theme no longer includes Commento, and its `type = "commento"` shows no comments and prints a build warning.
+The theme loaded its script from commento.io, which no longer provides the service.
+[Comentario](https://comentario.app/), a maintained fork of Commento (see "Comentario comments" below),
+and [Remark42](https://remark42.com/) (see "Remark42 comments" below) can import the comments of Commento.
 
 **Valine**: {{< version 0.4.3 changed >}} the theme no longer includes Valine, and its `type = "valine"` shows no comments and prints a build warning.
 Valine stores its comments in a [LeanCloud](https://docs.leancloud.cn/) app,
@@ -1767,7 +1757,7 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
-| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). Valine and Facebook comments were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
+| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
 | `params.page.authorLink`, `authorLink` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `link`, such as `params.authors.alice.link`, and set `author: alice` in the front matter. That `link` resolves against `baseURL`, not the page: write a page-relative `authorLink`, such as `profile/`, as a path relative to the site root without a leading slash, such as `posts/example/profile/`, so that it keeps the path of `baseURL`, or as a URL. Until then, `authorLink` is still the link of the one author of the page, resolved against the page; it is ignored on a page with `authors`. The front matter key warns with the ID `loveit-deprecated-front-matter-authorlink`. |
 | `params.page.authorAvatar`, `authorAvatar` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `avatar`, such as `params.authors.alice.avatar`, and set `author: alice` in the front matter. That `avatar` is not looked up in the page resources: move an avatar of a page bundle under `assets/` or `static/` and write its path there, or use a URL. Until then, `authorAvatar` in the front matter is still the avatar of the one author of the page; it is ignored on a page with `authors`, and in the site configuration it has no effect. The front matter key warns with the ID `loveit-deprecated-front-matter-authoravatar`. |

@@ -1,7 +1,7 @@
 {{- /* The comment configuration of a page: params.page.comment with the "comment" front matter over it, */ -}}
 {{- /* where "type" is the one comment system the page shows, or "" when it shows none. */ -}}
 {{- /* Front matter "comment: true" shows the comments of the site on the page, and "comment: false" hides them. */ -}}
-{{- $names := slice "disqus" "gitalk" "telegram" "commento" "utterances" "giscus" "waline" "twikoo" "mastodon" "comentario" "remark42" -}}
+{{- $names := slice "disqus" "gitalk" "telegram" "utterances" "giscus" "waline" "twikoo" "mastodon" "comentario" "remark42" -}}
 {{- /* Removed in 0.4.3: the service behind each of these shuts down, or has shut down. A page that uses one shows */ -}}
 {{- /* no comments and warns. */ -}}
 {{- $removed := dict
@@ -18,6 +18,13 @@
         "nameZH" "Facebook 评论"
         "why" "Meta discontinued them on February 10, 2026"
         "whyZH" " Meta 已于 2026 年 2 月 10 日停用它"
+    )
+    "commento" (dict
+        "name" "Commento"
+        "nameZH" "Commento"
+        "why" "commento.io no longer provides the service"
+        "whyZH" " commento.io 已不再提供服务"
+        "instead" (slice "comentario" "remark42")
     )
 -}}
 {{- $site := .Site.Params.page.comment | default dict -}}
@@ -95,9 +102,11 @@
 {{- end -}}
 
 {{- with index $removed $type -}}
+    {{- $instead := .instead | default (slice "twikoo" "waline") -}}
     {{- warnidf (printf "loveit-comment-%v" $type)
-        "LoveIt: the theme no longer includes %v (removed in v0.4.3), because %v. No comments are shown where params.page.comment.type (or \"comment.type\" in the front matter) is %q: %vset it to another comment system, such as \"twikoo\" or \"waline\".\nLoveIt: 主题不再包含 %v (已于 v0.4.3 移除), 因为%v. params.page.comment.type (或前置参数中的 \"comment.type\") 为 %q 的页面不显示评论: 请%v将其设为其他评论系统, 例如 \"twikoo\" 或 \"waline\".\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#site-configuration\n"
-        .name .why $type (.todo | default "") .nameZH .whyZH $type (.todoZH | default "")
+        "LoveIt: the theme no longer includes %v (removed in v0.4.3), because %v. No comments are shown where params.page.comment.type (or \"comment.type\" in the front matter) is %q: %vset it to another comment system, such as %q or %q.\nLoveIt: 主题不再包含 %v (已于 v0.4.3 移除), 因为%v. params.page.comment.type (或前置参数中的 \"comment.type\") 为 %q 的页面不显示评论: 请%v将其设为其他评论系统, 例如 %q 或 %q.\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#site-configuration\n"
+        .name .why $type (.todo | default "") (index $instead 0) (index $instead 1)
+        .nameZH .whyZH $type (.todoZH | default "") (index $instead 0) (index $instead 1)
     -}}
     {{- $type = "" -}}
 {{- end -}}

@@ -50,7 +50,7 @@ function build(name, comment, pages, systemOptions = options, language = 'en') {
 const config = html => JSON.parse(html.match(/window\.config=(\{.*?\});/s)[1]);
 // The comment systems on a page: their containers, and those that get a configuration.
 const systems = html => ({
-  containers: [...html.matchAll(/<div id="?(disqus_thread|gitalk|telegram-comments|commento|utterances|giscus|waline|tcomment|mastodon|comentario|remark42)"? class="?comment"?/g)].map(match => match[1]),
+  containers: [...html.matchAll(/<div id="?(disqus_thread|gitalk|telegram-comments|utterances|giscus|waline|tcomment|mastodon|comentario|remark42)"? class="?comment"?/g)].map(match => match[1]),
   config: Object.keys(config(html).comment ?? {}),
 });
 const count = (text, search) => text.split(search).length - 1;
@@ -168,8 +168,9 @@ const removed = {
   valine: { name: 'Valine', options: 'appId = "id"\nappKey = "key"\nvisitor = true', traces: /id="?comments"?|leancloud|valine/i },
   // The share buttons of a page link to Facebook too.
   facebook: { name: 'Facebook comments', options: 'appId = "id"\nwidth = "100%"\nnumPosts = 10', traces: /id="?comments"?|fb-root|fb-comments|connect\.facebook\.net/i },
+  commento: { name: 'Commento', options: '', instead: ['comentario', 'remark42'], traces: /id="?comments"?|commento/i },
 };
-for (const [system, { name: label, options: systemOptions, traces }] of Object.entries(removed)) {
+for (const [system, { name: label, options: systemOptions, instead = ['twikoo', 'waline'], traces }] of Object.entries(removed)) {
   test(`${label}, removed from the theme, warns and shows no comments`, () => {
     const configured = `${options}\n[params.page.comment.${system}]\n${systemOptions}`;
     const typed = 'comment:\n  type: giscus\n';
@@ -181,6 +182,7 @@ for (const [system, { name: label, options: systemOptions, traces }] of Object.e
       const { output, html } = build(name, `enable = true\ntype = "${type}"`, pages, configured);
       assert.equal(count(output, `'loveit-comment-${system}'`), 1, output);
       assert.match(output, new RegExp(`the theme no longer includes ${label} \\(removed in v0\\.4\\.3\\)`));
+      assert.match(output, new RegExp(`such as "${instead[0]}" or "${instead[1]}"\\.`));
       assert.doesNotMatch(output, /%!|loveit-comment-type/);
       for (const page of ['first', 'second', 'hidden']) {
         assert.doesNotMatch(html(page), traces, `${name} ${page}`);

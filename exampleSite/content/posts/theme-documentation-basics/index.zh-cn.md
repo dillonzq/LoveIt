@@ -746,7 +746,7 @@ enableEmoji = true
     [params.page.comment]
       enable = false
       # {{< version 0.4.3 >}} 页面使用的评论系统, 见下文 "每个页面一个评论系统"
-      # 可选 "disqus", "gitalk", "telegram", "commento", "utterances",
+      # 可选 "disqus", "gitalk", "telegram", "utterances",
       # "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
       # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = ""
@@ -770,9 +770,6 @@ enableEmoji = true
         colorful = true
         dislikes = false
         outlined = false
-      # {{< version 0.2.0 >}} {{< link "https://gitlab.com/commento/commento" "Commento" >}} 评论系统设置
-      # Commento 托管服务的脚本地址已不再提供 Commento, 参见下文的 "关于评论系统"
-      [params.page.comment.commento]
       # {{< version 0.2.5 >}} {{< link "https://utteranc.es/" "utterances" >}} 评论系统设置
       [params.page.comment.utterances]
         # owner/repo
@@ -1082,16 +1079,10 @@ enableEmoji = true
 [Gitalk 仓库](https://github.com/gitalk/gitalk) 现已将 1.x 版本标记为停止维护 (end-of-life).
 如果继续使用 Gitalk, 请使用一个仅用于这些评论的 OAuth App.
 
-**Commento**: 主题从 `https://cdn.commento.io/js/commento.js` 加载 Commento 托管服务的脚本,
-并且没有提供使用自托管 Commento 服务器的选项.
-用户在 2025 年 12 月[报告 commento.io 无法访问](https://news.ycombinator.com/item?id=46196323),
-而在 2026 年 11 月 26 日, 请求 `https://commento.io/` 或上面的脚本地址时,
-会被重定向到一个无关的第三方页面 (或返回 HTTP 404), 而不是提供 Commento 服务.
-请不要启用此选项, 否则浏览器会从一个已不再提供 Commento 的域名加载脚本.
-[开源代码](https://gitlab.com/commento/commento) 自 2021 年 2 月以来没有新的提交.
-如果你运行自己的 Commento 服务器, 此选项也无法指向它.
-[Comentario](https://comentario.app/) 是 Commento 的一个仍在维护的分支, 可以导入 Commento 的评论,
-主题通过 `params.page.comment.comentario` 支持它 (见下文 "Comentario 评论").
+**Commento**: {{< version 0.4.3 changed >}} 主题不再包含 Commento, `type = "commento"` 不显示评论, 构建时会输出警告.
+主题此前从 commento.io 加载它的脚本, 而该网站已不再提供服务.
+Commento 的一个仍在维护的分支 [Comentario](https://comentario.app/) (见下文 "Comentario 评论")
+和 [Remark42](https://remark42.com/) (见下文 "Remark42 评论") 可以导入 Commento 的评论.
 
 **Valine**: {{< version 0.4.3 changed >}} 主题不再包含 Valine, `type = "valine"` 不显示评论, 构建时会输出警告.
 Valine 把评论存储在 [LeanCloud](https://docs.leancloud.cn/) 应用中,
@@ -1760,7 +1751,7 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 Polyfill 服务, 主题支持的浏览器也不需要它. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
-| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). Valine 和 Facebook 评论已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
+| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
 | `params.page.authorLink`, 前置参数中的 `authorLink` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `link`, 例如 `params.authors.alice.link`, 并在前置参数中设置 `author: alice`. 该 `link` 相对于 `baseURL` 而不是页面解析: 相对于页面的 `authorLink` (例如 `profile/`) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 `posts/example/profile/`), 以保留 `baseURL` 的路径, 或者 URL. 在此之前, `authorLink` 仍是页面唯一作者的链接, 相对于页面解析; 设置了 `authors` 的页面会忽略它. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authorlink` 警告. |
 | `params.page.authorAvatar`, 前置参数中的 `authorAvatar` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `avatar`, 例如 `params.authors.alice.avatar`, 并在前置参数中设置 `author: alice`. 该 `avatar` 不会在页面资源中查找: 请将页面包中的头像移到 `assets/` 或 `static/` 下并写其路径, 或者使用 URL. 在此之前, 前置参数中的 `authorAvatar` 仍是页面唯一作者的头像; 设置了 `authors` 的页面会忽略它, 它在网站配置中不起作用. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authoravatar` 警告. |

@@ -60,7 +60,6 @@ math:
 * :(far fa-comment): **Disqus** comment system supported by [Disqus](https://disqus.com)
 * :(far fa-comment-dots): **Gitalk** comment system supported by [Gitalk](https://github.com/gitalk/gitalk)
 * :(fas fa-comment): **Telegram comments** system supported by [Comments](https://comments.app/)
-* :(fas fa-comment-dots): **Commento** comment system supported by [Commento](https://commento.io/)
 * :(fas fa-comment-alt): **utterances** comment system supported by [utterances](https://utteranc.es/)
 * :(fas fa-comments): **giscus** comment system supported by [giscus](https://giscus.app/)
 * :(far fa-comment-dots): **Waline** comment system supported by [Waline](https://waline.js.org/)
