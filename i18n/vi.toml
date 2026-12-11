@@ -66,9 +66,6 @@ other = "Cung cấp bởi {{ .Hugo }} | Chủ đề - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[facebookLanguageCode]
-other = "vi"
-
 [giscusLang]
 other = "vi"
 

@@ -66,9 +66,6 @@ other = "Napędzany przez {{ .Hugo }} | Szablon - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[facebookLanguageCode]
-other = "pl"
-
 [giscusLang]
 other = "pl"
 

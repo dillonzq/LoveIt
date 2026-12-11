@@ -50,7 +50,7 @@ function build(name, comment, pages, systemOptions = options, language = 'en') {
 const config = html => JSON.parse(html.match(/window\.config=(\{.*?\});/s)[1]);
 // The comment systems on a page: their containers, and those that get a configuration.
 const systems = html => ({
-  containers: [...html.matchAll(/<div id="?(disqus_thread|gitalk|fb-root|telegram-comments|commento|utterances|giscus|waline|tcomment|mastodon|comentario|remark42)"? class="?comment"?/g)].map(match => match[1]),
+  containers: [...html.matchAll(/<div id="?(disqus_thread|gitalk|telegram-comments|commento|utterances|giscus|waline|tcomment|mastodon|comentario|remark42)"? class="?comment"?/g)].map(match => match[1]),
   config: Object.keys(config(html).comment ?? {}),
 });
 const count = (text, search) => text.split(search).length - 1;
@@ -164,39 +164,47 @@ test('the old ways still work until the removal: enable: false in the front matt
   assert.doesNotMatch(disabled.html('site'), /id="?comments"?/);
 });
 
-test('Valine, which is removed, warns and shows no comments', () => {
-  const valine = `${options}\n[params.page.comment.valine]\nappId = "id"\nappKey = "key"\nvisitor = true`;
-  const typed = 'comment:\n  type: giscus\n';
-  const hidden = 'comment: false\n';
-  for (const [name, type, pages] of [
-    ['valine-site', 'valine', { first: '', second: '', typed, hidden }],
-    ['valine-page', 'giscus', { first: 'comment:\n  type: valine\n', second: 'comment:\n  type: valine\n', typed, hidden }],
-  ]) {
-    const { output, html } = build(name, `enable = true\ntype = "${type}"`, pages, valine);
-    assert.equal(count(output, "'loveit-comment-valine'"), 1, output);
-    assert.doesNotMatch(output, /loveit-comment-type/);
-    for (const page of ['first', 'second', 'hidden']) {
-      assert.doesNotMatch(html(page), /id="?comments"?|leancloud|valine/i, `${name} ${page}`);
-      assert.deepEqual(systems(html(page)), { containers: [], config: [] }, `${name} ${page}`);
+const removed = {
+  valine: { name: 'Valine', options: 'appId = "id"\nappKey = "key"\nvisitor = true', traces: /id="?comments"?|leancloud|valine/i },
+  // The share buttons of a page link to Facebook too.
+  facebook: { name: 'Facebook comments', options: 'appId = "id"\nwidth = "100%"\nnumPosts = 10', traces: /id="?comments"?|fb-root|fb-comments|connect\.facebook\.net/i },
+};
+for (const [system, { name: label, options: systemOptions, traces }] of Object.entries(removed)) {
+  test(`${label}, removed from the theme, warns and shows no comments`, () => {
+    const configured = `${options}\n[params.page.comment.${system}]\n${systemOptions}`;
+    const typed = 'comment:\n  type: giscus\n';
+    const hidden = 'comment: false\n';
+    for (const [name, type, pages] of [
+      [`${system}-site`, system, { first: '', second: '', typed, hidden }],
+      [`${system}-page`, 'giscus', { first: `comment:\n  type: ${system}\n`, second: `comment:\n  type: ${system}\n`, typed, hidden }],
+    ]) {
+      const { output, html } = build(name, `enable = true\ntype = "${type}"`, pages, configured);
+      assert.equal(count(output, `'loveit-comment-${system}'`), 1, output);
+      assert.match(output, new RegExp(`the theme no longer includes ${label} \\(removed in v0\\.4\\.3\\)`));
+      assert.doesNotMatch(output, /%!|loveit-comment-type/);
+      for (const page of ['first', 'second', 'hidden']) {
+        assert.doesNotMatch(html(page), traces, `${name} ${page}`);
+        assert.deepEqual(systems(html(page)), { containers: [], config: [] }, `${name} ${page}`);
+      }
+      assert.deepEqual(systems(html('typed')), { containers: ['giscus'], config: ['giscus'] }, name);
     }
-    assert.deepEqual(systems(html('typed')), { containers: ['giscus'], config: ['giscus'] }, name);
-  }
 
-  // Its deprecated enable shows nothing either, and gives way to another comment system that is on.
-  const legacy = valine.replace('[params.page.comment.valine]', '[params.page.comment.valine]\nenable = true');
-  const alone = build('valine-legacy', 'enable = true', { site: '' }, legacy);
-  assert.equal(count(alone.output, "'loveit-deprecated-params-page-comment-valine-enable'"), 1, alone.output);
-  assert.match(alone.output, /the theme no longer includes Valine/);
-  assert.doesNotMatch(alone.html('site'), /id="?comments"?/);
-  const several = build('valine-several', 'enable = true', {
-    site: '',
-    page: 'comment:\n  valine:\n    enable: true\n',
-  }, legacy.replace('[params.page.comment.giscus]', '[params.page.comment.giscus]\nenable = true'));
-  assert.equal(count(several.output, "'loveit-deprecated-front-matter-comment-valine-enable'"), 1, several.output);
-  assert.match(several.output, /Remove it and set "comment\.type" to another comment system, because the theme no longer includes Valine\./);
-  assert.doesNotMatch(several.output, /loveit-comment-several/);
-  for (const page of ['site', 'page']) assert.deepEqual(systems(several.html(page)), { containers: ['giscus'], config: ['giscus'] }, page);
-});
+    // Its deprecated enable shows nothing either, and gives way to another comment system that is on.
+    const legacy = configured.replace(`[params.page.comment.${system}]`, '$&\nenable = true');
+    const alone = build(`${system}-legacy`, 'enable = true', { site: '' }, legacy);
+    assert.equal(count(alone.output, `'loveit-deprecated-params-page-comment-${system}-enable'`), 1, alone.output);
+    assert.match(alone.output, new RegExp(`the theme no longer includes ${label}`));
+    assert.doesNotMatch(alone.html('site'), /id="?comments"?/);
+    const several = build(`${system}-several`, 'enable = true', {
+      site: '',
+      page: `comment:\n  ${system}:\n    enable: true\n`,
+    }, legacy.replace('[params.page.comment.giscus]', '[params.page.comment.giscus]\nenable = true'));
+    assert.equal(count(several.output, `'loveit-deprecated-front-matter-comment-${system}-enable'`), 1, several.output);
+    assert.ok(several.output.includes(`Remove it and set "comment.type" to another comment system, because the theme no longer includes ${label}.`), several.output);
+    assert.doesNotMatch(several.output, /loveit-comment-several/);
+    for (const page of ['site', 'page']) assert.deepEqual(systems(several.html(page)), { containers: ['giscus'], config: ['giscus'] }, page);
+  });
+}
 
 test('giscus takes the language of the page, unless lang is set', () => {
   const { output, html } = build('giscus-lang', 'enable = true\ntype = "giscus"', { site: '', page: 'comment:\n  giscus:\n    lang: fr\n' }, options, 'de');

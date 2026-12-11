@@ -59,7 +59,6 @@ math:
 * :(fas fa-share-square): 支持多达 **30** 种网站分享
 * :(far fa-comment): 支持 **[Disqus](https://disqus.com)** 评论系统
 * :(far fa-comment-dots): 支持 **[Gitalk](https://github.com/gitalk/gitalk)** 评论系统
-* :(far fa-comments): 支持 **[Facebook comments](https://developers.facebook.com/docs/plugins/comments/)** 评论系统
 * :(fas fa-comment): 支持 **[Telegram comments](https://comments.app/)** 评论系统
 * :(fas fa-comment-dots): 支持 **[Commento](https://commento.io/)** 评论系统
 * :(fas fa-comment-alt): 支持 **[utterances](https://utteranc.es/)** 评论系统

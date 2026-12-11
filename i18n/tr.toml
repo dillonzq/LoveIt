@@ -66,9 +66,6 @@ other = "{{ .Hugo }} ile yapıldı | Tema - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[facebookLanguageCode]
-other = "tr_TR"
-
 [giscusLang]
 other = "tr"
 

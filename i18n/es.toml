@@ -66,9 +66,6 @@ other = "Con la tecnología de {{ .Hugo }} | Tema - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[facebookLanguageCode]
-other = "es_MX"
-
 [giscusLang]
 other = "es"
 

@@ -65,9 +65,6 @@ other = "Працює на основі {{ .Hugo }} | Theme - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[facebookLanguageCode]
-other = "uk_UA"
-
 [giscusLang]
 other = "uk"
 

@@ -610,10 +610,10 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # 评论系统设置
     [params.page.comment]
       enable = true
-      # the comment system of the pages, one of "disqus", "gitalk", "facebook", "telegram", "commento",
+      # the comment system of the pages, one of "disqus", "gitalk", "telegram", "commento",
       # "utterances", "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; none when empty
       # (until 0.5.0, the first comment system with the deprecated enable on)
-      # 页面使用的评论系统, 可选 "disqus", "gitalk", "facebook", "telegram", "commento",
+      # 页面使用的评论系统, 可选 "disqus", "gitalk", "telegram", "commento",
       # "utterances", "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
       # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = "twikoo"
@@ -630,15 +630,6 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         repo = ""
         clientId = ""
         clientSecret = ""
-      # Facebook comment config (https://developers.facebook.com/docs/plugins/comments)
-      # Facebook 评论系统设置 (https://developers.facebook.com/docs/plugins/comments)
-      [params.page.comment.facebook]
-        width = "100%"
-        numPosts = 10
-        appId = ""
-        # automatically adapt the current theme i18n configuration when empty
-        # 为空时自动适配当前主题 i18n 配置
-        languageCode = ""
       # Telegram comments config (https://comments.app/)
       # Telegram comments 评论系统设置 (https://comments.app/)
       [params.page.comment.telegram]

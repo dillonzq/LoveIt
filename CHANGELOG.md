@@ -276,8 +276,8 @@ This file starts at 0.4.0. Older releases are described on the
   front matter) instead. A page that hides a comment system with
   `comment.<name>.enable: false` keeps it hidden until then; remove it, and
   set `comment: false` where the page should have no comments, or
-  `comment.type` to show another comment system. For Valine, which is
-  removed, set the type to another comment system.
+  `comment.type` to show another comment system. For Valine and Facebook
+  comments, which are removed, set the type to another comment system.
 - `params.search.type = "lunr"`. It searches with Fuse.js and warns until
   0.5.0. Set it to `"fuse"`, or remove it where the inherited type is Fuse.js
   (a language-level `type` otherwise falls back to the site-level one); or
@@ -301,6 +301,15 @@ This file starts at 0.4.0. Older releases are described on the
   the CDN data files and the `valineLang` and `valinePlaceholder` translation
   keys are gone. Sites that override these keys or reference those files need
   to drop them.
+- Facebook comments: Meta discontinued the
+  [Comments plugin](https://developers.facebook.com/docs/plugins/comments/)
+  on February 10, 2026, and it shows nothing on other websites since then. A
+  page with `type = "facebook"` shows no comments, and the build warns
+  (`loveit-comment-facebook`). Set `params.page.comment.type`, and
+  `comment.type` in the front matter of pages that set it to `facebook`, to
+  another comment system. The options under `params.page.comment.facebook`
+  and the `facebookLanguageCode` translation key are gone; sites that set
+  them need to drop them.
 - Lunr.js, with its language files, the Japanese and Thai segmenters and the
   Chinese segmentit build (`assets/lib/lunr`), the `lunrJS` entry of the CDN
   data files and the `lunrLanguageCode`, `lunrLanguageLib` and
