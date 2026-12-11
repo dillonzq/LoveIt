@@ -25,14 +25,14 @@
 
     [theme=dark] & {
       color: $global-font-secondary-color-dark;
-      background-color: color.adjust($code-background-color-dark, $lightness: -5%, $space: hsl);
+      background-color: color.adjust($code-background-color-dark, $lightness: 5%, $space: hsl);
     }
   }
 
   [theme=dark] & {
     // imported from https://github.com/lonekorean/gist-syntax-themes/blob/master/stylesheets/one-dark.css
     .highlight {
-      background: #141414;
+      background: $code-background-color-dark;
     }
     .blob-num,
     .blob-code-inner,
@@ -59,7 +59,7 @@
     .pl-c,
     .pl-c span,
     .pl-pdc {
-      color: #7c818d;
+      color: #9398a1;
       font-style: italic;
     }
     .pl-sr .pl-cce {
@@ -77,7 +77,7 @@
     }
     .pl-ens,
     .pl-vi {
-      color: #c6655c;
+      color: #d4746b;
     }
     .pl-enti,
     .pl-mai .pl-sf,

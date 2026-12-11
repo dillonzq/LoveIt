@@ -118,6 +118,11 @@ This file starts at 0.4.0. Older releases are described on the
   and one `<link rel="author">` each. With an `authors` taxonomy, an author
   without a link links to its term page. `author` stays one author: a list
   in it warns (`loveit-author-list`) and is shown as before.
+- `params.app.themeColorDark` is the color of the browser interface, such as
+  the status bar of a phone, in the dark theme. It is `#1b1c20` by default,
+  the color of the header, and `themeColor` now applies to the light theme
+  only; set `themeColorDark = ""` to keep one color in both themes
+  ([#702](https://github.com/dillonzq/LoveIt/issues/702)).
 
 ### Changed
 
@@ -248,6 +253,19 @@ This file starts at 0.4.0. Older releases are described on the
   own, has no link in the post meta: it showed the link of the site author,
   or the home page. Only the site author falls back to the home page. Add
   the author to `params.authors` with its `link` to link it.
+- The dark theme has more contrast: the page is darker (`#131417`, before
+  `#292a2d`), and text (`#dcdce3`), secondary text (`#a9a9b4`) and borders
+  are lighter. On the page, text has 13.5:1 contrast (before 8.7:1), and
+  secondary text and links at least 7:1. The header, code blocks, ECharts
+  and the search results are now lighter than the page instead of about as
+  dark, so they stand out from it. To restore the earlier colors, set the
+  `-dark` variables of `assets/css/_variables.scss` in
+  `assets/css/_override.scss`.
+- The page sets `color-scheme`, so scrollbars, form controls and other parts
+  that the browser draws are dark in the dark theme. SVG images that use
+  `prefers-color-scheme` follow the theme of the site in browsers that
+  support it.
+- Pages are printed in the light theme, also while the site is dark.
 
 ### Deprecated
 
@@ -376,6 +394,19 @@ This file starts at 0.4.0. Older releases are described on the
 - The `publisher` of the structured data of a post has the name of the
   author (or of `params.page.seo.publisher.name` when it is set), not an
   empty name: the empty default of `seo.publisher.name` replaced it.
+- In the `auto` mode, a change of the color scheme of the system applies to
+  the whole page: ECharts, Mermaid and Mapbox and the giscus and utterances
+  comments kept the earlier theme until the page was reloaded.
+- Going back to a page that the browser kept in its back/forward cache shows
+  it in the theme chosen since, and choosing a theme also applies to the
+  other open tabs of the site.
+- The theme applies and can be switched in browsers that block site data,
+  where every page was shown in the light theme.
+- giscus keeps its reactions when the theme switches.
+- The cursor of the `typeit` shortcode has the secondary text color, as
+  intended, instead of the text color.
+- In the dark theme, the name of the artist of the current song of a music
+  list has at least 4.5:1 contrast, and the preview of Gitalk is readable.
 
 ## [0.4.2] - 2026-11-28
 

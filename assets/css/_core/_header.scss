@@ -118,7 +118,7 @@ header {
           border-inline-start: 1.5px solid $global-font-color;
 
           [theme=dark] & {
-            border-inline-start-color: $global-border-color-dark;
+            border-inline-start-color: $global-font-color-dark;
           }
         }
 

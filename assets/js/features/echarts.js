@@ -6,17 +6,19 @@ export default function initEcharts(theme) {
     echarts.registerTheme('light', echartsConfig.lightTheme);
     echarts.registerTheme('dark', echartsConfig.darkTheme);
     let charts = [];
-    const render = () => {
+    const render = animated => {
         for (const chart of charts) chart.dispose();
         charts = [];
         forEach(document.getElementsByClassName('echarts'), $echarts => {
             const chart = echarts.init($echarts, theme.isDark ? 'dark' : 'light', { renderer: 'svg' });
-            chart.setOption(JSON.parse(theme.data[$echarts.id]));
+            const option = JSON.parse(theme.data[$echarts.id]);
+            // A chart drawn again is complete at once, as printing in the dark theme needs.
+            chart.setOption(animated ? option : { ...option, animation: false });
             charts.push(chart);
         });
     };
-    theme.switchThemeEventSet.add(render);
-    render();
+    theme.switchThemeEventSet.add(() => render(false));
+    render(true);
     theme.resizeEventSet.add(() => {
         for (const chart of charts) chart.resize();
     });

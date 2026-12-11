@@ -440,8 +440,10 @@ enableEmoji = true
     noFavicon = false
     # 更现代的 SVG 网站图标, 可替代旧的 .png 和 .ico 文件
     svgFavicon = ""
-    # Android 浏览器主题色
+    # 浅色主题下的浏览器主题色
     themeColor = "#ffffff"
+    # {{< version 0.4.3 >}} 深色主题下的浏览器主题色
+    themeColorDark = "#1b1c20"
     # Safari 图标颜色
     iconColor = "#5bbad5"
     # Windows v8-11 磁贴颜色
@@ -1274,7 +1276,7 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 放在 `/static` 目录. 利用 [https://realfavicongenerator.net/](https://realfavicongenerator.net/) 可以很容易地生成这些文件.
 
 主题会从站点根目录引用 `site.webmanifest` 和 `safari-pinned-tab.svg`, 可以自定义 `site.webmanifest` 来设置网页应用安装后的主题色和背景色.
-`theme-color` 和 `msapplication-TileColor` meta 标签以及 Safari 图标颜色分别来自 `[params.app]` 中的 `themeColor`, `tileColor` 和 `iconColor`.
+`theme-color` 和 `msapplication-TileColor` meta 标签以及 Safari 图标颜色分别来自 `[params.app]` 中的 `themeColor` (深色主题下为 `themeColorDark`), `tileColor` 和 `iconColor`.
 主题不会引用 `browserconfig.xml`, 因此不需要它.
 
 ### 3.3 自定义样式 {#style-customization}

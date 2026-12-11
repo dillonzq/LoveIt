@@ -21,7 +21,6 @@ export default function initGiscus(theme) {
         const message = {
             setConfig: {
                 theme: theme.isDark ? giscusConfig.darkTheme : giscusConfig.lightTheme,
-                reactionsEnabled: false,
             }
         };
         const iframe = document.querySelector('iframe.giscus-frame');

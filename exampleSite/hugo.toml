@@ -223,9 +223,12 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # modern SVG favicon to use in place of older style .png and .ico files
     # 更现代的 SVG 网站图标, 可替代旧的 .png 和 .ico 文件
     svgFavicon = ""
-    # Android browser theme color
-    # Android 浏览器主题色
+    # browser theme color in the light theme
+    # 浅色主题下的浏览器主题色
     themeColor = "#ffffff"
+    # browser theme color in the dark theme
+    # 深色主题下的浏览器主题色
+    themeColorDark = "#1b1c20"
     # Safari mask icon color
     # Safari 图标颜色
     iconColor = "#1c1c1e"

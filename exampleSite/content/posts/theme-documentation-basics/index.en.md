@@ -438,8 +438,10 @@ enableEmoji = true
     noFavicon = false
     # modern SVG favicon to use in place of older style .png and .ico files
     svgFavicon = ""
-    # Android browser theme color
+    # browser theme color in the light theme
     themeColor = "#ffffff"
+    # {{< version 0.4.3 >}} browser theme color in the dark theme
+    themeColorDark = "#1b1c20"
     # Safari mask icon color
     iconColor = "#5bbad5"
     # Windows v8-11 tile color
@@ -1277,7 +1279,7 @@ It is recommended to put your own favicons:
 into `/static`. They’re easily created via [https://realfavicongenerator.net/](https://realfavicongenerator.net/).
 
 The theme links `site.webmanifest` and `safari-pinned-tab.svg` from the site root, so customize `site.webmanifest` to set the theme color and background color of the installed web app.
-The `theme-color` and `msapplication-TileColor` meta tags and the Safari mask icon color come from `themeColor`, `tileColor` and `iconColor` in `[params.app]`.
+The `theme-color` and `msapplication-TileColor` meta tags and the Safari mask icon color come from `themeColor` (`themeColorDark` in the dark theme), `tileColor` and `iconColor` in `[params.app]`.
 The theme does not reference `browserconfig.xml`, so it is not needed.
 
 ### 3.3 Style Customization {#style-customization}

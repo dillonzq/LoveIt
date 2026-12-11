@@ -149,7 +149,8 @@
   @include box-shadow(0 .125rem .25rem rgba(0, 0, 0, .1));
 
   [theme=dark] & {
-    background-color: $global-background-color-dark;
+    // A shadow barely shows on a dark page, so the panel is lighter than it.
+    background-color: $header-background-color-dark;
   }
 
   &[hidden],
@@ -261,7 +262,7 @@
     font-weight: bold;
 
     [theme=dark] & {
-      color: #ddd;
+      color: #f2f2f5;
     }
   }
 }

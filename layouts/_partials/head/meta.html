@@ -17,9 +17,7 @@
     {{- warnf "未知的 params.security.referrerPolicy \"%v\". 将使用 \"%v\".\n" $value $referrerPolicy -}}
 {{- end -}}
 <meta name="referrer" content="{{ $referrerPolicy }}" />
-{{- with .Site.Params.app.themeColor -}}
-    <meta name="theme-color" content="{{ . }}">
-{{- end -}}
+{{- partial "head/theme-color.html" . -}}
 
 {{- with .Site.Params.app.tileColor -}}
     <meta name="msapplication-TileColor" content="{{ . }}">

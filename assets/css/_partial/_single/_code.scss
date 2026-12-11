@@ -56,7 +56,7 @@ code, pre {
 
     [theme=dark] & {
       color: $code-info-color-dark;
-      background: color.adjust($code-background-color-dark, $lightness: -6%, $space: hsl);
+      background: color.adjust($code-background-color-dark, $lightness: 6%, $space: hsl);
     }
 
     &:hover {
@@ -161,7 +161,7 @@ code, pre {
       background-color: round-rgb(color.mix(#fff3b0, $code-background-color, 50%, $method: rgb));
 
       [theme=dark] & {
-        background-color: color.adjust($code-background-color-dark, $lightness: -5%, $space: hsl);
+        background-color: color.adjust($code-background-color-dark, $lightness: 5%, $space: hsl);
       }
     }
 
@@ -203,7 +203,7 @@ code, pre {
       background: color.adjust($code-background-color, $lightness: -3%, $space: hsl);
 
       [theme=dark] & {
-        background: color.adjust($code-background-color-dark, $lightness: -3%, $space: hsl);
+        background: color.adjust($code-background-color-dark, $lightness: 4%, $space: hsl);
       }
 
       .arrow {
