@@ -6,27 +6,27 @@ export default function initEcharts(theme) {
     echarts.registerTheme('light', echartsConfig.lightTheme);
     echarts.registerTheme('dark', echartsConfig.darkTheme);
     let charts = [];
+    let still = false;
     // A chart drawn again is complete at once, as printing in the dark theme needs: the animation
-    // is off for the whole chart and wherever its option turns it on.
-    const still = option => ({
-        ...JSON.parse(option, (key, value) => {
-            if (key === 'baseOption') return { ...value, animation: false };
-            return key === 'animation' && value === true ? false : value;
-        }),
-        animation: false,
+    // is off in each part of its option (ECharts passes them all here) and in every series.
+    echarts.registerPreprocessor(option => {
+        if (!still) return;
+        for (const target of [option, ...[].concat(option.series ?? [])]) if (target) target.animation = false;
     });
-    const render = animated => {
+    const render = () => {
         for (const chart of charts) chart.dispose();
         charts = [];
         forEach(document.getElementsByClassName('echarts'), $echarts => {
             const chart = echarts.init($echarts, theme.isDark ? 'dark' : 'light', { renderer: 'svg' });
-            const option = theme.data[$echarts.id];
-            chart.setOption(animated ? JSON.parse(option) : still(option));
+            chart.setOption(JSON.parse(theme.data[$echarts.id]));
             charts.push(chart);
         });
     };
-    theme.switchThemeEventSet.add(() => render(false));
-    render(true);
+    theme.switchThemeEventSet.add(() => {
+        still = true;
+        try { render(); } finally { still = false; }
+    });
+    render();
     theme.resizeEventSet.add(() => {
         for (const chart of charts) chart.resize();
     });
