@@ -1397,6 +1397,23 @@ test('Twikoo loads its bundled build and translation, and renders comments', asy
   expect(errors).toEqual([]);
 });
 
+test('Twikoo keeps the sort order and icons of the comments on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.route(/^https:\/\/twikoo\.test\//, route => {
+    const result = route.request().postDataJSON().event === 'COMMENT_GET'
+      ? { data: [{ id: '1', nick: 'Visitor', comment: '<p>Comment</p>', created: Date.UTC(2025, 0, 5), avatar: '', link: '', replies: [] }], more: false, count: 290 }
+      : { config: {} };
+    route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(result) });
+  });
+  await page.goto('/fuse/blog/twikoo/');
+  await expect(page.locator('#tcomment .tk-comments-count')).toHaveText('290 件のコメント');
+  await expect(page.locator('#tcomment .tk-sort-item')).toHaveCount(3);
+  const right = selector => page.locator(selector).evaluate(element => element.getBoundingClientRect().right);
+  // They end where the comments do, on the line of the count or below it.
+  expect(await right('#tcomment .tk-comments-actions')).toBeCloseTo(await right('#tcomment .tk-comments-title'), 0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test('Twikoo controls have accessible names, also in reply forms', async ({ page }) => {
   const comment = (id, extra = {}) => ({ id, nick: 'Visitor', comment: `<p>Comment ${id}</p>`, created: Date.UTC(2025, 0, 5), avatar: '', link: '', ups: 0, downs: 0, replies: [], ...extra });
   let dislike = 'true';
