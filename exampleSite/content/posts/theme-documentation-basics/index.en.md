@@ -442,10 +442,6 @@ enableEmoji = true
     themeColor = "#ffffff"
     # {{< version 0.4.3 >}} browser theme color in the dark theme
     themeColorDark = "#1b1c20"
-    # Safari mask icon color
-    iconColor = "#5bbad5"
-    # Windows v8-11 tile color
-    tileColor = "#da532c"
 
   # {{< version 0.2.0 >}} Search config
   [params.search]
@@ -1253,22 +1249,22 @@ which is you can refer to.
 
 ![Complete configuration preview](complete-configuration-preview.png "Complete configuration preview")
 
-### 3.2 Favicons, Browserconfig, Manifest
+### 3.2 Favicons, Manifest
 
 It is recommended to put your own favicons:
 
 * apple-touch-icon.png (180x180)
 * favicon-32x32.png (32x32)
 * favicon-16x16.png (16x16)
-* mstile-150x150.png (150x150)
 * android-chrome-192x192.png (192x192)
 * android-chrome-512x512.png (512x512)
 
 into `/static`. They’re easily created via [https://realfavicongenerator.net/](https://realfavicongenerator.net/).
 
-The theme links `site.webmanifest` and `safari-pinned-tab.svg` from the site root, so customize `site.webmanifest` to set the theme color and background color of the installed web app.
-The `theme-color` and `msapplication-TileColor` meta tags and the Safari mask icon color come from `themeColor` (`themeColorDark` in the dark theme), `tileColor` and `iconColor` in `[params.app]`.
-The theme does not reference `browserconfig.xml`, so it is not needed.
+The theme links `site.webmanifest` from the site root, so customize it to set the theme color and background color of the installed web app.
+The `theme-color` meta tag comes from `themeColor` (`themeColorDark` in the dark theme) in `[params.app]`.
+
+{{< version 0.4.3 changed >}} The theme no longer references `safari-pinned-tab.svg`, `mstile-150x150.png` and `browserconfig.xml`, so they are not needed.
 
 ### 3.3 Style Customization {#style-customization}
 
@@ -1760,5 +1756,7 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 | `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it. The theme no longer shows the link: both services shut down. |
+| `params.app.iconColor` | 0.4.3 | 0.5.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |
+| `params.app.tileColor` | 0.4.3 | 0.5.0 | Remove it, and `browserconfig.xml` and `mstile-*.png` from `static/`. It has no effect: the theme no longer adds the `msapplication-TileColor` meta tag, because only Internet Explorer and the legacy Edge read it for the tiles of Windows. |
 | `params.page.authorLink`, `authorLink` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `link`, such as `params.authors.alice.link`, and set `author: alice` in the front matter. That `link` resolves against `baseURL`, not the page: write a page-relative `authorLink`, such as `profile/`, as a path relative to the site root without a leading slash, such as `posts/example/profile/`, so that it keeps the path of `baseURL`, or as a URL. Until then, `authorLink` is still the link of the one author of the page, resolved against the page; it is ignored on a page with `authors`. The front matter key warns with the ID `loveit-deprecated-front-matter-authorlink`. |
 | `params.page.authorAvatar`, `authorAvatar` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `avatar`, such as `params.authors.alice.avatar`, and set `author: alice` in the front matter. That `avatar` is not looked up in the page resources: move an avatar of a page bundle under `assets/` or `static/` and write its path there, or use a URL. Until then, `authorAvatar` in the front matter is still the avatar of the one author of the page; it is ignored on a page with `authors`, and in the site configuration it has no effect. The front matter key warns with the ID `loveit-deprecated-front-matter-authoravatar`. |

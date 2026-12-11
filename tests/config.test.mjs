@@ -81,6 +81,23 @@ test('each deprecated key warns once per build and no longer loads anything', ()
   assert.doesNotMatch(quiet.output, /loveit-deprecated/);
 });
 
+test('the colors of the obsolete icons warn once and add no tags', () => {
+  const config = '[params.app]\niconColor = "#5bbad5"\ntileColor = "#da532c"';
+  const directory = site('icons', config);
+  const { status, output } = build(directory);
+  assert.equal(status, 0, output);
+  for (const key of ['iconColor', 'tileColor']) {
+    assert.equal(count(output, `'loveit-deprecated-params-app-${key.toLowerCase()}'`), 1, output);
+    assert.equal(count(output, `LoveIt: "params.app.${key}" is deprecated since v0.4.3 and will be removed in v0.5.0.`), 1, output);
+  }
+  for (const file of ['index.html', 'zh-cn/index.html', 'posts/post-1/index.html']) {
+    const html = page(directory, file);
+    assert.doesNotMatch(html, /mask-icon|safari-pinned-tab|msapplication/, file);
+    // The icons that browsers use stay.
+    for (const rel of ['icon', 'apple-touch-icon', 'manifest']) assert.match(html, new RegExp(`rel="?${rel}["\\s]`), `${file} ${rel}`);
+  }
+});
+
 test('search defaults to Fuse.js, and the deprecated "lunr" warns once and searches with Fuse.js', () => {
   const outputs = '[outputs]\nhome = ["HTML", "JSON"]\n';
   // From the CDN data file, or the bundled copy without one.
