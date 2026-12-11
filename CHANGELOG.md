@@ -258,9 +258,10 @@ This file starts at 0.4.0. Older releases are described on the
   are lighter. On the page, text has 13.5:1 contrast (before 8.7:1), and
   secondary text and links at least 7:1. The header, code blocks, ECharts
   and the search results are now lighter than the page instead of about as
-  dark, so they stand out from it. To restore the earlier colors, set the
-  `-dark` variables of `assets/css/_variables.scss` in
-  `assets/css/_override.scss`.
+  dark, so they stand out from it. To restore the earlier base colors, set
+  the `-dark` variables of `assets/css/_variables.scss` in
+  `assets/css/_override.scss`. Shades made from them, such as the headers of
+  code blocks and of the table of contents, stay lighter than before.
 - The page sets `color-scheme`, so scrollbars, form controls and other parts
   that the browser draws are dark in the dark theme. SVG images that use
   `prefers-color-scheme` follow the theme of the site in browsers that

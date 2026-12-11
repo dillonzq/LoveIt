@@ -6,14 +6,22 @@ export default function initEcharts(theme) {
     echarts.registerTheme('light', echartsConfig.lightTheme);
     echarts.registerTheme('dark', echartsConfig.darkTheme);
     let charts = [];
+    // A chart drawn again is complete at once, as printing in the dark theme needs: the animation
+    // is off for the whole chart and wherever its option turns it on.
+    const still = option => ({
+        ...JSON.parse(option, (key, value) => {
+            if (key === 'baseOption') return { ...value, animation: false };
+            return key === 'animation' && value === true ? false : value;
+        }),
+        animation: false,
+    });
     const render = animated => {
         for (const chart of charts) chart.dispose();
         charts = [];
         forEach(document.getElementsByClassName('echarts'), $echarts => {
             const chart = echarts.init($echarts, theme.isDark ? 'dark' : 'light', { renderer: 'svg' });
-            const option = JSON.parse(theme.data[$echarts.id]);
-            // A chart drawn again is complete at once, as printing in the dark theme needs.
-            chart.setOption(animated ? option : { ...option, animation: false });
+            const option = theme.data[$echarts.id];
+            chart.setOption(animated ? JSON.parse(option) : still(option));
             charts.push(chart);
         });
     };

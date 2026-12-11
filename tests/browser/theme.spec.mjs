@@ -1628,7 +1628,12 @@ test('Mastodon comments say when there are no replies or they cannot be loaded',
 });
 
 const theme = page => page.locator('body').getAttribute('theme');
-const chartColors = page => page.locator('.echarts svg text').evaluateAll(texts => [...new Set(texts.map(text => text.getAttribute('fill')))].sort());
+const chartColors = async page => {
+  const texts = page.locator('.echarts svg text');
+  // A chart that is gone has no colors, which is no change of theme.
+  await expect(texts).not.toHaveCount(0);
+  return texts.evaluateAll(texts => [...new Set(texts.map(text => text.getAttribute('fill')))].sort());
+};
 
 test('in the auto mode, the whole page follows the color scheme of the system', async ({ page }) => {
   const errors = [];
@@ -1694,6 +1699,24 @@ test('the theme applies and switches when the browser blocks localStorage', asyn
   expect(errors).toEqual([]);
 });
 
+test('a theme chosen while browser storage is full survives printing and a change of the system', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('theme', 'auto');
+    Storage.prototype.setItem = () => { throw new DOMException('Storage is full', 'QuotaExceededError'); };
+  });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/fuse/blog/');
+  expect(await theme(page)).toBe('dark');
+  await page.locator('#header-desktop .theme-switch').click();
+  expect(await theme(page)).toBe('light');
+  await page.evaluate(() => { for (const type of ['beforeprint', 'afterprint']) window.dispatchEvent(new Event(type)); });
+  expect(await theme(page)).toBe('light');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await theme(page)).toBe('light');
+  await expect(page.locator('body')).toHaveAttribute('cfg-theme', 'light');
+});
+
 test('a page in the dark theme prints in the light theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/fuse/blog/echarts/');
@@ -1703,7 +1726,17 @@ test('a page in the dark theme prints in the light theme', async ({ page }) => {
     window.printed = [];
     for (const type of ['beforeprint', 'afterprint']) window.addEventListener(type, () => window.printed.push([type, document.body.getAttribute('theme')]));
   });
-  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  // The chart is drawn complete at once, although its series asks for an animation.
+  const [first, later] = await page.evaluate(async () => {
+    const chart = () => document.querySelector('.echarts svg').innerHTML;
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    window.dispatchEvent(new Event('beforeprint'));
+    for (let i = 0; i < 3; i++) await frame();
+    const first = chart();
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return [first, chart()];
+  });
+  expect(later).toBe(first);
   expect(await theme(page)).toBe('light');
   await expect.poll(() => chartColors(page)).not.toEqual(dark);
   // Another tab that stores something else leaves the page in the light theme.

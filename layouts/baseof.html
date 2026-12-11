@@ -38,13 +38,15 @@
             };
 
             applyTheme();
-            query.addEventListener('change', () => applyTheme());
+            /* Not the stored mode: the reader's choice may have failed to be stored. */
+            const repaint = () => applyTheme(document.body.getAttribute('cfg-theme'));
+            query.addEventListener('change', repaint);
             /* The theme may change in another tab, also while the page waits in the back/forward cache. */
             window.addEventListener('storage', event => { if (event.key === 'theme' || event.key === null) applyTheme(); });
             window.addEventListener('pageshow', event => { if (event.persisted) applyTheme(); });
             /* Paper is white, and browsers leave out backgrounds by default. */
             window.addEventListener('beforeprint', () => paint(false));
-            window.addEventListener('afterprint', () => applyTheme());
+            window.addEventListener('afterprint', repaint);
           })();
         </script>
 
