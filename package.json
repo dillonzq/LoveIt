@@ -4,9 +4,9 @@
   "description": "LoveIt theme source file",
   "private": true,
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@lhci/cli": "0.16.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "pagefind": "1.6.0",
     "sass-embedded": "1.108.2"
   },
