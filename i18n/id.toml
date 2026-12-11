@@ -66,9 +66,6 @@ other = "Dipersembahkan oleh {{ .Hugo }} | Tema - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[facebookLanguageCode]
-other = "id_ID"
-
 [giscusLang]
 other = "id"
 

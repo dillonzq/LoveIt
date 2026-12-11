@@ -59,7 +59,6 @@ math:
 * :(fas fa-share-square): Up to **30** share sites supported
 * :(far fa-comment): **Disqus** comment system supported by [Disqus](https://disqus.com)
 * :(far fa-comment-dots): **Gitalk** comment system supported by [Gitalk](https://github.com/gitalk/gitalk)
-* :(far fa-comments): **Facebook comments** system supported by [Facebook](https://developers.facebook.com/docs/plugins/comments/)
 * :(fas fa-comment): **Telegram comments** system supported by [Comments](https://comments.app/)
 * :(fas fa-comment-dots): **Commento** comment system supported by [Commento](https://commento.io/)
 * :(fas fa-comment-alt): **utterances** comment system supported by [utterances](https://utteranc.es/)

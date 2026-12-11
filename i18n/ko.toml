@@ -66,9 +66,6 @@ other = "{{ .Hugo }}로 제작된 사이트 | 테마 - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[facebookLanguageCode]
-other = "ko-KR"
-
 [giscusLang]
 other = "ko"
 

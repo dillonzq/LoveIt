@@ -66,9 +66,6 @@ other = "เว็บนี้สร้างโดย {{ .Hugo }} | ธีม -
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[facebookLanguageCode]
-other = "th_TH"
-
 [giscusLang]
 other = "en"
 

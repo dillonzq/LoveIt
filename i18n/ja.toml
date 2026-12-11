@@ -65,9 +65,6 @@ other = "Powered by {{ .Hugo }} | テーマ - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[facebookLanguageCode]
-other = "ja_JP"
-
 [giscusLang]
 other = "ja"
 

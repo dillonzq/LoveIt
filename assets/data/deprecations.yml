@@ -97,11 +97,11 @@
   removal: 0.5.0
   hint:
     en: >-
-      Set params.page.comment.type = "facebook" and remove it: a page shows one comment system, the one
-      the type names. Until then, a page without a type shows the first comment system with enable on.
+      Remove it and set params.page.comment.type to another comment system, such as "twikoo" or "waline":
+      the theme no longer includes Facebook comments, because Meta discontinued them on February 10, 2026.
     zh: >-
-      改为设置 params.page.comment.type = "facebook" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
-      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+      删除该配置并将 params.page.comment.type 设为其他评论系统, 例如 "twikoo" 或 "waline": 主题不再包含 Facebook 评论,
+      因为 Meta 已于 2026 年 2 月 10 日停用它.
 
 - key: params.page.comment.telegram.enable
   since: 0.4.3

@@ -66,9 +66,6 @@ other = "{{ .Hugo }} ద్వారా ఆధారితం | నేపథ్�
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[facebookLanguageCode]
-other = "te_IN"
-
 [giscusLang]
 other = "en"
 
