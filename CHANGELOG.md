@@ -283,6 +283,8 @@ This file starts at 0.4.0. Older releases are described on the
   0.5.0. Set it to `"fuse"`, or remove it where the inherited type is Fuse.js
   (a language-level `type` otherwise falls back to the site-level one); or
   choose `"algolia"` or `"pagefind"`.
+- `params.app.iconColor` and `params.app.tileColor`, which have no effect
+  anymore (see "Removed"). Each warns until 0.5.0; remove them.
 - `authorLink` and `authorAvatar` in the front matter, and
   `params.page.authorLink` and `params.page.authorAvatar`. Each warns until
   0.5.0; add the author to `params.authors` with its `link` and `avatar`, and
@@ -317,6 +319,12 @@ This file starts at 0.4.0. Older releases are described on the
   `params.page.comment.type`, and `comment.type` in the front matter of pages
   that set it to `commento`, to another comment system; Comentario and
   Remark42 can import the comments of Commento.
+- The icons of discontinued browsers and Windows tiles: pages no longer have
+  the `mask-icon` link to `safari-pinned-tab.svg`, as pinned tabs of Safari
+  show the favicon, and the `msapplication-TileColor` meta tag, which only
+  Internet Explorer and the legacy Edge read. `safari-pinned-tab.svg`,
+  `browserconfig.xml` and `mstile-*.png` under `static/` of a site are not
+  needed anymore.
 - Lunr.js, with its language files, the Japanese and Thai segmenters and the
   Chinese segmentit build (`assets/lib/lunr`), the `lunrJS` entry of the CDN
   data files and the `lunrLanguageCode`, `lunrLanguageLib` and
