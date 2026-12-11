@@ -444,10 +444,6 @@ enableEmoji = true
     themeColor = "#ffffff"
     # {{< version 0.4.3 >}} 深色主题下的浏览器主题色
     themeColorDark = "#1b1c20"
-    # Safari 图标颜色
-    iconColor = "#5bbad5"
-    # Windows v8-11 磁贴颜色
-    tileColor = "#da532c"
 
   # {{< version 0.2.0 >}} 搜索配置
   [params.search]
@@ -1251,22 +1247,22 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 
 ![完整配置下的预览](complete-configuration-preview.zh-cn.png "完整配置下的预览")
 
-### 3.2 网站图标, 浏览器配置, 网站清单
+### 3.2 网站图标, 网站清单
 
 强烈建议你把:
 
 * apple-touch-icon.png (180x180)
 * favicon-32x32.png (32x32)
 * favicon-16x16.png (16x16)
-* mstile-150x150.png (150x150)
 * android-chrome-192x192.png (192x192)
 * android-chrome-512x512.png (512x512)
 
 放在 `/static` 目录. 利用 [https://realfavicongenerator.net/](https://realfavicongenerator.net/) 可以很容易地生成这些文件.
 
-主题会从站点根目录引用 `site.webmanifest` 和 `safari-pinned-tab.svg`, 可以自定义 `site.webmanifest` 来设置网页应用安装后的主题色和背景色.
-`theme-color` 和 `msapplication-TileColor` meta 标签以及 Safari 图标颜色分别来自 `[params.app]` 中的 `themeColor` (深色主题下为 `themeColorDark`), `tileColor` 和 `iconColor`.
-主题不会引用 `browserconfig.xml`, 因此不需要它.
+主题会从站点根目录引用 `site.webmanifest`, 可以自定义它来设置网页应用安装后的主题色和背景色.
+`theme-color` meta 标签来自 `[params.app]` 中的 `themeColor` (深色主题下为 `themeColorDark`).
+
+{{< version 0.4.3 changed >}} 主题不再引用 `safari-pinned-tab.svg`, `mstile-150x150.png` 和 `browserconfig.xml`, 因此不需要它们.
 
 ### 3.3 自定义样式 {#style-customization}
 
@@ -1753,5 +1749,7 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
 | `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
+| `params.app.iconColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |
+| `params.app.tileColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `browserconfig.xml` 和 `mstile-*.png`. 它已不起作用: 主题不再添加 `msapplication-TileColor` meta 标签, 因为只有 Internet Explorer 和旧版 Edge 会读取它来显示 Windows 磁贴. |
 | `params.page.authorLink`, 前置参数中的 `authorLink` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `link`, 例如 `params.authors.alice.link`, 并在前置参数中设置 `author: alice`. 该 `link` 相对于 `baseURL` 而不是页面解析: 相对于页面的 `authorLink` (例如 `profile/`) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 `posts/example/profile/`), 以保留 `baseURL` 的路径, 或者 URL. 在此之前, `authorLink` 仍是页面唯一作者的链接, 相对于页面解析; 设置了 `authors` 的页面会忽略它. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authorlink` 警告. |
 | `params.page.authorAvatar`, 前置参数中的 `authorAvatar` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `avatar`, 例如 `params.authors.alice.avatar`, 并在前置参数中设置 `author: alice`. 该 `avatar` 不会在页面资源中查找: 请将页面包中的头像移到 `assets/` 或 `static/` 下并写其路径, 或者使用 URL. 在此之前, 前置参数中的 `authorAvatar` 仍是页面唯一作者的头像; 设置了 `authors` 的页面会忽略它, 它在网站配置中不起作用. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authoravatar` 警告. |

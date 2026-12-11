@@ -55,6 +55,27 @@
       继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的类型.
       也可以改用 "algolia" 或 "pagefind".
 
+- key: params.app.iconColor
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Remove it. It has no effect, because the theme no longer adds the mask-icon link:
+      pinned tabs of Safari show the favicon.
+    zh: >-
+      删除该配置. 主题不再添加 mask-icon 链接, 该配置已不起作用: Safari 的固定标签页会显示网站图标.
+
+- key: params.app.tileColor
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Remove it. It has no effect, because the theme no longer adds the msapplication-TileColor meta tag:
+      only Internet Explorer and the legacy Edge read it.
+    zh: >-
+      删除该配置. 主题不再添加 msapplication-TileColor meta 标签, 该配置已不起作用:
+      只有 Internet Explorer 和旧版 Edge 会读取它.
+
 # A page shows one comment system, the one params.page.comment.type names. Until the removal, a page
 # without a type shows the first comment system with enable on (see layouts/_partials/function/comment.html).
 
