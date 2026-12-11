@@ -539,11 +539,11 @@
     # 评论系统设置
     [params.page.comment]
       enable = false
-      # the comment system of the pages, one of "disqus", "gitalk", "telegram", "commento",
-      # "utterances", "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; none when empty
+      # the comment system of the pages, one of "disqus", "gitalk", "telegram", "utterances",
+      # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; none when empty
       # (until 0.5.0, the first comment system with the deprecated enable on)
-      # 页面使用的评论系统, 可选 "disqus", "gitalk", "telegram", "commento",
-      # "utterances", "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
+      # 页面使用的评论系统, 可选 "disqus", "gitalk", "telegram", "utterances",
+      # "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
       # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = ""
       # Disqus comment config (https://disqus.com/)
@@ -569,9 +569,6 @@
         colorful = true
         dislikes = false
         outlined = false
-      # Commento comment config (https://commento.io/)
-      # Commento comment 评论系统设置 (https://commento.io/)
-      [params.page.comment.commento]
       # utterances comment config (https://utteranc.es/)
       # utterances comment 评论系统设置 (https://utteranc.es/)
       [params.page.comment.utterances]

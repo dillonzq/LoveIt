@@ -119,11 +119,11 @@
   removal: 0.5.0
   hint:
     en: >-
-      Set params.page.comment.type = "commento" and remove it: a page shows one comment system, the one
-      the type names. Until then, a page without a type shows the first comment system with enable on.
+      Remove it and set params.page.comment.type to another comment system, such as "comentario" or "remark42":
+      the theme no longer includes Commento, because commento.io no longer provides the service.
     zh: >-
-      改为设置 params.page.comment.type = "commento" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
-      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+      删除该配置并将 params.page.comment.type 设为其他评论系统, 例如 "comentario" 或 "remark42": 主题不再包含 Commento,
+      因为 commento.io 已不再提供服务.
 
 - key: params.page.comment.utterances.enable
   since: 0.4.3

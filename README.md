@@ -100,7 +100,6 @@ I hope you will LoveIt ❤️!
 * **Disqus** comment system supported by [Disqus](https://disqus.com)
 * **Gitalk** comment system supported by [Gitalk](https://github.com/gitalk/gitalk)
 * **Telegram comments** system supported by [Telegram Comments](https://comments.app/)
-* **Commento** comment system supported by [Commento](https://commento.io/)
 * **utterances** comment system supported by [utterances](https://utteranc.es/)
 * **giscus** comment system supported by [giscus](https://giscus.app/)
 * **Waline** comment system supported by [Waline](https://waline.js.org/)
