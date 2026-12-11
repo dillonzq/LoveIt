@@ -15,6 +15,11 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-12
+
+Hugo 0.146.0 or later is still required. Dart Sass is now required only for
+sites that customize the styles of the theme or use the `style` shortcode.
+
 ### Added
 
 - Featured image caption: `featuredImageCaption` in the front matter of a
@@ -28,11 +33,9 @@ This file starts at 0.4.0. Older releases are described on the
   URL of the site with `#person`), with `params.author.link` as its `url`
   and the new optional `params.author.jobTitle` and `params.author.sameAs`
   (the profile URLs of the author, such as GitHub, LinkedIn or Mastodon).
-  A post by another author, or by an author of the same name with an
-  `authorLink` of another URL, has a `Person` of its own, with the
-  `authorLink` of the post as its `url`. Pages also get a
-  `<link rel="author">` to the absolute URL of their author: the
-  `authorLink` of the page, or `params.author.link` for the site author.
+  Another author, in `params.authors` (see below) or not, has a `Person` of
+  its own. Pages also get a `<link rel="author">` to the absolute URL of the
+  link of each author that has one.
 - Remark42 comments: `type = "remark42"` with the `host` of a self-hosted
   [Remark42](https://remark42.com/) server (1.17.0 or later) loads
   `web/embed.mjs` from that server and shows the comments of the page, kept by its permalink. The
@@ -170,7 +173,7 @@ This file starts at 0.4.0. Older releases are described on the
   own under `js/features/`, which `js/theme.js` imports with `import()` when
   the page uses the feature; a `<link rel="modulepreload">` lets the module
   download beside `js/theme.js`. `js/theme.js` of the example site shrinks from
-  34.6 KB (12.2 KB gzip) to 20.1 KB (7.0 KB gzip). With `params.fingerprint`,
+  34.6 KB (12.2 KB gzip) to 20.1 KB (7.1 KB gzip). With `params.fingerprint`,
   the module files carry an MD5 hash in their names: `import()` checks no
   integrity, so the hash serves the cache only. A site with its own copy of
   `layouts/_partials/assets.html` updates it from the theme: an older copy
@@ -421,13 +424,12 @@ This file starts at 0.4.0. Older releases are described on the
   `.` and `_`, short headers keep CJK words intact, prose columns keep a
   readable minimum width on phones, and `.table-wrapper` is keyboard-focusable
   for horizontal scrolling.
-- The dark style of APlayer has a source map only in the `development`
-  environment, like the style of the theme. Other builds published one that
-  held the absolute path of the site on the build machine. Hugo does not
-  delete files it no longer writes, so the maps of earlier builds stay in the
-  destination directory (`public/` by default): after upgrading, build into
-  an empty directory, or delete the `.map` files under its `lib/` directory
-  and those next to the files of `params.page.library`.
+- The dark style of APlayer no longer has a source map: it held the absolute
+  path of the site on the build machine. Hugo does not delete files it no
+  longer writes, so the maps of earlier builds stay in the destination
+  directory (`public/` by default): after upgrading, build into an empty
+  directory, or delete the `.map` files under its `lib/` directory and those
+  next to the files of `params.page.library`.
 - The `publisher` of the structured data of a post has the name of the
   author (or of `params.page.seo.publisher.name` when it is set), not an
   empty name: the empty default of `seo.publisher.name` replaced it.
@@ -822,7 +824,8 @@ for the full upgrade guide.
 - The Discord server invite social link ([#1037]).
 - Nested shortcodes, TypeIt, utterances and cached page content.
 
-[Unreleased]: https://github.com/dillonzq/LoveIt/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/dillonzq/LoveIt/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/dillonzq/LoveIt/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/dillonzq/LoveIt/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/dillonzq/LoveIt/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/dillonzq/LoveIt/compare/v0.3.1...v0.4.0
