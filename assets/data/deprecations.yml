@@ -212,6 +212,20 @@
       改为设置 params.page.comment.type = "comentario" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
       在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
 
+- key: params.social.skype
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: Remove it. The theme no longer shows the link, because Skype shut down on May 5, 2025.
+    zh: 删除该配置. 主题不再显示该链接, 因为 Skype 已于 2025 年 5 月 5 日停止服务.
+
+- key: params.social.vine
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: Remove it. The theme no longer shows the link, because Vine shut down and its profile pages are gone.
+    zh: 删除该配置. 主题不再显示该链接, 因为 Vine 已停止服务, 其个人主页已无法访问.
+
 # The author link and avatar of one page: the front matter warns in layouts/_partials/function/authors.html.
 - key: params.page.authorLink
   since: 0.4.3
