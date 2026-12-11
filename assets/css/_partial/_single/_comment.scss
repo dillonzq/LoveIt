@@ -192,6 +192,15 @@
   }
 }
 
+// Gitalk has only a light theme, whose editor and preview take their text color from the page.
+#gitalk {
+  color-scheme: light;
+
+  [theme=dark] & .gt-header-preview {
+    color: $global-font-color;
+  }
+}
+
 // Twikoo keeps the comment count, sort order and icons on one line, which is wider than
 // a phone in English and some other languages. They move closer together there.
 #tcomment {

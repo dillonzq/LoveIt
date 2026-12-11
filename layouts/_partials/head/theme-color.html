@@ -1,0 +1,5 @@
+{{- /* Browser theme color; layouts/baseof.html switches it with the theme when the dark theme has its own. */ -}}
+{{- $app := .Site.Params.app -}}
+{{- with $app.themeColor -}}
+    <meta name="theme-color" content="{{ . }}"{{ with $app.themeColorDark }} data-light="{{ $app.themeColor }}" data-dark="{{ . }}"{{ end }}>
+{{- end -}}

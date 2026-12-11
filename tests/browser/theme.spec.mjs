@@ -723,7 +723,7 @@ test('Pele diagrams survive cached content; math, copy controls and persisted th
   const after = await page.locator('body').getAttribute('cfg-theme');
   expect(after).not.toBe(before);
   await expect(page.locator('.mermaid svg.pele[data-original]')).toHaveCount(1);
-  expect(await background()).toBe('#292a2d');
+  expect(await background()).toBe('#131417');
   await page.reload();
   await expect(page.locator('body')).toHaveAttribute('cfg-theme', after);
   await expect(page.locator('.mermaid svg.pele')).toBeVisible();
@@ -788,7 +788,9 @@ test('Mermaid renderer from front matter uses securityLevel "strict" unless the 
       window.config.mermaid = value;
       document.querySelector('.mermaid').innerHTML = '';
     }, mermaidConfig);
-    await page.locator('#header-desktop .theme-switch').click();
+    // Up to two clicks, as one of the switch's three modes looks like the mode before it.
+    const before = await page.locator('body').getAttribute('theme');
+    for (let i = 0; i < 2 && await page.locator('body').getAttribute('theme') === before; i++) await page.locator('#header-desktop .theme-switch').click();
     await expect(page.locator('.mermaid svg')).toBeVisible();
   };
   await rerender({ renderer: 'mermaid', securityLevel: 'loose' });
@@ -1193,7 +1195,7 @@ test('ECharts renders with the site themes and re-renders on theme switch', asyn
   // The switch cycles auto -> light -> dark.
   for (let i = 0; i < 3 && await page.locator('body').getAttribute('theme') !== 'dark'; i++) await page.locator('#header-desktop .theme-switch').click();
   await expect(page.locator('body')).toHaveAttribute('theme', 'dark');
-  expect(await background()).toBe('rgba(41,52,65,1)');
+  expect(await background()).toBe('#1c1f24');
   await expect(chart).toContainText('Weekly visits');
   expect(errors).toEqual([]);
 });
@@ -1283,7 +1285,7 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
     return result;
   });
   const editor = page.locator('#waline .wl-editor');
-  for (const [theme, background, link] of [['light', '#fff', 'rgb(29, 111, 148)'], ['dark', '#292a2d', 'rgb(85, 189, 226)']]) {
+  for (const [theme, background, link] of [['light', '#fff', 'rgb(29, 111, 148)'], ['dark', '#131417', 'rgb(85, 189, 226)']]) {
     await page.evaluate(theme => document.body.setAttribute('theme', theme), theme);
     const { background: actualBackground, link: actualLink, border, panelBorder, placeholder } = await colors();
     expect(actualBackground).toBe(background);
@@ -1623,6 +1625,162 @@ test('Mastodon comments say when there are no replies or they cannot be loaded',
   await page.locator('#mastodon').scrollIntoViewIfNeeded();
   await expect(page.locator('#mastodon .mastodon-status')).toHaveText('The comments could not be loaded.');
   await expect(page.locator('#mastodon .mastodon-status')).toHaveAttribute('role', 'status');
+});
+
+const theme = page => page.locator('body').getAttribute('theme');
+const chartColors = async page => {
+  const texts = page.locator('.echarts svg text');
+  // A chart that is gone has no colors, which is no change of theme.
+  await expect(texts).not.toHaveCount(0);
+  return texts.evaluateAll(texts => [...new Set(texts.map(text => text.getAttribute('fill')))].sort());
+};
+
+test('in the auto mode, the whole page follows the color scheme of the system', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/fuse/blog/echarts/');
+  await expect(page.locator('.echarts svg')).toBeVisible();
+  const light = await chartColors(page);
+  const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  const themeColor = page.locator('meta[name="theme-color"]');
+  expect(await scheme()).toBe('light');
+  await expect(themeColor).toHaveAttribute('content', '#ffffff');
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('body')).toHaveAttribute('theme', 'dark');
+  await expect(page.locator('body')).toHaveAttribute('cfg-theme', 'auto');
+  // The charts are drawn again in the dark theme.
+  await expect.poll(() => chartColors(page)).not.toEqual(light);
+  expect(await scheme()).toBe('dark');
+  await expect(themeColor).toHaveAttribute('content', '#1b1c20');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(() => chartColors(page)).toEqual(light);
+  await expect(themeColor).toHaveAttribute('content', '#ffffff');
+  expect(errors).toEqual([]);
+});
+
+test('a theme chosen in another tab, or before coming back to a cached page, applies', async ({ page, context }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/fuse/blog/');
+  const other = await context.newPage();
+  await other.emulateMedia({ colorScheme: 'light' });
+  await other.goto('/fuse/blog/echarts/');
+  for (const mode of ['light', 'dark']) {
+    await page.locator('#header-desktop .theme-switch').click();
+    await expect(page.locator('body')).toHaveAttribute('cfg-theme', mode);
+  }
+  await expect(other.locator('body')).toHaveAttribute('theme', 'dark');
+  await expect(other.locator('#header-desktop .theme-switch')).toHaveAccessibleName('Switch Theme: Dark');
+
+  // Playwright turns the back/forward cache off, so this stands in for a page restored from it.
+  await page.evaluate(() => {
+    localStorage.setItem('theme', 'light');
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  expect(await theme(page)).toBe('light');
+  await expect(page.locator('#header-desktop .theme-switch')).toHaveAccessibleName('Switch Theme: Light');
+});
+
+test('the theme applies and switches when the browser blocks localStorage', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Access is denied', 'SecurityError'); } }));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/fuse/blog/');
+  expect(await theme(page)).toBe('dark');
+  await page.locator('#header-desktop .theme-switch').click();
+  expect(await theme(page)).toBe('light');
+  // The choice holds on this page, also when the color scheme of the system changes.
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await theme(page)).toBe('light');
+  expect(errors).toEqual([]);
+});
+
+test('a theme chosen while browser storage is full survives printing and a change of the system', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('theme', 'auto');
+    Storage.prototype.setItem = () => { throw new DOMException('Storage is full', 'QuotaExceededError'); };
+  });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/fuse/blog/');
+  expect(await theme(page)).toBe('dark');
+  await page.locator('#header-desktop .theme-switch').click();
+  expect(await theme(page)).toBe('light');
+  await page.evaluate(() => { for (const type of ['beforeprint', 'afterprint']) window.dispatchEvent(new Event(type)); });
+  expect(await theme(page)).toBe('light');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await theme(page)).toBe('light');
+  await expect(page.locator('body')).toHaveAttribute('cfg-theme', 'light');
+});
+
+test('a page in the dark theme prints in the light theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/fuse/blog/echarts/');
+  await expect(page.locator('.echarts svg')).toBeVisible();
+  const dark = await chartColors(page);
+  await page.evaluate(() => {
+    window.printed = [];
+    for (const type of ['beforeprint', 'afterprint']) window.addEventListener(type, () => window.printed.push([type, document.body.getAttribute('theme')]));
+  });
+  // The chart is drawn complete at once, although its series asks for an animation.
+  const [first, later] = await page.evaluate(async () => {
+    const chart = () => document.querySelector('.echarts svg').innerHTML;
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    window.dispatchEvent(new Event('beforeprint'));
+    for (let i = 0; i < 3; i++) await frame();
+    const first = chart();
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return [first, chart()];
+  });
+  expect(later).toBe(first);
+  expect(await theme(page)).toBe('light');
+  await expect.poll(() => chartColors(page)).not.toEqual(dark);
+  // Another tab that stores something else leaves the page in the light theme.
+  await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'search-slash' })));
+  expect(await theme(page)).toBe('light');
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  expect(await theme(page)).toBe('dark');
+  await expect.poll(() => chartColors(page)).toEqual(dark);
+  expect(await page.evaluate(() => window.printed)).toEqual([['beforeprint', 'light'], ['afterprint', 'dark']]);
+  await expect(page.locator('body')).toHaveAttribute('cfg-theme', 'auto');
+});
+
+test('text keeps 4.5:1 contrast in the dark theme, and 7:1 for body text and links', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  for (const path of ['', 'code-blocks/', 'tables/', 'headings/', 'guide/', 'tags/']) {
+    await page.goto(`/fuse/blog/${path}`);
+    expect(await theme(page)).toBe('dark');
+    const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+    expect(violations.flatMap(violation => violation.nodes.map(node => `${path} ${node.target.join(' ')}`))).toEqual([]);
+  }
+  await page.goto('/fuse/blog/guide/');
+  // Secondary text and links: the post meta.
+  const { violations, passes } = await new AxeBuilder({ page }).include('.single').withRules(['color-contrast-enhanced']).analyze();
+  expect(violations.flatMap(violation => violation.nodes.map(node => node.target.join(' ')))).toEqual([]);
+  expect(passes.flatMap(pass => pass.nodes)).not.toEqual([]);
+});
+
+test('giscus follows the theme and keeps its reactions', async ({ page }) => {
+  // A stand-in for client.js of giscus: an iframe whose messages are recorded.
+  await page.route('https://giscus.app/**', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/fuse/blog/giscus/');
+  await expect(page.locator('script[src="https://giscus.app/client.js"]')).toHaveAttribute('data-theme', 'light');
+  await page.evaluate(() => {
+    const iframe = document.createElement('iframe');
+    iframe.className = 'giscus-frame';
+    document.getElementById('giscus').append(iframe);
+    window.giscusMessages = [];
+    iframe.contentWindow.postMessage = message => window.giscusMessages.push(message);
+  });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => page.evaluate(() => window.giscusMessages)).toEqual([{ giscus: { setConfig: { theme: 'dark' } } }]);
+  // The iframe has no color scheme of its own, so a widget that declares none stays transparent.
+  expect(await page.locator('.giscus-frame').evaluate(iframe => getComputedStyle(iframe).colorScheme)).toBe('normal');
 });
 
 test('Comentario loads the script of its server once and its theme follows the site theme', async ({ page }) => {
