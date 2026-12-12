@@ -1387,9 +1387,14 @@ If the set includes a version in `defaultContentLanguage`, the `x-default` link 
 On the home page and in section, tag and category lists, each page has its own canonical URL and `og:url`.
 Only the first page includes `hreflang` links because the same page number in different languages can list different posts.
 
-If you override a list layout, keep its `paginate` block so Hugo knows the page number when it renders the `<head>`.
-Hugo caches the first call to `.Paginate`. To change the collection or page size, replace the theme's call inside that block, for example with `{{ .Scratch.Set "loveit.pager" (.Paginate .Site.RegularPages 10) }}`.
-In the `content` block, reuse the pager with `.Scratch.Get "loveit.pager"`.
+To change only the page size, set `params.home.posts.paginate` for the home page, `params.section.paginate` for sections or `params.list.paginate` for tag and category lists.
+These settings preserve the theme's filters and grouping.
+
+Hugo caches the first call to `.Paginate`. If you override a list layout, paginate your collection in the `paginate` block before Hugo renders the `<head>`.
+For a collection named `$pages`, use `{{ .Scratch.Set "loveit.pager" (.Paginate $pages) }}` and read the pager in the `content` block with `.Scratch.Get "loveit.pager"`.
+For a custom home page, preserve the `params.home.posts.enable` and `hiddenFromHomePage` checks in `layouts/_partials/function/paginate.html` to keep the same visibility rules.
+The section and term layouts iterate `.PageGroups`, so group your collection by year with `.GroupByDate "2006"` before pagination. If you use an ungrouped collection, iterate `.Pages` in the content block instead.
+
 If you override `layouts/baseof.html`, keep the `paginate` block, the URL calculation that follows it and the cleanup at both ends of the template.
 
 ![Language Switch](language-switch.gif "Language Switch")
