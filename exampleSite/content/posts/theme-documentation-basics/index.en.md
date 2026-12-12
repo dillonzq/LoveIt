@@ -1384,6 +1384,20 @@ To add your own rules, or to drop the `Sitemap` line when you turn off the sitem
 Pages hidden from search engines and copies whose `canonicalURL` points elsewhere do not count or appear in these links.
 If the set includes a version in `defaultContentLanguage`, the `x-default` link points to that version.
 
+On the home page and in section, tag and category lists, each page has its own canonical URL and `og:url`.
+Only the first page includes `hreflang` links because the same page number in different languages can list different posts.
+
+To change only the page size, set `params.home.posts.paginate` for the home page, `params.section.paginate` for sections or `params.list.paginate` for tag and category lists.
+These settings preserve the theme's filters and grouping.
+
+Hugo caches the first call to `.Paginate`. If you override a list layout, paginate your collection in the `paginate` block before Hugo renders the `<head>`.
+For a collection named `$pages`, use `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` and read the pager in the `content` block with `.Scratch.Get "loveit.pager"`.
+Here `20` is the page size. Without it, Hugo uses `pagination.pagerSize` and ignores the theme settings above.
+For a custom home page, preserve the `params.home.posts.enable` and `hiddenFromHomePage` checks in `layouts/_partials/function/paginate.html` to keep the same visibility rules.
+The section and term layouts iterate `.PageGroups`, so group your collection by year with `.GroupByDate "2006"` before pagination. If you use an ungrouped collection, iterate `.Pages` in the content block instead.
+
+If you override `layouts/baseof.html`, keep the `paginate` block, the URL calculation that follows it and the cleanup at both ends of the template.
+
 ![Language Switch](language-switch.gif "Language Switch")
 
 ### 4.1 Compatibility {#language-compatibility}

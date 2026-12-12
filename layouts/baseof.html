@@ -1,4 +1,15 @@
 {{- partial "init.html" . -}}
+{{- /* A failed render in hugo server may have skipped the cleanup at the end. */ -}}
+{{- .Scratch.Delete "loveit.pager" -}}
+{{- .Scratch.Delete "loveit.pagerURL" -}}
+{{- /* Hugo caches the first pagination call. Let the list layout choose the pages before rendering the head. */ -}}
+{{- block "paginate" . }}{{ end -}}
+{{- with .Scratch.Get "loveit.pager" -}}
+    {{- if gt .PageNumber 1 -}}
+        {{- /* The pager URL and relURL both omit the base path with canonifyURLs. */ -}}
+        {{- $.Scratch.Set "loveit.pagerURL" (strings.TrimPrefix (relURL "") .URL | absURL) -}}
+    {{- end -}}
+{{- end -}}
 {{- $language := partialCached "function/language.html" .Site .Site.Language.Lang -}}
 
 <!DOCTYPE html>
@@ -83,3 +94,6 @@
         {{- partial "assets.html" . -}}
     </body>
 </html>
+{{- /* Scratch is shared with other output formats, which may use a different base template. */ -}}
+{{- .Scratch.Delete "loveit.pager" -}}
+{{- .Scratch.Delete "loveit.pagerURL" }}

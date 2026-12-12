@@ -1382,6 +1382,20 @@ front matter 中设置了 `sitemap.disable: true` 的页面在 `sitemap.xml` 中
 对搜索引擎隐藏的页面和 `canonicalURL` 指向其他地址的副本不计入版本数, 也不会出现在这些链接中.
 如果其中有 `defaultContentLanguage` 指定的默认语言版本, `x-default` 链接会指向该版本.
 
+首页、栏目、标签和分类列表分页后, 每一页的规范网址和 `og:url` 都指向当前页.
+不同语言的同一页码可能对应不同的文章, 因此仅第一页包含 `hreflang` 链接.
+
+如果只想调整每页篇数, 首页请设置 `params.home.posts.paginate`, 栏目请设置 `params.section.paginate`, 标签和分类列表请设置 `params.list.paginate`.
+这些设置会保留主题的筛选和分组规则.
+
+Hugo 会缓存首次调用 `.Paginate` 的结果. 如果你覆盖了列表模板, 请在 `paginate` 块中对自定义集合分页, 以便 Hugo 在渲染 `<head>` 时获取当前页码.
+假设集合名为 `$pages`, 用 `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` 保存分页器, 在 `content` 块中用 `.Scratch.Get "loveit.pager"` 取出并复用.
+其中 `20` 是每页篇数. 如果省略, Hugo 会使用 `pagination.pagerSize`, 而不是上述主题设置.
+自定义首页时, 如需沿用主题的显示规则, 请保留 `layouts/_partials/function/paginate.html` 中对 `params.home.posts.enable` 和 `hiddenFromHomePage` 的检查.
+栏目、标签和分类详情页的模板遍历的是 `.PageGroups`, 因此请在分页前用 `.GroupByDate "2006"` 将集合按年分组. 如果使用未分组的集合, 请在 `content` 块中改为遍历 `.Pages`.
+
+如果你覆盖了 `layouts/baseof.html`, 请保留 `paginate` 块、紧随其后的网址计算逻辑, 以及模板开头和结尾清理分页状态的代码.
+
 ![语言切换](language-switch.gif "语言切换")
 
 ### 4.1 兼容性 {#language-compatibility}
