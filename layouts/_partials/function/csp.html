@@ -12,17 +12,6 @@
     {{- range $name, $sources := . -}}
         {{- $directives.SetInMap "csp" $name $sources -}}
     {{- end -}}
-    {{- /* A fetch directive that the site does not set falls back to another one; a page that adds it */ -}}
-    {{- /* starts from the sources of that one, so that it allows what the page allowed before. */ -}}
-    {{- $fallbacks := dict
-        "script-src-elem" (slice "script-src" "default-src") "script-src-attr" (slice "script-src" "default-src")
-        "style-src-elem" (slice "style-src" "default-src") "style-src-attr" (slice "style-src" "default-src")
-        "worker-src" (slice "child-src" "script-src" "default-src") "frame-src" (slice "child-src" "default-src")
-        "fenced-frame-src" (slice "frame-src" "child-src" "default-src")
-    -}}
-    {{- range slice "child-src" "connect-src" "font-src" "img-src" "manifest-src" "media-src" "object-src" "script-src" "style-src" -}}
-        {{- $fallbacks = merge $fallbacks (dict . (slice "default-src")) -}}
-    {{- end -}}
     {{- $add := dict -}}
     {{- if reflect.IsMap $page -}}
         {{- range $name, $sources := $page -}}
@@ -38,37 +27,22 @@
     {{- else if $page -}}
         {{- warnidf "loveit-csp-page" "security.contentSecurityPolicy of %q must be a map of directives to add sources to, such as connect-src: [\"https://api.example.com\"]. A page cannot replace the policy of the site. It is ignored." $.Path -}}
     {{- end -}}
-    {{- /* The directives of the site first, then the new ones, the fallbacks of others before them, */ -}}
-    {{- /* so that a new directive starts from what the page allows in the end (worker-src from its script-src). */ -}}
-    {{- $order := slice -}}
-    {{- $first := slice "child-src" "script-src" "style-src" "frame-src" -}}
-    {{- range $name, $_ := $add -}}
-        {{- if isset ($directives.Get "csp") $name -}}
-            {{- $order = $order | append $name -}}
-        {{- end -}}
-    {{- end -}}
-    {{- range $first -}}
-        {{- if and (isset $add .) (not (in $order .)) -}}
-            {{- $order = $order | append . -}}
-        {{- end -}}
-    {{- end -}}
-    {{- range $name, $_ := $add -}}
-        {{- if not (in $order $name) -}}
-            {{- $order = $order | append $name -}}
-        {{- end -}}
-    {{- end -}}
-    {{- range $order -}}
-        {{- $directives.SetInMap "csp" . (partial "function/csp-add.html" (dict "directives" ($directives.Get "csp") "name" . "sources" (index $add .) "fallbacks" $fallbacks)) -}}
+    {{- /* A directive that the site does not set replaces its fallback (default-src) on this page, as in */ -}}
+    {{- /* any policy: the page lists all of its sources, such as 'self'. 'none' goes once there is another source. */ -}}
+    {{- range $name, $sources := $add -}}
+        {{- $current := index ($directives.Get "csp") $name | default slice -}}
+        {{- $directives.SetInMap "csp" $name (union (cond (gt (len $sources) 0) (complement (slice "'none'") $current) $current) $sources) -}}
     {{- end -}}
     {{- /* hugo server reloads the page over a WebSocket to its own host, which 'self' matches only in browsers */ -}}
     {{- /* that follow CSP Level 3. Any port: the client connects to the port of --liveReloadPort, which */ -}}
     {{- /* templates cannot read. Only in connect-src: in default-src, ws://host:port would allow http://host:port */ -}}
-    {{- /* too. Without connect-src and default-src, nothing blocks the socket. */ -}}
+    {{- /* too. Without connect-src, it starts from default-src, its fallback; without either, nothing blocks the socket. */ -}}
     {{- $url := urls.Parse $.Site.BaseURL -}}
     {{- $csp := $directives.Get "csp" -}}
     {{- if and hugo.IsServer $url.Host (or (isset $csp "connect-src") (isset $csp "default-src")) -}}
         {{- $socket := printf "%s://%s:*" (cond (eq $url.Scheme "https") "wss" "ws") (replaceRE `:[0-9]*$` "" $url.Host) -}}
-        {{- $directives.SetInMap "csp" "connect-src" (partial "function/csp-add.html" (dict "directives" $csp "name" "connect-src" "sources" (slice $socket) "fallbacks" $fallbacks)) -}}
+        {{- $connect := index $csp "connect-src" | default (index $csp "default-src") -}}
+        {{- $directives.SetInMap "csp" "connect-src" (union (complement (slice "'none'") $connect) (slice $socket)) -}}
     {{- end -}}
     {{- $parts := slice -}}
     {{- range $name, $sources := $directives.Get "csp" -}}

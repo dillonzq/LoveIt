@@ -1395,14 +1395,14 @@ front matter 中设置了 `sitemap.disable: true` 的页面在 `sitemap.xml` 中
 security:
   contentSecurityPolicy:
     script-src: ["'wasm-unsafe-eval'"]
-    connect-src: ["https://api.example.com"]
+    connect-src: ["'self'", "https://api.example.com"]
 ```
 
 这个页面的策略就是 `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`, 其他页面使用网站的策略.
 
-* 一条指令是一个来源列表, 每项一个来源, 或者 `true` 表示没有来源的指令, 例如 `upgrade-insecure-requests`. `false` 去掉一条指令, 例如在某个语言的配置中, Hugo 会把它与网站的指令表合并.
+* 一条指令是一个来源列表, 每项一个来源, 或者 `true` 表示没有来源的指令, 例如 `upgrade-insecure-requests`. `false` 去掉一条指令, 例如在某个语言的配置中, Hugo 会把它与网站的指令表合并. 去掉一条指令可能会放开更多内容: 没有 `object-src 'none'` 时, 浏览器对它使用 `default-src`.
 * 页面只能添加来源和指令, 不能去掉指令或代替策略. 前置参数中的字符串, `false` 或无效指令会给出警告并被忽略, 页面保持网站的策略.
-* 页面添加了网站没有设置的指令时, 它从所回退到的指令的来源开始, 因此页面仍然允许之前允许的内容: 在上面的例子中, `connect-src` 从 `default-src` 开始, 保留了 `'self'`. `worker-src` 回退到 `child-src`, `script-src` 和 `default-src`, `frame-src` 回退到 `child-src` 和 `default-src`, `script-src-elem` 和 `script-src-attr` 回退到 `script-src`, `style-src-elem` 和 `style-src-attr` 回退到 `style-src`, 其他获取指令回退到 `default-src`. 一条指令有了其他来源后会去掉 `'none'`. 如果网站既没有这条指令也没有它的回退指令, 新指令只包含页面的来源.
+* 页面添加了网站没有设置的指令时, 和任何策略一样, 它在这个页面上代替回退的指令: 没有 `connect-src` 时, 浏览器对它使用 `default-src`, 有了它, 就只使用它自己的来源. 请列出页面需要的所有来源, 例如上面例子中的 `'self'`. 一条指令有了其他来源后会去掉 `'none'`.
 * 网站配置中名称未知的指令 (例如 `default_src`) 或无效的来源会使构建失败: 忽略一条指令可能会允许超出你预期的内容.
 * meta 标签不能设置 `frame-ancestors`, `report-uri` 和 `sandbox`, 浏览器会忽略它们. 主题会给出警告并去掉它们; 如果需要, 请通过响应头发送.
 * `hugo server` 会把实时重载的 WebSocket 添加到 `connect-src`, 允许任意端口 (例如 `ws://localhost:*`), 因此 `--liveReloadPort` 也能使用. 没有 `connect-src` 时, 它会添加一条包含 `default-src` 的来源和该 WebSocket 的 `connect-src`. 这需要指令表: 策略字符串会原样使用, 如果浏览器需要, 请自行在其中允许该 WebSocket.

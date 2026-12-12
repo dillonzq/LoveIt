@@ -34,17 +34,12 @@ const cases = [
     name: 'page adds sources and directives', security: site,
     frontMatter: page("    script-src: [\"'wasm-unsafe-eval'\", \"'self'\"]\n    connect-src: [\"https://api.example.com\"]\n    worker-src: [\"blob:\"]\n    base-uri: [\"'self'\"]\n"),
     home: sitePolicy,
-    post: "base-uri 'self'; connect-src 'self' https://stats.example.org https://api.example.com; default-src 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests; worker-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:",
+    post: "base-uri 'self'; connect-src 'self' https://stats.example.org https://api.example.com; default-src 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests; worker-src blob:",
   },
   {
-    name: 'a new directive starts from default-src', security: "[params.security.contentSecurityPolicy]\ndefault-src = [\"'self'\"]\n",
+    name: 'a new directive replaces its fallback', security: "[params.security.contentSecurityPolicy]\ndefault-src = [\"'self'\"]\nwebrtc = [\"'block'\"]\n",
     frontMatter: page('    connect-src: ["https://api.example.com"]\n'),
-    home: "default-src 'self'", post: "connect-src 'self' https://api.example.com; default-src 'self'",
-  },
-  {
-    name: 'new directives start from the new ones they fall back to', security: "[params.security.contentSecurityPolicy]\ndefault-src = [\"'self'\"]\n",
-    frontMatter: page('    fenced-frame-src: ["https://ads.example.com"]\n    frame-src: ["https://video.example.com"]\n'),
-    home: "default-src 'self'", post: "default-src 'self'; fenced-frame-src 'self' https://video.example.com https://ads.example.com; frame-src 'self' https://video.example.com",
+    home: "default-src 'self'; webrtc 'block'", post: "connect-src https://api.example.com; default-src 'self'; webrtc 'block'",
   },
   {
     name: 'a source replaces none', security: site,

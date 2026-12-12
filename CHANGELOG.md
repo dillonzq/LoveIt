@@ -24,9 +24,7 @@ This file starts at 0.4.0. Older releases are described on the
   can be a map of directives, such as `script-src = ["'self'"]`, instead of
   a policy string, and `security.contentSecurityPolicy` in the front matter of
   a page adds sources and directives to it, for example `'wasm-unsafe-eval'`
-  or the host of an API, without allowing them on every page. A directive
-  that a page adds starts from the sources of the directive it falls back
-  to, such as `default-src`. With a map, `hugo server` adds the WebSocket of
+  or the host of an API, without allowing them on every page. With a map, `hugo server` adds the WebSocket of
   its live reload to `connect-src`. `frame-ancestors`, `report-uri` and
   `sandbox` are left out with a warning, since browsers ignore them in a meta
   tag; another invalid directive of the site fails the build

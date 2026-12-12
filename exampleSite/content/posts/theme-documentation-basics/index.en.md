@@ -1398,14 +1398,14 @@ To allow that only on those pages, set `contentSecurityPolicy` to a map of direc
 security:
   contentSecurityPolicy:
     script-src: ["'wasm-unsafe-eval'"]
-    connect-src: ["https://api.example.com"]
+    connect-src: ["'self'", "https://api.example.com"]
 ```
 
 The page then has `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`, and every other page the policy of the site.
 
-* A directive is a list of sources, one source per entry, or `true` for a directive without sources, such as `upgrade-insecure-requests`. `false` leaves a directive out, for example in the configuration of one language, which Hugo merges with the map of the site.
+* A directive is a list of sources, one source per entry, or `true` for a directive without sources, such as `upgrade-insecure-requests`. `false` leaves a directive out, for example in the configuration of one language, which Hugo merges with the map of the site. Leaving out a directive can allow more: without `object-src 'none'`, the browser uses `default-src` for it.
 * A page can only add sources and directives, not remove a directive or replace the policy. A string, `false` or an invalid directive in the front matter warns and is ignored, so the page keeps the policy of the site.
-* A directive that a page adds and the site does not set starts from the sources of the directive it falls back to, so the page keeps what it was allowed before: in the example, `connect-src` starts from `default-src` and keeps `'self'`. `worker-src` falls back to `child-src`, `script-src` and `default-src`, `frame-src` to `child-src` and `default-src`, `script-src-elem` and `script-src-attr` to `script-src`, `style-src-elem` and `style-src-attr` to `style-src`, the other fetch directives to `default-src`. `'none'` is dropped once a directive has another source. Without the directive and its fallbacks, the new directive has only the sources of the page.
+* A directive that a page adds and the site does not set replaces its fallback on that page, as in any policy: without `connect-src`, the browser uses `default-src` for it, and with it, only its own sources. List every source the page needs, such as `'self'` in the example. `'none'` is dropped once a directive has another source.
 * An unknown directive (such as `default_src`) or invalid sources in the configuration of the site fail the build: leaving out a directive could allow more than you want.
 * A meta tag cannot set `frame-ancestors`, `report-uri` or `sandbox`, and browsers ignore them there. The theme warns and leaves them out; send them in a header if you need them.
 * `hugo server` adds the WebSocket of its live reload to `connect-src`, with any port (such as `ws://localhost:*`), so that `--liveReloadPort` works too. Without `connect-src`, it adds `connect-src` with the sources of `default-src` and the WebSocket. This needs a map of directives: a policy string is used as it is, so allow the WebSocket there yourself if your browser needs it.
