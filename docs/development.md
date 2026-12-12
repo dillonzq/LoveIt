@@ -181,6 +181,22 @@ branch deploy. Do not push to `release` by hand.
 that the documented command changes the version in the footer of sites using
 the theme from a themes directory and as a Hugo Module.
 
+### Testing the published release
+
+Run `npm run test:install` with Git, Go, curl and unzip on PATH and network
+access to GitHub and the Go module service. It uses the pinned Hugo by default
+and needs no `npm ci` or Dart Sass.
+
+Each test creates a fresh site with `hugo new site`, installs LoveIt as a Hugo
+Module, Git submodule, release ZIP or Git clone, and builds the first post with
+the basic configuration from the installation guide. The latest stable GitHub
+release determines the expected version. The tests check the module version,
+the commit on `release`, the rendered footer, the prebuilt CSS and the post.
+
+These downloads run separately from `npm test`. The Released installation
+workflow runs on stable release publication, weekly, on demand and on pull
+requests changing the test, workflow or English installation guide.
+
 ## Deprecating an option
 
 Deprecated site configuration keys are listed in `assets/data/deprecations.yml`
