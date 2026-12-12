@@ -12,15 +12,16 @@
     {{- with $image -}}
         <div class="featured-image-preview">
             <a href="{{ $.RelPermalink }}">
-                {{- dict "Src" . "Title" $.Description "Resources" $.Resources | partial "plugin/img.html" -}}
+                {{- /* home.html marks the first featured image of each page. */ -}}
+                {{- dict "Src" . "Alt" $.Title "Title" $.Description "Resources" $.Resources "Eager" ($.Store.Get "loveit.summaryEager") | partial "plugin/img.html" -}}
             </a>
         </div>
     {{- end -}}
 
     {{- /* Title */ -}}
-    <h1 class="single-title" itemprop="name headline">
+    <h2 class="single-title" itemprop="name headline">
         <a href="{{ .RelPermalink }}">{{ .Title | emojify }}</a>
-    </h1>
+    </h2>
 
     {{- /* Meta */ -}}
     <div class="post-meta">

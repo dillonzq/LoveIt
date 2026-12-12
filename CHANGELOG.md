@@ -28,6 +28,9 @@ This file starts at 0.4.0. Older releases are described on the
 - Each page of the home, section, tag and category lists now uses its own
   URL for the canonical link and `og:url`. Only the first page links to
   translations, since the posts on later pages can differ by language.
+- Post summaries on the home page use `h2` titles, so the page keeps a single
+  `h1`. Their featured images use the post title as alt text, and the first
+  one of each page loads eagerly with high priority.
 
 ## [0.4.3] - 2026-12-12
 
