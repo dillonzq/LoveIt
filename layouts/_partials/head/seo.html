@@ -150,7 +150,9 @@
     {{- range partial "function/page-images.html" . -}}
         {{- if not $schema.primaryImageOfPage -}}
             {{- with dict "Path" . "Resources" $.Resources | partial "function/schema-image.html" -}}
-                {{- $schema = merge $schema (dict "primaryImageOfPage" .) -}}
+                {{- /* primaryImageOfPage is an ImageObject, also for a remote URL. */ -}}
+                {{- $image := cond (reflect.IsMap .) . (dict "@type" "ImageObject" "url" .) -}}
+                {{- $schema = merge $schema (dict "primaryImageOfPage" $image) -}}
             {{- end -}}
         {{- end -}}
     {{- end -}}
@@ -168,7 +170,7 @@
         "@context" "https://schema.org"
         "@type" "CollectionPage"
         "name" .Title
-        "url" (partial "function/canonical.html" .)
+        "url" (or (.Scratch.Get "loveit.pagerURL") (partial "function/canonical.html" .))
     -}}
     {{- with $language.locale -}}
         {{- $schema = merge $schema (dict "inLanguage" .) -}}

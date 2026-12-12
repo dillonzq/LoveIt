@@ -10,9 +10,10 @@ const schemas = html => [...html.matchAll(/<script type="?application\/ld\+json"
 
 const pages = {
   'posts/first.md': 'title: First\ndate: 2025-01-02\ntags: [one]\ncategories: [news]\n',
+  'posts/second.md': 'title: Second\ndate: 2025-01-01\n',
   // A page of type "posts" outside the posts section is a post too, as on the home page.
   'notes/typed.md': 'title: Typed\ndate: 2025-01-03\ntype: posts\n',
-  'about/index.md': 'title: About\ndate: 2025-01-04\ndescription: Who writes here\n',
+  'about/index.md': 'title: About\ndate: 2025-01-04\ndescription: Who writes here\nimages: [https://cdn.example.com/about.jpg]\n',
 };
 
 test('only posts are a BlogPosting, other pages a WebPage and lists a CollectionPage', async () => {
@@ -31,6 +32,8 @@ test('only posts are a BlogPosting, other pages a WebPage and lists a Collection
       `themesDir = ${JSON.stringify(path.dirname(root))}`,
       '[params.author]',
       'name = "Site Author"',
+      '[params.section]',
+      'paginate = 1',
     ].join('\n'));
     const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: site, env: toolEnv, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
@@ -55,13 +58,16 @@ test('only posts are a BlogPosting, other pages a WebPage and lists a Collection
       description: 'Who writes here',
       datePublished: '2025-01-04T00:00:00+00:00',
       dateModified: '2025-01-04T00:00:00+00:00',
+      // A remote image is an ImageObject too.
+      primaryImageOfPage: { '@type': 'ImageObject', url: 'https://cdn.example.com/about.jpg' },
     });
 
-    for (const [file, name] of [['posts/index.html', 'Posts'], ['tags/index.html', 'Tags'], ['tags/one/index.html', 'One'], ['categories/news/index.html', 'News']]) {
+    for (const [file, name] of [['posts/index.html', 'Posts'], ['posts/page/2/index.html', 'Posts'], ['tags/index.html', 'Tags'], ['tags/one/index.html', 'One'], ['categories/news/index.html', 'News']]) {
       assert.deepEqual(read(file), {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
         name,
+        // Each page of a paginated list is its own URL, as in the canonical link.
         url: `https://example.org/blog/${file.replace('index.html', '')}`,
         inLanguage: 'en',
       }, file);
