@@ -21,6 +21,9 @@
         <link rel="canonical" {{ htmlEscape . | printf `href="%s"` | safeHTMLAttr }} />
     {{- end -}}
 {{- end -}}
+{{- if and .IsTranslated (ne .Kind "404") -}}
+    {{- partial "head/hreflang.html" . -}}
+{{- end -}}
 {{- /* The authors of the page that have a URL (see function/authors.html).
     A page that is no post has the author of the site, as the WebSite of the home page in head/seo.html. */ -}}
 {{- $authorURLs := slice -}}

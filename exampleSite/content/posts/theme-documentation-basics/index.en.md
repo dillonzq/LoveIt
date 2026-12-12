@@ -1380,6 +1380,10 @@ To add your own rules, or to drop the `Sitemap` line when you turn off the sitem
 
 **LoveIt** theme is fully compatible with Hugo multilingual mode, which provides in-browser language switching.
 
+{{< version 0.4.4 >}} When a page has at least two published HTML versions, each includes `hreflang` links in its `<head>` for all versions, including itself.
+Pages hidden from search engines and copies whose `canonicalURL` points elsewhere do not count or appear in these links.
+If the set includes a version in `defaultContentLanguage`, the `x-default` link points to that version.
+
 ![Language Switch](language-switch.gif "Language Switch")
 
 ### 4.1 Compatibility {#language-compatibility}
