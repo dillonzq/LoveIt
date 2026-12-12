@@ -220,7 +220,7 @@ seo:
 * **comment**: {{< version 0.2.0 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.comment` 部分相同. {{< version 0.4.2 >}} 将 `comment.mastodon.url` 设为一条帖子的链接, 该帖子的回复就是这个页面的评论 (见 [Mastodon 评论](../theme-documentation-basics#site-configuration)). {{< version 0.4.3 >}} `comment.type` 选择这个页面使用的评论系统, `comment: true` 在这个页面显示网站的评论, `comment: false` 隐藏评论.
 * **library**: {{< version 0.2.7 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.library` 部分相同.
 * **seo**: {{< version 0.2.10 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.seo` 部分相同.
-* **security**: {{< version 0.4.3 >}} `security.csp` 为这个页面的 `params.security.csp` 指令添加来源, `security.contentSecurityPolicy` 代替它的整条策略 (见 [Content-Security-Policy](../theme-documentation-basics#csp)).
+* **security**: {{< version 0.4.4 >}} `security.contentSecurityPolicy` 为这个页面的 `params.security.contentSecurityPolicy` 指令表添加来源和指令 (见 [Content-Security-Policy](../theme-documentation-basics#csp)).
 
 {{< admonition tip "自动更新 lastmod" >}}
 主题把 `lastmod` 作为 "更新于" 日期显示在页面末尾, 并用于网站地图和结构化数据.

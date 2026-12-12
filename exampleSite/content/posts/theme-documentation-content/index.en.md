@@ -224,7 +224,7 @@ seo:
 * **comment**: {{< version 0.2.0 changed >}} the same as the `params.page.comment` part in the [site configuration](../theme-documentation-basics#site-configuration). {{< version 0.4.2 >}} Set `comment.mastodon.url` to the URL of the post whose replies are the comments of this page (see [Mastodon comments](../theme-documentation-basics#site-configuration)). {{< version 0.4.3 >}} `comment.type` chooses the one comment system of this page, `comment: true` shows the comments of the site on this page and `comment: false` hides them.
 * **library**: {{< version 0.2.7 >}} the same as the `params.page.library` part in the [site configuration](../theme-documentation-basics#site-configuration).
 * **seo**: {{< version 0.2.10 >}} the same as the `params.page.seo` part in the [site configuration](../theme-documentation-basics#site-configuration).
-* **security**: {{< version 0.4.3 >}} `security.csp` adds sources to the directives of `params.security.csp` for this page, and `security.contentSecurityPolicy` replaces its whole policy (see [Content-Security-Policy](../theme-documentation-basics#csp)).
+* **security**: {{< version 0.4.4 >}} `security.contentSecurityPolicy` adds sources and directives to the map of directives in `params.security.contentSecurityPolicy` for this page (see [Content-Security-Policy](../theme-documentation-basics#csp)).
 
 {{< admonition tip "Update lastmod automatically" >}}
 The theme shows `lastmod` as the "Updated on" date at the end of a page, and uses it in the sitemap and structured data.

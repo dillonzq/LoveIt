@@ -158,7 +158,11 @@
     # Content-Security-Policy meta tag for when HTTP headers cannot be set
     # https://content-security-policy.com/examples/meta/
     # 当无法设置 HTTP 响应头时使用的 Content-Security-Policy meta 标签
+    # a policy string, or a map of directives that the front matter of a page can extend
+    # 一条策略字符串, 或者页面前置参数可以扩展的指令表
+    # (keep it commented out here: Hugo merges a map of the theme into the map of the site)
     # contentSecurityPolicy = "default-src 'self'"
+    # contentSecurityPolicy = { default-src = ["'self'"], script-src = ["'self'", "'unsafe-inline'"] }
     # referrer policy of the <meta name="referrer"> tag
     # set "no-referrer" to send no Referer header at all
     # <meta name="referrer"> 标签的引荐来源策略
@@ -169,13 +173,6 @@
     # Mermaid 安全级别 ["strict", "loose"], 在 params.page.mermaid.renderer 为 "mermaid" 时使用
     # "loose" 允许图表中的点击事件和 HTML 标签
     mermaidSecurityLevel = "strict"
-    # Content-Security-Policy built from directives; it replaces contentSecurityPolicy when set,
-    # and the security.csp front matter of a page adds sources to its directives
-    # 由指令组成的 Content-Security-Policy; 设置后代替 contentSecurityPolicy,
-    # 页面的 security.csp 前置参数可以为其中的指令添加来源
-    # [params.security.csp]
-    #   default-src = ["'self'"]
-    #   script-src = ["'self'", "'unsafe-inline'"]
 
   # Search config
   # 搜索配置

@@ -235,18 +235,15 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   [params.security]
     # Content-Security-Policy meta tag for when HTTP headers cannot be set
     # https://content-security-policy.com/examples/meta/
+    # a policy string, or a map of directives that the front matter of a page can extend
     # contentSecurityPolicy = "default-src 'self'"
+    # contentSecurityPolicy = { default-src = ["'self'"], script-src = ["'self'", "'unsafe-inline'"] }
     # referrer policy of the <meta name="referrer"> tag
     # set "no-referrer" to send no Referer header at all
     referrerPolicy = "strict-origin-when-cross-origin"
     # Mermaid securityLevel ["strict", "loose"], used when params.page.mermaid.renderer is "mermaid"
     # "loose" allows click events and HTML labels in diagrams
     mermaidSecurityLevel = "strict"
-    # Content-Security-Policy built from directives; it replaces contentSecurityPolicy when set,
-    # and the security.csp front matter of a page adds sources to its directives
-    # [params.security.csp]
-    #   default-src = ["'self'"]
-    #   script-src = ["'self'", "'unsafe-inline'"]
 
   # Search config
   # 搜索配置

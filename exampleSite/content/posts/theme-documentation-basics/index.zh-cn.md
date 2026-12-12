@@ -895,6 +895,7 @@ enableEmoji = true
   [params.security]
     # 当无法设置 HTTP 响应头时使用的 Content-Security-Policy meta 标签
     # https://content-security-policy.com/examples/meta/
+    # {{< version 0.4.4 changed >}} 一条策略字符串, 或者页面可以扩展的指令表, 见下文 "Content-Security-Policy"
     contentSecurityPolicy = ""
     # {{< version 0.4.2 >}} <meta name="referrer"> 标签的引荐来源策略
     # 设置为 "no-referrer" 则完全不发送 Referer 请求头
@@ -902,11 +903,6 @@ enableEmoji = true
     # {{< version 0.4.2 >}} Mermaid 安全级别 ["strict", "loose"], 在 params.page.mermaid.renderer 为 "mermaid" 时使用
     # "loose" 允许图表中的点击事件和 HTML 标签
     mermaidSecurityLevel = "strict"
-    # {{< version 0.4.3 >}} 由指令组成的 Content-Security-Policy, 页面可以扩展它
-    # 设置后它会代替 contentSecurityPolicy, 见下文 "Content-Security-Policy"
-    [params.security.csp]
-      # default-src = ["'self'"]
-      # script-src = ["'self'", "'unsafe-inline'"]
 
   # {{< version 0.2.10 >}} 网站 SEO 配置
   [params.seo]
@@ -1381,37 +1377,37 @@ front matter 中设置了 `sitemap.disable: true` 的页面在 `sitemap.xml` 中
 
 ### 3.6 Content-Security-Policy {#csp}
 
-{{< version 0.4.3 >}}
+{{< version 0.4.4 >}}
 
 当你的托管服务无法发送 `Content-Security-Policy` 响应头时, 主题可以把策略写入每个页面的 [meta 标签](https://content-security-policy.com/examples/meta/).
-`[params.security]` 中的 `contentSecurityPolicy` 是整个网站的一条策略.
+`[params.security]` 中字符串形式的 `contentSecurityPolicy` 是整个网站的一条策略.
 有些页面需要的比其他页面多, 例如需要 `'wasm-unsafe-eval'` 的 WebAssembly 演示页面, 或者调用某个 API 的页面.
-为了只在这些页面上允许, 可以改用 `[params.security.csp]` 中的指令组成策略, 并在页面的前置参数中扩展它们:
+为了只在这些页面上允许, 可以把 `contentSecurityPolicy` 设为一个指令表, 并在页面的前置参数中为指令添加来源:
 
 ```toml
-[params.security.csp]
+[params.security.contentSecurityPolicy]
   default-src = ["'self'"]
   script-src = ["'self'", "'unsafe-inline'"]
-  connect-src = ["'self'"]
   upgrade-insecure-requests = true
 ```
 
 ```yaml
 security:
-  csp:
+  contentSecurityPolicy:
     script-src: ["'wasm-unsafe-eval'"]
     connect-src: ["https://api.example.com"]
 ```
 
 这个页面的策略就是 `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`, 其他页面使用网站的策略.
 
-* 一条指令是一个来源列表, 或者一个用空格分隔来源的字符串. `true` 或空列表表示没有来源的指令, 例如 `upgrade-insecure-requests`.
-* 在前置参数中, 一条指令的来源会添加到网站同名指令的来源中, 新的指令会添加到策略中. `false` 在这个页面上去掉网站的这条指令.
-* 前置参数中的 `security.contentSecurityPolicy` 会代替这个页面的整条策略.
-* `[params.security.csp]` 至少有一条有效指令时, 它会代替 `contentSecurityPolicy`. 名称未知 (例如 `default_src`) 或来源无效的指令会给出警告并被忽略, 网站配置和前置参数中都是如此; 表为空, 不是表或没有有效指令时视为未设置, `contentSecurityPolicy` 仍然生效. 前置参数中的 `security.csp` 需要包含有效指令的 `[params.security.csp]`: 没有时, 构建会给出警告, 页面保持网站的策略.
-* 设置了 `[params.security.csp]` 时, `hugo server` 会把实时重载的 WebSocket (例如 `ws://localhost:1313`) 添加到 `connect-src`, 允许任意端口 (`ws://localhost:*`), 因此 `--liveReloadPort` 也能使用. 没有 `connect-src` 时, 它会添加一条包含 `default-src` 的来源和该 WebSocket 的 `connect-src`. 网站或页面的 `contentSecurityPolicy` 字符串会原样使用: 如果浏览器需要, 请自行在其中允许该 WebSocket.
+* 一条指令是一个来源列表, 每项一个来源, 或者 `true` 表示没有来源的指令, 例如 `upgrade-insecure-requests`. `false` 去掉一条指令, 例如在某个语言的配置中, Hugo 会把它与网站的指令表合并.
+* 页面只能添加来源和指令, 不能去掉指令或代替策略. 前置参数中的字符串, `false` 或无效指令会给出警告并被忽略, 页面保持网站的策略.
+* 页面添加了网站没有设置的指令时, 它从所回退到的指令的来源开始, 因此页面仍然允许之前允许的内容: 在上面的例子中, `connect-src` 从 `default-src` 开始, 保留了 `'self'`. `worker-src` 回退到 `child-src`, `script-src` 和 `default-src`, `frame-src` 回退到 `child-src` 和 `default-src`, `script-src-elem` 和 `script-src-attr` 回退到 `script-src`, `style-src-elem` 和 `style-src-attr` 回退到 `style-src`, 其他获取指令回退到 `default-src`. 一条指令有了其他来源后会去掉 `'none'`. 如果网站既没有这条指令也没有它的回退指令, 新指令只包含页面的来源.
+* 网站配置中名称未知的指令 (例如 `default_src`) 或无效的来源会使构建失败: 忽略一条指令可能会允许超出你预期的内容.
+* meta 标签不能设置 `frame-ancestors`, `report-uri` 和 `sandbox`, 浏览器会忽略它们. 主题会给出警告并去掉它们; 如果需要, 请通过响应头发送.
+* `hugo server` 会把实时重载的 WebSocket 添加到 `connect-src`, 允许任意端口 (例如 `ws://localhost:*`), 因此 `--liveReloadPort` 也能使用. 没有 `connect-src` 时, 它会添加一条包含 `default-src` 的来源和该 WebSocket 的 `connect-src`. 这需要指令表: 策略字符串会原样使用, 如果浏览器需要, 请自行在其中允许该 WebSocket.
 
-meta 标签不能设置 `frame-ancestors`, `report-uri` 和 `sandbox`, 浏览器会忽略它们. 如果需要, 请通过响应头发送.
+meta 标签只能让策略更严格. 如果托管服务同时发送 `Content-Security-Policy` 响应头, 浏览器会同时执行两者, 页面不能放开响应头阻止的内容.
 策略必须允许主题和你的配置加载的内容, 例如 CDN 的脚本和样式, 网站分析和评论系统.
 
 ## 4 多语言和 i18n
