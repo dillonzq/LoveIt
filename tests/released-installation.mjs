@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { getHugo, root } from '../scripts/tools.mjs';
 
 const modulePath = 'github.com/dillonzq/LoveIt';
@@ -20,6 +21,35 @@ const location = latest.headers.get('location');
 const tag = location?.match(/\/releases\/tag\/(v\d+\.\d+\.\d+)$/)?.[1];
 assert.ok(tag, `Expected a stable release, got HTTP ${latest.status} redirect to ${location}`);
 const version = tag.slice(1);
+
+// The tag push advances release independently of publication. Even a rerun
+// of an older release event must wait for the same tag we install below.
+async function waitForReleaseBranch() {
+  const branch = 'refs/heads/release';
+  const ref = `refs/tags/${tag}`;
+  const deadline = Date.now() + 300_000;
+  const remaining = () => Math.max(0, deadline - Date.now());
+  while (remaining() > 0) {
+    const result = spawnSync('git', ['ls-remote', `${repository}.git`, branch, ref, `${ref}^{}`], {
+      encoding: 'utf8', timeout: Math.min(30_000, remaining() || 1),
+    });
+    if (result.status === 0) {
+      const refs = new Map();
+      for (const line of result.stdout.trim().split(/\r?\n/)) {
+        const [sha, name] = line.split('\t');
+        refs.set(name, sha);
+      }
+      // Git lists a peeled commit only for annotated tags.
+      const commit = refs.get(`${ref}^{}`) ?? refs.get(ref);
+      if (commit && refs.get(branch) === commit) return;
+    }
+    console.log(`Waiting for release to reach ${tag}`, result.error || result.stderr || result.stdout);
+    await delay(Math.min(10_000, remaining()));
+  }
+  assert.fail(`The release branch did not reach ${tag} within five minutes`);
+}
+
+if (process.env.GITHUB_EVENT_NAME === 'release') await waitForReleaseBranch();
 
 const guide = readFileSync(path.join(root, 'exampleSite/content/posts/theme-documentation-basics/index.en.md'), 'utf8');
 const commands = guide.split(/\r?\n/);

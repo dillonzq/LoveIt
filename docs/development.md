@@ -197,7 +197,8 @@ These downloads run separately from `npm test`. The Released installation
 workflow runs on stable release publication, weekly, on demand and on pull
 requests changing the test, workflow, build tools or English installation guide.
 On publication it allows up to five minutes for the `release` branch to catch
-up with the tag. Scheduled and pull request runs use the guide and pinned Hugo
+up with the latest stable tag, even on reruns of older releases. Scheduled
+and pull request runs use the guide and pinned Hugo
 from the checkout, so they can flag incompatibilities with the published theme
 before the next release.
 
