@@ -1,0 +1,43 @@
+name: Released installation
+
+on:
+  workflow_call:
+  release:
+    types: [published]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/released-installation.yml
+      - .hvm
+      - package.json
+      - scripts/hugo.mjs
+      - scripts/tools.mjs
+      - tests/released-installation.mjs
+      - exampleSite/content/posts/theme-documentation-basics/index.en.md
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Install locked Hugo
+        env:
+          HVM_GITHUB_TOKEN: ${{ github.token }}
+        run: npm run hugo:version
+      - run: npm run test:install

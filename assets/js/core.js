@@ -53,21 +53,25 @@ export default class Theme {
         });
     }
 
+    // layouts/baseof.html sets the attributes of the body, whatever changes the theme: the
+    // switch, the color scheme of the system, another tab, the back/forward cache or printing.
     initSwitchTheme() {
-        this.updateThemeSwitchLabels();
+        const update = () => {
+            this.updateThemeSwitchLabels();
+            const isDark = document.body.getAttribute('theme') === 'dark';
+            if (isDark === this.isDark) return;
+            this.isDark = isDark;
+            this.dispatch(this.switchThemeEventSet);
+        };
+        update();
+        new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['theme', 'cfg-theme'] });
         forEach(document.getElementsByClassName('theme-switch'), $themeSwitch => {
             $themeSwitch.addEventListener('click', () => {
-                const cfgTheme = document.body.getAttribute('cfg-theme');
-
                 const themes = ['auto', 'light', 'dark'];
-                const newTheme = themes[(themes.indexOf(cfgTheme) + 1) % themes.length];
-
-                this.isDark = newTheme === 'dark' || (newTheme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                document.body.setAttribute('theme', this.isDark ? 'dark' : 'light');
-                document.body.setAttribute('cfg-theme', newTheme);
-                window.localStorage?.setItem('theme', newTheme);
-                this.updateThemeSwitchLabels();
-                this.dispatch(this.switchThemeEventSet);
+                const newTheme = themes[(themes.indexOf(document.body.getAttribute('cfg-theme')) + 1) % themes.length];
+                // Throws when the browser blocks site data: the choice then lasts until the page is left.
+                try { window.localStorage.setItem('theme', newTheme); } catch {}
+                window.applyTheme(newTheme);
             }, false);
         });
     }
@@ -159,7 +163,8 @@ export default class Theme {
     }
 
     // Loads the modules of the features the page uses at once and starts them in the
-    // given order, as each is ready. A module that fails to load or start is reported
+    // given order, as each is ready. `load` returns the module, or a promise of it for a
+    // feature in a chunk of its own. A module that fails to load or start is reported
     // and skipped.
     async start(features) {
         const used = features.filter(feature => {
@@ -171,7 +176,7 @@ export default class Theme {
             }
         });
         // Settled at once, so that a module failing while an earlier one loads is not an unhandled rejection.
-        const modules = used.map(feature => feature.load().then(module => ({ module }), error => ({ error })));
+        const modules = used.map(feature => Promise.resolve().then(feature.load).then(module => ({ module }), error => ({ error })));
         for (let i = 0; i < used.length; i++) {
             const { module, error } = await modules[i];
             try {

@@ -723,7 +723,7 @@ test('Pele diagrams survive cached content; math, copy controls and persisted th
   const after = await page.locator('body').getAttribute('cfg-theme');
   expect(after).not.toBe(before);
   await expect(page.locator('.mermaid svg.pele[data-original]')).toHaveCount(1);
-  expect(await background()).toBe('#292a2d');
+  expect(await background()).toBe('#131417');
   await page.reload();
   await expect(page.locator('body')).toHaveAttribute('cfg-theme', after);
   await expect(page.locator('.mermaid svg.pele')).toBeVisible();
@@ -788,7 +788,9 @@ test('Mermaid renderer from front matter uses securityLevel "strict" unless the 
       window.config.mermaid = value;
       document.querySelector('.mermaid').innerHTML = '';
     }, mermaidConfig);
-    await page.locator('#header-desktop .theme-switch').click();
+    // Up to two clicks, as one of the switch's three modes looks like the mode before it.
+    const before = await page.locator('body').getAttribute('theme');
+    for (let i = 0; i < 2 && await page.locator('body').getAttribute('theme') === before; i++) await page.locator('#header-desktop .theme-switch').click();
     await expect(page.locator('.mermaid svg')).toBeVisible();
   };
   await rerender({ renderer: 'mermaid', securityLevel: 'loose' });
@@ -1057,7 +1059,10 @@ test('first-screen avatar loads directly and scroll bursts share a frame', async
   await expect(avatar).not.toHaveAttribute('src', /loading\.svg/);
   if (readsPngOrientation) {
     await expect(avatar).toHaveAttribute('sizes', '6rem');
-    await expect(avatar).toHaveAttribute('srcset', /\.webp 480w, \S+avatar\.png 528w$/);
+    // The largest width (480) caps the copies, and the src is the widest copy.
+    await expect(avatar).toHaveAttribute('srcset', /\.webp 320w, (\S+\.webp) 480w$/);
+    const srcset = await avatar.getAttribute('srcset');
+    await expect(avatar).toHaveAttribute('src', srcset.split(', ').at(-1).split(' ')[0]);
   } else {
     await expect(avatar).not.toHaveAttribute('srcset');
   }
@@ -1190,7 +1195,7 @@ test('ECharts renders with the site themes and re-renders on theme switch', asyn
   // The switch cycles auto -> light -> dark.
   for (let i = 0; i < 3 && await page.locator('body').getAttribute('theme') !== 'dark'; i++) await page.locator('#header-desktop .theme-switch').click();
   await expect(page.locator('body')).toHaveAttribute('theme', 'dark');
-  expect(await background()).toBe('rgba(41,52,65,1)');
+  expect(await background()).toBe('#1c1f24');
   await expect(chart).toContainText('Weekly visits');
   expect(errors).toEqual([]);
 });
@@ -1280,7 +1285,7 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
     return result;
   });
   const editor = page.locator('#waline .wl-editor');
-  for (const [theme, background, link] of [['light', '#fff', 'rgb(29, 111, 148)'], ['dark', '#292a2d', 'rgb(85, 189, 226)']]) {
+  for (const [theme, background, link] of [['light', '#fff', 'rgb(29, 111, 148)'], ['dark', '#131417', 'rgb(85, 189, 226)']]) {
     await page.evaluate(theme => document.body.setAttribute('theme', theme), theme);
     const { background: actualBackground, link: actualLink, border, panelBorder, placeholder } = await colors();
     expect(actualBackground).toBe(background);
@@ -1330,9 +1335,10 @@ test('Waline counts stay hidden when they cannot be loaded', async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
-test('A page with Waline shows only Waline and its page views, whatever its Valine options', async ({ page }) => {
+test('A page with Waline shows only Waline and its page views, whatever its Twikoo options', async ({ page }) => {
   const errors = [];
   const articles = [];
+  const twikoo = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route(/^https:\/\/waline\.test\//, route => {
     const request = route.request();
@@ -1342,40 +1348,22 @@ test('A page with Waline shows only Waline and its page views, whatever its Vali
     const data = url.pathname === '/api/article' ? [42] : url.pathname === '/api/comment' && url.searchParams.has('path') ? { page: 1, totalPages: 0, pageSize: 10, count: 0, data: [] } : [];
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ errno: 0, errmsg: '', data }) });
   });
-  // A stand-in LeanCloud SDK for Valine, which records the classes Valine queries.
-  await page.addInitScript(() => {
-    window.leancloudClasses = [];
-    class Query {
-      constructor(name) { window.leancloudClasses.push(typeof name === 'string' ? name : name?.className); }
-      static or() { return new Query(); }
-      static doCloudQuery() { return Promise.resolve({ results: [] }); }
-      doesNotExist() { return this; }
-      equalTo() { return this; }
-      containedIn() { return this; }
-      exists() { return this; }
-      addDescending() { return this; }
-      limit() { return this; }
-      skip() { return this; }
-      count() { return Promise.resolve(0); }
-      find() { return Promise.resolve([]); }
-    }
-    // Valine defines the Counter class in any case, and only queries it where its view count is on the page.
-    const Object = { extend: name => class { static className = name; } };
-    window.AV = { version: '4.0.0', applicationId: 'test', applicationKey: 'test', init() {}, Query, Object };
+  page.on('request', request => {
+    if (request.url().includes('twikoo.')) twikoo.push(request.url());
   });
-  await page.goto('/fuse/blog/waline-valine/');
-  // One comment system per page: the Valine options do not load Valine.
-  await expect(page.locator('#valine')).toHaveCount(0);
-  expect(await page.evaluate(() => 'valine' in (window.config.comment ?? {}))).toBe(false);
+  await page.goto('/fuse/blog/waline-twikoo/');
+  // One comment system per page: the Twikoo options do not load Twikoo.
+  await expect(page.locator('#tcomment')).toHaveCount(0);
+  expect(await page.evaluate(() => 'twikoo' in (window.config.comment ?? {}))).toBe(false);
   await expect(page.locator('.post-meta .waline-pageview [data-count]')).toHaveText('42');
   // With no comments yet, the widget shows none and the post meta shows 0.
   await expect(page.locator('#waline .wl-empty')).toBeVisible();
   await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('0');
-  // One view count, counted once: by Waline, not by Valine in the same Counter table.
-  await expect(page.locator('.post-meta .leancloud_visitors')).toHaveCount(0);
+  // One view count, counted once: by Waline, not by Twikoo.
+  await expect(page.locator('.post-meta .twikoo-pageview')).toHaveCount(0);
   await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);
   expect(articles).toEqual(['POST']);
-  expect(await page.evaluate(() => window.leancloudClasses)).not.toContain('Counter');
+  expect(twikoo).toEqual([]);
   expect(errors).toEqual([]);
 });
 
@@ -1405,50 +1393,113 @@ test('Twikoo loads its bundled build and translation, and renders comments', asy
   // The page sets the Japanese translation, which Twikoo imports from the published locales.
   expect(locales).toEqual(['/fuse/blog/lib/twikoo/locales/ja-JP.js']);
   await expect(page.locator('#tcomment .tk-submit button.tk-send')).toHaveText('送信');
+  // Twikoo counts no views on localhost, as here, so the post meta shows none.
+  expect(events).not.toContain('COUNTER_GET');
+  await expect(page.locator('.post-meta .twikoo-pageview')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
-test('Valine avatars are decorative on every page of comments and the example site skips the IP lookup', async ({ page }) => {
-  const errors = [];
-  const requests = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('request', request => requests.push(request.url()));
-  await page.route(/\/avatar\//, route => route.fulfill({ status: 204 }));
-  // Valine reuses a LeanCloud SDK that is already on the page, so a small stand-in
-  // serves three top-level comments, two per page, and one reply.
-  await page.addInitScript(() => {
-    const comment = (id, nick, extra = {}) => {
-      const fields = { nick, mail: `${id}@example.com`, link: '', ua: '', comment: `<p>Comment ${id}</p>`, insertedAt: new Date(Date.UTC(2025, 0, 6)), url: '/', ...extra };
-      return { id, get: key => fields[key] };
-    };
-    const comments = [comment('c1', 'First'), comment('c2', 'Second'), comment('c3', 'Third')];
-    class Query {
-      static or() { return new Query(); }
-      static doCloudQuery(cql) { return Promise.resolve({ results: cql.includes('"c1"') ? [comment('r1', 'Reply', { rid: 'c1' })] : [] }); }
-      doesNotExist() { return this; }
-      equalTo() { return this; }
-      exists() { return this; }
-      addDescending() { return this; }
-      limit(size) { this.size = size; return this; }
-      skip(start) { this.start = start; return this; }
-      count() { return Promise.resolve(comments.length); }
-      find() { return Promise.resolve(comments.slice(this.start, this.start + this.size)); }
-    }
-    window.AV = { version: '4.0.0', applicationId: 'test', applicationKey: 'test', init() {}, Query };
+test('Twikoo keeps the sort order and icons of the comments on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.route(/^https:\/\/twikoo\.test\//, route => {
+    const result = route.request().postDataJSON().event === 'COMMENT_GET'
+      ? { data: [{ id: '1', nick: 'Visitor', comment: '<p>Comment</p>', created: Date.UTC(2025, 0, 5), avatar: '', link: '', replies: [] }], more: false, count: 290 }
+      : { config: {} };
+    route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(result) });
   });
-  await page.goto('/fuse/blog/valine/');
-  const avatars = page.locator('#valine img.vimg');
-  const decorative = page.locator('#valine img.vimg[alt=""]');
-  await expect(page.locator('#valine .vcards > .vcard')).toHaveCount(2);
-  await expect(avatars).toHaveCount(3);
-  await expect(decorative).toHaveCount(3);
-  await page.locator('#valine .vpage .vmore').click();
-  await expect(page.locator('#valine .vcards > .vcard')).toHaveCount(3);
-  await expect(avatars).toHaveCount(4);
-  await expect(decorative).toHaveCount(4);
-  expect(requests.filter(url => url.includes('upaiyun.com'))).toEqual([]);
-  expect(errors).toEqual([]);
+  await page.goto('/fuse/blog/twikoo/');
+  await expect(page.locator('#tcomment .tk-comments-count')).toHaveText('290 件のコメント');
+  await expect(page.locator('#tcomment .tk-sort-item')).toHaveCount(3);
+  const right = selector => page.locator(selector).evaluate(element => element.getBoundingClientRect().right);
+  // They end where the comments do, on the line of the count or below it.
+  expect(await right('#tcomment .tk-comments-actions')).toBeCloseTo(await right('#tcomment .tk-comments-title'), 0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('Twikoo controls have accessible names, also in reply forms', async ({ page }) => {
+  const comment = (id, extra = {}) => ({ id, nick: 'Visitor', comment: `<p>Comment ${id}</p>`, created: Date.UTC(2025, 0, 5), avatar: '', link: '', ups: 0, downs: 0, replies: [], ...extra });
+  let dislike = 'true';
+  await page.route(/^https:\/\/twikoo\.test\//, route => {
+    const result = route.request().postDataJSON().event === 'COMMENT_GET'
+      ? { data: [comment('1', { ups: 2, replies: [comment('3', { rid: '1', pid: '1' })] }), comment('2', { isOwner: true })], more: false, count: 2 }
+      : { config: { SHOW_DISLIKE: dislike } };
+    route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(result) });
+  });
+  const names = index => page.locator('#tcomment .tk-action').nth(index).getByRole('button');
+  await page.goto('/fuse/blog/twikoo/');
+  await expect(page.locator('#tcomment .tk-comment')).toHaveCount(3);
+  // The count beside an icon stays part of the name.
+  for (const [index, label] of ['Like 2', 'Dislike', 'Reply 1'].entries()) await expect(names(0).nth(index)).toHaveAccessibleName(label);
+  for (const [index, label] of ['Like', 'Dislike', 'Reply'].entries()) await expect(names(1).nth(index)).toHaveAccessibleName(label);
+  // The reader's own comment has a button to delete it.
+  for (const [index, label] of ['Delete', 'Like', 'Dislike', 'Reply'].entries()) await expect(names(2).nth(index)).toHaveAccessibleName(label);
+  await expect(page.locator('#tcomment').getByRole('textbox', { name: 'Your comment' })).toHaveCount(1);
+  await names(1).nth(2).click();
+  await expect(page.locator('#tcomment').getByRole('textbox', { name: 'Your comment' })).toHaveCount(2);
+  await expect(page.locator('#tcomment').getByRole('link', { name: 'Markdown is supported' })).toHaveCount(2);
+  // The page sets the Japanese translation of Twikoo, which labels the fields.
+  await expect(page.locator('#tcomment input[name="nick"]').first()).toHaveAccessibleName('名前');
+  const { violations } = await new AxeBuilder({ page }).include('#tcomment').withRules(['button-name', 'label', 'link-name']).analyze();
+  expect(violations.flatMap(violation => violation.nodes.map(node => node.html))).toEqual([]);
+
+  dislike = 'false';
+  await page.reload();
+  await expect(page.locator('#tcomment .tk-comment')).toHaveCount(3);
+  await expect(names(0)).toHaveCount(2);
+  for (const [index, label] of ['Like 2', 'Reply 1'].entries()) await expect(names(0).nth(index)).toHaveAccessibleName(label);
+  for (const [index, label] of ['Delete', 'Like', 'Reply'].entries()) await expect(names(2).nth(index)).toHaveAccessibleName(label);
+});
+
+for (const [name, counter, shown] of [
+  ['shows the page views', { data: {}, time: 1234, updated: 1 }, '1,234'],
+  ['shows 0 page views on the first visit', { data: {}, time: 0, updated: 1 }, '0'],
+  ['hides the page views that the server cannot count', { message: 'Mocked error' }, null],
+  ['hides the page views that cannot be loaded', null, null],
+]) {
+  test(`Twikoo ${name}`, async ({ page }) => {
+    const errors = [];
+    const counted = [];
+    page.on('pageerror', error => errors.push(error.message));
+    // Twikoo counts no views on localhost, so the site is served under another name.
+    await page.route(/^http:\/\/loveit\.test\//, async route => {
+      const url = new URL(route.request().url());
+      const response = await route.fetch({ url: `http://127.0.0.1:48137${url.pathname}${url.search}` });
+      await route.fulfill({ response });
+    });
+    await page.route(/^https:\/\/twikoo\.test\//, route => {
+      const body = route.request().postDataJSON();
+      let result = body.event === 'COMMENT_GET' ? { data: [], more: false, count: 0 } : { config: {} };
+      if (body.event === 'COUNTER_GET') {
+        counted.push(body.url);
+        if (!counter) return route.abort();
+        result = counter;
+      }
+      route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(result) });
+    });
+    // Keeps the promise of twikoo.init, which the theme waits for before it shows the count.
+    await page.addInitScript(() => {
+      let client;
+      Object.defineProperty(window, 'twikoo', {
+        set: value => { client = value; },
+        get: () => client && { ...client, init: options => (window.twikooReady = client.init(options)) },
+      });
+    });
+    await page.goto('http://loveit.test/fuse/blog/twikoo/');
+    await expect(page.locator('#tcomment .tk-submit')).toBeVisible();
+    const views = page.locator('.post-meta .twikoo-pageview');
+    await page.waitForFunction(() => Boolean(window.twikooReady));
+    await page.evaluate(() => window.twikooReady.then(() => {}));
+    expect(counted).toEqual(['/fuse/blog/twikoo/']);
+    if (shown) {
+      await expect(views).toBeVisible();
+      await expect(views.locator('[data-count]')).toHaveText(shown);
+      await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);
+    } else {
+      await expect(views).toBeHidden();
+    }
+    expect(errors).toEqual([]);
+  });
+}
 
 // A post on a mocked Mastodon server and its replies, in the thread order of /context.
 function mastodonThread() {
@@ -1574,6 +1625,162 @@ test('Mastodon comments say when there are no replies or they cannot be loaded',
   await page.locator('#mastodon').scrollIntoViewIfNeeded();
   await expect(page.locator('#mastodon .mastodon-status')).toHaveText('The comments could not be loaded.');
   await expect(page.locator('#mastodon .mastodon-status')).toHaveAttribute('role', 'status');
+});
+
+const theme = page => page.locator('body').getAttribute('theme');
+const chartColors = async page => {
+  const texts = page.locator('.echarts svg text');
+  // A chart that is gone has no colors, which is no change of theme.
+  await expect(texts).not.toHaveCount(0);
+  return texts.evaluateAll(texts => [...new Set(texts.map(text => text.getAttribute('fill')))].sort());
+};
+
+test('in the auto mode, the whole page follows the color scheme of the system', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/fuse/blog/echarts/');
+  await expect(page.locator('.echarts svg')).toBeVisible();
+  const light = await chartColors(page);
+  const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  const themeColor = page.locator('meta[name="theme-color"]');
+  expect(await scheme()).toBe('light');
+  await expect(themeColor).toHaveAttribute('content', '#ffffff');
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('body')).toHaveAttribute('theme', 'dark');
+  await expect(page.locator('body')).toHaveAttribute('cfg-theme', 'auto');
+  // The charts are drawn again in the dark theme.
+  await expect.poll(() => chartColors(page)).not.toEqual(light);
+  expect(await scheme()).toBe('dark');
+  await expect(themeColor).toHaveAttribute('content', '#1b1c20');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(() => chartColors(page)).toEqual(light);
+  await expect(themeColor).toHaveAttribute('content', '#ffffff');
+  expect(errors).toEqual([]);
+});
+
+test('a theme chosen in another tab, or before coming back to a cached page, applies', async ({ page, context }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/fuse/blog/');
+  const other = await context.newPage();
+  await other.emulateMedia({ colorScheme: 'light' });
+  await other.goto('/fuse/blog/echarts/');
+  for (const mode of ['light', 'dark']) {
+    await page.locator('#header-desktop .theme-switch').click();
+    await expect(page.locator('body')).toHaveAttribute('cfg-theme', mode);
+  }
+  await expect(other.locator('body')).toHaveAttribute('theme', 'dark');
+  await expect(other.locator('#header-desktop .theme-switch')).toHaveAccessibleName('Switch Theme: Dark');
+
+  // Playwright turns the back/forward cache off, so this stands in for a page restored from it.
+  await page.evaluate(() => {
+    localStorage.setItem('theme', 'light');
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  expect(await theme(page)).toBe('light');
+  await expect(page.locator('#header-desktop .theme-switch')).toHaveAccessibleName('Switch Theme: Light');
+});
+
+test('the theme applies and switches when the browser blocks localStorage', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Access is denied', 'SecurityError'); } }));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/fuse/blog/');
+  expect(await theme(page)).toBe('dark');
+  await page.locator('#header-desktop .theme-switch').click();
+  expect(await theme(page)).toBe('light');
+  // The choice holds on this page, also when the color scheme of the system changes.
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await theme(page)).toBe('light');
+  expect(errors).toEqual([]);
+});
+
+test('a theme chosen while browser storage is full survives printing and a change of the system', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('theme', 'auto');
+    Storage.prototype.setItem = () => { throw new DOMException('Storage is full', 'QuotaExceededError'); };
+  });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/fuse/blog/');
+  expect(await theme(page)).toBe('dark');
+  await page.locator('#header-desktop .theme-switch').click();
+  expect(await theme(page)).toBe('light');
+  await page.evaluate(() => { for (const type of ['beforeprint', 'afterprint']) window.dispatchEvent(new Event(type)); });
+  expect(await theme(page)).toBe('light');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await theme(page)).toBe('light');
+  await expect(page.locator('body')).toHaveAttribute('cfg-theme', 'light');
+});
+
+test('a page in the dark theme prints in the light theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/fuse/blog/echarts/');
+  await expect(page.locator('.echarts svg')).toBeVisible();
+  const dark = await chartColors(page);
+  await page.evaluate(() => {
+    window.printed = [];
+    for (const type of ['beforeprint', 'afterprint']) window.addEventListener(type, () => window.printed.push([type, document.body.getAttribute('theme')]));
+  });
+  // The chart is drawn complete at once, although its series asks for an animation.
+  const [first, later] = await page.evaluate(async () => {
+    const chart = () => document.querySelector('.echarts svg').innerHTML;
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    window.dispatchEvent(new Event('beforeprint'));
+    for (let i = 0; i < 3; i++) await frame();
+    const first = chart();
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return [first, chart()];
+  });
+  expect(later).toBe(first);
+  expect(await theme(page)).toBe('light');
+  await expect.poll(() => chartColors(page)).not.toEqual(dark);
+  // Another tab that stores something else leaves the page in the light theme.
+  await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'search-slash' })));
+  expect(await theme(page)).toBe('light');
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  expect(await theme(page)).toBe('dark');
+  await expect.poll(() => chartColors(page)).toEqual(dark);
+  expect(await page.evaluate(() => window.printed)).toEqual([['beforeprint', 'light'], ['afterprint', 'dark']]);
+  await expect(page.locator('body')).toHaveAttribute('cfg-theme', 'auto');
+});
+
+test('text keeps 4.5:1 contrast in the dark theme, and 7:1 for body text and links', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  for (const path of ['', 'code-blocks/', 'tables/', 'headings/', 'guide/', 'tags/']) {
+    await page.goto(`/fuse/blog/${path}`);
+    expect(await theme(page)).toBe('dark');
+    const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+    expect(violations.flatMap(violation => violation.nodes.map(node => `${path} ${node.target.join(' ')}`))).toEqual([]);
+  }
+  await page.goto('/fuse/blog/guide/');
+  // Secondary text and links: the post meta.
+  const { violations, passes } = await new AxeBuilder({ page }).include('.single').withRules(['color-contrast-enhanced']).analyze();
+  expect(violations.flatMap(violation => violation.nodes.map(node => node.target.join(' ')))).toEqual([]);
+  expect(passes.flatMap(pass => pass.nodes)).not.toEqual([]);
+});
+
+test('giscus follows the theme and keeps its reactions', async ({ page }) => {
+  // A stand-in for client.js of giscus: an iframe whose messages are recorded.
+  await page.route('https://giscus.app/**', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/fuse/blog/giscus/');
+  await expect(page.locator('script[src="https://giscus.app/client.js"]')).toHaveAttribute('data-theme', 'light');
+  await page.evaluate(() => {
+    const iframe = document.createElement('iframe');
+    iframe.className = 'giscus-frame';
+    document.getElementById('giscus').append(iframe);
+    window.giscusMessages = [];
+    iframe.contentWindow.postMessage = message => window.giscusMessages.push(message);
+  });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => page.evaluate(() => window.giscusMessages)).toEqual([{ giscus: { setConfig: { theme: 'dark' } } }]);
+  // The iframe has no color scheme of its own, so a widget that declares none stays transparent.
+  expect(await page.locator('.giscus-frame').evaluate(iframe => getComputedStyle(iframe).colorScheme)).toBe('normal');
 });
 
 test('Comentario loads the script of its server once and its theme follows the site theme', async ({ page }) => {
@@ -1710,9 +1917,8 @@ test('lightGallery opens linked images with thumbnails, zoom and SVG icons', asy
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) missing.push(response.url()); });
   await page.goto('/fuse/blog/gallery/');
-  // The image shortcode without alt uses its src.
+  // The image shortcode without alt uses the URL of its original file, which the gallery opens.
   const avatar = page.locator('#content img').nth(1);
-  await expect(avatar).toHaveAttribute('alt', await avatar.getAttribute('src'));
   await expect(avatar).toHaveAttribute('alt', /\/images\/avatar\.png$/);
   // lightGallery ignores navigation while a slide transition, including the
   // opening one, is running, so each step waits for its lgAfterSlide.
@@ -1753,7 +1959,8 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   const images = page.locator('#content img');
   // Exif orientation 6: the 600x400 JPEG is shown 400x600, and its WebP copy is rotated to match.
   const rotated = images.nth(0);
-  await expect(rotated).toHaveAttribute('src', /\/image-processing\/rotated\.jpg$/);
+  // The src is the widest WebP copy of at most 1024 pixels; without copies, the original.
+  await expect(rotated).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
   await expect(rotated).toHaveAttribute('width', '400');
   await expect(rotated).toHaveAttribute('height', '600');
   if (encodesWebP) {
@@ -1831,7 +2038,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(images.nth(2)).toHaveAttribute('alt', 'Static');
   await expect(images.nth(3)).toHaveAttribute('alt', 'Remote');
   const styled = page.getByAltText('A styled alt & text', { exact: true });
-  await expect(styled).toHaveAttribute('src', /\/image-processing\/rotated\.jpg$/);
+  await expect(styled).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
   await expect(styled).toHaveAttribute('title', 'A styled alt & text');
   const captioned = page.locator('#content figure').filter({ hasText: 'The caption' });
   await expect(captioned.locator('img')).toHaveAttribute('alt', 'Captioned alt');
@@ -1841,7 +2048,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(escaped.locator('a.lightgallery')).toHaveAttribute('title', 'Cost *extra* & fees');
   const decorative = page.locator('#content p > img[alt=""]');
   await expect(decorative).toHaveCount(1);
-  await expect(decorative).toHaveAttribute('src', /\/image-processing\/rotated\.jpg$/);
+  await expect(decorative).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
   await expect(decorative).not.toHaveAttribute('title');
   // A decorative image with a caption keeps its empty alt; the caption names the link to the gallery.
   const decorativeLink = page.getByRole('link', { name: 'Decorative caption', exact: true });
@@ -1853,7 +2060,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
 
   // The bundle's featured image is the first-screen image: loaded at once with a high priority.
   const featured = page.locator('.featured-image img');
-  await expect(featured).toHaveAttribute('src', /\/image-processing\/featured-image\.jpg$/);
+  await expect(featured).toHaveAttribute('src', encodesWebP ? /\/image-processing\/featured-image_hu_\w+\.webp$/ : /\/image-processing\/featured-image\.jpg$/);
   await expect(featured).toHaveAttribute('fetchpriority', 'high');
   await expect(featured).toHaveAttribute('loading', 'eager');
   await expect(featured).not.toHaveAttribute('decoding');
@@ -1861,7 +2068,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(featured).toHaveAttribute('height', '400');
   await expect.poll(() => featured.evaluate(img => img.offsetWidth === img.parentElement.clientWidth)).toBe(true);
   if (encodesWebP) {
-    await expect(featured).toHaveAttribute('srcset', /^\S+\.webp 600w$/);
+    await expect(featured).toHaveAttribute('srcset', /^\S+\.webp 480w, \S+\.webp 600w$/);
   } else {
     await expect(featured).not.toHaveAttribute('srcset');
   }

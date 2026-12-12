@@ -5,7 +5,6 @@ date: 2020-03-06T21:29:01+08:00
 lastmod: 2020-03-06T21:29:01+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "Discover what the Hugo - LoveIt theme is all about and the core-concepts behind it."
 images: []
 resources:
@@ -367,6 +366,15 @@ enableEmoji = true
     # {{< version 0.4.3 >}} profile URLs of the author in the structured data (JSON-LD), such as GitHub, LinkedIn or Mastodon
     sameAs = []
 
+  # {{< version 0.4.3 >}} other authors, each referenced in the front matter by its key, such as "author: alice" or "authors: [alice, bob]"
+  # with the options of params.author except email
+  [params.authors.alice]
+    name = "Alice"
+    link = ""
+    avatar = ""
+    jobTitle = ""
+    sameAs = []
+
   # Header config
   [params.header]
     # desktop header mode ["fixed", "normal", "auto"]
@@ -430,12 +438,10 @@ enableEmoji = true
     noFavicon = false
     # modern SVG favicon to use in place of older style .png and .ico files
     svgFavicon = ""
-    # Android browser theme color
+    # browser theme color in the light theme
     themeColor = "#ffffff"
-    # Safari mask icon color
-    iconColor = "#5bbad5"
-    # Windows v8-11 tile color
-    tileColor = "#da532c"
+    # {{< version 0.4.3 >}} browser theme color in the dark theme
+    themeColorDark = "#1b1c20"
 
   # {{< version 0.2.0 >}} Search config
   [params.search]
@@ -547,18 +553,18 @@ enableEmoji = true
     Steam = ""
     Twitch = ""
     Strava = ""
-    Skype = ""
+    Skype = "" # {{< version 0.4.3 deleted >}}
     Whatsapp = ""
     Zhihu = ""
     Douban = ""
-    Angellist = ""
-    Slidershare = ""
+    Wellfound = "" # {{< version 0.4.3 changed >}} formerly Angellist, which still works
+    Slideshare = ""
     Jsfiddle = ""
     Deviantart = ""
     Behance = ""
     Dribbble = ""
     Wordpress = ""
-    Vine = ""
+    Vine = "" # {{< version 0.4.3 deleted >}}
     Googlescholar = ""
     Researchgate = ""
     Mastodon = ""
@@ -590,6 +596,18 @@ enableEmoji = true
     Email = ""
     Phone = ""
     RSS = "" # {{< version 0.2.0 >}}
+
+  # {{< version 0.4.3 >}} Image config
+  [params.image]
+    # widths in pixels of the WebP copies in the srcset of content images
+    # (Markdown images, the image shortcode, featured images), smallest to largest;
+    # widths not below the width of an image become one copy at its own width, and the largest width
+    # caps the copies; the src is the widest copy of at most 1024 pixels (else the narrowest copy);
+    # [] turns the copies off
+    widths = [480, 768, 1024, 1440, 1920]
+    # sizes attribute of those images, which tells the browser how wide the image is shown
+    # ("" uses the width of the content column of the theme)
+    sizes = ""
 
   # {{< version 0.2.0 changed >}} Page global config
   [params.page]
@@ -725,7 +743,7 @@ enableEmoji = true
     [params.page.comment]
       enable = false
       # {{< version 0.4.3 >}} the comment system of the pages, see "One comment system per page" below
-      # one of "disqus", "gitalk", "valine", "facebook", "telegram", "commento", "utterances",
+      # one of "disqus", "gitalk", "telegram", "utterances",
       # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; no comments are shown when empty
       # (until 0.5.0, the first comment system with the deprecated enable on is shown)
       type = ""
@@ -740,35 +758,6 @@ enableEmoji = true
         repo = ""
         clientId = ""
         clientSecret = ""
-      # {{< link "https://github.com/xCss/Valine" Valine >}} comment config
-      # GPL-2.0-only, stores comments in LeanCloud, see "Notes about comment systems" below
-      [params.page.comment.valine]
-        appId = ""
-        appKey = ""
-        placeholder = ""
-        avatar = "mp"
-        meta= ""
-        pageSize = 10
-        # automatically adapt the current theme i18n configuration when empty
-        lang = ""
-        visitor = true
-        recordIP = true
-        highlight = true
-        enableQQ = false
-        serverURLs = ""
-        # {{< version 0.2.6 >}} emoji data file name, default is "google.yml"
-        # ["apple.yml", "google.yml", "facebook.yml", "twitter.yml"]
-        # located in the "assets/lib/valine/emoji/" directory of the theme
-        # you can store your own data files in the same path under your project:
-        # "assets/lib/valine/emoji/"
-        emoji = ""
-      # {{< link "https://developers.facebook.com/docs/plugins/comments" "Facebook comment" >}} config
-      [params.page.comment.facebook]
-        width = "100%"
-        numPosts = 10
-        appId = ""
-        # automatically adapt the current theme i18n configuration when empty
-        languageCode = ""
       # {{< version 0.2.0 >}} {{< link "https://comments.app/" "Telegram comments" >}} config
       [params.page.comment.telegram]
         siteID = ""
@@ -778,9 +767,6 @@ enableEmoji = true
         colorful = true
         dislikes = false
         outlined = false
-      # {{< version 0.2.0 >}} {{< link "https://gitlab.com/commento/commento" "Commento" >}} comment config
-      # the hosted Commento script no longer serves Commento, see "Notes about comment systems" below
-      [params.page.comment.commento]
       # {{< version 0.2.5 >}} {{< link "https://utteranc.es/" "utterances" >}} comment config
       [params.page.comment.utterances]
         # owner/repo
@@ -829,6 +815,8 @@ enableEmoji = true
         region = ""
         # automatically adapt the current theme i18n configuration when empty
         lang = ""
+        # show the page views of a post in its post meta, counted by the Twikoo server, see "Twikoo comments" below
+        pageview = false
       # {{< version 0.4.2 >}} Mastodon (Fediverse) comment config, see "Mastodon comments" below
       [params.page.comment.mastodon]
         # URL of the post whose replies are the comments, set it in the front matter of each page
@@ -1093,28 +1081,22 @@ and the theme has no option to change this proxy.
 The [Gitalk repository](https://github.com/gitalk/gitalk) now marks the 1.x line as end-of-life.
 If you keep Gitalk, use an OAuth App that is only used for these comments.
 
-**Commento**: the theme loads the hosted Commento script from `https://cdn.commento.io/js/commento.js`
-and has no option for a self-hosted Commento server.
-Users [reported commento.io down](https://news.ycombinator.com/item?id=46196323) in December 2025,
-and on November 26, 2026 a request for `https://commento.io/` or for the script URL above
-was redirected to an unrelated third-party page (or answered with HTTP 404) instead of serving Commento.
-Do not enable this option, because the browser would load a script from a domain
-that no longer serves Commento.
-The [open source code](https://gitlab.com/commento/commento) has had no commits since February 2021.
-If you run your own Commento server, this option cannot be pointed at it.
-[Comentario](https://comentario.app/), a maintained fork of Commento that can import Commento's comments,
-is supported with `params.page.comment.comentario` (see "Comentario comments" below).
+**Commento**: {{< version 0.4.3 changed >}} the theme no longer includes Commento, and its `type = "commento"` shows no comments and prints a build warning.
+The theme loaded its script from commento.io, which no longer provides the service.
+[Comentario](https://comentario.app/), a maintained fork of Commento (see "Comentario comments" below),
+and [Remark42](https://remark42.com/) (see "Remark42 comments" below) can import the comments of Commento.
 
-**Valine**: Valine is licensed under GPL-2.0-only
-(its package declares the SPDX identifier `GPL-2.0`),
-and when it is enabled the theme serves the bundled copy (`assets/lib/valine/Valine.min.js`),
-or loads it from the CDN that `params.cdn.data` configures.
-Valine has no server of its own: it stores comments in a [LeanCloud](https://docs.leancloud.cn/) app,
-which is what `appId`, `appKey` and `serverURLs` refer to.
-LeanCloud [stopped new sign-ups and new apps](https://docs.leancloud.cn/en/sdk/announcements/sunset-announcement/)
-on January 12, 2026, and will shut down all public services on January 12, 2027.
-After that, Valine cannot load or save comments, and LeanCloud says it will permanently destroy or anonymize the user data it retains.
-Export your comments before that date and move to another comment system.
+**Valine**: {{< version 0.4.3 changed >}} the theme no longer includes Valine, and its `type = "valine"` shows no comments and prints a build warning.
+Valine stores its comments in a [LeanCloud](https://docs.leancloud.cn/) app,
+and LeanCloud [will shut down all public services](https://docs.leancloud.cn/en/sdk/announcements/sunset-announcement/)
+on January 12, 2027, after which it says it will permanently destroy or anonymize the user data it retains.
+Export your comments before that date and move to another comment system:
+[Twikoo](https://twikoo.js.org/) and [Waline](https://waline.js.org/en/migration/valine.html) can import the comments of Valine.
+
+**Facebook comments**: {{< version 0.4.3 changed >}} the theme no longer includes Facebook comments, and its `type = "facebook"` shows no comments and prints a build warning.
+Meta [discontinued the Comments plugin](https://developers.facebook.com/docs/plugins/comments/) on February 10, 2026:
+it shows nothing on other websites since then, and Meta provides no replacement.
+Use another comment system.
 {{< /admonition >}}
 
 {{< admonition tip "Twikoo comments" >}}
@@ -1139,6 +1121,10 @@ The client is shown in the language of the page when Twikoo has a translation fo
 Set `lang` to choose another translation, such as `zh-HK` or `uz-UZ`.
 A client served from the site imports the translations other than English and Simplified Chinese
 from `lib/twikoo/locales/`, which the theme deploys with it.
+
+Set `pageview = true` to show the page views of a post in its post meta.
+The Twikoo server counts them by the path of the page: every load counts, and the number shown does not include the current one.
+The views are neither counted nor shown on `localhost`, so check them on a deployed site.
 {{< /admonition >}}
 
 {{< admonition tip "Mastodon comments" >}}
@@ -1268,22 +1254,22 @@ which is you can refer to.
 
 ![Complete configuration preview](complete-configuration-preview.png "Complete configuration preview")
 
-### 3.2 Favicons, Browserconfig, Manifest
+### 3.2 Favicons, Manifest
 
 It is recommended to put your own favicons:
 
 * apple-touch-icon.png (180x180)
 * favicon-32x32.png (32x32)
 * favicon-16x16.png (16x16)
-* mstile-150x150.png (150x150)
 * android-chrome-192x192.png (192x192)
 * android-chrome-512x512.png (512x512)
 
 into `/static`. They’re easily created via [https://realfavicongenerator.net/](https://realfavicongenerator.net/).
 
-The theme links `site.webmanifest` and `safari-pinned-tab.svg` from the site root, so customize `site.webmanifest` to set the theme color and background color of the installed web app.
-The `theme-color` and `msapplication-TileColor` meta tags and the Safari mask icon color come from `themeColor`, `tileColor` and `iconColor` in `[params.app]`.
-The theme does not reference `browserconfig.xml`, so it is not needed.
+The theme links `site.webmanifest` from the site root, so customize it to set the theme color and background color of the installed web app.
+The `theme-color` meta tag comes from `themeColor` (`themeColorDark` in the dark theme) in `[params.app]`.
+
+{{< version 0.4.3 changed >}} The theme no longer references `safari-pinned-tab.svg`, `mstile-150x150.png` and `browserconfig.xml`, so they are not needed.
 
 ### 3.3 Style Customization {#style-customization}
 
@@ -1433,6 +1419,24 @@ The policy must allow what the theme and your configuration load, such as the sc
 ## 4 Multilingual and i18n
 
 **LoveIt** theme is fully compatible with Hugo multilingual mode, which provides in-browser language switching.
+
+{{< version 0.4.4 >}} When a page has at least two published HTML versions, each includes `hreflang` links in its `<head>` for all versions, including itself.
+Pages hidden from search engines and copies whose `canonicalURL` points elsewhere do not count or appear in these links.
+If the set includes a version in `defaultContentLanguage`, the `x-default` link points to that version.
+
+On the home page and in section, tag and category lists, each page has its own canonical URL and `og:url`.
+Only the first page includes `hreflang` links because the same page number in different languages can list different posts.
+
+To change only the page size, set `params.home.posts.paginate` for the home page, `params.section.paginate` for sections or `params.list.paginate` for tag and category lists.
+These settings preserve the theme's filters and grouping.
+
+Hugo caches the first call to `.Paginate`. If you override a list layout, paginate your collection in the `paginate` block before Hugo renders the `<head>`.
+For a collection named `$pages`, use `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` and read the pager in the `content` block with `.Scratch.Get "loveit.pager"`.
+Here `20` is the page size. Without it, Hugo uses `pagination.pagerSize` and ignores the theme settings above.
+For a custom home page, preserve the `params.home.posts.enable` and `hiddenFromHomePage` checks in `layouts/_partials/function/paginate.html` to keep the same visibility rules.
+The section and term layouts iterate `.PageGroups`, so group your collection by year with `.GroupByDate "2006"` before pagination. If you use an ungrouped collection, iterate `.Pages` in the content block instead.
+
+If you override `layouts/baseof.html`, keep the `paginate` block, the URL calculation that follows it and the cleanup at both ends of the template.
 
 ![Language Switch](language-switch.gif "Language Switch")
 
@@ -1807,5 +1811,10 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
-| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
+| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
+| `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it. The theme no longer shows the link: both services shut down. |
+| `params.app.iconColor` | 0.4.3 | 0.5.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |
+| `params.app.tileColor` | 0.4.3 | 0.5.0 | Remove it, and `browserconfig.xml` and `mstile-*.png` from `static/`. It has no effect: the theme no longer adds the `msapplication-TileColor` meta tag, because only Internet Explorer and the legacy Edge read it for the tiles of Windows. |
+| `params.page.authorLink`, `authorLink` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `link`, such as `params.authors.alice.link`, and set `author: alice` in the front matter. That `link` resolves against `baseURL`, not the page: write a page-relative `authorLink`, such as `profile/`, as a path relative to the site root without a leading slash, such as `posts/example/profile/`, so that it keeps the path of `baseURL`, or as a URL. Until then, `authorLink` is still the link of the one author of the page, resolved against the page; it is ignored on a page with `authors`. The front matter key warns with the ID `loveit-deprecated-front-matter-authorlink`. |
+| `params.page.authorAvatar`, `authorAvatar` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `avatar`, such as `params.authors.alice.avatar`, and set `author: alice` in the front matter. That `avatar` is not looked up in the page resources: move an avatar of a page bundle under `assets/` or `static/` and write its path there, or use a URL. Until then, `authorAvatar` in the front matter is still the avatar of the one author of the page; it is ignored on a page with `authors`, and in the site configuration it has no effect. The front matter key warns with the ID `loveit-deprecated-front-matter-authoravatar`. |

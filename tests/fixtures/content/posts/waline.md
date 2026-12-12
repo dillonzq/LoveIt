@@ -6,7 +6,7 @@ date: 2025-01-05
 url: /waline-评论-%2541/
 comment:
   enable: true
-  # The example site uses Valine; this page uses Waline.
+  # The example site uses Twikoo; this page uses Waline.
   type: waline
   waline:
     serverURL: https://waline.test

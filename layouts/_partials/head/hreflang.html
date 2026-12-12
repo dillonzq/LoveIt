@@ -1,0 +1,25 @@
+{{- /* Each translation links to the same set of published, canonical HTML pages, including itself. */ -}}
+{{- $translations := slice -}}
+{{- $self := false -}}
+{{- range .AllTranslations -}}
+    {{- if or (not .Permalink) (not (.OutputFormats.Get "html")) (not (partial "function/published.html" .)) -}}
+        {{- continue -}}
+    {{- end -}}
+    {{- if or (partial "function/hidden-from-search-engines.html" .) (ne (partial "function/canonical.html" .) .Permalink) -}}
+        {{- continue -}}
+    {{- end -}}
+    {{- $translations = $translations | append . -}}
+    {{- if eq .Lang $.Lang -}}
+        {{- $self = true -}}
+    {{- end -}}
+{{- end -}}
+{{- if and $self (gt (len $translations) 1) -}}
+    {{- $default := (partial "function/sites.html" .).Default -}}
+    {{- range $translations -}}
+        {{- $language := partialCached "function/language.html" .Site .Lang -}}
+        <link rel="alternate" hreflang="{{ replace $language.locale "_" "-" }}" href="{{ .Permalink }}" />
+        {{- if eq .Site $default -}}
+            <link rel="alternate" hreflang="x-default" href="{{ .Permalink }}" />
+        {{- end -}}
+    {{- end -}}
+{{- end -}}

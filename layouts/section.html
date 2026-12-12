@@ -1,23 +1,22 @@
+{{- /* A page without a content file gets a title Hugo generates: translate the name instead. */ -}}
 {{- define "title" }}
-    {{- .Params.Title | default (T .Section) | default .Section | dict "Some" | T "allSome" }} - {{ .Site.Title -}}
+    {{- and .File .Title | default (T .Section) | default .Section | dict "Some" | T "allSome" }} - {{ .Site.Title -}}
+{{- end -}}
+
+{{- define "paginate" -}}
+    {{- .Scratch.Set "loveit.pager" (partial "function/paginate.html" .) -}}
 {{- end -}}
 
 {{- define "content" -}}
     <div class="page archive">
         {{- /* Title */ -}}
         <h2 class="single-title title-pulse">
-            {{- .Params.Title | default (T .Section) | default .Section | dict "Some" | T "allSome" -}}
+            {{- and .File .Title | default (T .Section) | default .Section | dict "Some" | T "allSome" -}}
         </h2>
 
         {{- /* Paginate */ -}}
-        {{- if .Pages -}}
-            {{- $pages := .Pages.GroupByDate "2006" -}}
-            {{- with .Site.Params.section.paginate | default .Site.Params.paginate -}}
-                {{- $pages = $.Paginate $pages . -}}
-            {{- else -}}
-                {{- $pages = .Paginate $pages -}}
-            {{- end -}}
-            {{- range $pages.PageGroups -}}
+        {{- with or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
+            {{- range .PageGroups -}}
                 <h3 class="group-title">{{ .Key }}</h3>
                 {{- range .Pages -}}
                     <article class="archive-item">
@@ -30,7 +29,7 @@
                     </article>
                 {{- end -}}
             {{- end -}}
-            {{- partial "paginator.html" . -}}
+            {{- partial "paginator.html" $ -}}
         {{- end -}}
     </div>
 {{- end -}}

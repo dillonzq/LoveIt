@@ -5,7 +5,6 @@ date: 2020-03-06T21:40:32+08:00
 lastmod: 2020-03-06T21:40:32+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "探索 Hugo - LoveIt 主题的全部内容和背后的核心概念."
 images: []
 resources:
@@ -369,6 +368,15 @@ enableEmoji = true
     # {{< version 0.4.3 >}} 结构化数据 (JSON-LD) 中作者的个人主页 URL, 例如 GitHub, LinkedIn 或 Mastodon
     sameAs = []
 
+  # {{< version 0.4.3 >}} 其他作者, 在前置参数中用其键名引用, 例如 "author: alice" 或 "authors: [alice, bob]"
+  # 选项与 params.author 相同 (email 除外)
+  [params.authors.alice]
+    name = "Alice"
+    link = ""
+    avatar = ""
+    jobTitle = ""
+    sameAs = []
+
   # 页面头部导航栏配置
   [params.header]
     # 桌面端导航栏模式 ["fixed", "normal", "auto"]
@@ -432,12 +440,10 @@ enableEmoji = true
     noFavicon = false
     # 更现代的 SVG 网站图标, 可替代旧的 .png 和 .ico 文件
     svgFavicon = ""
-    # Android 浏览器主题色
+    # 浅色主题下的浏览器主题色
     themeColor = "#ffffff"
-    # Safari 图标颜色
-    iconColor = "#5bbad5"
-    # Windows v8-11 磁贴颜色
-    tileColor = "#da532c"
+    # {{< version 0.4.3 >}} 深色主题下的浏览器主题色
+    themeColorDark = "#1b1c20"
 
   # {{< version 0.2.0 >}} 搜索配置
   [params.search]
@@ -549,18 +555,18 @@ enableEmoji = true
     Steam = ""
     Twitch = ""
     Strava = ""
-    Skype = ""
+    Skype = "" # {{< version 0.4.3 deleted >}}
     Whatsapp = ""
     Zhihu = ""
     Douban = ""
-    Angellist = ""
-    Slidershare = ""
+    Wellfound = "" # {{< version 0.4.3 changed >}} 原名 Angellist, 原名仍然可用
+    Slideshare = ""
     Jsfiddle = ""
     Deviantart = ""
     Behance = ""
     Dribbble = ""
     Wordpress = ""
-    Vine = ""
+    Vine = "" # {{< version 0.4.3 deleted >}}
     Googlescholar = ""
     Researchgate = ""
     Mastodon = ""
@@ -592,6 +598,15 @@ enableEmoji = true
     Email = ""
     Phone = ""
     RSS = "" # {{< version 0.2.0 >}}
+
+  # {{< version 0.4.3 >}} 图片配置
+  [params.image]
+    # 内容图片 (Markdown 图片, image shortcode, 特色图片) srcset 中 WebP 副本的宽度 (像素), 从小到大;
+    # 不小于图片宽度的值会合并为一个原始宽度的副本, 最大的宽度是副本宽度的上限;
+    # src 使用不超过 1024 像素的最宽副本 (没有时使用最窄的副本); [] 关闭副本
+    widths = [480, 768, 1024, 1440, 1920]
+    # 这些图片的 sizes 属性, 告诉浏览器图片显示的宽度 ("" 使用主题内容栏的宽度)
+    sizes = ""
 
   # {{< version 0.2.0 changed >}} 文章页面全局配置
   [params.page]
@@ -727,7 +742,7 @@ enableEmoji = true
     [params.page.comment]
       enable = false
       # {{< version 0.4.3 >}} 页面使用的评论系统, 见下文 "每个页面一个评论系统"
-      # 可选 "disqus", "gitalk", "valine", "facebook", "telegram", "commento", "utterances",
+      # 可选 "disqus", "gitalk", "telegram", "utterances",
       # "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
       # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = ""
@@ -742,35 +757,6 @@ enableEmoji = true
         repo = ""
         clientId = ""
         clientSecret = ""
-      # {{< link "https://github.com/xCss/Valine" Valine >}} 评论系统设置
-      # GPL-2.0-only 许可, 评论存储在 LeanCloud, 参见下文的 "关于评论系统"
-      [params.page.comment.valine]
-        appId = ""
-        appKey = ""
-        placeholder = ""
-        avatar = "mp"
-        meta= ""
-        pageSize = 10
-        # 为空时自动适配当前主题 i18n 配置
-        lang = ""
-        visitor = true
-        recordIP = true
-        highlight = true
-        enableQQ = false
-        serverURLs = ""
-        # {{< version 0.2.6 >}} emoji 数据文件名称, 默认是 "google.yml"
-        # ["apple.yml", "google.yml", "facebook.yml", "twitter.yml"]
-        # 位于主题的 "assets/lib/valine/emoji/" 目录
-        # 可以在你的项目下相同路径存放你自己的数据文件:
-        # "assets/lib/valine/emoji/"
-        emoji = ""
-      # {{< link "https://developers.facebook.com/docs/plugins/comments" "Facebook 评论系统" >}}设置
-      [params.page.comment.facebook]
-        width = "100%"
-        numPosts = 10
-        appId = ""
-        # 为空时自动适配当前主题 i18n 配置
-        languageCode = ""
       # {{< version 0.2.0 >}} {{< link "https://comments.app/" "Telegram Comments" >}} 评论系统设置
       [params.page.comment.telegram]
         siteID = ""
@@ -780,9 +766,6 @@ enableEmoji = true
         colorful = true
         dislikes = false
         outlined = false
-      # {{< version 0.2.0 >}} {{< link "https://gitlab.com/commento/commento" "Commento" >}} 评论系统设置
-      # Commento 托管服务的脚本地址已不再提供 Commento, 参见下文的 "关于评论系统"
-      [params.page.comment.commento]
       # {{< version 0.2.5 >}} {{< link "https://utteranc.es/" "utterances" >}} 评论系统设置
       [params.page.comment.utterances]
         # owner/repo
@@ -830,6 +813,8 @@ enableEmoji = true
         region = ""
         # 为空时自动适配当前主题 i18n 配置
         lang = ""
+        # 在文章元信息中显示文章的浏览量, 由 Twikoo 服务端统计, 见下文 "Twikoo 评论"
+        pageview = false
       # {{< version 0.4.2 >}} Mastodon (联邦宇宙) 评论系统设置, 见下文 "Mastodon 评论"
       [params.page.comment.mastodon]
         # 评论来源的帖子链接, 在每个页面的前置参数中设置
@@ -1095,27 +1080,22 @@ enableEmoji = true
 [Gitalk 仓库](https://github.com/gitalk/gitalk) 现已将 1.x 版本标记为停止维护 (end-of-life).
 如果继续使用 Gitalk, 请使用一个仅用于这些评论的 OAuth App.
 
-**Commento**: 主题从 `https://cdn.commento.io/js/commento.js` 加载 Commento 托管服务的脚本,
-并且没有提供使用自托管 Commento 服务器的选项.
-用户在 2025 年 12 月[报告 commento.io 无法访问](https://news.ycombinator.com/item?id=46196323),
-而在 2026 年 11 月 26 日, 请求 `https://commento.io/` 或上面的脚本地址时,
-会被重定向到一个无关的第三方页面 (或返回 HTTP 404), 而不是提供 Commento 服务.
-请不要启用此选项, 否则浏览器会从一个已不再提供 Commento 的域名加载脚本.
-[开源代码](https://gitlab.com/commento/commento) 自 2021 年 2 月以来没有新的提交.
-如果你运行自己的 Commento 服务器, 此选项也无法指向它.
-[Comentario](https://comentario.app/) 是 Commento 的一个仍在维护的分支, 可以导入 Commento 的评论,
-主题通过 `params.page.comment.comentario` 支持它 (见下文 "Comentario 评论").
+**Commento**: {{< version 0.4.3 changed >}} 主题不再包含 Commento, `type = "commento"` 不显示评论, 构建时会输出警告.
+主题此前从 commento.io 加载它的脚本, 而该网站已不再提供服务.
+Commento 的一个仍在维护的分支 [Comentario](https://comentario.app/) (见下文 "Comentario 评论")
+和 [Remark42](https://remark42.com/) (见下文 "Remark42 评论") 可以导入 Commento 的评论.
 
-**Valine**: Valine 使用 GPL-2.0-only 许可
-(它的软件包声明的 SPDX 标识符是 `GPL-2.0`),
-启用后主题会提供内置的副本 (`assets/lib/valine/Valine.min.js`),
-或从 `params.cdn.data` 配置的 CDN 加载它.
-Valine 没有自己的服务器: 它把评论存储在 [LeanCloud](https://docs.leancloud.cn/) 应用中,
-`appId`, `appKey` 和 `serverURLs` 指的就是这个应用.
-LeanCloud 已于 2026 年 1 月 12 日[停止新用户注册和新建应用](https://docs.leancloud.cn/sdk/announcements/sunset-announcement/),
-并将于 2027 年 1 月 12 日关闭所有对外服务.
-此后 Valine 将无法加载或保存评论, LeanCloud 表示会永久销毁留存的用户数据或对其进行匿名化处理.
-请在此日期之前导出你的评论并迁移到其他评论系统.
+**Valine**: {{< version 0.4.3 changed >}} 主题不再包含 Valine, `type = "valine"` 不显示评论, 构建时会输出警告.
+Valine 把评论存储在 [LeanCloud](https://docs.leancloud.cn/) 应用中,
+而 LeanCloud [将于 2027 年 1 月 12 日关闭所有对外服务](https://docs.leancloud.cn/sdk/announcements/sunset-announcement/),
+并表示此后会永久销毁留存的用户数据或对其进行匿名化处理.
+请在此日期之前导出你的评论并迁移到其他评论系统:
+[Twikoo](https://twikoo.js.org/) 和 [Waline](https://waline.js.org/migration/valine.html) 可以导入 Valine 的评论.
+
+**Facebook 评论**: {{< version 0.4.3 changed >}} 主题不再包含 Facebook 评论, `type = "facebook"` 不显示评论, 构建时会输出警告.
+Meta 已于 2026 年 2 月 10 日[停用评论插件](https://developers.facebook.com/docs/plugins/comments/),
+此后它在其他网站上不再显示任何内容, Meta 也没有提供替代品.
+请改用其他评论系统.
 {{< /admonition >}}
 
 {{< admonition tip "Twikoo 评论" >}}
@@ -1139,6 +1119,10 @@ Twikoo 有页面语言的翻译 (英语, 简体中文, 繁体中文, 日语, 韩
 客户端使用页面的语言, 否则使用英语.
 设置 `lang` 可以选择其他翻译, 例如 `zh-HK` 或 `uz-UZ`.
 由站点提供的客户端从 `lib/twikoo/locales/` 导入英语和简体中文以外的翻译, 主题会一并部署这些文件.
+
+设置 `pageview = true` 可以在文章元信息中显示文章的浏览量.
+浏览量由 Twikoo 服务端按页面路径统计: 每次加载都会计数, 显示的数字不含本次浏览.
+在 `localhost` 上既不统计也不显示浏览量, 请在部署后的站点上查看.
 {{< /admonition >}}
 
 {{< admonition tip "Mastodon 评论" >}}
@@ -1268,22 +1252,22 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 
 ![完整配置下的预览](complete-configuration-preview.zh-cn.png "完整配置下的预览")
 
-### 3.2 网站图标, 浏览器配置, 网站清单
+### 3.2 网站图标, 网站清单
 
 强烈建议你把:
 
 * apple-touch-icon.png (180x180)
 * favicon-32x32.png (32x32)
 * favicon-16x16.png (16x16)
-* mstile-150x150.png (150x150)
 * android-chrome-192x192.png (192x192)
 * android-chrome-512x512.png (512x512)
 
 放在 `/static` 目录. 利用 [https://realfavicongenerator.net/](https://realfavicongenerator.net/) 可以很容易地生成这些文件.
 
-主题会从站点根目录引用 `site.webmanifest` 和 `safari-pinned-tab.svg`, 可以自定义 `site.webmanifest` 来设置网页应用安装后的主题色和背景色.
-`theme-color` 和 `msapplication-TileColor` meta 标签以及 Safari 图标颜色分别来自 `[params.app]` 中的 `themeColor`, `tileColor` 和 `iconColor`.
-主题不会引用 `browserconfig.xml`, 因此不需要它.
+主题会从站点根目录引用 `site.webmanifest`, 可以自定义它来设置网页应用安装后的主题色和背景色.
+`theme-color` meta 标签来自 `[params.app]` 中的 `themeColor` (深色主题下为 `themeColorDark`).
+
+{{< version 0.4.3 changed >}} 主题不再引用 `safari-pinned-tab.svg`, `mstile-150x150.png` 和 `browserconfig.xml`, 因此不需要它们.
 
 ### 3.3 自定义样式 {#style-customization}
 
@@ -1433,6 +1417,24 @@ meta 标签不能设置 `frame-ancestors`, `report-uri` 和 `sandbox`, 浏览器
 ## 4 多语言和 i18n
 
 **LoveIt** 主题完全兼容 Hugo 的多语言模式, 并且支持在网页上切换语言.
+
+{{< version 0.4.4 >}} 如果一个页面发布了至少两种语言的 HTML 版本, 每个版本的 `<head>` 都会包含指向所有语言版本的 `hreflang` 链接, 包括自身.
+对搜索引擎隐藏的页面和 `canonicalURL` 指向其他地址的副本不计入版本数, 也不会出现在这些链接中.
+如果其中有 `defaultContentLanguage` 指定的默认语言版本, `x-default` 链接会指向该版本.
+
+首页、栏目、标签和分类列表分页后, 每一页的规范网址和 `og:url` 都指向当前页.
+不同语言的同一页码可能对应不同的文章, 因此仅第一页包含 `hreflang` 链接.
+
+如果只想调整每页篇数, 首页请设置 `params.home.posts.paginate`, 栏目请设置 `params.section.paginate`, 标签和分类列表请设置 `params.list.paginate`.
+这些设置会保留主题的筛选和分组规则.
+
+Hugo 会缓存首次调用 `.Paginate` 的结果. 如果你覆盖了列表模板, 请在 `paginate` 块中对自定义集合分页, 以便 Hugo 在渲染 `<head>` 时获取当前页码.
+假设集合名为 `$pages`, 用 `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` 保存分页器, 在 `content` 块中用 `.Scratch.Get "loveit.pager"` 取出并复用.
+其中 `20` 是每页篇数. 如果省略, Hugo 会使用 `pagination.pagerSize`, 而不是上述主题设置.
+自定义首页时, 如需沿用主题的显示规则, 请保留 `layouts/_partials/function/paginate.html` 中对 `params.home.posts.enable` 和 `hiddenFromHomePage` 的检查.
+栏目、标签和分类详情页的模板遍历的是 `.PageGroups`, 因此请在分页前用 `.GroupByDate "2006"` 将集合按年分组. 如果使用未分组的集合, 请在 `content` 块中改为遍历 `.Pages`.
+
+如果你覆盖了 `layouts/baseof.html`, 请保留 `paginate` 块、紧随其后的网址计算逻辑, 以及模板开头和结尾清理分页状态的代码.
 
 ![语言切换](language-switch.gif "语言切换")
 
@@ -1803,5 +1805,10 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 Polyfill 服务, 主题支持的浏览器也不需要它. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
-| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
+| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
+| `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | 删除该配置. 主题不再显示该链接: 这两个服务都已停止. |
+| `params.app.iconColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |
+| `params.app.tileColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `browserconfig.xml` 和 `mstile-*.png`. 它已不起作用: 主题不再添加 `msapplication-TileColor` meta 标签, 因为只有 Internet Explorer 和旧版 Edge 会读取它来显示 Windows 磁贴. |
+| `params.page.authorLink`, 前置参数中的 `authorLink` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `link`, 例如 `params.authors.alice.link`, 并在前置参数中设置 `author: alice`. 该 `link` 相对于 `baseURL` 而不是页面解析: 相对于页面的 `authorLink` (例如 `profile/`) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 `posts/example/profile/`), 以保留 `baseURL` 的路径, 或者 URL. 在此之前, `authorLink` 仍是页面唯一作者的链接, 相对于页面解析; 设置了 `authors` 的页面会忽略它. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authorlink` 警告. |
+| `params.page.authorAvatar`, 前置参数中的 `authorAvatar` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `avatar`, 例如 `params.authors.alice.avatar`, 并在前置参数中设置 `author: alice`. 该 `avatar` 不会在页面资源中查找: 请将页面包中的头像移到 `assets/` 或 `static/` 下并写其路径, 或者使用 URL. 在此之前, 前置参数中的 `authorAvatar` 仍是页面唯一作者的头像; 设置了 `authors` 的页面会忽略它, 它在网站配置中不起作用. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authoravatar` 警告. |

@@ -25,8 +25,12 @@
     {{- end -}}
     {{- range $pages -}}
         {{- $params := partial "function/params.html" . -}}
-        {{- /* summary.html shows the summary (or description) and the author as HTML */ -}}
-        {{- $html := printf "%v\n%v" (.Summary | default .Description) ($params.author | default .Site.Params.Author.name) -}}
+        {{- /* summary.html shows the summary (or description) and the authors as HTML */ -}}
+        {{- $html := slice (printf "%v" (.Summary | default .Description)) -}}
+        {{- range dict "Page" . "Params" $params | partial "function/authors.html" -}}
+            {{- $html = $html | append .name -}}
+        {{- end -}}
+        {{- $html = delimit $html "\n" -}}
         {{- if dict "Content" $html "Fontawesome" $params.fontawesome | partial "function/fontawesome-markup.html" -}}
             {{- $need = true -}}
             {{- break -}}

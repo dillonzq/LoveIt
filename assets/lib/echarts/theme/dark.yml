@@ -8,7 +8,7 @@ color:
   - '#d4a4eb'
   - '#d2f5a6'
   - '#76f2f2'
-backgroundColor: rgba(41,52,65,1)
+backgroundColor: '#1c1f24'
 textStyle: {}
 title:
   textStyle:

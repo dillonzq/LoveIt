@@ -17,6 +17,25 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Added
 
+- Translated pages now link to each language version, including themselves,
+  with `hreflang` in the HTML `<head>`. The `x-default` link points to the
+  version in the site's default language when it is available.
+
+### Fixed
+
+- The RSS feeds for the posts section, categories and tags now use the feed
+  URL for the Atom self link. The channel link still points to the HTML page.
+- Each page of the home, section, tag and category lists now uses its own
+  URL for the canonical link and `og:url`. Only the first page links to
+  translations, since the posts on later pages can differ by language.
+
+## [0.4.3] - 2026-12-12
+
+Hugo 0.146.0 or later is still required. Dart Sass is now required only for
+sites that customize the styles of the theme or use the `style` shortcode.
+
+### Added
+
 - Featured image caption: `featuredImageCaption` in the front matter of a
   post shows a caption under its featured image, in inline Markdown, for
   example the credit of a photo with links to the photographer and the
@@ -28,23 +47,9 @@ This file starts at 0.4.0. Older releases are described on the
   URL of the site with `#person`), with `params.author.link` as its `url`
   and the new optional `params.author.jobTitle` and `params.author.sameAs`
   (the profile URLs of the author, such as GitHub, LinkedIn or Mastodon).
-  A post by another author, or by an author of the same name with an
-  `authorLink` of another URL, has a `Person` of its own, with the
-  `authorLink` of the post as its `url`. Pages also get a
-  `<link rel="author">` to the absolute URL of their author: the
-  `authorLink` of the page, or `params.author.link` for the site author.
-- A Content-Security-Policy per page: `[params.security.csp]` builds the
-  policy from directives, such as `script-src = ["'self'"]`, and the
-  `security.csp` front matter of a page adds sources to them, for example
-  `'wasm-unsafe-eval'` or the host of an API, without allowing them on every
-  page. `false` removes a directive from a page, and
-  `security.contentSecurityPolicy` in the front matter replaces the whole
-  policy of a page. `[params.security.csp]` with at least one valid
-  directive replaces `contentSecurityPolicy`; without one,
-  `contentSecurityPolicy` still applies. With `[params.security.csp]`,
-  `hugo server` adds the WebSocket of its live reload (any port) to `connect-src`
-  (created from the sources of `default-src` when it is missing); a
-  `contentSecurityPolicy` string is used as it is.
+  Another author, in `params.authors` (see below) or not, has a `Person` of
+  its own. Pages also get a `<link rel="author">` to the absolute URL of the
+  link of each author that has one.
 - Remark42 comments: `type = "remark42"` with the `host` of a self-hosted
   [Remark42](https://remark42.com/) server (1.17.0 or later) loads
   `web/embed.mjs` from that server and shows the comments of the page, kept by its permalink. The
@@ -67,9 +72,13 @@ This file starts at 0.4.0. Older releases are described on the
   `params.page.comment.twikoo` or the `comment.twikoo` front matter of a page.
   `envId` is the URL of a Twikoo server, or the ID of a Tencent CloudBase
   environment, for which the build with the CloudBase SDK is loaded. The
-  Twikoo 2.0.18 client is bundled in `assets/lib/twikoo` and listed in the CDN
+  Twikoo 2.0.20 client is bundled in `assets/lib/twikoo` and listed in the CDN
   data files. The client is shown in the language of the page when Twikoo has
   a translation for it and in English otherwise; `lang` chooses another one.
+  The theme gives the comment box and icon buttons of Twikoo the names that
+  screen readers need. `pageview = true` shows the page views of a post, counted by the Twikoo
+  server, in its post meta. The count appears once it loads, and stays hidden
+  if it cannot be loaded and on `localhost`, where Twikoo counts no views.
 - Page views and comment counts from Waline: `pageview = true` and
   `comment = true` under `params.page.comment.waline` show the page views and
   the number of comments of a post in its post meta; the comment count links
@@ -106,9 +115,50 @@ This file starts at 0.4.0. Older releases are described on the
   `<meta name="robots" content="noindex">` tag and leaves it out of
   `sitemap.xml`, both its own entry and the `hreflang` alternates of its
   translations.
+- `widths` and `sizes` under `params.image` set the widths of the WebP copies
+  in the `srcset` of content images and their `sizes` attribute for the whole
+  site ([#1112]). Markdown images, the `image` shortcode and featured images
+  use them; the header logo, the home page avatar and author avatars keep
+  their own. The `sizes` of the content column stay the default, and
+  `widths = []` turns the copies off.
+- Several authors of a post: `authors` in the front matter, such as
+  `authors: [alice, bob]`, replaces `author`, and the post meta shows the
+  authors separated by commas, like the tags. The new `params.authors`
+  configures the other authors of the site once, with the options of
+  `params.author` except `email`: `[params.authors.alice]` with `name`,
+  `link`, `avatar`, `jobTitle` and `sameAs`. A post sets `author` or each
+  value of `authors` to the key of an author (in any case), the name of the
+  site author or the name of an author of `params.authors`; the post shows
+  the link and the avatar of that author, and its structured data a
+  `Person` with the `@id` of the root URL with `#person-<key>`, the same on
+  every post. Several authors are a list of `Person` in the structured data
+  and one `<link rel="author">` each. With an `authors` taxonomy, an author
+  without a link links to its term page. `author` stays one author: a list
+  in it warns (`loveit-author-list`) and is shown as before.
+- `params.app.themeColorDark` is the color of the browser interface, such as
+  the status bar of a phone, in the dark theme. It is `#1b1c20` by default,
+  the color of the header, and `themeColor` now applies to the light theme
+  only; set `themeColorDark = ""` to keep one color in both themes
+  ([#702](https://github.com/dillonzq/LoveIt/issues/702)).
 
 ### Changed
 
+- Content images get WebP copies 480, 768, 1024, 1440 and 1920 pixels wide
+  instead of one at 800 pixels, so phones load a small copy and wide or
+  high-density screens a sharp one ([#1112]). The largest width caps the
+  copies: an image wider than it no longer lists the original file in
+  `srcset`. The `src` is the widest copy of at most 1024 pixels (the narrowest
+  copy when all are wider) instead of the original file; lightGallery still
+  opens the original. The cap and the `src` also apply to the home page avatar
+  and author avatars, which keep their own widths: an avatar wider than its
+  largest width no longer lists its original file either. A build makes up to
+  five copies per image instead of one, so a build without Hugo's resource
+  cache (`resources/_gen` by default) takes noticeably longer; later builds
+  reuse the cached copies. `widths = [480, 768, 1024]` under `params.image`
+  builds faster, but images are less sharp on high-density screens.
+  `widths = [800]` makes a single copy again, but without the original file in
+  `srcset`, so browsers load images wider than 800 pixels as an 800 pixels wide
+  copy; add a larger width to keep them sharp on wide or high-density screens.
 - Third-party libraries are served from the site by default:
   `params.cdn.data` defaults to `""` instead of `"jsdelivr.yml"`, in the theme
   and in the example site, so pages load the library files bundled with the
@@ -126,12 +176,31 @@ This file starts at 0.4.0. Older releases are described on the
   compiled stylesheet of such a site is published as
   `css/style.custom.min.css` instead of `css/style.min.css`. The `style`
   shortcode still needs Dart Sass.
-- The dark style of APlayer and the Valine style are plain CSS:
-  `assets/lib/aplayer/dark.scss` and `assets/lib/valine/valine.scss` are
-  replaced by `dark.css` and `valine.css`, which Hugo minifies, and a
-  development build no longer publishes a source map of the APlayer dark
-  style. A site that overrides one of the `.scss` files needs to override the
-  `.css` file instead.
+- The dark style of APlayer is plain CSS: `assets/lib/aplayer/dark.scss` is
+  replaced by `dark.css`, which Hugo minifies, and a development build no
+  longer publishes a source map of it. A site that overrides the `.scss` file
+  needs to override the `.css` file instead.
+- The theme script loads the code of an optional feature only on the pages
+  that use it. `js/theme.js` holds the core and the features most pages use
+  (search, code blocks, the TOC); lightGallery, KaTeX, Mermaid, ECharts,
+  TypeIt, Mapbox, Cookie Consent and each comment system are modules of their
+  own under `js/features/`, which `js/theme.js` imports with `import()` when
+  the page uses the feature; a `<link rel="modulepreload">` lets the module
+  download beside `js/theme.js`. `js/theme.js` of the example site shrinks from
+  34.6 KB (12.2 KB gzip) to 20.1 KB (7.1 KB gzip). With `params.fingerprint`,
+  the module files carry an MD5 hash in their names: `import()` checks no
+  integrity, so the hash serves the cache only. A site with its own copy of
+  `layouts/_partials/assets.html` updates it from the theme: an older copy
+  builds `js/theme.js` without the module URLs (`LOVEIT_MODULES`), and every
+  optional feature then fails to start with an error in the console.
+- lightGallery (its scripts and style) loads only on pages whose content links
+  an image to the gallery, instead of on every page where `lightgallery` is
+  on, such as the home page, whose summaries never opened the gallery. Sharer.js loads only on pages
+  with share buttons instead of on every page where `share.enable` is on, such
+  as the home page and lists. A site's own render hook or template that writes
+  `<a class="lightgallery">` sets
+  `.Page.Store.SetInMap "contentAssets" "lightgallery" true`, as the theme's
+  image render hook does (see `docs/development.md`).
 - Code blocks hide their line numbers by default: `lineNos` under
   `params.page.code` defaults to `false` instead of `true`, in the theme and
   in the example site. Readers can still show them with the button in the
@@ -197,6 +266,27 @@ This file starts at 0.4.0. Older releases are described on the
 - The repository locks Hugo 0.171.0 (standard edition) for development and
   CI; the minimum supported version is unchanged. Image processing checks the
   Hugo version before `hugo.IsExtended`, which Hugo 0.171.0 deprecates.
+- An author of a post other than the site author, without a link of its
+  own, has no link in the post meta: it showed the link of the site author,
+  or the home page. Only the site author falls back to the home page. Add
+  the author to `params.authors` with its `link` to link it.
+- The dark theme has more contrast: the page is darker (`#131417`, before
+  `#292a2d`), and text (`#dcdce3`), secondary text (`#a9a9b4`) and borders
+  are lighter. On the page, text has 13.5:1 contrast (before 8.7:1), and
+  secondary text and links at least 7:1. The header, code blocks, ECharts
+  and the search results are now lighter than the page instead of about as
+  dark, so they stand out from it. To restore the earlier base colors, set
+  the `-dark` variables of `assets/css/_variables.scss` in
+  `assets/css/_override.scss`. Shades made from them, such as the headers of
+  code blocks and of the table of contents, stay lighter than before.
+- The page sets `color-scheme`, so scrollbars, form controls and other parts
+  that the browser draws are dark in the dark theme. SVG images that use
+  `prefers-color-scheme` follow the theme of the site in browsers that
+  support it.
+- Pages are printed in the light theme, also while the site is dark.
+- The AngelList social link is now Wellfound, the new name of the service, and
+  links to `wellfound.com`: set `params.social.Wellfound`. The old
+  `params.social.Angellist` shows the same link.
 
 ### Deprecated
 
@@ -206,14 +296,58 @@ This file starts at 0.4.0. Older releases are described on the
   front matter) instead. A page that hides a comment system with
   `comment.<name>.enable: false` keeps it hidden until then; remove it, and
   set `comment: false` where the page should have no comments, or
-  `comment.type` to show another comment system.
+  `comment.type` to show another comment system. For Valine, Facebook
+  comments and Commento, which are removed, set the type to another comment
+  system.
 - `params.search.type = "lunr"`. It searches with Fuse.js and warns until
   0.5.0. Set it to `"fuse"`, or remove it where the inherited type is Fuse.js
   (a language-level `type` otherwise falls back to the site-level one); or
   choose `"algolia"` or `"pagefind"`.
+- `params.app.iconColor` and `params.app.tileColor`, which have no effect
+  anymore (see "Removed"). Each warns until 0.5.0; remove them.
+- `authorLink` and `authorAvatar` in the front matter, and
+  `params.page.authorLink` and `params.page.authorAvatar`. Each warns until
+  0.5.0; add the author to `params.authors` with its `link` and `avatar`, and
+  set `author` to its key. Until then, `authorLink` (also from `params.page`)
+  and `authorAvatar` of the front matter are still the link and the avatar of
+  the one author of a page, and are ignored on a page with `authors`;
+  `params.page.authorAvatar` has no effect, as before.
 
 ### Removed
 
+- The Skype and Vine social links, because both services shut down.
+  `params.social.Skype` and `params.social.Vine` show no link and warn until
+  0.5.0; remove them.
+- The Valine comment system: LeanCloud, which stores its comments, shuts down
+  on January 12, 2027. A page with `type = "valine"` shows no comments and no
+  page views, and the build warns (`loveit-comment-valine`). Export your
+  comments before that date and set `params.page.comment.type` to another
+  comment system; Twikoo and Waline can import the comments of Valine. Its
+  files (`assets/lib/valine`, with the emoji data), the `valineJS` entry of
+  the CDN data files and the `valineLang` and `valinePlaceholder` translation
+  keys are gone. Sites that override these keys or reference those files need
+  to drop them.
+- Facebook comments: Meta discontinued the
+  [Comments plugin](https://developers.facebook.com/docs/plugins/comments/)
+  on February 10, 2026, and it shows nothing on other websites since then. A
+  page with `type = "facebook"` shows no comments, and the build warns
+  (`loveit-comment-facebook`). Set `params.page.comment.type`, and
+  `comment.type` in the front matter of pages that set it to `facebook`, to
+  another comment system. The options under `params.page.comment.facebook`
+  and the `facebookLanguageCode` translation key are gone; sites that set
+  them need to drop them.
+- The Commento comment system: commento.io, whose script the theme loaded,
+  no longer provides the service. A page with `type = "commento"` shows no
+  comments, and the build warns (`loveit-comment-commento`). Set
+  `params.page.comment.type`, and `comment.type` in the front matter of pages
+  that set it to `commento`, to another comment system; Comentario and
+  Remark42 can import the comments of Commento.
+- The icons of discontinued browsers and Windows tiles: pages no longer have
+  the `mask-icon` link to `safari-pinned-tab.svg`, as pinned tabs of Safari
+  show the favicon, and the `msapplication-TileColor` meta tag, which only
+  Internet Explorer and the legacy Edge read. `safari-pinned-tab.svg`,
+  `browserconfig.xml` and `mstile-*.png` under `static/` of a site are not
+  needed anymore.
 - Lunr.js, with its language files, the Japanese and Thai segmenters and the
   Chinese segmentit build (`assets/lib/lunr`), the `lunrJS` entry of the CDN
   data files and the `lunrLanguageCode`, `lunrLanguageLib` and
@@ -235,6 +369,24 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Fixed
 
+- The SlideShare social link is named `Slideshare` in the configuration that
+  the theme ships and documents, which said `Slidershare`. That name never
+  worked; sites that copied it need to rename it. The link now goes to
+  `www.slideshare.net`.
+- The TikTok social link goes to the profile of `params.social.TikTok`, the
+  user name without the `@`, instead of to the TikTok home page.
+- giscus comments without a `lang` are shown in the language of the page:
+  they read the `valineLang` translation key instead of `giscusLang`, so
+  German, Spanish, French, Korean, Russian and other pages showed them in
+  English.
+- Hugo 0.172.0 and later warn that section, taxonomy and posts RSS pages read
+  the title from `.Params.title`, so a site built with `--panicOnWarning`
+  fails when a section or taxonomy sets `title` in its `_index.md`. These
+  pages now read `.Title`; a page without an `_index.md` still shows the
+  translated name of its section or taxonomy. Likewise, the `Description`
+  meta tag reads `.Description` instead of the `description` page param,
+  which Hugo deprecates as well
+  ([#1164](https://github.com/dillonzq/LoveIt/issues/1164)).
 - A relative `params.author.link`, such as `about/`, links the same page from
   every page: the author link of the post byline and of the footer resolve it
   against `baseURL`, not against the page that shows it. A relative
@@ -286,13 +438,28 @@ This file starts at 0.4.0. Older releases are described on the
   `.` and `_`, short headers keep CJK words intact, prose columns keep a
   readable minimum width on phones, and `.table-wrapper` is keyboard-focusable
   for horizontal scrolling.
-- The dark style of APlayer has a source map only in the `development`
-  environment, like the style of the theme. Other builds published one that
-  held the absolute path of the site on the build machine. Hugo does not
-  delete files it no longer writes, so the maps of earlier builds stay in the
-  destination directory (`public/` by default): after upgrading, build into
-  an empty directory, or delete the `.map` files under its `lib/` directory
-  and those next to the files of `params.page.library`.
+- The dark style of APlayer no longer has a source map: it held the absolute
+  path of the site on the build machine. Hugo does not delete files it no
+  longer writes, so the maps of earlier builds stay in the destination
+  directory (`public/` by default): after upgrading, build into an empty
+  directory, or delete the `.map` files under its `lib/` directory and those
+  next to the files of `params.page.library`.
+- The `publisher` of the structured data of a post has the name of the
+  author (or of `params.page.seo.publisher.name` when it is set), not an
+  empty name: the empty default of `seo.publisher.name` replaced it.
+- In the `auto` mode, a change of the color scheme of the system applies to
+  the whole page: ECharts, Mermaid and Mapbox and the giscus and utterances
+  comments kept the earlier theme until the page was reloaded.
+- Going back to a page that the browser kept in its back/forward cache shows
+  it in the theme chosen since, and choosing a theme also applies to the
+  other open tabs of the site.
+- The theme applies and can be switched in browsers that block site data,
+  where every page was shown in the light theme.
+- giscus keeps its reactions when the theme switches.
+- The cursor of the `typeit` shortcode has the secondary text color, as
+  intended, instead of the text color.
+- In the dark theme, the name of the artist of the current song of a music
+  list has at least 4.5:1 contrast, and the preview of Gitalk is readable.
 
 ## [0.4.2] - 2026-11-28
 
@@ -671,7 +838,8 @@ for the full upgrade guide.
 - The Discord server invite social link ([#1037]).
 - Nested shortcodes, TypeIt, utterances and cached page content.
 
-[Unreleased]: https://github.com/dillonzq/LoveIt/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/dillonzq/LoveIt/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/dillonzq/LoveIt/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/dillonzq/LoveIt/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/dillonzq/LoveIt/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/dillonzq/LoveIt/compare/v0.3.1...v0.4.0
@@ -733,5 +901,6 @@ for the full upgrade guide.
 [#1096]: https://github.com/dillonzq/LoveIt/pull/1096
 [#1098]: https://github.com/dillonzq/LoveIt/pull/1098
 [#1101]: https://github.com/dillonzq/LoveIt/pull/1101
+[#1112]: https://github.com/dillonzq/LoveIt/issues/1112
 [#1115]: https://github.com/dillonzq/LoveIt/issues/1115
 [#1120]: https://github.com/dillonzq/LoveIt/issues/1120

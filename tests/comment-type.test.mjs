@@ -19,13 +19,12 @@ const options = [
   '[params.page.comment.waline]',
   'serverURL = "https://waline.example"',
   'pageview = true',
-  '[params.page.comment.valine]',
-  'appId = "id"',
-  'appKey = "key"',
-  'visitor = true',
+  '[params.page.comment.gitalk]',
+  'owner = "owner"',
+  'repo = "repo"',
 ].join('\n');
 
-function build(name, comment, pages, systemOptions = options) {
+function build(name, comment, pages, systemOptions = options, language = 'en') {
   const directory = path.join(temporary, name);
   for (const [page, front] of Object.entries(pages)) {
     mkdirSync(path.join(directory, 'content/posts'), { recursive: true });
@@ -33,6 +32,7 @@ function build(name, comment, pages, systemOptions = options) {
   }
   writeFileSync(path.join(directory, 'hugo.toml'), [
     'baseURL = "https://example.org/"',
+    `defaultContentLanguage = "${language}"`,
     `theme = ${JSON.stringify(path.basename(root))}`,
     `themesDir = ${JSON.stringify(path.dirname(root))}`,
     '[params.page.comment]',
@@ -50,7 +50,7 @@ function build(name, comment, pages, systemOptions = options) {
 const config = html => JSON.parse(html.match(/window\.config=(\{.*?\});/s)[1]);
 // The comment systems on a page: their containers, and those that get a configuration.
 const systems = html => ({
-  containers: [...html.matchAll(/<div id="?(disqus_thread|gitalk|valine|fb-root|telegram-comments|commento|utterances|giscus|waline|tcomment|mastodon|comentario|remark42)"? class="?comment"?/g)].map(match => match[1]),
+  containers: [...html.matchAll(/<div id="?(disqus_thread|gitalk|telegram-comments|utterances|giscus|waline|tcomment|mastodon|comentario|remark42)"? class="?comment"?/g)].map(match => match[1]),
   config: Object.keys(config(html).comment ?? {}),
 });
 const count = (text, search) => text.split(search).length - 1;
@@ -69,16 +69,31 @@ test('a page shows the one comment system that type names, and the front matter 
     assert.doesNotMatch(html(page), /id="?comments"?/, page);
     assert.deepEqual(systems(html(page)), { containers: [], config: [] }, page);
   }
-  // Only the comment system of the page counts the views: neither Valine nor Waline here.
-  assert.doesNotMatch(html('site'), /leancloud_visitors|waline-pageview/);
+  // Only the comment system of the page counts the views: not Waline here.
+  assert.doesNotMatch(html('site'), /waline-pageview/);
 });
 
 test('"comment: true" in the front matter shows the comments of the site on the page', () => {
-  const { output, html } = build('front-matter-true', 'enable = false\ntype = "valine"', { site: '', page: 'comment: true\n' });
+  const { output, html } = build('front-matter-true', 'enable = false\ntype = "waline"', { site: '', page: 'comment: true\n' });
   assert.doesNotMatch(output, /WARN/);
   assert.doesNotMatch(html('site'), /id="?comments"?/);
-  assert.deepEqual(systems(html('page')), { containers: ['valine'], config: ['valine'] });
-  assert.match(html('page'), /class="?leancloud_visitors"?/);
+  assert.deepEqual(systems(html('page')), { containers: ['waline'], config: ['waline'] });
+  assert.match(html('page'), /class="?waline-pageview"?/);
+});
+
+test('Twikoo counts the views of a page only where pageview is on', () => {
+  const { output, html } = build('twikoo-pageview', 'enable = true\ntype = "twikoo"', {
+    site: '',
+    page: 'comment:\n  twikoo:\n    pageview: false\n',
+    off: 'comment: false\n',
+    other: 'comment:\n  type: giscus\n',
+  }, `${options}\n[params.page.comment.twikoo]\nenvId = "https://twikoo.example/"\npageview = true`);
+  assert.doesNotMatch(output, /WARN/);
+  assert.match(html('site'), /<span class="?twikoo-pageview"? hidden>.*?<span id="?twikoo_visitors"? data-count><\/span>&nbsp;views/s);
+  assert.doesNotMatch(html('site'), /waline-pageview/);
+  // The option is of the theme, not one that Twikoo takes.
+  assert.equal('pageview' in config(html('site')).comment.twikoo, false);
+  for (const page of ['page', 'off', 'other']) assert.doesNotMatch(html(page), /twikoo_visitors/, page);
 });
 
 test('without a type or with comments off, no comment system is shown', () => {
@@ -100,7 +115,7 @@ test('an unknown type warns once for each value and shows no comments', () => {
 test('the deprecated enable of each comment system warns and shows the first one without a type', () => {
   const enabled = options
     .replace('[params.page.comment.giscus]', '[params.page.comment.giscus]\nenable = true')
-    .replace('[params.page.comment.valine]', '[params.page.comment.valine]\nenable = true');
+    .replace('[params.page.comment.gitalk]', '[params.page.comment.gitalk]\nenable = true');
   const site = build('legacy', 'enable = true', {
     site: '',
     // The front matter comes first, and warns once for the build.
@@ -108,37 +123,36 @@ test('the deprecated enable of each comment system warns and shows the first one
     other: 'comment:\n  waline:\n    enable: true\n',
     typed: 'comment:\n  type: utterances\n',
   }, enabled);
-  for (const key of ['giscus', 'valine']) {
+  for (const key of ['giscus', 'gitalk']) {
     assert.equal(count(site.output, `'loveit-deprecated-params-page-comment-${key}-enable'`), 1, site.output);
   }
   assert.equal(count(site.output, `'loveit-deprecated-front-matter-comment-waline-enable'`), 1, site.output);
   assert.equal(count(site.output, 'LoveIt: "comment.waline.enable" in the front matter is deprecated since v0.4.3 and will be removed in v0.5.0. Set "comment.type" to "waline" instead.'), 1, site.output);
   // Several comment systems on: one warning for each set of them.
-  assert.match(site.output, /several have "enable" on \(valine, giscus\), so only "valine" is shown/);
-  assert.match(site.output, /several have "enable" on \(waline, valine, giscus\), so only "waline" is shown/);
+  assert.match(site.output, /several have "enable" on \(gitalk, giscus\), so only "gitalk" is shown/);
+  assert.match(site.output, /several have "enable" on \(waline, gitalk, giscus\), so only "waline" is shown/);
   // In the order of the theme configuration.
-  assert.deepEqual(systems(site.html('site')), { containers: ['valine'], config: ['valine'] });
-  assert.match(site.html('site'), /class="?leancloud_visitors"?/);
+  assert.deepEqual(systems(site.html('site')), { containers: ['gitalk'], config: ['gitalk'] });
+  assert.doesNotMatch(site.html('site'), /waline-pageview/);
   assert.deepEqual(systems(site.html('page')), { containers: ['waline'], config: ['waline'] });
   assert.match(site.html('page'), /class="?waline-pageview"?/);
-  assert.doesNotMatch(site.html('page'), /leancloud_visitors/);
   // A type wins over the old keys.
   assert.deepEqual(systems(site.html('typed')), { containers: ['utterances'], config: ['utterances'] });
 });
 
 test('the old ways still work until the removal: enable: false in the front matter hides that comment system', () => {
-  const enabled = options.replace('[params.page.comment.valine]', '[params.page.comment.valine]\nenable = true')
+  const enabled = options.replace('[params.page.comment.gitalk]', '[params.page.comment.gitalk]\nenable = true')
     .replace('[params.page.comment.giscus]', '[params.page.comment.giscus]\nenable = true');
   const { output, html } = build('legacy-off', 'enable = true\ntype = "giscus"', {
     // A page that turned the comment system off the old way stays without comments.
     off: 'comment:\n  giscus:\n    enable: false\n',
     // Turning off another comment system changes nothing.
-    other: 'comment:\n  valine:\n    enable: false\n',
+    other: 'comment:\n  gitalk:\n    enable: false\n',
     // An unused section may be empty.
-    empty: 'comment:\n  valine: null\n',
+    empty: 'comment:\n  gitalk: null\n',
   });
   assert.equal(count(output, 'LoveIt: "comment.giscus.enable" in the front matter is deprecated since v0.4.3 and will be removed in v0.5.0. Remove it. To hide all the comments of the page, set "comment: false"; to show another comment system, set "comment.type" to it.'), 1, output);
-  assert.equal(count(output, "'loveit-deprecated-front-matter-comment-valine-enable'"), 1, output);
+  assert.equal(count(output, "'loveit-deprecated-front-matter-comment-gitalk-enable'"), 1, output);
   assert.doesNotMatch(html('off'), /id="?comments"?/);
   assert.deepEqual(systems(html('other')), { containers: ['giscus'], config: ['giscus'] });
   assert.deepEqual(systems(html('empty')), { containers: ['giscus'], config: ['giscus'] });
@@ -148,6 +162,57 @@ test('the old ways still work until the removal: enable: false in the front matt
   assert.doesNotMatch(disabled.output, /loveit-comment-several/);
   assert.equal(count(disabled.output, 'loveit-deprecated-params-page-comment-'), 2, disabled.output);
   assert.doesNotMatch(disabled.html('site'), /id="?comments"?/);
+});
+
+const removed = {
+  valine: { name: 'Valine', options: 'appId = "id"\nappKey = "key"\nvisitor = true', traces: /id="?comments"?|leancloud|valine/i },
+  // The share buttons of a page link to Facebook too.
+  facebook: { name: 'Facebook comments', options: 'appId = "id"\nwidth = "100%"\nnumPosts = 10', traces: /id="?comments"?|fb-root|fb-comments|connect\.facebook\.net/i },
+  commento: { name: 'Commento', options: '', instead: ['comentario', 'remark42'], traces: /id="?comments"?|commento/i },
+};
+for (const [system, { name: label, options: systemOptions, instead = ['twikoo', 'waline'], traces }] of Object.entries(removed)) {
+  test(`${label}, removed from the theme, warns and shows no comments`, () => {
+    const configured = `${options}\n[params.page.comment.${system}]\n${systemOptions}`;
+    const typed = 'comment:\n  type: giscus\n';
+    const hidden = 'comment: false\n';
+    for (const [name, type, pages] of [
+      [`${system}-site`, system, { first: '', second: '', typed, hidden }],
+      [`${system}-page`, 'giscus', { first: `comment:\n  type: ${system}\n`, second: `comment:\n  type: ${system}\n`, typed, hidden }],
+    ]) {
+      const { output, html } = build(name, `enable = true\ntype = "${type}"`, pages, configured);
+      assert.equal(count(output, `'loveit-comment-${system}'`), 1, output);
+      assert.match(output, new RegExp(`the theme no longer includes ${label} \\(removed in v0\\.4\\.3\\)`));
+      assert.match(output, new RegExp(`such as "${instead[0]}" or "${instead[1]}"\\.`));
+      assert.doesNotMatch(output, /%!|loveit-comment-type/);
+      for (const page of ['first', 'second', 'hidden']) {
+        assert.doesNotMatch(html(page), traces, `${name} ${page}`);
+        assert.deepEqual(systems(html(page)), { containers: [], config: [] }, `${name} ${page}`);
+      }
+      assert.deepEqual(systems(html('typed')), { containers: ['giscus'], config: ['giscus'] }, name);
+    }
+
+    // Its deprecated enable shows nothing either, and gives way to another comment system that is on.
+    const legacy = configured.replace(`[params.page.comment.${system}]`, '$&\nenable = true');
+    const alone = build(`${system}-legacy`, 'enable = true', { site: '' }, legacy);
+    assert.equal(count(alone.output, `'loveit-deprecated-params-page-comment-${system}-enable'`), 1, alone.output);
+    assert.match(alone.output, new RegExp(`the theme no longer includes ${label}`));
+    assert.doesNotMatch(alone.html('site'), /id="?comments"?/);
+    const several = build(`${system}-several`, 'enable = true', {
+      site: '',
+      page: `comment:\n  ${system}:\n    enable: true\n`,
+    }, legacy.replace('[params.page.comment.giscus]', '[params.page.comment.giscus]\nenable = true'));
+    assert.equal(count(several.output, `'loveit-deprecated-front-matter-comment-${system}-enable'`), 1, several.output);
+    assert.ok(several.output.includes(`Remove it and set "comment.type" to another comment system, because the theme no longer includes ${label}.`), several.output);
+    assert.doesNotMatch(several.output, /loveit-comment-several/);
+    for (const page of ['site', 'page']) assert.deepEqual(systems(several.html(page)), { containers: ['giscus'], config: ['giscus'] }, page);
+  });
+}
+
+test('giscus takes the language of the page, unless lang is set', () => {
+  const { output, html } = build('giscus-lang', 'enable = true\ntype = "giscus"', { site: '', page: 'comment:\n  giscus:\n    lang: fr\n' }, options, 'de');
+  assert.doesNotMatch(output, /WARN/);
+  assert.equal(config(html('site')).comment.giscus.lang, 'de');
+  assert.equal(config(html('page')).comment.giscus.lang, 'fr');
 });
 
 test('a page without the URL of a Mastodon post has no comments section', () => {

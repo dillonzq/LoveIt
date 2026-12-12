@@ -3,7 +3,7 @@ title: 'Mastodon'
 date: 2025-01-05
 comment:
   enable: true
-  # The example site uses Valine; this page uses Mastodon.
+  # The example site uses Twikoo; this page uses Mastodon.
   type: mastodon
   mastodon:
     url: https://mastodon.test/@author/100

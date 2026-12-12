@@ -155,7 +155,7 @@
     background: color.adjust($code-background-color, $lightness: -6%, $space: hsl);
 
     [theme=dark] & {
-      background: color.adjust($code-background-color-dark, $lightness: -6%, $space: hsl);
+      background: color.adjust($code-background-color-dark, $lightness: 6%, $space: hsl);
     }
   }
 
@@ -178,7 +178,7 @@
       background: color.adjust($code-background-color, $lightness: -3%, $space: hsl);
 
       [theme=dark] & {
-        background: color.adjust($code-background-color-dark, $lightness: -3%, $space: hsl);
+        background: color.adjust($code-background-color-dark, $lightness: 4%, $space: hsl);
       }
     }
   }

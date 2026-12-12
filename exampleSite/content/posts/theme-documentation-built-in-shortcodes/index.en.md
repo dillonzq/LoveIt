@@ -5,7 +5,6 @@ date: 2020-03-04T16:29:41+08:00
 lastmod: 2020-03-04T16:29:41+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "Hugo provides multiple built-in shortcodes for author convenience and to keep your markdown content clean."
 images: []
 resources:
@@ -147,12 +146,12 @@ The rendered output looks like this:
 Example `param` input:
 
 ```markdown
-{{</* param description */>}}
+{{</* param author */>}}
 ```
 
 The rendered output looks like this:
 
-{{< param description >}}
+{{< param author >}}
 
 ## 6 x
 

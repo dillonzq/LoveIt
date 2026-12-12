@@ -66,15 +66,6 @@ other = "Покреће {{ .Hugo }} | Тема - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "Ваш коментар ..."
-
-[facebookLanguageCode]
-other = "sr_RS"
-
 [giscusLang]
 other = "en"
 
@@ -83,6 +74,24 @@ other = "en"
 
 [twikooLang]
 other = "en"
+
+[twikooComment]
+other = "Ваш коментар"
+
+[twikooLike]
+other = "Свиђа ми се"
+
+[twikooDislike]
+other = "Не свиђа ми се"
+
+[twikooReply]
+other = "Одговори"
+
+[twikooDelete]
+other = "Обриши"
+
+[twikooMarkdown]
+other = "Подржан је Markdown"
 
 [mastodonPrompt]
 other = "Одговорите на {{ .Post }} са Mastodon налога или другог налога на Федиверсу да бисте коментарисали."

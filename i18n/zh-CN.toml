@@ -66,15 +66,6 @@ other = "由 {{ .Hugo }} 强力驱动 | 主题 - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "zh-CN"
-
-[valinePlaceholder]
-other = "你的评论 ..."
-
-[facebookLanguageCode]
-other = "zh_CN"
-
 [giscusLang]
 other = "zh-CN"
 
@@ -83,6 +74,24 @@ other = "zh-CN"
 
 [twikooLang]
 other = "zh-CN"
+
+[twikooComment]
+other = "你的评论"
+
+[twikooLike]
+other = "赞"
+
+[twikooDislike]
+other = "踩"
+
+[twikooReply]
+other = "回复"
+
+[twikooDelete]
+other = "删除"
+
+[twikooMarkdown]
+other = "支持 Markdown"
 
 [mastodonPrompt]
 other = "使用 Mastodon 或其他联邦宇宙账号回复{{ .Post }}即可发表评论。"

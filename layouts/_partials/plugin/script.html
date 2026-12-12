@@ -22,6 +22,9 @@
                 {{- with .TargetPath -}}
                     {{- $opts = merge $opts (dict "targetPath" .) -}}
                 {{- end -}}
+                {{- with .Defines -}}
+                    {{- $opts = merge $opts (dict "defines" .) -}}
+                {{- end -}}
                 {{- $resource = $resource | js.Build $opts -}}
             {{- else -}}
                 {{- if .Minify -}}

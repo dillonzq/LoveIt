@@ -66,15 +66,6 @@ other = "Cung cấp bởi {{ .Hugo }} | Chủ đề - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "Bình luận của bạn ..."
-
-[facebookLanguageCode]
-other = "vi"
-
 [giscusLang]
 other = "vi"
 
@@ -83,6 +74,24 @@ other = "vi"
 
 [twikooLang]
 other = "vi-VN"
+
+[twikooComment]
+other = "Bình luận của bạn"
+
+[twikooLike]
+other = "Thích"
+
+[twikooDislike]
+other = "Không thích"
+
+[twikooReply]
+other = "Trả lời"
+
+[twikooDelete]
+other = "Xóa"
+
+[twikooMarkdown]
+other = "Hỗ trợ Markdown"
 
 [mastodonPrompt]
 other = "Trả lời {{ .Post }} từ tài khoản Mastodon hoặc tài khoản Fediverse khác để bình luận."

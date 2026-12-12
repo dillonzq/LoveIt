@@ -124,6 +124,13 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # 结构化数据 (JSON-LD) 中作者的个人主页 URL, 例如 GitHub, LinkedIn 或 Mastodon
     sameAs = []
 
+  # other authors, each referenced in the front matter by its key, such as "author: alice" or "authors: [alice, bob]",
+  # with the options of params.author except email
+  # 其他作者, 在前置参数中用其键名引用, 例如 "author: alice" 或 "authors: [alice, bob]", 选项与 params.author 相同 (email 除外)
+  [params.authors.dillon]
+    name = "Dillon"
+    link = "https://dillonzq.com"
+
   # Header config
   # 页面头部导航栏配置
   [params.header]
@@ -216,15 +223,12 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # modern SVG favicon to use in place of older style .png and .ico files
     # 更现代的 SVG 网站图标, 可替代旧的 .png 和 .ico 文件
     svgFavicon = ""
-    # Android browser theme color
-    # Android 浏览器主题色
+    # browser theme color in the light theme
+    # 浅色主题下的浏览器主题色
     themeColor = "#ffffff"
-    # Safari mask icon color
-    # Safari 图标颜色
-    iconColor = "#1c1c1e"
-    # Windows v8-11 tile color
-    # Windows v8-11 磁贴颜色
-    tileColor = "#ffffff"
+    # browser theme color in the dark theme
+    # 深色主题下的浏览器主题色
+    themeColorDark = "#1b1c20"
 
   # Security config
   # 安全配置
@@ -375,18 +379,16 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     Steam = ""
     Twitch = ""
     Strava = ""
-    Skype = ""
     Whatsapp = ""
     Zhihu = ""
     Douban = ""
-    Angellist = ""
-    Slidershare = ""
+    Wellfound = ""
+    Slideshare = ""
     Jsfiddle = ""
     Deviantart = ""
     Behance = ""
     Dribbble = ""
     Wordpress = ""
-    Vine = ""
     Googlescholar = ""
     Researchgate = ""
     Mastodon = ""
@@ -417,6 +419,23 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     Bluesky = ""
     Email = ""
     RSS = ""
+
+  # Image config
+  # 图片配置
+  [params.image]
+    # widths in pixels of the WebP copies in the srcset of content images
+    # (Markdown images, the image shortcode, featured images), smallest to largest;
+    # widths not below the width of an image become one copy at its own width, and the largest width
+    # caps the copies; the src is the widest copy of at most 1024 pixels (else the narrowest copy);
+    # [] turns the copies off
+    # 内容图片 (Markdown 图片, image shortcode, 特色图片) srcset 中 WebP 副本的宽度 (像素), 从小到大;
+    # 不小于图片宽度的值会合并为一个原始宽度的副本, 最大的宽度是副本宽度的上限;
+    # src 使用不超过 1024 像素的最宽副本 (没有时使用最窄的副本); [] 关闭副本
+    widths = [480, 768, 1024, 1440, 1920]
+    # sizes attribute of those images, which tells the browser how wide the image is shown
+    # ("" uses the width of the content column of the theme)
+    # 这些图片的 sizes 属性, 告诉浏览器图片显示的宽度 ("" 使用主题内容栏的宽度)
+    sizes = ""
 
   # Page global config
   # 文章页面全局配置
@@ -588,13 +607,13 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # 评论系统设置
     [params.page.comment]
       enable = true
-      # the comment system of the pages, one of "disqus", "gitalk", "valine", "facebook", "telegram", "commento",
-      # "utterances", "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; none when empty
+      # the comment system of the pages, one of "disqus", "gitalk", "telegram", "utterances",
+      # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; none when empty
       # (until 0.5.0, the first comment system with the deprecated enable on)
-      # 页面使用的评论系统, 可选 "disqus", "gitalk", "valine", "facebook", "telegram", "commento",
-      # "utterances", "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
+      # 页面使用的评论系统, 可选 "disqus", "gitalk", "telegram", "utterances",
+      # "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
       # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
-      type = "valine"
+      type = "twikoo"
       # Disqus comment config (https://disqus.com/)
       # Disqus 评论系统设置 (https://disqus.com/)
       [params.page.comment.disqus]
@@ -608,47 +627,6 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         repo = ""
         clientId = ""
         clientSecret = ""
-      # Valine comment config (https://github.com/xCss/Valine)
-      # Valine 评论系统设置 (https://github.com/xCss/Valine)
-      [params.page.comment.valine]
-        appId = "QGzwQXOqs5JOhN4RGPOkR2mR-MdYXbMMI"
-        appKey = "WBmoGyJtbqUswvfLh6L8iEBr"
-        placeholder = ""
-        avatar = "mp"
-        meta= ""
-        pageSize = 10
-        # automatically adapt the current theme i18n configuration when empty
-        # 为空时自动适配当前主题 i18n 配置
-        lang = ""
-        visitor = true
-        # recordIP looks up every visitor's IP address with a third-party service as soon as
-        # the comment widget loads, over a protocol-relative URL (plain HTTP on an HTTP origin)
-        # recordIP 会在评论组件加载时就向第三方服务查询每位访客的 IP 地址,
-        # 使用协议相对地址 (在 HTTP 源上为明文 HTTP)
-        recordIP = false
-        highlight = true
-        enableQQ = false
-        serverURLs = "https://valine.hugoloveit.com"
-        # emoji data file name, default is "google.yml"
-        # ["apple.yml", "google.yml", "facebook.yml", "twitter.yml"]
-        # located in "themes/LoveIt/assets/lib/valine/emoji/" directory
-        # you can store your own data files in the same path under your project:
-        # "assets/lib/valine/emoji/"
-        # emoji 数据文件名称, 默认是 "google.yml"
-        # ["apple.yml", "google.yml", "facebook.yml", "twitter.yml"]
-        # 位于 "themes/LoveIt/assets/lib/valine/emoji/" 目录
-        # 可以在你的项目下相同路径存放你自己的数据文件:
-        # "assets/lib/valine/emoji/"
-        emoji = ""
-      # Facebook comment config (https://developers.facebook.com/docs/plugins/comments)
-      # Facebook 评论系统设置 (https://developers.facebook.com/docs/plugins/comments)
-      [params.page.comment.facebook]
-        width = "100%"
-        numPosts = 10
-        appId = ""
-        # automatically adapt the current theme i18n configuration when empty
-        # 为空时自动适配当前主题 i18n 配置
-        languageCode = ""
       # Telegram comments config (https://comments.app/)
       # Telegram comments 评论系统设置 (https://comments.app/)
       [params.page.comment.telegram]
@@ -659,9 +637,6 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         colorful = true
         dislikes = false
         outlined = false
-      # Commento comment config (https://commento.io/)
-      # Commento comment 评论系统设置 (https://commento.io/)
-      [params.page.comment.commento]
       # utterances comment config (https://utteranc.es/)
       # utterances comment 评论系统设置 (https://utteranc.es/)
       [params.page.comment.utterances]
@@ -711,13 +686,16 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       [params.page.comment.twikoo]
         # URL of the Twikoo server, or the ID of the Tencent CloudBase environment
         # Twikoo 服务端地址, 或腾讯云云开发环境的 ID
-        envId = ""
+        envId = "https://hugoloveit-twikoo.netlify.app/.netlify/functions/twikoo"
         # region of the Tencent CloudBase environment, such as "ap-guangzhou", the Twikoo default is used when empty
         # 腾讯云云开发环境的地域, 例如 "ap-guangzhou", 为空时使用 Twikoo 的默认值
         region = ""
         # automatically adapt the current theme i18n configuration when empty
         # 为空时自动适配当前主题 i18n 配置
         lang = ""
+        # show the page views of a post in its post meta, counted by the Twikoo server
+        # 在文章元信息中显示文章的浏览量, 由 Twikoo 服务端统计
+        pageview = true
       # Mastodon (Fediverse) comment config: the replies to a post on a server with the Mastodon API
       # Mastodon (联邦宇宙) 评论系统设置: 显示一条嘟文 (支持 Mastodon API 的服务器上的帖子) 的回复
       [params.page.comment.mastodon]

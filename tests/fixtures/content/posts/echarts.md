@@ -9,6 +9,6 @@ date: 2025-01-06
   "legend": { "data": ["Visits"], "top": "10%" },
   "xAxis": { "type": "category", "data": ["Mon", "Tue", "Wed"] },
   "yAxis": { "type": "value" },
-  "series": [{ "name": "Visits", "type": "bar", "data": [3, 5, 2] }]
+  "series": [{ "name": "Visits", "type": "bar", "animation": true, "data": [3, 5, 2] }]
 }
 {{< /echarts >}}

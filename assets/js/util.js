@@ -50,3 +50,24 @@ export function copyText(text) {
     }
     return Promise.resolve(fallback());
 }
+
+// A count in the language of the page. Hugo can write a locale such as en_US, which
+// Intl does not take; an unknown one falls back to the browser's formatting.
+const formatCount = count => {
+    const lang = document.documentElement.lang.replace(/_/g, '-');
+    try {
+        return count.toLocaleString(lang || undefined);
+    } catch {
+        return count.toLocaleString();
+    }
+};
+
+// Shows a count in the post meta, or hides it while it loads and if it fails.
+export function showCount(element, count) {
+    if (!Number.isFinite(count)) {
+        element.hidden = true;
+        return;
+    }
+    element.querySelector('[data-count]').textContent = formatCount(count);
+    element.hidden = false;
+}

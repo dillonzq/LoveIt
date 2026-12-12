@@ -5,7 +5,6 @@ date: 2020-03-03T14:29:59+08:00
 lastmod: 2020-03-03T14:29:59+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "echarts shortcode 使用 ECharts 库提供数据可视化的功能."
 images: []
 resources:

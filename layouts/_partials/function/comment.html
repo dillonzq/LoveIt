@@ -1,7 +1,32 @@
 {{- /* The comment configuration of a page: params.page.comment with the "comment" front matter over it, */ -}}
 {{- /* where "type" is the one comment system the page shows, or "" when it shows none. */ -}}
 {{- /* Front matter "comment: true" shows the comments of the site on the page, and "comment: false" hides them. */ -}}
-{{- $names := slice "disqus" "gitalk" "valine" "facebook" "telegram" "commento" "utterances" "giscus" "waline" "twikoo" "mastodon" "comentario" "remark42" -}}
+{{- $names := slice "disqus" "gitalk" "telegram" "utterances" "giscus" "waline" "twikoo" "mastodon" "comentario" "remark42" -}}
+{{- /* Removed in 0.4.3: the service behind each of these shuts down, or has shut down. A page that uses one shows */ -}}
+{{- /* no comments and warns. */ -}}
+{{- $removed := dict
+    "valine" (dict
+        "name" "Valine"
+        "nameZH" "Valine"
+        "why" "LeanCloud, which stores its comments, shuts down on January 12, 2027"
+        "whyZH" "存储其评论的 LeanCloud 将于 2027 年 1 月 12 日关闭"
+        "todo" "export the comments before that date, and "
+        "todoZH" "在此日期之前导出评论, 并"
+    )
+    "facebook" (dict
+        "name" "Facebook comments"
+        "nameZH" "Facebook 评论"
+        "why" "Meta discontinued them on February 10, 2026"
+        "whyZH" " Meta 已于 2026 年 2 月 10 日停用它"
+    )
+    "commento" (dict
+        "name" "Commento"
+        "nameZH" "Commento"
+        "why" "commento.io no longer provides the service"
+        "whyZH" " commento.io 已不再提供服务"
+        "instead" (slice "comentario" "remark42")
+    )
+-}}
 {{- $site := .Site.Params.page.comment | default dict -}}
 {{- $front := .Params.comment -}}
 {{- $comment := $site -}}
@@ -23,12 +48,20 @@
 {{- $disabled := slice -}}
 {{- if reflect.IsMap $front -}}
     {{- $deprecations := resources.Get "data/deprecations.yml" | transform.Unmarshal -}}
-    {{- range $name := $names -}}
+    {{- $known := $names -}}
+    {{- range $name, $_ := $removed -}}
+        {{- $known = $known | append $name -}}
+    {{- end -}}
+    {{- range $name := $known -}}
         {{- $system := index $front $name -}}
         {{- if and (reflect.IsMap $system) (isset $system "enable") -}}
             {{- $instead := printf `Set "comment.type" to %q instead.` $name -}}
             {{- $insteadZH := printf `请改为将 "comment.type" 设为 %q.` $name -}}
-            {{- if $system.enable -}}
+            {{- $gone := index $removed $name -}}
+            {{- if and $system.enable $gone -}}
+                {{- $instead = printf `Remove it and set "comment.type" to another comment system, because the theme no longer includes %v.` $gone.name -}}
+                {{- $insteadZH = printf `主题不再包含 %v, 请删除该配置并将 "comment.type" 设为其他评论系统.` $gone.nameZH -}}
+            {{- else if $system.enable -}}
                 {{- $enabled = $enabled | append $name -}}
             {{- else if eq $system.enable false -}}
                 {{- $disabled = $disabled | append $name -}}
@@ -68,6 +101,15 @@
     {{- end -}}
 {{- end -}}
 
+{{- with index $removed $type -}}
+    {{- $instead := .instead | default (slice "twikoo" "waline") -}}
+    {{- warnidf (printf "loveit-comment-%v" $type)
+        "LoveIt: the theme no longer includes %v (removed in v0.4.3), because %v. No comments are shown where params.page.comment.type (or \"comment.type\" in the front matter) is %q: %vset it to another comment system, such as %q or %q.\nLoveIt: 主题不再包含 %v (已于 v0.4.3 移除), 因为%v. params.page.comment.type (或前置参数中的 \"comment.type\") 为 %q 的页面不显示评论: 请%v将其设为其他评论系统, 例如 %q 或 %q.\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#site-configuration\n"
+        .name .why $type (.todo | default "") (index $instead 0) (index $instead 1)
+        .nameZH .whyZH $type (.todoZH | default "") (index $instead 0) (index $instead 1)
+    -}}
+    {{- $type = "" -}}
+{{- end -}}
 {{- if and $type (not (in $names $type)) -}}
     {{- warnidf "loveit-comment-type"
         "LoveIt: %q is not a comment system of the theme, so no comments are shown where params.page.comment.type (or \"comment.type\" in the front matter) is set to it. Use one of: %v.\nLoveIt: %q 不是主题支持的评论系统, 设置了该 params.page.comment.type (或前置参数中的 \"comment.type\") 的页面不显示评论. 可选值: %v.\n"

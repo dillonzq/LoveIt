@@ -43,16 +43,14 @@ libFiles:
   # gitalk@1.8.0 https://github.com/gitalk/gitalk
   gitalkCSS: gitalk@1.8.0/dist/gitalk.css
   gitalkJS: gitalk@1.8.0/dist/gitalk.min.js
-  # valine@1.5.3 https://valine.js.org/
-  valineJS: valine@1.5.3/dist/Valine.min.js
   # cookieconsent@3.1.1 https://github.com/osano/cookieconsent
   cookieconsentCSS: cookieconsent@3.1.1/build/cookieconsent.min.css
   cookieconsentJS: cookieconsent@3.1.1/build/cookieconsent.min.js
   # waline@3.16.3 https://waline.js.org/
   walineCSS: "@waline/client@3.16.3/dist/waline.css"
   walineJS: "@waline/client@3.16.3/dist/waline.umd.js"
-  # twikoo@2.0.18 https://twikoo.js.org/
-  twikooJS: twikoo@2.0.18/dist/twikoo.min.js
-  twikooAllJS: twikoo@2.0.18/dist/twikoo.all.min.js
+  # twikoo@2.0.20 https://twikoo.js.org/
+  twikooJS: twikoo@2.0.20/dist/twikoo.min.js
+  twikooAllJS: twikoo@2.0.20/dist/twikoo.all.min.js
   # dompurify@3.5.1 https://github.com/cure53/DOMPurify
   dompurifyJS: dompurify@3.5.1/dist/purify.min.js

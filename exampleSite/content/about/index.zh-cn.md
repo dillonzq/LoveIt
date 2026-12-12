@@ -59,10 +59,7 @@ math:
 * :(fas fa-share-square): 支持多达 **30** 种网站分享
 * :(far fa-comment): 支持 **[Disqus](https://disqus.com)** 评论系统
 * :(far fa-comment-dots): 支持 **[Gitalk](https://github.com/gitalk/gitalk)** 评论系统
-* :(far fa-comment-alt): 支持 **[Valine](https://valine.js.org/)** 评论系统
-* :(far fa-comments): 支持 **[Facebook comments](https://developers.facebook.com/docs/plugins/comments/)** 评论系统
 * :(fas fa-comment): 支持 **[Telegram comments](https://comments.app/)** 评论系统
-* :(fas fa-comment-dots): 支持 **[Commento](https://commento.io/)** 评论系统
 * :(fas fa-comment-alt): 支持 **[utterances](https://utteranc.es/)** 评论系统
 * :(fas fa-comments): 支持 **[giscus](https://giscus.app/)** 评论系统
 * :(far fa-comment-dots): 支持 **[Waline](https://waline.js.org/)** 评论系统
@@ -112,7 +109,6 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
 * [Twemoji](https://github.com/jdecked/twemoji)
-* [emoji-data](https://github.com/iamcal/emoji-data)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
 * [Sharer.js](https://github.com/ellisonleao/sharer.js)
 * [TypeIt](https://typeitjs.com/)
@@ -124,7 +120,6 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [APlayer](https://github.com/MoePlayer/APlayer)
 * [MetingJS](https://github.com/metowolf/MetingJS)
 * [Gitalk](https://github.com/gitalk/gitalk)
-* [Valine](https://valine.js.org/)
 * [Waline](https://waline.js.org/)
 * [Twikoo](https://twikoo.js.org/)
 * [DOMPurify](https://github.com/cure53/DOMPurify)

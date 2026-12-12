@@ -5,6 +5,8 @@
 {{- $text := .Text | replaceRE `(?s)<figcaption\b.*?</figcaption>\s*` "" | replaceRE `<img\b(?:[^>"']|"[^"]*"|'[^']*')*?\salt="([^"]*)"(?:[^>"']|"[^"]*"|'[^']*')*>` "$1" | replaceRE `<(?:[^>"']|"[^"]*"|'[^']*')*>` "" | replaceRE `\s+` " " | strings.TrimSpace | safeHTML -}}
 {{- $options := dict "Src" .Destination "Alt" $text "Title" $text "Resources" .Page.Resources -}}
 {{- if .Title -}}
+    {{- /* The image links to the gallery: load lightGallery on this page (layouts/_partials/assets.html). */ -}}
+    {{- .Page.Store.SetInMap "contentAssets" "lightgallery" true -}}
     <figure>
         {{- dict "Caption" .Title "Linked" true | merge $options | partial "plugin/img.html" -}}
         <figcaption class="image-caption">

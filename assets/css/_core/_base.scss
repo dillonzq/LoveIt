@@ -1,3 +1,18 @@
+// Scrollbars, form controls and other parts that the browser draws follow the theme too.
+:root {
+  color-scheme: light;
+
+  &:has(> body[theme=dark]) {
+    color-scheme: dark;
+  }
+}
+
+// An embedded page that declares no color scheme, such as a comment widget, gets an opaque
+// white background when the iframe has a dark one.
+iframe {
+  color-scheme: normal;
+}
+
 html {
   font-family: var(--global-font-family);
   font-weight: var(--global-font-weight);

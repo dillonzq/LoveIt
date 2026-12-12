@@ -52,14 +52,8 @@
                 {{ dict "Class" "fas fa-pencil-alt" | partial "plugin/icon.html" }}&nbsp;{{ T "wordCount" .WordCount }}&nbsp;
                 {{ dict "Class" "far fa-clock" | partial "plugin/icon.html" }}&nbsp;{{ T "readingTime" .ReadingTime }}&nbsp;
                 {{- $comment := .Scratch.Get "comment" | default dict -}}
-                {{- $valine := $comment.valine | default dict -}}
                 {{- $waline := $comment.waline | default dict -}}
-                {{- /* Each counts the views only where its element is on the page. */ -}}
-                {{- if and (eq $comment.type "valine") $valine.visitor -}}
-                    <span id="{{ .RelPermalink }}" class="leancloud_visitors" data-flag-title="{{ .Title }}">
-                        {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span class=leancloud-visitors-count></span>&nbsp;{{ T "views" }}
-                    </span>&nbsp;
-                {{- end -}}
+                {{- $twikoo := $comment.twikoo | default dict -}}
                 {{- /* Waline fills in the counts of the current page and shows them; see assets/js/features/comment/waline.js. */ -}}
                 {{- if eq $comment.type "waline" -}}
                     {{- if eq $waline.pageview true -}}
@@ -74,6 +68,12 @@
                             </a>&nbsp;
                         </span>
                     {{- end -}}
+                {{- end -}}
+                {{- /* Twikoo counts the views where #twikoo_visitors is on the page; see assets/js/features/comment/twikoo.js. */ -}}
+                {{- if and (eq $comment.type "twikoo") (eq $twikoo.pageview true) -}}
+                    <span class="twikoo-pageview" hidden>
+                        {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span id="twikoo_visitors" data-count></span>&nbsp;{{ T "views" }}&nbsp;
+                    </span>
                 {{- end -}}
             </div>
             {{- /* A post published first elsewhere links to the original. */ -}}

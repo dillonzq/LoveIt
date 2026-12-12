@@ -5,7 +5,6 @@ date: 2020-03-05T15:58:26+08:00
 lastmod: 2020-03-05T15:58:26+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "Find out how to create and organize your content quickly and intuitively in LoveIt theme."
 images: []
 resources:
@@ -58,9 +57,20 @@ This applies to Markdown images, the `image` shortcode, featured images and the 
 (the header logo only gets its `width` and `height`):
 
 * JPEG, PNG and WebP images get their `width` and `height`, which keeps the page from shifting while they load,
-  and a `srcset` with a WebP copy up to 800 pixels wide,
-  so browsers download a size that fits the screen.
-  The original file is the last `srcset` candidate when it is wider, and the `src` of the image.
+  and a `srcset` of WebP copies, so browsers download a size that fits the screen.
+  {{< version 0.4.3 changed >}} Markdown images, the `image` shortcode and featured images get copies
+  480, 768, 1024, 1440 and 1920 pixels wide (800 before): only those narrower than the image plus one at its own width,
+  and 1920 pixels at most. Their `src` is the widest copy of at most 1024 pixels, or the narrowest copy when every copy is wider;
+  lightGallery opens the original file.
+  {{< version 0.4.3 >}} `widths` and `sizes` under `params.image` in the
+  [site configuration](../theme-documentation-basics#site-configuration) set the widths of these copies and the `sizes` attribute,
+  for example `widths = [800]` for a single copy as in earlier versions.
+  Unlike earlier versions, the original file is no longer added to `srcset`,
+  so browsers load images wider than 800 pixels as an 800 pixels wide copy; add a larger width to keep them sharp on wide or high-density screens.
+  Up to five copies per image make a build without Hugo's resource cache (`resources/_gen` by default) noticeably slower;
+  later builds reuse the cached copies. `widths = [480, 768, 1024]` builds faster, but images are less sharp on high-density screens.
+  The home page avatar keeps its own widths (160, 320 and 480 pixels) and is not affected by these settings,
+  but the same rules apply to it: its copies stop at 480 pixels and its `src` is the widest copy.
   Images follow their Exif orientation. Before Hugo 0.155.0, PNG and WebP images
   keep the original file so the browser can apply that orientation.
 * GIF, BMP, TIFF and animated PNG or WebP images get their `width` and `height` only, so animations keep playing.
@@ -95,8 +105,7 @@ date: 2020-03-04T15:58:26+08:00
 lastmod: 2020-03-04T15:58:26+08:00
 draft: true
 author: ""
-authorLink: ""
-authorAvatar: ""
+authors: []
 description: ""
 license: ""
 images: []
@@ -168,9 +177,13 @@ seo:
 * **date**: the datetime assigned to this page, which is usually fetched from the `date` field in front matter, but this behaviour is configurable in the [site configuration](../theme-documentation-basics#site-configuration).
 * **lastmod**: the datetime at which the content was last modified.
 * **draft**: if `true`, the content will not be rendered unless the `--buildDrafts`/`-D` flag is passed to the `hugo` command.
-* **author**: the author for the content.
-* **authorLink**: the link of the author.
-* **authorAvatar**: {{< version 0.4.2 >}} the avatar of the author, shown in the post meta instead of the user icon: the name of a page resource, a path under `static/` or `assets/`, or a URL. Without it, the post shows `params.author.avatar` from the [site configuration](../theme-documentation-basics#site-configuration), unless its `author` is another author.
+* **author**: the author for the content: the key of an author in `params.authors` (any case), or a name. Without it, the content is by the site author `params.author`.
+* **authors**: {{< version 0.4.3 >}} several authors for the content, such as `[alice, bob]`, each written like `author`. It replaces `author`. The post meta shows them separated by commas, like the tags.
+  A value is looked up as the key of an author in `params.authors`, then as the name of the site author `params.author.name`, then as the name of an author in `params.authors`.
+  An author found in the [site configuration](../theme-documentation-basics#site-configuration) shows its link and avatar, and its `jobTitle` and `sameAs` in the structured data.
+  Another author shows only the name and the user icon, without a link; if the site has an `authors` [taxonomy](https://gohugo.io/content-management/taxonomies/), an author without a link links to its term page.
+* **authorLink**: {{< version 0.4.3 deprecated >}} the link of the author. It is [deprecated](../theme-documentation-basics#deprecated-options): add the author to `params.authors` with its `link` and set `author` to its key. Until 0.5.0, it is still the link of the one author of the content, resolved against the page.
+* **authorAvatar**: {{< version 0.4.2 >}} {{< version 0.4.3 deprecated >}} the avatar of the author, shown in the post meta instead of the user icon: the name of a page resource, a path under `static/` or `assets/`, or a URL. It is [deprecated](../theme-documentation-basics#deprecated-options): add the author to `params.authors` with its `avatar` and set `author` to its key. Until 0.5.0, it is still the avatar of the one author of the content.
 * **description**: the description for the content.
 * **license**: the special license for this content.
 * **images**: page images for Open Graph and Twitter Cards.
@@ -194,7 +207,7 @@ seo:
 * **hiddenFromSearch**: {{< version 0.2.0 >}} if `true`, the content will not be shown in the search results.
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} if `true`, the content asks search engines not to index it and is left out of the sitemap (see [Search Engines and robots.txt](../theme-documentation-basics#robots)).
 * **twemoji**: {{< version 0.2.0 >}} if `true`, the content will enable the twemoji.
-* **lightgallery**: if `true`, images in the content will be shown as the gallery.
+* **lightgallery**: if `true`, images in the content will be shown as the gallery. {{< version 0.4.3 changed >}} lightGallery is loaded only on pages whose content links an image to the gallery (an image with a title or a caption), so enabling it for the whole site costs nothing on other pages.
 * **ruby**: {{< version 0.2.0 >}} if `true`, the content will enable the [ruby extended syntax](#ruby).
 * **fraction**: {{< version 0.2.0 >}} if `true`, the content will enable the [fraction extended syntax](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} if `true`, the content will enable the [Font Awesome extended syntax](#fontawesome).

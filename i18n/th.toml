@@ -66,15 +66,6 @@ other = "เว็บนี้สร้างโดย {{ .Hugo }} | ธีม -
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "ความคิดเห็นของคุณ ..."
-
-[facebookLanguageCode]
-other = "th_TH"
-
 [giscusLang]
 other = "en"
 
@@ -83,6 +74,24 @@ other = "en"
 
 [twikooLang]
 other = "en"
+
+[twikooComment]
+other = "ความคิดเห็นของคุณ"
+
+[twikooLike]
+other = "ถูกใจ"
+
+[twikooDislike]
+other = "ไม่ถูกใจ"
+
+[twikooReply]
+other = "ตอบกลับ"
+
+[twikooDelete]
+other = "ลบ"
+
+[twikooMarkdown]
+other = "รองรับ Markdown"
 
 [mastodonPrompt]
 other = "ตอบกลับ{{ .Post }}จากบัญชี Mastodon หรือบัญชีเฟดิเวิร์สอื่นเพื่อแสดงความคิดเห็น"

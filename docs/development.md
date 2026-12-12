@@ -31,8 +31,12 @@ on the default branch, maintain one issue titled "Nightly build against the
 latest Hugo is failing": a failure opens it or comments on it, and a later such
 run that passes in both environments closes it. Runs in which either build was
 cancelled or skipped, and manual runs of other versions or branches, leave it
-alone. Netlify calls the same build entry
-point.
+alone.
+
+Netlify runs `npm run build` in production. Deploy previews and branch deploys
+use `npm run build:preview` with Hugo's `staging` environment so pages request
+`noindex, nofollow`. Only deploy previews include drafts. The theme warns when
+it disables production features, so only the production build fails on warnings.
 
 hvm looks up Hugo releases through the GitHub API, which allows 60 anonymous
 requests an hour. CI passes the workflow token as `HVM_GITHUB_TOKEN`; set the
@@ -103,7 +107,7 @@ the index after editing content. Fuse works with the normal live server.
 Algolia requires an index and a search-only key; automated tests use a mock.
 
 Search implementation lives in `assets/js/search.mjs`; Hugo bundles it with
-`assets/js/theme.js` using `js.Build`.
+`assets/js/theme.js` using `js.Build`, as search is a core feature.
 
 ## Theme script
 
@@ -113,14 +117,44 @@ and the order they start in; `assets/js/core.js` holds what every page has
 (header, mobile menu, theme switch, scroll and resize events) and
 `assets/js/util.js` the shared helpers. Each feature is a module under
 `assets/js/features/` whose default export receives the core object, reads
-`theme.config` and subscribes to its event sets. The entry imports a feature
-with `import()` only when the page uses it; `js.Build` bundles every feature
-into the one file, and a feature runs only once imported. A feature that throws
-while starting is logged and the others still start. The theme starts on
+`theme.config` and subscribes to its event sets.
+
+The core features that most pages use (search, code blocks, the TOC) are
+imported statically and bundled into `js/theme.js`. Every other module under
+`assets/js/features/` is an optional feature:
+`layouts/_partials/function/theme-modules.html` builds each with `js.Build` into
+a file of its own (`js/features/gallery.js`, `js/features/comment/giscus.js`,
+...) and passes their URLs to the entry as the `LOVEIT_MODULES` define. The
+entry imports an optional feature with `import(LOVEIT_MODULES[name])` only when
+the page uses it, so other pages never download it; `assets.html` preloads the
+modules of the features the page starts (`<link rel="modulepreload">`), from
+the same `window.config` keys as their `when`. To make a feature core,
+import it in `theme.js`, change its `load` to return the import as the default
+export (`load: () => ({ default: initGallery })`, as for `search`), and add its
+name to the list in `theme-modules.html`.
+Features start in the order of the list in `theme.js`, and each waits for the
+modules of the features before it: keep the core features before the optional
+ones where the order allows, so that they start before later `DOMContentLoaded`
+handlers. A feature that fails to load or throws while starting is logged and
+the others still start. The theme starts on
 `DOMContentLoaded` from a handler that the inline config script registers
 (`window.loveitStart`) while the document is loading, so it runs before the
 handlers of classic scripts that come after the theme script, as it did when the
 theme script was classic.
+
+Optional libraries load only where a page asks for them. A template that
+renders content for a library sets a flag in the page store, as
+`layouts/_markup/render-image.html` and the `image` shortcode do for
+lightGallery:
+
+```go-html-template
+{{- .Page.Store.SetInMap "contentAssets" "lightgallery" true -}}
+```
+
+`layouts/_partials/assets.html` reads these flags (`lightgallery`, `mermaid`,
+`echarts`, `mapbox`, `music`). A site's own render hook or template that writes
+`<a class="lightgallery">` must set the flag too, else the page loads neither
+lightGallery nor the gallery feature and the links stay plain image links.
 
 ## Theme version
 
@@ -136,20 +170,61 @@ npm version <version> --no-git-tag-version
 ```
 
 This updates `package.json` and `package-lock.json`, and npm's `version`
-script regenerates the partial. Review and commit the three files, then tag
-the release (`v<version>`) once that commit is merged. If your npm
-configuration sets `ignore-scripts`, add `--ignore-scripts=false`.
+script regenerates the partial. If your npm configuration sets
+`ignore-scripts`, add `--ignore-scripts=false`.
 
-Tag a commit on `master`. Pushing the tag runs the Release branch workflow
-(`.github/workflows/release-branch.yml`), which fast-forwards the `release`
-branch to the newest release tag on `master`. Netlify publishes hugoloveit.com from `release`, so the
-documentation site describes the latest release, while `master` is only a
-branch deploy. Do not push to `release` by hand.
+Update the theme version example in `.github/ISSUE_TEMPLATE/bug-report.md`.
+In `CHANGELOG.md`, move the pending entries under `## [X.Y.Z] - YYYY-MM-DD`,
+leaving `## [Unreleased]` empty. Update the comparison links at the bottom
+for both headings. Start the release entry with an overview and, where
+useful, `### Before You Upgrade` and `### Highlights`. Use inline links here.
+Everything before the first standard section (Added, Changed, Deprecated,
+Removed, Fixed or Security) appears on GitHub with a link to the full entry.
 
-`npm test` fails when `package-lock.json` or the partial does not match
-`package.json` (run `npm run version` to regenerate the partial), and checks
-that the documented command changes the version in the footer of sites using
-the theme from a themes directory and as a Hugo Module.
+Run `node scripts/release.mjs vX.Y.Z` to validate the tag and preview that
+part of the release notes locally. This command does not publish anything.
+The same version checks run in `npm test`, which allows work under Unreleased
+between releases. It also checks the footer of sites using the theme from a
+themes directory and as a Hugo Module.
+
+Review and commit the changes together. After merging, check out the merged
+commit on `master` and run `node scripts/release.mjs vX.Y.Z` again **before
+pushing the tag**. The repository protects tags against deletion and force
+pushes. Moving an existing tag does not trigger publication.
+If a pushed tag fails validation because its files are wrong, correct them
+in a new release commit and use the next patch version.
+
+Push the stable tag (`vX.Y.Z`) on its own. The Release workflow
+(`.github/workflows/release-branch.yml`) validates the tagged commit, creates
+the GitHub Release with GitHub's generated notes since the preceding tag,
+then fast-forwards `release`. Netlify publishes hugoloveit.com from that
+branch. Do not push to it by hand.
+
+If the branch update fails after publication, rerun the workflow. It keeps
+an existing published release and never moves the branch backwards. Resolve
+any draft or prerelease for that tag on GitHub before retrying.
+
+### Testing the published release
+
+Run `npm run test:install` with Git, Go, curl and unzip on PATH and network
+access to GitHub. It uses the pinned Hugo by default and needs no `npm ci` or
+Dart Sass.
+
+Each test creates a fresh site with `hugo new site`, installs LoveIt as a Hugo
+Module, Git submodule, release ZIP or Git clone, and builds the first post with
+the basic configuration from the installation guide. The latest stable GitHub
+release determines the expected version. The tests check the module version,
+the commit on `release`, the rendered footer, the prebuilt CSS and the post.
+
+These downloads run separately from `npm test`. The Released installation
+workflow runs on stable release publication, weekly, on demand and on pull
+requests changing the test, workflow, build tools or English installation guide.
+The Release workflow calls it directly after updating `release` to the latest
+stable tag. For releases published manually, the release event starts the
+tests and allows up to five minutes for the branch to catch up. Scheduled
+and pull request runs use the guide and pinned Hugo
+from the checkout, so they can flag incompatibilities with the published theme
+before the next release.
 
 ## Deprecating an option
 

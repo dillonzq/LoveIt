@@ -192,6 +192,49 @@
   }
 }
 
+// Gitalk has only a light theme, whose editor and preview take their text color from the page.
+#gitalk {
+  color-scheme: light;
+
+  [theme=dark] & .gt-header-preview {
+    color: $global-font-color;
+  }
+}
+
+// Twikoo keeps the comment count, sort order and icons on one line, which is wider than
+// a phone in English and some other languages. They move closer together there.
+#tcomment {
+  .tk-comments-title {
+    flex-wrap: wrap;
+
+    @media only screen and (max-width: 480px) {
+      column-gap: .5rem;
+      font-size: clamp(1rem, 4.25vw, 1.25rem);
+    }
+  }
+
+  // Next to the count, the sort order and icons stay at the end of the line, as the
+  // count takes the free space. Where they still do not fit, they fill a line below.
+  .tk-comments-count {
+    flex-grow: 999;
+  }
+
+  .tk-comments-actions {
+    flex-grow: 1;
+    justify-content: flex-end;
+  }
+
+  .tk-comments-sort {
+    margin-inline: 0 auto;
+    padding-inline-end: .5em;
+
+    @media only screen and (max-width: 480px) {
+      gap: .5em;
+      padding-inline-end: .25em;
+    }
+  }
+}
+
 // Mastodon (Fediverse) comments, rendered by assets/js/features/comment/mastodon.js
 #mastodon {
   @include link(false, false);

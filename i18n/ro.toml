@@ -66,15 +66,6 @@ other = "Realizat de către {{ .Hugo }} | Temă - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "Comentariul dvs ..."
-
-[facebookLanguageCode]
-other = "ro_RO"
-
 [giscusLang]
 other = "ro"
 
@@ -83,6 +74,24 @@ other = "en"
 
 [twikooLang]
 other = "en"
+
+[twikooComment]
+other = "Comentariul dvs."
+
+[twikooLike]
+other = "Îmi place"
+
+[twikooDislike]
+other = "Nu îmi place"
+
+[twikooReply]
+other = "Răspunde"
+
+[twikooDelete]
+other = "Șterge"
+
+[twikooMarkdown]
+other = "Markdown este acceptat"
 
 [mastodonPrompt]
 other = "Răspunde la {{ .Post }} de pe un cont Mastodon sau de pe alt cont din Fediverse pentru a comenta."

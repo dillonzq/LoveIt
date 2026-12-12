@@ -66,15 +66,6 @@ other = "Impulsat per {{ .Hugo }} | Tema - {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "en"
-
-[valinePlaceholder]
-other = "El teu comentari ..."
-
-[facebookLanguageCode]
-other = "ca_ES"
-
 [giscusLang]
 other = "en"
 
@@ -83,6 +74,24 @@ other = "en"
 
 [twikooLang]
 other = "en"
+
+[twikooComment]
+other = "El teu comentari"
+
+[twikooLike]
+other = "M'agrada"
+
+[twikooDislike]
+other = "No m'agrada"
+
+[twikooReply]
+other = "Respon"
+
+[twikooDelete]
+other = "Suprimeix"
+
+[twikooMarkdown]
+other = "Admet Markdown"
 
 [mastodonPrompt]
 other = "Respon a {{ .Post }} des d’un compte de Mastodon o d’un altre servidor del Fedivers per comentar."

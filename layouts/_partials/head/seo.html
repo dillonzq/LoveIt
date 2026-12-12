@@ -31,7 +31,7 @@
     {{- with $language.locale -}}
         {{- $schema = merge $schema (dict "inLanguage" .) -}}
     {{- end -}}
-    {{- with partialCached "function/author-person.html" .Site .Site.Language.Lang -}}
+    {{- with partialCached "function/author-person.html" (dict "Site" .Site "Key" "") .Site.Language.Lang "" -}}
         {{- $person := . -}}
         {{- with dict "Path" $.Site.Params.Author.avatar | partial "function/schema-image.html" -}}
             {{- $person = merge $person (dict "image" .) -}}
@@ -96,30 +96,24 @@
     {{- with .Site.Copyright -}}
         {{- $schema = merge $schema (dict "license" .) -}}
     {{- end -}}
-    {{- $publisher := .Params.author | default .Site.Params.Author.name | default (T "author") | dict "name" -}}
-    {{- $publisher = $params.seo.publisher | default dict | merge $publisher -}}
-    {{- $organization := dict "@type" "Organization" "name" $publisher.name -}}
+    {{- $authors := dict "Page" . "Params" $params | partial "function/authors.html" -}}
+    {{- /* seo.publisher, or else the site author, unless the front matter names the authors: then the first of them.
+        An empty name, such as the default of the theme, is unset. */ -}}
+    {{- $publisher := $params.seo.publisher | default dict -}}
+    {{- $name := .Site.Params.Author.name | default (T "author") -}}
+    {{- if or .Params.authors .Params.author -}}
+        {{- $name = (index $authors 0).name -}}
+    {{- end -}}
+    {{- $organization := dict "@type" "Organization" "name" ($publisher.name | default $name) -}}
     {{- with dict "Path" $publisher.logoUrl "Resources" .Resources | partial "function/schema-image.html" -}}
         {{- $organization = merge $organization (dict "logo" .) -}}
     {{- end -}}
     {{- $schema = merge $schema (dict "publisher" $organization) -}}
-    {{- /* The author of the byline, which may come from params.page. */ -}}
-    {{- with $params.author | default .Site.Params.Author.name | default (T "author") -}}
-        {{- $person := dict "@type" "Person" "name" (printf "%v" .) -}}
-        {{- $url := dict "Page" $ "Params" $params | partial "function/author-link.html" -}}
-        {{- /* The site author, named again or by default, is the Person of the site,
-            unless an authorLink of the page links another person of that name. */ -}}
-        {{- with partialCached "function/author-person.html" $.Site $.Site.Language.Lang -}}
-            {{- if eq .name $person.name | and (eq $url (.url | default "")) -}}
-                {{- $person = . -}}
-            {{- end -}}
-        {{- end -}}
-        {{- if not (index $person "@id") -}}
-            {{- with $url -}}
-                {{- $person = merge $person (dict "url" .) -}}
-            {{- end -}}
-        {{- end -}}
-        {{- with dict "Page" $ "Params" $params | partial "function/author-avatar.html" -}}
+    {{- /* The authors of the byline, which may come from params.page: one Person, or a list of them. */ -}}
+    {{- $people := slice -}}
+    {{- range $authors -}}
+        {{- $person := .person -}}
+        {{- with .avatar -}}
             {{- $image := "" -}}
             {{- with .Permalink -}}
                 {{- $image = . -}}
@@ -130,8 +124,9 @@
                 {{- $person = merge $person (dict "image" .) -}}
             {{- end -}}
         {{- end -}}
-        {{- $schema = merge $schema (dict "author" $person) -}}
+        {{- $people = $people | append $person -}}
     {{- end -}}
+    {{- $schema = merge $schema (dict "author" (cond (eq (len $people) 1) (index $people 0) $people)) -}}
     {{- with .Description -}}
         {{- $schema = merge $schema (dict "description" .) -}}
     {{- end -}}

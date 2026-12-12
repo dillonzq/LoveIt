@@ -329,13 +329,9 @@ strava:
   Icon:
     Class: fab fa-strava
 
-# 042: Skype
+# 042: Skype, whose service shut down: no link is shown, and the build warns (data/deprecations.yml)
 skype:
-  Weight: 42
-  Template: "skype:"
-  Title: Skype
-  Icon:
-    Class: fab fa-skype
+  Removed: true
 
 # 043: WhatsApp
 whatsapp:
@@ -361,18 +357,21 @@ douban:
   Icon:
     Simpleicons: douban
 
-# 046: Angellist
-angellist:
+# 046: Wellfound, formerly AngelList
+wellfound:
   Weight: 46
-  Prefix: https://angel.co/
-  Title: Angellist
+  Prefix: https://wellfound.com/
+  Title: Wellfound
   Icon:
-    Class: fab fa-angellist
+    Simpleicons: wellfound
+
+angellist:
+  Alias: wellfound
 
 # 047: SlideShare
 slideshare:
   Weight: 47
-  Prefix: https://slideshare.com/
+  Prefix: https://www.slideshare.net/
   Title: SlideShare
   Icon:
     Class: fab fa-slideshare
@@ -417,13 +416,9 @@ wordpress:
   Icon:
     Class: fab fa-wordpress
 
-# 053: Vine
+# 053: Vine, whose service shut down: no link is shown, and the build warns (data/deprecations.yml)
 vine:
-  Weight: 53
-  Prefix: https://vine.co/
-  Title: Vine
-  Icon:
-    Class: fab fa-vine
+  Removed: true
 
 # 054: Google Scholar
 googlescholar:
@@ -583,7 +578,7 @@ malt:
 # 074: TikTok
 tiktok:
   Weight: 74
-  Url: https://www.tiktok.com/
+  Prefix: https://www.tiktok.com/@
   Title: TikTok
   Icon:
     Simpleicons: tiktok

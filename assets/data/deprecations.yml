@@ -55,6 +55,27 @@
       继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的类型.
       也可以改用 "algolia" 或 "pagefind".
 
+- key: params.app.iconColor
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Remove it. It has no effect, because the theme no longer adds the mask-icon link:
+      pinned tabs of Safari show the favicon.
+    zh: >-
+      删除该配置. 主题不再添加 mask-icon 链接, 该配置已不起作用: Safari 的固定标签页会显示网站图标.
+
+- key: params.app.tileColor
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Remove it. It has no effect, because the theme no longer adds the msapplication-TileColor meta tag:
+      only Internet Explorer and the legacy Edge read it.
+    zh: >-
+      删除该配置. 主题不再添加 msapplication-TileColor meta 标签, 该配置已不起作用:
+      只有 Internet Explorer 和旧版 Edge 会读取它.
+
 # A page shows one comment system, the one params.page.comment.type names. Until the removal, a page
 # without a type shows the first comment system with enable on (see layouts/_partials/function/comment.html).
 
@@ -85,22 +106,23 @@
   removal: 0.5.0
   hint:
     en: >-
-      Set params.page.comment.type = "valine" and remove it: a page shows one comment system, the one
-      the type names. Until then, a page without a type shows the first comment system with enable on.
+      Remove it and set params.page.comment.type to another comment system, such as "twikoo" or "waline":
+      the theme no longer includes Valine, because LeanCloud, which stores its comments, shuts down on
+      January 12, 2027. Export the comments before that date.
     zh: >-
-      改为设置 params.page.comment.type = "valine" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
-      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+      删除该配置并将 params.page.comment.type 设为其他评论系统, 例如 "twikoo" 或 "waline": 主题不再包含 Valine,
+      因为存储其评论的 LeanCloud 将于 2027 年 1 月 12 日关闭. 请在此日期之前导出评论.
 
 - key: params.page.comment.facebook.enable
   since: 0.4.3
   removal: 0.5.0
   hint:
     en: >-
-      Set params.page.comment.type = "facebook" and remove it: a page shows one comment system, the one
-      the type names. Until then, a page without a type shows the first comment system with enable on.
+      Remove it and set params.page.comment.type to another comment system, such as "twikoo" or "waline":
+      the theme no longer includes Facebook comments, because Meta discontinued them on February 10, 2026.
     zh: >-
-      改为设置 params.page.comment.type = "facebook" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
-      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+      删除该配置并将 params.page.comment.type 设为其他评论系统, 例如 "twikoo" 或 "waline": 主题不再包含 Facebook 评论,
+      因为 Meta 已于 2026 年 2 月 10 日停用它.
 
 - key: params.page.comment.telegram.enable
   since: 0.4.3
@@ -118,11 +140,11 @@
   removal: 0.5.0
   hint:
     en: >-
-      Set params.page.comment.type = "commento" and remove it: a page shows one comment system, the one
-      the type names. Until then, a page without a type shows the first comment system with enable on.
+      Remove it and set params.page.comment.type to another comment system, such as "comentario" or "remark42":
+      the theme no longer includes Commento, because commento.io no longer provides the service.
     zh: >-
-      改为设置 params.page.comment.type = "commento" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
-      在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+      删除该配置并将 params.page.comment.type 设为其他评论系统, 例如 "comentario" 或 "remark42": 主题不再包含 Commento,
+      因为 commento.io 已不再提供服务.
 
 - key: params.page.comment.utterances.enable
   since: 0.4.3
@@ -189,3 +211,47 @@
     zh: >-
       改为设置 params.page.comment.type = "comentario" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
       在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
+
+- key: params.social.skype
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: Remove it. The theme no longer shows the link, because Skype shut down on May 5, 2025.
+    zh: 删除该配置. 主题不再显示该链接, 因为 Skype 已于 2025 年 5 月 5 日停止服务.
+
+- key: params.social.vine
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: Remove it. The theme no longer shows the link, because Vine shut down and its profile pages are gone.
+    zh: 删除该配置. 主题不再显示该链接, 因为 Vine 已停止服务, 其个人主页已无法访问.
+
+# The author link and avatar of one page: the front matter warns in layouts/_partials/function/authors.html.
+- key: params.page.authorLink
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Add the author to params.authors with its link, such as params.authors.alice.link, and set the
+      author of the page to its key: author: alice. That link resolves against baseURL, not the page:
+      write a page-relative authorLink, such as profile/, as a path relative to the site root without
+      a leading slash, such as posts/example/profile/, so that it keeps the path of baseURL, or as a URL.
+      Until then, authorLink is still the link of the one author of the page.
+    zh: >-
+      改为在 params.authors 中添加该作者及其链接, 例如 params.authors.alice.link, 并将页面的作者设为其键名:
+      author: alice. 该链接相对于 baseURL 而不是页面解析: 相对于页面的 authorLink (例如 profile/) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 posts/example/profile/), 以保留 baseURL 的路径, 或者 URL.
+      在此之前, authorLink 仍是页面唯一作者的链接.
+
+- key: params.page.authorAvatar
+  since: 0.4.3
+  removal: 0.5.0
+  hint:
+    en: >-
+      Add the author to params.authors with its avatar, such as params.authors.alice.avatar, and set the
+      author of the page to its key: author: alice. That avatar is not looked up in the page resources:
+      move an avatar of a page bundle under assets/ or static/ and write its path there, or use a URL. Until then, authorAvatar of the front matter is still
+      the avatar of the one author of the page; in the site configuration it has no effect.
+    zh: >-
+      改为在 params.authors 中添加该作者及其头像, 例如 params.authors.alice.avatar, 并将页面的作者设为其键名:
+      author: alice. 该头像不会在页面资源中查找: 请将页面包中的头像移到 assets/ 或 static/ 下并写其路径, 或者使用 URL.
+      在此之前, 前置参数中的 authorAvatar 仍是页面唯一作者的头像; 它在站点配置中不起作用.

@@ -19,9 +19,12 @@
                 {{- $html = $html | append (printf "%v" .) -}}
             {{- end -}}
         {{- end -}}
-        {{- /* posts/single.html shows the author (as HTML) and the license */ -}}
+        {{- /* posts/single.html shows the authors (as HTML) and the license */ -}}
         {{- if .IsPage | and (eq .Type "posts") -}}
-            {{- $html = $html | append (string ($params.author | default .Site.Params.Author.name)) (string $params.license) -}}
+            {{- range dict "Page" . "Params" $params | partial "function/authors.html" -}}
+                {{- $html = $html | append .name -}}
+            {{- end -}}
+            {{- $html = $html | append (string $params.license) -}}
         {{- end -}}
         {{- $need = dict "Content" (delimit $html "\n") "Fontawesome" $params.fontawesome | partial "function/fontawesome-markup.html" -}}
     {{- end -}}

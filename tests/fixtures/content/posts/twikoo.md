@@ -7,6 +7,7 @@ comment:
   twikoo:
     envId: https://twikoo.test/
     lang: ja
+    pageview: true
 ---
 
 Comments are below.

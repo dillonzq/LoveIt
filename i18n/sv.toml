@@ -66,15 +66,6 @@ other = "Drivs av {{ .Hugo }} | Tema – {{ .Theme }}"
 # === partials/footer.html ===
 
 # === partials/comment.html ===
-[valineLang]
-other = "sv"
-
-[valinePlaceholder]
-other = "Din kommentar …"
-
-[facebookLanguageCode]
-other = "sv_SE"
-
 [giscusLang]
 other = "sv"
 
@@ -83,6 +74,24 @@ other = "en"
 
 [twikooLang]
 other = "en"
+
+[twikooComment]
+other = "Din kommentar"
+
+[twikooLike]
+other = "Gilla"
+
+[twikooDislike]
+other = "Ogilla"
+
+[twikooReply]
+other = "Svara"
+
+[twikooDelete]
+other = "Ta bort"
+
+[twikooMarkdown]
+other = "Markdown stöds"
 
 [mastodonPrompt]
 other = "Svara på {{ .Post }} från ett Mastodon-konto eller ett annat Fediverse-konto för att kommentera."

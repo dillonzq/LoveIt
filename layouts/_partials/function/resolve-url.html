@@ -1,0 +1,26 @@
+{{- /*
+    A link resolved against a base URL, as a browser resolves a link: also
+    a protocol-relative URL or a fragment.
+
+    Options:
+    - Link: the link, as written.
+    - Base: the absolute URL it is relative to.
+
+    Returns "" without a link, or with a link or a base that is no URL.
+*/ -}}
+{{- $url := "" -}}
+{{- with .Link -}}
+    {{- /* A browser trims the link, so " https://example.org/ " resolves too. */ -}}
+    {{- $link := printf "%v" . | strings.TrimSpace -}}
+    {{- with try (urls.Parse $.Base) -}}
+        {{- if not .Err -}}
+            {{- $baseURL := .Value -}}
+            {{- with try (urls.Parse $link) -}}
+                {{- if not .Err -}}
+                    {{- $url = ($baseURL.ResolveReference .Value).String -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $url -}}

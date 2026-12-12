@@ -5,7 +5,6 @@ date: 2020-03-05T16:30:05+08:00
 lastmod: 2020-03-05T16:30:05+08:00
 draft: false
 author: "Dillon"
-authorLink: "https://dillonzq.com"
 description: "了解如何在 LoveIt 主题中快速, 直观地创建和组织内容."
 images: []
 resources:
@@ -57,9 +56,19 @@ Markdown 图片, `image` shortcode, 文章特色图片和主页头像都会这�
 (网站 logo 只会带上 `width` 和 `height`):
 
 * JPEG, PNG 和 WebP 图片会带上 `width` 和 `height`, 避免图片加载时页面发生偏移,
-  并带上包含宽度不超过 800 像素的 WebP 副本的 `srcset`,
-  浏览器会下载适合屏幕的尺寸.
-  原图比副本更宽时会作为 `srcset` 的最后一个候选, 同时也是图片的 `src`.
+  并带上包含 WebP 副本的 `srcset`, 浏览器会下载适合屏幕的尺寸.
+  {{< version 0.4.3 changed >}} Markdown 图片, `image` shortcode 和特色图片的副本宽度为 480, 768, 1024, 1440 和 1920 像素 (之前为 800),
+  只生成比图片窄的副本, 再加上一个原始宽度的副本, 最宽不超过 1920 像素.
+  它们的 `src` 是不超过 1024 像素的最宽副本, 所有副本都更宽时使用最窄的副本; lightGallery 打开原图.
+  {{< version 0.4.3 >}} [网站配置](../theme-documentation-basics#site-configuration)中 `params.image` 下的
+  `widths` 和 `sizes` 用来设置这些副本的宽度和 `sizes` 属性,
+  例如 `widths = [800]` 会像之前版本一样只生成一个副本.
+  但与之前版本不同, 原图不再加入 `srcset`, 因此比 800 像素宽的图片只会加载 800 像素宽的副本;
+  如果要在宽屏或高分辨率屏幕上保持清晰, 需要加上更大的宽度.
+  每张图片最多生成五个副本, 没有 Hugo 资源缓存 (默认为 `resources/_gen`) 时构建会明显变慢, 之后的构建会复用缓存的副本.
+  `widths = [480, 768, 1024]` 构建更快, 但图片在高分辨率屏幕上不够清晰.
+  主页头像保留自己的宽度 (160, 320 和 480 像素), 不受这些设置影响,
+  但同样适用上面的规则: 它的副本最宽为 480 像素, `src` 是最宽的副本.
   图片会按照 Exif 方向信息旋转. Hugo 0.155.0 之前的版本会保留 PNG 和 WebP 原图,
   由浏览器按方向信息显示.
 * GIF, BMP, TIFF 图片和 PNG, WebP 动图只会带上 `width` 和 `height`, 因此动图仍然会动.
@@ -92,8 +101,7 @@ date: 2020-03-04T15:58:26+08:00
 lastmod: 2020-03-04T15:58:26+08:00
 draft: true
 author: ""
-authorLink: ""
-authorAvatar: ""
+authors: []
 description: ""
 license: ""
 images: []
@@ -165,9 +173,13 @@ seo:
 * **date**: 这篇文章创建的日期时间. 它通常是从文章的前置参数中的 `date` 字段获取的, 但是也可以在 [网站配置](../theme-documentation-basics#site-configuration) 中设置.
 * **lastmod**: 上次修改内容的日期时间.
 * **draft**: 如果设为 `true`, 除非 `hugo` 命令使用了 `--buildDrafts`/`-D` 参数, 这篇文章不会被渲染.
-* **author**: 文章作者.
-* **authorLink**: 文章作者的链接.
-* **authorAvatar**: {{< version 0.4.2 >}} 文章作者的头像, 在文章元信息中代替用户图标显示: 页面资源的名称, 位于 `static/` 或 `assets/` 下的路径, 或者 URL. 如果没有设置, 文章会显示 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.author.avatar`, 除非它的 `author` 是另一位作者.
+* **author**: 文章作者: `params.authors` 中某位作者的键名 (不区分大小写), 或者作者名. 如果没有设置, 文章作者是网站作者 `params.author`.
+* **authors**: {{< version 0.4.3 >}} 文章的多位作者, 例如 `[alice, bob]`, 每一项的写法与 `author` 相同. 它会代替 `author`. 文章元信息中的作者像标签一样用逗号分隔.
+  每一项依次按 `params.authors` 中作者的键名, 网站作者的名字 `params.author.name`, `params.authors` 中作者的名字查找.
+  在 [网站配置](../theme-documentation-basics#site-configuration) 中找到的作者会显示其链接和头像, 并在结构化数据中包含其 `jobTitle` 和 `sameAs`.
+  其他作者只显示名字和用户图标, 没有链接; 如果网站有 `authors` [分类](https://gohugo.io/content-management/taxonomies/), 没有链接的作者会链接到其分类页面.
+* **authorLink**: {{< version 0.4.3 deprecated >}} 文章作者的链接. 该配置已[弃用](../theme-documentation-basics#deprecated-options): 请在 `params.authors` 中添加该作者及其 `link`, 并将 `author` 设为其键名. 在 0.5.0 之前, 它仍是文章唯一作者的链接, 相对于页面解析.
+* **authorAvatar**: {{< version 0.4.2 >}} {{< version 0.4.3 deprecated >}} 文章作者的头像, 在文章元信息中代替用户图标显示: 页面资源的名称, 位于 `static/` 或 `assets/` 下的路径, 或者 URL. 该配置已[弃用](../theme-documentation-basics#deprecated-options): 请在 `params.authors` 中添加该作者及其 `avatar`, 并将 `author` 设为其键名. 在 0.5.0 之前, 它仍是文章唯一作者的头像.
 * **description**: 文章内容的描述.
 * **license**: 这篇文章特殊的许可.
 * **images**: 页面图片, 用于 Open Graph 和 Twitter Cards.
@@ -191,7 +203,7 @@ seo:
 * **hiddenFromSearch**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章将不会显示在搜索结果中.
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} 如果设为 `true`, 这篇文章会要求搜索引擎不要收录它, 并且不会出现在站点地图中 (参考 [搜索引擎和 robots.txt](../theme-documentation-basics#robots)).
 * **twemoji**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章会使用 twemoji.
-* **lightgallery**: 如果设为 `true`, 文章中的图片将可以按照画廊形式呈现.
+* **lightgallery**: 如果设为 `true`, 文章中的图片将可以按照画廊形式呈现. {{< version 0.4.3 changed >}} 只有内容中有链接到画廊的图片 (带有标题或说明的图片) 的页面才会加载 lightGallery, 因此为整个网站启用它不会增加其他页面的负担.
 * **ruby**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章会使用 [上标注释扩展语法](#ruby).
 * **fraction**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章会使用 [分数扩展语法](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} 如果设为 `true`, 这篇文章会使用 [Font Awesome 扩展语法](#fontawesome).

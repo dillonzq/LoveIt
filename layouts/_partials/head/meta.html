@@ -1,6 +1,4 @@
-{{- $params := .Scratch.Get "params" -}}
-
-<meta name="Description" content="{{ $params.description | default .Site.Params.description }}">
+<meta name="Description" content="{{ .Description | default .Site.Params.description }}">
 
 {{- partial "opengraph.html" . -}}
 {{- partial "twitter_cards.html" . -}}
@@ -19,13 +17,7 @@
     {{- warnf "未知的 params.security.referrerPolicy \"%v\". 将使用 \"%v\".\n" $value $referrerPolicy -}}
 {{- end -}}
 <meta name="referrer" content="{{ $referrerPolicy }}" />
-{{- with .Site.Params.app.themeColor -}}
-    <meta name="theme-color" content="{{ . }}">
-{{- end -}}
-
-{{- with .Site.Params.app.tileColor -}}
-    <meta name="msapplication-TileColor" content="{{ . }}">
-{{- end -}}
+{{- partial "head/theme-color.html" . -}}
 
 {{- /* Content-Security-Policy meta tag (when HTTP headers cannot be set) - see https://content-security-policy.com/examples/meta/ */ -}}
 {{- with partial "function/csp.html" . -}}
