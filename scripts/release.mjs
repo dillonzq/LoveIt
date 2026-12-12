@@ -9,18 +9,32 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const repository = 'https://github.com/dillonzq/LoveIt';
 const stable = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 
+// Keep each fenced block together so example headings and reference links
+// cannot be mistaken for release metadata or section boundaries.
+function markdownLines(changelog) {
+  const lines = [];
+  let fence;
+  for (const line of changelog.split('\n')) {
+    const marker = line.match(/^ {0,3}(?:> *)?(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      lines[lines.length - 1] += '\n' + line;
+      if (marker?.[1].startsWith(fence) && !marker[2].trim()) fence = undefined;
+    } else {
+      lines.push(line);
+      fence = marker?.[1];
+    }
+  }
+  return lines;
+}
+
 // GitHub Releases render single newlines as line breaks. Unwrap prose and
 // list continuations in the overview, keeping Markdown block boundaries.
 function overview(entry) {
   const lines = [];
-  let fence;
   let paragraph;
-  for (const line of entry.split('\n')) {
-    const marker = line.match(/^ *(?:> *)?(`{3,}|~{3,})/)?.[1];
-    if (fence || marker) {
+  for (const line of entry) {
+    if (line.includes('\n') || /^(?: {4}|\t)/.test(line)) {
       lines.push(line);
-      if (!fence) fence = marker;
-      else if (marker?.startsWith(fence) && line.trimEnd().endsWith(marker)) fence = undefined;
       paragraph = undefined;
       continue;
     }
@@ -36,7 +50,7 @@ function overview(entry) {
     }
     paragraph = block || /(?: {2}|\\)$/.test(line) ? undefined : quote;
   }
-  return lines.join('\n').trim();
+  return lines.join('\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd();
 }
 
 export function release(directory, tag) {
@@ -54,38 +68,58 @@ export function release(directory, tag) {
     throw new Error(`Update the theme version example in bug-report.md to ${version}`);
   }
 
-  const changelog = read('CHANGELOG.md');
-  const [, pending, latest, prior] = changelog.split(/^## (?=\[)/m);
-  if (pending?.split('\n')[0] !== '[Unreleased]') throw new Error('Expected ## [Unreleased] first in CHANGELOG.md');
-  if (tag !== undefined && pending.trim() !== '[Unreleased]') throw new Error('Unreleased must be empty when tagging');
-  const heading = latest?.match(/^\[([\d.]+)\] - (\d{4}-\d{2}-\d{2})\n/);
-  if (heading?.[1] !== version || !latest.slice(heading[0].length).trim()) {
+  const lines = markdownLines(read('CHANGELOG.md'));
+  const entries = [];
+  for (const line of lines) {
+    if (line.startsWith('## [')) entries.push([line]);
+    else entries.at(-1)?.push(line);
+  }
+  const [pending, latest, prior] = entries;
+  if (pending?.[0] !== '## [Unreleased]') throw new Error('Expected ## [Unreleased] first in CHANGELOG.md');
+  if (tag !== undefined && pending.slice(1).some(line => line.trim())) throw new Error('Unreleased must be empty when tagging');
+  const heading = latest?.[0].match(/^## \[([\d.]+)\] - (\d{4}-\d{2}-\d{2})$/);
+  if (heading?.[1] !== version || !latest.slice(1).some(line => line.trim())) {
     throw new Error(`Expected a nonempty ## [${version}] - YYYY-MM-DD entry after Unreleased in CHANGELOG.md`);
   }
-  const previous = prior?.match(/^\[([\d.]+)\] - /)?.[1];
+  const previous = prior?.[0].match(/^## \[([\d.]+)\] - /)?.[1];
   if (!stable.test(previous) || previous.localeCompare(version, 'en', { numeric: true }) >= 0) {
     throw new Error('Expected a lower previous version in CHANGELOG.md');
   }
-  const links = changelog.split('\n');
   for (const [label, range] of [['Unreleased', `v${version}...HEAD`], [version, `v${previous}...v${version}`]]) {
     const expected = `[${label}]: ${repository}/compare/${range}`;
-    if (links.filter(line => line.startsWith(`[${label}]:`)).join('\n') !== expected) {
+    if (lines.filter(line => line.startsWith(`[${label}]:`)).join('\n') !== expected) {
       throw new Error(`Expected CHANGELOG.md link: ${expected}`);
     }
   }
 
   // Keep the overview and any upgrade notes and highlights. Detailed entries
   // (including their reference links) stay in the tagged changelog.
-  const summary = overview(latest.slice(heading[0].length));
+  const summary = overview(latest.slice(1));
   const anchor = `${version.replaceAll('.', '')}---${heading[2]}`;
   const link = `[Full changelog](${repository}/blob/v${version}/CHANGELOG.md#${anchor})`;
   return { previous: `v${previous}`, notes: [summary, link].filter(Boolean).join('\n\n') };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { notes, previous } = release(root, process.argv[2]);
-  console.log(notes);
-  if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `previous=${previous}\n`);
+// A published release can be ahead of the documentation branch if its push
+// failed. A delayed older tag must not take its Latest marker in the meantime.
+export function publication(tag, releases) {
+  const existing = releases.filter(item => item.tag_name === tag);
+  if (existing.some(item => item.draft || item.prerelease)) {
+    throw new Error(`Resolve the existing draft or prerelease for ${tag} first`);
   }
+  const newer = releases.some(({ tag_name: name, draft, prerelease }) =>
+    !draft && !prerelease && name.startsWith('v') && stable.test(name.slice(1)) &&
+    name.localeCompare(tag, 'en', { numeric: true }) > 0);
+  return { published: existing.length > 0, latest: !newer };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const tag = process.argv[2];
+  const { notes, previous } = release(root, tag);
+  if (process.argv[3] === '--check-releases') {
+    const pages = JSON.parse(readFileSync(0, 'utf8'));
+    const { published, latest } = publication(tag, pages.flat());
+    appendFileSync(process.env.GITHUB_OUTPUT, `previous=${previous}\npublished=${published}\nlatest=${latest}\n`);
+  }
+  console.log(notes);
 }

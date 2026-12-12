@@ -33,11 +33,18 @@ jobs:
           package-manager-cache: false
       - name: Validate the release and prepare its notes
         id: release
-        run: node scripts/release.mjs "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            node scripts/release.mjs "$GITHUB_REF_NAME" --check-releases > "$RUNNER_TEMP/notes.md"
       - name: Publish the GitHub Release and fast-forward the documentation branch
         env:
           GH_TOKEN: ${{ github.token }}
           PREVIOUS: ${{ steps.release.outputs.previous }}
+          PUBLISHED: ${{ steps.release.outputs.published }}
+          LATEST: ${{ steps.release.outputs.latest }}
         shell: bash
         run: |
           set -euo pipefail
@@ -46,27 +53,26 @@ jobs:
           current=$(git show origin/release:package.json | jq -er '.version')
           latest=false
           if [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/release)" ]]; then
-            latest=true
+            latest=$LATEST
           elif ! git merge-base --is-ancestor HEAD origin/release; then
             git merge-base --is-ancestor origin/release HEAD
             if [[ "$tag" == "v$current" ]] || ! printf '%s\n' "v$current" "$tag" | sort -V -C; then
               echo "::error::$tag must be newer than v$current on the release branch"
               exit 1
             fi
-            latest=true
+            latest=$LATEST
           fi
 
-          # Listing includes drafts and fails closed on API errors. A retry after
-          # a failed push must preserve any edits to the published notes.
-          state=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '
-            .[] | select(.tag_name == env.GITHUB_REF_NAME) |
-            if .draft or .prerelease then "unpublished" else "published" end')
-          case "$state" in
-            published) echo "Keeping the existing release for $tag" ;;
-            "") gh release create "$tag" --verify-tag --title "$tag" --latest="$latest" \
-                  --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --notes-start-tag "$PREVIOUS" ;;
-            *) echo "::error::Resolve the existing draft or prerelease for $tag first"; exit 1 ;;
-          esac
+          if [[ "$PUBLISHED" == false ]]; then
+            gh release create "$tag" --verify-tag --title "$tag" --latest="$latest" \
+              --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --notes-start-tag "$PREVIOUS"
+          elif [[ "$latest" == true ]]; then
+            # Repair the marker on retry without overwriting edited notes.
+            marked=$(gh release view --json tagName --jq .tagName)
+            if [[ "$marked" != "$tag" ]]; then
+              gh release edit "$tag" --latest
+            fi
+          fi
 
           if [[ "$latest" == true ]]; then
             git push origin HEAD:refs/heads/release
