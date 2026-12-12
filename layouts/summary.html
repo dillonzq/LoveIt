@@ -12,7 +12,7 @@
     {{- with $image -}}
         <div class="featured-image-preview">
             <a href="{{ $.RelPermalink }}">
-                {{- /* The first post of a home page has the largest image of its first screen (home.html marks it). */ -}}
+                {{- /* home.html marks the first featured image of each page. */ -}}
                 {{- dict "Src" . "Alt" $.Title "Title" $.Description "Resources" $.Resources "Eager" ($.Store.Get "loveit.summaryEager") | partial "plugin/img.html" -}}
             </a>
         </div>
