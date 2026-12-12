@@ -22,6 +22,7 @@ assert.ok(tag, `Expected a stable release, got HTTP ${latest.status} redirect to
 const version = tag.slice(1);
 
 const guide = readFileSync(path.join(root, 'exampleSite/content/posts/theme-documentation-basics/index.en.md'), 'utf8');
+const commands = guide.split(/\r?\n/);
 const config = guide.split('{#basic-configuration}')[1]?.match(/```toml\r?\n([\s\S]*?)```/)?.[1];
 assert.ok(config?.includes(`theme = "${modulePath}"`), 'Expected the basic configuration from the installation guide');
 
@@ -45,12 +46,18 @@ function testInstallation(method, install) {
       GOWORK: 'off',
     };
     const run = (command, ...args) => execFileSync(command, args, { cwd: site, env, encoding: 'utf8', timeout: 180_000 }).trim();
+    // Keep the commands in sync without executing arbitrary Markdown.
+    const documented = (command, ...args) => {
+      const line = [command, ...args].join(' ');
+      assert.ok(commands.includes(line), `Missing command in the installation guide: ${line}`);
+      return run(command === 'hugo' ? binary : command, ...args);
+    };
     const read = file => readFileSync(path.join(site, file), 'utf8');
 
     execFileSync(binary, ['new', 'site', 'my_website'], { cwd: temporary, env });
-    const theme = install(run, site);
+    const theme = install({ documented, run, site });
     writeFileSync(path.join(site, 'hugo.toml'), config.replace(`theme = "${modulePath}"`, `theme = "${theme}"`));
-    run(binary, 'new', 'posts/first_post.md');
+    documented('hugo', 'new', 'posts/first_post.md');
     appendFileSync(path.join(site, 'content/posts/first_post.md'), '\nHello from LoveIt!\n');
     run(binary, '--buildDrafts', '--environment', 'production', '--panicOnWarning');
 
@@ -62,29 +69,29 @@ function testInstallation(method, install) {
   });
 }
 
-testInstallation('Hugo Module', run => {
-  run(binary, 'mod', 'init', 'github.com/username/my_website');
-  run(binary, 'mod', 'get', modulePath);
+testInstallation('Hugo Module', ({ documented, run }) => {
+  documented('hugo', 'mod', 'init', 'github.com/username/my_website');
+  documented('hugo', 'mod', 'get', modulePath);
   assert.equal(run('go', 'list', '-m', '-f', '{{.Version}}', modulePath), tag);
   return modulePath;
 });
 
-testInstallation('Git submodule', run => {
-  run('git', 'init', '-q');
-  run('git', 'submodule', 'add', '-b', 'release', `${repository}.git`, directory);
+testInstallation('Git submodule', ({ documented, run }) => {
+  documented('git', 'init');
+  documented('git', 'submodule', 'add', '-b', 'release', `${repository}.git`, directory);
   checkReleaseBranch(run);
   return 'LoveIt';
 });
 
-testInstallation('Release ZIP', (run, site) => {
+testInstallation('Release ZIP', ({ run, site }) => {
   run('curl', '-fsSL', '--max-time', '120', '-o', 'theme.zip', `${repository}/archive/refs/tags/${tag}.zip`);
   run('unzip', '-q', 'theme.zip');
   renameSync(path.join(site, `LoveIt-${version}`), path.join(site, directory));
   return 'LoveIt';
 });
 
-testInstallation('Git clone', run => {
-  run('git', 'clone', '-b', 'release', `${repository}.git`, directory);
+testInstallation('Git clone', ({ documented, run }) => {
+  documented('git', 'clone', '-b', 'release', `${repository}.git`, directory);
   checkReleaseBranch(run);
   return 'LoveIt';
 });

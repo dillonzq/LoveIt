@@ -9,6 +9,10 @@ on:
   pull_request:
     paths:
       - .github/workflows/released-installation.yml
+      - .hvm
+      - package.json
+      - scripts/hugo.mjs
+      - scripts/tools.mjs
       - tests/released-installation.mjs
       - exampleSite/content/posts/theme-documentation-basics/index.en.md
 
@@ -35,4 +39,21 @@ jobs:
         env:
           HVM_GITHUB_TOKEN: ${{ github.token }}
         run: npm run hugo:version
+      # The tag push starts Release branch independently of publication.
+      - name: Wait for the release branch to reach the published commit
+        if: github.event_name == 'release'
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          expected=$(git rev-parse HEAD)
+          for attempt in {1..30}; do
+            current=$(git ls-remote origin refs/heads/release | cut -f1)
+            if [[ "$current" == "$expected" ]]; then
+              exit 0
+            fi
+            echo "Attempt $attempt: release is at $current, waiting for $expected"
+            if [[ "$attempt" != 30 ]]; then sleep 10; fi
+          done
+          echo "::error::The release branch did not reach $expected"
+          exit 1
       - run: npm run test:install
