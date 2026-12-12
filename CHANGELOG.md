@@ -23,6 +23,8 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Fixed
 
+- The RSS feeds for the posts section, categories and tags now use the feed
+  URL for the Atom self link. The channel link still points to the HTML page.
 - Each page of the home, section, tag and category lists now uses its own
   URL for the canonical link and `og:url`. Only the first page links to
   translations, since the posts on later pages can differ by language.
