@@ -97,6 +97,16 @@ test('canonifyURLs keeps the base path on later pages', () => {
   checkHead(read('zh-cn/tags/hugo/p/2/index.html'), 'https://example.org/blog/zh-cn/tags/hugo/p/2/');
 });
 
+test('the pager URL includes the escaped base path exactly once', () => {
+  const base = 'https://example.org/博客/Blog (v2)/';
+  const escaped = 'https://example.org/%E5%8D%9A%E5%AE%A2/Blog%20%28v2%29/';
+  for (const baseURL of [base, escaped]) {
+    const read = build({ baseURL }, posts);
+    checkHead(read('p/2/index.html'), escaped + 'p/2/');
+    checkHead(read('zh-cn/tags/hugo/p/2/index.html'), escaped + 'zh-cn/tags/hugo/p/2/');
+  }
+});
+
 test('empty lists and a disabled home list do not start pagination', () => {
   const read = build({ languages: { en: {} }, params: { home: { posts: { enable: false, paginate: 1 } } } }, {
     ...posts, 'content/empty/_index.md': '---\ntitle: Empty\n---\n',
@@ -121,6 +131,36 @@ test('a site layout can paginate a different collection in its content block', (
     'layouts/home.html': '{{ define "content" }}{{ range (.Paginate .Site.RegularPages 1).Pages }}<b>{{ .Title }}</b>{{ end }}{{ end }}',
   });
   assert.match(read('p/6/index.html'), /<b>Post 2<\/b>/);
+  const base = 'https://example.org/blog/';
+  checkHead(read('index.html'), base, [['en', base], ['x-default', base], ['zh-cn', base + 'zh-cn/']]);
+});
+
+test('a layout for a second HTML output does not inherit the last pager of the first output', () => {
+  const read = build({ outputs: { home: ['html', 'amp'], section: ['html', 'amp'] } }, {
+    ...posts,
+    'layouts/home.amp.html': '{{ define "content" }}AMP home{{ end }}',
+    'layouts/section.amp.html': '{{ define "content" }}AMP section{{ end }}',
+  });
+  const base = 'https://example.org/blog/';
+  for (const list of ['', 'posts/']) {
+    checkHead(read(list + 'p/2/index.html'), base + list + 'p/2/');
+    // Hugo 0.146 puts the AMP path after the section, newer versions put it before.
+    const amp = read('amp/' + list + 'index.html') ? 'amp/' + list : list + 'amp/';
+    checkHead(read(amp + 'index.html'), base + amp,
+      [['en', base + amp], ['x-default', base + amp], ['zh-cn', base + 'zh-cn/' + amp]]);
+  }
+});
+
+test('a separate base template for AMP can start its own pagination', () => {
+  const read = build({ outputs: { home: ['html', 'amp'] } }, {
+    ...posts,
+    'layouts/baseof.amp.html': '{{ partial "init.html" . }}<head>{{ partial "head/meta.html" . }}{{ partial "head/link.html" . }}</head>{{ block "content" . }}{{ end }}',
+  });
+  const base = 'https://example.org/blog/amp/';
+  checkHead(read('amp/index.html'), base,
+    [['en', base], ['x-default', base], ['zh-cn', 'https://example.org/blog/zh-cn/amp/']]);
+  assert.match(read('amp/index.html'), />Post 1<\/a>/);
+  assert.match(read('amp/p/3/index.html'), />Post 2<\/a>/);
 });
 
 test('a site base template without a paginate block still renders the theme lists', () => {

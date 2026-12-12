@@ -1386,6 +1386,7 @@ If the set includes a version in `defaultContentLanguage`, the `x-default` link 
 
 On the home page and in section, tag and category lists, each page has its own canonical URL and `og:url`.
 Only the first page includes `hreflang` links because the same page number in different languages can list different posts.
+If you override a list layout or `layouts/baseof.html`, keep the theme's `paginate` block so the page number is available when Hugo renders the `<head>`.
 
 ![Language Switch](language-switch.gif "Language Switch")
 
