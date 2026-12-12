@@ -19,6 +19,8 @@
 {{- /* Structured data is built as a dict and serialized with jsonify, so values are always valid JSON. */ -}}
 {{- $language := partialCached "function/language.html" .Site .Site.Language.Lang -}}
 {{- $schema := dict -}}
+{{- /* A post is what the home page lists: a page in the posts section, or of type "posts" or "post". */ -}}
+{{- $isPost := and .IsPage (or (eq .Section "posts") (in (slice "posts" "post") .Type)) -}}
 
 {{- /* Home SEO */ -}}
 {{- if .IsHome -}}
@@ -61,8 +63,8 @@
         {{- $schema = merge $schema (dict "license" .) -}}
     {{- end -}}
 
-{{- /* Page SEO */ -}}
-{{- else if .IsPage -}}
+{{- /* Post SEO */ -}}
+{{- else if $isPost -}}
     {{- $canonical := partial "function/canonical.html" . -}}
     {{- $schema = dict
         "@context" "https://schema.org"
@@ -127,6 +129,50 @@
         {{- $people = $people | append $person -}}
     {{- end -}}
     {{- $schema = merge $schema (dict "author" (cond (eq (len $people) 1) (index $people 0) $people)) -}}
+    {{- with .Description -}}
+        {{- $schema = merge $schema (dict "description" .) -}}
+    {{- end -}}
+
+{{- /* Other pages, such as an about page, are no blog posts. */ -}}
+{{- else if .IsPage -}}
+    {{- $schema = dict
+        "@context" "https://schema.org"
+        "@type" "WebPage"
+        "name" .Title
+        "url" (partial "function/canonical.html" .)
+    -}}
+    {{- with $language.locale -}}
+        {{- $schema = merge $schema (dict "inLanguage" .) -}}
+    {{- end -}}
+    {{- with .Description -}}
+        {{- $schema = merge $schema (dict "description" .) -}}
+    {{- end -}}
+    {{- range partial "function/page-images.html" . -}}
+        {{- if not $schema.primaryImageOfPage -}}
+            {{- with dict "Path" . "Resources" $.Resources | partial "function/schema-image.html" -}}
+                {{- $schema = merge $schema (dict "primaryImageOfPage" .) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $published := cond .PublishDate.IsZero .Date .PublishDate -}}
+    {{- if not $published.IsZero -}}
+        {{- $schema = merge $schema (dict "datePublished" ($published.Format "2006-01-02T15:04:05-07:00")) -}}
+    {{- end -}}
+    {{- if not .Lastmod.IsZero -}}
+        {{- $schema = merge $schema (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00")) -}}
+    {{- end -}}
+
+{{- /* Section, taxonomy and term lists */ -}}
+{{- else if in (slice "section" "taxonomy" "term") .Kind -}}
+    {{- $schema = dict
+        "@context" "https://schema.org"
+        "@type" "CollectionPage"
+        "name" .Title
+        "url" (partial "function/canonical.html" .)
+    -}}
+    {{- with $language.locale -}}
+        {{- $schema = merge $schema (dict "inLanguage" .) -}}
+    {{- end -}}
     {{- with .Description -}}
         {{- $schema = merge $schema (dict "description" .) -}}
     {{- end -}}
