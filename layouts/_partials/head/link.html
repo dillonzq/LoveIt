@@ -13,15 +13,17 @@
     <link rel="manifest" href="{{ "site.webmanifest" | relURL }}">
 {{- end -}}
 
-{{- with partial "function/canonical.html" . -}}
-    {{- if eq . $.Permalink -}}
+{{- $pagerURL := .Scratch.Get "loveit.pagerURL" -}}
+{{- with or $pagerURL (partial "function/canonical.html" .) -}}
+    {{- if or $pagerURL (eq . $.Permalink) -}}
         <link rel="canonical" href="{{ . }}" />
     {{- else -}}
         {{- /* canonicalURL as written, with HTML escaping only: function/canonical.html accepts no character that needs other escaping. */ -}}
         <link rel="canonical" {{ htmlEscape . | printf `href="%s"` | safeHTMLAttr }} />
     {{- end -}}
 {{- end -}}
-{{- if and .IsTranslated (ne .Kind "404") -}}
+{{- /* The same page number in two languages need not list the same posts. */ -}}
+{{- if and (not $pagerURL) .IsTranslated (ne .Kind "404") -}}
     {{- partial "head/hreflang.html" . -}}
 {{- end -}}
 {{- /* The authors of the page that have a URL (see function/authors.html).

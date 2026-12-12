@@ -1,0 +1,28 @@
+{{- /* Also called by the content block when a site's base template has no paginate block. */ -}}
+{{- $pager := false -}}
+{{- $pages := .Pages -}}
+{{- if .IsHome -}}
+    {{- $pages = and (ne .Site.Params.home.posts.enable false) .Site.RegularPages -}}
+{{- end -}}
+{{- if $pages -}}
+    {{- $size := .Site.Params.paginate -}}
+    {{- if .IsHome -}}
+        {{- /* Keep the page-one redirect even if the filter hides every post. */ -}}
+        {{- $pages = partial "function/home-pages.html" . -}}
+        {{- if .Site.Params.page.hiddenFromHomePage -}}
+            {{- $pages = where $pages "Params.hiddenfromhomepage" false -}}
+        {{- else -}}
+            {{- $pages = where $pages "Params.hiddenfromhomepage" "!=" true -}}
+        {{- end -}}
+        {{- $size = .Site.Params.home.posts.paginate | default $size -}}
+    {{- else -}}
+        {{- $pages = $pages.GroupByDate "2006" -}}
+        {{- $size = cond .IsSection .Site.Params.section.paginate .Site.Params.list.paginate | default $size -}}
+    {{- end -}}
+    {{- if $size -}}
+        {{- $pager = .Paginate $pages $size -}}
+    {{- else -}}
+        {{- $pager = .Paginate $pages -}}
+    {{- end -}}
+{{- end -}}
+{{- return $pager -}}

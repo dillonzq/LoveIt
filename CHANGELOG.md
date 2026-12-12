@@ -21,6 +21,12 @@ This file starts at 0.4.0. Older releases are described on the
   with `hreflang` in the HTML `<head>`. The `x-default` link points to the
   version in the site's default language when it is available.
 
+### Fixed
+
+- Each page of the home, section, tag and category lists now uses its own
+  URL for the canonical link and `og:url`. Only the first page links to
+  translations, since the posts on later pages can differ by language.
+
 ## [0.4.3] - 2026-12-12
 
 Hugo 0.146.0 or later is still required. Dart Sass is now required only for

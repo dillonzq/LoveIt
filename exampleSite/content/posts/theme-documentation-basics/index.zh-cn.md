@@ -1382,6 +1382,9 @@ front matter 中设置了 `sitemap.disable: true` 的页面在 `sitemap.xml` 中
 对搜索引擎隐藏的页面和 `canonicalURL` 指向其他地址的副本不计入版本数, 也不会出现在这些链接中.
 如果其中有 `defaultContentLanguage` 指定的默认语言版本, `x-default` 链接会指向该版本.
 
+首页、栏目、标签和分类列表分页后, 每一页的规范网址和 `og:url` 都指向当前页.
+不同语言的同一页码可能对应不同的文章, 因此仅第一页包含 `hreflang` 链接.
+
 ![语言切换](language-switch.gif "语言切换")
 
 ### 4.1 兼容性 {#language-compatibility}
