@@ -24,7 +24,8 @@
 
         {{- /* Posts */ -}}
         {{- with or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
-            {{- range .Pages -}}
+            {{- range $index, $page := .Pages -}}
+                {{- $page.Store.Set "loveit.summaryEager" (eq $index 0) -}}
                 {{- .Render "summary" -}}
             {{- end -}}
             {{- partial "paginator.html" $ -}}
