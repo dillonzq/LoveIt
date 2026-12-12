@@ -60,6 +60,47 @@ const robots = html => [...html.matchAll(/<meta name="?robots"? content="?([^">]
 const locations = xml => [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map(match => match[1]);
 const alternates = xml => [...xml.matchAll(/<xhtml:link\s+rel="?alternate"?\s+hreflang="?([^"\s]+)"?\s+href="?([^"\s>]+)"?/g)].map(match => match[2]);
 const refresh = html => html.match(/<meta http-equiv="?refresh"? content="?0; url=([^">]+)"?/)?.[1];
+const hreflangs = html => [...html.split('</head>')[0].matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
+  .map(([, lang, href]) => [lang, href]).sort();
+
+test('each translated HTML page links itself, its translations and the default language', () => {
+  const locale = major > 0 || minor >= 158 ? 'locale' : 'languageCode';
+  const read = site('hreflang', 'production', {
+    baseURL: 'https://example.org/blog/',
+    config: 'defaultContentLanguageInSubdir = true',
+    // The default language is not the first in weight order.
+    languages: `[languages.en]
+weight = 2
+${locale} = "en-GB"
+[languages.zh-cn]
+weight = 1
+${locale} = "zh-CN"
+[languages.fr]
+weight = 3`,
+    files: {
+      'content/posts/visible.zh-cn.md': '---\ntitle: 可见\nslug: kejian\n---\n',
+      'content/posts/visible.fr.md': '---\ntitle: Visible\ncanonicalURL: https://elsewhere.example/visible/\n---\n',
+      'content/posts/hidden.fr.md': '---\ntitle: Visible\n---\n',
+      'content/posts/other.zh-cn.md': '---\ntitle: 其他\n---\n',
+      'content/posts/other.fr.md': '---\ntitle: Autre\n---\n',
+      'content/posts/shown.zh-cn.md': '---\ntitle: 链接\nbuild:\n  render: link\n---\n',
+      'content/posts/shown.fr.md': '---\ntitle: JSON\noutputs: [JSON]\n---\n',
+      'layouts/single.json': '{}',
+    },
+  });
+  const english = 'https://example.org/blog/en/posts/visible/';
+  const links = [['en-GB', english], ['x-default', english], ['zh-CN', 'https://example.org/blog/zh-cn/posts/kejian/']];
+  assert.deepEqual(hreflangs(read('en/posts/visible/index.html')), links);
+  assert.deepEqual(hreflangs(read('zh-cn/posts/kejian/index.html')), links);
+  for (const file of ['en/404.html', 'fr/posts/visible/index.html', 'en/posts/hidden/index.html', 'en/posts/shown/index.html', 'en/posts/unlisted/index.html']) {
+    assert.deepEqual(hreflangs(read(file)), [], file);
+  }
+  // No x-default when the default translation is hidden or absent.
+  for (const name of ['hidden', 'other']) {
+    const pair = [['fr', `https://example.org/blog/fr/posts/${name}/`], ['zh-CN', `https://example.org/blog/zh-cn/posts/${name}/`]];
+    for (const lang of ['fr', 'zh-cn']) assert.deepEqual(hreflangs(read(`${lang}/posts/${name}/index.html`)), pair);
+  }
+});
 
 test('production pages are indexable unless hidden from search engines', () => {
   const read = site('production', 'production');
@@ -69,6 +110,7 @@ test('production pages are indexable unless hidden from search engines', () => {
   assert.deepEqual(robots(read('posts/hidden/index.html')), ['noindex']);
   assert.deepEqual(robots(read('posts/string/index.html')), ['noindex']);
   assert.deepEqual(robots(read('zh-cn/posts/hidden/index.html')), []);
+  assert.deepEqual(hreflangs(read('zh-cn/posts/hidden/index.html')), []);
   assert.doesNotMatch(read('posts/visible/index.html'), /noodp/);
 
   // An alias redirect has the robots meta tag of the page it redirects to.
@@ -158,6 +200,10 @@ test('each host of a multihost site links its own sitemap', () => {
   });
   assert.ok(locations(read('en/search.xml')).includes('https://en.example.org/posts/visible/'));
   assert.ok(locations(read('zh-cn/search.xml')).includes('https://zh.example.org/posts/hidden/'));
+  const links = [['en', 'https://en.example.org/'], ['x-default', 'https://en.example.org/'], ['zh-cn', 'https://zh.example.org/']];
+  for (const file of ['en/index.html', 'zh-cn/index.html']) {
+    assert.deepEqual(hreflangs(read(file)).map(([lang, href]) => [lang.toLowerCase(), href]), links);
+  }
   assert.equal(read('en/robots.txt'), 'User-agent: *\nDisallow:\n\nSitemap: https://en.example.org/search.xml\n');
   assert.equal(read('zh-cn/robots.txt'), 'User-agent: *\nDisallow:\n\nSitemap: https://zh.example.org/search.xml\n');
 });

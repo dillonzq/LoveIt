@@ -15,6 +15,12 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+### Added
+
+- Translated pages now link to each language version, including themselves,
+  with `hreflang` in the HTML `<head>`. The `x-default` link points to the
+  version in the site's default language when it is available.
+
 ## [0.4.3] - 2026-12-12
 
 Hugo 0.146.0 or later is still required. Dart Sass is now required only for
