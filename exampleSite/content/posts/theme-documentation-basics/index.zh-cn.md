@@ -1378,6 +1378,10 @@ front matter 中设置了 `sitemap.disable: true` 的页面在 `sitemap.xml` 中
 
 **LoveIt** 主题完全兼容 Hugo 的多语言模式, 并且支持在网页上切换语言.
 
+{{< version 0.4.4 >}} 如果一个页面发布了至少两种语言的 HTML 版本, 每个版本的 `<head>` 都会包含指向所有语言版本的 `hreflang` 链接, 包括自身.
+对搜索引擎隐藏的页面和 `canonicalURL` 指向其他地址的副本不计入版本数, 也不会出现在这些链接中.
+如果其中有 `defaultContentLanguage` 指定的默认语言版本, `x-default` 链接会指向该版本.
+
 ![语言切换](language-switch.gif "语言切换")
 
 ### 4.1 兼容性 {#language-compatibility}
