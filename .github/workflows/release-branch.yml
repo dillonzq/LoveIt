@@ -1,10 +1,5 @@
-name: Release branch
+name: Release
 
-# Netlify publishes hugoloveit.com from the release branch, so the documentation
-# site describes the latest release rather than master. When a release tag is
-# pushed, this workflow fast-forwards the branch to the newest release tag on
-# master. Every run looks for the newest tag rather than the one that triggered
-# it, so a pending run that concurrency replaces is not missed.
 on:
   push:
     tags: [ "v[0-9]+.[0-9]+.[0-9]+" ]
@@ -12,24 +7,65 @@ on:
 permissions:
   contents: write
 
+# Each tag needs its own release. Keep pending tags and serialize branch updates.
 concurrency:
   group: release-branch
-  cancel-in-progress: false
+  queue: max
 
 jobs:
-  fast-forward:
+  publish:
+    if: github.event.created
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: true
-      - run: |
-          tag=$(git tag --merged origin/master --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
-          commit=$(git rev-parse "refs/tags/$tag^{commit}")
-          if ! git merge-base --is-ancestor origin/release "$commit"; then
-            echo "::notice::$tag is older than the release branch, so the release branch is left unchanged."
-            exit 0
+      - name: Verify the pushed tag is still on the checked-out master commit
+        run: |
+          git fetch --no-tags origin "$GITHUB_REF"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$(git rev-parse HEAD)"
+          git merge-base --is-ancestor HEAD origin/master
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Validate the release and prepare its notes
+        id: release
+        run: node scripts/release.mjs "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+      - name: Publish the GitHub Release and fast-forward the documentation branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ steps.release.outputs.previous }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$GITHUB_REF_NAME
+          git merge-base --is-ancestor "refs/tags/$PREVIOUS^{commit}" HEAD
+          current=$(git show origin/release:package.json | jq -er '.version')
+          latest=false
+          if ! git merge-base --is-ancestor HEAD origin/release; then
+            git merge-base --is-ancestor origin/release HEAD
+            if [[ "$tag" == "v$current" ]] || ! printf '%s\n' "v$current" "$tag" | sort -V -C; then
+              echo "::error::$tag must be newer than v$current on the release branch"
+              exit 1
+            fi
+            latest=true
           fi
-          echo "Moving the release branch to $tag"
-          git push origin "$commit:refs/heads/release"
+
+          # Listing includes drafts and fails closed on API errors. A retry after
+          # a failed push must preserve any edits to the published notes.
+          state=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '
+            .[] | select(.tag_name == env.GITHUB_REF_NAME) |
+            if .draft or .prerelease then "unpublished" else "published" end')
+          case "$state" in
+            published) echo "Keeping the existing release for $tag" ;;
+            "") gh release create "$tag" --verify-tag --title "$tag" --latest="$latest" \
+                  --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --notes-start-tag "$PREVIOUS" ;;
+            *) echo "::error::Resolve the existing draft or prerelease for $tag first"; exit 1 ;;
+          esac
+
+          if [[ "$latest" == true ]]; then
+            git push origin HEAD:refs/heads/release
+          fi
