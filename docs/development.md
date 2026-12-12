@@ -31,8 +31,12 @@ on the default branch, maintain one issue titled "Nightly build against the
 latest Hugo is failing": a failure opens it or comments on it, and a later such
 run that passes in both environments closes it. Runs in which either build was
 cancelled or skipped, and manual runs of other versions or branches, leave it
-alone. Netlify calls the same build entry
-point.
+alone.
+
+Netlify runs `npm run build` in production. Deploy previews and branch deploys
+use `npm run build:preview` with Hugo's `staging` environment so pages request
+`noindex, nofollow`. Only deploy previews include drafts. The theme warns when
+it disables production features, so only the production build fails on warnings.
 
 hvm looks up Hugo releases through the GitHub API, which allows 60 anonymous
 requests an hour. CI passes the workflow token as `HVM_GITHUB_TOKEN`; set the

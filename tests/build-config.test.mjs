@@ -1,6 +1,23 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { pagefindSearches, takeOption } from '../scripts/tools.mjs';
+
+test('Netlify previews use staging and only pull requests include drafts', () => {
+  const netlify = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
+  const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const commands = Object.fromEntries([...netlify.matchAll(/\[context\.([\w-]+)\]\s+command\s*=\s*"([^"]+)"/g)]
+    .map(([, context, command]) => [context, command]));
+
+  assert.equal(commands.production, 'npm run build -- --baseURL ${URL}');
+  assert.equal(commands['deploy-preview'], 'npm run build:preview -- --baseURL ${DEPLOY_PRIME_URL} --buildDrafts');
+  assert.equal(commands['branch-deploy'], 'npm run build:preview -- --baseURL ${DEPLOY_PRIME_URL}');
+  assert.match(scripts.build, /--environment production\b/);
+  assert.match(scripts.build, /--panicOnWarning\b/);
+  assert.match(scripts['build:preview'], /--environment staging\b/);
+  // The theme warns about disabled production features outside production.
+  assert.doesNotMatch(scripts['build:preview'], /--panicOnWarning|--buildDrafts/);
+});
 
 test('a language may select Pagefind while inheriting enabled and bundle path', () => {
   const searches = pagefindSearches({
