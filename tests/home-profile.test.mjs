@@ -11,10 +11,10 @@ const widthsOf = tag => (attribute(tag, 'srcset') ?? '').split(', ').filter(Bool
 const profile = html => html.match(/<div class="?home-profile"?>(.*?)<\/div>\s*(?:<div class="?summary|<\/div>|<article)/s)?.[1] ?? html;
 const avatar = html => profile(html).match(/<div class="?home-avatar"?>.*?(<img[^>]*>)/s)?.[1];
 
-// WebP copies need the extended edition of Hugo before 0.153.0; without them, img.html keeps the original.
-const encodesWebP = version => {
+// plugin/img.html keeps PNG files as they are before Hugo 0.155.0, so the PNG avatar only gets copies from then on.
+const resizesPng = version => {
   const [major, minor] = version.match(/v(\d+)\.(\d+)\./).slice(1).map(Number);
-  return version.includes('+extended') || major > 0 || minor >= 153;
+  return major > 0 || minor >= 155;
 };
 
 const variants = {
@@ -63,7 +63,7 @@ test('home profile: disclaimer paragraph, avatar alt text and widths', async () 
       assert.ok(tag, `${variant}: no avatar`);
       // The profile title as plain text, not the file name.
       assert.equal(attribute(tag, 'alt'), 'Jane Doe &amp; Co', `${variant}: alt`);
-      if (encodesWebP(version)) {
+      if (resizesPng(version)) {
         assert.deepEqual(widthsOf(tag), widths, `${variant}: srcset`);
         assert.equal(attribute(tag, 'sizes'), sizes, `${variant}: sizes`);
       }
