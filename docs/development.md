@@ -189,7 +189,8 @@ themes directory and as a Hugo Module.
 
 Review and commit the changes together. After merging, check out the merged
 commit on `master` and run `node scripts/release.mjs vX.Y.Z` again **before
-pushing the tag**. The repository protects tags against deletion and updates.
+pushing the tag**. The repository protects tags against deletion and force
+pushes. Moving an existing tag does not trigger publication.
 If a pushed tag fails validation because its files are wrong, correct them
 in a new release commit and use the next patch version.
 
@@ -218,8 +219,9 @@ the commit on `release`, the rendered footer, the prebuilt CSS and the post.
 These downloads run separately from `npm test`. The Released installation
 workflow runs on stable release publication, weekly, on demand and on pull
 requests changing the test, workflow, build tools or English installation guide.
-On publication it allows up to five minutes for the `release` branch to catch
-up with the latest stable tag, even on reruns of older releases. Scheduled
+The Release workflow calls it directly after updating `release` to the latest
+stable tag. For releases published manually, the release event starts the
+tests and allows up to five minutes for the branch to catch up. Scheduled
 and pull request runs use the guide and pinned Hugo
 from the checkout, so they can flag incompatibilities with the published theme
 before the next release.

@@ -5,7 +5,7 @@ on:
     tags: [ "v[0-9]+.[0-9]+.[0-9]+" ]
 
 permissions:
-  contents: write
+  contents: read
 
 # Each tag needs its own release. Keep pending tags and serialize branch updates.
 concurrency:
@@ -15,6 +15,10 @@ concurrency:
 jobs:
   publish:
     if: github.event.created
+    permissions:
+      contents: write
+    outputs:
+      latest: ${{ steps.publish.outputs.latest }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,6 +44,7 @@ jobs:
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
             node scripts/release.mjs "$GITHUB_REF_NAME" --check-releases > "$RUNNER_TEMP/notes.md"
       - name: Publish the GitHub Release and fast-forward the documentation branch
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           PREVIOUS: ${{ steps.release.outputs.previous }}
@@ -76,4 +81,12 @@ jobs:
 
           if [[ "$latest" == true ]]; then
             git push origin HEAD:refs/heads/release
+            echo "latest=true" >> "$GITHUB_OUTPUT"
           fi
+
+  # Releases created with GITHUB_TOKEN do not trigger release: published.
+  # Test the public installation paths only once the branch is in place.
+  install:
+    needs: publish
+    if: needs.publish.outputs.latest == 'true'
+    uses: ./.github/workflows/released-installation.yml
