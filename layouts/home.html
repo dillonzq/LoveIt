@@ -24,8 +24,15 @@
 
         {{- /* Posts */ -}}
         {{- with or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
-            {{- range $index, $page := .Pages -}}
-                {{- $page.Store.Set "loveit.summaryEager" (eq $index 0) -}}
+            {{- /* The first featured image of each page is the largest element of its first screen: summary.html loads it eagerly. */ -}}
+            {{- $eager := true -}}
+            {{- range .Pages -}}
+                {{- $params := .Params | merge $.Site.Params.page -}}
+                {{- $image := or $params.featuredimagepreview $params.featuredimage (.Resources.GetMatch "featured-image") (.Resources.GetMatch "featured-image-preview") -}}
+                {{- .Store.Set "loveit.summaryEager" (and $eager (ne $image nil)) -}}
+                {{- if $image -}}
+                    {{- $eager = false -}}
+                {{- end -}}
                 {{- .Render "summary" -}}
             {{- end -}}
             {{- partial "paginator.html" $ -}}
