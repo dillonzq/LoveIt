@@ -112,6 +112,12 @@ Keep this\\
 line break.`);
 });
 
+test('indented blockquotes separate warnings from prose and join continuations at the same depth', t => {
+  const example = 'Read first.\n  > [!WARNING]\n  > Back up\n   > settings.\n > > Nested\n>> quote.\n\nAfter.';
+  const dir = fixture(t, { 'CHANGELOG.md': changelog.replace('Update your settings.', example) });
+  assert.ok(release(dir, tag).notes.includes('Read first.\n  > [!WARNING]\n  > Back up settings.\n > > Nested quote.\n\nAfter.'));
+});
+
 test('keeps indented examples intact, including at the start of the notes', t => {
   const example = '    first()\n    second()\n\nAn example\nusing tabs\n\n\tthird()\n\tfourth()';
   const dir = fixture(t, { 'CHANGELOG.md': changelog.replace('Hugo requirements are unchanged.', example) });
@@ -174,6 +180,8 @@ test('stale generated files and bug report examples block release', t => {
 
 test('the first dated entry and both comparison links must describe this version', t => {
   for (const invalid of [
+    changelog.replace('## [Unreleased]', '## \\[Unreleased\\]'),
+    changelog.replace('## [0.4.10]', '## \\[0.4.10\\]'),
     changelog.replace('## [0.4.10]', '## [0.4.11]'),
     changelog.replace('2026-12-15', 'TBD'),
     changelog.replace(/Hugo[^]*?(?=## \[0.4.9\])/, ''),

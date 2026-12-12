@@ -9,15 +9,19 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const repository = 'https://github.com/dillonzq/LoveIt';
 const stable = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 
+function blockquote(line) {
+  const prefix = line.match(/^(?: {0,3}>[ \t]?)*/)[0];
+  return { depth: prefix.split('>').length - 1, content: line.slice(prefix.length) };
+}
+
 // Keep each fenced block together so example headings and reference links
 // cannot be mistaken for release metadata or section boundaries.
 function markdownLines(changelog) {
   const lines = [];
   let fence;
   for (const line of changelog.split('\n')) {
-    const quote = line.match(/^(?: {0,3}>[ \t]?)*/)[0];
-    const depth = quote.split('>').length - 1;
-    const marker = line.slice(quote.length).match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    const { depth, content } = blockquote(line);
+    const marker = content.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     // Leaving a blockquote also closes any open fence inside it.
     if (fence && depth < fence.depth) fence = undefined;
     if (fence) {
@@ -38,24 +42,24 @@ function markdownLines(changelog) {
 // list continuations in the overview, keeping Markdown block boundaries.
 function overview(entry) {
   const lines = [];
-  let paragraph;
+  let paragraphDepth;
   for (const line of entry) {
-    if (line.includes('\n') || /^(?: {4}|\t)/.test(line)) {
+    const { depth, content } = blockquote(line);
+    if (line.includes('\n') || /^(?: {4}|\t)/.test(content)) {
       lines.push(line);
-      paragraph = undefined;
+      paragraphDepth = undefined;
       continue;
     }
     if (/^### (?:Added|Changed|Deprecated|Removed|Fixed|Security)\s*$/.test(line)) break;
 
-    const quote = line.match(/^(?:> *)+/)?.[0] ?? '';
-    const text = line.slice(quote.length).trim();
+    const text = content.trim();
     const block = !text || /^(?:#{1,6} |\[![A-Z]+\]$|\||---+$)/.test(text);
-    if (!block && paragraph === quote && !/^(?:[-*+]|\d+[.)])\s/.test(text)) {
+    if (!block && paragraphDepth === depth && !/^(?:[-*+]|\d+[.)])\s/.test(text)) {
       lines[lines.length - 1] += ' ' + text;
     } else {
       lines.push(line);
     }
-    paragraph = block || /(?: {2}|\\)$/.test(line) ? undefined : quote;
+    paragraphDepth = block || /(?: {2}|\\)$/.test(line) ? undefined : depth;
   }
   return lines.join('\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd();
 }
@@ -77,17 +81,19 @@ export function release(directory, tag) {
 
   const lines = markdownLines(read('CHANGELOG.md'));
   const entries = [];
+  // The heading labels double as reference links to the comparisons below.
+  // Escaping the brackets would turn those links into plain text.
   for (const line of lines) {
     if (line.startsWith('## [')) entries.push([line]);
     else entries.at(-1)?.push(line);
   }
   const [pending, latest, prior] = entries;
   if (pending?.[0] !== '## [Unreleased]') throw new Error('Expected ## [Unreleased] first in CHANGELOG.md');
-  if (tag !== undefined && pending.slice(1).some(line => line.trim())) throw new Error('Unreleased must be empty when tagging');
   const heading = latest?.[0].match(/^## \[([\d.]+)\] - (\d{4}-\d{2}-\d{2})$/);
   if (heading?.[1] !== version || !latest.slice(1).some(line => line.trim())) {
     throw new Error(`Expected a nonempty ## [${version}] - YYYY-MM-DD entry after Unreleased in CHANGELOG.md`);
   }
+  if (tag !== undefined && pending.slice(1).some(line => line.trim())) throw new Error('Unreleased must be empty when tagging');
   const previous = prior?.[0].match(/^## \[([\d.]+)\] - /)?.[1];
   if (!stable.test(previous) || previous.localeCompare(version, 'en', { numeric: true }) >= 0) {
     throw new Error('Expected a lower previous version in CHANGELOG.md');
