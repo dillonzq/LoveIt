@@ -1059,8 +1059,8 @@ test('first-screen avatar loads directly and scroll bursts share a frame', async
   await expect(avatar).not.toHaveAttribute('src', /loading\.svg/);
   if (readsPngOrientation) {
     await expect(avatar).toHaveAttribute('sizes', '6rem');
-    // The largest width (480) caps the copies, and the src is the widest copy.
-    await expect(avatar).toHaveAttribute('srcset', /\.webp 320w, (\S+\.webp) 480w$/);
+    // The largest width (288, 3x of 6rem) caps the copies, and the src is the widest copy.
+    await expect(avatar).toHaveAttribute('srcset', /\.webp 192w, (\S+\.webp) 288w$/);
     const srcset = await avatar.getAttribute('srcset');
     await expect(avatar).toHaveAttribute('src', srcset.split(', ').at(-1).split(' ')[0]);
   } else {

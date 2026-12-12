@@ -5,8 +5,11 @@
         {{- $avatar = md5 . | printf "https://www.gravatar.com/avatar/%v?s=240&d=mp" -}}
     {{- end -}}
     {{- if $avatar -}}
+        {{- /* The avatar is 6rem wide above the posts, else 8rem: copies for 1x, 2x and 3x screens. */ -}}
         {{- $sizes := cond (ne .Site.Params.home.posts.enable false) "6rem" "8rem" -}}
-        {{- $image := dict "Src" $avatar "Resources" .Resources "Eager" true "Sizes" $sizes "Widths" (slice 160 320 480) -}}
+        {{- $widths := cond (eq $sizes "6rem") (slice 96 192 288) (slice 128 256 384) -}}
+        {{- $alt := $profile.title | default .Site.Title | plainify | htmlUnescape -}}
+        {{- $image := dict "Src" $avatar "Alt" $alt "Resources" .Resources "Eager" true "Sizes" $sizes "Widths" $widths -}}
         <div class="home-avatar">
             {{- $menus := $.Site.Menus.main | default slice -}}
             {{- with index $menus 0 -}}
@@ -56,8 +59,8 @@
     {{- end -}}
 
     {{- with $profile.disclaimer -}}
-        <h3 class="home-disclaimer">
+        <p class="home-disclaimer">
             {{- . | safeHTML -}}
-        </h3>
+        </p>
     {{- end -}}
 </div>
