@@ -1,6 +1,7 @@
 name: Released installation
 
 on:
+  workflow_call:
   release:
     types: [published]
   schedule:

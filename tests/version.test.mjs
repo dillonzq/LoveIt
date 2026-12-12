@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
+import { release } from '../scripts/release.mjs';
 import { partial, render } from '../scripts/version.mjs';
 
 // package.json is the source of the theme version; the partial is generated from it.
@@ -18,13 +19,8 @@ function files(directory) {
     .map(entry => path.join(entry.parentPath, entry.name));
 }
 
-test('package-lock.json and the generated partial match the package.json version', () => {
-  const lock = readJSON(root, 'package-lock.json');
-  assert.equal(lock.version, version);
-  assert.equal(lock.packages[''].version, version);
-  // Line endings may follow the checkout's core.autocrlf setting.
-  const generated = readFileSync(path.join(root, partial), 'utf8').replaceAll('\r\n', '\n');
-  assert.equal(generated, render(version), `${partial} is stale: run "npm run version"`);
+test('release metadata matches the package.json version', () => {
+  release(root);
 });
 
 test('templates do not hardcode the theme version', () => {

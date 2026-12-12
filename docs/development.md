@@ -170,20 +170,39 @@ npm version <version> --no-git-tag-version
 ```
 
 This updates `package.json` and `package-lock.json`, and npm's `version`
-script regenerates the partial. Review and commit the three files, then tag
-the release (`v<version>`) once that commit is merged. If your npm
-configuration sets `ignore-scripts`, add `--ignore-scripts=false`.
+script regenerates the partial. If your npm configuration sets
+`ignore-scripts`, add `--ignore-scripts=false`.
 
-Tag a commit on `master`. Pushing the tag runs the Release branch workflow
-(`.github/workflows/release-branch.yml`), which fast-forwards the `release`
-branch to the newest release tag on `master`. Netlify publishes hugoloveit.com from `release`, so the
-documentation site describes the latest release, while `master` is only a
-branch deploy. Do not push to `release` by hand.
+Update the theme version example in `.github/ISSUE_TEMPLATE/bug-report.md`.
+In `CHANGELOG.md`, move the pending entries under `## [X.Y.Z] - YYYY-MM-DD`,
+leaving `## [Unreleased]` empty. Update the comparison links at the bottom
+for both headings. Start the release entry with an overview and, where
+useful, `### Before You Upgrade` and `### Highlights`. Use inline links here.
+Everything before the first standard section (Added, Changed, Deprecated,
+Removed, Fixed or Security) appears on GitHub with a link to the full entry.
 
-`npm test` fails when `package-lock.json` or the partial does not match
-`package.json` (run `npm run version` to regenerate the partial), and checks
-that the documented command changes the version in the footer of sites using
-the theme from a themes directory and as a Hugo Module.
+Run `node scripts/release.mjs vX.Y.Z` to validate the tag and preview that
+part of the release notes locally. This command does not publish anything.
+The same version checks run in `npm test`, which allows work under Unreleased
+between releases. It also checks the footer of sites using the theme from a
+themes directory and as a Hugo Module.
+
+Review and commit the changes together. After merging, check out the merged
+commit on `master` and run `node scripts/release.mjs vX.Y.Z` again **before
+pushing the tag**. The repository protects tags against deletion and force
+pushes. Moving an existing tag does not trigger publication.
+If a pushed tag fails validation because its files are wrong, correct them
+in a new release commit and use the next patch version.
+
+Push the stable tag (`vX.Y.Z`) on its own. The Release workflow
+(`.github/workflows/release-branch.yml`) validates the tagged commit, creates
+the GitHub Release with GitHub's generated notes since the preceding tag,
+then fast-forwards `release`. Netlify publishes hugoloveit.com from that
+branch. Do not push to it by hand.
+
+If the branch update fails after publication, rerun the workflow. It keeps
+an existing published release and never moves the branch backwards. Resolve
+any draft or prerelease for that tag on GitHub before retrying.
 
 ### Testing the published release
 
@@ -200,8 +219,9 @@ the commit on `release`, the rendered footer, the prebuilt CSS and the post.
 These downloads run separately from `npm test`. The Released installation
 workflow runs on stable release publication, weekly, on demand and on pull
 requests changing the test, workflow, build tools or English installation guide.
-On publication it allows up to five minutes for the `release` branch to catch
-up with the latest stable tag, even on reruns of older releases. Scheduled
+The Release workflow calls it directly after updating `release` to the latest
+stable tag. For releases published manually, the release event starts the
+tests and allows up to five minutes for the branch to catch up. Scheduled
 and pull request runs use the guide and pinned Hugo
 from the checkout, so they can flag incompatibilities with the published theme
 before the next release.
