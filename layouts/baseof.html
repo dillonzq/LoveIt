@@ -1,4 +1,7 @@
 {{- partial "init.html" . -}}
+{{- /* A failed render in hugo server may have skipped the cleanup at the end. */ -}}
+{{- .Scratch.Delete "loveit.pager" -}}
+{{- .Scratch.Delete "loveit.pagerURL" -}}
 {{- /* Hugo caches the first pagination call. Let the list layout choose the pages before rendering the head. */ -}}
 {{- block "paginate" . }}{{ end -}}
 {{- with .Scratch.Get "loveit.pager" -}}

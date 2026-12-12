@@ -135,6 +135,21 @@ test('a site layout can paginate a different collection in its content block', (
   checkHead(read('index.html'), base, [['en', base], ['x-default', base], ['zh-cn', base + 'zh-cn/']]);
 });
 
+test('a rebuild ignores pager state left by an interrupted render', () => {
+  const init = readFileSync(path.join(root, 'layouts/_partials/init.html'), 'utf8');
+  const read = build({}, {
+    ...posts,
+    // Simulate a render that failed before the base template could clean up.
+    'layouts/_partials/init.html': init + `{{ .Scratch.Set "loveit.pager" (dict "PageNumber" 2 "URL" "/blog/p/2/") }}
+      {{ .Scratch.Set "loveit.pagerURL" "https://example.org/blog/p/2/" }}`,
+  });
+  const base = 'https://example.org/blog/';
+  for (const list of ['', 'tags/']) {
+    checkHead(read(list + 'index.html'), base + list,
+      [['en', base + list], ['x-default', base + list], ['zh-cn', base + 'zh-cn/' + list]]);
+  }
+});
+
 test('a layout for a second HTML output does not inherit the last pager of the first output', () => {
   const read = build({ outputs: { home: ['html', 'amp'], section: ['html', 'amp'] } }, {
     ...posts,
