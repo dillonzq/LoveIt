@@ -1,0 +1,50 @@
+{{- /* The sources of one directive of a Content-Security-Policy map: params.security.contentSecurityPolicy */ -}}
+{{- /* of the site, or security.contentSecurityPolicy in the front matter of a page. A directive is a list of */ -}}
+{{- /* sources, or true for a directive without sources (upgrade-insecure-requests); false leaves a directive */ -}}
+{{- /* of the site out (a language can drop a directive of the site, the maps are merged). */ -}}
+{{- /* Returns {name, sources: [...], set: bool, error: string}; set is false for false and for an invalid directive. */ -}}
+{{- $name := lower .name -}}
+{{- $value := .value -}}
+{{- $sources := slice -}}
+{{- $set := true -}}
+{{- $error := "" -}}
+{{- /* HTML tells browsers to drop these from a policy of a meta tag. */ -}}
+{{- $headerOnly := slice "frame-ancestors" "report-uri" "sandbox" -}}
+{{- $directives := slice
+    "base-uri" "block-all-mixed-content" "child-src" "connect-src" "default-src" "fenced-frame-src" "font-src"
+    "form-action" "frame-src" "img-src" "manifest-src" "media-src" "object-src" "report-to"
+    "require-trusted-types-for" "script-src" "script-src-attr" "script-src-elem"
+    "style-src" "style-src-attr" "style-src-elem" "trusted-types" "upgrade-insecure-requests" "webrtc" "worker-src"
+-}}
+{{- if in $headerOnly $name -}}
+    {{- $set = false -}}
+    {{- $error = "cannot be set in a meta tag: browsers ignore it there. Send it in a Content-Security-Policy header" -}}
+{{- else if not (in $directives $name) -}}
+    {{- $set = false -}}
+    {{- $error = "is not a Content-Security-Policy directive" -}}
+{{- else if eq (printf "%T" $value) "bool" -}}
+    {{- $set = $value -}}
+{{- else if and (reflect.IsSlice $value) (gt (len $value) 0) -}}
+    {{- range $value -}}
+        {{- $source := "" -}}
+        {{- if eq (printf "%T" .) "string" -}}
+            {{- $source = strings.TrimSpace . -}}
+        {{- end -}}
+        {{- /* One source per entry, without ; or , (they separate directives and policies). A quote is */ -}}
+        {{- /* allowed around a keyword such as 'self', and in the path of a host source, where a URL may have one. */ -}}
+        {{- $keyword := findRE `^'[^']+'$` $source -}}
+        {{- $beforePath := replaceRE `^[a-zA-Z][a-zA-Z0-9+.-]*://` "" $source | replaceRE `/.*$` "" -}}
+        {{- if or (not $source) (findRE `[\s;,]` $source) (and (not $keyword) (findRE `'` $beforePath)) -}}
+            {{- $set = false -}}
+        {{- else -}}
+            {{- $sources = $sources | append $source -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not $set -}}
+        {{- $error = printf "%q is not a list of Content-Security-Policy sources, one source per entry, such as [\"'self'\", \"https://example.com\"]" (printf "%v" $value) -}}
+    {{- end -}}
+{{- else -}}
+    {{- $set = false -}}
+    {{- $error = printf "%q must be a list of sources, such as [\"'self'\", \"https://example.com\"], or true for a directive without sources" (printf "%v" $value) -}}
+{{- end -}}
+{{- return dict "name" $name "sources" (cond $set $sources slice) "set" $set "error" $error -}}

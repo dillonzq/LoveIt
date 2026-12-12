@@ -1,0 +1,30 @@
+{{- /* The Content-Security-Policy of the site (cached per site): params.security.contentSecurityPolicy is */ -}}
+{{- /* a policy string, used as it is, or a map of directives, which pages can extend. */ -}}
+{{- /* Returns {policy: string, directives: map or nil}. A mistake in the map fails the build: */ -}}
+{{- /* leaving out a directive the site set, such as default-src, would allow more than the site wants. */ -}}
+{{- $value := "" -}}
+{{- if reflect.IsMap .Params.security -}}
+    {{- $value = index .Params.security "contentSecurityPolicy" -}}
+{{- end -}}
+{{- $policy := "" -}}
+{{- $directives := newScratch -}}
+{{- if eq (printf "%T" $value) "string" -}}
+    {{- $policy = strings.TrimSpace $value -}}
+{{- else if reflect.IsMap $value -}}
+    {{- range $name, $sources := $value -}}
+        {{- $result := partial "function/csp-sources.html" (dict "name" $name "value" $sources) -}}
+        {{- if $result.set -}}
+            {{- $directives.SetInMap "csp" $result.name $result.sources -}}
+        {{- else if hasPrefix $result.error "cannot be set in a meta tag" -}}
+            {{- warnidf "loveit-csp-header-only" "params.security.contentSecurityPolicy.%s %s. It is left out." $name $result.error -}}
+        {{- else if $result.error -}}
+            {{- errorf "params.security.contentSecurityPolicy.%s %s." $name $result.error -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if and (gt (len $value) 0) (not ($directives.Get "csp")) -}}
+        {{- errorf "params.security.contentSecurityPolicy has no directive that a meta tag can set, so the pages would have no Content-Security-Policy." -}}
+    {{- end -}}
+{{- else if $value -}}
+    {{- errorf "params.security.contentSecurityPolicy must be a policy string, such as \"default-src 'self'\", or a map of directives, such as script-src = [\"'self'\"]." -}}
+{{- end -}}
+{{- return dict "policy" $policy "directives" ($directives.Get "csp") -}}

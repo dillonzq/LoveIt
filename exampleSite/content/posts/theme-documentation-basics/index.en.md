@@ -897,6 +897,8 @@ enableEmoji = true
   [params.security]
     # Content-Security-Policy meta tag, for when HTTP headers cannot be set
     # https://content-security-policy.com/examples/meta/
+    # {{< version 0.4.4 changed >}} a policy string, or a map of directives that a page can extend,
+    # see "Content-Security-Policy" below
     contentSecurityPolicy = ""
     # {{< version 0.4.2 >}} referrer policy of the <meta name="referrer"> tag
     # set "no-referrer" to send no Referer header at all
@@ -1375,6 +1377,41 @@ With `enableRobotsTXT = true`, `robots.txt` allows all crawlers.
 In the `production` environment it also links the sitemap at the `baseURL`, named after the `filename` of the [sitemap configuration](https://gohugo.io/configuration/sitemap/) (`sitemap.xml` by default).
 Crawlers only read `robots.txt` at the root of a host: when the `baseURL` has a path, such as `https://example.org/project/`, put the rules and the `Sitemap` line in the `robots.txt` at the root of the host instead.
 To add your own rules, or to drop the `Sitemap` line when you turn off the sitemap, copy `layouts/robots.txt` of the theme to `layouts/robots.txt` in your project and edit it.
+
+### 3.6 Content-Security-Policy {#csp}
+
+{{< version 0.4.4 >}}
+
+When your host cannot send a `Content-Security-Policy` header, the theme can write the policy into a [meta tag](https://content-security-policy.com/examples/meta/) of every page.
+A string in `contentSecurityPolicy` of `[params.security]` is one policy for the whole site.
+Some pages need more than the others, such as a page with a WebAssembly demo that needs `'wasm-unsafe-eval'`, or a page that calls an API.
+To allow that only on those pages, set `contentSecurityPolicy` to a map of directives instead, and add sources to them in the front matter of a page:
+
+```toml
+[params.security.contentSecurityPolicy]
+  default-src = ["'self'"]
+  script-src = ["'self'", "'unsafe-inline'"]
+  upgrade-insecure-requests = true
+```
+
+```yaml
+security:
+  contentSecurityPolicy:
+    script-src: ["'wasm-unsafe-eval'"]
+    connect-src: ["'self'", "https://api.example.com"]
+```
+
+The page then has `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`, and every other page the policy of the site.
+
+* A directive is a list of sources, one source per entry, or `true` for a directive without sources, such as `upgrade-insecure-requests`. `false` leaves a directive out, for example in the configuration of one language, which Hugo merges with the map of the site. Leaving out a directive can allow more: without `object-src 'none'`, the browser uses `default-src` for it.
+* A page can only add sources and directives, not remove a directive or replace the policy. A string, `false` or an invalid directive in the front matter warns and is ignored, so the page keeps the policy of the site.
+* A directive that a page adds and the site does not set replaces its fallback on that page, as in any policy: without `connect-src`, the browser uses `default-src` for it, and with it, only its own sources. List every source the page needs, such as `'self'` in the example. `'none'` is dropped once a directive has another source.
+* An unknown directive (such as `default_src`) or invalid sources in the configuration of the site fail the build: leaving out a directive could allow more than you want.
+* A meta tag cannot set `frame-ancestors`, `report-uri` or `sandbox`, and browsers ignore them there. The theme warns and leaves them out; send them in a header if you need them.
+* `hugo server` adds the WebSocket of its live reload to `connect-src`, with any port (such as `ws://localhost:*`), so that `--liveReloadPort` works too. Without `connect-src`, it adds `connect-src` with the sources of `default-src` and the WebSocket. This needs a map of directives: a policy string is used as it is, so allow the WebSocket there yourself if your browser needs it.
+
+A meta tag can only make the policy stricter. When your host also sends a `Content-Security-Policy` header, the browser enforces both, and a page cannot allow anything that the header blocks.
+The policy must allow what the theme and your configuration load, such as the scripts and styles of a CDN, analytics and comment systems.
 
 ## 4 Multilingual and i18n
 
