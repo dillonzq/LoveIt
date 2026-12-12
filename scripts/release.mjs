@@ -15,13 +15,20 @@ function markdownLines(changelog) {
   const lines = [];
   let fence;
   for (const line of changelog.split('\n')) {
-    const marker = line.match(/^ {0,3}(?:> *)?(`{3,}|~{3,})(.*)$/);
+    const quote = line.match(/^(?: {0,3}>[ \t]?)*/)[0];
+    const depth = quote.split('>').length - 1;
+    const marker = line.slice(quote.length).match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    // Leaving a blockquote also closes any open fence inside it.
+    if (fence && depth < fence.depth) fence = undefined;
     if (fence) {
       lines[lines.length - 1] += '\n' + line;
-      if (marker?.[1].startsWith(fence) && !marker[2].trim()) fence = undefined;
+      if (depth === fence.depth && marker?.[1].startsWith(fence.delimiter) && !marker[2].trim()) fence = undefined;
     } else {
       lines.push(line);
-      fence = marker?.[1];
+      // A backtick in the info string rules out a backtick fence.
+      if (marker && !(marker[1].startsWith('`') && marker[2].includes('`'))) {
+        fence = { depth, delimiter: marker[1] };
+      }
     }
   }
   return lines;

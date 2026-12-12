@@ -129,6 +129,27 @@ test('fenced headings and comparison links are examples, not release metadata', 
   }
 });
 
+test('a standalone inline code span does not swallow the next release', t => {
+  const example = '```npm run build```';
+  const dir = fixture(t, { 'CHANGELOG.md': changelog.replace('Update your settings.', example) });
+  const { notes, previous } = release(dir, tag);
+  assert.equal(previous, 'v0.4.9');
+  assert.ok(notes.includes(example + '\n\n### Highlights'));
+});
+
+test('a fence ends with its quote, while quoted markers inside plain fences are literal', t => {
+  for (const example of [
+    '> ```sh\n> echo hi',
+    '> > ~~~sh\n> > echo hi\n> Outside the nested quote.',
+    '```md\n> ```\n## [example]\n```',
+  ]) {
+    const dir = fixture(t, { 'CHANGELOG.md': changelog.replace('Update your settings.', example) });
+    const { notes, previous } = release(dir, tag);
+    assert.equal(previous, 'v0.4.9');
+    assert.ok(notes.includes(example + '\n\n### Highlights'));
+  }
+});
+
 test('development may have pending entries, a release tag may not', t => {
   const dir = fixture(t, { 'CHANGELOG.md': changelog.replace('[Unreleased]', '[Unreleased]\n\n### Fixed\n\n- Pending.') });
   assert.doesNotMatch(release(dir).notes, /Pending/);
