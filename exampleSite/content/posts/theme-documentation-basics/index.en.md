@@ -1386,7 +1386,10 @@ If the set includes a version in `defaultContentLanguage`, the `x-default` link 
 
 On the home page and in section, tag and category lists, each page has its own canonical URL and `og:url`.
 Only the first page includes `hreflang` links because the same page number in different languages can list different posts.
+
 If you override a list layout, keep its `paginate` block so Hugo knows the page number when it renders the `<head>`.
+Hugo caches the first call to `.Paginate`. To change the collection or page size, replace the theme's call inside that block, for example with `{{ .Scratch.Set "loveit.pager" (.Paginate .Site.RegularPages 10) }}`.
+In the `content` block, reuse the pager with `.Scratch.Get "loveit.pager"`.
 If you override `layouts/baseof.html`, keep the `paginate` block, the URL calculation that follows it and the cleanup at both ends of the template.
 
 ![Language Switch](language-switch.gif "Language Switch")
