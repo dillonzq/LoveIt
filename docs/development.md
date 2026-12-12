@@ -183,8 +183,13 @@ The same version checks run in `npm test`, which allows work under Unreleased
 between releases. It also checks the footer of sites using the theme from a
 themes directory and as a Hugo Module.
 
-Review and commit the changes together. Once merged, tag that commit on
-`master` and push the stable tag (`vX.Y.Z`) on its own. The Release workflow
+Review and commit the changes together. After merging, check out the merged
+commit on `master` and run `node scripts/release.mjs vX.Y.Z` again **before
+pushing the tag**. The repository protects tags against deletion and updates.
+If a pushed tag fails validation because its files are wrong, correct them
+in a new release commit and use the next patch version.
+
+Push the stable tag (`vX.Y.Z`) on its own. The Release workflow
 (`.github/workflows/release-branch.yml`) validates the tagged commit, creates
 the GitHub Release with GitHub's generated notes since the preceding tag,
 then fast-forwards `release`. Netlify publishes hugoloveit.com from that

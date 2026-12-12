@@ -69,6 +69,49 @@ A faster build.
 [Full changelog](https://github.com/dillonzq/LoveIt/blob/v0.4.10/CHANGELOG.md#0410---2026-12-15)`);
 });
 
+test('unwraps prose and list continuations while preserving Markdown blocks', t => {
+  const example = `Hugo requirements
+are unchanged.
+
+> [!IMPORTANT]
+> Export your
+> comments.
+
+### Before You Upgrade
+- First
+  item.
+- Second item.
+
+~~~sh
+## Example
+echo one
+echo two
+### Added
+~~~
+
+Keep this\\
+line break.`;
+  const dir = fixture(t, { 'CHANGELOG.md': changelog.replace(/Hugo[^]*?(?=### Fixed)/, example + '\n\n') });
+  assert.equal(release(dir, tag).notes.split('\n\n[Full changelog]')[0], `Hugo requirements are unchanged.
+
+> [!IMPORTANT]
+> Export your comments.
+
+### Before You Upgrade
+- First item.
+- Second item.
+
+~~~sh
+## Example
+echo one
+echo two
+### Added
+~~~
+
+Keep this\\
+line break.`);
+});
+
 test('development may have pending entries, a release tag may not', t => {
   const dir = fixture(t, { 'CHANGELOG.md': changelog.replace('[Unreleased]', '[Unreleased]\n\n### Fixed\n\n- Pending.') });
   assert.doesNotMatch(release(dir).notes, /Pending/);

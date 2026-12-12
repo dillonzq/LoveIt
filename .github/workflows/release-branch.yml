@@ -45,7 +45,9 @@ jobs:
           git merge-base --is-ancestor "refs/tags/$PREVIOUS^{commit}" HEAD
           current=$(git show origin/release:package.json | jq -er '.version')
           latest=false
-          if ! git merge-base --is-ancestor HEAD origin/release; then
+          if [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/release)" ]]; then
+            latest=true
+          elif ! git merge-base --is-ancestor HEAD origin/release; then
             git merge-base --is-ancestor origin/release HEAD
             if [[ "$tag" == "v$current" ]] || ! printf '%s\n' "v$current" "$tag" | sort -V -C; then
               echo "::error::$tag must be newer than v$current on the release branch"

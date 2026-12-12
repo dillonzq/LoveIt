@@ -9,6 +9,36 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const repository = 'https://github.com/dillonzq/LoveIt';
 const stable = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 
+// GitHub Releases render single newlines as line breaks. Unwrap prose and
+// list continuations in the overview, keeping Markdown block boundaries.
+function overview(entry) {
+  const lines = [];
+  let fence;
+  let paragraph;
+  for (const line of entry.split('\n')) {
+    const marker = line.match(/^ *(?:> *)?(`{3,}|~{3,})/)?.[1];
+    if (fence || marker) {
+      lines.push(line);
+      if (!fence) fence = marker;
+      else if (marker?.startsWith(fence) && line.trimEnd().endsWith(marker)) fence = undefined;
+      paragraph = undefined;
+      continue;
+    }
+    if (/^### (?:Added|Changed|Deprecated|Removed|Fixed|Security)\s*$/.test(line)) break;
+
+    const quote = line.match(/^(?:> *)+/)?.[0] ?? '';
+    const text = line.slice(quote.length).trim();
+    const block = !text || /^(?:#{1,6} |\[![A-Z]+\]$|\||---+$)/.test(text);
+    if (!block && paragraph === quote && !/^(?:[-*+]|\d+[.)])\s/.test(text)) {
+      lines[lines.length - 1] += ' ' + text;
+    } else {
+      lines.push(line);
+    }
+    paragraph = block || /(?: {2}|\\)$/.test(line) ? undefined : quote;
+  }
+  return lines.join('\n').trim();
+}
+
 export function release(directory, tag) {
   const read = file => readFileSync(path.join(directory, file), 'utf8').replaceAll('\r\n', '\n');
   const { version } = JSON.parse(read('package.json'));
@@ -25,7 +55,7 @@ export function release(directory, tag) {
   }
 
   const changelog = read('CHANGELOG.md');
-  const [, pending, latest, prior] = changelog.split(/^## /m);
+  const [, pending, latest, prior] = changelog.split(/^## (?=\[)/m);
   if (pending?.split('\n')[0] !== '[Unreleased]') throw new Error('Expected ## [Unreleased] first in CHANGELOG.md');
   if (tag !== undefined && pending.trim() !== '[Unreleased]') throw new Error('Unreleased must be empty when tagging');
   const heading = latest?.match(/^\[([\d.]+)\] - (\d{4}-\d{2}-\d{2})\n/);
@@ -46,13 +76,13 @@ export function release(directory, tag) {
 
   // Keep the overview and any upgrade notes and highlights. Detailed entries
   // (including their reference links) stay in the tagged changelog.
-  const summary = latest.slice(heading[0].length).split(/^### (?:Added|Changed|Deprecated|Removed|Fixed|Security)$/m)[0].trim();
+  const summary = overview(latest.slice(heading[0].length));
   const anchor = `${version.replaceAll('.', '')}---${heading[2]}`;
   const link = `[Full changelog](${repository}/blob/v${version}/CHANGELOG.md#${anchor})`;
   return { previous: `v${previous}`, notes: [summary, link].filter(Boolean).join('\n\n') };
 }
 
-if (import.meta.main) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { notes, previous } = release(root, process.argv[2]);
   console.log(notes);
   if (process.env.GITHUB_OUTPUT) {
