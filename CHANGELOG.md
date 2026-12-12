@@ -29,7 +29,7 @@ This file starts at 0.4.0. Older releases are described on the
   URL for the canonical link and `og:url`. Only the first page links to
   translations, since the posts on later pages can differ by language.
 - The home page profile disclaimer is a paragraph instead of an `h3`, so the
-  page no longer skips a heading level before the post titles. The avatar
+  page no longer skips a heading level after the profile title. The avatar
   gets the profile title (else the site title) as its alt text instead of
   its file name, and WebP copies at 1x, 2x and 3x of its displayed size.
 

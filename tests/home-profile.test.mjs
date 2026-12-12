@@ -55,7 +55,7 @@ test('home profile: disclaimer paragraph, avatar alt text and widths', async () 
       assert.equal(result.status, 0, `${variant}: ${result.stderr}`);
       const html = readFileSync(path.join(site, 'public/index.html'), 'utf8');
 
-      // The disclaimer is no heading: the post titles below are h2, an h3 before them skipped a level.
+      // The disclaimer is no heading: after the h1 profile title, an h3 skipped a level.
       assert.match(html, /<p class="?home-disclaimer"?>Opinions are <a href="?\/about\/"?>my own<\/a>\.<\/p>/, `${variant}: disclaimer`);
       assert.doesNotMatch(html, /<h\d class="?home-disclaimer/, `${variant}: disclaimer heading`);
 
