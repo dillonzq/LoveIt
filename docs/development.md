@@ -303,18 +303,20 @@ npm run metrics:compare -- --baseline path/to/master/summary.json
 
 `npm run metrics` builds the example site into `build/metrics/site` twice, from
 empty caches and again with them warm, and records the build time Hugo reports.
-It then serves the output locally with brotli (gzip for clients without it)
-and runs Lighthouse CI
-(`lighthouserc.json`, three runs) on the home page and an article twice: with
+It then serves the output locally with brotli (gzip for clients without it),
+runs `@axe-core/playwright` on the home page, an article, the post list,
+the 404 page and the open search dropdown (also warming up Chromium and the
+local server), and runs Lighthouse CI
+(`lighthouserc.json`, seven runs) on the home page and an article twice: with
 Lighthouse's mobile defaults and with its desktop preset
-(`build/metrics/lighthouse-desktop`). It runs `@axe-core/playwright` on the
-home page, an article, the post list,
-the 404 page and the open search dropdown. It also records the size of
+(`build/metrics/lighthouse-desktop`). It also records the size of
 `assets/lib`. `build/metrics/summary.md` and `summary.json` hold the results;
-full Lighthouse reports and axe results sit next to them, and
+full Lighthouse reports and axe results sit next to them,
 `build/metrics/reports` holds a copy of the representative Lighthouse report of
 each page and form factor (`lighthouse-home-mobile.html`, or
-`lighthouse-home-mobile-attempt-N.html` with `LOVEIT_METRICS_ATTEMPT=N`).
+`lighthouse-home-mobile-attempt-N.html` with `LOVEIT_METRICS_ATTEMPT=N`), and
+`build/metrics/pages` holds the static GitHub Pages bundle (`index.html`, the
+four representative HTML reports and `lighthouse/summary.json`).
 Lighthouse and axe use Playwright's Chromium unless `CHROME_PATH` is set;
 `LOVEIT_METRICS_PORT` changes the local port (default 48138).
 
@@ -323,7 +325,9 @@ uploads the reports as an artifact: `metrics` for master, the baseline later
 pull requests use, and `metrics-attempt-N` for attempt N of a pull request run.
 It also uploads each representative Lighthouse report as an unzipped artifact,
 `lighthouse-<page>-<form factor>-attempt-N.html`, which GitHub opens in the
-browser for signed-in users. On a pull request,
+browser for signed-in users. Master push runs also upload
+`lighthouse-pages-attempt-N`, which `.github/workflows/lighthouse-pages.yml`
+publishes to GitHub Pages. On a pull request,
 `npm run metrics:compare` then compares the results with the master baseline
 and the job, and with it `ci-gate`, fails when a value is worse than
 `metrics-budget.json` allows, except in the groups listed under `advisory`.
