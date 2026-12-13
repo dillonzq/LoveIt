@@ -325,9 +325,13 @@ uploads the reports as an artifact: `metrics` for master, the baseline later
 pull requests use, and `metrics-attempt-N` for attempt N of a pull request run.
 It also uploads each representative Lighthouse report as an unzipped artifact,
 `lighthouse-<page>-<form factor>-attempt-N.html`, which GitHub opens in the
-browser for signed-in users. Master push runs also upload
-`lighthouse-pages-attempt-N`, which `.github/workflows/lighthouse-pages.yml`
-publishes to GitHub Pages. On a pull request,
+browser for signed-in users. Master push runs also upload `lighthouse-pages-attempt-N`, which
+`.github/workflows/lighthouse-pages.yml` publishes to GitHub Pages. Before the
+first Pages publish, a maintainer must set **Settings → Pages → Build and
+deployment → Source** to **GitHub Actions** and restrict the `github-pages`
+environment's deployment branch rules to the default branch, then rerun the
+publish workflow (the metrics run and artifact upload themselves do not depend
+on this setup). On a pull request,
 `npm run metrics:compare` then compares the results with the master baseline
 and the job, and with it `ci-gate`, fails when a value is worse than
 `metrics-budget.json` allows, except in the groups listed under `advisory`.

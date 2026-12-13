@@ -287,6 +287,10 @@ export async function verifyPublish({
   if (latest.artifact.id !== expectedArtifactId) {
     return { stale: true, reason: `superseded by artifact ${latest.artifact.id} (attempt ${latest.attempt}) of CI run ${latest.runId} while waiting to deploy` };
   }
+  const currentHeadSha = await headShaOf({ api, repository, defaultBranch });
+  if (currentHeadSha !== expectedRunSha) {
+    return { stale: true, reason: `${defaultBranch} moved from ${expectedRunSha} to ${currentHeadSha} during deploy verification` };
+  }
   return { stale: false, runId: latest.runId, runSha: latest.runSha, artifactId: latest.artifact.id };
 }
 

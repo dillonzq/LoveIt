@@ -379,6 +379,56 @@ test('verifyPublish detects HEAD movement, superseding attempts/runs, and expire
   });
   assert.equal(superseded.stale, true);
   assert.match(superseded.reason, /9002/);
+
+  // Winning attempt's artifact is present with `expired: true` while attempt 1's
+  // artifact is still unexpired: must fail closed instead of approving or rolling back.
+  const expiredWinningApi = makeApi({
+    [`/repos/${REPO}/git/ref/heads/master`]: { object: { sha: SHA_NEW } },
+    [`/repos/${REPO}/actions/workflows/ci.yml/runs?branch=master&event=push&head_sha=${SHA_NEW}&per_page=100&page=1`]: listPage('workflow_runs', [
+      masterRun({ id: 5001, run_attempt: 2 }),
+    ]),
+    [`/repos/${REPO}/actions/runs/5001/attempts/2`]: masterRun({ id: 5001, run_attempt: 2 }),
+    [`/repos/${REPO}/actions/runs/5001/artifacts?per_page=100&page=1`]: listPage('artifacts', [
+      { id: 9001, name: 'lighthouse-pages-attempt-1', expired: false, size_in_bytes: 2048 },
+      { id: 9002, name: 'lighthouse-pages-attempt-2', expired: true, size_in_bytes: 2048 },
+    ]),
+    [`/repos/${REPO}/actions/runs/5001/jobs?filter=all&per_page=100&page=1`]: listPage('jobs', [
+      { name: 'metrics / metrics', run_attempt: 1, status: 'completed', conclusion: 'success', started_at: '2026-12-13T10:00:00Z' },
+      { name: 'metrics / metrics', run_attempt: 2, status: 'completed', conclusion: 'success', started_at: '2026-12-13T11:00:00Z' },
+    ]),
+  });
+  await assert.rejects(
+    () => verifyPublish({
+      api: expiredWinningApi, repository: REPO, defaultBranch: 'master',
+      expectedRunId: 5001, expectedRunSha: SHA_NEW, expectedArtifactId: 9002,
+    }),
+    /no longer has an unexpired/,
+  );
+
+  // HEAD moves while run/artifact lookups are in flight -> final HEAD recheck marks stale.
+  let headChecks = 0;
+  const movedDuringLookupApi = makeApi({
+    [`/repos/${REPO}/git/ref/heads/master`]: () => {
+      headChecks += 1;
+      return { object: { sha: headChecks === 1 ? SHA_NEW : SHA_OLD } };
+    },
+    [`/repos/${REPO}/actions/workflows/ci.yml/runs?branch=master&event=push&head_sha=${SHA_NEW}&per_page=100&page=1`]: listPage('workflow_runs', [
+      masterRun({ id: 5001 }),
+    ]),
+    [`/repos/${REPO}/actions/runs/5001/attempts/1`]: masterRun({ id: 5001 }),
+    [`/repos/${REPO}/actions/runs/5001/artifacts?per_page=100&page=1`]: listPage('artifacts', [
+      { id: 9001, name: 'lighthouse-pages-attempt-1', expired: false, size_in_bytes: 2048 },
+    ]),
+    [`/repos/${REPO}/actions/runs/5001/jobs?filter=all&per_page=100&page=1`]: listPage('jobs', [
+      { name: 'metrics / metrics', run_attempt: 1, status: 'completed', conclusion: 'success', started_at: '2026-12-13T10:00:00Z' },
+    ]),
+  });
+  const movedMidVerify = await verifyPublish({
+    api: movedDuringLookupApi, repository: REPO, defaultBranch: 'master',
+    expectedRunId: 5001, expectedRunSha: SHA_NEW, expectedArtifactId: 9001,
+  });
+  assert.equal(movedMidVerify.stale, true);
+  assert.match(movedMidVerify.reason, /during deploy verification/);
 });
 
 test('extractBundle extracts only EXPECTED_FILES and rejects empty entries', async t => {
