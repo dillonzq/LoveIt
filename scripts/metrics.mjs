@@ -177,7 +177,10 @@ const pagesMeta = {
   runId: process.env.GITHUB_RUN_ID || '',
   generatedAt: `${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC`,
 };
-writeFileSync(path.join(pagesOut, 'index.html'), renderPagesIndex(summary, pagesMeta));
+writeFileSync(path.join(pagesOut, 'index.html'), renderPagesIndex(summary, {
+  ...pagesMeta,
+  logo: readFileSync(path.join(root, 'images/logo/logo.svg'), 'utf8'),
+}));
 writeFileSync(path.join(pagesLighthouse, 'summary.json'), `${JSON.stringify({
   ...summary,
   commit: pagesMeta.sha || null,
