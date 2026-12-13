@@ -10,7 +10,7 @@ import { chromium } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { getHugo, root } from './tools.mjs';
 import { serve } from './serve.mjs';
-import { parseHugoTotal, renderMarkdown, summarizeAxe, summarizeLighthouse } from './metrics-report.mjs';
+import { parseHugoTotal, renderMarkdown, renderPagesIndex, selectRepresentativeRun, summarizeAxe, summarizeLighthouse } from './metrics-report.mjs';
 import { SUMMARY_SCHEMA } from './metrics-compare.mjs';
 
 const port = Number(process.env.LOVEIT_METRICS_PORT || 48138);
@@ -23,10 +23,13 @@ const lighthouseConfig = JSON.parse(readFileSync(path.join(root, 'lighthouserc.j
 // LOVEIT_METRICS_ATTEMPT adds -attempt-<n>, because the Metrics workflow
 // uploads each report as an unzipped artifact named after its file.
 const reports = path.join(out, 'reports');
+const pagesOut = path.join(out, 'pages');
+const pagesLighthouse = path.join(pagesOut, 'lighthouse');
 const attempt = /^[1-9]\d*$/.test(process.env.LOVEIT_METRICS_ATTEMPT || '') ? `-attempt-${process.env.LOVEIT_METRICS_ATTEMPT}` : '';
 
 // Lighthouse covers the home page and an ordinary article; axe also checks a
-// list page, the 404 page and the open search dialog.
+// list page, the 404 page and the open search dialog. Keep the Lighthouse page
+// names in sync with .github/workflows/metrics.yml and scripts/lighthouse-pages.mjs.
 const pages = [
   { name: 'home', path: '/', lighthouse: true },
   { name: 'post', path: '/basic-markdown-syntax/', lighthouse: true },
@@ -95,11 +98,19 @@ async function lighthouse(formFactor) {
   await run(process.execPath, [lhci, 'upload', `--config=${config}`], { env });
   const manifest = JSON.parse(readFileSync(path.join(outputDir, 'manifest.json'), 'utf8'));
   return pages.filter(page => page.lighthouse).map(page => {
-    const entry = manifest.find(item => item.isRepresentativeRun && new URL(item.url).pathname === page.path);
-    if (!entry) throw new Error(`No Lighthouse result for ${page.path}`);
+    const entries = manifest.filter(item => new URL(item.url).pathname === page.path);
+    if (!entries.length) throw new Error(`No Lighthouse result for ${page.path}`);
+    const runs = entries.map(entry => ({
+      entry,
+      summary: summarizeLighthouse(JSON.parse(readFileSync(entry.jsonPath, 'utf8'))),
+    }));
+    const { selected, spread } = selectRepresentativeRun(runs.map(run => ({ ...run.summary, entry: run.entry })));
     mkdirSync(reports, { recursive: true });
-    copyFileSync(entry.htmlPath, path.join(reports, `lighthouse-${page.name}-${formFactor}${attempt}.html`));
-    return { name: page.name, ...summarizeLighthouse(JSON.parse(readFileSync(entry.jsonPath, 'utf8'))) };
+    mkdirSync(pagesLighthouse, { recursive: true });
+    copyFileSync(selected.entry.htmlPath, path.join(reports, `lighthouse-${page.name}-${formFactor}${attempt}.html`));
+    copyFileSync(selected.entry.htmlPath, path.join(pagesLighthouse, `${page.name}-${formFactor}.html`));
+    const { entry: _entry, ...result } = selected;
+    return { name: page.name, ...result, spread };
   });
 }
 
@@ -147,16 +158,32 @@ if (/^\d+$/.test(process.env.LOVEIT_METRICS_PULL_REQUEST || '')) {
 const summary = { schema: SUMMARY_SCHEMA, build: await build(), lighthouseRuns: lighthouseConfig.ci.collect.numberOfRuns };
 const server = await serve(site, port);
 try {
+  // Run axe before Lighthouse so Chromium, the local server and OS caches are
+  // warm before lab timings are collected.
+  summary.axe = await axe();
   summary.lighthouse = await lighthouse('mobile');
   // Shown next to mobile but not compared with master: metrics-budget.json has
   // no desktop tolerances yet.
   summary.lighthouseDesktop = await lighthouse('desktop');
-  summary.axe = await axe();
 } finally {
   server.close();
 }
 summary.repository = { assetsLib: directorySize(path.join(root, 'assets/lib')) };
 writeFileSync(path.join(out, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
+mkdirSync(pagesLighthouse, { recursive: true });
+const pagesMeta = {
+  repository: process.env.GITHUB_REPOSITORY || 'dillonzq/LoveIt',
+  sha: process.env.GITHUB_SHA || '',
+  runId: process.env.GITHUB_RUN_ID || '',
+  generatedAt: `${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC`,
+};
+writeFileSync(path.join(pagesOut, 'index.html'), renderPagesIndex(summary, pagesMeta));
+writeFileSync(path.join(pagesLighthouse, 'summary.json'), `${JSON.stringify({
+  ...summary,
+  commit: pagesMeta.sha || null,
+  runId: /^\d+$/.test(pagesMeta.runId) ? Number(pagesMeta.runId) : null,
+  generatedAt: pagesMeta.generatedAt,
+}, null, 2)}\n`);
 const markdown = renderMarkdown(summary);
 writeFileSync(path.join(out, 'summary.md'), markdown);
 console.log(`\n${markdown}`);

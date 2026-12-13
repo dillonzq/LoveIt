@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "numberOfRuns": 3,
+      "numberOfRuns": 7,
       "settings": {
         "chromeFlags": "--headless=new --no-sandbox"
       }

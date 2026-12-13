@@ -5,7 +5,7 @@ import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
-import { parseHugoTotal, renderMarkdown, summarizeAxe, summarizeLighthouse } from '../scripts/metrics-report.mjs';
+import { parseHugoTotal, renderMarkdown, renderPagesIndex, selectRepresentativeRun, summarizeAxe, summarizeLighthouse } from '../scripts/metrics-report.mjs';
 import { serve } from '../scripts/serve.mjs';
 
 test('reads the build time Hugo reports', () => {
@@ -73,6 +73,95 @@ test('renders every section of the summary', () => {
   assert.match(markdown, /\| `404` \| 0 \/ 0 \| 0 \/ 0 \| 0 \/ 0 \| 0 \/ 0 \| – \|/);
   assert.match(markdown, /Cold build: 933 ms/);
   assert.match(markdown, /`assets\/lib`: 3\.0 MiB in 10 files/);
+});
+
+test('selectRepresentativeRun picks the median performance score run and reports full spread', () => {
+  // Reproduces the CI outlier case where 1 of 3 runs had a TBT spike (93)
+  // while the other 2 scored 100; the outlier must never be chosen.
+  const runs = [
+    { id: 'a', scores: { performance: 100 }, metrics: { fcp: 740, lcp: 1050, tbt: 0, cls: 0.01 } },
+    { id: 'outlier', scores: { performance: 93 }, metrics: { fcp: 755, lcp: 1060, tbt: 305, cls: 0.01 } },
+    { id: 'b', scores: { performance: 100 }, metrics: { fcp: 770, lcp: 1080, tbt: 0, cls: 0.02 } },
+  ];
+  const { selected, spread } = selectRepresentativeRun(runs);
+  assert.notEqual(selected.id, 'outlier');
+  assert.equal(selected.scores.performance, 100);
+  assert.deepEqual(spread.performance, { min: 93, median: 100, max: 100 });
+  assert.deepEqual(spread.tbt, { min: 0, median: 0, max: 305 });
+
+  // Among 7 runs, picks the median performance run closest to median timings.
+  const seven = [
+    { id: 1, scores: { performance: 96 }, metrics: { fcp: 920, lcp: 2700, tbt: 45, cls: 0 } },
+    { id: 2, scores: { performance: 97 }, metrics: { fcp: 890, lcp: 2600, tbt: 20, cls: 0 } },
+    { id: 3, scores: { performance: 97 }, metrics: { fcp: 900, lcp: 2630, tbt: 27, cls: 0 } },
+    { id: 4, scores: { performance: 97 }, metrics: { fcp: 902, lcp: 2632, tbt: 28, cls: 0 } },
+    { id: 5, scores: { performance: 97 }, metrics: { fcp: 910, lcp: 2660, tbt: 34, cls: 0 } },
+    { id: 6, scores: { performance: 97 }, metrics: { fcp: 915, lcp: 2670, tbt: 36, cls: 0 } },
+    { id: 7, scores: { performance: 98 }, metrics: { fcp: 880, lcp: 2450, tbt: 15, cls: 0 } },
+  ];
+  const picked = selectRepresentativeRun(seven);
+  assert.equal(picked.selected.id, 4);
+  assert.deepEqual(picked.spread.performance, { min: 96, median: 97, max: 98 });
+  assert.deepEqual(picked.spread.lcp, { min: 2450, median: 2632, max: 2700 });
+
+  // Tiny TBT jitter (0–4 ms) must not outweigh a large LCP outlier (+440 ms).
+  const lcpOutlier = [
+    { id: 'lcp-outlier', scores: { performance: 100 }, metrics: { fcp: 750, lcp: 1500, tbt: 2, cls: 0 } },
+    { id: 'median-lcp', scores: { performance: 100 }, metrics: { fcp: 750, lcp: 1060, tbt: 0, cls: 0 } },
+    { id: 'near-median', scores: { performance: 100 }, metrics: { fcp: 750, lcp: 1050, tbt: 4, cls: 0 } },
+  ];
+  assert.equal(selectRepresentativeRun(lcpOutlier).selected.id, 'median-lcp');
+  assert.throws(() => selectRepresentativeRun([]), /No Lighthouse runs/);
+});
+
+test('renders spread lines safely and generates the static Pages index', () => {
+  const summary = {
+    lighthouseRuns: 7,
+    build: { hugo: 'v0.171.0 extended', cold: 900, warm: 450 },
+    lighthouse: [{
+      name: 'home',
+      requests: 20,
+      scores: { performance: 100, accessibility: 100, 'best-practices': 100, seo: 100 },
+      metrics: { fcp: 750, lcp: 1060, tbt: 0, cls: 0.02 },
+      transfer: { script: 1024, stylesheet: 1024, font: 0, image: 0, document: 1024, other: 0, total: 3072 },
+      spread: {
+        performance: { min: 100, median: 100, max: 100 },
+        lcp: { min: 1040, median: 1060, max: 1090 },
+        tbt: { min: 0, median: 0, max: 0 },
+      },
+    }],
+    lighthouseDesktop: [{
+      name: 'home',
+      requests: 20,
+      scores: { performance: 100, accessibility: 100, 'best-practices': 100, seo: 100 },
+      metrics: { fcp: 210, lcp: 390, tbt: 0, cls: Number.NaN },
+      transfer: { script: 1024, stylesheet: 1024, font: 0, image: 0, document: 1024, other: 0, total: 3072 },
+      spread: {
+        performance: { min: 'bad', max: 'bad' },
+      },
+    }],
+    axe: [],
+  };
+  const markdown = renderMarkdown(summary);
+  assert.match(markdown, /Spread across 7 runs: `home` Perf 100–100, LCP 1040–1090 ms, TBT 0–0 ms\./);
+  assert.doesNotMatch(markdown, /bad/);
+  assert.doesNotMatch(markdown, /NaN/);
+
+  const html = renderPagesIndex(summary, {
+    repository: 'dillonzq/LoveIt',
+    sha: '03bbffaa1234567890abcdef1234567890abcdef',
+    runId: '48931722007',
+    generatedAt: '2026-12-13 19:25 UTC',
+  });
+  assert.match(html, /href="lighthouse\/home-mobile\.html"/);
+  assert.match(html, /href="lighthouse\/home-desktop\.html"/);
+  assert.match(html, /href="lighthouse\/summary\.json"/);
+  assert.match(html, /Perf 100–100 · LCP 1040–1090 ms · TBT 0–0 ms/);
+  assert.match(html, /commit\/03bbffaa1234567890abcdef1234567890abcdef/);
+  assert.match(html, /actions\/runs\/48931722007/);
+  assert.match(html, /Updated 2026-12-13 19:25 UTC/);
+  assert.doesNotMatch(html, /latest <code>master<\/code>/);
+  assert.doesNotMatch(html, /NaN/);
 });
 
 test('static server compresses text with brotli or gzip, falls back to 404.html and stays inside the site', async t => {
