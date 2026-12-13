@@ -103,6 +103,7 @@ test('selectRepresentativeRun picks the median performance score run and reports
   assert.equal(picked.selected.id, 4);
   assert.deepEqual(picked.spread.performance, { min: 96, median: 97, max: 98 });
   assert.deepEqual(picked.spread.lcp, { min: 2450, median: 2632, max: 2700 });
+  assert.equal(picked.spread.fcp.min, 880);
 
   // Tiny TBT jitter (0–4 ms) must not outweigh a large LCP outlier (+440 ms).
   const lcpOutlier = [
@@ -152,16 +153,60 @@ test('renders spread lines safely and generates the static Pages index', () => {
     sha: '03bbffaa1234567890abcdef1234567890abcdef',
     runId: '48931722007',
     generatedAt: '2026-12-13 19:25 UTC',
+    logo: '<svg xmlns="http://www.w3.org/2000/svg"/>',
   });
   assert.match(html, /href="lighthouse\/home-mobile\.html"/);
   assert.match(html, /href="lighthouse\/home-desktop\.html"/);
   assert.match(html, /href="lighthouse\/summary\.json"/);
-  assert.match(html, /Perf 100–100 · LCP 1040–1090 ms · TBT 0–0 ms/);
+  assert.match(html, /Performance scored 100 in all 7 runs/);
+  assert.match(html, /1060 ms.*1040–1090 ms/);
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml;base64,[\w+/=]+">/);
+  assert.doesNotMatch(html, /bad/);
   assert.match(html, /commit\/03bbffaa1234567890abcdef1234567890abcdef/);
   assert.match(html, /actions\/runs\/48931722007/);
   assert.match(html, /Updated 2026-12-13 19:25 UTC/);
   assert.doesNotMatch(html, /latest <code>master<\/code>/);
   assert.doesNotMatch(html, /NaN/);
+});
+
+test('the Pages index rates timings by the limits of each form factor', () => {
+  const page = {
+    name: '<b>post</b>',
+    url: 'http://127.0.0.1:48138/basic-markdown-syntax/',
+    scores: { performance: 96, accessibility: 89, 'best-practices': 49, seo: null },
+    metrics: { fcp: 900, lcp: 2500, tbt: 601, cls: 0.2 },
+    spread: { performance: { min: 94, max: 98 }, lcp: { min: 1250, max: 9000 } },
+  };
+  const html = renderPagesIndex({ lighthouseRuns: 7, lighthouse: [page], lighthouseDesktop: [page] });
+  const [mobile, desktop] = html.split('<h2>Desktop</h2>');
+  assert.match(mobile, /class="num good">2500 ms/);
+  assert.match(desktop, /class="num poor">2500 ms/);
+  assert.match(mobile, /class="num poor">601 ms/);
+  assert.match(mobile, /class="num avg">0\.200/);
+  // The band starts at half the good limit and stays inside the track.
+  assert.match(mobile, /class="band" style="left:25%;width:75%"/);
+  assert.match(mobile, /class="good"><svg.*stroke-dasharray="96 100"/);
+  assert.match(mobile, /class="avg"><svg.*>89</);
+  assert.match(mobile, /class="poor"><svg.*>49</);
+  assert.match(mobile, /<dt>SEO<\/dt><dd>–<\/dd>/);
+  assert.match(mobile, /Performance scored 94–98 across 7 runs/);
+  assert.match(mobile, /<code>\/basic-markdown-syntax\/<\/code>/);
+  assert.doesNotMatch(html, /<b>post|rel="icon"|NaN|undefined/);
+
+  // Values are rated as displayed, and a spread past the end has no band.
+  const edge = renderPagesIndex({
+    lighthouseRuns: 7,
+    lighthouse: [{
+      name: 'post',
+      metrics: { fcp: 1800.3, lcp: 2500.6, tbt: 600.4, cls: 0.2604 },
+      spread: { cls: { min: 0.26, max: 0.261 } },
+    }],
+  });
+  assert.match(edge, /class="num good">1800 ms/);
+  assert.match(edge, /class="num avg">2501 ms/);
+  assert.match(edge, /class="num avg">600 ms/);
+  assert.match(edge, /class="num poor">0\.260.*0\.260–0\.261/);
+  assert.doesNotMatch(edge, /class="band"/);
 });
 
 test('static server compresses text with brotli or gzip, falls back to 404.html and stays inside the site', async t => {
