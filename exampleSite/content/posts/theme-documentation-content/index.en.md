@@ -690,6 +690,13 @@ Gone camping! :(fas fa-campground): Be back soon.
 
 That is so funny! :(far fa-grin-tears):
 
+{{< version 0.4.4 changed >}} Icons are inline SVG, also those written as `<i class="fas fa-campground"></i>`,
+so the page does not load the Font Awesome stylesheet and webfonts.
+It still loads them for icons that cannot be inlined: icons with
+[Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics) such as `fa-spin` or `fa-2x`,
+with other HTML attributes such as `style`, and in the `raw` and `typeit` shortcodes.
+Set `fontawesomeCSS: true` in the front matter if your own scripts add icons to the page.
+
 ### Escape character {#escape-character}
 
 In some special cases (when writing this theme documentation :(far fa-grin-squint-tears):),

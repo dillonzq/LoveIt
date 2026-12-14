@@ -4,11 +4,11 @@ date: 2024-12-29
 tags: ['icons']
 ---
 
-The summary of this post has no Font Awesome icon, so the home page does not load the webfont.
+The :(fas fa-anchor): in the summary of this post is inline SVG, so the home page does not load the webfont.
 
 <!--more-->
 
-The :(fas fa-rocket): extended syntax still renders with the Font Awesome webfont.
+The :(fas fa-rocket): extended syntax renders inline SVG, and the webfont only for modifiers: :(fas fa-gear fa-spin):
 
 - [x] Done task
 - [ ] Open task

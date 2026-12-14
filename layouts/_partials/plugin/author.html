@@ -13,7 +13,7 @@
 {{- range $index, $author := dict "Page" .Page "Params" .Params | partial "function/authors.html" -}}
     {{- /* A plain space, so that the byline can wrap between authors. */ -}}
     {{- if gt $index 0 }}, {{ end -}}
-    {{- $content := $author.name -}}
+    {{- $content := partial "function/icons.html" $author.name -}}
     {{- $icon := "" -}}
     {{- with $author.avatar -}}
         {{- /* The avatar is decorative: the author name next to it names the link. */ -}}

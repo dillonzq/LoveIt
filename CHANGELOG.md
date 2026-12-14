@@ -30,6 +30,20 @@ This file starts at 0.4.0. Older releases are described on the
   tag; another invalid directive of the site fails the build
   ([#1114](https://github.com/dillonzq/LoveIt/issues/1114)).
 
+### Changed
+
+- Font Awesome icons in content (`:(fas fa-rocket):` and
+  `<i class="fas fa-rocket"></i>`), image captions, author names, the post
+  license, the footer and the home profile are now inline SVG, like the icons
+  of the theme, so most pages no longer load the Font Awesome stylesheet and
+  webfonts. Pages with icons that cannot be inlined still load them: icons
+  with modifiers such as `fa-spin` or `fa-2x` or with attributes such as
+  `style`, and icons in the `raw` and `typeit` shortcodes, typed with TypeIt
+  or shown by lightGallery. Custom CSS for these icons, such as
+  `.content i.fa-rocket`, should use a class of your own, which the SVG keeps:
+  `:(fas fa-rocket my-icon):`. Set `params.page.fontawesomeCSS = true` if your
+  own scripts add icons.
+
 ### Fixed
 
 - The RSS feeds for the posts section, categories and tags now use the feed

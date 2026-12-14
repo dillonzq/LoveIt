@@ -24,7 +24,7 @@
             {{- with $params.license | string -}}
             <div class="post-info-license">
                 <span>
-                    {{- . | safeHTML -}}
+                    {{- partialCached "function/icons.html" . . | safeHTML -}}
                 </span>
             </div>
             {{- end -}}
