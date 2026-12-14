@@ -5,6 +5,10 @@
 {{- $page := "" -}}
 {{- if reflect.IsMap .Params.security -}}
     {{- $page = index .Params.security "contentSecurityPolicy" -}}
+    {{- /* false is a mistake to warn about below, not an absent parameter */ -}}
+    {{- if eq (printf "%v" $page) "false" -}}
+        {{- $page = "false" -}}
+    {{- end -}}
 {{- end -}}
 {{- $policy := $site.policy -}}
 {{- with $site.directives -}}

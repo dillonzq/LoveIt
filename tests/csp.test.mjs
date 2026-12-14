@@ -69,7 +69,7 @@ const cases = [
     home: sitePolicy, post: sitePolicy,
     warnings: [/webrtc of "\/posts\/post" .* must be a list with a single value/, /report-to of "\/posts\/post" .* must be a list with a single value/],
   },
-  ...[['a blank string', '" "'], ['true', 'true'], ['a policy string', "\"default-src 'none'\""]].map(([name, value]) => ({
+  ...[['a blank string', '" "'], ['true', 'true'], ['false', 'false'], ['a policy string', "\"default-src 'none'\""]].map(([name, value]) => ({
     name: `page policy is ${name}`, security: site, frontMatter: `security:\n  contentSecurityPolicy: ${value}\n`,
     home: sitePolicy, post: sitePolicy, warnings: [/security\.contentSecurityPolicy of "\/posts\/post" must be a map of directives/],
   })),

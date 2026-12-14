@@ -1401,11 +1401,11 @@ security:
 这个页面的策略就是 `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`, 其他页面使用网站的策略.
 
 * 一条指令是一个来源列表, 每项一个来源, 或者 `true` 表示没有来源的指令, 例如 `upgrade-insecure-requests`. `false` 去掉一条指令, 例如在某个语言的配置中, Hugo 会把它与网站的指令表合并. 去掉一条指令可能会放开更多内容: 没有 `object-src 'none'` 时, 浏览器对它使用 `default-src`.
-* 页面只能添加来源和指令, 不能去掉指令或代替策略. 前置参数中的字符串, `false` 或无效指令会给出警告并被忽略, 页面保持网站的策略.
+* 页面只能添加来源和指令, 不能去掉指令或代替策略. 前置参数中用字符串或 `false` 代替指令表, 或者某条指令为 `false` 或无效时, 会给出警告并被忽略: 页面保持网站的策略以及其他有效的添加.
 * `webrtc` 和 `report-to` 只接受一个值. 网站没有设置时页面可以设置它们, 但与网站不同的值会给出警告并被忽略.
 * 页面添加了网站没有设置的指令时, 和任何策略一样, 它在这个页面上代替回退的指令: 没有 `connect-src` 时, 浏览器对它使用 `default-src`, 有了它, 就只使用它自己的来源. 请列出页面需要的所有来源, 例如上面例子中的 `'self'`. 一条指令有了其他来源后会去掉 `'none'`.
-* 网站配置中名称未知的指令 (例如 `default_src`) 或无效的来源会使构建失败: 忽略一条指令可能会允许超出你预期的内容.
-* meta 标签不能设置 `frame-ancestors`, `report-uri` 和 `sandbox`, 浏览器会忽略它们. 主题会给出警告并去掉它们; 如果需要, 请通过响应头发送.
+* 网站配置中名称未知的指令 (例如 `default_src`) 或格式错误的来源 (例如一项中有两个来源) 会使构建失败: 忽略一条指令可能会允许超出你预期的内容. 主题不检查值本身: 浏览器会忽略拼写错误的值, 例如 `'selff'`, 并在控制台中报告.
+* meta 标签不能设置 `frame-ancestors`, `report-uri` 和 `sandbox`, 浏览器会忽略它们. 主题会给出警告并从指令表中去掉它们, 策略字符串则保持原样; 如果需要, 请通过响应头发送.
 * `hugo server` 会把实时重载的 WebSocket 添加到 `connect-src`, 允许任意端口 (例如 `ws://localhost:*`), 因此 `--liveReloadPort` 也能使用. 没有 `connect-src` 时, 它会添加一条包含 `default-src` 的来源和该 WebSocket 的 `connect-src`. 这需要指令表: 策略字符串会原样使用, 如果浏览器需要, 请自行在其中允许该 WebSocket.
 
 meta 标签只能让策略更严格. 如果托管服务同时发送 `Content-Security-Policy` 响应头, 浏览器会同时执行两者, 页面不能放开响应头阻止的内容.
