@@ -14,7 +14,14 @@
         {{- $html := slice -}}
         {{- /* Only the home page and regular pages show their content (list pages show titles). */ -}}
         {{- if or .IsHome .IsPage -}}
-            {{- $html = $html | append (dict "Content" .Content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | string) -}}
+            {{- $content := dict "Content" .Content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | string -}}
+            {{- $html = $html | append $content -}}
+            {{- /* lightGallery shows the title and data-sub-html attributes of the image links as HTML, as it is. */ -}}
+            {{- if $params.lightgallery -}}
+                {{- range findRE `<a class="lightgallery"(?:[^">]|"[^"]*")*>` $content -}}
+                    {{- $html = $html | append (strings.TrimPrefix "<a" . | htmlUnescape) -}}
+                {{- end -}}
+            {{- end -}}
             {{- /* HTML that raw and typeit insert after load, as it is; rendering .Content above stores it. */ -}}
             {{- range .Store.Get "contentData" -}}
                 {{- $html = $html | append (printf "%v" .) -}}
@@ -22,7 +29,9 @@
         {{- end -}}
         {{- /* posts/single.html shows the caption of the featured image, the authors (as HTML) and the license */ -}}
         {{- if .IsPage | and (eq .Type "posts") -}}
-            {{- $html = $html | append (partial "function/featured-image-caption.html" .) -}}
+            {{- if or $params.featuredimage (.Resources.GetMatch "featured-image") -}}
+                {{- $html = $html | append (partial "function/featured-image-caption.html" .) -}}
+            {{- end -}}
             {{- range dict "Page" . "Params" $params | partial "function/authors.html" -}}
                 {{- $html = $html | append (partial "function/icons.html" .name) -}}
             {{- end -}}

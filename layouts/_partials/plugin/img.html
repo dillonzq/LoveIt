@@ -240,13 +240,7 @@
     {{- if not $label | and .Caption -}}
         {{- $label = .Caption | plainify | htmlUnescape -}}
     {{- end -}}
-    {{- /* The gallery shows a Markdown title as HTML: its icons are inline SVG there too, as in the figcaption. */ -}}
-    {{- /* The tags of a rendered caption (template.HTML, the image shortcode) are dropped in the attribute. */ -}}
-    {{- $caption := .Caption -}}
-    {{- if eq (printf "%T" $caption) "string" -}}
-        {{- $caption = partial "function/icons.html" $caption -}}
-    {{- end -}}
-    <a class="lightgallery" href="{{ $large | safeURL }}"{{ with $label }} title="{{ . }}"{{ end }} data-thumbnail="{{ $thumbnail | safeURL }}"{{ with $caption }} data-sub-html="<h2>{{ . }}</h2>{{ with $.Title }}<p>{{ . }}</p>{{ end }}"{{ end }}{{ with .Rel }} rel="{{ . }}"{{ end }}>
+    <a class="lightgallery" href="{{ $large | safeURL }}"{{ with $label }} title="{{ . }}"{{ end }} data-thumbnail="{{ $thumbnail | safeURL }}"{{ with .Caption }} data-sub-html="<h2>{{ . }}</h2>{{ with $.Title }}<p>{{ . }}</p>{{ end }}"{{ end }}{{ with .Rel }} rel="{{ . }}"{{ end }}>
 {{- end -}}
 <img
     {{- with .Class }} class="{{ . }}"{{ end }} src="{{ $imgSrc | default $src | safeURL }}"

@@ -153,28 +153,29 @@ test('icons inside scripts, comments and attributes are kept as they are', () =>
   assert.doesNotMatch(html, /loveit-icons/);
 });
 
-test('icons in image captions are inline SVG, also in the gallery', () => {
-  const image = icon => `![Photo](/photo.jpg "By <i class='fas fa-${icon}'></i> Alice")`;
-  const credit = icon => `featuredImage: /photo.jpg\nfeaturedImageCaption: 'By <i class="fas fa-${icon}"></i> Alice'\n`;
+test('icons in image captions are inline SVG and the gallery gets the webfont for its own', () => {
+  const credit = icon => `By <i class='fas fa-${icon}'></i> Alice`;
+  const featured = icon => `featuredImage: /photo.jpg\nfeaturedImageCaption: "${credit(icon)}"\n`;
+  const off = 'lightgallery: false\n';
+  const image = `![Photo](/photo.jpg "${credit('camera')}")`;
+  const title = `{{< image src="/photo.jpg" title="${credit('camera')}" caption="Downtown" >}}`;
   const read = build('lightgallery = true', {
-    featured: [credit('camera'), ':(fas fa-rocket):'],
-    'featured-spin': [credit('camera fa-spin'), 'Text.'],
-    gallery: image('camera'),
-    'gallery-spin': image('camera fa-spin'),
+    featured: [featured('camera'), ':(fas fa-rocket):'],
+    'featured-spin': [featured('camera fa-spin'), 'Text.'],
+    // Without a featured image, its caption is not shown.
+    orphan: [featured('camera fa-spin').replace(/.*\n/, ''), 'Text.'],
+    gallery: image,
+    'gallery-off': [off, image],
+    title: `${title}\n\n:(fas fa-rocket):`,
+    'title-off': [off, title],
+    plain: '![Photo](/photo.jpg "By Alice")',
   });
   const camera = shape('solid', 'camera');
-  const featured = read('posts/featured');
-  assert.ok(featured.match(/<figcaption class="featured-image-caption">(.*?)<\/figcaption>/s)[1].includes(camera));
-  assert.ok(!loadsFont(featured));
-  assert.ok(loadsFont(read('posts/featured-spin')));
-
-  const gallery = read('posts/gallery');
-  // The caption of the gallery and the one under the image.
-  assert.ok(gallery.match(/ data-sub-html="([^"]*)"/)[1].includes(camera));
-  assert.equal(content(gallery).split(camera).length, 3);
-  assert.doesNotMatch(content(gallery), /(?:<|&lt;)i /);
-  assert.ok(!loadsFont(gallery));
-  assert.ok(loadsFont(read('posts/gallery-spin')));
+  const figcaption = html => html.match(/<figcaption class="[\w-]+">(.*?)<\/figcaption>/s)[1];
+  for (const name of ['featured', 'gallery', 'gallery-off']) assert.ok(figcaption(read(`posts/${name}`)).includes(camera), name);
+  // lightGallery inserts the title and the caption of an image link as HTML after load.
+  for (const name of ['featured-spin', 'gallery', 'title']) assert.ok(loadsFont(read(`posts/${name}`)), name);
+  for (const name of ['featured', 'orphan', 'gallery-off', 'title-off', 'plain']) assert.ok(!loadsFont(read(`posts/${name}`)), name);
 });
 
 test('icons in configured HTML are inline SVG', () => {
