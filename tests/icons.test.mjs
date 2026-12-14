@@ -109,11 +109,13 @@ test('icons in content are inline SVG and only the others load the webfont', () 
     ...posts,
     legacy: ':(far fa-file-archive):',
     named: 'Go <i class="fas fa-rocket my-icon" aria-label="Launch &amp; go"></i> now',
+    quoted: `Go <i aria-label='The class="fas fa-star" icon' class="fas fa-rocket"></i> now`,
+    hidden: 'Go <i class="fas fa-rocket" aria-hidden="true" aria-label="Launch"></i> now',
     // Without the extended syntax, HTML is still converted.
     off: ['fontawesome: false\n', `:(fas fa-anchor): ${rocket}`],
     mixed: ':(fas fa-rocket): and :(fas fa-spinner fa-spin):',
   });
-  for (const name of ['syntax', 'long-style', 'fixed', 'html', 'named', 'off']) {
+  for (const name of ['syntax', 'long-style', 'fixed', 'html', 'named', 'quoted', 'hidden', 'off']) {
     const html = read(`posts/${name}`);
     assert.ok(content(html).includes(shape('solid', 'rocket')), name);
     assert.doesNotMatch(content(html), /<i\b/, name);
@@ -124,6 +126,8 @@ test('icons in content are inline SVG and only the others load the webfont', () 
   assert.ok(content(read('posts/legacy')).includes(shape('regular', 'file-zipper')));
   assert.ok(!loadsFont(read('posts/legacy')));
   assert.match(content(read('posts/named')), /<svg class="icon my-icon" viewBox="0 0 \d+ \d+" [^>]*role="img" aria-label="Launch &amp; go"/);
+  assert.match(content(read('posts/hidden')), /<svg class="?icon"? [^>]*aria-hidden="?true"?/);
+  assert.doesNotMatch(content(read('posts/hidden')), /aria-label/);
   assert.match(content(read('posts/off')), /:\(fas fa-anchor\):/);
   // The attribution that the CC BY 4.0 license of the icons asks for.
   assert.match(content(read('posts/syntax')), /<!--! Font Awesome Free \S+ by @fontawesome - https:\/\/fontawesome\.com License - https:\/\/fontawesome\.com\/license\/free /);
@@ -143,14 +147,17 @@ test('icons inside scripts, comments and attributes are kept as they are', () =>
   // The end tag of another element does not end a script or a textarea.
   const nested = `<script>const template = "<title>Go</title><i class='fas fa-rocket'></i>";</script>`;
   const textarea = `<textarea><style></style>${rocket}</textarea>`;
+  // A comment like the markers of function/icons.html stays in its place.
+  const marker = '<!--loveit-icons-0-->';
   const html = content(build('', {
-    kept: `<section>${rocket} ${attribute} ${script} ${comment} ${script} ${attribute} ${nested} ${textarea} ${rocket}</section>`,
+    kept: `<section>${marker} ${rocket} ${attribute} ${script} ${comment} ${script} ${attribute} ${nested} ${textarea} ${rocket}</section>`,
   })('posts/kept'));
   for (const text of [nested, textarea]) assert.ok(html.includes(text), text);
   for (const text of [script, attribute]) assert.equal(html.split(text).length, 3, text);
   assert.ok(html.includes(comment));
   assert.equal(html.split(shape('solid', 'rocket')).length, 3);
-  assert.doesNotMatch(html, /loveit-icons/);
+  assert.ok(html.trimStart().startsWith(`<section>${marker}`));
+  assert.equal(html.split('loveit-icons').length, 2);
 });
 
 test('icons in image captions are inline SVG and the gallery gets the webfont for its own', () => {
@@ -162,6 +169,9 @@ test('icons in image captions are inline SVG and the gallery gets the webfont fo
   const read = build('lightgallery = true', {
     featured: [featured('camera'), ':(fas fa-rocket):'],
     'featured-spin': [featured('camera fa-spin'), 'Text.'],
+    // The caption inserts its icon after load, and the content has only an inline one.
+    'featured-raw': ["featuredImage: /photo.jpg\nfeaturedImageCaption: '{{< raw >}}<i class=\"fas fa-camera\"></i>{{< /raw >}}'\n", rocket],
+    anchor: `<a href="/photo.jpg" class="my-photo lightgallery" data-sub-html="${credit('camera')}">Photo</a>`,
     // Without a featured image, its caption is not shown.
     orphan: [featured('camera fa-spin').replace(/.*\n/, ''), 'Text.'],
     gallery: image,
@@ -174,7 +184,7 @@ test('icons in image captions are inline SVG and the gallery gets the webfont fo
   const figcaption = html => html.match(/<figcaption class="[\w-]+">(.*?)<\/figcaption>/s)[1];
   for (const name of ['featured', 'gallery', 'gallery-off']) assert.ok(figcaption(read(`posts/${name}`)).includes(camera), name);
   // lightGallery inserts the title and the caption of an image link as HTML after load.
-  for (const name of ['featured-spin', 'gallery', 'title']) assert.ok(loadsFont(read(`posts/${name}`)), name);
+  for (const name of ['featured-spin', 'featured-raw', 'gallery', 'title', 'anchor']) assert.ok(loadsFont(read(`posts/${name}`)), name);
   for (const name of ['featured', 'orphan', 'gallery-off', 'title-off', 'plain']) assert.ok(!loadsFont(read(`posts/${name}`)), name);
 });
 

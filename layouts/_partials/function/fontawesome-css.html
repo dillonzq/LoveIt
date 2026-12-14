@@ -18,13 +18,9 @@
             {{- $html = $html | append $content -}}
             {{- /* lightGallery shows the title and data-sub-html attributes of the image links as HTML, as it is. */ -}}
             {{- if $params.lightgallery -}}
-                {{- range findRE `<a class="lightgallery"(?:[^">]|"[^"]*")*>` $content -}}
+                {{- range findRE `<a\s(?:[^">]|"[^"]*")*?class="[^"]*\blightgallery\b[^"]*"(?:[^">]|"[^"]*")*>` $content -}}
                     {{- $html = $html | append (strings.TrimPrefix "<a" . | htmlUnescape) -}}
                 {{- end -}}
-            {{- end -}}
-            {{- /* HTML that raw and typeit insert after load, as it is; rendering .Content above stores it. */ -}}
-            {{- range .Store.Get "contentData" -}}
-                {{- $html = $html | append (printf "%v" .) -}}
             {{- end -}}
         {{- end -}}
         {{- /* posts/single.html shows the caption of the featured image, the authors (as HTML) and the license */ -}}
@@ -36,6 +32,12 @@
                 {{- $html = $html | append (partial "function/icons.html" .name) -}}
             {{- end -}}
             {{- $html = $html | append (partial "function/icons.html" $params.license) -}}
+        {{- end -}}
+        {{- /* HTML that raw and typeit insert after load, as it is; rendering the content and caption stores it. */ -}}
+        {{- if or .IsHome .IsPage -}}
+            {{- range .Store.Get "contentData" -}}
+                {{- $html = $html | append (printf "%v" .) -}}
+            {{- end -}}
         {{- end -}}
         {{- $need = delimit $html "\n" | partial "function/fontawesome-markup.html" -}}
     {{- end -}}

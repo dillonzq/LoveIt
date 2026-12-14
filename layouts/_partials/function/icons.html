@@ -6,33 +6,36 @@
 {{- if findRE `<i\s` $html 1 -}}
     {{- /* Scripts, styles, comments and attribute values that contain such a tag keep it: set them aside, */ -}}
     {{- /* each in its place. They are found in order, so the first match of the text is the one to replace. */ -}}
+    {{- /* The marker has the hash of the HTML, so the HTML cannot contain it already. */ -}}
+    {{- $marker := md5 $html | printf "<!--loveit-icons-%v-%%d-->" -}}
     {{- $kept := slice -}}
     {{- range findRE `(?is)<!--.*?(?:-->|$)|<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<textarea\b[^>]*>.*?</textarea\s*>|<title\b[^>]*>.*?</title\s*>|<[a-z][\w:-]*\s(?:[^"'<>]|"[^"]*"|'[^']*')*>` $html -}}
         {{- if findRE `(?s)^.+<i\s` . 1 -}}
-            {{- $html = replace $html . (printf "<!--loveit-icons-%d-->" (len $kept)) 1 -}}
+            {{- $html = replace $html . (printf $marker (len $kept)) 1 -}}
             {{- $kept = $kept | append . -}}
         {{- end -}}
     {{- end -}}
     {{- range findRE `<i\s[^>]*>\s*</i>` $html | uniq -}}
         {{- $tag := . -}}
-        {{- $rest := replaceRE `^<i|>\s*</i>$` "" $tag | replaceRE `\s(class|aria-hidden|aria-label)\s*=\s*("[^"]*"|'[^']*')` "" | strings.TrimSpace -}}
-        {{- with findRESubmatch `\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')` $tag 1 -}}
-            {{- $class := add (index . 0 1) (index . 0 2) | htmlUnescape -}}
-            {{- $label := "" -}}
-            {{- with findRESubmatch `\saria-label\s*=\s*(?:"([^"]*)"|'([^']*)')` $tag 1 -}}
-                {{- $label = add (index . 0 1) (index . 0 2) | htmlUnescape -}}
-            {{- end -}}
-            {{- if not $rest -}}
-                {{- with partial "plugin/icon.html" (dict "Class" $class "Label" $label) -}}
-                    {{- if hasPrefix . "<svg" -}}
-                        {{- $html = replace $html $tag . -}}
-                    {{- end -}}
+        {{- /* Whole attributes in order, so text in a value is not taken for another attribute. */ -}}
+        {{- $attribute := `\s(class|aria-hidden|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)')` -}}
+        {{- $rest := replaceRE `^<i|>\s*</i>$` "" $tag | replaceRE $attribute "" | strings.TrimSpace -}}
+        {{- $attributes := dict -}}
+        {{- range findRESubmatch $attribute $tag -}}
+            {{- $attributes = merge (dict (index . 1) (add (index . 2) (index . 3) | htmlUnescape)) $attributes -}}
+        {{- end -}}
+        {{- if not $rest | and $attributes.class -}}
+            {{- /* An icon that is explicitly hidden stays hidden, whatever its label. */ -}}
+            {{- $label := cond (eq (index $attributes "aria-hidden") "true") "" (index $attributes "aria-label") -}}
+            {{- with partial "plugin/icon.html" (dict "Class" $attributes.class "Label" $label) -}}
+                {{- if hasPrefix . "<svg" -}}
+                    {{- $html = replace $html $tag . -}}
                 {{- end -}}
             {{- end -}}
         {{- end -}}
     {{- end -}}
     {{- range $index, $text := $kept -}}
-        {{- $html = replace $html (printf "<!--loveit-icons-%d-->" $index) $text 1 -}}
+        {{- $html = replace $html (printf $marker $index) $text 1 -}}
     {{- end -}}
 {{- end -}}
 {{- return $html -}}
