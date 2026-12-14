@@ -114,8 +114,9 @@ test('authors of the site configuration and of the front matter', () => {
     'nameless.md': 'author: Dan\n',
     'empty-table.md': 'author: Erin\n',
     'site.md': '',
-    // An author name that shows a Font Awesome icon loads Font Awesome.
+    // A Font Awesome icon in an author name is inlined; one with a modifier loads Font Awesome.
     'icon.md': 'authors: [alice, \'<i class="fab fa-github"></i> Dev\']\n',
+    'spinning-icon.md': 'authors: [alice, \'<i class="fab fa-github fa-spin"></i> Dev\']\n',
   });
   const { status, output } = build(directory, '--panicOnWarning');
   assert.equal(status, 0, output);
@@ -160,7 +161,9 @@ test('authors of the site configuration and of the front matter', () => {
   assert.deepEqual(schema(sitePage).author, sitePerson);
   assert.equal(schema(sitePage).publisher.name, 'Site Author');
 
-  assert.ok(fontawesome(page('icon')), 'icon');
+  assert.ok(!fontawesome(page('icon')), 'icon');
+  assert.match(byline(page('icon')), /<svg[^>]*>.*<svg[^>]*>.* Dev/s);
+  assert.ok(fontawesome(page('spinning-icon')), 'spinning icon');
   assert.ok(!fontawesome(page('several')), 'several');
 
   // The summaries on the home page show the authors too, and lazy-load the avatars.

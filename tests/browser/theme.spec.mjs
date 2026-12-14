@@ -879,7 +879,7 @@ test('header, share and back controls are labelled, keyboard-operable buttons', 
   await expect(page).toHaveURL(/\/fuse\/blog\/$/);
 });
 
-test('theme icons are inline SVG and only content that uses Font Awesome loads it', async ({ page }) => {
+test('icons are inline SVG and only content with other Font Awesome markup loads the webfont', async ({ page }) => {
   const fontBytes = {};
   const iconRequests = [];
   page.on('requestfinished', async request => {
@@ -910,9 +910,11 @@ test('theme icons are inline SVG and only content that uses Font Awesome loads i
 
   await page.goto('/fuse/blog/font-awesome/');
   await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
-  const rocket = page.locator('#content i.fas.fa-rocket');
-  await expect(rocket).toBeVisible();
-  await expect.poll(() => rocket.evaluate(icon => getComputedStyle(icon, '::before').fontFamily)).toContain('Font Awesome');
+  await expect(page.locator('#content > p > svg.icon').last()).toBeVisible();
+  const gear = page.locator('#content i.fas.fa-gear');
+  await expect(gear).toBeVisible();
+  await expect(page.locator('#content i[class*="fa-"]')).toHaveCount(1);
+  await expect.poll(() => gear.evaluate(icon => getComputedStyle(icon, '::before').fontFamily)).toContain('Font Awesome');
   await expect(page.locator('#content .admonition svg.icon')).toHaveCount(3);
   // Only the title icon is positioned; icons in the admonition body stay in the text flow.
   await expect(page.locator('#content .admonition .admonition-content svg.icon')).toHaveCSS('position', 'static');
@@ -926,9 +928,10 @@ test('theme icons are inline SVG and only content that uses Font Awesome loads i
   await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
   await expect(page.locator('#content i.fas.fa-anchor')).toBeVisible();
 
-  // So does a byline whose author name uses a Font Awesome class.
+  // The icon in the author name of a byline is inline too.
   await page.goto('/fuse/blog/author-icon/');
-  await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
+  await expect(page.locator('link[href*="fontawesome"]')).toHaveCount(0);
+  await expect(page.locator('.post-author .author svg.icon').last()).toBeVisible();
 });
 
 test('icon prose does not load webfonts and local SVGs retain their fills', async ({ page }) => {

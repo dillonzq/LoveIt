@@ -1,9 +1,10 @@
 {{- /* Icon markup built at build time, or "" when it cannot be (plugin/icon.html then falls back). */ -}}
-{{- /* Class: Font Awesome classes such as "fab fa-github" (legacy names work, see svgs/aliases.json) */ -}}
+{{- /* Class: Font Awesome classes such as "fab fa-github" (legacy names work) */ -}}
 {{- /*        and theme classes kept on the SVG; size, animation and other fa-* modifiers are not supported. */ -}}
 {{- /* Simpleicons (with an optional Prefix) or Src: an SVG resource, inlined when local. */ -}}
 {{- /* Label: accessible name; without it the icon is decorative and hidden from assistive technology. */ -}}
 {{- /* Templates call plugin/icon.html, which caches the result. */ -}}
+{{- $source := "" -}}
 {{- $resource := false -}}
 {{- $remote := "" -}}
 {{- $classes := slice "icon" -}}
@@ -24,9 +25,7 @@
         {{- end -}}
     {{- end -}}
     {{- if and $style (eq (len $names) 1) -}}
-        {{- $name := index $names 0 -}}
-        {{- $aliases := resources.Get "lib/fontawesome-free/svgs/aliases.json" | transform.Unmarshal -}}
-        {{- $resource = printf "lib/fontawesome-free/svgs/%v/%v.svg" $style (index $aliases $name | default $name) | resources.Get -}}
+        {{- $source = partial "function/fontawesome-symbol.html" (dict "Style" $style "Name" (index $names 0)) -}}
     {{- end -}}
 {{- else -}}
     {{- $src := .Src -}}
@@ -55,7 +54,9 @@
 {{- end -}}
 {{- $markup := "" -}}
 {{- with $resource -}}
-    {{- $source := .Content -}}
+    {{- $source = .Content -}}
+{{- end -}}
+{{- if or $source $resource -}}
     {{- $open := index (findRE `<svg\b[^>]*>` $source 1) 0 | default "" -}}
     {{- if findRE `\sviewBox\s*=` $open 1 -}}
         {{- /* Keep the root's presentation (viewBox, fill, stroke, style...) and classes; the theme sets */ -}}
@@ -77,7 +78,7 @@
         {{- $markup = printf `<svg class="%v" %v width="1.25em" height="1em" %v>%v</svg>` $class $attrs $a11y (strings.TrimSpace $inner) -}}
     {{- else -}}
         {{- /* No viewBox to scale by: publish the file and show it as an image. */ -}}
-        {{- $markup = printf `<img class="%v" src="%v" alt="%v"%v>` $class .RelPermalink $label (cond (eq $label "") ` aria-hidden="true"` "") -}}
+        {{- $markup = printf `<img class="%v" src="%v" alt="%v"%v>` $class $resource.RelPermalink $label (cond (eq $label "") ` aria-hidden="true"` "") -}}
     {{- end -}}
 {{- else -}}
     {{- with $remote -}}

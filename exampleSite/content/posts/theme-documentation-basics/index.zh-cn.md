@@ -627,8 +627,8 @@ enableEmoji = true
     # {{< version 0.2.0 >}} 是否使用 fontawesome 扩展语法
     fontawesome = true
     # {{< version 0.4.2 >}} 何时加载 Font Awesome 样式和字体 ["auto", true, false]
-    # "auto": 仅在内容或配置的 HTML (菜单, 页脚...) 使用 Font Awesome 类的页面加载, 主题自身图标为内联 SVG;
-    # true: 总是加载, 例如你自己的布局使用了它; false: 从不加载
+    # "auto": 仅在含有无法内联为 SVG 的图标 (例如 "fas fa-spinner fa-spin") 的页面加载;
+    # true: 总是加载, 例如你自己的布局或脚本添加了 Font Awesome 类; false: 从不加载
     fontawesomeCSS = "auto"
     # 是否在文章页面显示原始 Markdown 文档链接
     linkToMarkdown = true

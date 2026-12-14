@@ -682,6 +682,13 @@ Hugo 不会读取主题中的 `markup` 配置, 所以需要在你自己的 [网�
 
 真开心! :(far fa-grin-tears):
 
+{{< version 0.4.4 changed >}} 图标会内联为 SVG, 写成 `<i class="fas fa-campground"></i>` 的图标也一样,
+因此页面不会加载 Font Awesome 的样式和字体.
+只有无法内联的图标仍会加载它们: 带有 `fa-spin`, `fa-2x` 等
+[Font Awesome 修饰类](https://docs.fontawesome.com/web/style/basics) 的图标,
+带有 `style` 等其它 HTML 属性的图标, 以及 `raw` 和 `typeit` shortcode 中的图标.
+如果你自己的脚本会向页面添加图标, 请在前置参数中设置 `fontawesomeCSS: true`.
+
 ### 转义字符 {#escape-character}
 
 在某些特殊情况下 (编写这个主题文档时 :(far fa-grin-squint-tears):),

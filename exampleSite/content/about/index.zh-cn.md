@@ -42,7 +42,7 @@ math:
 ### 外观和布局
 
 * :(fas fa-mobile-screen): **[桌面端]/[移动端] 响应式**布局
-* :(fas fa-circle-half-stroke fa-rotate-180): **[浅色]/[深色]** 主题模式
+* :(fas fa-circle-half-stroke): **[浅色]/[深色]** 主题模式
 * :(fas fa-layer-group): 全局一致的**设计语言**
 * :(fas fa-ellipsis-h): 支持**分页**
 * :(far fa-list-alt): 易用和自动展开的**文章目录**

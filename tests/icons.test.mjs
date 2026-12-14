@@ -1,24 +1,190 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
-import { readAliases, themeIcons, vendoredFile } from '../scripts/icons.mjs';
+import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
-test('every Font Awesome icon the theme uses is vendored as SVG with its license comment', () => {
+const { binary } = await getHugo();
+const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-icons-'));
+test.after(() => rmSync(temporary, { recursive: true, force: true }));
+
+const library = path.join(root, 'assets/lib/fontawesome-free');
+const stylesheet = readFileSync(path.join(library, 'css/all.min.css'), 'utf8');
+const sprites = Object.fromEntries(['solid', 'regular', 'brands'].map(style => [style, readFileSync(path.join(library, `sprites/${style}.svg`), 'utf8')]));
+const styles = { fas: 'solid', 'fa-solid': 'solid', fa: 'solid', far: 'regular', 'fa-regular': 'regular', fab: 'brands', 'fa-brands': 'brands' };
+const symbols = Object.fromEntries(Object.entries(sprites).map(([style, sprite]) => [style, new Set([...sprite.matchAll(/<symbol id="([^"]+)"/g)].map(match => match[1]))]));
+
+// The names that share a rule of the stylesheet: the current name of an icon and its legacy ones.
+const names = new Map();
+for (const [, selectors] of stylesheet.matchAll(/((?:\.fa-[\w-]+,?)+)\{--fa:/g)) {
+  const group = selectors.split(',').map(selector => selector.slice('.fa-'.length));
+  for (const name of group) names.set(name, group);
+}
+
+// Every "<style> fa-<name>" pair in the theme's templates and social data.
+function themeIcons() {
+  const files = readdirSync(path.join(root, 'layouts'), { recursive: true })
+    .filter(file => file.endsWith('.html'))
+    .map(file => path.join(root, 'layouts', file));
+  files.push(path.join(root, 'assets/data/social.yml'));
+  const icons = new Set();
+  for (const file of files) {
+    // Template comments only document the syntax, e.g. function/fontawesome.html.
+    const source = readFileSync(file, 'utf8').replace(/\{\{-?\s*\/\*[\s\S]*?\*\/\s*-?\}\}/g, '');
+    for (const [, prefix, name] of source.matchAll(/(?<![\w-])(fa-solid|fa-regular|fa-brands|fas|far|fab|fa)\s+fa-([a-z0-9-]+)/g)) {
+      icons.add(`${styles[prefix]}/${name}`);
+    }
+  }
+  return [...icons];
+}
+
+test('the Font Awesome sprites are of the same release as the stylesheet', () => {
+  const version = stylesheet.match(/Font Awesome Free (\S+) by @fontawesome/)[1];
+  const license = new RegExp(`<!--!\\s+Font Awesome Free ${version.replaceAll('.', '\\.')} by @fontawesome - https://fontawesome\\.com\\s+License - https://fontawesome\\.com/license/free`);
+  for (const [style, sprite] of Object.entries(sprites)) assert.match(sprite, license, style);
+});
+
+test('the Font Awesome sprites have every icon the theme uses', () => {
   const icons = themeIcons();
-  const aliases = readAliases();
   assert.ok(icons.length > 50);
   for (const icon of icons) {
-    const file = vendoredFile(icon, aliases);
-    assert.ok(existsSync(file), `missing ${icon.style}/${icon.name}: run node scripts/icons.mjs`);
-    const svg = readFileSync(file, 'utf8');
-    assert.match(svg, /^<svg [^>]*viewBox="[^"]+"/);
-    assert.match(svg, /<!--! Font Awesome Free \S+ by @fontawesome - https:\/\/fontawesome\.com License - https:\/\/fontawesome\.com\/license\/free/);
+    const [style, name] = icon.split('/');
+    assert.ok([name, ...names.get(name) ?? []].some(candidate => symbols[style].has(candidate)), icon);
   }
 });
 
-test('legacy aliases resolve to vendored canonical names', () => {
-  for (const [alias, name] of Object.entries(readAliases())) {
-    assert.notEqual(alias, name);
-    assert.ok(['solid', 'regular', 'brands'].some(style => existsSync(vendoredFile({ style, name }, {}))), `${alias} -> ${name}`);
+const rocket = '<i class="fas fa-rocket"></i>';
+const posts = {
+  // Inlined.
+  syntax: ':(fas fa-rocket):',
+  'long-style': ':(fa-solid fa-rocket):',
+  digit: ':(fas fa-1):',
+  fixed: ':(fas fa-rocket fa-fw):',
+  html: `Go ${rocket} now`,
+  // Not inlined: modifiers, other attributes and elements, and names without an icon.
+  spin: ':(fas fa-spinner fa-spin):',
+  size: ':(fas fa-rocket fa-2x):',
+  attribute: 'Go <i class="fas fa-rocket" style="color: red"></i> now',
+  span: 'Go <span class="fas fa-rocket"></span> now',
+  unknown: ':(fas fa-no-such-icon):',
+  'other-style': ':(far fa-rocket):',
+  // Inserted by a script after load.
+  raw: `{{< raw >}}${rocket}{{< /raw >}}`,
+  typeit: `{{< typeit >}}Go ${rocket}{{< /typeit >}}`,
+};
+
+let count = 0;
+function build(config, contents) {
+  const directory = path.join(temporary, String(count++));
+  mkdirSync(path.join(directory, 'content/posts'), { recursive: true });
+  for (const [name, content] of Object.entries(contents)) {
+    const [frontMatter, body] = Array.isArray(content) ? content : ['', content];
+    writeFileSync(path.join(directory, `content/posts/${name}.md`), `---\ntitle: ${name}\ndate: 2025-01-01\n${frontMatter}---\n\n${body}\n`);
   }
+  writeFileSync(path.join(directory, 'hugo.toml'), [
+    'baseURL = "https://example.org/"',
+    `theme = ${JSON.stringify(path.basename(root))}`,
+    `themesDir = ${JSON.stringify(path.dirname(root))}`,
+    'title = "Icons"',
+    '[markup.goldmark.renderer]',
+    'unsafe = true',
+    '[params.page]',
+    'fontawesome = true',
+    config,
+  ].join('\n'));
+  const { status, stdout, stderr } = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: directory, env: toolEnv, encoding: 'utf8' });
+  assert.equal(status, 0, `${stdout}\n${stderr}`);
+  return name => readFileSync(path.join(directory, 'public', name, 'index.html'), 'utf8');
+}
+
+const loadsFont = html => /fontawesome-free\/css\/all\.min\.css/.test(html);
+const content = html => html.match(/<div class="?content"? id="?content"?>(.*?)<\/div>/s)[1];
+// The path of an icon in its sprite.
+const shape = (style, name) => sprites[style].match(new RegExp(`<symbol id="${name}"[^>]*>\\s*<path[^>]* d="([^"]+)"`))[1];
+
+test('icons in content are inline SVG and only the others load the webfont', () => {
+  const read = build('', {
+    ...posts,
+    legacy: ':(far fa-file-archive):',
+    named: 'Go <i class="fas fa-rocket my-icon" aria-label="Launch &amp; go"></i> now',
+    // Without the extended syntax, HTML is still converted.
+    off: ['fontawesome: false\n', `:(fas fa-anchor): ${rocket}`],
+    mixed: ':(fas fa-rocket): and :(fas fa-spinner fa-spin):',
+  });
+  for (const name of ['syntax', 'long-style', 'fixed', 'html', 'named', 'off']) {
+    const html = read(`posts/${name}`);
+    assert.ok(content(html).includes(shape('solid', 'rocket')), name);
+    assert.doesNotMatch(content(html), /<i\b/, name);
+    assert.ok(!loadsFont(html), name);
+  }
+  assert.ok(content(read('posts/digit')).includes(shape('solid', '1')));
+  // The sprites name the icon "file-zipper".
+  assert.ok(content(read('posts/legacy')).includes(shape('regular', 'file-zipper')));
+  assert.ok(!loadsFont(read('posts/legacy')));
+  assert.match(content(read('posts/named')), /<svg class="icon my-icon" viewBox="0 0 \d+ \d+" [^>]*role="img" aria-label="Launch &amp; go"/);
+  assert.match(content(read('posts/off')), /:\(fas fa-anchor\):/);
+  // The attribution that the CC BY 4.0 license of the icons asks for.
+  assert.match(content(read('posts/syntax')), /<!--! Font Awesome Free \S+ by @fontawesome - https:\/\/fontawesome\.com License - https:\/\/fontawesome\.com\/license\/free /);
+
+  for (const name of ['spin', 'size', 'attribute', 'span', 'unknown', 'other-style', 'raw', 'typeit', 'mixed']) {
+    assert.ok(loadsFont(read(`posts/${name}`)), name);
+  }
+  const mixed = content(read('posts/mixed'));
+  assert.ok(mixed.includes(shape('solid', 'rocket')));
+  assert.match(mixed, /<i class="fas fa-spinner fa-spin" aria-hidden="true"><\/i>/);
+});
+
+test('icons inside scripts, comments and attributes are kept as they are', () => {
+  const script = `<script>document.title = '${rocket}';</script>`;
+  const attribute = `<span title='${rocket}'>tip</span>`;
+  const comment = `<!-- ${rocket} -->`;
+  const html = content(build('', {
+    kept: `<section>${rocket} ${attribute} ${script} ${comment} ${script} ${attribute} ${rocket}</section>`,
+  })('posts/kept'));
+  for (const text of [script, attribute]) assert.equal(html.split(text).length, 3, text);
+  assert.ok(html.includes(comment));
+  assert.equal(html.split(shape('solid', 'rocket')).length, 3);
+  assert.doesNotMatch(html, /loveit-icons/);
+});
+
+test('icons in configured HTML are inline SVG', () => {
+  const config = (icon, typeit = false) => [
+    `license = '${icon('gavel')}'`,
+    '[params.footer]',
+    `custom = '''${icon('rocket')}<script>window.icon = '${icon('anchor')}';</script>'''`,
+    `license = '${icon('scale-balanced')}'`,
+    `icp = '${icon('flag')}'`,
+    '[params.home.profile]',
+    'enable = true',
+    `typeit = ${typeit}`,
+    `title = '${icon('house')}'`,
+    `subtitle = '${icon('star')}'`,
+    `extra = '${icon('heart')}'`,
+    `disclaimer = '${icon('bell')}'`,
+    '[params.typeit]',
+    'speed = 100',
+    '[params.home.posts]',
+    'enable = true',
+  ].join('\n');
+  const shown = { home: ['rocket', 'scale-balanced', 'flag', 'house', 'star', 'heart', 'bell'], 'posts/plain': ['rocket', 'scale-balanced', 'flag', 'gavel'] };
+  const plain = { plain: ['', 'Text.'] };
+
+  const read = build(config(name => `<i class="fas fa-${name}"></i>`), plain);
+  for (const [page, icons] of Object.entries(shown)) {
+    const html = read(page === 'home' ? '' : page);
+    for (const name of icons) assert.ok(html.includes(shape('solid', name)), `${page}: ${name}`);
+    assert.ok(html.includes(`<script>window.icon = '<i class="fas fa-anchor"></i>';</script>`), page);
+    assert.ok(!loadsFont(html), page);
+  }
+
+  // TypeIt types the subtitle as it is configured.
+  const typed = build(config(name => `<i class="fas fa-${name}"></i>`, true), plain);
+  assert.ok(loadsFont(typed('')));
+  assert.ok(!loadsFont(typed('posts/plain')));
+
+  // A modifier keeps the icon on the webfont, on every page for the footer.
+  const spinning = build(config(name => `<i class="fas fa-${name} fa-spin"></i>`), plain);
+  for (const page of ['', 'posts/plain']) assert.ok(loadsFont(spinning(page)), page || 'home');
 });

@@ -4,7 +4,9 @@
 {{- $need := false -}}
 {{- $profile := .Site.Params.home.profile -}}
 {{- if ne $profile.enable false -}}
-    {{- $html := slice (string $profile.title) (string $profile.subtitle) (string $profile.extra) (string $profile.disclaimer) -}}
+    {{- $html := slice (partial "function/icons.html" $profile.title) (partial "function/icons.html" $profile.extra) (partial "function/icons.html" $profile.disclaimer) -}}
+    {{- /* TypeIt types the subtitle as HTML, as it is. */ -}}
+    {{- $html = $html | append (cond (eq $profile.typeit true) (string $profile.subtitle) (partial "function/icons.html" $profile.subtitle)) -}}
     {{- /* Social icons that plugin/icon.html cannot inline fall back to the webfont. */ -}}
     {{- if $profile.social -}}
         {{- range partial "function/social.html" . -}}
@@ -13,7 +15,7 @@
             {{- end -}}
         {{- end -}}
     {{- end -}}
-    {{- $need = partial "function/fontawesome-markup.html" (dict "Content" (delimit $html "\n")) -}}
+    {{- $need = partial "function/fontawesome-markup.html" (delimit $html "\n") -}}
 {{- end -}}
 {{- if not $need | and (ne .Site.Params.home.posts.enable false) -}}
     {{- /* The posts home.html lists */ -}}
@@ -25,13 +27,17 @@
     {{- end -}}
     {{- range $pages -}}
         {{- $params := partial "function/params.html" . -}}
-        {{- /* summary.html shows the summary (or description) and the authors as HTML */ -}}
-        {{- $html := slice (printf "%v" (.Summary | default .Description)) -}}
-        {{- range dict "Page" . "Params" $params | partial "function/authors.html" -}}
-            {{- $html = $html | append .name -}}
+        {{- /* summary.html shows the summary (or the description, as it is) and the authors as HTML */ -}}
+        {{- $html := slice -}}
+        {{- with .Summary -}}
+            {{- $html = $html | append (dict "Content" . "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | string) -}}
+        {{- else -}}
+            {{- $html = $html | append (string .Description) -}}
         {{- end -}}
-        {{- $html = delimit $html "\n" -}}
-        {{- if dict "Content" $html "Fontawesome" $params.fontawesome | partial "function/fontawesome-markup.html" -}}
+        {{- range dict "Page" . "Params" $params | partial "function/authors.html" -}}
+            {{- $html = $html | append (partial "function/icons.html" .name) -}}
+        {{- end -}}
+        {{- if delimit $html "\n" | partial "function/fontawesome-markup.html" -}}
             {{- $need = true -}}
             {{- break -}}
         {{- end -}}

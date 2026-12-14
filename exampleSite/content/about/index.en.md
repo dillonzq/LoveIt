@@ -42,7 +42,7 @@ math:
 ### Appearance and Layout
 
 * :(fas fa-mobile-screen): **[Desktop]/[Mobile] responsive** layout
-* :(fas fa-circle-half-stroke fa-rotate-180): **[Light]/[Dark]** mode
+* :(fas fa-circle-half-stroke): **[Light]/[Dark]** mode
 * :(fas fa-layer-group): Globally consistent **design language**
 * :(fas fa-ellipsis-h): **Pagination** supported
 * :(far fa-list-alt): Easy-to-use and self-expanding **table of contents**
