@@ -11,7 +11,6 @@ comment:
   waline:
     serverURL: https://waline.test
     pageview: true
-    comment: true
 ---
 
 Waline is the comment system, and the Twikoo options are left in place.

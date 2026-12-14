@@ -5,6 +5,14 @@
 #comments {
   padding: 8rem 0 2rem;
 
+  // Room for comments that are not there yet, which a jump to them needs to end at their
+  // top; assets/js/comments.js gives it back. Not without JavaScript, nor in print.
+  @media screen and (scripting: enabled) {
+    &[data-pending] {
+      min-height: 100vh;
+    }
+  }
+
   .vemoji {
     max-width: 1.5em;
     max-height: 1.5em;

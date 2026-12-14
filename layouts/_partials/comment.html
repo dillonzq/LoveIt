@@ -5,14 +5,19 @@
 {{- /* The one comment system of the page, chosen by function/comment.html. */ -}}
 {{- $type := $comment.type | default "" -}}
 
+{{- /* The styles and scripts of the comment system. They are in a <template>, which loads nothing until */ -}}
+{{- /* assets/js/comments.js puts them in the page, when the reader gets near the comments. */ -}}
+{{- $assets := slice -}}
+
 {{- if $type -}}
-    <div id="comments">
+    {{- /* data-pending keeps room for the comments until they show (assets/css/_partial/_single/_comment.scss). */ -}}
+    <div id="comments" data-pending>
         {{- /* Disqus Comment System */ -}}
         {{- $disqus := $comment.disqus | default dict -}}
         {{- if eq $type "disqus" -}}
             <div id="disqus_thread" class="comment"></div>
             {{- $source := printf "https://%v.disqus.com/embed.js" $disqus.shortname -}}
-            {{- dict "Source" $source "Defer" true | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
+            {{- $assets = $assets | append (dict "partial" "plugin/script.html" "data" (dict "Source" $source "Defer" true)) -}}
             <noscript>
                 Please enable JavaScript to view the comments powered by <a href="https://disqus.com/?ref_noscript">Disqus</a>.
             </noscript>
@@ -23,9 +28,9 @@
         {{- if eq $type "gitalk" -}}
             <div id="gitalk" class="comment"></div>
             {{- $source := $cdn.gitalkCSS | default "lib/gitalk/gitalk.css" -}}
-            {{- dict "Source" $source "Minify" true "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
+            {{- $assets = $assets | append (dict "partial" "plugin/style.html" "data" (dict "Source" $source "Minify" true "Fingerprint" $fingerprint)) -}}
             {{- $source := $cdn.gitalkJS | default "lib/gitalk/gitalk.min.js" -}}
-            {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
+            {{- $assets = $assets | append (dict "partial" "plugin/script.html" "data" (dict "Source" $source "Fingerprint" $fingerprint)) -}}
             {{- $commentConfig = dict "id" .Date "title" .Title "clientID" $gitalk.clientId "clientSecret" $gitalk.clientSecret "repo" $gitalk.repo "owner" $gitalk.owner "admin" (slice $gitalk.owner) | dict "gitalk" | merge $commentConfig -}}
             <noscript>
                 Please enable JavaScript to view the comments powered by <a href="https://github.com/gitalk/gitalk">Gitalk</a>.
@@ -53,7 +58,8 @@
                 {{- if $telegram.outlined -}}
                     {{- $attr = printf `%v data-outlined="1"` $attr -}}
                 {{- end -}}
-                {{- dict "Source" "https://comments.app/js/widget.js?3" "Defer" true "Attr" $attr | partial "plugin/script.html" -}}
+                {{- /* The widget shows the comments where its script is. */ -}}
+                <template class="comment-assets">{{- dict "Source" "https://comments.app/js/widget.js?3" "Attr" $attr | partial "plugin/script.html" -}}</template>
                 <noscript>
                     Please enable JavaScript to view the comments powered by <a href="https://comments.app/">Telegram Comments</a>.
                 </noscript>
@@ -100,10 +106,10 @@
         {{- if eq $type "waline" -}}
             <div id="waline" class="comment"></div>
             {{- $source := $cdn.walineCSS | default "lib/waline/waline.css" -}}
-            {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
+            {{- $assets = $assets | append (dict "partial" "plugin/style.html" "data" (dict "Source" $source "Fingerprint" $fingerprint)) -}}
             {{- $source := $cdn.walineJS | default "lib/waline/waline.umd.js" -}}
-            {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-            {{- $commentConfig = dict "el" "#waline" "serverURL" $waline.serverURL "lang" ($waline.lang | default (T "walineLang")) "dark" "body[theme=dark]" "pageview" (eq $waline.pageview true) "comment" (eq $waline.comment true) | dict "waline" | merge $commentConfig -}}
+            {{- $assets = $assets | append (dict "partial" "plugin/script.html" "data" (dict "Source" $source "Fingerprint" $fingerprint)) -}}
+            {{- $commentConfig = dict "el" "#waline" "serverURL" $waline.serverURL "lang" ($waline.lang | default (T "walineLang")) "dark" "body[theme=dark]" "pageview" (eq $waline.pageview true) | dict "waline" | merge $commentConfig -}}
             {{- with $waline.emoji -}}
                 {{- $commentConfig = dict "emoji" . | dict "waline" | merge $commentConfig -}}
             {{- end -}}
@@ -125,7 +131,7 @@
                 {{- if not (findRE `^https?://` $envId) -}}
                     {{- $source = $cdn.twikooAllJS | default "lib/twikoo/twikoo.all.min.js" -}}
                 {{- end -}}
-                {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
+                {{- $assets = $assets | append (dict "partial" "plugin/script.html" "data" (dict "Source" $source "Fingerprint" $fingerprint)) -}}
                 {{- $config := dict "el" "#tcomment" "envId" $envId "lang" ($twikoo.lang | default (T "twikooLang")) -}}
                 {{- /* The names that assets/js/features/comment/twikoo.js gives the controls of Twikoo. */ -}}
                 {{- $config = dict "comment" (T "twikooComment") "like" (T "twikooLike") "dislike" (T "twikooDislike") "reply" (T "twikooReply") "delete" (T "twikooDelete") "markdown" (T "twikooMarkdown") | dict "labels" | merge $config -}}
@@ -208,7 +214,7 @@
                 {{- if and $fingerprint $cdn.dompurifyJS (strings.HasSuffix $cdn.dompurifyJS (printf "/dompurify@%v/dist/purify.min.js" $version)) -}}
                     {{- $script = dict "Integrity" ($bundled | fingerprint $fingerprint).Data.Integrity "Crossorigin" true | merge $script -}}
                 {{- end -}}
-                {{- dict "Scratch" .Scratch "Data" $script | partial "scratch/script.html" -}}
+                {{- $assets = $assets | append (dict "partial" "plugin/script.html" "data" $script) -}}
                 {{- $i18n := dict "loading" (T "mastodonLoading") "empty" (T "mastodonEmpty") "error" (T "mastodonError") "author" (T "author") "sensitive" (T "mastodonSensitive") "attachment" (T "mastodonAttachment") -}}
                 {{- $commentConfig = dict "host" $url.Host "id" $id "i18n" $i18n | dict "mastodon" | merge $commentConfig -}}
             {{- else -}}
@@ -283,6 +289,14 @@
                 {{- /* warns in function/comment.html. */ -}}
                 {{- warnidf "loveit-remark42-host" "The Remark42 server URL (comment.remark42.host) is not the http(s) URL of a server with no user, query or fragment, such as https://remark42.example.com. The Remark42 comments are not shown on the pages that use it." -}}
             {{- end -}}
+        {{- end -}}
+
+        {{- with $assets -}}
+            <template class="comment-assets">
+                {{- range . -}}
+                    {{- partial .partial .data -}}
+                {{- end -}}
+            </template>
         {{- end -}}
     </div>
 {{- end -}}

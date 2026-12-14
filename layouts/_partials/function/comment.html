@@ -78,6 +78,14 @@
             {{- end -}}
         {{- end -}}
     {{- end -}}
+    {{- /* Deprecated without effect: the comment count of Waline in the post meta. */ -}}
+    {{- $waline := index $front "waline" -}}
+    {{- with and (reflect.IsMap $waline) $waline.comment (index (where $deprecations "key" "params.page.comment.waline.comment") 0) -}}
+        {{- warnidf "loveit-deprecated-front-matter-comment-waline-comment"
+            "LoveIt: %q in the front matter is deprecated since v%v and will be removed in v%v. %v\nLoveIt: 前置参数中的 %q 已于 v%v 弃用, 将在 v%v 移除. %v\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#deprecated-options\n"
+            "comment.waline.comment" .since .removal .hint.en "comment.waline.comment" .since .removal .hint.zh
+        -}}
+    {{- end -}}
 {{- end -}}
 {{- /* Without a type, the page shows the first comment system with "enable" on: those of the front matter */ -}}
 {{- /* come before those of the site configuration. */ -}}

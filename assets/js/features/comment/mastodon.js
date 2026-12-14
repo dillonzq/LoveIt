@@ -1,6 +1,5 @@
 // Comments from the Fediverse: the public replies to a post on a Mastodon server (or another
-// server with the Mastodon API), read from /api/v1/statuses/:id and its /context when the
-// comments come near the viewport. Reply HTML comes from other servers, so it is sanitized
+// server with the Mastodon API), read from /api/v1/statuses/:id and its /context. Reply HTML comes from other servers, so it is sanitized
 // with DOMPurify and only the markup Mastodon itself writes in a post is kept.
 
 // Replies deeper than this are listed at this depth, so that a long thread stays readable.
@@ -227,10 +226,7 @@ export default function initMastodon(theme) {
         $status.textContent = text;
     };
 
-    let started = false;
     const load = async () => {
-        if (started) return;
-        started = true;
         showStatus(i18n.loading);
         $root.setAttribute('aria-busy', 'true');
         const api = `https://${host}/api/v1/statuses/${encodeURIComponent(id)}`;
@@ -262,14 +258,5 @@ export default function initMastodon(theme) {
         }
     };
 
-    if (!('IntersectionObserver' in window)) {
-        load();
-        return;
-    }
-    const observer = new IntersectionObserver(entries => {
-        if (!entries.some(entry => entry.isIntersecting)) return;
-        observer.disconnect();
-        load();
-    }, { rootMargin: '400px 0px' });
-    observer.observe($root);
+    load();
 }
