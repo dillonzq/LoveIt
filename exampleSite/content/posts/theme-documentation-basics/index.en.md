@@ -1405,6 +1405,7 @@ The page then has `connect-src 'self' https://api.example.com; default-src 'self
 
 * A directive is a list of sources, one source per entry, or `true` for a directive without sources, such as `upgrade-insecure-requests`. `false` leaves a directive out, for example in the configuration of one language, which Hugo merges with the map of the site. Leaving out a directive can allow more: without `object-src 'none'`, the browser uses `default-src` for it.
 * A page can only add sources and directives, not remove a directive or replace the policy. A string, `false` or an invalid directive in the front matter warns and is ignored, so the page keeps the policy of the site.
+* `webrtc` and `report-to` take a single value. A page can set them when the site does not, but a value other than the one of the site warns and is ignored.
 * A directive that a page adds and the site does not set replaces its fallback on that page, as in any policy: without `connect-src`, the browser uses `default-src` for it, and with it, only its own sources. List every source the page needs, such as `'self'` in the example. `'none'` is dropped once a directive has another source.
 * An unknown directive (such as `default_src`) or invalid sources in the configuration of the site fail the build: leaving out a directive could allow more than you want.
 * A meta tag cannot set `frame-ancestors`, `report-uri` or `sandbox`, and browsers ignore them there. The theme warns and leaves them out; send them in a header if you need them.

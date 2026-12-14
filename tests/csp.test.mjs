@@ -8,7 +8,7 @@ import test from 'node:test';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 const policy = html => html.match(/<meta http-equiv="?Content-Security-Policy"? content="([^"]*)"/)?.[1]
-  .replaceAll('&#39;', "'").replaceAll('&#43;', '+').replaceAll('&amp;', '&');
+  .replaceAll('&#39;', "'");
 
 const site = `
 [params.security.contentSecurityPolicy]
@@ -46,6 +46,29 @@ const cases = [
     frontMatter: page('    object-src: ["https://media.example.com"]\n    upgrade-insecure-requests: true\n'),
     home: sitePolicy, post: sitePolicy.replace("object-src 'none'", 'object-src https://media.example.com'),
   },
+  {
+    name: 'none of a page does not stay next to another source', security: site,
+    frontMatter: page("    script-src: [\"'none'\", \"https://cdn.example.com\"]\n    connect-src: [\"'none'\"]\n    object-src: [\"'none'\"]\n    img-src: [\"'none'\", \"data:\"]\n    font-src: [\"'none'\"]\n"),
+    home: sitePolicy,
+    post: "connect-src 'self' https://stats.example.org; default-src 'self'; font-src 'none'; img-src data:; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.example.com; upgrade-insecure-requests",
+  },
+  {
+    name: 'a page sets or repeats a single value', security: `${site}webrtc = ["'block'"]\n`,
+    frontMatter: page("    webrtc: [\"'block'\"]\n    report-to: [\"page\"]\n"),
+    home: `${sitePolicy}; webrtc 'block'`, post: `${sitePolicy.replace('script-src', 'report-to page; script-src')}; webrtc 'block'`,
+  },
+  {
+    name: 'a page cannot replace a single value of the site', security: "[params.security.contentSecurityPolicy]\nreport-to = [\"site\"]\nwebrtc = [\"'block'\"]\n",
+    frontMatter: page("    report-to: [\"page\"]\n    webrtc: [\"'allow'\"]\n"),
+    home: "report-to site; webrtc 'block'", post: "report-to site; webrtc 'block'",
+    warnings: [/report-to of "\/posts\/post" differs from the site/, /webrtc of "\/posts\/post" differs from the site/],
+  },
+  {
+    name: 'invalid single values of a page', security: site,
+    frontMatter: page("    webrtc: [\"'allow'\", \"'block'\"]\n    report-to: true\n"),
+    home: sitePolicy, post: sitePolicy,
+    warnings: [/webrtc of "\/posts\/post" .* must be a list with a single value/, /report-to of "\/posts\/post" .* must be a list with a single value/],
+  },
   ...[['a blank string', '" "'], ['true', 'true'], ['a policy string', "\"default-src 'none'\""]].map(([name, value]) => ({
     name: `page policy is ${name}`, security: site, frontMatter: `security:\n  contentSecurityPolicy: ${value}\n`,
     home: sitePolicy, post: sitePolicy, warnings: [/security\.contentSecurityPolicy of "\/posts\/post" must be a map of directives/],
@@ -78,9 +101,9 @@ const cases = [
   },
   { name: 'a directive of the site set to false', security: `${site}script-src = false\n`.replace(/^script-src = \[.*\n/m, ''), home: sitePolicy.replace("; script-src 'self' 'unsafe-inline'", ''), post: sitePolicy.replace("; script-src 'self' 'unsafe-inline'", '') },
   { name: 'only header-only directives fail the build', security: "[params.security.contentSecurityPolicy]\nframe-ancestors = [\"'none'\"]\n", error: /has no directive that a meta tag can set/ },
-  { name: 'an unknown directive fails the build', security: "[params.security.contentSecurityPolicy]\ndefault_src = [\"'self'\"]\n", error: /contentSecurityPolicy\.default_src is not a Content-Security-Policy directive/ },
-  { name: 'a sources string fails the build', security: "[params.security.contentSecurityPolicy]\ndefault-src = \"'self'\"\n", error: /contentSecurityPolicy\.default-src .* must be a list of sources/ },
-  { name: 'invalid sources fail the build', security: "[params.security.contentSecurityPolicy]\ndefault-src = [\"'self'; script-src *\"]\n", error: /contentSecurityPolicy\.default-src .* is not a list of Content-Security-Policy sources/ },
+  { name: 'an unknown directive fails the build', security: `${site}default_src = ["'self'"]\n`, error: /contentSecurityPolicy\.default_src is not a Content-Security-Policy directive/ },
+  { name: 'a sources string fails the build', security: `${site}img-src = "'self'"\n`, error: /contentSecurityPolicy\.img-src .* must be a list of sources/ },
+  { name: 'invalid sources fail the build', security: `${site}img-src = ["'self'; script-src *"]\n`, error: /contentSecurityPolicy\.img-src .* is not a list of Content-Security-Policy sources/ },
   { name: 'another type fails the build', security: 'contentSecurityPolicy = 1\n', error: /must be a policy string/ },
 ];
 
@@ -159,6 +182,8 @@ test('hugo server allows the WebSocket of its live reload', async () => {
         post: sitePolicy.replace('stats.example.org;', 'stats.example.org https://api.example.com ws://localhost:*;') },
       { name: 'default-src', security: "[params.security.contentSecurityPolicy]\ndefault-src = [\"'self'\"]\n",
         home: "connect-src 'self' ws://localhost:*; default-src 'self'", post: "connect-src 'self' ws://localhost:*; default-src 'self'" },
+      { name: 'connect-src without sources and default-src', security: "[params.security.contentSecurityPolicy]\nconnect-src = true\ndefault-src = [\"'self'\"]\n",
+        home: "connect-src ws://localhost:*; default-src 'self'", post: "connect-src ws://localhost:*; default-src 'self'" },
       { name: 'policy string', security: "contentSecurityPolicy = \"default-src 'self'\"\n", home: "default-src 'self'", post: "default-src 'self'" },
     ];
     for (const { name, security, frontMatter, home, post } of servers) {

@@ -47,4 +47,8 @@
     {{- $set = false -}}
     {{- $error = printf "%q must be a list of sources, such as [\"'self'\", \"https://example.com\"], or true for a directive without sources" (printf "%v" $value) -}}
 {{- end -}}
+{{- if and $set (in (slice "report-to" "webrtc") $name) (ne (len $sources) 1) -}}
+    {{- $set = false -}}
+    {{- $error = printf "%q must be a list with a single value" (printf "%v" $value) -}}
+{{- end -}}
 {{- return dict "name" $name "sources" (cond $set $sources slice) "set" $set "error" $error -}}
