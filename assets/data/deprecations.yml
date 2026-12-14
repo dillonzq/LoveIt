@@ -212,6 +212,17 @@
       改为设置 params.page.comment.type = "comentario" 并删除该配置: 每个页面只显示 type 指定的一个评论系统.
       在此之前, 没有设置 type 的页面显示第一个开启了 enable 的评论系统.
 
+- key: params.page.comment.waline.comment
+  since: 0.4.4
+  removal: 0.5.0
+  hint:
+    en: >-
+      Remove it. It has no effect, because the post meta no longer shows the comment count of Waline:
+      it would load Waline on every visit. The comments still show it.
+    zh: >-
+      删除该配置. 文章元信息不再显示 Waline 的评论数, 该配置已不起作用: 显示它需要在每次访问时加载 Waline.
+      评论区仍会显示评论数.
+
 - key: params.social.skype
   since: 0.4.3
   removal: 0.5.0

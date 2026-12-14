@@ -17,6 +17,20 @@
                     {{- end -}}
                 </span>
             </div>
+            {{- /* The comment system counts the views when it starts, as the reader gets near the comments. */ -}}
+            {{- /* Waline: assets/js/features/comment/waline.js shows the count. Twikoo counts where */ -}}
+            {{- /* #twikoo_visitors is on the page: assets/js/features/comment/twikoo.js. */ -}}
+            {{- $comment := .Scratch.Get "comment" | default dict -}}
+            {{- if in (slice "waline" "twikoo") $comment.type -}}
+                {{- $system := index $comment $comment.type | default dict -}}
+                {{- if eq $system.pageview true -}}
+                    <div class="post-info-mod">
+                        <span class="{{ $comment.type }}-pageview" hidden>
+                            {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span{{ if eq $comment.type "twikoo" }} id="twikoo_visitors"{{ end }} data-count></span>&nbsp;{{ T "views" -}}
+                        </span>
+                    </div>
+                {{- end -}}
+            {{- end -}}
             {{- if eq .Site.Params.analytics.enable true -}}
             <div id="page-views" class="post-info-mod">
             </div>

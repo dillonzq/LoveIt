@@ -43,6 +43,26 @@ This file starts at 0.4.0. Older releases are described on the
   `.content i.fa-rocket`, should use a class of your own, which the SVG keeps:
   `:(fas fa-rocket my-icon):`. Set `params.page.fontawesomeCSS = true` if your
   own scripts add icons.
+- The comment system of a page loads when the reader gets near the comments,
+  not with the page. On an article of the example site with Twikoo, a visit
+  that does not reach the comments downloads about 90 KB instead of 225 KB. A
+  link to one comment, and coming back from signing in to Gitalk, giscus or
+  utterances, load the comments at once. The page keeps a screen of room for
+  them at first, so the button to the comments ends at their top. A
+  script of your own that uses `twikoo`, `Waline` or another comment library
+  as the page loads needs to load the library itself.
+- The page views of Twikoo and Waline (`pageview = true`) are at the end of a
+  post, beside the date of its last update, instead of in the post meta. A
+  view counts when the reader gets near the comments, not when the page opens,
+  so the numbers grow more slowly, above all on long posts.
+
+### Removed
+
+- The comment count of Waline in the post meta, and with it the `comments`
+  translation: it needs all of Waline on every visit. The comments still show
+  the count, and the button to the comments leads to them.
+  `params.page.comment.waline.comment` has no effect and prints a build
+  warning; remove it.
 
 ### Fixed
 

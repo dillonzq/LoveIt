@@ -799,14 +799,13 @@ enableEmoji = true
         lang = ""
         # emoji presets, the Waline default is used when empty
         emoji = []
-        # {{< version 0.4.3 >}} show the page views of a post in its post meta, counted by the Waline server
+        # {{< version 0.4.3 >}} {{< version 0.4.4 changed >}} show the page views at the end of a post, counted by the
+        # Waline server when the reader gets near the comments
         # page views are looked up by the decoded path of the page, as Valine stored them, so a Waline server
         # that keeps the Counter table of Valine (in LeanCloud, or migrated with the comments) continues its counts
         # where the stored URLs match these paths; a page visited at ".../index.html" is counted under that path,
         # where Valine dropped "index.html"
         pageview = false
-        # {{< version 0.4.3 >}} show the comment count of a post in its post meta
-        comment = false
       # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} comment config, see "Twikoo comments" below
       [params.page.comment.twikoo]
         # URL of the Twikoo server, or the ID of the Tencent CloudBase environment
@@ -815,7 +814,8 @@ enableEmoji = true
         region = ""
         # automatically adapt the current theme i18n configuration when empty
         lang = ""
-        # show the page views of a post in its post meta, counted by the Twikoo server, see "Twikoo comments" below
+        # {{< version 0.4.4 changed >}} show the page views at the end of a post, counted by the Twikoo server,
+        # see "Twikoo comments" below
         pageview = false
       # {{< version 0.4.2 >}} Mastodon (Fediverse) comment config, see "Mastodon comments" below
       [params.page.comment.mastodon]
@@ -1056,6 +1056,11 @@ and `comment: false` (or `enable: false` under `comment`) hides the comments of 
     # ...
 ```
 
+{{< version 0.4.4 changed >}} The comment system loads when the reader gets near the comments, so a visit that leaves earlier
+downloads none of it. It loads at once for a link to one comment, and when the reader comes back from signing in
+to Gitalk, giscus or utterances. A script of your own that uses the library of a comment system, such as `twikoo` or `Waline`,
+needs to load it itself.
+
 Each comment system used to have an `enable` of its own, and several could be shown on a page.
 That `enable` is [deprecated](#deprecated-options): until 0.5.0, a page without a `type`
 shows the first comment system with `enable = true`, those in its front matter first,
@@ -1119,8 +1124,9 @@ Set `lang` to choose another translation, such as `zh-HK` or `uz-UZ`.
 A client served from the site imports the translations other than English and Simplified Chinese
 from `lib/twikoo/locales/`, which the theme deploys with it.
 
-Set `pageview = true` to show the page views of a post in its post meta.
-The Twikoo server counts them by the path of the page: every load counts, and the number shown does not include the current one.
+Set `pageview = true` to show the page views at the end of a post.
+The Twikoo server counts them by the path of the page, and the number shown does not include the current one.
+{{< version 0.4.4 changed >}} A view counts when the comments load, as the reader gets near them, and no longer when the page opens.
 The views are neither counted nor shown on `localhost`, so check them on a deployed site.
 {{< /admonition >}}
 
@@ -1810,6 +1816,7 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
 | `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
+| `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | Remove it, also from front matter. It has no effect: the post meta no longer shows the comment count of Waline, which would load Waline on every visit. The comments still show it. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it. The theme no longer shows the link: both services shut down. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |

@@ -11,6 +11,7 @@
 // they start before the DOMContentLoaded handlers that later scripts (the script shortcode)
 // add, as they did when the theme was a classic script.
 import Theme from './core.js';
+import initComments from './comments.js';
 import initSearch from './features/search.js';
 import initCode from './features/code.js';
 import initToc from './features/toc.js';
@@ -40,6 +41,11 @@ const features = [
     { name: 'toc', when: () => document.getElementById('TableOfContents'), load: () => ({ default: initToc }) },
     // The consent banner changes no layout: it starts after the TOC, which then waits for no module of it.
     { name: 'consent', when: theme => theme.config.cookieconsent, load: () => optional('consent') },
+];
+
+// One of these shows the comments of the page. It starts after the features above, when the
+// reader gets near the comments (comments.js). Disqus and Telegram need no module.
+const commentSystems = [
     { name: 'gitalk', when: comment('gitalk'), load: () => optional('comment/gitalk') },
     { name: 'utterances', when: comment('utterances'), load: () => optional('comment/utterances') },
     { name: 'giscus', when: comment('giscus'), load: () => optional('comment/giscus') },
@@ -54,7 +60,8 @@ let started = false;
 const themeInit = () => {
     if (started) return;
     started = true;
-    new Theme().init(features);
+    const theme = new Theme();
+    theme.init(features).then(() => initComments(theme, commentSystems));
 };
 
 // The theme starts on DOMContentLoaded, like the classic script it used to be: after the

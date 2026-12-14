@@ -798,13 +798,11 @@ enableEmoji = true
         lang = ""
         # 表情预设, 为空时使用 Waline 的默认值
         emoji = []
-        # {{< version 0.4.3 >}} 在文章元信息中显示文章的浏览量, 由 Waline 服务端统计
+        # {{< version 0.4.3 >}} {{< version 0.4.4 changed >}} 在文章末尾显示文章的浏览量, 读者接近评论区时由 Waline 服务端统计
         # 浏览量按解码后的页面路径查找, 与 Valine 的存储方式相同, 因此 Waline 服务端保留 Valine 的 Counter 表
         # (仍在 LeanCloud 中, 或与评论一起迁移) 时, 存储的 URL 与这些路径一致的页面会接着原来的计数;
         # 通过 ".../index.html" 访问的页面按这个路径计数, 而 Valine 会去掉 "index.html"
         pageview = false
-        # {{< version 0.4.3 >}} 在文章元信息中显示文章的评论数
-        comment = false
       # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} 评论系统设置, 见下文 "Twikoo 评论"
       [params.page.comment.twikoo]
         # Twikoo 服务端地址, 或腾讯云云开发环境的 ID
@@ -813,7 +811,7 @@ enableEmoji = true
         region = ""
         # 为空时自动适配当前主题 i18n 配置
         lang = ""
-        # 在文章元信息中显示文章的浏览量, 由 Twikoo 服务端统计, 见下文 "Twikoo 评论"
+        # {{< version 0.4.4 changed >}} 在文章末尾显示文章的浏览量, 由 Twikoo 服务端统计, 见下文 "Twikoo 评论"
         pageview = false
       # {{< version 0.4.2 >}} Mastodon (联邦宇宙) 评论系统设置, 见下文 "Mastodon 评论"
       [params.page.comment.mastodon]
@@ -1054,6 +1052,10 @@ enableEmoji = true
     # ...
 ```
 
+{{< version 0.4.4 changed >}} 评论系统在读者接近评论区时才加载, 因此提前离开的访问不会下载它.
+打开指向某条评论的链接, 或者从 Gitalk, giscus 或 utterances 登录后返回时, 会立即加载.
+如果你自己的脚本使用评论系统的库, 例如 `twikoo` 或 `Waline`, 需要自行加载它.
+
 此前每个评论系统都有自己的 `enable`, 一个页面可以同时显示多个评论系统.
 这个 `enable` 已[弃用](#deprecated-options): 在 0.5.0 之前, 没有设置 `type` 的页面
 按上面配置中的顺序显示第一个 `enable = true` 的评论系统 (前置参数中开启的优先),
@@ -1116,8 +1118,9 @@ Twikoo 有页面语言的翻译 (英语, 简体中文, 繁体中文, 日语, 韩
 设置 `lang` 可以选择其他翻译, 例如 `zh-HK` 或 `uz-UZ`.
 由站点提供的客户端从 `lib/twikoo/locales/` 导入英语和简体中文以外的翻译, 主题会一并部署这些文件.
 
-设置 `pageview = true` 可以在文章元信息中显示文章的浏览量.
-浏览量由 Twikoo 服务端按页面路径统计: 每次加载都会计数, 显示的数字不含本次浏览.
+设置 `pageview = true` 可以在文章末尾显示文章的浏览量.
+浏览量由 Twikoo 服务端按页面路径统计, 显示的数字不含本次浏览.
+{{< version 0.4.4 changed >}} 读者接近评论区, 评论加载时才计数, 不再在打开页面时计数.
 在 `localhost` 上既不统计也不显示浏览量, 请在部署后的站点上查看.
 {{< /admonition >}}
 
@@ -1803,6 +1806,7 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
 | `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
+| `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | 删除该配置, 包括前置参数中的. 它已不起作用: 文章元信息不再显示 Waline 的评论数, 因为显示它需要在每次访问时加载 Waline. 评论区仍会显示评论数. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | 删除该配置. 主题不再显示该链接: 这两个服务都已停止. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |

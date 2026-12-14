@@ -55,6 +55,42 @@ const systems = html => ({
 });
 const count = (text, search) => text.split(search).length - 1;
 
+// The URLs of the scripts and stylesheets in HTML.
+const assets = html => (html.match(/<script[^>]*\ssrc=[^>]*>|<link[^>]*rel="?(?:stylesheet|modulepreload)[^>]*>/g) ?? [])
+  .map(tag => tag.match(/\s(?:src|href)="?([^" >]+)/)[1]);
+
+test('the styles and scripts of a comment system are in a template, which loads nothing by itself', () => {
+  const expected = {
+    disqus: ['https://example.disqus.com/embed.js'],
+    gitalk: ['/lib/gitalk/gitalk.min.css', '/lib/gitalk/gitalk.min.js'],
+    telegram: ['https://comments.app/js/widget.js?3'],
+    waline: ['/lib/waline/waline.css', '/lib/waline/waline.umd.js'],
+    twikoo: ['/lib/twikoo/twikoo.min.js'],
+    mastodon: ['/lib/dompurify/purify.min.js'],
+    // These add the script of their server themselves when they start.
+    giscus: [], utterances: [], comentario: [], remark42: [],
+  };
+  const { html } = build('assets', 'enable = true', { none: 'comment: false\n', ...Object.fromEntries(Object.keys(expected).map(type => [type, `comment:\n  type: ${type}\n`])) }, [
+    options,
+    '[params.page.comment.disqus]', 'shortname = "example"',
+    '[params.page.comment.telegram]', 'siteID = "example"',
+    '[params.page.comment.twikoo]', 'envId = "https://twikoo.example"',
+    '[params.page.comment.mastodon]', 'url = "https://mastodon.example/@author/1"',
+    '[params.page.comment.comentario]', 'url = "https://comentario.example"',
+    '[params.page.comment.remark42]', 'host = "https://remark42.example"',
+  ].join('\n'));
+  const without = assets(html('none'));
+  for (const [type, urls] of Object.entries(expected)) {
+    const page = html(type);
+    const templates = [...page.matchAll(/<template class="?comment-assets"?>(.*?)<\/template>/gs)].map(match => match[1]);
+    assert.deepEqual(templates.flatMap(assets), urls, type);
+    assert.equal(templates.length, urls.length ? 1 : 0, type);
+    // Outside the template, the page loads what a page without comments loads.
+    assert.deepEqual(assets(page.replace(/<template.*?<\/template>/gs, '')), without, type);
+    assert.match(page, /<div id="?comments"? data-pending/, type);
+  }
+});
+
 test('a page shows the one comment system that type names, and the front matter can choose another', () => {
   const { output, html } = build('type', 'enable = true\ntype = "giscus"', {
     site: '',

@@ -128,10 +128,20 @@ a file of its own (`js/features/gallery.js`, `js/features/comment/giscus.js`,
 entry imports an optional feature with `import(LOVEIT_MODULES[name])` only when
 the page uses it, so other pages never download it; `assets.html` preloads the
 modules of the features the page starts (`<link rel="modulepreload">`), from
-the same `window.config` keys as their `when`. To make a feature core,
-import it in `theme.js`, change its `load` to return the import as the default
-export (`load: () => ({ default: initGallery })`, as for `search`), and add its
-name to the list in `theme-modules.html`.
+the same `window.config` keys as their `when`.
+
+The comment systems are optional features too, but `assets/js/comments.js`
+starts them, after the other features and when the reader gets near the
+comments. `layouts/_partials/comment.html` puts the styles and scripts of the
+comment system in a `<template class="comment-assets">`, which loads nothing
+until `comments.js` inserts its content, and their modules have no
+`modulepreload`. Add the assets of a new comment system to `$assets` there, not
+to the scripts of the page with `scratch/script.html`.
+
+To make a feature core, import it in `theme.js`, change its `load` to return the
+import as the default export (`load: () => ({ default: initGallery })`, as for
+`search`), and add its name to the list in `theme-modules.html`.
+
 Features start in the order of the list in `theme.js`, and each waits for the
 modules of the features before it: keep the core features before the optional
 ones where the order allows, so that they start before later `DOMContentLoaded`
