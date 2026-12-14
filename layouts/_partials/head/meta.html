@@ -20,6 +20,6 @@
 {{- partial "head/theme-color.html" . -}}
 
 {{- /* Content-Security-Policy meta tag (when HTTP headers cannot be set) - see https://content-security-policy.com/examples/meta/ */ -}}
-{{- with .Site.Params.security.contentSecurityPolicy -}}
+{{- with partial "function/csp.html" . -}}
     <meta http-equiv="Content-Security-Policy" content="{{ . }}">
 {{- end -}}
