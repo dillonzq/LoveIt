@@ -33,8 +33,8 @@ This file starts at 0.4.0. Older releases are described on the
 ### Changed
 
 - Font Awesome icons in content (`:(fas fa-rocket):` and
-  `<i class="fas fa-rocket"></i>`), author names, the post license, the footer
-  and the home profile are now inline SVG, like the icons of the theme, so most
+  `<i class="fas fa-rocket"></i>`), image captions, author names, the post
+  license, the footer and the home profile are now inline SVG, like the icons of the theme, so most
   pages no longer load the Font Awesome stylesheet and webfonts. Pages with
   icons that cannot be inlined still load them: icons with modifiers such as
   `fa-spin` or `fa-2x` or with attributes such as `style`, and icons in the

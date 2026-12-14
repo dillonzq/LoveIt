@@ -140,13 +140,41 @@ test('icons inside scripts, comments and attributes are kept as they are', () =>
   const script = `<script>document.title = '${rocket}';</script>`;
   const attribute = `<span title='${rocket}'>tip</span>`;
   const comment = `<!-- ${rocket} -->`;
+  // The end tag of another element does not end a script or a textarea.
+  const nested = `<script>const template = "<title>Go</title><i class='fas fa-rocket'></i>";</script>`;
+  const textarea = `<textarea><style></style>${rocket}</textarea>`;
   const html = content(build('', {
-    kept: `<section>${rocket} ${attribute} ${script} ${comment} ${script} ${attribute} ${rocket}</section>`,
+    kept: `<section>${rocket} ${attribute} ${script} ${comment} ${script} ${attribute} ${nested} ${textarea} ${rocket}</section>`,
   })('posts/kept'));
+  for (const text of [nested, textarea]) assert.ok(html.includes(text), text);
   for (const text of [script, attribute]) assert.equal(html.split(text).length, 3, text);
   assert.ok(html.includes(comment));
   assert.equal(html.split(shape('solid', 'rocket')).length, 3);
   assert.doesNotMatch(html, /loveit-icons/);
+});
+
+test('icons in image captions are inline SVG, also in the gallery', () => {
+  const image = icon => `![Photo](/photo.jpg "By <i class='fas fa-${icon}'></i> Alice")`;
+  const credit = icon => `featuredImage: /photo.jpg\nfeaturedImageCaption: 'By <i class="fas fa-${icon}"></i> Alice'\n`;
+  const read = build('lightgallery = true', {
+    featured: [credit('camera'), ':(fas fa-rocket):'],
+    'featured-spin': [credit('camera fa-spin'), 'Text.'],
+    gallery: image('camera'),
+    'gallery-spin': image('camera fa-spin'),
+  });
+  const camera = shape('solid', 'camera');
+  const featured = read('posts/featured');
+  assert.ok(featured.match(/<figcaption class="featured-image-caption">(.*?)<\/figcaption>/s)[1].includes(camera));
+  assert.ok(!loadsFont(featured));
+  assert.ok(loadsFont(read('posts/featured-spin')));
+
+  const gallery = read('posts/gallery');
+  // The caption of the gallery and the one under the image.
+  assert.ok(gallery.match(/ data-sub-html="([^"]*)"/)[1].includes(camera));
+  assert.equal(content(gallery).split(camera).length, 3);
+  assert.doesNotMatch(content(gallery), /(?:<|&lt;)i /);
+  assert.ok(!loadsFont(gallery));
+  assert.ok(loadsFont(read('posts/gallery-spin')));
 });
 
 test('icons in configured HTML are inline SVG', () => {

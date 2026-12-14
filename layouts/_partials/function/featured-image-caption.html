@@ -1,0 +1,7 @@
+{{- /* HTML of the caption of the featured image, a credit for example, with its icons as inline SVG, or "". */ -}}
+{{- /* It is inline Markdown, whatever the markup of the content. Context: the page. */ -}}
+{{- $caption := "" -}}
+{{- with .Params.featuredimagecaption -}}
+    {{- $caption = $.RenderString (dict "markup" "markdown") (string .) | partial "function/icons.html" | strings.TrimSpace -}}
+{{- end -}}
+{{- return $caption -}}

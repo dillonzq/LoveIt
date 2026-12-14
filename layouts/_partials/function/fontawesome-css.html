@@ -20,8 +20,9 @@
                 {{- $html = $html | append (printf "%v" .) -}}
             {{- end -}}
         {{- end -}}
-        {{- /* posts/single.html shows the authors (as HTML) and the license */ -}}
+        {{- /* posts/single.html shows the caption of the featured image, the authors (as HTML) and the license */ -}}
         {{- if .IsPage | and (eq .Type "posts") -}}
+            {{- $html = $html | append (partial "function/featured-image-caption.html" .) -}}
             {{- range dict "Page" . "Params" $params | partial "function/authors.html" -}}
                 {{- $html = $html | append (partial "function/icons.html" .name) -}}
             {{- end -}}
