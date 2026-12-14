@@ -176,6 +176,19 @@ test('the deprecated enable of each comment system warns and shows the first one
   assert.deepEqual(systems(site.html('typed')), { containers: ['utterances'], config: ['utterances'] });
 });
 
+test('the removed comment count of Waline warns in the front matter too', () => {
+  const { output, html } = build('waline-count', 'enable = true\ntype = "waline"', {
+    page: 'comment:\n  waline:\n    comment: true\n',
+    other: 'comment:\n  waline:\n    comment: true\n',
+    off: 'comment:\n  waline:\n    comment: false\n',
+  });
+  assert.equal(count(output, 'LoveIt: "comment.waline.comment" in the front matter is deprecated since v0.4.4 and will be removed in v0.5.0. Remove it.'), 1, output);
+  assert.doesNotMatch(output, /deprecated-params-page-comment-waline-comment/);
+  for (const page of ['page', 'other', 'off']) {
+    assert.deepEqual(systems(html(page)), { containers: ['waline'], config: ['waline'] });
+  }
+});
+
 test('the old ways still work until the removal: enable: false in the front matter hides that comment system', () => {
   const enabled = options.replace('[params.page.comment.gitalk]', '[params.page.comment.gitalk]\nenable = true')
     .replace('[params.page.comment.giscus]', '[params.page.comment.giscus]\nenable = true');
