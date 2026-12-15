@@ -325,8 +325,14 @@ full Lighthouse reports and axe results sit next to them,
 `build/metrics/reports` holds a copy of the representative Lighthouse report of
 each page and form factor (`lighthouse-home-mobile.html`, or
 `lighthouse-home-mobile-attempt-N.html` with `LOVEIT_METRICS_ATTEMPT=N`), and
-`build/metrics/pages` holds the static GitHub Pages bundle (`index.html`, the
-four representative HTML reports and `lighthouse/summary.json`).
+`build/metrics/pages` holds the static GitHub Pages bundle: `index.html` and
+the four representative HTML reports in `lighthouse/`, the same in Simplified
+Chinese under `zh-cn/`, and `lighthouse/summary.json`, which both share. The
+Chinese reports are the same runs, translated by Lighthouse
+(`scripts/lighthouse-locale.mjs`) rather than measured again; the few strings
+Lighthouse has not translated, such as the metric names, stay in English. Each
+index page links to the other language, and its text is in
+`scripts/metrics-report.mjs`.
 Lighthouse and axe use Playwright's Chromium unless `CHROME_PATH` is set;
 `LOVEIT_METRICS_PORT` changes the local port (default 48138).
 
@@ -341,14 +347,28 @@ first Pages publish, a maintainer must set **Settings → Pages → Build and
 deployment → Source** to **GitHub Actions** and restrict the `github-pages`
 environment's deployment branch rules to the default branch, then rerun the
 publish workflow (the metrics run and artifact upload themselves do not depend
-on this setup). On a pull request,
-`npm run metrics:compare` then compares the results with the master baseline
-and the job, and with it `ci-gate`, fails when a value is worse than
-`metrics-budget.json` allows, except in the groups listed under `advisory`.
-It writes `build/metrics/comparison.md` and `comparison.json`, and the job
-summary: the verdict and the comparison first, this run's measurements folded
-below, then links to the commit and the run. If the comparison stops early,
-the measurements alone are written.
+on this setup).
+
+Each publish also adds the commit's results to `lighthouse/history.json` on the
+site and draws the latest 60 commits on both index pages
+(`scripts/lighthouse-history.mjs`). CI artifacts expire after 90 days, so the
+published file is the only copy of older results: the workflow reads it from
+the live site, adds what is missing and publishes it again, and stops without
+publishing when it cannot read it. Publishes run one at a time, so none
+overwrites what another has just added. Commits the site lacks, because their
+publish was skipped or failed, are filled in from the `metrics` artifacts of the
+latest 100 successful master runs, for at most five minutes per publish; the
+next one continues. This also fills the history the first
+time. Each entry records the Lighthouse version, because an upgrade can move
+results by itself; the charts mark where it changed.
+
+On a pull request, `npm run metrics:compare` then compares the results with the
+master baseline and the job, and with it `ci-gate`, fails when a value is worse
+than `metrics-budget.json` allows, except in the groups listed under
+`advisory`. It writes `build/metrics/comparison.md` and `comparison.json`, and
+the job summary: the verdict and the comparison first, this run's measurements
+folded below, then links to the commit and the run. If the comparison stops
+early, the measurements alone are written.
 
 - **Tolerances.** For each metric the budget sets a `relative` (fraction of the
   baseline) and an `absolute` tolerance; a value fails when it is worse by more
@@ -370,6 +390,11 @@ the measurements alone are written.
   `summary.json`) are shown next to mobile, with their change from master once
   the baseline has them. The budget has no desktop tolerances, so they are
   never checked, even when `lighthouse` is not advisory.
+- **Agentic Browsing and Speed Index.** Both are recorded and shown, not
+  checked. Lighthouse gives the Agentic Browsing category no score, so
+  `agentic` holds how many of the checks that apply to the page pass
+  (`{ "passed": 3, "total": 3 }`), counted as in the Lighthouse report. Baselines
+  from before they were recorded are still valid.
 - **Baseline.** The baseline is the `summary.json` of a successful run of a
   push to the default branch (`baseline.workflows`) for the pull request's base
   commit or, failing that, for the closest ancestor of it. Pull request runs,
@@ -398,10 +423,10 @@ Once CI finishes on a pull request, the Metrics comment workflow
 (`metrics-comment.yml`, `scripts/metrics-comment.mjs`) posts the results as a
 comment on the pull request and updates the same comment after later pushes.
 Its heading gives the verdict; the checks over budget come next, then the
-Lighthouse scores, LCP, CLS and TBT on mobile and desktop with their change
-from master, and this run's full measurements folded below. Without a
-comparison it shows this run's Lighthouse tables instead. Below them, it links
-the unzipped Lighthouse reports of the run.
+Lighthouse scores, Agentic Browsing checks, LCP, CLS and TBT on mobile and
+desktop with their change from master, and this run's full measurements folded
+below. Without a comparison it shows this run's Lighthouse tables instead.
+Below them, it links the unzipped Lighthouse reports of the run.
 
 The workflow runs on `workflow_run` from the default branch, because CI's token
 cannot write to pull requests from forks. A pull request controls what its run
