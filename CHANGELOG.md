@@ -73,6 +73,9 @@ This file starts at 0.4.0. Older releases are described on the
 - Each page of the home, section, tag and category lists now uses its own
   URL for the canonical link and `og:url`. Only the first page links to
   translations, since the posts on later pages can differ by language.
+- The structured data (JSON-LD) marks only posts as a `BlogPosting`. Other
+  pages are a `WebPage`, and section, tag and category lists a
+  `CollectionPage`. Posts outside `content/posts` need `type: posts`.
 
 ## [0.4.3] - 2026-12-12
 
