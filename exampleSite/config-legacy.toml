@@ -9,7 +9,3 @@ languageName = "English"
 [languages.zh-cn]
 languageCode = "zh-CN"
 languageName = "简体中文"
-
-# Older Hugo versions use a single quality setting for all formats.
-[imaging]
-quality = 88

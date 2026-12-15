@@ -13,6 +13,16 @@ export const toolEnv = {
   PATH: `${path.join(root, 'node_modules/.bin')}${path.delimiter}${process.env.PATH}`,
 };
 
+export function exampleSiteOverlays(version) {
+  const match = version.match(/v(\d+)\.(\d+)\./);
+  if (!match) throw new Error(`Cannot read Hugo version: ${version}`);
+  const [major, minor] = match.slice(1).map(Number);
+  const overlays = [];
+  if (major === 0 && minor < 158) overlays.push('config-legacy.toml');
+  if (major === 0 && minor < 163) overlays.push('config-imaging-legacy.toml');
+  return overlays.map(file => path.join(root, 'exampleSite', file));
+}
+
 export function pagefindSearches(config) {
   const base = config.params?.search || {};
   const languages = Object.values(config.languages || {});
