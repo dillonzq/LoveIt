@@ -79,7 +79,7 @@ jobs:
 
       - name: Upload GitHub Pages artifact
         if: steps.prepare.outputs.skip != 'true'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           name: github-pages-${{ steps.prepare.outputs.prepare_attempt }}
           path: build/metrics/pages
@@ -122,12 +122,12 @@ jobs:
 
       - name: Configure GitHub Pages
         if: steps.verify.outputs.stale != 'true'
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Deploy to GitHub Pages
         id: deployment
         if: steps.verify.outputs.stale != 'true'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ needs.prepare.outputs.prepare_attempt }}
 
