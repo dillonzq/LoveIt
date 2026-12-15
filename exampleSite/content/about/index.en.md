@@ -2,8 +2,7 @@
 title: "About LoveIt"
 date: 2019-08-02T11:04:49+08:00
 draft: false
-description: "About LoveIt"
-images: ["/Apple-Devices-Preview.png"]
+description: "Write it. Read it. Love it. LoveIt is a clean, elegant and powerful Hugo theme."
 
 lightgallery: true
 
@@ -11,76 +10,110 @@ math:
   enable: true
 ---
 
-{{< style "img { height: 1.25rem; }" >}}
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/dillonzq/LoveIt?style=flat-square)](https://github.com/dillonzq/LoveIt/releases)
-[![Hugo](https://img.shields.io/badge/Hugo-%5E0.146.0-ff4088?style=flat-square&logo=hugo)](https://gohugo.io/)
-[![License](https://img.shields.io/github/license/dillonzq/LoveIt?style=flat-square)](https://github.com/dillonzq/LoveIt/blob/master/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/dillonzq/LoveIt?style=social)](https://github.com/dillonzq/LoveIt)
-[![GitHub forks](https://img.shields.io/github/forks/dillonzq/LoveIt?style=social)](https://github.com/dillonzq/LoveIt/fork)
+{{< style "text-align: center; a img { height: 1.25rem; vertical-align: middle; }" >}}
+{{< image src="/images/loveit-animated.svg" alt="LoveIt Theme | Hugo" width="560" height="174" linked=false >}}
+
+**Write it. Read it. Love it.**<br>
+A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
+
+[![Release](https://img.shields.io/github/v/release/dillonzq/LoveIt?style=flat&logo=github&logoColor=white&labelColor=334155&label=Release&color=2563eb)](https://github.com/dillonzq/LoveIt/releases)
+[![Hugo](https://img.shields.io/badge/Hugo-0.146.0%2B-db2777?style=flat&logo=hugo&logoColor=white&labelColor=334155)](https://gohugo.io/)
+[![License](https://img.shields.io/github/license/dillonzq/LoveIt?style=flat&logo=opensourceinitiative&logoColor=white&labelColor=334155&label=License&color=7c3aed)](https://github.com/dillonzq/LoveIt/blob/master/LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/dillonzq/LoveIt/ci.yml?style=flat&logo=githubactions&logoColor=white&labelColor=334155&label=CI&branch=master&event=push)](https://github.com/dillonzq/LoveIt/actions/workflows/ci.yml)
+[![Nightly](https://img.shields.io/github/actions/workflow/status/dillonzq/LoveIt/nightly.yml?style=flat&logo=githubactions&logoColor=white&labelColor=334155&label=Nightly&branch=master&event=schedule)](https://github.com/dillonzq/LoveIt/actions/workflows/nightly.yml)
+[![Netlify](https://img.shields.io/netlify/e60303f2-862c-4342-bf59-7c9adb10812e?style=flat&logo=netlify&logoColor=white&labelColor=334155&label=Netlify)](https://app.netlify.com/sites/hugo-loveit/deploys)
+[![Lighthouse performance on the home page (mobile, desktop)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24%5B%27lighthouse%27%2C%27lighthouseDesktop%27%5D%5B0%5D.scores.performance&style=flat&logo=lighthouse&logoColor=white&labelColor=334155&label=Lighthouse&color=16a34a)](https://metrics.hugoloveit.com/)
+
+[GitHub](https://github.com/dillonzq/LoveIt) · [Highlights](#why-loveit) · **[Quick start](../theme-documentation-basics/#2-installation)** · [Docs](../categories/documentation/)
 {{< /style >}}
 
-> [:(far fa-kiss-wink-heart): LoveIt](https://github.com/dillonzq/LoveIt) is a **clean**, **elegant** but **advanced** blog theme for [Hugo](https://gohugo.io/) developed by {{< person "https://dillonzq.com/" Dillon "author of the LoveIt theme" "/Dillon.png" >}}.
->
-> It is based on the original [LeaveIt Theme](https://github.com/liuzc/LeaveIt) and [KeepIt Theme](https://github.com/Fastbyte01/KeepIt).
+![LoveIt on desktop, tablet and mobile](/images/Apple-Devices-Preview.png "LoveIt theme preview")
 
-![Hugo Theme LoveIt](/images/Apple-Devices-Preview.png "Hugo Theme LoveIt")
+## Why LoveIt?
+
+* **Out of the box.** Multilingual support, archives, search, social sharing and a choice of comment systems.
+* **Technical writing.** Write code, equations and flowcharts in Markdown. Readers can copy code in one click.
+* **Comfortable reading.** Responsive layouts, clean typography, dark mode, syntax highlighting and a table of contents that expands as you scroll.
+* **Performance first.** Responsive images and on-demand scripts speed up page loads.
+* **AI-ready.** Each language has its own [`llms.txt`](https://llmstxt.org/) index and Markdown output for AI agents.
+* **Easy to extend.** Customize styles, override templates and add shortcodes without editing the theme.
 
 ## Features
 
-### Performance and SEO
+### Appearance and Layout
 
-* :(fas fa-rocket): Optimized for **performance**: [99]/[100] on mobile and [100]/[100] on desktop in [Google PageSpeed Insights](https://developers.google.com/speed/pagespeed/insights)
-* :(fab fa-searchengin): Optimized SEO performance with a correct **SEO SCHEMA** based on JSON-LD
+* :(fas fa-mobile-screen): **Responsive layouts** for desktop and mobile
+* :(fas fa-circle-half-stroke): **Light and dark modes**
+* :(fas fa-layer-group): A consistent **design language** across pages
+* :(fas fa-ellipsis-h): **Pagination** for post lists
+* :(fas fa-language): **Multilingual** sites and internationalization
+* :(fas fa-text-width): Support for **right-to-left** languages
+* :(fab fa-css3-alt): **CSS animations**
+
+### Writing and Reading
+
+* :(fas fa-code): **Syntax highlighting** for code blocks
+* :(far fa-copy): **Copy code** with one click
+* :(fas fa-square-root-alt): **Math formulas** with [$\KaTeX$](https://katex.org/)
+* :(fas fa-project-diagram): **Flowcharts and sequence diagrams** rendered by [Pele](https://github.com/obsidianmd/pele) or [Mermaid](https://github.com/mermaid-js/mermaid)
+* :(fas fa-chart-pie): **Interactive charts** with [ECharts](https://echarts.apache.org/)
+* :(far fa-images): **Image galleries** with [lightGallery](https://github.com/sachinchoolur/lightgallery)
+* :(far fa-list-alt): A **table of contents** that expands as you scroll
+* :(fas fa-search): **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/)
+
+### Performance and Standards
+
+* :(fas fa-rocket): LoveIt is optimized for **performance** on mobile and desktop. See the demo site’s [Lighthouse performance scores](https://metrics.hugoloveit.com/).
+  * Home page [![Home page performance on mobile][score-home-mobile]](https://metrics.hugoloveit.com/lighthouse/home-mobile.html) · [![Home page performance on desktop][score-home-desktop]](https://metrics.hugoloveit.com/lighthouse/home-desktop.html)
+  * Article [![Article performance on mobile][score-post-mobile]](https://metrics.hugoloveit.com/lighthouse/post-mobile.html) · [![Article performance on desktop][score-post-desktop]](https://metrics.hugoloveit.com/lighthouse/post-desktop.html)
+* :(fas fa-cloud-download-alt): **Responsive images** support WebP and native lazy loading. Image dimensions reserve space to reduce layout shifts.
+* :(fas fa-tachometer-alt): Third-party libraries load from **your site** by default. LoveIt has built-in support for switching to a **CDN**.
+* :(fas fa-universal-access): **Accessibility.** Readers can skip to the main content, search and copy code with the keyboard. LoveIt respects reduced motion preferences.
+* :(fas fa-shield-halved): LoveIt supports [Content Security Policy (CSP)](../theme-documentation-basics/#csp) and Subresource Integrity (SRI).
+* :(fas fa-list-check): The [full reports](https://metrics.hugoloveit.com/) also show accessibility, best practices and SEO scores, plus the number of agentic browsing checks passed.
+
+[score-home-mobile]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24.lighthouse%5B0%5D.scores.performance&suffix=%2F100&style=flat&labelColor=334155&label=Mobile&color=16a34a
+[score-home-desktop]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24.lighthouseDesktop%5B0%5D.scores.performance&suffix=%2F100&style=flat&labelColor=334155&label=Desktop&color=16a34a
+[score-post-mobile]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24.lighthouse%5B1%5D.scores.performance&suffix=%2F100&style=flat&labelColor=334155&label=Mobile&color=16a34a
+[score-post-desktop]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24.lighthouseDesktop%5B1%5D.scores.performance&suffix=%2F100&style=flat&labelColor=334155&label=Desktop&color=16a34a
+
+### AI and SEO
+
+* :(fas fa-robot): LoveIt can generate an [`llms.txt`](https://llmstxt.org/) index for each language, grouping articles by section so AI agents can find them. [View example](../llms.txt)
+* :(fas fa-file-lines): With [Markdown output](../theme-documentation-basics/#llms-txt) enabled, AI agents can read the [article source](../theme-documentation-basics/index.md) directly.
+* :(fab fa-searchengin): **JSON-LD structured data**, canonical URLs and `hreflang` help search engines identify articles and their translations.
+* :(fas fa-share-nodes): **Open Graph** and **Twitter Cards** provide titles, descriptions and cover images for link previews.
+* :(fas fa-sitemap): LoveIt supports **site verification** for Google, Bing, Yandex and Baidu.
+
+### Social and Comments
+
+* :(far fa-user): **[Gravatar](https://gravatar.com)** and **local avatars** supported
+* :(far fa-id-card): Up to **84** social links supported
+* :(fas fa-share-square): Up to **30** share sites supported
+* :(far fa-comment): **[Disqus](https://disqus.com)** comment system supported
+* :(far fa-comment-dots): **[Gitalk](https://github.com/gitalk/gitalk)** comment system supported
+* :(fas fa-comment): **[Telegram](https://comments.app/)** comment system supported
+* :(fas fa-comment-alt): **[utterances](https://utteranc.es/)** comment system supported
+* :(fas fa-comments): **[giscus](https://giscus.app/)** comment system supported
+* :(far fa-comment-dots): **[Waline](https://waline.js.org/)** comment system supported
+* :(far fa-comments): **[Twikoo](https://twikoo.js.org/)** comment system supported
+* :(fab fa-mastodon): **[Mastodon](https://joinmastodon.org/)** comment system supported
+* :(fas fa-comment-dots): **[Comentario](https://comentario.app/)** comment system supported
+* :(fas fa-comment-dots): **[Remark42](https://remark42.com/)** comment system supported
+
+### Web Analytics
+
 * :(fab fa-google): **[Google Analytics](https://analytics.google.com/analytics)** supported
 * :(far fa-chart-bar): **[Fathom Analytics](https://usefathom.com/)** supported
 * :(fas fa-chart-column): **[Plausible Analytics](https://plausible.io/)** supported
 * :(fab fa-yandex-international): **[Yandex Metrica](https://metrica.yandex.com/)** supported
-* :(fas fa-sitemap): Search engine **verification** supported (Google, Bing, Yandex and Baidu)
-* :(fas fa-tachometer-alt): Third-party libraries **served from your site** by default, with an optional **CDN**
-* :(fas fa-cloud-download-alt): **Responsive images** processed by Hugo, with WebP copies, `width`/`height` and native lazy loading
-
-### Appearance and Layout
-
-* :(fas fa-mobile-screen): **[Desktop]/[Mobile] responsive** layout
-* :(fas fa-circle-half-stroke): **[Light]/[Dark]** mode
-* :(fas fa-layer-group): Globally consistent **design language**
-* :(fas fa-ellipsis-h): **Pagination** supported
-* :(far fa-list-alt): Easy-to-use and self-expanding **table of contents**
-* :(fas fa-language): **Multilanguage** supported and i18n ready
-* :(fas fa-text-width): **Right-to-left** languages supported
-* :(fab fa-css3-alt): Beautiful **CSS animation**
-* :(fas fa-universal-access): **Accessibility**: skip link, reduced motion and semantic controls
-
-### Social and Comment Systems
-
-* :(far fa-user): **Gravatar** supported by [Gravatar](https://gravatar.com)
-* :(fas fa-user-circle): Local **Avatar** supported
-* :(far fa-id-card): Up to **84** social links supported
-* :(fas fa-share-square): Up to **30** share sites supported
-* :(far fa-comment): **Disqus** comment system supported by [Disqus](https://disqus.com)
-* :(far fa-comment-dots): **Gitalk** comment system supported by [Gitalk](https://github.com/gitalk/gitalk)
-* :(fas fa-comment): **Telegram comments** system supported by [Comments](https://comments.app/)
-* :(fas fa-comment-alt): **utterances** comment system supported by [utterances](https://utteranc.es/)
-* :(fas fa-comments): **giscus** comment system supported by [giscus](https://giscus.app/)
-* :(far fa-comment-dots): **Waline** comment system supported by [Waline](https://waline.js.org/)
-* :(far fa-comments): **Twikoo** comment system supported by [Twikoo](https://twikoo.js.org/)
-* :(fab fa-mastodon): **Mastodon** comments: the replies to a post on [Mastodon](https://joinmastodon.org/) or another Fediverse server
-* :(fas fa-comment-dots): **Comentario** comment system supported by [Comentario](https://comentario.app/)
-* :(fas fa-comment-dots): **Remark42** comment system supported by [Remark42](https://remark42.com/)
 
 ### Extended Features
 
-* :(fas fa-search): **Search** supported by [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/)
 * :(far fa-grin-tongue-wink): **Twemoji** supported
-* :(fas fa-code): Automatically **highlighting** code
-* :(far fa-copy): **Copy code** to clipboard with one click
-* :(far fa-images): **Images gallery** supported by [lightGallery](https://github.com/sachinchoolur/lightgallery)
 * :(fab fa-font-awesome): Extended Markdown syntax for **[Font Awesome](https://fontawesome.com/) icons**
 * :(fas fa-superscript): Extended Markdown syntax for **ruby annotation**
 * :(fas fa-percentage): Extended Markdown syntax for **fraction**
-* :(fas fa-square-root-alt): **Mathematical formula** supported by [$\KaTeX$](https://katex.org/)
-* :(fas fa-project-diagram): **Diagrams** shortcode supported by [Pele](https://github.com/obsidianmd/pele) or [mermaid](https://github.com/mermaid-js/mermaid)
-* :(fas fa-chart-pie): **Interactive data visualization** shortcode supported by [ECharts](https://echarts.apache.org/)
 * :(fas fa-map-marked-alt): **Mapbox** shortcode supported by [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
 * :(fas fa-music): **Music player** shortcode supported by [APlayer](https://github.com/MoePlayer/APlayer) and [MetingJS](https://github.com/metowolf/MetingJS)
 * :(fab fa-bilibili): **Bilibili player** shortcode
@@ -96,11 +129,13 @@ math:
 
 LoveIt is licensed under the **MIT** license.
 
-Check the [LICENSE file](https://github.com/dillonzq/LoveIt/blob/master/LICENSE) for details.
+See the [theme license](https://github.com/dillonzq/LoveIt/blob/master/LICENSE) and the [separate licenses of bundled libraries](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md).
 
 ## Special Thanks
 
-Thanks to the authors of following resources included in the theme:
+LoveIt is based on [LeaveIt](https://github.com/liuzc/LeaveIt) and [KeepIt](https://github.com/Fastbyte01/KeepIt). Thank you to the authors of both themes for sharing the designs and code that gave LoveIt its start.
+
+We also thank the authors of the following projects used in LoveIt:
 
 * [modern-normalize](https://github.com/sindresorhus/modern-normalize)
 * [Font Awesome](https://fontawesome.com/)
@@ -124,3 +159,7 @@ Thanks to the authors of following resources included in the theme:
 * [Twikoo](https://twikoo.js.org/)
 * [DOMPurify](https://github.com/cure53/DOMPurify)
 * [cookieconsent](https://github.com/osano/cookieconsent)
+
+## Author
+
+{{< person "https://dillonzq.com/" Dillon "author of the LoveIt theme" "/Dillon.png" >}}

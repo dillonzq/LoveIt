@@ -17,6 +17,8 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Added
 
+- The English and Chinese guides now include [troubleshooting examples](https://hugoloveit.com/theme-documentation-basics/#troubleshooting)
+  and [steps to back up and roll back a theme upgrade](https://hugoloveit.com/theme-documentation-basics/#upgrade-the-theme).
 - Translated pages now link to each language version, including themselves,
   with `hreflang` in the HTML `<head>`. The `x-default` link points to the
   version in the site's default language when it is available.

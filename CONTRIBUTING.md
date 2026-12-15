@@ -8,9 +8,9 @@ To report a security vulnerability, do not open a public issue. Follow
 
 ## Issues
 
-- Read the [theme documentation](https://hugoloveit.com/categories/documentation/)
-  and search [existing issues](https://github.com/dillonzq/LoveIt/issues)
-  first.
+- Check the [troubleshooting examples](https://hugoloveit.com/theme-documentation-basics/#troubleshooting)
+  and search [existing issues](https://github.com/dillonzq/LoveIt/issues) first.
+  For help configuring the theme, ask in [Discussions](https://github.com/dillonzq/LoveIt/discussions).
 - Use the bug report or feature request template. For a bug, include the theme
   version or commit, the Hugo version and edition (`hugo version`), and the
   smallest configuration or content that shows the problem.
