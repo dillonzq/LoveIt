@@ -1,9 +1,19 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
-import { pagefindSearches, takeOption } from '../scripts/tools.mjs';
+import { exampleSiteOverlays, pagefindSearches, takeOption } from '../scripts/tools.mjs';
 
-test('Netlify previews use staging and only pull requests include drafts', () => {
+test('the example site switches language and image settings at separate Hugo versions', () => {
+  const overlays = version => exampleSiteOverlays(`hugo v${version}+extended`).map(file => path.basename(file));
+  assert.deepEqual(overlays('0.157.0'), ['config-legacy.toml', 'config-imaging-legacy.toml']);
+  assert.deepEqual(overlays('0.158.0'), ['config-imaging-legacy.toml']);
+  assert.deepEqual(overlays('0.162.1'), ['config-imaging-legacy.toml']);
+  assert.deepEqual(overlays('0.163.0'), []);
+  assert.deepEqual(overlays('1.0.0'), []);
+});
+
+test('Netlify builds master like production, hidden from search engines, and other previews in staging', () => {
   const netlify = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
   const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const commands = Object.fromEntries([...netlify.matchAll(/\[context\.([\w-]+)\]\s+command\s*=\s*"([^"]+)"/g)]
@@ -11,6 +21,8 @@ test('Netlify previews use staging and only pull requests include drafts', () =>
 
   assert.equal(commands.production, 'npm run build -- --baseURL ${URL}');
   assert.equal(commands['deploy-preview'], 'npm run build:preview -- --baseURL ${DEPLOY_PRIME_URL} --buildDrafts');
+  assert.equal(commands.master, 'npm run build -- --baseURL ${DEPLOY_PRIME_URL}');
+  assert.match(netlify, /\[context\.master\.environment\]\s+HUGO_PARAMS_PAGE_HIDDENFROMSEARCHENGINES = "true"/);
   assert.equal(commands['branch-deploy'], 'npm run build:preview -- --baseURL ${DEPLOY_PRIME_URL}');
   assert.match(scripts.build, /--environment production\b/);
   assert.match(scripts.build, /--panicOnWarning\b/);

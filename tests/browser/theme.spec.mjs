@@ -443,7 +443,8 @@ test('desktop: the search bar grows out of the header button and shrinks back in
   expect(Math.round(opening.start.width)).toBe(Math.round(closed.width));
   expect(opening.middle.width).toBeGreaterThan(closed.width + 10);
   expect(opening.middle.width).toBeLessThan(400);
-  await expect.poll(async () => Math.round((await bar.boundingBox()).width)).toBe(408);
+  // Rounding can match a frame before the toggle reaches its final position.
+  await expect.poll(async () => (await bar.boundingBox()).width).toBe(408);
   const open = await bar.boundingBox();
   expect(Math.round(open.y)).toBe(Math.round(closed.y));
   expect(open.x + open.width).toBeLessThan(themeSwitch.x);
@@ -879,7 +880,7 @@ test('header, share and back controls are labelled, keyboard-operable buttons', 
   await expect(page).toHaveURL(/\/fuse\/blog\/$/);
 });
 
-test('theme icons are inline SVG and only content that uses Font Awesome loads it', async ({ page }) => {
+test('icons are inline SVG and only content with other Font Awesome markup loads the webfont', async ({ page }) => {
   const fontBytes = {};
   const iconRequests = [];
   page.on('requestfinished', async request => {
@@ -910,9 +911,11 @@ test('theme icons are inline SVG and only content that uses Font Awesome loads i
 
   await page.goto('/fuse/blog/font-awesome/');
   await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
-  const rocket = page.locator('#content i.fas.fa-rocket');
-  await expect(rocket).toBeVisible();
-  await expect.poll(() => rocket.evaluate(icon => getComputedStyle(icon, '::before').fontFamily)).toContain('Font Awesome');
+  await expect(page.locator('#content > p > svg.icon').last()).toBeVisible();
+  const gear = page.locator('#content i.fas.fa-gear');
+  await expect(gear).toBeVisible();
+  await expect(page.locator('#content i[class*="fa-"]')).toHaveCount(1);
+  await expect.poll(() => gear.evaluate(icon => getComputedStyle(icon, '::before').fontFamily)).toContain('Font Awesome');
   await expect(page.locator('#content .admonition svg.icon')).toHaveCount(3);
   // Only the title icon is positioned; icons in the admonition body stay in the text flow.
   await expect(page.locator('#content .admonition .admonition-content svg.icon')).toHaveCSS('position', 'static');
@@ -926,9 +929,10 @@ test('theme icons are inline SVG and only content that uses Font Awesome loads i
   await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
   await expect(page.locator('#content i.fas.fa-anchor')).toBeVisible();
 
-  // So does a byline whose author name uses a Font Awesome class.
+  // The icon in the author name of a byline is inline too.
   await page.goto('/fuse/blog/author-icon/');
-  await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
+  await expect(page.locator('link[href*="fontawesome"]')).toHaveCount(0);
+  await expect(page.locator('.post-author .author svg.icon').last()).toBeVisible();
 });
 
 test('icon prose does not load webfonts and local SVGs retain their fills', async ({ page }) => {
@@ -1200,10 +1204,9 @@ test('ECharts renders with the site themes and re-renders on theme switch', asyn
   expect(errors).toEqual([]);
 });
 
-test('Waline loads its UMD build, renders comments and counts, and follows the dark theme', async ({ page }) => {
+test('Waline loads its UMD build, renders comments and the page views, and follows the dark theme', async ({ page }) => {
   const errors = [];
   const requests = [];
-  let failList = false;
   page.on('pageerror', error => errors.push(error.message));
   await page.route(/^https:\/\/emoji\.test\//, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ name: 'twemoji', prefix: '', type: 'png', icon: '1f603', items: ['1f603'] }) }));
   await page.route(/^https:\/\/waline\.test\//, route => {
@@ -1213,7 +1216,6 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
     requests.push({ method: request.method(), pathname: url.pathname, params, body: request.postDataJSON() });
     const comment = (objectId, text, extra = {}) => ({ objectId, nick: 'Mocked visitor', comment: `<p>${text}</p>`, time: Date.UTC(2025, 0, 5), link: '', avatar: '', like: 0, children: [], ...extra });
     let data = [];
-    if (url.pathname === '/api/comment' && params.path && failList) return route.abort();
     if (url.pathname === '/api/comment' && params.path) {
       // The second comment awaits moderation, which only its author sees, with a notice.
       data = { page: 1, totalPages: 1, pageSize: 10, count: 2, data: [comment('1', 'Mocked comment'), comment('2', 'Pending comment', { status: 'waiting' })] };
@@ -1230,13 +1232,10 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
   await expect(page.locator('#waline .wl-card .wl-content').first()).toHaveText('Mocked comment');
   await expect(page.locator('#waline .wl-warning')).toHaveCount(1);
 
-  // The post meta shows the page views of the page, counted by the path decoded once, as Waline looks up
-  // the comments and as Valine stored them: %25 becomes %, and no more. The comment count is the one the
-  // widget shows, so the comments load once.
-  await expect(page.locator('.post-meta .waline-pageview [data-count]')).toHaveText('42');
-  await expect(page.locator('.post-meta .waline-pageview')).toBeVisible();
-  await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('2');
-  await expect(page.locator('.post-meta .waline-comment a')).toHaveAttribute('href', '#comments');
+  // The post footer shows the page views of the page, counted by the path decoded once, as Waline looks up
+  // the comments and as Valine stored them: %25 becomes %, and no more.
+  await expect(page.locator('.post-footer .waline-pageview [data-count]')).toHaveText('42');
+  await expect(page.locator('.post-footer .waline-pageview')).toBeVisible();
   const path = '/fuse/blog/waline-评论-%2541/';
   expect(requests).toContainEqual(expect.objectContaining({ pathname: '/api/comment', params: expect.objectContaining({ path, lang: 'en' }) }));
   expect(requests).toContainEqual(expect.objectContaining({ method: 'POST', pathname: '/api/article', body: expect.objectContaining({ path, type: 'time', action: 'inc' }) }));
@@ -1301,21 +1300,13 @@ test('Waline loads its UMD build, renders comments and counts, and follows the d
     expect(violations.flatMap(violation => violation.nodes.map(node => node.target.join(' ')))).toEqual([]);
   }
 
-  // A new comment is counted in the post meta as in the widget.
   await editor.fill('New comment');
   await page.locator('#waline .wl-btn.primary').click();
   await expect(page.locator('#waline .wl-count .wl-num')).toHaveText('3');
-  await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('3');
-
-  // When the widget cannot reload its comments, here in another order, the count it showed is hidden.
-  failList = true;
-  await page.locator('#waline .wl-sort li:not(.active)').first().click();
-  await expect(page.locator('#waline .wl-operation')).toBeVisible();
-  await expect(page.locator('.post-meta .waline-comment')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
-test('Waline counts stay hidden when they cannot be loaded', async ({ page }) => {
+test('Waline page views stay hidden when they cannot be loaded', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route(/^https:\/\/emoji\.test\//, route => route.abort());
@@ -1330,8 +1321,7 @@ test('Waline counts stay hidden when they cannot be loaded', async ({ page }) =>
   await expect(page.locator('#waline .wl-panel')).toBeVisible();
   // The widget offers to reload the comments it could not load.
   await expect(page.locator('#waline .wl-operation')).toBeVisible();
-  await expect(page.locator('.post-meta .waline-pageview')).toBeHidden();
-  await expect(page.locator('.post-meta .waline-comment')).toBeHidden();
+  await expect(page.locator('.post-footer .waline-pageview')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -1355,13 +1345,11 @@ test('A page with Waline shows only Waline and its page views, whatever its Twik
   // One comment system per page: the Twikoo options do not load Twikoo.
   await expect(page.locator('#tcomment')).toHaveCount(0);
   expect(await page.evaluate(() => 'twikoo' in (window.config.comment ?? {}))).toBe(false);
-  await expect(page.locator('.post-meta .waline-pageview [data-count]')).toHaveText('42');
-  // With no comments yet, the widget shows none and the post meta shows 0.
+  await expect(page.locator('.post-footer .waline-pageview [data-count]')).toHaveText('42');
   await expect(page.locator('#waline .wl-empty')).toBeVisible();
-  await expect(page.locator('.post-meta .waline-comment [data-count]')).toHaveText('0');
   // One view count, counted once: by Waline, not by Twikoo.
-  await expect(page.locator('.post-meta .twikoo-pageview')).toHaveCount(0);
-  await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);
+  await expect(page.locator('.twikoo-pageview')).toHaveCount(0);
+  await expect(page.locator('.post-footer').getByText('views')).toHaveCount(1);
   expect(articles).toEqual(['POST']);
   expect(twikoo).toEqual([]);
   expect(errors).toEqual([]);
@@ -1393,9 +1381,9 @@ test('Twikoo loads its bundled build and translation, and renders comments', asy
   // The page sets the Japanese translation, which Twikoo imports from the published locales.
   expect(locales).toEqual(['/fuse/blog/lib/twikoo/locales/ja-JP.js']);
   await expect(page.locator('#tcomment .tk-submit button.tk-send')).toHaveText('送信');
-  // Twikoo counts no views on localhost, as here, so the post meta shows none.
+  // Twikoo counts no views on localhost, as here, so the post footer shows none.
   expect(events).not.toContain('COUNTER_GET');
-  await expect(page.locator('.post-meta .twikoo-pageview')).toBeHidden();
+  await expect(page.locator('.post-footer .twikoo-pageview')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -1486,20 +1474,136 @@ for (const [name, counter, shown] of [
     });
     await page.goto('http://loveit.test/fuse/blog/twikoo/');
     await expect(page.locator('#tcomment .tk-submit')).toBeVisible();
-    const views = page.locator('.post-meta .twikoo-pageview');
+    const views = page.locator('.post-footer .twikoo-pageview');
     await page.waitForFunction(() => Boolean(window.twikooReady));
     await page.evaluate(() => window.twikooReady.then(() => {}));
     expect(counted).toEqual(['/fuse/blog/twikoo/']);
     if (shown) {
       await expect(views).toBeVisible();
       await expect(views.locator('[data-count]')).toHaveText(shown);
-      await expect(page.locator('.post-meta').getByText('views')).toHaveCount(1);
+      await expect(page.locator('.post-footer').getByText('views')).toHaveCount(1);
     } else {
       await expect(views).toBeHidden();
     }
     expect(errors).toEqual([]);
   });
 }
+
+// Serves the Twikoo post with content that keeps the comments far below the first screen, and a
+// mocked server; 20 comments fill a screen. Returns the URLs that Twikoo requests.
+async function longTwikooPost(page, count = 20) {
+  const requests = [];
+  page.on('request', request => {
+    if (/twikoo[^/]*\.js$|^https:\/\/twikoo\.test\//.test(request.url())) requests.push(request.url());
+  });
+  await page.route(/\/fuse\/blog\/twikoo\/(?:$|\?)/, async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace('</head>', '<style>#content { min-height: 5000px }</style></head>') });
+  });
+  await page.route(/^https:\/\/twikoo\.test\//, async route => {
+    const comment = index => ({ id: `comment${index}`, nick: 'Visitor', comment: `<p>Comment ${index}</p>`, created: Date.UTC(2025, 0, 5), avatar: '', link: '', replies: [] });
+    const result = route.request().postDataJSON().event === 'COMMENT_GET'
+      ? { data: Array.from({ length: count }, (_, index) => comment(index)), more: false, count }
+      : { config: {} };
+    // Long enough for a jump to the comments to end before they show.
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(result) });
+  });
+  return requests;
+}
+
+test('a comment system loads nothing until the reader gets near the comments', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const requests = await longTwikooPost(page);
+  await page.goto('/fuse/blog/twikoo/');
+  await page.waitForTimeout(300);
+  expect(requests).toEqual([]);
+  await expect(page.locator('script[src*="twikoo.min"]')).toHaveCount(0);
+  const comments = page.locator('#comments');
+  await expect(comments).toHaveAttribute('data-pending', /.*/);
+  await page.evaluate(() => window.scrollTo({ top: document.getElementById('comments').offsetTop - window.innerHeight - 300, behavior: 'instant' }));
+  await expect(page.locator('#tcomment .tk-comment')).toHaveCount(20);
+  // The library and the module of the theme load once.
+  expect(requests.filter(url => url.endsWith('.js') && !url.includes('/locales/')).map(url => new URL(url).pathname).sort())
+    .toEqual(['/fuse/blog/js/features/comment/twikoo.js', '/fuse/blog/lib/twikoo/twikoo.min.js']);
+  await expect(page.locator('script[src*="twikoo.min"]')).toHaveCount(1);
+  await expect(page.locator('#comments template')).toHaveCount(0);
+  // A reader who scrolls to the comments needs no room kept for them.
+  await expect(comments).not.toHaveAttribute('data-pending', /.*/, { timeout: 1000 });
+  expect(errors).toEqual([]);
+});
+
+test('a link to a comment and the way back from signing in load the comments at once, a link to a heading does not', async ({ page }) => {
+  const requests = await longTwikooPost(page);
+  await page.goto('/fuse/blog/twikoo/#content');
+  await page.waitForTimeout(300);
+  expect(requests).toEqual([]);
+  // Twikoo scrolls to the comment that the hash names.
+  await page.evaluate(() => { window.location.hash = '#comment15'; });
+  await expect(page.locator('#tcomment .tk-comment')).toHaveCount(20);
+  for (const url of ['/fuse/blog/twikoo/#comment15', '/fuse/blog/twikoo/?code=1234']) {
+    await page.goto('about:blank');
+    await page.goto(url);
+    await expect(page.locator('#tcomment .tk-comment'), url).toHaveCount(20);
+  }
+});
+
+for (const [count, viewport] of [[20, { width: 1280, height: 720 }], [20, { width: 390, height: 844 }], [0, { width: 1280, height: 1100 }]]) {
+  test(`the button to the comments ends at their top and stays there, with ${count} comments at ${viewport.width}px`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await longTwikooPost(page, count);
+    await page.goto('/fuse/blog/twikoo/');
+    // While the page loads, the browser itself moves the jump along with its target.
+    await page.waitForTimeout(500);
+    await page.evaluate(() => document.getElementById('view-comments').click());
+    await expect(page.locator('#tcomment .tk-submit')).toBeVisible();
+    await expect(page.locator('#tcomment .tk-comment')).toHaveCount(count);
+    const comments = page.locator('#comments');
+    const top = () => comments.evaluate(element => element.getBoundingClientRect().top);
+    const before = await top();
+    expect(before).toBeGreaterThanOrEqual(0);
+    expect(before).toBeLessThan(100);
+    if (count) {
+      await expect(comments).not.toHaveAttribute('data-pending', /.*/, { timeout: 10_000 });
+      expect(await top()).toBe(before);
+    } else {
+      // Without the room, the page would be too short to keep the comments at the top of the screen.
+      await page.waitForTimeout(4000);
+      await expect(comments).toHaveAttribute('data-pending', /.*/);
+      expect(await top()).toBe(before);
+      // Once the reader scrolls up, giving the room back moves nothing on the screen.
+      await page.evaluate(() => window.scrollBy({ top: -900, behavior: 'instant' }));
+      await expect(comments).not.toHaveAttribute('data-pending', /.*/);
+      expect(await top()).toBeCloseTo(before + 900, 0);
+    }
+    await context.close();
+  });
+}
+
+test('a post that fits on the screen with its comments keeps no room for them', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  await page.route(/^https:\/\/twikoo\.test\//, route => {
+    const result = route.request().postDataJSON().event === 'COMMENT_GET' ? { data: [], more: false, count: 0 } : { config: {} };
+    route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(result) });
+  });
+  await page.goto('/fuse/blog/twikoo/');
+  await expect(page.locator('#tcomment .tk-submit')).toBeVisible();
+  const comments = page.locator('#comments');
+  await expect(comments).not.toHaveAttribute('data-pending', /.*/);
+  expect(await comments.evaluate(element => element.offsetHeight)).toBeLessThan(800);
+});
+
+test('printing a post before its comments load leaves no room for them', async ({ page }) => {
+  await longTwikooPost(page);
+  await page.goto('/fuse/blog/twikoo/');
+  const comments = page.locator('#comments');
+  await expect(comments).toHaveAttribute('data-pending', /.*/);
+  await expect(comments).toHaveCSS('min-height', `${page.viewportSize().height}px`);
+  await page.emulateMedia({ media: 'print' });
+  await expect(comments).toHaveCSS('min-height', '0px');
+});
 
 // A post on a mocked Mastodon server and its replies, in the thread order of /context.
 function mastodonThread() {
@@ -1542,12 +1646,14 @@ test('Mastodon comments load when in view, sanitize replies, nest them and follo
   const requests = await mockMastodon(page);
   await page.goto('/fuse/blog/mastodon/');
   const root = page.locator('#mastodon');
-  await expect(page.locator('script[src*="dompurify/purify.min"]')).toHaveCount(1);
+  const sanitizer = page.locator('script[src*="dompurify/purify.min"]');
   await expect(root.locator('.mastodon-prompt a')).toHaveAttribute('href', 'https://mastodon.test/@author/100');
   // Nothing is requested before the comments come near the viewport.
   await page.waitForTimeout(300);
   expect(requests).toEqual([]);
+  await expect(sanitizer).toHaveCount(0);
   await root.scrollIntoViewIfNeeded();
+  await expect(sanitizer).toHaveCount(1);
   const replies = root.locator('.mastodon-reply');
   await expect(replies).toHaveCount(7);
   expect(requests.sort()).toEqual(['/api/v1/statuses/100', '/api/v1/statuses/100/context']);
@@ -2139,7 +2245,7 @@ async function structuredData(page, path) {
 test('JSON-LD is valid for home and pages with special characters and non-raster images', async ({ page }) => {
   const site = await structuredData(page, '/fuse/blog/');
   expect(site).toMatchObject({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'LoveIt', inLanguage: 'en' });
-  expect(site.image).toMatchObject({ '@type': 'ImageObject', width: 3200, height: 2048 });
+  expect(site.image).toMatchObject({ '@type': 'ImageObject', width: 1280, height: 640 });
   expect(site.thumbnailUrl).toMatch(/\/fuse\/blog\/images\/screenshot\.png$/);
   const rtlSite = await structuredData(page, '/fuse/blog/ar/');
   expect(rtlSite.thumbnailUrl).toBe('https://cdn.example.com/thumbnail.png');
@@ -2178,9 +2284,9 @@ async function socialImages(page, path) {
 test('Open Graph and Twitter Cards use the theme images and publish local ones', async ({ page, request }) => {
   const home = await socialImages(page, '/fuse/blog/');
   expect(home.og).toEqual([
-    ['og:image', expect.stringMatching(/\/fuse\/blog\/images\/Apple-Devices-Preview\.png$/)],
-    ['og:image:width', '3200'],
-    ['og:image:height', '2048'],
+    ['og:image', expect.stringMatching(/\/fuse\/blog\/images\/social-preview\.png$/)],
+    ['og:image:width', '1280'],
+    ['og:image:height', '640'],
   ]);
   expect(home).toMatchObject({ card: 'summary_large_image', twitter: home.og[0][1] });
 

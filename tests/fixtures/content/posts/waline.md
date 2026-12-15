@@ -12,7 +12,6 @@ comment:
     serverURL: https://waline.test
     emoji: ['https://emoji.test/tw-emoji']
     pageview: true
-    comment: true
 ---
 
 Comments are below.

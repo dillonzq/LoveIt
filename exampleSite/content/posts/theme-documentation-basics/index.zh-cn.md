@@ -24,6 +24,8 @@ toc:
 
 <!--more-->
 
+[常见问题排查](#troubleshooting) · [升级主题](#upgrade-the-theme)
+
 ## 1 准备
 
 安装满足你操作系统 (**Windows**, **Linux**, **macOS**) 的最新版本 [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/).
@@ -143,14 +145,15 @@ git commit -m "Add LoveIt as a submodule"
 |:--------------|:-----------------:|
 | master(不稳定)   |     ≥ 0.146.0     |
 | **0.4.X(推荐)** |     ≥ 0.146.0     |
-| 0.3.X         | 0.128.0 - 0.145.0 |
+| 0.3.X(过时)     | 0.128.0 - 0.145.0 |
 | 0.2.X(过时)     | 0.68.0 - 0.127.0  |
 
 {{< /admonition >}}
 
 ### 2.3 基础配置 {#basic-configuration}
 
-以下是 LoveIt 主题的基本配置:
+在网站根目录编辑 `hugo.toml`。下面的示例适用于 Hugo 0.158.0 及以上版本。
+使用更早的版本时，请把语言设置中的 `locale` 和 `label` 分别换成 `languageCode` 和 `languageName`。
 
 ```toml
 baseURL = "http://example.org/"
@@ -162,7 +165,8 @@ theme = "github.com/dillonzq/LoveIt"
 # 网站标题
 title = "我的全新 Hugo 网站"
 
-# 网站语言, 仅在这里 CN 大写 ["en", "zh-CN", "fr", "pl", ...]
+defaultContentLanguage = "zh-cn"
+# 网站语言 ["en", "zh-CN", "fr", "pl", ...]
 locale = "zh-CN"
 # 语言名称 ["English", "简体中文", "Français", "Polski", ...]
 label = "简体中文"
@@ -230,15 +234,15 @@ hugo new posts/first_post.md
 使用以下命令启动网站:
 
 ```bash
-hugo serve
+hugo server -D
 ```
 
-去查看 `http://localhost:1313`.
+打开 `http://localhost:1313`。`-D` 允许你预览草稿，发布前请将文章设为 `draft: false`。
 
 ![基本配置下的预览](basic-configuration-preview.zh-cn.png "基本配置下的预览")
 
 {{< admonition tip >}}
-当你运行 `hugo serve` 时, 当文件内容更改时, 页面会随着更改自动刷新.
+当你运行 `hugo server` 时, 当文件内容更改时, 页面会随着更改自动刷新.
 {{< /admonition >}}
 
 {{< admonition >}}
@@ -246,7 +250,7 @@ hugo serve
 非常建议你为 `hugo server` 命令添加 `--disableFastRender` 参数来实时预览你正在编辑的文章页面.
 
 ```bash
-hugo serve --disableFastRender
+hugo server -D --disableFastRender
 ```
 
 {{< /admonition >}}
@@ -272,7 +276,7 @@ hugo
 
 ### 3.1 网站配置 {#site-configuration}
 
-除了 [Hugo 全局配置](https://gohugo.io/configuration/) 和 [菜单配置](#basic-configuration) 之外, **LoveIt** 主题还允许您在网站配置中定义以下参数 (这是一个示例 `hugo.toml`, 其内容为默认值).
+下面的 `hugo.toml` 示例包含 [Hugo 全局配置](https://gohugo.io/configuration/)、[菜单配置](#basic-configuration)和主题参数。请按需选用，示例中的 Git、输出格式和固定链接等设置会改变网站行为。
 
 请打开下面的代码块查看完整的示例配置 :(far fa-hand-point-down)::
 
@@ -286,7 +290,8 @@ theme = "github.com/dillonzq/LoveIt"
 # 网站标题
 title = "我的全新 Hugo 网站"
 
-# 网站语言, 仅在这里 CN 大写 ["en", "zh-CN", "fr", "pl", ...]
+defaultContentLanguage = "zh-cn"
+# 网站语言 ["en", "zh-CN", "fr", "pl", ...]
 locale = "zh-CN"
 # 语言名称 ["English", "简体中文", "Français", "Polski", ...]
 label = "简体中文"
@@ -627,8 +632,8 @@ enableEmoji = true
     # {{< version 0.2.0 >}} 是否使用 fontawesome 扩展语法
     fontawesome = true
     # {{< version 0.4.2 >}} 何时加载 Font Awesome 样式和字体 ["auto", true, false]
-    # "auto": 仅在内容或配置的 HTML (菜单, 页脚...) 使用 Font Awesome 类的页面加载, 主题自身图标为内联 SVG;
-    # true: 总是加载, 例如你自己的布局使用了它; false: 从不加载
+    # "auto": 仅在含有无法内联为 SVG 的图标 (例如 "fas fa-spinner fa-spin") 的页面加载;
+    # true: 总是加载, 例如你自己的布局或脚本添加了 Font Awesome 类; false: 从不加载
     fontawesomeCSS = "auto"
     # 是否在文章页面显示原始 Markdown 文档链接
     linkToMarkdown = true
@@ -648,7 +653,7 @@ enableEmoji = true
     [params.page.code]
       # 是否显示代码块的复制按钮
       copy = true
-      # 默认展开显示的代码行数
+      # 代码行数超过此值时，默认折叠整个代码块
       maxShownLines = 50
       # {{< version 0.4.2 >}} 是否默认显示代码块的行号
       # 读者可以通过代码块标题栏中的按钮切换
@@ -798,13 +803,11 @@ enableEmoji = true
         lang = ""
         # 表情预设, 为空时使用 Waline 的默认值
         emoji = []
-        # {{< version 0.4.3 >}} 在文章元信息中显示文章的浏览量, 由 Waline 服务端统计
+        # {{< version 0.4.3 >}} {{< version 0.4.4 changed >}} 在文章末尾显示文章的浏览量, 读者接近评论区时由 Waline 服务端统计
         # 浏览量按解码后的页面路径查找, 与 Valine 的存储方式相同, 因此 Waline 服务端保留 Valine 的 Counter 表
         # (仍在 LeanCloud 中, 或与评论一起迁移) 时, 存储的 URL 与这些路径一致的页面会接着原来的计数;
         # 通过 ".../index.html" 访问的页面按这个路径计数, 而 Valine 会去掉 "index.html"
         pageview = false
-        # {{< version 0.4.3 >}} 在文章元信息中显示文章的评论数
-        comment = false
       # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} 评论系统设置, 见下文 "Twikoo 评论"
       [params.page.comment.twikoo]
         # Twikoo 服务端地址, 或腾讯云云开发环境的 ID
@@ -813,7 +816,7 @@ enableEmoji = true
         region = ""
         # 为空时自动适配当前主题 i18n 配置
         lang = ""
-        # 在文章元信息中显示文章的浏览量, 由 Twikoo 服务端统计, 见下文 "Twikoo 评论"
+        # {{< version 0.4.4 changed >}} 在文章末尾显示文章的浏览量, 由 Twikoo 服务端统计, 见下文 "Twikoo 评论"
         pageview = false
       # {{< version 0.4.2 >}} Mastodon (联邦宇宙) 评论系统设置, 见下文 "Mastodon 评论"
       [params.page.comment.mastodon]
@@ -895,6 +898,7 @@ enableEmoji = true
   [params.security]
     # 当无法设置 HTTP 响应头时使用的 Content-Security-Policy meta 标签
     # https://content-security-policy.com/examples/meta/
+    # {{< version 0.4.4 changed >}} 一条策略字符串, 或者页面可以扩展的指令表, 见下文 "Content-Security-Policy"
     contentSecurityPolicy = ""
     # {{< version 0.4.2 >}} <meta name="referrer"> 标签的引荐来源策略
     # 设置为 "no-referrer" 则完全不发送 Referer 请求头
@@ -1024,16 +1028,15 @@ enableEmoji = true
 请注意, 本文档其他部分将详细解释其中一些参数.
 {{< /admonition >}}
 
-{{< admonition note "Hugo 的运行环境" >}}
-`hugo serve` 的默认运行环境是 `development`,
-而 `hugo` 的默认运行环境是 `production`.
+#### Hugo 的运行环境 {#environments}
 
-由于本地 `development` 环境的限制,
-**评论系统**, **CDN** 和 **fingerprint** 不会在 `development` 环境下启用.
-{{< version 0.4.3 >}} 在 `production` 以外的环境中, 每个页面还会要求搜索引擎不要收录它 (参考 [搜索引擎和 robots.txt](#robots)).
+`hugo server` 默认使用 `development`，`hugo` 默认使用 `production`。
+主题只在 `production` 环境中启用评论系统、CDN、资源指纹和 `[params.analytics]` 下的配置。
+{{< version 0.4.3 >}} 其他环境（包括 `staging`）下的页面会要求搜索引擎[不要收录](#robots)。
 
-你可以使用 `hugo serve -e production` 命令来开启这些特性.
-{{< /admonition >}}
+可以用 `hugo server -e production` 本地预览。另见[浏览量与 GA4 排查](#views-and-analytics)。
+
+#### 评论系统 {#comment-systems}
 
 {{< admonition tip "每个页面一个评论系统" >}}
 {{< version 0.4.3 changed >}}
@@ -1052,6 +1055,10 @@ enableEmoji = true
     repo = "owner/repo"
     # ...
 ```
+
+{{< version 0.4.4 changed >}} 评论系统在读者接近评论区时才加载, 因此提前离开的访问不会下载它.
+打开指向某条评论的链接, 或者从 Gitalk, giscus 或 utterances 登录后返回时, 会立即加载.
+如果你自己的脚本使用评论系统的库, 例如 `twikoo` 或 `Waline`, 需要自行加载它.
 
 此前每个评论系统都有自己的 `enable`, 一个页面可以同时显示多个评论系统.
 这个 `enable` 已[弃用](#deprecated-options): 在 0.5.0 之前, 没有设置 `type` 的页面
@@ -1106,6 +1113,7 @@ Meta 已于 2026 年 2 月 10 日[停用评论插件](https://developers.faceboo
   type = "twikoo"
   [params.page.comment.twikoo]
     envId = "https://twikoo.example.com"
+    pageview = true
 ```
 
 主题内置了 Twikoo 客户端, 使用 `assets/lib/twikoo/` 中的内置文件, 或从 `params.cdn.data` 配置的 CDN 加载它.
@@ -1115,9 +1123,11 @@ Twikoo 有页面语言的翻译 (英语, 简体中文, 繁体中文, 日语, 韩
 设置 `lang` 可以选择其他翻译, 例如 `zh-HK` 或 `uz-UZ`.
 由站点提供的客户端从 `lib/twikoo/locales/` 导入英语和简体中文以外的翻译, 主题会一并部署这些文件.
 
-设置 `pageview = true` 可以在文章元信息中显示文章的浏览量.
-浏览量由 Twikoo 服务端按页面路径统计: 每次加载都会计数, 显示的数字不含本次浏览.
+设置 `pageview = true` 可以在文章末尾显示文章的浏览量.
+浏览量由 Twikoo 服务端按页面路径统计, 显示的数字不含本次浏览.
+{{< version 0.4.4 changed >}} 读者接近评论区, 评论加载时才计数, 不再在打开页面时计数.
 在 `localhost` 上既不统计也不显示浏览量, 请在部署后的站点上查看.
+另见[运行环境](#environments)和[浏览量与 GA4 排查](#views-and-analytics)。
 {{< /admonition >}}
 
 {{< admonition tip "Mastodon 评论" >}}
@@ -1196,6 +1206,8 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 地址不是服务器的 http(s) 地址 (或带有用户名, 查询参数或片段) 时, 构建时会输出警告, 页面不显示评论.
 {{< /admonition >}}
 
+#### CDN 和社交链接 {#cdn-and-social}
+
 {{< admonition tip "关于 CDN 配置的技巧" >}}
 {{< version 0.4.3 changed >}}
 
@@ -1217,32 +1229,27 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 {{< admonition tip "关于社交链接配置的技巧" >}}
 {{< version 0.2.0 >}}
 
-你可以直接配置你的社交 ID 来生成一个默认社交链接和图标:
+首页的社交链接由 `[params.social]` 配置。Bluesky 有默认的个人主页地址前缀，只需填写账号。
+Mastodon 账号分布在不同实例上，请填写完整的个人主页地址。
 
 ```toml
 [params.social]
-  Mastodon = "@xxxx"
+  Bluesky = "example.bsky.social"
+  Mastodon = "https://mastodon.social/@example"
 ```
 
-生成的社交链接是 `https://mastodon.technology/@xxxx`.
-
-或者你可以通过一个字典来设置更多的选项:
+上面的 Bluesky 链接指向 `https://bsky.app/profile/example.bsky.social`。
+要自定义图标顺序或提示文字，可将上面的 `Mastodon` 一行替换为以下配置。权重越大，图标越靠后。
 
 ```toml
-[params.social]
-  [params.social.Mastodon]
-    # 排列图标时的权重 (权重越大, 图标的位置越靠后)
-    weight = 0
-    # 你的社交 ID
-    id = "@xxxx"
-    # 你的社交链接的前缀
-    prefix = "https://mastodon.social/"
-    # 当鼠标停留在图标上时的提示内容
-    title = "Mastodon"
+[params.social.Mastodon]
+  weight = 80
+  id = "@example"
+  prefix = "https://mastodon.social/"
+  title = "Mastodon"
 ```
 
-所有支持的社交链接的默认数据位于主题的 `assets/data/social.yml`.
-你可以参考它来配置你的社交链接.
+默认设置见主题的 `assets/data/social.yml`。文章底部的[分享按钮](#sharing-and-files)需要单独配置。
 {{< /admonition >}}
 
 ![完整配置下的预览](complete-configuration-preview.zh-cn.png "完整配置下的预览")
@@ -1291,7 +1298,38 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospace;
 ```
 
-在 `assets/css/_custom.scss` 中, 你可以添加一些 CSS 样式代码以自定义样式.
+#### 首页头像和文章宽度 {#avatar-and-width}
+
+把头像放在网站的 `assets/avatar.jpg`，并在 `hugo.toml` 中设置以下选项。`gravatarEmail` 优先于本地头像，请留空。
+
+```toml
+[params.home.profile]
+  enable = true
+  gravatarEmail = ""
+  avatarURL = "avatar.jpg"
+```
+
+在本地和构建服务上安装 Dart Sass，再把下面的样式写入**网站**的 `assets/css/_custom.scss`。
+首页显示文章列表时，头像默认宽 `6rem`，关闭列表时为 `8rem`。下面的规则同时覆盖这两种布局。
+
+```scss
+.home .home-profile .home-avatar img {
+  width: 7rem;
+  height: 7rem;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+@media (min-width: 961px) {
+  article.page.single {
+    width: 70%;
+    max-width: 1200px;
+  }
+}
+```
+
+把 `border-radius` 改为 `0` 可显示方形头像，改为 `50%` 则显示圆形头像。
+文章宽度只在宽屏上改变。将窗口缩到 960px 或更窄，文章会恢复主题的响应式宽度。
 
 ### 3.4 Markdown 输出和 llms.txt {#llms-txt}
 
@@ -1373,6 +1411,42 @@ front matter 中设置了 `sitemap.disable: true` 的页面在 `sitemap.xml` 中
 在 `production` 环境中, 它还会链接 `baseURL` 下以[站点地图配置](https://gohugo.io/configuration/sitemap/)中的 `filename` (默认为 `sitemap.xml`) 命名的站点地图.
 爬虫只读取主机根目录下的 `robots.txt`: 如果 `baseURL` 带有路径, 例如 `https://example.org/project/`, 请把规则和 `Sitemap` 行放到主机根目录的 `robots.txt` 中.
 如果要添加你自己的规则, 或者在关闭站点地图后删除 `Sitemap` 行, 把主题的 `layouts/robots.txt` 复制到你项目的 `layouts/robots.txt` 并编辑它.
+
+### 3.6 Content-Security-Policy {#csp}
+
+{{< version 0.4.4 >}}
+
+当你的托管服务无法发送 `Content-Security-Policy` 响应头时, 主题可以把策略写入每个页面的 [meta 标签](https://content-security-policy.com/examples/meta/).
+`[params.security]` 中字符串形式的 `contentSecurityPolicy` 是整个网站的一条策略.
+有些页面需要的比其他页面多, 例如需要 `'wasm-unsafe-eval'` 的 WebAssembly 演示页面, 或者调用某个 API 的页面.
+为了只在这些页面上允许, 可以把 `contentSecurityPolicy` 设为一个指令表, 并在页面的前置参数中为指令添加来源:
+
+```toml
+[params.security.contentSecurityPolicy]
+  default-src = ["'self'"]
+  script-src = ["'self'", "'unsafe-inline'"]
+  upgrade-insecure-requests = true
+```
+
+```yaml
+security:
+  contentSecurityPolicy:
+    script-src: ["'wasm-unsafe-eval'"]
+    connect-src: ["'self'", "https://api.example.com"]
+```
+
+这个页面的策略就是 `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`, 其他页面使用网站的策略.
+
+* 一条指令是一个来源列表, 每项一个来源, 或者 `true` 表示没有来源的指令, 例如 `upgrade-insecure-requests`. `false` 去掉一条指令, 例如在某个语言的配置中, Hugo 会把它与网站的指令表合并. 去掉一条指令可能会放开更多内容: 没有 `object-src 'none'` 时, 浏览器对它使用 `default-src`.
+* 页面只能添加来源和指令, 不能去掉指令或代替策略. 前置参数中用字符串或 `false` 代替指令表, 或者某条指令为 `false` 或无效时, 会给出警告并被忽略: 页面保持网站的策略以及其他有效的添加.
+* `webrtc` 和 `report-to` 只接受一个值. 网站没有设置时页面可以设置它们, 但与网站不同的值会给出警告并被忽略.
+* 页面添加了网站没有设置的指令时, 和任何策略一样, 它在这个页面上代替回退的指令: 没有 `connect-src` 时, 浏览器对它使用 `default-src`, 有了它, 就只使用它自己的来源. 请列出页面需要的所有来源, 例如上面例子中的 `'self'`. 一条指令有了其他来源后会去掉 `'none'`.
+* 网站配置中名称未知的指令 (例如 `default_src`) 或格式错误的来源 (例如一项中有两个来源) 会使构建失败: 忽略一条指令可能会允许超出你预期的内容. 主题不检查值本身: 浏览器会忽略拼写错误的值, 例如 `'selff'`, 并在控制台中报告.
+* meta 标签不能设置 `frame-ancestors`, `report-uri` 和 `sandbox`, 浏览器会忽略它们. 主题会给出警告并从指令表中去掉它们, 策略字符串则保持原样; 如果需要, 请通过响应头发送.
+* `hugo server` 会把实时重载的 WebSocket 添加到 `connect-src`, 允许任意端口 (例如 `ws://localhost:*`), 因此 `--liveReloadPort` 也能使用. 没有 `connect-src` 时, 它会添加一条包含 `default-src` 的来源和该 WebSocket 的 `connect-src`. 这需要指令表: 策略字符串会原样使用, 如果浏览器需要, 请自行在其中允许该 WebSocket.
+
+meta 标签只能让策略更严格. 如果托管服务同时发送 `Content-Security-Policy` 响应头, 浏览器会同时执行两者, 页面不能放开响应头阻止的内容.
+策略必须允许主题和你的配置加载的内容, 例如 CDN 的脚本和样式, 网站分析和评论系统.
 
 ## 4 多语言和 i18n
 
@@ -1673,7 +1747,11 @@ npx pagefind --site public --output-subdir _pagefind --serve
 ### 6.1 升级主题 {#upgrade-the-theme}
 
 升级之前, 请阅读下面的指南和 [更新日志](https://github.com/dillonzq/LoveIt/blob/master/CHANGELOG.md).
-然后按照你安装主题的方式, 把主题切换到最新发布版本:
+记录当前主题版本，提交或备份网站的内容、配置和自定义文件。
+如果直接修改过 `themes/LoveIt`，请先保存这些改动，把样式和模板覆盖文件移到网站自己的 `assets/` 和 `layouts/` 中。
+升级命令只更新主题，配置变更需要按[迁移指南](#migration)手动处理。
+
+然后按照安装方式切换到最新发布版本：
 
 * **Hugo 模块.** 获取最新发布版本, 然后提交 `go.mod` 和 `go.sum`:
 
@@ -1706,6 +1784,9 @@ npx pagefind --site public --output-subdir _pagefind --serve
 例如 `hugo mod get github.com/dillonzq/LoveIt@v0.4.2` 或 `git -C themes/LoveIt checkout v0.4.2`.
 使用子模块时, 随后要提交 `themes/LoveIt`, 构建服务才会使用那个版本构建.
 如需回到最新发布版本, 再次按照上面的步骤操作即可.
+
+部署前运行 `hugo`，检查[弃用警告](#deprecated-options)，并用 `hugo server -e production` 预览首页和一篇文章。
+如需回退，恢复备份的配置和主题版本。使用 Git 子模块时，恢复网站仓库中的版本记录后再运行 `git submodule update --init themes/LoveIt`。
 
 ### 6.2 从 0.3.X 升级到 0.4.X {#upgrade-from-0-3}
 
@@ -1746,7 +1827,7 @@ npx pagefind --site public --output-subdir _pagefind --serve
 
 当网站配置使用了弃用的配置项时, `hugo` 每次构建会打印一次如下警告.
 警告会一直打印到「移除于」一列的版本.
-弃用的配置项会在下一个大版本 (0.x.0) 中移除, LoveIt 只在提高支持的 Hugo 最低版本时发布大版本.
+弃用的配置项会在下一个次版本 (0.x.0) 中移除，LoveIt 只在提高支持的 Hugo 最低版本时发布次版本。
 部分配置项已经不再起作用, 处理方式见下表.
 除非使用 `--panicOnWarning` 构建, 否则构建不会失败.
 迁移期间如需让这类构建通过, 可将警告中的 ID 加入 `ignoreLogs`.
@@ -1766,9 +1847,96 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
 | `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
+| `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | 删除该配置, 包括前置参数中的. 它已不起作用: 文章元信息不再显示 Waline 的评论数, 因为显示它需要在每次访问时加载 Waline. 评论区仍会显示评论数. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | 删除该配置. 主题不再显示该链接: 这两个服务都已停止. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |
 | `params.app.tileColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `browserconfig.xml` 和 `mstile-*.png`. 它已不起作用: 主题不再添加 `msapplication-TileColor` meta 标签, 因为只有 Internet Explorer 和旧版 Edge 会读取它来显示 Windows 磁贴. |
 | `params.page.authorLink`, 前置参数中的 `authorLink` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `link`, 例如 `params.authors.alice.link`, 并在前置参数中设置 `author: alice`. 该 `link` 相对于 `baseURL` 而不是页面解析: 相对于页面的 `authorLink` (例如 `profile/`) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 `posts/example/profile/`), 以保留 `baseURL` 的路径, 或者 URL. 在此之前, `authorLink` 仍是页面唯一作者的链接, 相对于页面解析; 设置了 `authors` 的页面会忽略它. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authorlink` 警告. |
 | `params.page.authorAvatar`, 前置参数中的 `authorAvatar` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `avatar`, 例如 `params.authors.alice.avatar`, 并在前置参数中设置 `author: alice`. 该 `avatar` 不会在页面资源中查找: 请将页面包中的头像移到 `assets/` 或 `static/` 下并写其路径, 或者使用 URL. 在此之前, 前置参数中的 `authorAvatar` 仍是页面唯一作者的头像; 设置了 `authors` 的页面会忽略它, 它在网站配置中不起作用. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authoravatar` 警告. |
+
+## 7 常见问题排查 {#troubleshooting}
+
+* [语言不对、菜单缺失或看不到提交链接](#language-menu-git)
+* [调整首页头像和文章宽度](#avatar-and-width)
+* [代码块没有复制按钮](../theme-documentation-content/#copy-code)
+* [看不到评论、浏览量或 Google Analytics 统计](#views-and-analytics)
+* [分享图或 Bluesky 按钮缺失、PDF 打不开](#sharing-and-files)
+* [升级或回退主题](#upgrade-the-theme)
+
+### 语言不对、菜单缺失或看不到提交链接 {#language-menu-git}
+
+从空站开始时，先[安装 LoveIt](#hugo-module)，再把下面的配置写入**你自己网站**的 `hugo.toml`。
+如果主题位于 `themes/LoveIt`，请改用 `theme = "LoveIt"`。已有网站请把配置合并到对应的表中，把 `defaultContentLanguage` 和 `enableGitInfo` 等顶层选项放在所有表头之前。
+
+```toml
+baseURL = "https://example.org/"
+title = "My Blog"
+theme = "github.com/dillonzq/LoveIt"
+defaultContentLanguage = "zh-cn"
+enableGitInfo = true
+
+[params]
+  gitRepo = "https://github.com/username/my_website"
+
+[[menu.main]]
+  name = "文章"
+  pageRef = "/posts"
+```
+
+把 `gitRepo` 换成网站仓库的地址，末尾不要加 `.git` 或斜杠。
+创建 `content/posts/hello/index.md`，写入以下内容并提交到网站仓库。新仓库先运行 `git init`。
+
+```markdown
+---
+title: Hello
+---
+
+Hello, LoveIt!
+```
+
+运行 `hugo server`，依次检查三处：
+
+1. 主题的界面文字应为简体中文。`defaultContentLanguage` 指定没有语言后缀的内容所属的语言。
+   [多语言网站](#42-基本配置)请使用 `[languages]` 下对应的键名，例如 `zh-cn`。
+2. 点击菜单中的「文章」应打开文章列表。菜单名称由网站配置决定。
+   要为不同语言设置不同名称，分别在 `[[languages.zh-cn.menu.main]]` 和 `[[languages.en.menu.main]]` 下配置菜单项。
+3. 打开 **Hello**，文章底部的更新日期旁应有提交哈希的缩写。
+   如果没有，运行 `git log -1 -- content/posts/hello/index.md` 确认能查到提交。构建环境也需要这段历史。
+   使用 GitHub Actions 时，为 `actions/checkout` 设置 `fetch-depth: 0`。
+
+### 看不到评论、浏览量或 Google Analytics 统计 {#views-and-analytics}
+
+运行 `hugo server -e production` 预览[生产环境功能](#environments)。
+要在文章末尾显示浏览量，请在[评论系统](#comment-systems)中选择 Twikoo，设置 `params.page.comment.twikoo.pageview = true`。
+如果仍看不到计数，请检查文章前置参数是否设置了 `comment: false` 或用 `comment.type` 选择了其他评论系统。
+即使使用生产环境，Twikoo 也会跳过 `localhost` 上的浏览量统计。请打开部署后的文章，滚动到评论区并等待评论加载。刷新后再次滚动到评论区，查看上次访问的计数。
+
+使用 Google Analytics 4 (GA4) 时，请在 `hugo.toml` 中填入自己的衡量 ID：
+
+```toml
+[params.analytics.google]
+  id = "G-XXXXXXXXXX"
+```
+
+运行 `hugo`，在生成的文章 HTML 中搜索 `gtag/js?id=G-`，核对后面的 ID。
+GA4 的流量数据在 Google Analytics 中查看。`params.analytics.enable` 另有用途，它在设置了 `params.analytics.goatCounter.code` 时控制文章底部的计数器。
+
+### 分享图或 Bluesky 按钮缺失、PDF 打不开 {#sharing-and-files}
+
+把 `card.jpg` 和 `guide.pdf` 放在 `content/posts/hello/index.md` 旁边。
+在 YAML 前置参数中添加 `images: ["card.jpg"]`，在正文中添加 `[下载 PDF](guide.pdf)`。
+
+* 将 `baseURL` 设为网站的公开地址，包含部署子目录，然后运行 `hugo`。
+  查看文章 HTML 中的 `og:image` 和 `twitter:image`，两者都应包含 `card.jpg` 的绝对地址。
+  如果出现其他图片，检查[图片选取顺序](../theme-documentation-content/#social-images)，尤其是 `seo.images`。
+* 要显示 Bluesky 分享按钮，请在 `hugo.toml` 中添加以下配置。首页的[个人资料链接](#cdn-and-social)由 `params.social.Bluesky` 单独设置。
+
+  ```toml
+  [params.page.share]
+    enable = true
+    Bluesky = true
+  ```
+
+* 部署后，用无痕窗口分别打开图片地址和 PDF 链接，确认无需登录即可获取文件，且返回的内容不是 HTML 错误页。
+  如果打不开，请检查文件名大小写和部署路径。求助时请附上公开地址、HTTP 状态码和报错信息。

@@ -51,30 +51,6 @@
                 {{- end -}}
                 {{ dict "Class" "fas fa-pencil-alt" | partial "plugin/icon.html" }}&nbsp;{{ T "wordCount" .WordCount }}&nbsp;
                 {{ dict "Class" "far fa-clock" | partial "plugin/icon.html" }}&nbsp;{{ T "readingTime" .ReadingTime }}&nbsp;
-                {{- $comment := .Scratch.Get "comment" | default dict -}}
-                {{- $waline := $comment.waline | default dict -}}
-                {{- $twikoo := $comment.twikoo | default dict -}}
-                {{- /* Waline fills in the counts of the current page and shows them; see assets/js/features/comment/waline.js. */ -}}
-                {{- if eq $comment.type "waline" -}}
-                    {{- if eq $waline.pageview true -}}
-                        <span class="waline-pageview" hidden>
-                            {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span data-count></span>&nbsp;{{ T "views" }}&nbsp;
-                        </span>
-                    {{- end -}}
-                    {{- if eq $waline.comment true -}}
-                        <span class="waline-comment" hidden>
-                            <a href="#comments">
-                                {{- dict "Class" "far fa-comment" | partial "plugin/icon.html" }}&nbsp;<span data-count></span>&nbsp;{{ T "comments" -}}
-                            </a>&nbsp;
-                        </span>
-                    {{- end -}}
-                {{- end -}}
-                {{- /* Twikoo counts the views where #twikoo_visitors is on the page; see assets/js/features/comment/twikoo.js. */ -}}
-                {{- if and (eq $comment.type "twikoo") (eq $twikoo.pageview true) -}}
-                    <span class="twikoo-pageview" hidden>
-                        {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span id="twikoo_visitors" data-count></span>&nbsp;{{ T "views" }}&nbsp;
-                    </span>
-                {{- end -}}
             </div>
             {{- /* A post published first elsewhere links to the original. */ -}}
             {{- $canonical := partial "function/canonical.html" . -}}
@@ -97,12 +73,8 @@
         {{- with $image -}}
             <figure class="featured-image">
                 {{- dict "Src" . "Title" $.Description "Resources" $.Resources "Eager" true | partial "plugin/img.html" -}}
-                {{- /* A credit or caption for the image, in inline Markdown whatever the markup of the content */ -}}
-                {{- with $.Params.featuredimagecaption -}}
-                    {{- $caption := $.RenderString (dict "markup" "markdown") (string .) -}}
-                    {{- if strings.TrimSpace $caption -}}
-                        <figcaption class="featured-image-caption">{{ $caption }}</figcaption>
-                    {{- end -}}
+                {{- with partial "function/featured-image-caption.html" $ -}}
+                    <figcaption class="featured-image-caption">{{ . | safeHTML }}</figcaption>
                 {{- end -}}
             </figure>
         {{- end -}}

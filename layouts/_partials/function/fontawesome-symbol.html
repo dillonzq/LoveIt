@@ -1,0 +1,28 @@
+{{- /* SVG source of a Font Awesome icon, cut from the official sprite of its style, or "" when the style */ -}}
+{{- /* has no such icon. Style: "solid", "regular" or "brands". Name: without "fa-"; legacy names work. */ -}}
+{{- /* function/icon.html calls it, once per icon: plugin/icon.html caches the result. */ -}}
+{{- $name := .Name -}}
+{{- $svg := "" -}}
+{{- with and (findRE `^[\w-]+$` $name 1) (resources.Get (printf "lib/fontawesome-free/sprites/%v.svg" .Style)) -}}
+    {{- $sprite := .Content -}}
+    {{- $names := slice $name -}}
+    {{- if not (in $sprite (printf `<symbol id="%v"` $name)) -}}
+        {{- /* The sprites have the current names only. The stylesheet lists the legacy names of an icon */ -}}
+        {{- /* in the same rule: .fa-search,.fa-magnifying-glass{--fa:"\f002"} */ -}}
+        {{- with resources.Get "lib/fontawesome-free/css/all.min.css" -}}
+            {{- range findRE (printf `(?:\.fa-[\w-]+,)*\.fa-%v(?:,\.fa-[\w-]+)*\{--fa:` $name) .Content 1 -}}
+                {{- $names = apply (findRE `\.fa-[\w-]+` .) "strings.TrimPrefix" ".fa-" "." -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- range $names -}}
+        {{- with after 1 (split $sprite (printf `<symbol id="%v"` .)) -}}
+            {{- /* The license comment at the top of the sprite, on one line, goes into every icon. */ -}}
+            {{- $license := delimit (findRE `(?s)<!--.*?-->` $sprite 1) "" | replaceRE `\s+` " " -}}
+            {{- $symbol := index (split (index . 0) "</symbol>") 0 | replaceRE `^([^>]*>)\s*` (printf "${1}%v" $license) -}}
+            {{- $svg = printf `<svg xmlns="http://www.w3.org/2000/svg" %v</svg>` (strings.TrimSpace $symbol) -}}
+            {{- break -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $svg -}}

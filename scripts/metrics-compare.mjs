@@ -2,7 +2,7 @@
 // summaries scripts/metrics.mjs writes, compare a pull request with the master
 // baseline and render the result. No I/O, so they can be unit tested.
 
-import { code, scoreMark } from './metrics-report.mjs';
+import { agenticMark, code, scoreMark } from './metrics-report.mjs';
 
 // Version of build/metrics/summary.json. Summaries written before the field
 // existed have the same shape and count as version 1.
@@ -161,6 +161,13 @@ export function summaryProblems(summary) {
     fields(page.metrics, ['fcp', 'lcp', 'tbt', 'cls'], isMeasurement, `${where}: metrics`);
     fields(page.transfer, transferTypes, isCount, `${where}: transfer`);
     fields(page, ['requests'], isCount, where);
+    // Optional: summaries written before these were recorded have neither.
+    // They are shown, not compared.
+    if (isObject(page.metrics) && page.metrics.si !== undefined && !isMeasurement(page.metrics.si)) problems.push(`${where}: metrics.si is not valid`);
+    if (page.agentic !== undefined && page.agentic !== null
+      && !(isCount(page.agentic.passed) && isCount(page.agentic.total) && page.agentic.total > 0 && page.agentic.passed <= page.agentic.total)) {
+      problems.push(`${where}: agentic is not valid`);
+    }
   };
   pages(summary.lighthouse, 'lighthouse', lighthousePage);
   // Desktop results are optional: summaries written before they were measured
@@ -337,6 +344,9 @@ export function compareSummaries(baseline, current, budget) {
   if (baseline.lighthouseRuns !== current.lighthouseRuns) {
     warnings.push(`The baseline used ${baseline.lighthouseRuns} Lighthouse runs, this run ${current.lighthouseRuns}.`);
   }
+  if (baseline.lighthouseVersion && current.lighthouseVersion && baseline.lighthouseVersion !== current.lighthouseVersion) {
+    warnings.push(`The baseline was measured with Lighthouse ${code(baseline.lighthouseVersion)}, this run with ${code(current.lighthouseVersion)}.`);
+  }
   const advisory = new Set(budget.advisory ?? []);
   for (const item of checks) item.blocking = !advisory.has(item.group);
   return { checks, warnings, failed: checks.some(item => item.status === 'fail' && item.blocking) };
@@ -392,7 +402,14 @@ function lighthouseCell(before, after, unit) {
   return shown ? `${value} (${shown})` : value;
 }
 
-const overviewMetrics = ['performance', 'accessibility', 'best-practices', 'seo', 'lcp', 'cls', 'tbt'];
+const overviewMetrics = ['performance', 'accessibility', 'best-practices', 'seo', 'agentic', 'lcp', 'cls', 'tbt'];
+
+// The passed Agentic Browsing checks and, when they changed, the baseline's.
+function agenticCell(before, after) {
+  const value = agenticMark(after);
+  if (!before || !after || (before.passed === after.passed && before.total === after.total)) return value;
+  return `${value} (was ${before.passed}/${before.total})`;
+}
 
 // This run's Lighthouse scores and main timings next to their change from the
 // baseline, for readers who want the numbers rather than the verdict: mobile,
@@ -401,10 +418,11 @@ export function renderLighthouseOverview(baseline, current) {
   const table = (list, before) => {
     const byName = new Map((before || []).map(page => [page.name, page]));
     const lines = [
-      '| Page | Perf | A11y | Best practices | SEO | LCP | CLS | TBT |', `|:--|${overviewMetrics.map(() => '--:').join('|')}|`,
+      '| Page | Perf | A11y | Best practices | SEO | Agentic | LCP | CLS | TBT |', `|:--|${overviewMetrics.map(() => '--:').join('|')}|`,
     ];
     for (const page of list) {
       const cells = overviewMetrics.map(key => {
+        if (key === 'agentic') return agenticCell(byName.get(page.name)?.agentic, page.agentic);
         const metric = lighthouseMetrics[key];
         return lighthouseCell(byName.has(page.name) ? metric.get(byName.get(page.name)) : undefined, metric.get(page), metric.unit);
       });

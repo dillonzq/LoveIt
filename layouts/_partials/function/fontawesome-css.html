@@ -1,5 +1,6 @@
 {{- /* Whether the page loads the Font Awesome stylesheet and webfonts. The theme's own icons are inline */ -}}
-{{- /* SVG, so by default ("auto") only content and configured HTML that still use Font Awesome load it. */ -}}
+{{- /* SVG, and so are the ones in content and configured HTML that function/icons.html can convert, so */ -}}
+{{- /* by default ("auto") only the pages with other Font Awesome markup load it. */ -}}
 {{- /* The fontawesomeCSS page param set to true or false always or never loads it. */ -}}
 {{- $params := partial "function/params.html" . -}}
 {{- $mode := "auto" -}}
@@ -13,20 +14,32 @@
         {{- $html := slice -}}
         {{- /* Only the home page and regular pages show their content (list pages show titles). */ -}}
         {{- if or .IsHome .IsPage -}}
-            {{- $html = $html | append (string .Content) -}}
-            {{- /* HTML that raw and typeit insert after load; rendering .Content above stores it. */ -}}
+            {{- $content := dict "Content" .Content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | string -}}
+            {{- $html = $html | append $content -}}
+            {{- /* lightGallery shows the title and data-sub-html attributes of the image links as HTML, as it is. */ -}}
+            {{- if $params.lightgallery -}}
+                {{- range findRE `<a\s(?:[^">]|"[^"]*")*?class="[^"]*\blightgallery\b[^"]*"(?:[^">]|"[^"]*")*>` $content -}}
+                    {{- $html = $html | append (strings.TrimPrefix "<a" . | htmlUnescape) -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- /* posts/single.html shows the caption of the featured image, the authors (as HTML) and the license */ -}}
+        {{- if .IsPage | and (eq .Type "posts") -}}
+            {{- if or $params.featuredimage (.Resources.GetMatch "featured-image") -}}
+                {{- $html = $html | append (partial "function/featured-image-caption.html" .) -}}
+            {{- end -}}
+            {{- range dict "Page" . "Params" $params | partial "function/authors.html" -}}
+                {{- $html = $html | append (partial "function/icons.html" .name) -}}
+            {{- end -}}
+            {{- $html = $html | append (partial "function/icons.html" $params.license) -}}
+        {{- end -}}
+        {{- /* HTML that raw and typeit insert after load, as it is; rendering the content and caption stores it. */ -}}
+        {{- if or .IsHome .IsPage -}}
             {{- range .Store.Get "contentData" -}}
                 {{- $html = $html | append (printf "%v" .) -}}
             {{- end -}}
         {{- end -}}
-        {{- /* posts/single.html shows the authors (as HTML) and the license */ -}}
-        {{- if .IsPage | and (eq .Type "posts") -}}
-            {{- range dict "Page" . "Params" $params | partial "function/authors.html" -}}
-                {{- $html = $html | append .name -}}
-            {{- end -}}
-            {{- $html = $html | append (string $params.license) -}}
-        {{- end -}}
-        {{- $need = dict "Content" (delimit $html "\n") "Fontawesome" $params.fontawesome | partial "function/fontawesome-markup.html" -}}
+        {{- $need = delimit $html "\n" | partial "function/fontawesome-markup.html" -}}
     {{- end -}}
     {{- if not $need | and .IsHome -}}
         {{- $need = partialCached "function/fontawesome-home.html" . .Site.Language.Lang -}}

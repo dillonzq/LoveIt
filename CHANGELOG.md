@@ -17,9 +17,56 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Added
 
+- The English and Chinese guides now include [troubleshooting examples](https://hugoloveit.com/theme-documentation-basics/#troubleshooting)
+  and [steps to back up and roll back a theme upgrade](https://hugoloveit.com/theme-documentation-basics/#upgrade-the-theme).
 - Translated pages now link to each language version, including themselves,
   with `hreflang` in the HTML `<head>`. The `x-default` link points to the
   version in the site's default language when it is available.
+- A Content-Security-Policy per page: `params.security.contentSecurityPolicy`
+  can be a map of directives, such as `script-src = ["'self'"]`, instead of
+  a policy string, and `security.contentSecurityPolicy` in the front matter of
+  a page adds sources and directives to it, for example `'wasm-unsafe-eval'`
+  or the host of an API, without allowing them on every page. With a map, `hugo server` adds the WebSocket of
+  its live reload to `connect-src`. `frame-ancestors`, `report-uri` and
+  `sandbox` are left out with a warning, since browsers ignore them in a meta
+  tag; another invalid directive of the site fails the build
+  ([#1114](https://github.com/dillonzq/LoveIt/issues/1114)).
+
+### Changed
+
+- Font Awesome icons in content (`:(fas fa-rocket):` and
+  `<i class="fas fa-rocket"></i>`), image captions, author names, the post
+  license, the footer and the home profile are now inline SVG, like the icons
+  of the theme, so most pages no longer load the Font Awesome stylesheet and
+  webfonts. Pages with icons that cannot be inlined still load them: icons
+  with modifiers such as `fa-spin` or `fa-2x` or with attributes such as
+  `style`, and icons in the `raw` and `typeit` shortcodes, typed with TypeIt
+  or shown by lightGallery. Custom CSS for these icons, such as
+  `.content i.fa-rocket`, should use a class of your own, which the SVG keeps:
+  `:(fas fa-rocket my-icon):`. Set `params.page.fontawesomeCSS = true` if your
+  own scripts add icons.
+- The comment system of a page loads when the reader gets near the comments,
+  not with the page. On an article of the example site with Twikoo, a visit
+  that does not reach the comments downloads about 90 KB instead of 225 KB. A
+  link to one comment, and coming back from signing in to Gitalk, giscus or
+  utterances, load the comments at once. The page keeps a screen of room for
+  them at first, so the button to the comments ends at their top. A
+  script of your own that uses `twikoo`, `Waline` or another comment library
+  as the page loads needs to load the library itself.
+- The page views of Twikoo and Waline (`pageview = true`) are at the end of a
+  post, beside the date of its last update, instead of in the post meta. A
+  view counts when the reader gets near the comments, not when the page opens,
+  so the numbers grow more slowly, above all on long posts.
+- The repository locks Hugo 0.172.3 (standard edition) for development and CI;
+  the minimum supported version is unchanged.
+
+### Removed
+
+- The comment count of Waline in the post meta, and with it the `comments`
+  translation: it needs all of Waline on every visit. The comments still show
+  the count, and the button to the comments leads to them.
+  `params.page.comment.waline.comment` has no effect and prints a build
+  warning; remove it.
 
 ### Fixed
 
@@ -32,6 +79,9 @@ This file starts at 0.4.0. Older releases are described on the
   page no longer skips a heading level after the profile title. The avatar
   gets the profile title (else the site title) as its alt text instead of
   its file name, and WebP copies at 1x, 2x and 3x of its displayed size.
+- The structured data (JSON-LD) marks only posts as a `BlogPosting`. Other
+  pages are a `WebPage`, and section, tag and category lists a
+  `CollectionPage`. Posts outside `content/posts` need `type: posts`.
 
 ## [0.4.3] - 2026-12-12
 

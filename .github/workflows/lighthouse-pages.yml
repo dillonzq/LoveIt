@@ -1,0 +1,150 @@
+name: Publish Lighthouse reports
+
+# Publishes the latest successful master HEAD CI run's Lighthouse HTML reports
+# and summary page, in English and Simplified Chinese, from its
+# `lighthouse-pages-attempt-N` artifact to GitHub Pages, with a history of
+# earlier master commits. Kept separate from ci.yml so Pages permissions stay
+# off pull requests, publishes use their own concurrency queue, and ci-gate does
+# not depend on Pages setup. Keep the `github-pages` environment deployment
+# branch rule restricted to the default branch to match the workflow's ref guard.
+
+on:
+  workflow_run:
+    workflows: [ CI ]
+    types: [ completed ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time, from reading the published history to deploying the
+# new one: two at once could both add to the same copy, and the second to deploy
+# would drop what the first added.
+concurrency:
+  group: pages
+  queue: max
+
+jobs:
+  # Resolves, verifies freshness, extracts the validated bundle, and uploads an
+  # attempt-specific Pages artifact without entering the `github-pages`
+  # environment, so skipped or invalid-ref runs never record an environment
+  # deployment.
+  prepare:
+    if: >-
+      (github.event_name == 'workflow_dispatch'
+        && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+      || (github.event_name == 'workflow_run'
+          && github.event.workflow_run.event == 'push'
+          && github.event.workflow_run.head_branch == github.event.repository.default_branch
+          && github.event.workflow_run.head_repository.full_name == github.repository
+          && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    # Includes up to five minutes of downloads for the history.
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      # Finds the published site, which keeps the history of earlier commits.
+      pages: read
+    outputs:
+      skip: ${{ steps.prepare.outputs.skip }}
+      prepare_attempt: ${{ steps.prepare.outputs.prepare_attempt }}
+      run_id: ${{ steps.prepare.outputs.run_id }}
+      run_sha: ${{ steps.prepare.outputs.run_sha }}
+      artifact_id: ${{ steps.prepare.outputs.artifact_id }}
+    steps:
+      # GitHub Actions expressions compare strings case-insensitively; enforce
+      # an exact ref match before checking out or executing repository code.
+      - name: Verify default branch ref
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]; then
+            echo "::error::Publish Lighthouse reports must run from refs/heads/$DEFAULT_BRANCH (got $GITHUB_REF)."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Resolve and prepare Lighthouse Pages bundle
+        id: prepare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: node scripts/lighthouse-pages.mjs
+
+      - name: Upload GitHub Pages artifact
+        if: steps.prepare.outputs.skip != 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ steps.prepare.outputs.prepare_attempt }}
+          path: build/metrics/pages
+          retention-days: 7
+
+  # Enters `github-pages` only when `prepare` succeeded in the same workflow
+  # attempt, then revalidates HEAD and the winning artifact immediately before
+  # deploying.
+  deploy:
+    needs: prepare
+    if: >-
+      needs.prepare.outputs.skip != 'true'
+      && needs.prepare.outputs.prepare_attempt == format('{0}', github.run_attempt)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Verify Lighthouse Pages bundle is still current
+        id: verify
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EXPECTED_RUN_ID: ${{ needs.prepare.outputs.run_id }}
+          EXPECTED_RUN_SHA: ${{ needs.prepare.outputs.run_sha }}
+          EXPECTED_ARTIFACT_ID: ${{ needs.prepare.outputs.artifact_id }}
+        run: node scripts/lighthouse-pages.mjs --verify
+
+      - name: Configure GitHub Pages
+        if: steps.verify.outputs.stale != 'true'
+        uses: actions/configure-pages@v6
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.verify.outputs.stale != 'true'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ needs.prepare.outputs.prepare_attempt }}
+
+  # Fails loudly (without entering `github-pages`) when a failed deploy is
+  # retried via "Re-run failed jobs" instead of a fresh preparation. Depends on
+  # `deploy` so GitHub schedules it when a failed `deploy` job is rerun.
+  reject-stale-retry:
+    needs: [ prepare, deploy ]
+    if: >-
+      always()
+      && needs.prepare.result == 'success'
+      && needs.deploy.result == 'skipped'
+      && needs.prepare.outputs.skip != 'true'
+      && needs.prepare.outputs.prepare_attempt != format('{0}', github.run_attempt)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "::error::Pages deployments require a fresh preparation. Use 'Re-run all jobs' or start a new 'Publish Lighthouse reports' workflow_dispatch instead of 'Re-run failed jobs'."
+          exit 1

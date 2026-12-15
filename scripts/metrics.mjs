@@ -10,7 +10,8 @@ import { chromium } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { getHugo, root } from './tools.mjs';
 import { serve } from './serve.mjs';
-import { parseHugoTotal, renderMarkdown, summarizeAxe, summarizeLighthouse } from './metrics-report.mjs';
+import { localizedReport } from './lighthouse-locale.mjs';
+import { pagesLanguages, parseHugoTotal, renderMarkdown, renderPagesIndexes, selectRepresentativeRun, summarizeAxe, summarizeLighthouse } from './metrics-report.mjs';
 import { SUMMARY_SCHEMA } from './metrics-compare.mjs';
 
 const port = Number(process.env.LOVEIT_METRICS_PORT || 48138);
@@ -23,10 +24,13 @@ const lighthouseConfig = JSON.parse(readFileSync(path.join(root, 'lighthouserc.j
 // LOVEIT_METRICS_ATTEMPT adds -attempt-<n>, because the Metrics workflow
 // uploads each report as an unzipped artifact named after its file.
 const reports = path.join(out, 'reports');
+const pagesOut = path.join(out, 'pages');
+const pagesLighthouse = path.join(pagesOut, 'lighthouse');
 const attempt = /^[1-9]\d*$/.test(process.env.LOVEIT_METRICS_ATTEMPT || '') ? `-attempt-${process.env.LOVEIT_METRICS_ATTEMPT}` : '';
 
 // Lighthouse covers the home page and an ordinary article; axe also checks a
-// list page, the 404 page and the open search dialog.
+// list page, the 404 page and the open search dialog. Keep the Lighthouse page
+// names in sync with .github/workflows/metrics.yml and scripts/lighthouse-pages.mjs.
 const pages = [
   { name: 'home', path: '/', lighthouse: true },
   { name: 'post', path: '/basic-markdown-syntax/', lighthouse: true },
@@ -94,13 +98,32 @@ async function lighthouse(formFactor) {
   await run(process.execPath, [lhci, 'collect', `--config=${config}`, ...urls], { env });
   await run(process.execPath, [lhci, 'upload', `--config=${config}`], { env });
   const manifest = JSON.parse(readFileSync(path.join(outputDir, 'manifest.json'), 'utf8'));
-  return pages.filter(page => page.lighthouse).map(page => {
-    const entry = manifest.find(item => item.isRepresentativeRun && new URL(item.url).pathname === page.path);
-    if (!entry) throw new Error(`No Lighthouse result for ${page.path}`);
+  let version = null;
+  const results = [];
+  for (const page of pages.filter(item => item.lighthouse)) {
+    const entries = manifest.filter(item => new URL(item.url).pathname === page.path);
+    if (!entries.length) throw new Error(`No Lighthouse result for ${page.path}`);
+    const runs = entries.map(entry => {
+      const lhr = JSON.parse(readFileSync(entry.jsonPath, 'utf8'));
+      version = lhr.lighthouseVersion;
+      return { entry, summary: summarizeLighthouse(lhr) };
+    });
+    const { selected, spread } = selectRepresentativeRun(runs.map(run => ({ ...run.summary, entry: run.entry })));
     mkdirSync(reports, { recursive: true });
-    copyFileSync(entry.htmlPath, path.join(reports, `lighthouse-${page.name}-${formFactor}${attempt}.html`));
-    return { name: page.name, ...summarizeLighthouse(JSON.parse(readFileSync(entry.jsonPath, 'utf8'))) };
-  });
+    mkdirSync(pagesLighthouse, { recursive: true });
+    copyFileSync(selected.entry.htmlPath, path.join(reports, `lighthouse-${page.name}-${formFactor}${attempt}.html`));
+    copyFileSync(selected.entry.htmlPath, path.join(pagesLighthouse, `${page.name}-${formFactor}.html`));
+    // The same run's report in each other language of the Pages site.
+    const lhr = JSON.parse(readFileSync(selected.entry.jsonPath, 'utf8'));
+    for (const { dir, lang, locale } of Object.values(pagesLanguages).filter(item => item.locale)) {
+      const directory = path.join(pagesOut, dir, 'lighthouse');
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(path.join(directory, `${page.name}-${formFactor}.html`), await localizedReport(lhr, { locale, lang }));
+    }
+    const { entry: _entry, ...result } = selected;
+    results.push({ name: page.name, ...result, spread });
+  }
+  return { version, results };
 }
 
 async function axe() {
@@ -147,16 +170,41 @@ if (/^\d+$/.test(process.env.LOVEIT_METRICS_PULL_REQUEST || '')) {
 const summary = { schema: SUMMARY_SCHEMA, build: await build(), lighthouseRuns: lighthouseConfig.ci.collect.numberOfRuns };
 const server = await serve(site, port);
 try {
-  summary.lighthouse = await lighthouse('mobile');
+  // Run axe before Lighthouse so Chromium, the local server and OS caches are
+  // warm before lab timings are collected.
+  summary.axe = await axe();
+  const mobile = await lighthouse('mobile');
+  // A Lighthouse upgrade can move scores and simulated timings by itself.
+  summary.lighthouseVersion = mobile.version;
+  summary.lighthouse = mobile.results;
   // Shown next to mobile but not compared with master: metrics-budget.json has
   // no desktop tolerances yet.
-  summary.lighthouseDesktop = await lighthouse('desktop');
-  summary.axe = await axe();
+  summary.lighthouseDesktop = (await lighthouse('desktop')).results;
 } finally {
   server.close();
 }
 summary.repository = { assetsLib: directorySize(path.join(root, 'assets/lib')) };
 writeFileSync(path.join(out, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
+mkdirSync(pagesLighthouse, { recursive: true });
+const pagesMeta = {
+  repository: process.env.GITHUB_REPOSITORY || 'dillonzq/LoveIt',
+  sha: process.env.GITHUB_SHA || '',
+  runId: process.env.GITHUB_RUN_ID || '',
+  generatedAt: `${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC`,
+};
+for (const [file, html] of Object.entries(renderPagesIndexes(summary, {
+  ...pagesMeta,
+  logo: readFileSync(path.join(root, 'images/logo/logo.svg'), 'utf8'),
+}))) {
+  mkdirSync(path.dirname(path.join(pagesOut, file)), { recursive: true });
+  writeFileSync(path.join(pagesOut, file), html);
+}
+writeFileSync(path.join(pagesLighthouse, 'summary.json'), `${JSON.stringify({
+  ...summary,
+  commit: pagesMeta.sha || null,
+  runId: /^\d+$/.test(pagesMeta.runId) ? Number(pagesMeta.runId) : null,
+  generatedAt: pagesMeta.generatedAt,
+}, null, 2)}\n`);
 const markdown = renderMarkdown(summary);
 writeFileSync(path.join(out, 'summary.md'), markdown);
 console.log(`\n${markdown}`);

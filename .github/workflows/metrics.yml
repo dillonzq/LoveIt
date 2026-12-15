@@ -90,7 +90,20 @@ jobs:
             !build/metrics/cache/
             !build/metrics/resources/
             !build/metrics/reports/
+            !build/metrics/pages/
           if-no-files-found: ignore
+      # Static GitHub Pages bundle (index.html + 4 stable Lighthouse HTML
+      # reports, again in Simplified Chinese under zh-cn/, + summary.json),
+      # published from master by lighthouse-pages.yml.
+      # Named after the attempt so a re-run never overwrites or collides with
+      # an earlier attempt's bundle while a deployment is resolving it.
+      - uses: actions/upload-artifact@v7
+        if: success() && !inputs.compare
+        with:
+          name: lighthouse-pages-attempt-${{ github.run_attempt }}
+          path: build/metrics/pages/
+          retention-days: 7
+          if-no-files-found: error
       # Each representative Lighthouse report is also uploaded on its own,
       # unzipped, so GitHub opens it in the browser; the Metrics comment links
       # them. An unzipped artifact holds one file and is named after it, so the

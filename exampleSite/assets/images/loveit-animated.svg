@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 280" width="900" height="280" role="img" aria-labelledby="title">
+  <title id="title">LoveIt — Write it. Read it. Love it.</title>
+  <style>
+    svg { color: #1c1c1e; --rose: #d42d62; --ink: #9a3d68 }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #f4f5f8; --rose: #ff7299; --ink: #ffc3db }
+    }
+    .message, .glints { opacity: 0 }
+    .script { fill: none; stroke: var(--rose); stroke-linecap: round; stroke-linejoin: round }
+    @media (prefers-reduced-motion: no-preference) {
+      .brand, .message, .letters use, .script path, .blink, .pulse, .glints { animation: 8s ease-in-out infinite }
+      .brand { animation-name: brand }
+      .blink { transform-origin: 164px 190px; animation-name: blink }
+      .pulse { animation-name: pulse }
+      .glints { animation-name: glints; transform-origin: 398px 392px }
+      .message { animation-name: message }
+      .letters use { animation-name: lift; animation-timing-function: cubic-bezier(.19,1,.32,1) }
+      .script path { stroke-dasharray: 1 2; animation-name: write; animation-timing-function: linear }
+      .script .it { animation-name: it }
+      .script .cross { animation-name: cross }
+      .script .period { animation-name: period }
+      .script .underline { animation-name: underline }
+      .script .heart { animation-name: heart }
+      @keyframes it { 0%, 41% { stroke-dashoffset: 1.02 } 46% { stroke-dashoffset: 0 } }
+      @keyframes cross { 0%, 46% { stroke-dashoffset: 1.02 } 48% { stroke-dashoffset: 0 } }
+      @keyframes period { 0%, 48% { opacity: 0 } 49% { opacity: 1 } }
+      @keyframes heart { 0%, 49% { stroke-dashoffset: 1.02 } 53% { stroke-dashoffset: 0 } }
+      @keyframes underline { 0%, 53% { stroke-dashoffset: 1.02 } 56% { stroke-dashoffset: 0 } }
+      @keyframes brand {
+        0%, 9%, 78%, 100% { opacity: 1; transform: translateY(0) }
+        16% { opacity: 0; transform: translateY(-32px) }
+        65% { opacity: 0; transform: translateY(32px) }
+      }
+      @keyframes blink {
+        0%, 84%, 88%, 100% { transform: scaleY(1) }
+        86% { transform: scaleY(.06) }
+      }
+      @keyframes pulse {
+        0%, 78%, 87%, 95%, 100% { transform: scale(1) }
+        83%, 91% { transform: scale(1.2) }
+      }
+      @keyframes glints {
+        0%, 78% { opacity: 0; transform: scale(.65) }
+        82% { opacity: 1 }
+        90%, 100% { opacity: 0; transform: scale(1.3) }
+      }
+      @keyframes message {
+        0%, 9%, 72%, 100% { opacity: 0 }
+        16%, 64% { opacity: 1; transform: translateY(0) }
+        72% { transform: translateY(-25px) }
+      }
+      @keyframes lift {
+        0%, 11% { opacity: 0; transform: translateY(7px) }
+        20%, 100% { opacity: 1; transform: translateY(0) }
+      }
+      @keyframes write {
+        0%, 26% { stroke-dashoffset: 1.02 }
+        41%, 100% { stroke-dashoffset: 0 }
+      }
+    }
+  </style>
+  <defs>
+    <!-- Dot matrix glyphs, in units of one grid cell. -->
+    <path id="W" d="M0 0h1.1M15 0h1.1M0 1h1.1M15 1h1.1M0 2h1.1M15 2h1.1M0 3h1.1M15 3h1.1M1 4h1.1M8 4h0.1M14 4h1.1M1 5h1.1M7 5h2.1M14 5h1.1M1 6h1.1M7 6h2.1M14 6h1.1M1 7h1.1M6 7h1.1M9 7h1.1M14 7h1.1M2 8h1.1M6 8h1.1M9 8h1.1M13 8h1.1M2 9h1.1M6 9h1.1M9 9h1.1M13 9h1.1M2 10h1.1M5 10h1.1M10 10h1.1M13 10h1.1M2 11h1.1M5 11h1.1M10 11h1.1M13 11h1.1M3 12h3.1M10 12h3.1M3 13h2.1M11 13h2.1M3 14h2.1M11 14h2.1"/>
+    <path id="r" d="M0 4h1.1M4 4h3.1M0 5h1.1M3 5h4.1M0 6h3.1M0 7h2.1M0 8h1.1M0 9h1.1M0 10h1.1M0 11h1.1M0 12h1.1M0 13h1.1M0 14h1.1"/>
+    <path id="i" d="M0 0h1.1M0 1h1.1M0 4h1.1M0 5h1.1M0 6h1.1M0 7h1.1M0 8h1.1M0 9h1.1M0 10h1.1M0 11h1.1M0 12h1.1M0 13h1.1M0 14h1.1"/>
+    <path id="t" d="M2 1h1.1M2 2h1.1M2 3h1.1M0 4h6.1M0 5h6.1M2 6h1.1M2 7h1.1M2 8h1.1M2 9h1.1M2 10h1.1M2 11h1.1M2 12h1.1M2 13h5.1M3 14h4.1"/>
+    <path id="e" d="M3 4h4.1M2 5h6.1M1 6h1.1M8 6h1.1M0 7h1.1M9 7h1.1M0 8h10.1M0 9h10.1M0 10h1.1M0 11h1.1M9 11h1.1M1 12h1.1M8 12h1.1M2 13h6.1M3 14h4.1"/>
+    <path id="R" d="M0 0h9.1M0 1h10.1M0 2h1.1M9 2h2.1M0 3h1.1M10 3h1.1M0 4h1.1M10 4h1.1M0 5h1.1M10 5h1.1M0 6h1.1M9 6h2.1M0 7h10.1M0 8h9.1M0 9h1.1M7 9h1.1M0 10h1.1M8 10h1.1M0 11h1.1M9 11h1.1M0 12h1.1M10 12h1.1M0 13h1.1M10 13h1.1M0 14h1.1M11 14h1.1"/>
+    <path id="a" d="M2 4h5.1M1 5h7.1M0 6h1.1M8 6h1.1M8 7h1.1M3 8h6.1M1 9h8.1M0 10h2.1M8 10h1.1M0 11h1.1M8 11h1.1M0 12h1.1M7 12h2.1M1 13h9.1M2 14h4.1M9 14h1.1"/>
+    <path id="d" d="M9 0h1.1M9 1h1.1M9 2h1.1M9 3h1.1M3 4h3.1M9 4h1.1M2 5h8.1M1 6h1.1M7 6h3.1M0 7h1.1M8 7h2.1M0 8h1.1M9 8h1.1M0 9h1.1M9 9h1.1M0 10h1.1M9 10h1.1M0 11h1.1M8 11h2.1M1 12h1.1M7 12h3.1M2 13h8.1M3 14h3.1M9 14h1.1"/>
+    <path id="period" d="M0 13h1.1M0 14h1.1"/>
+  </defs>
+
+  <g class="message">
+    <g class="letters" transform="translate(91 51) scale(5.3)" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray=".01 .99" stroke-linecap="round">
+      <use xlink:href="#W" x="0" style="animation-delay:0.000s"/>
+      <use xlink:href="#r" x="19" style="animation-delay:0.056s"/>
+      <use xlink:href="#i" x="29" style="animation-delay:0.112s"/>
+      <use xlink:href="#t" x="33" style="animation-delay:0.168s"/>
+      <use xlink:href="#e" x="43" style="animation-delay:0.224s"/>
+      <use xlink:href="#i" x="61" style="animation-delay:0.280s"/>
+      <use xlink:href="#t" x="65" style="animation-delay:0.336s"/>
+      <use xlink:href="#period" x="75" style="animation-delay:0.392s"/>
+    </g>
+    <g class="letters" transform="translate(91 153) scale(5.3)" fill="none" stroke="var(--ink)" stroke-width=".8" stroke-dasharray=".01 .99" stroke-linecap="round">
+      <use xlink:href="#R" x="0" style="animation-delay:0.448s"/>
+      <use xlink:href="#e" x="15" style="animation-delay:0.504s"/>
+      <use xlink:href="#a" x="28" style="animation-delay:0.560s"/>
+      <use xlink:href="#d" x="41" style="animation-delay:0.616s"/>
+      <use xlink:href="#i" x="59" style="animation-delay:0.672s"/>
+      <use xlink:href="#t" x="63" style="animation-delay:0.728s"/>
+      <use xlink:href="#period" x="73" style="animation-delay:0.784s"/>
+    </g>
+    <!-- Hand-drawn closing line. -->
+    <g class="script" transform="translate(513 107) rotate(-11) scale(1.15)" stroke-width="6.5">
+      <path pathLength="1" d="M8 42C-1 21 52 -6 61 3C74 15 25 79 8 82C-5 83 13 63 40 78Q52 85 65 78C54 63 80 39 87 50C94 61 76 89 65 78C58 70 81 45 83 58Q91 68 104 49C91 94 103 89 124 50C119 70 132 64 140 56C160 36 161 63 131 69C125 86 149 86 163 71" />
+      <path pathLength="1" class="it" d="M187 48C171 83 178 92 211 58L227 25Q188 107 234 71" />
+      <path pathLength="1" class="cross" d="M202 48L244 43" stroke-width="5"/>
+      <path pathLength="1" class="period" d="M249 80l1 -2" stroke-width="10"/>
+      <path pathLength="1" class="underline" d="M47 107Q146 90 229 105" stroke-width="4"/>
+      <path pathLength="1" class="heart" d="M195 33C186 23 179 11 188 9Q196 7 198 16C210 2 223 13 195 33Z" stroke-width="4.3"/>
+    </g>
+  </g>
+
+  <!-- LoveIt wordmark and mascot, adapted from logo-wordmark-light.svg. -->
+  <g class="brand">
+    <g transform="translate(228 76)">
+      <g transform="scale(.25) translate(11 3) scale(.97)">
+        <circle cx="232" cy="232" r="200" fill="white" stroke="#1c1c1e" stroke-width="32"/>
+        <ellipse class="blink" cx="164" cy="190" rx="22" ry="30" fill="#1c1c1e"/>
+        <path d="M262 196q34-34 68 0" fill="none" stroke="#1c1c1e" stroke-linecap="round" stroke-width="26"/>
+        <path d="M196 266q46 0 46 26t-34 26q34 0 34 26t-46 26" fill="none" stroke="#1c1c1e" stroke-linecap="round" stroke-width="28"/>
+        <g transform="translate(398 392) rotate(-14)">
+          <path class="pulse" d="M0 -54.77A52 52 0 0 0 -73.54 18.77L0 92.31L73.54 18.77A52 52 0 0 0 0 -54.77Z" fill="var(--rose)" stroke="white" stroke-width="21" stroke-linejoin="round"/>
+        </g>
+        <path class="glints" d="M422 538l6 35M504 495l34 32M551 425l41 9" fill="none" stroke="var(--rose)" stroke-width="15" stroke-linecap="round"/>
+      </g>
+      <path transform="translate(133 28)" d="M60.71 72L7 72L7 0L22.08 0L22.08 60.35L60.71 60.35L60.71 72M123.76 44.3L123.76 44.3Q123.76 57.74 116.3 65.38Q108.84 73.02 95.66 73.02L95.66 73.02Q82.73 73.02 75.37 65.36Q68.01 57.69 68.01 44.3L68.01 44.3Q68.01 30.97 75.37 23.33Q82.73 15.69 95.97 15.69L95.97 15.69Q109.51 15.69 116.64 23.07Q123.76 30.46 123.76 44.3M108.74 44.3L108.74 44.3Q108.74 34.44 105.52 30Q102.3 25.55 96.17 25.55L96.17 25.55Q83.09 25.55 83.09 44.3L83.09 44.3Q83.09 53.55 86.28 58.38Q89.48 63.21 95.51 63.21L95.51 63.21Q108.74 63.21 108.74 44.3M185.6 16.71L165.21 72L148.04 72L128.26 16.71L143.44 16.71L153.1 47.63Q153.86 50.18 156.72 60.4L156.72 60.4Q157.23 58.31 158.82 53.04Q160.4 47.78 170.57 16.71L170.57 16.71L185.6 16.71M216 73.02L216 73.02Q203.53 73.02 196.84 65.64Q190.14 58.25 190.14 44.1L190.14 44.1Q190.14 30.4 196.94 23.05Q203.74 15.69 216.2 15.69L216.2 15.69Q228.11 15.69 234.4 23.58Q240.68 31.48 240.68 46.71L240.68 46.71L240.68 47.11L205.22 47.11Q205.22 55.19 208.21 59.3Q211.2 63.42 216.72 63.42L216.72 63.42Q224.33 63.42 226.32 56.82L226.32 56.82L239.86 58Q233.99 73.02 216 73.02M216 24.73L216 24.73Q210.94 24.73 208.21 28.26Q205.47 31.78 205.32 38.12L205.32 38.12L226.78 38.12Q226.37 31.43 223.56 28.08Q220.75 24.73 216 24.73M266.33 72L251.26 72L251.26 0L266.33 0L266.33 72M294.8 72.92L294.8 72.92Q288.46 72.92 285.04 69.47Q281.61 66.02 281.61 59.02L281.61 59.02L281.61 26.42L274.61 26.42L274.61 16.71L282.33 16.71L286.82 3.73L295.82 3.73L295.82 16.71L306.29 16.71L306.29 26.42L295.82 26.42L295.82 55.14Q295.82 59.17 297.35 61.09Q298.88 63.01 302.1 63.01L302.1 63.01Q303.79 63.01 306.91 62.29L306.91 62.29L306.91 71.18Q301.59 72.92 294.8 72.92" fill="currentColor"/>
+    </g>
+  </g>
+</svg>

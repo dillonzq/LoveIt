@@ -28,7 +28,7 @@
 
     {{- with $profile.title -}}
         <h1 class="home-title">
-            {{- . | safeHTML -}}
+            {{- partial "function/icons.html" . | safeHTML -}}
         </h1>
     {{- end -}}
 
@@ -39,14 +39,14 @@
                 <div id="{{ $id }}" class="typeit"></div>
                 {{- dict $id (slice $id) | dict "typeitMap" | merge ($.Scratch.Get "this") | $.Scratch.Set "this" -}}
             {{- else -}}
-                {{- . | safeHTML -}}
+                {{- partial "function/icons.html" . | safeHTML -}}
             {{- end -}}
         </div>
     {{- end -}}
 
     {{- with $profile.extra -}}
         <p class="home-extra{{ if not $profile.extraItalic }} no-italic{{ end }}">
-            {{- . | safeHTML -}}
+            {{- partial "function/icons.html" . | safeHTML -}}
         </p>
     {{- end -}}
 
@@ -60,7 +60,7 @@
 
     {{- with $profile.disclaimer -}}
         <p class="home-disclaimer">
-            {{- . | safeHTML -}}
+            {{- partial "function/icons.html" . | safeHTML -}}
         </p>
     {{- end -}}
 </div>

@@ -1,9 +1,9 @@
 {{- /* Whether configured HTML shown on every page still uses Font Awesome classes. */ -}}
-{{- /* Title and menu pre/post icons are inlined by function/icons.html when possible. */ -}}
+{{- /* The header and the footer inline their icons with function/icons.html when possible. */ -}}
 {{- $html := slice -}}
 {{- with .Params.header.title -}}
     {{- $html = $html | append (partialCached "function/icons.html" (string .pre) (string .pre)) (partialCached "function/icons.html" (string .post) (string .post)) -}}
-    {{- /* TypeIt types the name as HTML */ -}}
+    {{- /* TypeIt types the name as HTML, as it is */ -}}
     {{- if .typeit -}}
         {{- $html = $html | append (string .name) -}}
     {{- end -}}
@@ -13,7 +13,7 @@
 {{- end -}}
 {{- with .Params.footer -}}
     {{- if ne .enable false -}}
-        {{- $html = $html | append (string .custom) (string .license) (string .icp) -}}
+        {{- $html = $html | append (partialCached "function/icons.html" (string .custom) (string .custom)) (partialCached "function/icons.html" (string .license) (string .license)) (partialCached "function/icons.html" (string .icp) (string .icp)) -}}
     {{- end -}}
 {{- end -}}
-{{- return partial "function/fontawesome-markup.html" (dict "Content" (delimit $html "\n")) -}}
+{{- return partial "function/fontawesome-markup.html" (delimit $html "\n") -}}

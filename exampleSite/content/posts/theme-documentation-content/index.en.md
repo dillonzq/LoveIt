@@ -224,6 +224,7 @@ seo:
 * **comment**: {{< version 0.2.0 changed >}} the same as the `params.page.comment` part in the [site configuration](../theme-documentation-basics#site-configuration). {{< version 0.4.2 >}} Set `comment.mastodon.url` to the URL of the post whose replies are the comments of this page (see [Mastodon comments](../theme-documentation-basics#site-configuration)). {{< version 0.4.3 >}} `comment.type` chooses the one comment system of this page, `comment: true` shows the comments of the site on this page and `comment: false` hides them.
 * **library**: {{< version 0.2.7 >}} the same as the `params.page.library` part in the [site configuration](../theme-documentation-basics#site-configuration).
 * **seo**: {{< version 0.2.10 >}} the same as the `params.page.seo` part in the [site configuration](../theme-documentation-basics#site-configuration).
+* **security**: {{< version 0.4.4 >}} `security.contentSecurityPolicy` adds sources and directives to the map of directives in `params.security.contentSecurityPolicy` for this page (see [Content-Security-Policy](../theme-documentation-basics#csp)).
 
 {{< admonition tip "Update lastmod automatically" >}}
 The theme shows `lastmod` as the "Updated on" date at the end of a page, and uses it in the sitemap and structured data.
@@ -242,6 +243,7 @@ Put `":fileModTime"` first to always use the file's modification time instead.
 
 Commit dates need the Git history: when a build service clones only the latest commit,
 every page gets that commit's date. With GitHub Actions, set `fetch-depth: 0` for `actions/checkout`.
+To show the [commit link](../theme-documentation-basics/#language-menu-git) next to the date, also set `params.gitRepo`.
 {{< /admonition >}}
 
 {{< admonition tip >}}
@@ -261,7 +263,8 @@ resources:
 ```
 {{< /admonition >}}
 
-{{< admonition note "Images for Open Graph, Twitter Cards and SEO" >}}
+### Images for social sharing and structured data {#social-images}
+
 {{< version 0.4.1 changed >}}
 
 The images shown when a page is shared on social networks, and the images in its structured data,
@@ -275,7 +278,8 @@ come from the first of these that is set:
 
 Each image can be a page resource, the path of a file under `assets/` or `static/`, or a URL.
 SVG images are left out of Open Graph and Twitter Cards because social networks cannot show them.
-{{< /admonition >}}
+
+[Troubleshoot share images, Bluesky buttons and PDF links](../theme-documentation-basics/#sharing-and-files).
 
 ## 3 Content Summaries
 
@@ -357,6 +361,36 @@ echo "a long line that wraps instead of scrolling: the quick brown fox jumps ove
 ```
 
 The [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) takes the same options in its options string, such as `"lineNos=true,wrap=true"`.
+
+#### Missing copy button {#copy-code}
+
+By default, an expanded code block shows a copy button. If you see an ellipsis, select the arrow or language name in the header to expand the block.
+When a block exceeds `maxShownLines` (50 by default), it starts collapsed. All lines are still available.
+
+To try both states, set these options in your site's `hugo.toml`:
+
+```toml
+[params.page.code]
+  copy = true
+  maxShownLines = 2
+```
+
+Paste both blocks below into a post. Remove any `copy` and `maxShownLines` entries under `code` in the post's front matter first, as they override the site settings.
+
+````markdown
+```bash
+echo one
+```
+
+```bash
+echo one
+echo two
+echo three
+```
+````
+
+The first block starts open and the second starts closed. Expand the second, copy it and paste all three lines.
+If the button is still missing, include the LoveIt version, `hugo version` output, the complete fenced block and the smallest configuration that reproduces it in [Discussions](https://github.com/dillonzq/LoveIt/discussions).
 
 ### Diagrams
 
@@ -688,6 +722,13 @@ The rendered output looks like this:
 Gone camping! :(fas fa-campground): Be back soon.
 
 That is so funny! :(far fa-grin-tears):
+
+{{< version 0.4.4 changed >}} Icons are inline SVG, also those written as `<i class="fas fa-campground"></i>`,
+so the page does not load the Font Awesome stylesheet and webfonts.
+It still loads them for icons that cannot be inlined: icons with
+[Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics) such as `fa-spin` or `fa-2x`,
+with other HTML attributes such as `style`, and in the `raw` and `typeit` shortcodes.
+Set `fontawesomeCSS: true` in the front matter if your own scripts add icons to the page.
 
 ### Escape character {#escape-character}
 

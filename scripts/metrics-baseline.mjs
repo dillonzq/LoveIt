@@ -80,9 +80,10 @@ export function readFromZip(zip, name, { maxBytes = maxSummaryBytes } = {}) {
 export const readSummaryFromZip = zip => readFromZip(zip, 'summary.json');
 
 // A minimal GitHub REST client: retries network errors, 5xx and 429 responses,
-// except for a POST, which could otherwise create something twice.
+// except for a POST, which could otherwise create something twice. Each attempt
+// may take two minutes; a `signal` ends the attempt and the retries earlier.
 export function githubApi({ token, apiUrl = 'https://api.github.com', fetchImpl = fetch, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
-  async function request(pathname, { binary = false, method = 'GET', body } = {}) {
+  async function request(pathname, { binary = false, method = 'GET', body, signal } = {}) {
     const url = new URL(pathname.replace(/^\//, ''), `${apiUrl.replace(/\/$/, '')}/`);
     const attempts = method === 'POST' ? 1 : 3;
     let lastError;
@@ -100,7 +101,7 @@ export function githubApi({ token, apiUrl = 'https://api.github.com', fetchImpl 
             ...body === undefined ? {} : { 'content-type': 'application/json' },
           },
           ...body === undefined ? {} : { body: JSON.stringify(body) },
-          signal: AbortSignal.timeout(120_000),
+          signal: AbortSignal.any([AbortSignal.timeout(120_000), ...signal ? [signal] : []]),
         });
         // DELETE answers 204 No Content.
         if (response.ok) return binary ? Buffer.from(await response.arrayBuffer()) : response.status === 204 ? null : response.json();
@@ -110,6 +111,7 @@ export function githubApi({ token, apiUrl = 'https://api.github.com', fetchImpl 
       } catch (error) {
         lastError = error;
       }
+      if (signal?.aborted) break;
       if (attempt < attempts) await sleep(attempt * 5000);
     }
     throw lastError;

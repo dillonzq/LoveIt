@@ -4,7 +4,7 @@
             {{- /* Custom Content */ -}}
             {{- with .Site.Params.footer.custom -}}
                 <div class="footer-line">
-                    {{- safeHTML . -}}
+                    {{- partialCached "function/icons.html" (string .) (string .) | safeHTML -}}
                 </div>
             {{- end -}}
 
@@ -37,13 +37,13 @@
 
                 {{- /* License */ -}}
                 {{- with .Site.Params.footer.license -}}
-                    &nbsp;|&nbsp;<span class="license">{{ . | safeHTML }}</span>
+                    &nbsp;|&nbsp;<span class="license">{{ partialCached "function/icons.html" (string .) (string .) | safeHTML }}</span>
                 {{- end -}}
 
                 {{- /* ICP */ -}}
                 {{- with .Site.Params.footer.icp -}}
                     <span class="icp-splitter">&nbsp;|&nbsp;</span><br class="icp-br"/>
-                    <span class="icp">{{ . | safeHTML }}</span>
+                    <span class="icp">{{ partialCached "function/icons.html" (string .) (string .) | safeHTML }}</span>
                 {{- end -}}
             </div>
         </div>

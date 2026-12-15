@@ -59,14 +59,19 @@ bundled `mapbox-gl-language.js` plugin is BSD-3-Clause.
 ### Font Awesome icons
 
 The theme's own icons (header, footer, social links, post meta, share buttons,
-admonitions, code blocks) are inlined into the HTML as SVG at build time. They
-come from Font Awesome Free 7.3.1, the same release as the bundled webfonts, and
-are copied unchanged to `fontawesome-free/svgs/` by `scripts/icons.mjs`, which
-also writes `svgs/aliases.json` for legacy icon names. The icons are CC-BY-4.0:
-every SVG file keeps Font Awesome's attribution comment, and this section is the
-attribution for the inlined copies. The stylesheet and webfonts (OFL-1.1 and
-MIT) still load on pages whose content uses Font Awesome classes or the
-`:(fa…):` syntax. Simple Icons are inlined the same way and are CC0-1.0.
+admonitions, code blocks) and the icons in content and configured HTML are
+inlined into the HTML as SVG at build time. They are cut from the sprites of
+Font Awesome Free 7.3.1 in `fontawesome-free/sprites/`; the legacy icon names
+come from the stylesheet. The icons are CC-BY-4.0: the sprites and the inlined
+icons keep Font Awesome's attribution comment (minifying the HTML can drop it),
+and this section is the attribution for the inlined copies. The stylesheet and
+webfonts (OFL-1.1 and MIT) load only on pages with Font Awesome markup that
+cannot be inlined, such as `fa-spin`. Simple Icons are inlined the same way and
+are CC0-1.0.
+
+To upgrade Font Awesome, copy `css/all.min.css`, `webfonts/*.woff2` and
+`sprites/*.svg` of the same `@fortawesome/fontawesome-free` release unchanged,
+and update the version here and in `assets/data/cdn/*.yml`.
 
 ### Emoji images
 

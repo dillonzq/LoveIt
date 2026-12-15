@@ -33,10 +33,13 @@ run that passes in both environments closes it. Runs in which either build was
 cancelled or skipped, and manual runs of other versions or branches, leave it
 alone.
 
-Netlify runs `npm run build` in production. Deploy previews and branch deploys
-use `npm run build:preview` with Hugo's `staging` environment so pages request
-`noindex, nofollow`. Only deploy previews include drafts. The theme warns when
-it disables production features, so only the production build fails on warnings.
+Netlify runs `npm run build` in production and for the branch deploy of
+`master`, which therefore has comments like the public site;
+`params.page.hiddenFromSearchEngines` keeps it out of search results. Deploy
+previews and other branch deploys use `npm run build:preview` with Hugo's
+`staging` environment so pages request `noindex, nofollow`. Only deploy previews
+include drafts. The theme warns when it disables production features, so only
+builds with `npm run build` fail on warnings.
 
 hvm looks up Hugo releases through the GitHub API, which allows 60 anonymous
 requests an hour. CI passes the workflow token as `HVM_GITHUB_TOKEN`; set the
@@ -49,11 +52,18 @@ The master branch supports Hugo 0.146.0 and later. `npm ci` supplies a pinned
 `style` shortcode; sites using the theme directly may install standalone Dart
 Sass instead. LibSass, in extended Hugo before 0.170.0, is never used.
 
-The example config uses `locale` and `label`. The wrapper adds
-`exampleSite/config-legacy.toml` on Hugo before 0.158.0. If running Hugo directly
-on those versions, pass both config files. Theme templates use a version-aware
-helper for the language API; downstream sites should use the language keys
-appropriate to their Hugo version.
+The wrapper selects compatibility files for the example site and browser tests.
+If you run Hugo directly from `exampleSite/`, use the matching `--config` value.
+
+| Hugo version | Configuration files |
+| --- | --- |
+| 0.146–0.157 | `hugo.toml,config-legacy.toml,config-imaging-legacy.toml` |
+| 0.158–0.162 | `hugo.toml,config-imaging-legacy.toml` |
+| 0.163 and later | `hugo.toml` |
+
+Hugo 0.158 introduced `locale` and `label`. Hugo 0.163 introduced per-format
+[image quality settings](https://gohugo.io/configuration/imaging/). Earlier
+versions use a single quality setting for all image formats.
 
 ### Prebuilt stylesheet
 
@@ -128,10 +138,20 @@ a file of its own (`js/features/gallery.js`, `js/features/comment/giscus.js`,
 entry imports an optional feature with `import(LOVEIT_MODULES[name])` only when
 the page uses it, so other pages never download it; `assets.html` preloads the
 modules of the features the page starts (`<link rel="modulepreload">`), from
-the same `window.config` keys as their `when`. To make a feature core,
-import it in `theme.js`, change its `load` to return the import as the default
-export (`load: () => ({ default: initGallery })`, as for `search`), and add its
-name to the list in `theme-modules.html`.
+the same `window.config` keys as their `when`.
+
+The comment systems are optional features too, but `assets/js/comments.js`
+starts them, after the other features and when the reader gets near the
+comments. `layouts/_partials/comment.html` puts the styles and scripts of the
+comment system in a `<template class="comment-assets">`, which loads nothing
+until `comments.js` inserts its content, and their modules have no
+`modulepreload`. Add the assets of a new comment system to `$assets` there, not
+to the scripts of the page with `scratch/script.html`.
+
+To make a feature core, import it in `theme.js`, change its `load` to return the
+import as the default export (`load: () => ({ default: initGallery })`, as for
+`search`), and add its name to the list in `theme-modules.html`.
+
 Features start in the order of the list in `theme.js`, and each waits for the
 modules of the features before it: keep the core features before the optional
 ones where the order allows, so that they start before later `DOMContentLoaded`
@@ -303,18 +323,26 @@ npm run metrics:compare -- --baseline path/to/master/summary.json
 
 `npm run metrics` builds the example site into `build/metrics/site` twice, from
 empty caches and again with them warm, and records the build time Hugo reports.
-It then serves the output locally with brotli (gzip for clients without it)
-and runs Lighthouse CI
-(`lighthouserc.json`, three runs) on the home page and an article twice: with
+It then serves the output locally with brotli (gzip for clients without it),
+runs `@axe-core/playwright` on the home page, an article, the post list,
+the 404 page and the open search dropdown (also warming up Chromium and the
+local server), and runs Lighthouse CI
+(`lighthouserc.json`, seven runs) on the home page and an article twice: with
 Lighthouse's mobile defaults and with its desktop preset
-(`build/metrics/lighthouse-desktop`). It runs `@axe-core/playwright` on the
-home page, an article, the post list,
-the 404 page and the open search dropdown. It also records the size of
+(`build/metrics/lighthouse-desktop`). It also records the size of
 `assets/lib`. `build/metrics/summary.md` and `summary.json` hold the results;
-full Lighthouse reports and axe results sit next to them, and
+full Lighthouse reports and axe results sit next to them,
 `build/metrics/reports` holds a copy of the representative Lighthouse report of
 each page and form factor (`lighthouse-home-mobile.html`, or
-`lighthouse-home-mobile-attempt-N.html` with `LOVEIT_METRICS_ATTEMPT=N`).
+`lighthouse-home-mobile-attempt-N.html` with `LOVEIT_METRICS_ATTEMPT=N`), and
+`build/metrics/pages` holds the static GitHub Pages bundle: `index.html` and
+the four representative HTML reports in `lighthouse/`, the same in Simplified
+Chinese under `zh-cn/`, and `lighthouse/summary.json`, which both share. The
+Chinese reports are the same runs, translated by Lighthouse
+(`scripts/lighthouse-locale.mjs`) rather than measured again; the few strings
+Lighthouse has not translated, such as the metric names, stay in English. Each
+index page links to the other language, and its text is in
+`scripts/metrics-report.mjs`.
 Lighthouse and axe use Playwright's Chromium unless `CHROME_PATH` is set;
 `LOVEIT_METRICS_PORT` changes the local port (default 48138).
 
@@ -323,14 +351,34 @@ uploads the reports as an artifact: `metrics` for master, the baseline later
 pull requests use, and `metrics-attempt-N` for attempt N of a pull request run.
 It also uploads each representative Lighthouse report as an unzipped artifact,
 `lighthouse-<page>-<form factor>-attempt-N.html`, which GitHub opens in the
-browser for signed-in users. On a pull request,
-`npm run metrics:compare` then compares the results with the master baseline
-and the job, and with it `ci-gate`, fails when a value is worse than
-`metrics-budget.json` allows, except in the groups listed under `advisory`.
-It writes `build/metrics/comparison.md` and `comparison.json`, and the job
-summary: the verdict and the comparison first, this run's measurements folded
-below, then links to the commit and the run. If the comparison stops early,
-the measurements alone are written.
+browser for signed-in users. Master push runs also upload `lighthouse-pages-attempt-N`, which
+`.github/workflows/lighthouse-pages.yml` publishes to GitHub Pages. Before the
+first Pages publish, a maintainer must set **Settings → Pages → Build and
+deployment → Source** to **GitHub Actions** and restrict the `github-pages`
+environment's deployment branch rules to the default branch, then rerun the
+publish workflow (the metrics run and artifact upload themselves do not depend
+on this setup).
+
+Each publish also adds the commit's results to `lighthouse/history.json` on the
+site and draws the latest 60 commits on both index pages
+(`scripts/lighthouse-history.mjs`). CI artifacts expire after 90 days, so the
+published file is the only copy of older results: the workflow reads it from
+the live site, adds what is missing and publishes it again, and stops without
+publishing when it cannot read it. Publishes run one at a time, so none
+overwrites what another has just added. Commits the site lacks, because their
+publish was skipped or failed, are filled in from the `metrics` artifacts of the
+latest 100 successful master runs, for at most five minutes per publish; the
+next one continues. This also fills the history the first
+time. Each entry records the Lighthouse version, because an upgrade can move
+results by itself; the charts mark where it changed.
+
+On a pull request, `npm run metrics:compare` then compares the results with the
+master baseline and the job, and with it `ci-gate`, fails when a value is worse
+than `metrics-budget.json` allows, except in the groups listed under
+`advisory`. It writes `build/metrics/comparison.md` and `comparison.json`, and
+the job summary: the verdict and the comparison first, this run's measurements
+folded below, then links to the commit and the run. If the comparison stops
+early, the measurements alone are written.
 
 - **Tolerances.** For each metric the budget sets a `relative` (fraction of the
   baseline) and an `absolute` tolerance; a value fails when it is worse by more
@@ -352,6 +400,11 @@ the measurements alone are written.
   `summary.json`) are shown next to mobile, with their change from master once
   the baseline has them. The budget has no desktop tolerances, so they are
   never checked, even when `lighthouse` is not advisory.
+- **Agentic Browsing and Speed Index.** Both are recorded and shown, not
+  checked. Lighthouse gives the Agentic Browsing category no score, so
+  `agentic` holds how many of the checks that apply to the page pass
+  (`{ "passed": 3, "total": 3 }`), counted as in the Lighthouse report. Baselines
+  from before they were recorded are still valid.
 - **Baseline.** The baseline is the `summary.json` of a successful run of a
   push to the default branch (`baseline.workflows`) for the pull request's base
   commit or, failing that, for the closest ancestor of it. Pull request runs,
@@ -380,10 +433,10 @@ Once CI finishes on a pull request, the Metrics comment workflow
 (`metrics-comment.yml`, `scripts/metrics-comment.mjs`) posts the results as a
 comment on the pull request and updates the same comment after later pushes.
 Its heading gives the verdict; the checks over budget come next, then the
-Lighthouse scores, LCP, CLS and TBT on mobile and desktop with their change
-from master, and this run's full measurements folded below. Without a
-comparison it shows this run's Lighthouse tables instead. Below them, it links
-the unzipped Lighthouse reports of the run.
+Lighthouse scores, Agentic Browsing checks, LCP, CLS and TBT on mobile and
+desktop with their change from master, and this run's full measurements folded
+below. Without a comparison it shows this run's Lighthouse tables instead.
+Below them, it links the unzipped Lighthouse reports of the run.
 
 The workflow runs on `workflow_run` from the default branch, because CI's token
 cannot write to pull requests from forks. A pull request controls what its run

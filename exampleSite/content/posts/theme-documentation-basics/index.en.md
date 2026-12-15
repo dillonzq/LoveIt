@@ -24,6 +24,8 @@ Discover what the Hugo - **LoveIt** theme is all about and the core-concepts beh
 
 <!--more-->
 
+[Troubleshooting](#troubleshooting) · [Upgrade the theme](#upgrade-the-theme)
+
 ## 1 Requirements
 
 Install the latest edition of [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/) for your OS (**Windows**, **Linux**, **macOS**).
@@ -143,14 +145,15 @@ to one this theme supports: older Hugo versions report the same `found no layout
 |:-------------------------|:-----------------------:|
 | master(Unstable)         |        ≥ 0.146.0        |
 | **0.4.X(Recommended)**   |        ≥ 0.146.0        |
-| 0.3.X                    |    0.128.0 - 0.145.0    |
+| 0.3.X(Outdated)          |    0.128.0 - 0.145.0    |
 | 0.2.X(Outdated)          |    0.68.0 - 0.127.0     |
 
 {{< /admonition >}}
 
 ### 2.3 Basic Configuration {#basic-configuration}
 
-The following is a basic configuration for the LoveIt theme:
+Edit `hugo.toml` in the root of your site. The examples use the language settings of Hugo 0.158.0 and later.
+On earlier versions, replace `locale` and `label` in the language settings with `languageCode` and `languageName`, respectively.
 
 ```toml
 baseURL = "http://example.org/"
@@ -228,15 +231,15 @@ By default all posts and pages are created as a draft. If you want to render the
 Launch by using the following command:
 
 ```bash
-hugo serve
+hugo server -D
 ```
 
-Go to `http://localhost:1313`.
+Open `http://localhost:1313`. The `-D` flag includes drafts in the preview. Set `draft: false` before publishing.
 
 ![Basic configuration preview](basic-configuration-preview.png "Basic configuration preview")
 
 {{< admonition tip >}}
-When you run `hugo serve`, when the contents of the files change, the page automatically refreshes with the changes.
+When you run `hugo server`, when the contents of the files change, the page automatically refreshes with the changes.
 {{< /admonition >}}
 
 {{< admonition >}}
@@ -244,7 +247,7 @@ Since the theme uses `.Scratch` in Hugo to implement some features,
 it is highly recommended that you add `--disableFastRender` parameter to `hugo server` command for the live preview of the page you are editing.
 
 ```bash
-hugo serve --disableFastRender
+hugo server -D --disableFastRender
 ```
 
 {{< /admonition >}}
@@ -270,7 +273,7 @@ Set up Go on the service for a Hugo Module, and Dart Sass if the site [needs it]
 
 ### 3.1 Site Configuration {#site-configuration}
 
-In addition to [Hugo global configuration](https://gohugo.io/configuration/) and [menu configuration](#basic-configuration), **LoveIt** lets you define the following parameters in your site configuration (here is a `hugo.toml`, whose values are default).
+This sample `hugo.toml` combines [Hugo settings](https://gohugo.io/configuration/), [menus](#basic-configuration) and theme parameters. Copy only the parts you need. The example changes Git integration, output formats and permalinks, among other settings.
 
 Please open the code block below to view the complete sample configuration :(far fa-hand-point-down)::
 
@@ -628,8 +631,8 @@ enableEmoji = true
     # {{< version 0.2.0 >}} whether to enable the fontawesome extended syntax
     fontawesome = true
     # {{< version 0.4.2 >}} when to load the Font Awesome stylesheet and webfonts ["auto", true, false]
-    # "auto": only on pages whose content or configured HTML (menu, footer...) uses Font Awesome classes,
-    # the theme's own icons are inline SVG; true: always, e.g. for your own layouts that use them; false: never
+    # "auto": only on pages with icons that cannot be inline SVG, such as "fas fa-spinner fa-spin";
+    # true: always, e.g. for your own layouts or scripts that add Font Awesome classes; false: never
     fontawesomeCSS = "auto"
     # whether to show link to Raw Markdown content of the content
     linkToMarkdown = true
@@ -662,7 +665,7 @@ enableEmoji = true
     [params.page.code]
       # whether to show the copy button of the code block
       copy = true
-      # the maximum number of lines of displayed code by default
+      # collapse the whole block by default if it has more lines than this
       maxShownLines = 50
       # {{< version 0.4.2 >}} whether to show the line numbers of code blocks by default
       # readers can toggle them with a button in the header of a code block
@@ -799,14 +802,13 @@ enableEmoji = true
         lang = ""
         # emoji presets, the Waline default is used when empty
         emoji = []
-        # {{< version 0.4.3 >}} show the page views of a post in its post meta, counted by the Waline server
+        # {{< version 0.4.3 >}} {{< version 0.4.4 changed >}} show the page views at the end of a post, counted by the
+        # Waline server when the reader gets near the comments
         # page views are looked up by the decoded path of the page, as Valine stored them, so a Waline server
         # that keeps the Counter table of Valine (in LeanCloud, or migrated with the comments) continues its counts
         # where the stored URLs match these paths; a page visited at ".../index.html" is counted under that path,
         # where Valine dropped "index.html"
         pageview = false
-        # {{< version 0.4.3 >}} show the comment count of a post in its post meta
-        comment = false
       # {{< version 0.4.3 >}} {{< link "https://twikoo.js.org/" "Twikoo" >}} comment config, see "Twikoo comments" below
       [params.page.comment.twikoo]
         # URL of the Twikoo server, or the ID of the Tencent CloudBase environment
@@ -815,7 +817,8 @@ enableEmoji = true
         region = ""
         # automatically adapt the current theme i18n configuration when empty
         lang = ""
-        # show the page views of a post in its post meta, counted by the Twikoo server, see "Twikoo comments" below
+        # {{< version 0.4.4 changed >}} show the page views at the end of a post, counted by the Twikoo server,
+        # see "Twikoo comments" below
         pageview = false
       # {{< version 0.4.2 >}} Mastodon (Fediverse) comment config, see "Mastodon comments" below
       [params.page.comment.mastodon]
@@ -897,6 +900,8 @@ enableEmoji = true
   [params.security]
     # Content-Security-Policy meta tag, for when HTTP headers cannot be set
     # https://content-security-policy.com/examples/meta/
+    # {{< version 0.4.4 changed >}} a policy string, or a map of directives that a page can extend,
+    # see "Content-Security-Policy" below
     contentSecurityPolicy = ""
     # {{< version 0.4.2 >}} referrer policy of the <meta name="referrer"> tag
     # set "no-referrer" to send no Referer header at all
@@ -1023,18 +1028,18 @@ enableEmoji = true
 ```
 
 {{< admonition >}}
-Note that some of these parameters are explained in details in other sections of this documentation.
+The following sections explain how to configure individual features.
 {{< /admonition >}}
 
-{{< admonition note "Hugo environments" >}}
-Default environments are `development` with `hugo serve` and `production` with `hugo`.
+#### Hugo environments {#environments}
 
-Due to limitations in the local `development` environment,
-the **comment system**, **CDN** and **fingerprint** will not be enabled in the `development` environment.
-{{< version 0.4.3 >}} Outside the `production` environment, every page also asks search engines not to index it (see [Search Engines and robots.txt](#robots)).
+`hugo server` defaults to `development` and `hugo` defaults to `production`.
+The theme enables comments, CDN, fingerprinting and the settings under `[params.analytics]` only in `production`.
+{{< version 0.4.3 >}} In other environments, including `staging`, pages ask search engines [not to index them](#robots).
 
-You could enable these features with `hugo serve -e production`.
-{{< /admonition >}}
+Use `hugo server -e production` for a local preview. See also [troubleshooting page views and GA4](#views-and-analytics).
+
+#### Comment systems {#comment-systems}
 
 {{< admonition tip "One comment system per page" >}}
 {{< version 0.4.3 changed >}}
@@ -1053,6 +1058,11 @@ and `comment: false` (or `enable: false` under `comment`) hides the comments of 
     repo = "owner/repo"
     # ...
 ```
+
+{{< version 0.4.4 changed >}} The comment system loads when the reader gets near the comments, so a visit that leaves earlier
+downloads none of it. It loads at once for a link to one comment, and when the reader comes back from signing in
+to Gitalk, giscus or utterances. A script of your own that uses the library of a comment system, such as `twikoo` or `Waline`,
+needs to load it itself.
 
 Each comment system used to have an `enable` of its own, and several could be shown on a page.
 That `enable` is [deprecated](#deprecated-options): until 0.5.0, a page without a `type`
@@ -1107,6 +1117,7 @@ Set `envId` to the URL of the server, or to the ID of the environment for a serv
   type = "twikoo"
   [params.page.comment.twikoo]
     envId = "https://twikoo.example.com"
+    pageview = true
 ```
 
 The theme bundles the Twikoo client, which it serves from `assets/lib/twikoo/`, or loads from the CDN that `params.cdn.data` configures.
@@ -1117,9 +1128,11 @@ Set `lang` to choose another translation, such as `zh-HK` or `uz-UZ`.
 A client served from the site imports the translations other than English and Simplified Chinese
 from `lib/twikoo/locales/`, which the theme deploys with it.
 
-Set `pageview = true` to show the page views of a post in its post meta.
-The Twikoo server counts them by the path of the page: every load counts, and the number shown does not include the current one.
+Set `pageview = true` to show the page views at the end of a post.
+The Twikoo server counts them by the path of the page, and the number shown does not include the current one.
+{{< version 0.4.4 changed >}} A view counts when the comments load, as the reader gets near them, and no longer when the page opens.
 The views are neither counted nor shown on `localhost`, so check them on a deployed site.
+See [Hugo environments](#environments) and [troubleshooting page views and GA4](#views-and-analytics).
 {{< /admonition >}}
 
 {{< admonition tip "Mastodon comments" >}}
@@ -1198,6 +1211,8 @@ With `locale` empty, Remark42 uses the language of the page, and English if it d
 A URL that is not the http(s) URL of a server (with no user, query or fragment) prints a build warning and no comments are shown.
 {{< /admonition >}}
 
+#### CDN and social links {#cdn-and-social}
+
 {{< admonition tip "Tips about CDN Configuration" >}}
 {{< version 0.4.3 changed >}}
 
@@ -1219,32 +1234,27 @@ If `data` names a file that does not exist, the build prints a warning and the b
 {{< admonition tip "Tips about social Configuration" >}}
 {{< version 0.2.0 >}}
 
-You can directly set your ID to get a default social link and its icon:
+Configure home page profile links under `[params.social]`. For Bluesky, enter your handle.
+For Mastodon, use the full profile URL so the link points to the right instance.
 
 ```toml
 [params.social]
-  Mastodon = "@xxxx"
+  Bluesky = "example.bsky.social"
+  Mastodon = "https://mastodon.social/@example"
 ```
 
-The social link generated is `https://mastodon.technology/@xxxx`.
-
-Or You can set more options through a dict:
+The Bluesky link points to `https://bsky.app/profile/example.bsky.social`.
+To customize the icon order or tooltip, replace the `Mastodon` line above with this table. Higher weights place icons later.
 
 ```toml
-[params.social]
-  [params.social.Mastodon]
-    # weight when arranging icons (the greater the weight, the later the icon is positioned)
-    weight = 0
-    # your social ID
-    id = "@xxxx"
-    # prefix of your social link
-    prefix = "https://mastodon.social/"
-    # content hovering on the icon
-    title = "Mastodon"
+[params.social.Mastodon]
+  weight = 80
+  id = "@example"
+  prefix = "https://mastodon.social/"
+  title = "Mastodon"
 ```
 
-The default data of all supported social links is located in `assets/data/social.yml` of the theme,
-which is you can refer to.
+See `assets/data/social.yml` in the theme for the defaults. Configure [post sharing buttons](#sharing-and-files) separately.
 {{< /admonition >}}
 
 ![Complete configuration preview](complete-configuration-preview.png "Complete configuration preview")
@@ -1286,14 +1296,46 @@ The directory including the custom `.scss` style files is `assets/css` relative 
 
 In `assets/css/_override.scss`, you can override the variables in `assets/css/_variables.scss` of the theme to customize the style.
 
-Here is a example:
+Here is an example:
 
 ```scss
 @import url('https://fonts.googleapis.com/css?family=Fira+Mono:400,700&display=swap&subset=latin-ext');
 $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospace;
 ```
 
-In `assets/css/_custom.scss`, you can add some css style code to customize the style.
+#### Home page avatar and article width {#avatar-and-width}
+
+Put a photo at `assets/avatar.jpg` in your site and set these options in `hugo.toml`.
+Leave `gravatarEmail` empty because it takes precedence over the local photo.
+
+```toml
+[params.home.profile]
+  enable = true
+  gravatarEmail = ""
+  avatarURL = "avatar.jpg"
+```
+
+Install Dart Sass locally and on the build service, then add these rules to **your site's** `assets/css/_custom.scss`.
+The avatar defaults to `6rem` with the post list and `8rem` without it. This selector covers both layouts.
+
+```scss
+.home .home-profile .home-avatar img {
+  width: 7rem;
+  height: 7rem;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+@media (min-width: 961px) {
+  article.page.single {
+    width: 70%;
+    max-width: 1200px;
+  }
+}
+```
+
+Use `border-radius: 0` for square corners or `50%` for a circle.
+Only articles on wide screens get the new width. At 960px and below, the theme's responsive widths still apply.
 
 ### 3.4 Markdown Output and llms.txt {#llms-txt}
 
@@ -1375,6 +1417,42 @@ With `enableRobotsTXT = true`, `robots.txt` allows all crawlers.
 In the `production` environment it also links the sitemap at the `baseURL`, named after the `filename` of the [sitemap configuration](https://gohugo.io/configuration/sitemap/) (`sitemap.xml` by default).
 Crawlers only read `robots.txt` at the root of a host: when the `baseURL` has a path, such as `https://example.org/project/`, put the rules and the `Sitemap` line in the `robots.txt` at the root of the host instead.
 To add your own rules, or to drop the `Sitemap` line when you turn off the sitemap, copy `layouts/robots.txt` of the theme to `layouts/robots.txt` in your project and edit it.
+
+### 3.6 Content-Security-Policy {#csp}
+
+{{< version 0.4.4 >}}
+
+When your host cannot send a `Content-Security-Policy` header, the theme can write the policy into a [meta tag](https://content-security-policy.com/examples/meta/) of every page.
+A string in `contentSecurityPolicy` of `[params.security]` is one policy for the whole site.
+Some pages need more than the others, such as a page with a WebAssembly demo that needs `'wasm-unsafe-eval'`, or a page that calls an API.
+To allow that only on those pages, set `contentSecurityPolicy` to a map of directives instead, and add sources to them in the front matter of a page:
+
+```toml
+[params.security.contentSecurityPolicy]
+  default-src = ["'self'"]
+  script-src = ["'self'", "'unsafe-inline'"]
+  upgrade-insecure-requests = true
+```
+
+```yaml
+security:
+  contentSecurityPolicy:
+    script-src: ["'wasm-unsafe-eval'"]
+    connect-src: ["'self'", "https://api.example.com"]
+```
+
+The page then has `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`, and every other page the policy of the site.
+
+* A directive is a list of sources, one source per entry, or `true` for a directive without sources, such as `upgrade-insecure-requests`. `false` leaves a directive out, for example in the configuration of one language, which Hugo merges with the map of the site. Leaving out a directive can allow more: without `object-src 'none'`, the browser uses `default-src` for it.
+* A page can only add sources and directives, not remove a directive or replace the policy. A string or `false` instead of the map, or a directive that is `false` or invalid, warns and is ignored: the page keeps the policy of the site, with its valid additions.
+* `webrtc` and `report-to` take a single value. A page can set them when the site does not, but a value other than the one of the site warns and is ignored.
+* A directive that a page adds and the site does not set replaces its fallback on that page, as in any policy: without `connect-src`, the browser uses `default-src` for it, and with it, only its own sources. List every source the page needs, such as `'self'` in the example. `'none'` is dropped once a directive has another source.
+* An unknown directive (such as `default_src`) or malformed sources (such as two sources in one entry) in the configuration of the site fail the build: leaving out a directive could allow more than you want. The theme does not check the values themselves: browsers ignore a misspelled one, such as `'selff'`, and report it in the console.
+* A meta tag cannot set `frame-ancestors`, `report-uri` or `sandbox`, and browsers ignore them there. The theme warns and leaves them out of a map of directives, and keeps a policy string as it is; send them in a header if you need them.
+* `hugo server` adds the WebSocket of its live reload to `connect-src`, with any port (such as `ws://localhost:*`), so that `--liveReloadPort` works too. Without `connect-src`, it adds `connect-src` with the sources of `default-src` and the WebSocket. This needs a map of directives: a policy string is used as it is, so allow the WebSocket there yourself if your browser needs it.
+
+A meta tag can only make the policy stricter. When your host also sends a `Content-Security-Policy` header, the browser enforces both, and a page cannot allow anything that the header blocks.
+The policy must allow what the theme and your configuration load, such as the scripts and styles of a CDN, analytics and comment systems.
 
 ## 4 Multilingual and i18n
 
@@ -1678,7 +1756,11 @@ If you skip versions, follow the guide of every version between yours and the ne
 ### 6.1 Upgrade the Theme {#upgrade-the-theme}
 
 Before you upgrade, read the guides below and the [changelog](https://github.com/dillonzq/LoveIt/blob/master/CHANGELOG.md).
-Then switch the theme to the latest release, with the method you installed it with:
+Record the current theme version and commit or back up your content, configuration and custom files.
+If you edited `themes/LoveIt` directly, save those changes first and move style and template overrides into your site's `assets/` and `layouts/`.
+The commands update the theme. Apply configuration changes from the [migration guide](#migration) by hand.
+
+Use the method you installed the theme with:
 
 * **Hugo Module.** Get the latest release, then commit `go.mod` and `go.sum`:
 
@@ -1711,6 +1793,9 @@ To use a specific version, use its tag instead,
 such as `hugo mod get github.com/dillonzq/LoveIt@v0.4.2` or `git -C themes/LoveIt checkout v0.4.2`.
 For a submodule, then commit `themes/LoveIt`, so that your build service builds that version.
 To return to the latest release, follow the steps above again.
+
+Before deploying, run `hugo`, check for [deprecation warnings](#deprecated-options) and preview the home page and a post with `hugo server -e production`.
+To roll back, restore the saved configuration and theme version. For a submodule, restore the recorded commit in the site repository, then run `git submodule update --init themes/LoveIt`.
 
 ### 6.2 Upgrade from 0.3.X to 0.4.X {#upgrade-from-0-3}
 
@@ -1772,9 +1857,98 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
 | `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
+| `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | Remove it, also from front matter. It has no effect: the post meta no longer shows the comment count of Waline, which would load Waline on every visit. The comments still show it. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it. The theme no longer shows the link: both services shut down. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |
 | `params.app.tileColor` | 0.4.3 | 0.5.0 | Remove it, and `browserconfig.xml` and `mstile-*.png` from `static/`. It has no effect: the theme no longer adds the `msapplication-TileColor` meta tag, because only Internet Explorer and the legacy Edge read it for the tiles of Windows. |
 | `params.page.authorLink`, `authorLink` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `link`, such as `params.authors.alice.link`, and set `author: alice` in the front matter. That `link` resolves against `baseURL`, not the page: write a page-relative `authorLink`, such as `profile/`, as a path relative to the site root without a leading slash, such as `posts/example/profile/`, so that it keeps the path of `baseURL`, or as a URL. Until then, `authorLink` is still the link of the one author of the page, resolved against the page; it is ignored on a page with `authors`. The front matter key warns with the ID `loveit-deprecated-front-matter-authorlink`. |
 | `params.page.authorAvatar`, `authorAvatar` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `avatar`, such as `params.authors.alice.avatar`, and set `author: alice` in the front matter. That `avatar` is not looked up in the page resources: move an avatar of a page bundle under `assets/` or `static/` and write its path there, or use a URL. Until then, `authorAvatar` in the front matter is still the avatar of the one author of the page; it is ignored on a page with `authors`, and in the site configuration it has no effect. The front matter key warns with the ID `loveit-deprecated-front-matter-authoravatar`. |
+
+## 7 Troubleshooting {#troubleshooting}
+
+* [Wrong language, missing menu or missing commit link](#language-menu-git)
+* [Change the home page avatar or article width](#avatar-and-width)
+* [Missing copy button on a code block](../theme-documentation-content/#copy-code)
+* [Missing comments, page views or Google Analytics](#views-and-analytics)
+* [Missing share image, Bluesky button or PDF](#sharing-and-files)
+* [Upgrade or roll back the theme](#upgrade-the-theme)
+
+### Wrong language, missing menu or missing commit link {#language-menu-git}
+
+To test from scratch, [install LoveIt](#hugo-module) and use this as your **site's** `hugo.toml`.
+For a theme in `themes/LoveIt`, use `theme = "LoveIt"`. On an existing site, merge the settings into the corresponding tables.
+Keep top-level settings such as `defaultContentLanguage` and `enableGitInfo` above all table headers.
+
+```toml
+baseURL = "https://example.org/"
+title = "My Blog"
+theme = "github.com/dillonzq/LoveIt"
+defaultContentLanguage = "zh-cn"
+enableGitInfo = true
+
+[params]
+  gitRepo = "https://github.com/username/my_website"
+
+[[menu.main]]
+  name = "文章"
+  pageRef = "/posts"
+```
+
+Replace `gitRepo` with your site's repository URL, without `.git` or a trailing slash.
+Create `content/posts/hello/index.md` with the following content and commit it to the site repository
+(run `git init` first for a new repository).
+
+```markdown
+---
+title: Hello
+---
+
+Hello, LoveIt!
+```
+
+Run `hugo server` and check three places:
+
+1. The theme's labels should be in Simplified Chinese. `defaultContentLanguage` selects the language for files without a language suffix.
+   On a [multilingual site](#42-basic-configuration), match the key under `[languages]`, such as `zh-cn`.
+2. The **文章** menu item should open the posts section. Menu names come from your configuration.
+   To translate them, define entries under `[[languages.zh-cn.menu.main]]` and `[[languages.en.menu.main]]`.
+3. Open **Hello** and look for a short commit hash next to the update date in the footer.
+   If it is missing, run `git log -1 -- content/posts/hello/index.md`. The build needs access to that history.
+   In GitHub Actions, use `fetch-depth: 0` with `actions/checkout`.
+
+### Missing comments, page views or Google Analytics {#views-and-analytics}
+
+Run `hugo server -e production` to preview [production features](#environments).
+To show the view count at the end of a post, select Twikoo under [comment systems](#comment-systems) and set `params.page.comment.twikoo.pageview = true`.
+Check the post's front matter for `comment: false` or a different `comment.type`.
+Even in production mode, Twikoo skips views on `localhost`. Open the deployed post, scroll to the comments and wait for them to load. Reload the page and scroll back to the comments to see the previous visit counted.
+
+For Google Analytics 4 (GA4), use your measurement ID in `hugo.toml`:
+
+```toml
+[params.analytics.google]
+  id = "G-XXXXXXXXXX"
+```
+
+Run `hugo` and search the generated post HTML for `gtag/js?id=G-` followed by your ID.
+GA4 reports traffic in Google Analytics. The separate `params.analytics.enable` switch controls the post footer counter when `params.analytics.goatCounter.code` is set.
+
+### Missing share image, Bluesky button or PDF {#sharing-and-files}
+
+Put `card.jpg` and `guide.pdf` beside `content/posts/hello/index.md`.
+Add `images: ["card.jpg"]` to the YAML front matter and `[Download the PDF](guide.pdf)` to the body.
+
+* Set `baseURL` to your public site URL, including any subdirectory, and run `hugo`.
+  Inspect `og:image` and `twitter:image` in the post HTML. Both should contain the absolute URL of `card.jpg`.
+  If another image appears, check [image priority](../theme-documentation-content/#social-images), especially `seo.images`.
+* For a Bluesky share button, add the following to `hugo.toml`. The separate `params.social.Bluesky` setting links to [your profile on the home page](#cdn-and-social).
+
+  ```toml
+  [params.page.share]
+    enable = true
+    Bluesky = true
+  ```
+
+* Open the image URL and the PDF link in a private window after deployment. Check that each serves the file without a login or an HTML error page.
+  If either fails, check filename case and the deployment path. Include the public URL, HTTP status and error message when asking for help.

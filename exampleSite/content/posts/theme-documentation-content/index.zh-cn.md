@@ -220,6 +220,7 @@ seo:
 * **comment**: {{< version 0.2.0 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.comment` 部分相同. {{< version 0.4.2 >}} 将 `comment.mastodon.url` 设为一条帖子的链接, 该帖子的回复就是这个页面的评论 (见 [Mastodon 评论](../theme-documentation-basics#site-configuration)). {{< version 0.4.3 >}} `comment.type` 选择这个页面使用的评论系统, `comment: true` 在这个页面显示网站的评论, `comment: false` 隐藏评论.
 * **library**: {{< version 0.2.7 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.library` 部分相同.
 * **seo**: {{< version 0.2.10 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.seo` 部分相同.
+* **security**: {{< version 0.4.4 >}} `security.contentSecurityPolicy` 为这个页面的 `params.security.contentSecurityPolicy` 指令表添加来源和指令 (见 [Content-Security-Policy](../theme-documentation-basics#csp)).
 
 {{< admonition tip "自动更新 lastmod" >}}
 主题把 `lastmod` 作为 "更新于" 日期显示在页面末尾, 并用于网站地图和结构化数据.
@@ -238,6 +239,7 @@ Hugo 会使用第一个有日期的来源. 下面的顺序让前置参数中的 
 
 提交日期依赖 Git 历史: 如果构建服务只克隆了最新的一次提交,
 所有页面都会得到这次提交的日期. 使用 GitHub Actions 时, 为 `actions/checkout` 设置 `fetch-depth: 0`.
+要在日期旁显示[提交链接](../theme-documentation-basics/#language-menu-git)，还需设置 `params.gitRepo`。
 {{< /admonition >}}
 
 {{< admonition tip >}}
@@ -257,7 +259,8 @@ resources:
 ```
 {{< /admonition >}}
 
-{{< admonition note "用于 Open Graph, Twitter Cards 和 SEO 的图片" >}}
+### 分享图片和结构化数据 {#social-images}
+
 {{< version 0.4.1 changed >}}
 
 页面被分享到社交网络时显示的图片, 以及结构化数据中的图片, 来自以下第一个已设置的项:
@@ -270,7 +273,8 @@ resources:
 
 每张图片可以是页面资源, `assets/` 或 `static/` 下文件的路径, 或者 URL.
 SVG 图片不会用于 Open Graph 和 Twitter Cards, 因为社交网络无法显示它们.
-{{< /admonition >}}
+
+[排查分享图、Bluesky 按钮和 PDF 链接](../theme-documentation-basics/#sharing-and-files)。
 
 ## 3 内容摘要
 
@@ -352,6 +356,36 @@ echo "这一行很长, 会自动换行而不是横向滚动: 敏捷的棕色狐�
 ```
 
 [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) 在其选项字符串中接受同样的选项, 例如 `"lineNos=true,wrap=true"`.
+
+#### 代码块没有复制按钮 {#copy-code}
+
+默认情况下，展开的代码块会显示复制按钮。看到省略号时，点击标题栏的箭头或语言名称即可展开。
+`maxShownLines` 默认为 50，超过这个行数时，整个代码块会折叠，代码内容仍然完整。
+
+要复现两种状态，在网站的 `hugo.toml` 中设置：
+
+```toml
+[params.page.code]
+  copy = true
+  maxShownLines = 2
+```
+
+将下面两个代码块放入文章正文。文章前置参数中的 `code` 设置优先，请先移除其中的 `copy` 和 `maxShownLines`。
+
+````markdown
+```bash
+echo one
+```
+
+```bash
+echo one
+echo two
+echo three
+```
+````
+
+第一块默认展开，第二块默认折叠。展开第二块，点击复制，粘贴后应有三行。
+如果展开后仍看不到按钮，请在[讨论区](https://github.com/dillonzq/LoveIt/discussions)附上 LoveIt 版本、`hugo version` 输出、完整的代码围栏和能复现问题的最小配置。
 
 ### 图表 {#diagrams}
 
@@ -680,6 +714,13 @@ Hugo 不会读取主题中的 `markup` 配置, 所以需要在你自己的 [网�
 去露营啦! :(fas fa-campground): 很快就回来.
 
 真开心! :(far fa-grin-tears):
+
+{{< version 0.4.4 changed >}} 图标会内联为 SVG, 写成 `<i class="fas fa-campground"></i>` 的图标也一样,
+因此页面不会加载 Font Awesome 的样式和字体.
+只有无法内联的图标仍会加载它们: 带有 `fa-spin`, `fa-2x` 等
+[Font Awesome 修饰类](https://docs.fontawesome.com/web/style/basics) 的图标,
+带有 `style` 等其它 HTML 属性的图标, 以及 `raw` 和 `typeit` shortcode 中的图标.
+如果你自己的脚本会向页面添加图标, 请在前置参数中设置 `fontawesomeCSS: true`.
 
 ### 转义字符 {#escape-character}
 
