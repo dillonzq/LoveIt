@@ -69,8 +69,8 @@ This applies to Markdown images, the `image` shortcode, featured images and the 
   so browsers load images wider than 800 pixels as an 800 pixels wide copy; add a larger width to keep them sharp on wide or high-density screens.
   Up to five copies per image make a build without Hugo's resource cache (`resources/_gen` by default) noticeably slower;
   later builds reuse the cached copies. `widths = [480, 768, 1024]` builds faster, but images are less sharp on high-density screens.
-  The home page avatar keeps its own widths (160, 320 and 480 pixels) and is not affected by these settings,
-  but the same rules apply to it: its copies stop at 480 pixels and its `src` is the widest copy.
+  The home page avatar keeps its own widths (96, 192 and 288 pixels above the post list, else 128, 256 and 384) and is not affected by these settings,
+  but the same rules apply to it: its copies stop at the largest of these widths and its `src` is the widest copy.
   Images follow their Exif orientation. Before Hugo 0.155.0, PNG and WebP images
   keep the original file so the browser can apply that orientation.
 * GIF, BMP, TIFF and animated PNG or WebP images get their `width` and `height` only, so animations keep playing.
