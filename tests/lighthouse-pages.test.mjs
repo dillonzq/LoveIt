@@ -11,10 +11,13 @@ import {
   resolvePublish,
   verifyPublish,
 } from '../scripts/lighthouse-pages.mjs';
+import { parseHistory } from '../scripts/lighthouse-history.mjs';
 
 const REPO = 'dillonzq/LoveIt';
 const SHA_NEW = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const SHA_OLD = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+const metricsSummary = JSON.parse(readFileSync(new URL('./metrics-fixtures/master-runs.json', import.meta.url), 'utf8'))[0];
 
 const listPage = (field, items, total = items.length) => ({ total_count: total, [field]: items });
 
@@ -475,13 +478,19 @@ test('main prepares outputs, verifies with --verify, and skips cleanly when stal
       { name: 'metrics / metrics', run_attempt: 1, status: 'completed', conclusion: 'success', started_at: '2026-12-13T10:00:00Z' },
     ]),
     [`/repos/${REPO}/actions/artifacts/9001/zip`]: Buffer.from('fake-zip'),
+    // The history: a site that has none yet, and no other run to add.
+    [`/repos/${REPO}/pages`]: { html_url: 'https://metrics.example/' },
+    [`/repos/${REPO}/actions/runs/5001`]: masterRun({ created_at: '2026-12-13T10:00:00Z' }),
+    [`/repos/${REPO}/actions/workflows/ci.yml/runs?branch=master&event=push&status=success&per_page=100`]: listPage('workflow_runs', [masterRun()]),
   });
+  const bundleSummary = { ...metricsSummary, lighthouseVersion: '13.8.0', commit: SHA_NEW, runId: 5001, generatedAt: '2026-12-13 10:20 UTC' };
 
   await main({
     argv: [],
     api,
     log: () => {},
-    readZip: (_zip, file) => Buffer.from(`ok:${file}`),
+    readZip: (_zip, file) => Buffer.from(file.endsWith('summary.json') ? JSON.stringify(bundleSummary) : `ok:${file}`),
+    fetchImpl: async () => new Response('', { status: 404 }),
     env: {
       GITHUB_REPOSITORY: REPO,
       DEFAULT_BRANCH: 'master',
@@ -496,7 +505,21 @@ test('main prepares outputs, verifies with --verify, and skips cleanly when stal
     readFileSync(outPath, 'utf8'),
     `skip=false\nprepare_attempt=2\nrun_id=5001\nrun_sha=${SHA_NEW}\nartifact_id=9001\n`,
   );
-  assert.equal(readFileSync(path.join(pagesDir, 'index.html'), 'utf8'), 'ok:index.html');
+  assert.equal(readFileSync(path.join(pagesDir, 'lighthouse/home-mobile.html'), 'utf8'), 'ok:lighthouse/home-mobile.html');
+  // The index page is rendered again from the bundle's summary, with the history.
+  const [first, ...others] = parseHistory(readFileSync(path.join(pagesDir, 'lighthouse/history.json'), 'utf8'));
+  assert.deepEqual([first.runId, first.commit, first.date, first.lighthouseVersion, others.length], [5001, SHA_NEW, '2026-12-13T10:00:00Z', '13.8.0', 0]);
+  const index = readFileSync(path.join(pagesDir, 'index.html'), 'utf8');
+  assert.match(index, /CI run #5001/);
+  assert.match(index, /Updated 2026-12-13 10:20 UTC/);
+  assert.match(index, /rel="icon"/);
+  assert.match(index, /href="lighthouse\/history\.json"/);
+  // So is the Simplified Chinese one, next to its copy of the reports.
+  assert.equal(readFileSync(path.join(pagesDir, 'zh-cn/lighthouse/home-mobile.html'), 'utf8'), 'ok:zh-cn/lighthouse/home-mobile.html');
+  const chineseIndex = readFileSync(path.join(pagesDir, 'zh-cn/index.html'), 'utf8');
+  assert.match(chineseIndex, /<html lang="zh-CN">/);
+  assert.match(chineseIndex, />CI 运行 #5001</);
+  assert.match(chineseIndex, /href="\.\.\/lighthouse\/history\.json"/);
 
   // --verify confirms the prepared bundle is still current.
   await main({

@@ -1,9 +1,11 @@
 // Resolves the latest successful push CI run for the default branch HEAD and
 // extracts its validated Lighthouse Pages bundle for GitHub Pages deployment.
+// Then adds the results to the history of earlier commits and renders the index
+// page again with it (scripts/lighthouse-history.mjs).
 //
-// Runs inside `prepare` (without entering `github-pages` or the `pages`
-// concurrency queue), and again with `--verify` inside the serialized `deploy`
-// job right before `deploy-pages`, so:
+// Runs inside `prepare` (without entering `github-pages`), and again with
+// `--verify` inside the `deploy` job right before `deploy-pages`. The workflow
+// runs one publish at a time. So:
 // - `workflow_run` verifies default-branch HEAD and skips when a newer
 //   completed+successful CI attempt or newer same-SHA CI run already exists;
 // - `workflow_dispatch` (restricted to the default-branch ref) republishes the
@@ -19,7 +21,10 @@
 import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HISTORY_FILE, stringifyHistory, updatedHistory } from './lighthouse-history.mjs';
 import { githubApi, readFromZip } from './metrics-baseline.mjs';
+import { pagesLanguages, renderPagesIndexes } from './metrics-report.mjs';
+import { root } from './tools.mjs';
 
 const ciWorkflow = '.github/workflows/ci.yml';
 const artifactPrefix = 'lighthouse-pages-attempt-';
@@ -33,14 +38,15 @@ const maxFileBytes = 25 * 1024 * 1024;
 // so fail closed at 10 pages across all paginated listings.
 const maxPages = 10;
 
-// Expected files in the static Pages bundle; mirror scripts/metrics.mjs's
-// Lighthouse pages.
+// Expected files in the static Pages bundle: in the directory of each
+// language, its index page and its copy of the reports, which mirror
+// scripts/metrics.mjs's Lighthouse pages; then the summary they all share.
+const reportFiles = ['home-mobile', 'home-desktop', 'post-mobile', 'post-desktop'];
 export const EXPECTED_FILES = Object.freeze([
-  'index.html',
-  'lighthouse/home-mobile.html',
-  'lighthouse/home-desktop.html',
-  'lighthouse/post-mobile.html',
-  'lighthouse/post-desktop.html',
+  ...Object.values(pagesLanguages).flatMap(({ dir }) => [
+    `${dir}index.html`,
+    ...reportFiles.map(name => `${dir}lighthouse/${name}.html`),
+  ]),
   'lighthouse/summary.json',
 ]);
 
@@ -193,7 +199,7 @@ async function findLatestHeadBundle({ api, repository, defaultBranch, headSha, m
 
 // Resolves the latest eligible CI run and immutable artifact id for the
 // default-branch HEAD. `verifyPublish` revalidates the choice inside the
-// serialized `deploy` job immediately before deployment.
+// `deploy` job immediately before deployment.
 export async function resolvePublish({ api, repository, defaultBranch, eventName, workflowRun = null }) {
   if (!isRepository(repository)) throw new Error('Set GITHUB_REPOSITORY to owner/repo');
   if (!defaultBranch || !/^[\w./-]+$/.test(defaultBranch)) throw new Error(`Invalid default branch: ${defaultBranch}`);
@@ -312,13 +318,32 @@ export async function extractBundle({ api, repository, artifactId, outDir, readZ
   return [...EXPECTED_FILES];
 }
 
+// Writes the updated history into the extracted bundle and renders its index
+// page in each language again, now with the history. Returns the number of
+// commits in it.
+export async function addHistory({ api, repository, defaultBranch, runId, outDir, readZip, fetchImpl, sleep, log }) {
+  const summary = JSON.parse(readFileSync(path.join(outDir, 'lighthouse/summary.json'), 'utf8'));
+  const history = await updatedHistory({ api, repository, defaultBranch, summary, runId, readZip, fetchImpl, sleep, log });
+  writeFileSync(path.join(outDir, HISTORY_FILE), stringifyHistory(history));
+  const indexes = renderPagesIndexes(summary, {
+    repository,
+    sha: summary.commit ?? '',
+    runId: summary.runId ?? '',
+    generatedAt: summary.generatedAt,
+    logo: readFileSync(path.join(root, 'images/logo/logo.svg'), 'utf8'),
+    history,
+  });
+  for (const [file, html] of Object.entries(indexes)) writeFileSync(path.join(outDir, file), html);
+  return history.length;
+}
+
 function writeOutputs(outputPath, values) {
   if (!outputPath) return;
   const lines = Object.entries(values).map(([key, value]) => `${key}=${value}`);
   appendFileSync(outputPath, `${lines.join('\n')}\n`);
 }
 
-export async function main({ argv = process.argv.slice(2), env = process.env, api, log = console.log, readZip = readFromZip } = {}) {
+export async function main({ argv = process.argv.slice(2), env = process.env, api, log = console.log, readZip = readFromZip, fetchImpl, sleep } = {}) {
   const repository = env.GITHUB_REPOSITORY;
   const defaultBranch = env.DEFAULT_BRANCH || 'master';
   if (!api) {
@@ -367,8 +392,9 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ap
 
   const outDir = env.PAGES_OUT_DIR || path.resolve('build/metrics/pages');
   const files = await extractBundle({ api, repository, artifactId: resolved.artifactId, outDir, readZip });
+  const commits = await addHistory({ api, repository, defaultBranch, runId: resolved.runId, outDir, readZip, fetchImpl, sleep, log });
   const prepareAttempt = /^[1-9]\d*$/.test(env.GITHUB_RUN_ATTEMPT || '') ? env.GITHUB_RUN_ATTEMPT : '1';
-  log(`Prepared ${files.length} files from CI run ${resolved.runId} (${resolved.runSha.slice(0, 7)}), artifact ${resolved.artifactId}.`);
+  log(`Prepared ${files.length} files from CI run ${resolved.runId} (${resolved.runSha.slice(0, 7)}), artifact ${resolved.artifactId}, with a history of ${commits} commits.`);
   writeOutputs(env.GITHUB_OUTPUT, {
     skip: 'false',
     prepare_attempt: prepareAttempt,

@@ -346,6 +346,23 @@ test('the API client retries server errors but not client errors', async () => {
   await assert.rejects(notFound.request('/x'), error => error.status === 404);
 });
 
+test('a signal ends an API request and its retries', { timeout: 10_000 }, async () => {
+  const controller = new AbortController();
+  let attempts = 0;
+  const api = githubApi({
+    token: 't',
+    // Never answers, like a stalled download.
+    fetchImpl: (url, { signal }) => new Promise((resolve, reject) => {
+      attempts += 1;
+      signal.addEventListener('abort', () => reject(signal.reason));
+      controller.abort(new Error('time is up'));
+    }),
+    sleep: async () => assert.fail('waited for a retry'),
+  });
+  await assert.rejects(api.request('/x', { signal: controller.signal }), /time is up/);
+  assert.equal(attempts, 1);
+});
+
 test('the heading gives the verdict and the Lighthouse overview shows changes', () => {
   const baseline = clone(masterRuns[0]);
   assert.match(renderComparison(compareSummaries(baseline, clone(baseline), budget)), /^## ✅ Metrics: within budget\n/);
@@ -370,10 +387,41 @@ test('the heading gives the verdict and the Lighthouse overview shows changes', 
   const markdown = renderComparison(result, { baseline, current });
   const home = current.lighthouse[0];
   const cls = `${home.metrics.cls.toFixed(3)} \\(\\+0\\.010\\)`;
-  assert.match(markdown, new RegExp(`\\| \`home\` \\| 🟠 ${home.scores.performance} \\| 🟢 ${home.scores.accessibility} \\| 🟢 \\d+ \\| 🟢 \\d+ \\| ${Math.round(home.metrics.lcp)} ms \\(\\+${Math.round(home.metrics.lcp - baseline.lighthouse[0].metrics.lcp)} ms\\) \\| ${cls} \\| ${Math.round(home.metrics.tbt)} ms \\|`));
+  assert.match(markdown, new RegExp(`\\| \`home\` \\| 🟠 ${home.scores.performance} \\| 🟢 ${home.scores.accessibility} \\| 🟢 \\d+ \\| 🟢 \\d+ \\| – \\| ${Math.round(home.metrics.lcp)} ms \\(\\+${Math.round(home.metrics.lcp - baseline.lighthouse[0].metrics.lcp)} ms\\) \\| ${cls} \\| ${Math.round(home.metrics.tbt)} ms \\|`));
   assert.match(markdown, new RegExp(`\\| \`post\` \\| \\S+ \\d+ \\| 🟠 ${current.lighthouse[1].scores.accessibility} \\(−3\\) \\|`));
   // The overview follows the failures and comes before the folded list of checks.
   assert.ok(markdown.indexOf('❌ worse') < markdown.indexOf('### Lighthouse') && markdown.indexOf('### Lighthouse') < markdown.indexOf('<details>'));
+});
+
+test('Agentic Browsing and Speed Index are optional, shown and never compared', () => {
+  const baseline = clone(masterRuns[0]);
+  const current = clone(baseline);
+  baseline.lighthouse[0].agentic = { passed: 3, total: 3 };
+  current.lighthouse[0].agentic = { passed: 2, total: 3 };
+  current.lighthouse[1].agentic = null;
+  current.lighthouse[0].metrics.si = 9000;
+  for (const summary of [baseline, current]) assert.deepEqual(summaryProblems(summary), []);
+  const result = compareSummaries(baseline, current, budget);
+  assert.deepEqual(failures(result), []);
+  const markdown = renderComparison(result, { baseline, current });
+  assert.match(markdown, /\| `home` \| .* \| 🟠 2\/3 \(was 3\/3\) \| \d+ ms \|/);
+  assert.match(markdown, /\| `post` \| .* \| – \| \d+ ms \|/);
+  for (const agentic of [{ passed: 4, total: 3 }, { passed: 0, total: 0 }, { passed: '3', total: 3 }, '3/3']) {
+    current.lighthouse[0].agentic = agentic;
+    assert.deepEqual(summaryProblems(current), ['lighthouse home: agentic is not valid']);
+  }
+  current.lighthouse[0].agentic = null;
+  current.lighthouse[0].metrics.si = '9 s';
+  assert.deepEqual(summaryProblems(current), ['lighthouse home: metrics.si is not valid']);
+});
+
+test('a different Lighthouse version is pointed out', () => {
+  const baseline = clone(masterRuns[0]);
+  const current = { ...clone(baseline), lighthouseVersion: '13.8.0' };
+  // Baselines from before the version was recorded say nothing about it.
+  assert.deepEqual(compareSummaries(baseline, current, budget).warnings, []);
+  baseline.lighthouseVersion = '13.6.0';
+  assert.deepEqual(compareSummaries(baseline, current, budget).warnings, ['The baseline was measured with Lighthouse `13.6.0`, this run with `13.8.0`.']);
 });
 
 test('desktop results are validated and shown, but never compared', () => {

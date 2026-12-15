@@ -8,6 +8,7 @@ const timings = {
   lcp: 'largest-contentful-paint',
   tbt: 'total-blocking-time',
   cls: 'cumulative-layout-shift',
+  si: 'speed-index',
 };
 const impacts = ['critical', 'serious', 'moderate', 'minor'];
 
@@ -38,6 +39,7 @@ export function selectRepresentativeRun(runs) {
     lcp: stats(runs.map(run => run.metrics?.lcp)),
     tbt: stats(runs.map(run => run.metrics?.tbt)),
     cls: stats(runs.map(run => run.metrics?.cls)),
+    si: stats(runs.map(run => run.metrics?.si)),
   };
   let candidates = runs;
   const targetPerf = spread.performance?.median ?? null;
@@ -98,8 +100,23 @@ export function parseHugoTotal(output) {
   return Math.round(Number(match[1]) * (match[2] === 's' ? 1000 : 1));
 }
 
-// Summarizes one Lighthouse result: category scores (0-100), lab timings and
-// the bytes actually transferred during the page load, grouped by type.
+// Counts the Agentic Browsing checks that pass, the way the Lighthouse report
+// does: the category is shown as a fraction, not a score, and leaves out checks
+// that do not apply to the page or are only informative. Returns null when the
+// result has no such category or none of its checks apply.
+function agenticChecks(lhr) {
+  const counted = (lhr.categories?.['agentic-browsing']?.auditRefs || [])
+    .filter(ref => ref.group !== 'hidden')
+    .map(ref => lhr.audits?.[ref.id])
+    .filter(audit => audit && !['manual', 'notApplicable', 'informative'].includes(audit.scoreDisplayMode));
+  if (!counted.length) return null;
+  const passed = counted.filter(audit => audit.scoreDisplayMode !== 'error' && audit.score >= 0.9).length;
+  return { passed, total: counted.length };
+}
+
+// Summarizes one Lighthouse result: category scores (0-100), passed Agentic
+// Browsing checks, lab timings and the bytes actually transferred during the
+// page load, grouped by type.
 export function summarizeLighthouse(lhr) {
   const scores = {};
   for (const id of categories) {
@@ -121,7 +138,7 @@ export function summarizeLighthouse(lhr) {
     transfer.total += size;
   }
   const requests = items.filter(item => !item.url?.startsWith('data:')).length;
-  return { url: lhr.finalDisplayedUrl || lhr.finalUrl || lhr.requestedUrl, scores, metrics, transfer, requests };
+  return { url: lhr.finalDisplayedUrl || lhr.finalUrl || lhr.requestedUrl, scores, agentic: agenticChecks(lhr), metrics, transfer, requests };
 }
 
 // Counts axe-core violations by impact: rules violated and affected nodes.
@@ -146,6 +163,10 @@ const ms = value => !isFiniteNumber(value) ? '–' : `${Math.round(value)} ms`;
 // 50–89 needs improvement, below 50 poor.
 export const scoreMark = value => value >= 90 ? '🟢' : value >= 50 ? '🟠' : '🔴';
 const score = value => !isFiniteNumber(value) ? '–' : `${scoreMark(value)} ${value}`;
+const agenticPercent = ({ passed, total }) => passed / total * 100;
+// The passed Agentic Browsing checks, such as "3/3", marked like a score.
+// Results recorded before the checks were have none.
+export const agenticMark = agentic => agentic ? `${scoreMark(agenticPercent(agentic))} ${agentic.passed}/${agentic.total}` : '–';
 const rangeText = (range, format, unit = '') => (
   isFiniteNumber(range?.min) && isFiniteNumber(range?.max)
     ? `${format(range.min)}–${format(range.max)}${unit}`
@@ -167,11 +188,11 @@ export function renderMarkdown(summary) {
   const scoresTable = (formFactor, list) => {
     lines.push(
       `### Lighthouse (${formFactor}, representative of ${summary.lighthouseRuns} runs)`, '',
-      '| Page | Perf | A11y | Best practices | SEO | FCP | LCP | TBT | CLS |',
-      '|:--|--:|--:|--:|--:|--:|--:|--:|--:|',
+      '| Page | Perf | A11y | Best practices | SEO | Agentic | FCP | LCP | TBT | CLS | SI |',
+      '|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|',
     );
-    for (const { name, scores, metrics } of list) {
-      lines.push(`| ${code(name)} | ${score(scores.performance)} | ${score(scores.accessibility)} | ${score(scores['best-practices'])} | ${score(scores.seo)} | ${ms(metrics.fcp)} | ${ms(metrics.lcp)} | ${ms(metrics.tbt)} | ${isFiniteNumber(metrics.cls) ? metrics.cls.toFixed(3) : '–'} |`);
+    for (const { name, scores, agentic, metrics } of list) {
+      lines.push(`| ${code(name)} | ${score(scores.performance)} | ${score(scores.accessibility)} | ${score(scores['best-practices'])} | ${score(scores.seo)} | ${agenticMark(agentic)} | ${ms(metrics.fcp)} | ${ms(metrics.lcp)} | ${ms(metrics.tbt)} | ${isFiniteNumber(metrics.cls) ? metrics.cls.toFixed(3) : '–'} | ${ms(metrics.si)} |`);
     }
     const ranges = list.map(spreadSummary).filter(Boolean);
     if (ranges.length) lines.push('', `Spread across ${summary.lighthouseRuns} runs: ${ranges.join(' · ')}.`);
@@ -216,28 +237,122 @@ const escapeHtml = text => String(text)
 // Lighthouse's own limits per form factor (`scoringOptions` of each audit, p10
 // and median): up to `good` a timing scores 90 or more, up to `average` 50.
 const pagesLimits = {
-  mobile: { fcp: [1800, 3000], lcp: [2500, 4000], tbt: [200, 600], cls: [0.1, 0.25] },
-  desktop: { fcp: [934, 1600], lcp: [1200, 2400], tbt: [150, 350], cls: [0.1, 0.25] },
+  mobile: { fcp: [1800, 3000], lcp: [2500, 4000], tbt: [200, 600], cls: [0.1, 0.25], si: [3387, 5800] },
+  desktop: { fcp: [934, 1600], lcp: [1200, 2400], tbt: [150, 350], cls: [0.1, 0.25], si: [1311, 2300] },
 };
-const pagesMetrics = [
-  ['fcp', 'FCP', 'First Contentful Paint'],
-  ['lcp', 'LCP', 'Largest Contentful Paint'],
-  ['tbt', 'TBT', 'Total Blocking Time'],
-  ['cls', 'CLS', 'Cumulative Layout Shift'],
-];
-const pagesScores = [
-  ['performance', 'Performance'],
-  ['accessibility', 'Accessibility'],
-  ['best-practices', 'Best practices'],
-  ['seo', 'SEO'],
-];
-const ratingLabels = { good: 'good', avg: 'needs improvement', poor: 'poor' };
+const pagesMetrics = [['fcp', 'FCP'], ['lcp', 'LCP'], ['tbt', 'TBT'], ['cls', 'CLS'], ['si', 'SI']];
+const pagesScores = ['performance', 'accessibility', 'best-practices', 'seo'];
 const scoreRating = value => value >= 90 ? 'good' : value >= 50 ? 'avg' : 'poor';
 
+// The languages of the Pages site, keyed and placed like the example site's:
+// English at the root and Simplified Chinese under zh-cn/. Each language has
+// its own copy of the Lighthouse reports; `locale` is the Lighthouse locale
+// that scripts/lighthouse-locale.mjs translates a copy into, and the English
+// reports are the ones Lighthouse CI wrote.
+export const pagesLanguages = Object.freeze({
+  en: Object.freeze({ dir: '', lang: 'en', label: 'English', locale: null }),
+  'zh-cn': Object.freeze({ dir: 'zh-cn/', lang: 'zh-CN', label: '简体中文', locale: 'zh' }),
+});
+
+// The Lighthouse reports keep these names in English in every language, so the
+// Chinese page gives them too.
+const metricNames = {
+  fcp: 'First Contentful Paint',
+  lcp: 'Largest Contentful Paint',
+  tbt: 'Total Blocking Time',
+  cls: 'Cumulative Layout Shift',
+  si: 'Speed Index',
+};
+
+// The Chinese names of the metrics and form factors, used more than once.
+const chineseMetricNames = { fcp: '首次内容绘制', lcp: '最大内容绘制', tbt: '总阻塞时间', cls: '累积布局偏移', si: '速度指数' };
+const chineseFormFactors = { mobile: '移动设备', desktop: '桌面设备' };
+
+// The text of the Pages site in each language. Category names follow the
+// Lighthouse reports of the same language.
+const pagesText = {
+  en: {
+    title: 'LoveIt Lighthouse reports',
+    description: 'Lighthouse results for the LoveIt Hugo theme, measured on its example site.',
+    languages: 'Language',
+    lede: runs => `Each page of the example site is measured ${runs} times. The results below come from one actual run, the one closest to the median Performance score.`,
+    commit: link => `Commit ${link}`,
+    ciRun: id => `CI run #${id}`,
+    updated: time => `Updated ${time}`,
+    formFactors: { mobile: 'Mobile', desktop: 'Desktop' },
+    scores: { performance: 'Performance', accessibility: 'Accessibility', 'best-practices': 'Best practices', seo: 'SEO', agentic: 'Agentic browsing' },
+    fullReport: 'Full report',
+    reportFor: (name, formFactor) => ` for ${name}, ${formFactor}`,
+    sameScore: (score, runs) => `Performance scored ${score} in all ${runs} runs`,
+    scoreRange: (range, runs) => `Performance scored ${range} across ${runs} runs`,
+    columns: { metric: 'Metric', result: 'Result', runs: 'All runs' },
+    metricNames,
+    rating: { good: ' (good)', avg: ' (needs improvement)', poor: ' (poor)' },
+    readingTitle: 'Reading the bars',
+    reading: 'Further left is better. The line in the middle of each bar is the highest value Lighthouse still rates as good on that device, and anything past twice that value sits at the right end. The marker is the result shown: a circle is good, a square needs improvement and a triangle is poor. The band behind it spans the lowest to the highest run.',
+    terms: `${pagesMetrics.map(([key, label]) => `${label} is ${metricNames[key]}`).join(', ')}. Agentic browsing counts the checks for AI agents that pass, out of those that apply to the page; Lighthouse gives this category no score.`,
+    footer: { summary: 'Raw summary JSON', history: 'History JSON', github: 'LoveIt on GitHub', demo: 'Live demo' },
+    demo: 'https://hugoloveit.com/',
+    history: {
+      title: 'History',
+      lede: count => `Mobile results of the last ${count} measured commits to master, oldest on the left. Hover over a chart for a commit's values and click to open the commit.`,
+      upgrades: ' A vertical line marks a Lighthouse upgrade, which can move results by itself.',
+      metrics: {
+        performance: { title: 'Performance score', short: 'Perf', limit: good => `good from ${good}` },
+        lcp: { title: 'Largest Contentful Paint', short: 'LCP', limit: good => `good up to ${good} ms` },
+        tbt: { title: 'Total Blocking Time', short: 'TBT', limit: good => `good up to ${good} ms` },
+        size: { title: 'Transferred size', short: 'Size' },
+      },
+      showTable: 'Show these results as a table',
+      tableLabel: 'History as a table',
+      date: 'Date',
+      commit: 'Commit',
+    },
+  },
+  'zh-cn': {
+    title: 'LoveIt Lighthouse 报告',
+    description: '在 LoveIt Hugo 主题示例站点上测得的 Lighthouse 结果。',
+    languages: '语言',
+    lede: runs => `示例站点的每个页面都测量 ${runs} 次。下面的结果来自其中真实的一次，也就是性能得分最接近中位数的那一次。`,
+    commit: link => `提交 ${link}`,
+    ciRun: id => `CI 运行 #${id}`,
+    updated: time => `更新于 ${time}`,
+    formFactors: chineseFormFactors,
+    scores: { performance: '性能', accessibility: '无障碍', 'best-practices': '最佳做法', seo: 'SEO', agentic: '智能体浏览' },
+    fullReport: '完整报告',
+    reportFor: (name, formFactor) => `：${name}，${chineseFormFactors[formFactor]}`,
+    sameScore: (score, runs) => `${runs} 次运行的性能得分都是 ${score}`,
+    scoreRange: (range, runs) => `${runs} 次运行的性能得分为 ${range}`,
+    columns: { metric: '指标', result: '结果', runs: '所有运行' },
+    metricNames: chineseMetricNames,
+    rating: { good: '（良好）', avg: '（需要改进）', poor: '（较差）' },
+    readingTitle: '如何阅读横条',
+    reading: '越靠左越好。横条中间的竖线是 Lighthouse 在该设备上仍评为良好的最大值，超过这个值两倍的结果都显示在最右端。标记表示显示的结果：圆形为良好，方形为需要改进，三角形为较差。标记后面的色带覆盖所有运行中的最小值到最大值。',
+    terms: `${pagesMetrics.map(([key, label]) => `${label} 指${chineseMetricNames[key]}（${metricNames[key]}）`).join('，')}。智能体浏览统计面向 AI 智能体的检查中有几项通过，只计入适用于该页面的检查；Lighthouse 不给这一类别打分。`,
+    footer: { summary: '原始汇总数据（JSON）', history: '历史数据（JSON）', github: 'GitHub 上的 LoveIt', demo: '在线演示' },
+    demo: 'https://hugoloveit.com/zh-cn/',
+    history: {
+      title: '历史趋势',
+      lede: count => `master 分支最近 ${count} 个已测量提交在移动设备上的结果，最早的在最左边。将鼠标悬停在图表上可查看某个提交的数值，点击可打开该提交。`,
+      upgrades: '竖线标出 Lighthouse 升级的位置，升级本身就可能使结果变化。',
+      metrics: {
+        performance: { title: '性能得分', short: '性能', limit: good => `${good} 分及以上为良好` },
+        lcp: { title: '最大内容绘制（LCP）', short: 'LCP', limit: good => `${good} ms 以内为良好` },
+        tbt: { title: '总阻塞时间（TBT）', short: 'TBT', limit: good => `${good} ms 以内为良好` },
+        size: { title: '传输大小', short: '大小' },
+      },
+      showTable: '以表格形式查看这些结果',
+      tableLabel: '历史趋势表格',
+      date: '日期',
+      commit: '提交',
+    },
+  },
+};
+
 const pagesStyle = `
-    :root { color-scheme: light dark; --bg: #fff; --fg: #161209; --muted: #62626c; --line: #e4e4e8; --track: #e9e9ed; --link: #1d6f94; --good: #16794a; --avg: #a85a00; --poor: #c5302b; }
+    :root { color-scheme: light dark; --bg: #fff; --fg: #161209; --muted: #62626c; --line: #e4e4e8; --track: #e9e9ed; --link: #1d6f94; --good: #16794a; --avg: #a85a00; --poor: #c5302b; --s0: #1f5fd0; --s1: #a8399a; }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #131417; --fg: #dcdce3; --muted: #a0a0ab; --line: #2d2f36; --track: #2d2f36; --link: #55bde2; --good: #4fc488; --avg: #f0a548; --poor: #f47f78; }
+      :root { --bg: #131417; --fg: #dcdce3; --muted: #a0a0ab; --line: #2d2f36; --track: #2d2f36; --link: #55bde2; --good: #4fc488; --avg: #f0a548; --poor: #f47f78; --s0: #4a86ee; --s1: #cf5fb4; }
     }
     * { box-sizing: border-box; }
     body { margin: 0; font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; }
@@ -248,7 +363,18 @@ const pagesStyle = `
     a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 2px; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    header { display: grid; gap: 0.6rem; }
+    header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.6rem 1.5rem; }
+    header > * { grid-column: 1 / -1; }
+    header > h1 { grid-column: 1; grid-row: 1; }
+    .languages { grid-column: 2; grid-row: 1; display: flex; gap: 0.15rem; padding: 0.2rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.85rem; line-height: 1.3; white-space: nowrap; }
+    .languages > * { padding: 0.3rem 0.8rem; border-radius: 999px; }
+    .languages a { text-decoration: none; }
+    .languages a:hover { background: color-mix(in srgb, var(--track) 60%, transparent); }
+    .languages span { background: var(--track); font-weight: 600; }
+    @media (max-width: 36rem) {
+      header > h1 { grid-column: 1 / -1; grid-row: 2; }
+      .languages { grid-column: 1 / -1; justify-self: end; }
+    }
     h1 { display: flex; align-items: center; gap: 0.75rem; font-size: clamp(1.5rem, 4.5vw, 2.1rem); line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
     h1 img { width: 1.35em; height: 1.35em; flex: none; }
     .lede { max-width: 44rem; color: var(--muted); text-wrap: pretty; }
@@ -260,8 +386,8 @@ const pagesStyle = `
     h3 { font-size: 1.1rem; line-height: 1.4; }
     .page-head a { font-size: 0.92rem; }
     .path { flex-basis: 100%; font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
-    .scores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 1.35rem 0 0.9rem; text-align: center; }
-    .scores > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: center; gap: 0.4rem; }
+    .scores { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 0; margin: 1.35rem 0 0.9rem; text-align: center; }
+    .scores > div { flex: 0 0 20%; display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: center; gap: 0.4rem; }
     .scores dt { font-size: 0.8rem; line-height: 1.25; color: var(--muted); }
     .scores dd { position: relative; display: grid; place-items: center; width: 4rem; height: 4rem; font-size: 1.2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
     .scores svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: currentColor; stroke-width: 4; }
@@ -293,24 +419,186 @@ const pagesStyle = `
       .plot { width: auto; padding-inline: 1.5rem; }
     }
     @media (max-width: 30rem) {
-      .scores { gap: 0.25rem; margin-inline: -0.5rem; }
-      .scores dt { font-size: 0.75rem; }
+      .scores > div { flex-basis: 33%; }
     }
     @media (max-width: 23rem) {
-      .scores { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; }
       .plot { padding-inline: 0.6rem; }
     }
+    .s0 { color: var(--s0); }
+    .s1 { color: var(--s1); }
+    .trends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 2rem 2.5rem; margin-top: 1.5rem; }
+    .trend { margin: 0; min-width: 0; }
+    .trend figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.1rem 1rem; }
+    .trend h3 { font-size: 1rem; }
+    .latest { display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .latest b { color: var(--fg); font-weight: 600; }
+    .latest i { display: inline-block; width: 1rem; height: 2px; margin-right: 0.4rem; vertical-align: 0.28em; background: currentColor; }
+    .chart { position: relative; height: 9rem; margin: 1.75rem 0.4rem 0 2.6rem; }
+    .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; }
+    .chart path { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .chart .grid { stroke: var(--line); stroke-width: 1; }
+    .chart .limit, .chart .upgrade { stroke: var(--muted); stroke-width: 1.5; stroke-linecap: butt; stroke-dasharray: 6 4; }
+    .tick, .label { position: absolute; font-size: 0.75rem; line-height: 1; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .tick { right: calc(100% + 0.5rem); translate: 0 -50%; }
+    .limit-label { left: 0; padding: 0.15rem 0.25rem 0.15rem 0; translate: 0 calc(-100% - 2px); }
+    .upgrade-label { top: -1.1rem; }
+    .dot { position: absolute; width: 12px; height: 12px; margin: -6px; border: 2px solid var(--bg); border-radius: 50%; background: currentColor; }
+    .hits { position: absolute; inset: 0; display: flex; }
+    .hits a { position: relative; flex: 1; color: inherit; text-decoration: none; }
+    .hits a:hover::before { content: ""; position: absolute; inset: 0 auto 0 50%; width: 1px; background: var(--muted); }
+    .hits a:hover::after { content: attr(data-tip); position: absolute; z-index: 2; top: 0.4rem; left: calc(50% + 0.6rem); padding: 0.45rem 0.65rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--bg); color: var(--fg); font-size: 0.8rem; line-height: 1.45; white-space: pre; font-variant-numeric: tabular-nums; pointer-events: none; }
+    .hits a.end:hover::after { left: auto; right: calc(50% + 0.6rem); }
+    @media (hover: none) { .hits { display: none; } }
+    .dates { display: flex; justify-content: space-between; margin: 0.5rem 0.4rem 0 2.6rem; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .log { margin-top: 1.5rem; }
+    .log summary { width: fit-content; color: var(--link); cursor: pointer; }
+    .log summary:focus-visible, .log > div:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+    .log > div { overflow-x: auto; }
+    .log table { table-layout: auto; font-size: 0.85rem; }
+    .log :is(th, td):is(th, td) { width: auto; padding: 0.35rem 0.6rem; }
+    .log thead :is(th, td) { border-top: 0; }
+    .log td.num { font-weight: 400; }
     .notes { display: grid; gap: 0.5rem; max-width: 44rem; margin-top: clamp(2rem, 5vw, 3rem); font-size: 0.9rem; color: var(--muted); }
     .notes h2 { margin: 0; font-size: 1rem; color: var(--fg); }
     footer { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; margin-top: 2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: 0.9rem; }
 `;
 
+// The history charts plot the mobile results of at most this many commits, so
+// the page stays small; lighthouse/history.json keeps every commit.
+const historyShown = 60;
+// Their titles are in each language's `history.metrics`.
+const trendMetrics = [
+  { key: 'performance', get: page => page.scores.performance, text: value => String(Math.round(value)), score: true, good: 90 },
+  { key: 'lcp', get: page => page.metrics.lcp, text: ms, good: pagesLimits.mobile.lcp[0] },
+  { key: 'tbt', get: page => page.metrics.tbt, text: ms, good: pagesLimits.mobile.tbt[0] },
+  { key: 'size', get: page => page.transfer.total / 1024, text: value => `${Math.round(value)} KiB` },
+];
+
+// The smallest "round" number from `value` up whose half is round too, for an
+// axis labelled at zero, the middle and the top.
+function axisTop(value) {
+  if (!(value > 0)) return 1;
+  const power = 10 ** Math.floor(Math.log10(value));
+  return [1, 2, 3, 4, 5, 6, 8, 10].find(step => step * power >= value) * power;
+}
+
+// Renders the history section from lighthouse/history.json's entries, oldest
+// first: one chart per metric with a line per page, then the same values as a
+// table. The charts need no script: each commit has a column that shows its
+// values on hover and links to the commit. `text` is the language's text.
+function renderHistory(history, commitUrl, text) {
+  const shown = history.slice(-historyShown);
+  if (shown.length < 2) return [];
+  const names = [...new Set(shown.flatMap(entry => entry.lighthouse.map(page => page.name)))];
+  const pageOf = (entry, name) => entry.lighthouse.find(page => page.name === name);
+  const valueOf = (metric, entry, name) => {
+    const page = pageOf(entry, name);
+    const value = page ? metric.get(page) : null;
+    return isFiniteNumber(value) ? value : null;
+  };
+  const day = entry => escapeHtml(entry.date.slice(0, 10));
+  const round = number => Number(number.toFixed(2));
+  const x = index => round((index + 0.5) / shown.length * 100);
+  // A dashed line between two commits measured with different versions.
+  const upgrades = shown.flatMap((entry, index) => (
+    index && entry.lighthouseVersion && entry.lighthouseVersion !== shown[index - 1].lighthouseVersion
+      ? [{ at: round(index / shown.length * 100), version: escapeHtml(entry.lighthouseVersion) }]
+      : []
+  ));
+
+  const renderChart = metric => {
+    const values = shown.flatMap(entry => names.map(name => valueOf(metric, entry, name))).filter(isFiniteNumber);
+    if (!values.length) return [];
+    const bottom = metric.score ? Math.min(80, Math.floor(Math.min(...values) / 10) * 10) : 0;
+    const top = metric.score ? 100 : axisTop(Math.max(...values));
+    const y = value => round((top - value) / (top - bottom) * 100);
+    const line = name => {
+      let path = '';
+      let drawing = false;
+      for (const [index, entry] of shown.entries()) {
+        const value = valueOf(metric, entry, name);
+        if (value !== null) path += `${drawing ? 'L' : 'M'}${x(index)} ${y(value)}`;
+        drawing = value !== null;
+      }
+      return path;
+    };
+    const ticks = [top, (top + bottom) / 2, bottom];
+    const limit = metric.good !== undefined && metric.good <= top;
+    const last = shown.length - 1;
+    const latest = names.map((name, index) => ({ name: escapeHtml(name), index, value: valueOf(metric, shown[last], name) }))
+      .filter(item => item.value !== null);
+    const hits = shown.map((entry, index) => {
+      const lines = names.map(name => {
+        const value = valueOf(metric, entry, name);
+        return `${name} ${value === null ? '–' : metric.text(value)}`;
+      });
+      const tip = escapeHtml([`${entry.date.slice(0, 10)}  ${entry.commit.slice(0, 7)}`, ...lines].join('\n')).replaceAll('\n', '&#10;');
+      return `<a${index * 2 >= shown.length ? ' class="end"' : ''} href="${commitUrl(entry.commit)}" tabindex="-1" data-tip="${tip}"></a>`;
+    });
+    return [
+      '      <figure class="trend">',
+      '        <figcaption>',
+      `          <h3>${text.metrics[metric.key].title}</h3>`,
+      `          <span class="latest">${latest.map(item => `<span><i class="s${item.index}"></i>${item.name} <b>${metric.text(item.value)}</b></span>`).join('')}</span>`,
+      '        </figcaption>',
+      '        <div class="chart" aria-hidden="true">',
+      ...ticks.map(tick => `          <span class="tick" style="top:${y(tick)}%">${round(tick)}</span>`),
+      '          <svg viewBox="0 0 100 100" preserveAspectRatio="none">',
+      `            <path class="grid" d="${ticks.map(tick => `M0 ${y(tick)}H100`).join('')}"/>`,
+      ...(limit ? [`            <path class="limit" d="M0 ${y(metric.good)}H100"/>`] : []),
+      ...upgrades.map(({ at }) => `            <path class="upgrade" d="M${at} 0V100"/>`),
+      ...names.map((name, index) => `            <path class="s${index}" d="${line(name)}"/>`),
+      '          </svg>',
+      ...(limit ? [`          <span class="label limit-label" style="top:${y(metric.good)}%">${text.metrics[metric.key].limit(metric.good)}</span>`] : []),
+      ...upgrades.map(({ at, version }) => `          <span class="label upgrade-label" style="${at > 50 ? `right:${round(100 - at)}%` : `left:${at}%`}">Lighthouse ${version}</span>`),
+      ...latest.map(item => `          <span class="dot s${item.index}" style="left:${x(last)}%;top:${y(item.value)}%"></span>`),
+      `          <div class="hits">${hits.join('')}</div>`,
+      '        </div>',
+      `        <div class="dates" aria-hidden="true"><span>${day(shown[0])}</span><span>${day(shown[last])}</span></div>`,
+      '      </figure>',
+    ];
+  };
+
+  const cells = entry => names.flatMap(name => trendMetrics.map(metric => {
+    const value = valueOf(metric, entry, name);
+    return `<td class="num">${value === null ? '–' : metric.text(value)}</td>`;
+  })).join('');
+  return [
+    `    <h2 id="history">${text.title}</h2>`,
+    `    <p class="lede">${text.lede(shown.length)}${upgrades.length ? text.upgrades : ''}</p>`,
+    '    <div class="trends">',
+    ...trendMetrics.flatMap(renderChart),
+    '    </div>',
+    '    <details class="log">',
+    `      <summary>${text.showTable}</summary>`,
+    `      <div tabindex="0" role="region" aria-label="${text.tableLabel}">`,
+    '        <table>',
+    '          <thead>',
+    `            <tr><td colspan="3"></td>${names.map(name => `<th scope="colgroup" colspan="${trendMetrics.length}">${escapeHtml(name)}</th>`).join('')}</tr>`,
+    `            <tr><th scope="col">${text.date}</th><th scope="col">${text.commit}</th><th scope="col">Lighthouse</th>${names.map(() => trendMetrics.map(metric => `<th scope="col" class="num">${text.metrics[metric.key].short}</th>`).join('')).join('')}</tr>`,
+    '          </thead>',
+    '          <tbody>',
+    ...shown.toReversed().map(entry => `            <tr><td>${day(entry)}</td><th scope="row"><a href="${commitUrl(entry.commit)}"><code>${escapeHtml(entry.commit.slice(0, 7))}</code></a></th><td>${entry.lighthouseVersion ? escapeHtml(entry.lighthouseVersion) : '–'}</td>${cells(entry)}</tr>`),
+    '          </tbody>',
+    '        </table>',
+    '      </div>',
+    '    </details>',
+  ];
+}
+
 // Renders a self-contained index.html for the GitHub Pages site that publishes
-// a CI run's Lighthouse reports. Uses relative links to ./lighthouse/*.html
-// so it works under any GitHub Pages base path or custom domain. `logo` is the
-// SVG source of the tab icon and header logo, inlined because the publish
-// workflow only accepts a fixed list of files.
-export function renderPagesIndex(summary, { repository = 'dillonzq/LoveIt', sha = '', runId = '', generatedAt = '', logo = '' } = {}) {
+// a CI run's Lighthouse reports, in one of `pagesLanguages`; it belongs in
+// that language's directory. Uses relative links to ./lighthouse/*.html, that
+// language's copy of the reports, so it works under any GitHub Pages base path
+// or custom domain. `logo` is the SVG source of the tab icon and header logo,
+// inlined because the publish workflow only accepts a fixed list of files.
+// `history` holds the entries of lighthouse/history.json, which only the
+// publish workflow has.
+export function renderPagesIndex(summary, { repository = 'dillonzq/LoveIt', sha = '', runId = '', generatedAt = '', logo = '', history = [], language = 'en' } = {}) {
+  if (!Object.hasOwn(pagesLanguages, language)) throw new Error(`Unknown Pages language: ${language}`);
+  const t = pagesText[language];
+  // The site's root from this language's directory, where the JSON files are.
+  const home = pagesLanguages[language].dir ? '../' : '';
   const safeRepo = /^[\w.-]+\/[\w.-]+$/.test(repository) ? repository : 'dillonzq/LoveIt';
   const safeSha = /^[0-9a-f]{7,40}$/i.test(sha) ? sha : '';
   const safeRunId = /^\d+$/.test(String(runId)) ? String(runId) : '';
@@ -318,23 +606,29 @@ export function renderPagesIndex(summary, { repository = 'dillonzq/LoveIt', sha 
   const logoUri = logo ? `data:image/svg+xml;base64,${Buffer.from(logo).toString('base64')}` : '';
   const meta = [];
   if (safeSha) {
-    meta.push(`Commit <a href="https://github.com/${safeRepo}/commit/${safeSha}"><code>${safeSha.slice(0, 7)}</code></a>`);
+    meta.push(t.commit(`<a href="https://github.com/${safeRepo}/commit/${safeSha}"><code>${safeSha.slice(0, 7)}</code></a>`));
   }
   if (safeRunId) {
-    meta.push(`<a href="https://github.com/${safeRepo}/actions/runs/${safeRunId}">CI run #${safeRunId}</a>`);
+    meta.push(`<a href="https://github.com/${safeRepo}/actions/runs/${safeRunId}">${t.ciRun(safeRunId)}</a>`);
   }
+  if (summary.lighthouseVersion) meta.push(`Lighthouse <code>${escapeHtml(summary.lighthouseVersion)}</code>`);
   if (summary.build?.hugo) meta.push(`Hugo <code>${escapeHtml(summary.build.hugo)}</code>`);
-  if (generatedAt) meta.push(`Updated ${escapeHtml(generatedAt)}`);
+  if (generatedAt) meta.push(t.updated(escapeHtml(generatedAt)));
+  // Each language by its own name, in its own language.
+  const languageLinks = Object.entries(pagesLanguages).map(([key, { dir, lang, label }]) => (
+    key === language
+      ? `<span aria-current="page" lang="${lang}">${label}</span>`
+      : `<a href="${home}${dir}index.html" hreflang="${lang}" lang="${lang}">${label}</a>`
+  ));
 
-  const renderScore = ([key, label], scores) => {
-    const value = scores?.[key];
+  const renderScore = (label, value, text) => {
     if (!isFiniteNumber(value)) return `          <div><dt>${label}</dt><dd>–</dd></div>`;
     const rounded = Math.round(value);
-    return `          <div><dt>${label}</dt><dd class="${scoreRating(rounded)}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><circle cx="32" cy="32" r="29" pathLength="100" stroke-dasharray="${rounded} 100"/></svg>${rounded}</dd></div>`;
+    return `          <div><dt>${label}</dt><dd class="${scoreRating(rounded)}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><circle cx="32" cy="32" r="29" pathLength="100" stroke-dasharray="${rounded} 100"/></svg>${text ?? rounded}</dd></div>`;
   };
 
-  const renderMetric = ([key, label, title], page, formFactor) => {
-    const heading = `<th scope="row"><abbr title="${title}">${label}</abbr></th>`;
+  const renderMetric = ([key, label], page, formFactor) => {
+    const heading = `<th scope="row"><abbr title="${t.metricNames[key]}">${label}</abbr></th>`;
     const value = page.metrics?.[key];
     if (!isFiniteNumber(value)) {
       return `            <tr>${heading}<td class="num">–</td><td class="plot"></td><td class="num range">–</td></tr>`;
@@ -359,7 +653,7 @@ export function renderPagesIndex(summary, { repository = 'dillonzq/LoveIt', sha 
       : '';
     return [
       `            <tr>${heading}`,
-      `<td class="num ${rating}">${digits(value)}${unit}<span class="sr"> (${ratingLabels[rating]})</span></td>`,
+      `<td class="num ${rating}">${digits(value)}${unit}<span class="sr">${t.rating[rating]}</span></td>`,
       `<td class="plot ${rating}"><span class="track" aria-hidden="true">${band}<span class="mark" style="left:${percent(position(value))}"></span></span></td>`,
       `<td class="num range">${constant ? `${digits(spread.min)}${unit}` : range ?? '–'}</td></tr>`,
     ].join('');
@@ -374,23 +668,26 @@ export function renderPagesIndex(summary, { repository = 'dillonzq/LoveIt', sha 
     let runsNote = '';
     if (perfRange) {
       runsNote = Math.round(perf.min) === Math.round(perf.max)
-        ? `Performance scored ${Math.round(perf.min)} in all ${runs} runs`
-        : `Performance scored ${perfRange} across ${runs} runs`;
+        ? t.sameScore(Math.round(perf.min), runs)
+        : t.scoreRange(perfRange, runs);
     }
     return [
       '      <article class="page">',
       '        <div class="page-head">',
       `          <h3>${name}</h3>`,
-      `          <a href="${href}">Full report<span class="sr"> for ${name}, ${formFactor}</span></a>`,
+      `          <a href="${href}">${t.fullReport}<span class="sr">${t.reportFor(name, formFactor)}</span></a>`,
       ...(pathname ? [`          <p class="path"><code>${escapeHtml(pathname)}</code></p>`] : []),
       '        </div>',
       '        <dl class="scores">',
-      ...pagesScores.map(item => renderScore(item, page.scores)),
+      ...pagesScores.map(key => renderScore(t.scores[key], page.scores?.[key])),
+      page.agentic
+        ? renderScore(t.scores.agentic, agenticPercent(page.agentic), `${page.agentic.passed}/${page.agentic.total}`)
+        : renderScore(t.scores.agentic, null),
       '        </dl>',
       ...(runsNote ? [`        <p class="runs">${runsNote}</p>`] : []),
       '        <table>',
       '          <thead>',
-      '            <tr><th scope="col">Metric</th><th scope="col" class="num">Result</th><td class="plot"></td><th scope="col" class="num">All runs</th></tr>',
+      `            <tr><th scope="col">${t.columns.metric}</th><th scope="col" class="num">${t.columns.result}</th><td class="plot"></td><th scope="col" class="num">${t.columns.runs}</th></tr>`,
       '          </thead>',
       '          <tbody>',
       ...pagesMetrics.map(item => renderMetric(item, page, formFactor)),
@@ -400,10 +697,10 @@ export function renderPagesIndex(summary, { repository = 'dillonzq/LoveIt', sha 
     ].join('\n');
   };
 
-  const renderSection = (title, formFactor, list) => {
+  const renderSection = (formFactor, list) => {
     if (!list?.length) return [];
     return [
-      `    <h2>${title}</h2>`,
+      `    <h2>${t.formFactors[formFactor]}</h2>`,
       '    <div class="pages">',
       ...list.map(page => renderPage(page, formFactor)),
       '    </div>',
@@ -412,37 +709,48 @@ export function renderPagesIndex(summary, { repository = 'dillonzq/LoveIt', sha 
 
   return [
     '<!DOCTYPE html>',
-    '<html lang="en">',
+    `<html lang="${pagesLanguages[language].lang}">`,
     '<head>',
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
-    '  <title>LoveIt Lighthouse reports</title>',
-    '  <meta name="description" content="Lighthouse results for the LoveIt Hugo theme, measured on its example site.">',
+    `  <title>${t.title}</title>`,
+    `  <meta name="description" content="${t.description}">`,
     ...(logoUri ? [`  <link rel="icon" type="image/svg+xml" href="${logoUri}">`] : []),
     `  <style>${pagesStyle}  </style>`,
     '</head>',
     '<body>',
     '  <main>',
     '    <header>',
-    `      <h1>${logoUri ? `<img src="${logoUri}" alt="" width="46" height="46">` : ''}LoveIt Lighthouse reports</h1>`,
-    `      <p class="lede">Each page of the example site is measured ${runs} times. The results below come from one actual run, the one closest to the median Performance score.</p>`,
+    `      <h1>${logoUri ? `<img src="${logoUri}" alt="" width="46" height="46">` : ''}${t.title}</h1>`,
+    `      <nav class="languages" aria-label="${t.languages}">${languageLinks.join('')}</nav>`,
+    `      <p class="lede">${t.lede(runs)}</p>`,
     ...(meta.length ? ['      <ul class="meta">', ...meta.map(item => `        <li>${item}</li>`), '      </ul>'] : []),
     '    </header>',
-    ...renderSection('Mobile', 'mobile', summary.lighthouse),
-    ...renderSection('Desktop', 'desktop', summary.lighthouseDesktop),
+    ...renderSection('mobile', summary.lighthouse),
+    ...renderSection('desktop', summary.lighthouseDesktop),
+    ...renderHistory(history, commit => `https://github.com/${safeRepo}/commit/${encodeURIComponent(commit)}`, t.history),
     '    <section class="notes">',
-    '      <h2>Reading the bars</h2>',
-    '      <p>Further left is better. The line in the middle of each bar is the highest value Lighthouse still rates as good on that device, and anything past twice that value sits at the right end. The marker is the result shown: a circle is good, a square needs improvement and a triangle is poor. The band behind it spans the lowest to the highest run.</p>',
-    `      <p>${pagesMetrics.map(([, label, title]) => `${label} is ${title}`).join(', ')}.</p>`,
+    `      <h2>${t.readingTitle}</h2>`,
+    `      <p>${t.reading}</p>`,
+    `      <p>${t.terms}</p>`,
     '    </section>',
     '    <footer>',
-    '      <a href="lighthouse/summary.json">Raw summary JSON</a>',
-    `      <a href="https://github.com/${safeRepo}">LoveIt on GitHub</a>`,
-    '      <a href="https://hugoloveit.com/">Live demo</a>',
+    `      <a href="${home}lighthouse/summary.json">${t.footer.summary}</a>`,
+    ...(history.length ? [`      <a href="${home}lighthouse/history.json">${t.footer.history}</a>`] : []),
+    `      <a href="https://github.com/${safeRepo}">${t.footer.github}</a>`,
+    `      <a href="${t.demo}">${t.footer.demo}</a>`,
     '    </footer>',
     '  </main>',
     '</body>',
     '</html>',
     '',
   ].join('\n');
+}
+
+// Renders the index page of every language of the Pages site, keyed by its
+// path in the site, such as zh-cn/index.html.
+export function renderPagesIndexes(summary, options = {}) {
+  return Object.fromEntries(Object.entries(pagesLanguages).map(([language, { dir }]) => (
+    [`${dir}index.html`, renderPagesIndex(summary, { ...options, language })]
+  )));
 }

@@ -10,7 +10,8 @@ import { chromium } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { getHugo, root } from './tools.mjs';
 import { serve } from './serve.mjs';
-import { parseHugoTotal, renderMarkdown, renderPagesIndex, selectRepresentativeRun, summarizeAxe, summarizeLighthouse } from './metrics-report.mjs';
+import { localizedReport } from './lighthouse-locale.mjs';
+import { pagesLanguages, parseHugoTotal, renderMarkdown, renderPagesIndexes, selectRepresentativeRun, summarizeAxe, summarizeLighthouse } from './metrics-report.mjs';
 import { SUMMARY_SCHEMA } from './metrics-compare.mjs';
 
 const port = Number(process.env.LOVEIT_METRICS_PORT || 48138);
@@ -97,21 +98,32 @@ async function lighthouse(formFactor) {
   await run(process.execPath, [lhci, 'collect', `--config=${config}`, ...urls], { env });
   await run(process.execPath, [lhci, 'upload', `--config=${config}`], { env });
   const manifest = JSON.parse(readFileSync(path.join(outputDir, 'manifest.json'), 'utf8'));
-  return pages.filter(page => page.lighthouse).map(page => {
+  let version = null;
+  const results = [];
+  for (const page of pages.filter(item => item.lighthouse)) {
     const entries = manifest.filter(item => new URL(item.url).pathname === page.path);
     if (!entries.length) throw new Error(`No Lighthouse result for ${page.path}`);
-    const runs = entries.map(entry => ({
-      entry,
-      summary: summarizeLighthouse(JSON.parse(readFileSync(entry.jsonPath, 'utf8'))),
-    }));
+    const runs = entries.map(entry => {
+      const lhr = JSON.parse(readFileSync(entry.jsonPath, 'utf8'));
+      version = lhr.lighthouseVersion;
+      return { entry, summary: summarizeLighthouse(lhr) };
+    });
     const { selected, spread } = selectRepresentativeRun(runs.map(run => ({ ...run.summary, entry: run.entry })));
     mkdirSync(reports, { recursive: true });
     mkdirSync(pagesLighthouse, { recursive: true });
     copyFileSync(selected.entry.htmlPath, path.join(reports, `lighthouse-${page.name}-${formFactor}${attempt}.html`));
     copyFileSync(selected.entry.htmlPath, path.join(pagesLighthouse, `${page.name}-${formFactor}.html`));
+    // The same run's report in each other language of the Pages site.
+    const lhr = JSON.parse(readFileSync(selected.entry.jsonPath, 'utf8'));
+    for (const { dir, lang, locale } of Object.values(pagesLanguages).filter(item => item.locale)) {
+      const directory = path.join(pagesOut, dir, 'lighthouse');
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(path.join(directory, `${page.name}-${formFactor}.html`), await localizedReport(lhr, { locale, lang }));
+    }
     const { entry: _entry, ...result } = selected;
-    return { name: page.name, ...result, spread };
-  });
+    results.push({ name: page.name, ...result, spread });
+  }
+  return { version, results };
 }
 
 async function axe() {
@@ -161,10 +173,13 @@ try {
   // Run axe before Lighthouse so Chromium, the local server and OS caches are
   // warm before lab timings are collected.
   summary.axe = await axe();
-  summary.lighthouse = await lighthouse('mobile');
+  const mobile = await lighthouse('mobile');
+  // A Lighthouse upgrade can move scores and simulated timings by itself.
+  summary.lighthouseVersion = mobile.version;
+  summary.lighthouse = mobile.results;
   // Shown next to mobile but not compared with master: metrics-budget.json has
   // no desktop tolerances yet.
-  summary.lighthouseDesktop = await lighthouse('desktop');
+  summary.lighthouseDesktop = (await lighthouse('desktop')).results;
 } finally {
   server.close();
 }
@@ -177,10 +192,13 @@ const pagesMeta = {
   runId: process.env.GITHUB_RUN_ID || '',
   generatedAt: `${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC`,
 };
-writeFileSync(path.join(pagesOut, 'index.html'), renderPagesIndex(summary, {
+for (const [file, html] of Object.entries(renderPagesIndexes(summary, {
   ...pagesMeta,
   logo: readFileSync(path.join(root, 'images/logo/logo.svg'), 'utf8'),
-}));
+}))) {
+  mkdirSync(path.dirname(path.join(pagesOut, file)), { recursive: true });
+  writeFileSync(path.join(pagesOut, file), html);
+}
 writeFileSync(path.join(pagesLighthouse, 'summary.json'), `${JSON.stringify({
   ...summary,
   commit: pagesMeta.sha || null,
