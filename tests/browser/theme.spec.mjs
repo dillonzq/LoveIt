@@ -443,7 +443,8 @@ test('desktop: the search bar grows out of the header button and shrinks back in
   expect(Math.round(opening.start.width)).toBe(Math.round(closed.width));
   expect(opening.middle.width).toBeGreaterThan(closed.width + 10);
   expect(opening.middle.width).toBeLessThan(400);
-  await expect.poll(async () => Math.round((await bar.boundingBox()).width)).toBe(408);
+  // Rounding can match a frame before the toggle reaches its final position.
+  await expect.poll(async () => (await bar.boundingBox()).width).toBe(408);
   const open = await bar.boundingBox();
   expect(Math.round(open.y)).toBe(Math.round(closed.y));
   expect(open.x + open.width).toBeLessThan(themeSwitch.x);
@@ -2244,7 +2245,7 @@ async function structuredData(page, path) {
 test('JSON-LD is valid for home and pages with special characters and non-raster images', async ({ page }) => {
   const site = await structuredData(page, '/fuse/blog/');
   expect(site).toMatchObject({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'LoveIt', inLanguage: 'en' });
-  expect(site.image).toMatchObject({ '@type': 'ImageObject', width: 3200, height: 2048 });
+  expect(site.image).toMatchObject({ '@type': 'ImageObject', width: 1280, height: 640 });
   expect(site.thumbnailUrl).toMatch(/\/fuse\/blog\/images\/screenshot\.png$/);
   const rtlSite = await structuredData(page, '/fuse/blog/ar/');
   expect(rtlSite.thumbnailUrl).toBe('https://cdn.example.com/thumbnail.png');
@@ -2283,9 +2284,9 @@ async function socialImages(page, path) {
 test('Open Graph and Twitter Cards use the theme images and publish local ones', async ({ page, request }) => {
   const home = await socialImages(page, '/fuse/blog/');
   expect(home.og).toEqual([
-    ['og:image', expect.stringMatching(/\/fuse\/blog\/images\/Apple-Devices-Preview\.png$/)],
-    ['og:image:width', '3200'],
-    ['og:image:height', '2048'],
+    ['og:image', expect.stringMatching(/\/fuse\/blog\/images\/social-preview\.png$/)],
+    ['og:image:width', '1280'],
+    ['og:image:height', '640'],
   ]);
   expect(home).toMatchObject({ card: 'summary_large_image', twitter: home.og[0][1] });
 

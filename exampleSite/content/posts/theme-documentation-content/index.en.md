@@ -243,6 +243,7 @@ Put `":fileModTime"` first to always use the file's modification time instead.
 
 Commit dates need the Git history: when a build service clones only the latest commit,
 every page gets that commit's date. With GitHub Actions, set `fetch-depth: 0` for `actions/checkout`.
+To show the [commit link](../theme-documentation-basics/#language-menu-git) next to the date, also set `params.gitRepo`.
 {{< /admonition >}}
 
 {{< admonition tip >}}
@@ -262,7 +263,8 @@ resources:
 ```
 {{< /admonition >}}
 
-{{< admonition note "Images for Open Graph, Twitter Cards and SEO" >}}
+### Images for social sharing and structured data {#social-images}
+
 {{< version 0.4.1 changed >}}
 
 The images shown when a page is shared on social networks, and the images in its structured data,
@@ -276,7 +278,8 @@ come from the first of these that is set:
 
 Each image can be a page resource, the path of a file under `assets/` or `static/`, or a URL.
 SVG images are left out of Open Graph and Twitter Cards because social networks cannot show them.
-{{< /admonition >}}
+
+[Troubleshoot share images, Bluesky buttons and PDF links](../theme-documentation-basics/#sharing-and-files).
 
 ## 3 Content Summaries
 
@@ -358,6 +361,36 @@ echo "a long line that wraps instead of scrolling: the quick brown fox jumps ove
 ```
 
 The [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) takes the same options in its options string, such as `"lineNos=true,wrap=true"`.
+
+#### Missing copy button {#copy-code}
+
+By default, an expanded code block shows a copy button. If you see an ellipsis, select the arrow or language name in the header to expand the block.
+When a block exceeds `maxShownLines` (50 by default), it starts collapsed. All lines are still available.
+
+To try both states, set these options in your site's `hugo.toml`:
+
+```toml
+[params.page.code]
+  copy = true
+  maxShownLines = 2
+```
+
+Paste both blocks below into a post. Remove any `copy` and `maxShownLines` entries under `code` in the post's front matter first, as they override the site settings.
+
+````markdown
+```bash
+echo one
+```
+
+```bash
+echo one
+echo two
+echo three
+```
+````
+
+The first block starts open and the second starts closed. Expand the second, copy it and paste all three lines.
+If the button is still missing, include the LoveIt version, `hugo version` output, the complete fenced block and the smallest configuration that reproduces it in [Discussions](https://github.com/dillonzq/LoveIt/discussions).
 
 ### Diagrams
 

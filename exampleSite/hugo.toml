@@ -49,6 +49,13 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   pagerSize = 10
   path = "page"
 
+# Keep small text and fine lines legible in resized screenshots.
+# 缩放截图时保留小字和细线的清晰度。
+[imaging]
+  resampleFilter = "Lanczos"
+  [imaging.webp]
+    quality = 88
+
 # Menu config
 # 菜单配置
 [menu]
@@ -106,7 +113,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   description = "Hugo theme - LoveIt"
   # default images for Open Graph and Twitter Cards when a page has none (path under "static/" or "assets/", or a URL)
   # 页面没有图片时用于 Open Graph 和 Twitter Cards 的默认图片 (位于 "static/" 或 "assets/" 下的路径, 或者 URL)
-  images = ["/images/Apple-Devices-Preview.png"]
+  images = ["/images/social-preview.png"]
 
   # Author config
   # 作者配置
@@ -309,16 +316,16 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       title = ""
       # subtitle shown in home page (HTML format is supported)
       # 主页显示的网站副标题 (允许 HTML 格式)
-      subtitle = "A Clean, Elegant but Advanced Hugo Theme"
+      subtitle = "Write it. Read it. Love it."
       # whether to use typeit animation for subtitle
       # 是否为副标题显示打字机动画
       typeit = true
       # extra text shown below the subtitle, such as a quote or a short summary (HTML format is supported)
       # 副标题下方显示的额外文本, 例如引用或简短介绍 (支持 HTML 格式)
-      extra = ""
+      extra = "A Clean, Elegant and Powerful Hugo Theme"
       # whether to show the extra text in italic
       # 是否以斜体显示额外文本
-      extraItalic = true
+      extraItalic = false
       # whether to show social links
       # 是否显示社交账号
       social = true
@@ -428,7 +435,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # 内容图片 (Markdown 图片, image shortcode, 特色图片) srcset 中 WebP 副本的宽度 (像素), 从小到大;
     # 不小于图片宽度的值会合并为一个原始宽度的副本, 最大的宽度是副本宽度的上限;
     # src 使用不超过 1024 像素的最宽副本 (没有时使用最窄的副本); [] 关闭副本
-    widths = [480, 768, 1024, 1440, 1920]
+    widths = [480, 768, 1024, 1440, 2160]
     # sizes attribute of those images, which tells the browser how wide the image is shown
     # ("" uses the width of the content column of the theme)
     # 这些图片的 sizes 属性, 告诉浏览器图片显示的宽度 ("" 使用主题内容栏的宽度)
@@ -799,7 +806,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   [params.seo]
     # image URL
     # 图片 URL
-    image = "/images/Apple-Devices-Preview.png"
+    image = "/images/social-preview.png"
     # thumbnail URL
     # 缩略图 URL
     thumbnailUrl = "/images/screenshot.png"
@@ -1009,8 +1016,6 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
           gravatarEmail = ""
           avatarURL = "/images/avatar.png"
           title = ""
-          subtitle = "A Clean, Elegant but Advanced Hugo Theme"
-          typeit = true
           social = true
           disclaimer = ""
       [languages.en.params.social]
@@ -1105,8 +1110,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
           gravatarEmail = ""
           avatarURL = "/images/avatar.png"
           title = ""
-          subtitle = "一个简洁、优雅且高效的 Hugo 主题"
-          typeit = true
+          subtitle = "写下所想，读到所爱。"
+          extra = "一个简洁、优雅且高效的 Hugo 博客主题"
           social = true
           disclaimer = ""
       [languages.zh-cn.params.social]
