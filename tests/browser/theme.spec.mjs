@@ -443,7 +443,8 @@ test('desktop: the search bar grows out of the header button and shrinks back in
   expect(Math.round(opening.start.width)).toBe(Math.round(closed.width));
   expect(opening.middle.width).toBeGreaterThan(closed.width + 10);
   expect(opening.middle.width).toBeLessThan(400);
-  await expect.poll(async () => Math.round((await bar.boundingBox()).width)).toBe(408);
+  // Rounding can match a frame before the toggle reaches its final position.
+  await expect.poll(async () => (await bar.boundingBox()).width).toBe(408);
   const open = await bar.boundingBox();
   expect(Math.round(open.y)).toBe(Math.round(closed.y));
   expect(open.x + open.width).toBeLessThan(themeSwitch.x);
