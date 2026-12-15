@@ -166,10 +166,18 @@
 
 {{- /* Section, taxonomy and term lists */ -}}
 {{- else if in (slice "section" "taxonomy" "term") .Kind -}}
+    {{- /* A page without a content file gets a title Hugo generates: translate the name instead, as the list layouts do. */ -}}
+    {{- $name := "" -}}
+    {{- if eq .Kind "term" -}}
+        {{- $name = .Title | default .Data.Term -}}
+    {{- else -}}
+        {{- $key := cond (eq .Kind "section") .Section .Data.Plural -}}
+        {{- $name = and .File .Title | default (T $key) | default $key -}}
+    {{- end -}}
     {{- $schema = dict
         "@context" "https://schema.org"
         "@type" "CollectionPage"
-        "name" .Title
+        "name" $name
         "url" (or (.Scratch.Get "loveit.pagerURL") (partial "function/canonical.html" .))
     -}}
     {{- with $language.locale -}}
