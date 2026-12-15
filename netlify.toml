@@ -13,6 +13,13 @@
 [context.branch-deploy]
   command = "npm run build:preview -- --baseURL ${DEPLOY_PRIME_URL}"
 
+# Built like production, so that it has comments, but hidden from search engines.
+[context.master]
+  command = "npm run build -- --baseURL ${DEPLOY_PRIME_URL}"
+
+    [context.master.environment]
+      HUGO_PARAMS_PAGE_HIDDENFROMSEARCHENGINES = "true"
+
 [[plugins]]
   package = "netlify-plugin-hugo-cache-resources"
 
