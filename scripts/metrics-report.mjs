@@ -274,8 +274,8 @@ const pagesText = {
   en: {
     title: 'LoveIt Lighthouse reports',
     description: 'Lighthouse results for the LoveIt Hugo theme, measured on its example site.',
-    languages: 'Language',
-    lede: runs => `Each page of the example site is measured ${runs} times. The results below come from one actual run, the one closest to the median Performance score.`,
+    selectLanguage: 'Select Language',
+    lede: runs => `Each example site page is measured ${runs} times; the run closest to the median Performance score is shown.`,
     commit: link => `Commit ${link}`,
     ciRun: id => `CI run #${id}`,
     updated: time => `Updated ${time}`,
@@ -289,14 +289,14 @@ const pagesText = {
     metricNames,
     rating: { good: ' (good)', avg: ' (needs improvement)', poor: ' (poor)' },
     readingTitle: 'Reading the bars',
-    reading: 'Further left is better. The line in the middle of each bar is the highest value Lighthouse still rates as good on that device, and anything past twice that value sits at the right end. The marker is the result shown: a circle is good, a square needs improvement and a triangle is poor. The band behind it spans the lowest to the highest run.',
-    terms: `${pagesMetrics.map(([key, label]) => `${label} is ${metricNames[key]}`).join(', ')}. Agentic browsing counts the checks for AI agents that pass, out of those that apply to the page; Lighthouse gives this category no score.`,
+    reading: 'Further left is better. The middle line is the upper limit of a good rating on that device, and the right end is twice that limit or more. The marker is the result: a circle for good, a square for needs improvement, a triangle for poor. The band is the range of all runs.',
+    terms: `${pagesMetrics.map(([key, label]) => `${label}: ${metricNames[key]}`).join('; ')}. Agentic browsing: passed/applicable checks for AI agents; Lighthouse does not score this category.`,
     footer: { summary: 'Raw summary JSON', history: 'History JSON', github: 'LoveIt on GitHub', demo: 'Live demo' },
     demo: 'https://hugoloveit.com/',
     history: {
       title: 'History',
-      lede: count => `Mobile results of the last ${count} measured commits to master, oldest on the left. Hover over a chart for a commit's values and click to open the commit.`,
-      upgrades: ' A vertical line marks a Lighthouse upgrade, which can move results by itself.',
+      lede: count => `Mobile results of the last ${count} measured commits to master, oldest first. Hover for values, click to open the commit.`,
+      upgrades: ' Vertical lines mark Lighthouse upgrades, which can affect results.',
       metrics: {
         performance: { title: 'Performance score', short: 'Perf', limit: good => `good from ${good}` },
         lcp: { title: 'Largest Contentful Paint', short: 'LCP', limit: good => `good up to ${good} ms` },
@@ -312,8 +312,8 @@ const pagesText = {
   'zh-cn': {
     title: 'LoveIt Lighthouse 报告',
     description: '在 LoveIt Hugo 主题示例站点上测得的 Lighthouse 结果。',
-    languages: '语言',
-    lede: runs => `示例站点的每个页面都测量 ${runs} 次。下面的结果来自其中真实的一次，也就是性能得分最接近中位数的那一次。`,
+    selectLanguage: '选择语言',
+    lede: runs => `示例站点的每个页面测量 ${runs} 次，展示性能得分最接近中位数的一次。`,
     commit: link => `提交 ${link}`,
     ciRun: id => `CI 运行 #${id}`,
     updated: time => `更新于 ${time}`,
@@ -321,20 +321,20 @@ const pagesText = {
     scores: { performance: '性能', accessibility: '无障碍', 'best-practices': '最佳做法', seo: 'SEO', agentic: '智能体浏览' },
     fullReport: '完整报告',
     reportFor: (name, formFactor) => `：${name}，${chineseFormFactors[formFactor]}`,
-    sameScore: (score, runs) => `${runs} 次运行的性能得分都是 ${score}`,
+    sameScore: (score, runs) => `${runs} 次运行的性能得分均为 ${score}`,
     scoreRange: (range, runs) => `${runs} 次运行的性能得分为 ${range}`,
     columns: { metric: '指标', result: '结果', runs: '所有运行' },
     metricNames: chineseMetricNames,
     rating: { good: '（良好）', avg: '（需要改进）', poor: '（较差）' },
     readingTitle: '如何阅读横条',
-    reading: '越靠左越好。横条中间的竖线是 Lighthouse 在该设备上仍评为良好的最大值，超过这个值两倍的结果都显示在最右端。标记表示显示的结果：圆形为良好，方形为需要改进，三角形为较差。标记后面的色带覆盖所有运行中的最小值到最大值。',
-    terms: `${pagesMetrics.map(([key, label]) => `${label} 指${chineseMetricNames[key]}（${metricNames[key]}）`).join('，')}。智能体浏览统计面向 AI 智能体的检查中有几项通过，只计入适用于该页面的检查；Lighthouse 不给这一类别打分。`,
+    reading: '越靠左越好。中线为该设备的良好上限，最右端为上限的两倍及以上。标记为测量结果：圆形为良好，方形为需要改进，三角形为较差。色带为所有运行的范围。',
+    terms: `${pagesMetrics.map(([key, label]) => `${label}：${chineseMetricNames[key]}（${metricNames[key]}）`).join('；')}。智能体浏览：面向 AI 智能体的检查，显示通过项数/适用项数；Lighthouse 不对该类别评分。`,
     footer: { summary: '原始汇总数据（JSON）', history: '历史数据（JSON）', github: 'GitHub 上的 LoveIt', demo: '在线演示' },
     demo: 'https://hugoloveit.com/zh-cn/',
     history: {
       title: '历史趋势',
-      lede: count => `master 分支最近 ${count} 个已测量提交在移动设备上的结果，最早的在最左边。将鼠标悬停在图表上可查看某个提交的数值，点击可打开该提交。`,
-      upgrades: '竖线标出 Lighthouse 升级的位置，升级本身就可能使结果变化。',
+      lede: count => `master 分支最近 ${count} 个已测量提交的移动设备结果，由旧到新。悬停查看数值，点击打开提交。`,
+      upgrades: '竖线表示 Lighthouse 升级，可能影响结果。',
       metrics: {
         performance: { title: '性能得分', short: '性能', limit: good => `${good} 分及以上为良好` },
         lcp: { title: '最大内容绘制（LCP）', short: 'LCP', limit: good => `${good} ms 以内为良好` },
@@ -348,6 +348,10 @@ const pagesText = {
     },
   },
 };
+
+// The translation icon of the language menu, 文 and A, drawn here so the page
+// needs no icon library.
+const translateIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2v3M2 5h11M10.5 5C9.6 9 6.8 12.3 2.5 14M4.5 5c.9 3.6 3 6.6 6 8.3M12 22l5-11.5L22 22M13.7 18h6.6"/></svg>';
 
 const pagesStyle = `
     :root { color-scheme: light dark; --bg: #fff; --fg: #161209; --muted: #62626c; --line: #e4e4e8; --track: #e9e9ed; --link: #1d6f94; --good: #16794a; --avg: #a85a00; --poor: #c5302b; --s0: #1f5fd0; --s1: #a8399a; }
@@ -363,23 +367,18 @@ const pagesStyle = `
     a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 2px; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.6rem 1.5rem; }
-    header > * { grid-column: 1 / -1; }
-    header > h1 { grid-column: 1; grid-row: 1; }
-    .languages { grid-column: 2; grid-row: 1; display: flex; gap: 0.15rem; padding: 0.2rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.85rem; line-height: 1.3; white-space: nowrap; }
-    .languages > * { padding: 0.3rem 0.8rem; border-radius: 999px; }
-    .languages a { text-decoration: none; }
-    .languages a:hover { background: color-mix(in srgb, var(--track) 60%, transparent); }
-    .languages span { background: var(--track); font-weight: 600; }
-    @media (max-width: 36rem) {
-      header > h1 { grid-column: 1 / -1; grid-row: 2; }
-      .languages { grid-column: 1 / -1; justify-self: end; }
-    }
-    h1 { display: flex; align-items: center; gap: 0.75rem; font-size: clamp(1.5rem, 4.5vw, 2.1rem); line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+    header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.6rem; }
+    header > :not(h1, .language) { grid-column: 1 / -1; }
+    .language { position: relative; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-right: -0.4rem; }
+    .language:hover { color: var(--link); }
+    .language:has(:focus-visible) { outline: 2px solid var(--link); border-radius: 2px; }
+    .language svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .language select { position: absolute; inset: 0; width: 100%; height: 100%; font: inherit; opacity: 0; cursor: pointer; }
+    h1 { display: flex; align-items: center; gap: 0.75rem; font-size: clamp(1.35rem, 4.5vw, 2.1rem); line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
     h1 img { width: 1.35em; height: 1.35em; flex: none; }
-    .lede { max-width: 44rem; color: var(--muted); text-wrap: pretty; }
+    .lede { color: var(--muted); }
     .meta { display: flex; flex-wrap: wrap; gap: 0.2rem 1.5rem; padding: 0; margin: 0; list-style: none; font-size: 0.9rem; color: var(--muted); }
-    h2 { margin: clamp(2rem, 5vw, 3rem) 0 0.9rem; font-size: 1.3rem; line-height: 1.3; }
+    h2 { margin: clamp(2rem, 5vw, 3rem) 0 0.9rem; font-size: clamp(1.2rem, 3vw, 1.3rem); line-height: 1.3; }
     .pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.25rem; }
     .page { padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--line); border-radius: 0.6rem; }
     .page-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.1rem 1rem; }
@@ -458,7 +457,7 @@ const pagesStyle = `
     .log :is(th, td):is(th, td) { width: auto; padding: 0.35rem 0.6rem; }
     .log thead :is(th, td) { border-top: 0; }
     .log td.num { font-weight: 400; }
-    .notes { display: grid; gap: 0.5rem; max-width: 44rem; margin-top: clamp(2rem, 5vw, 3rem); font-size: 0.9rem; color: var(--muted); }
+    .notes { display: grid; gap: 0.5rem; margin-top: clamp(2rem, 5vw, 3rem); font-size: 0.9rem; color: var(--muted); }
     .notes h2 { margin: 0; font-size: 1rem; color: var(--fg); }
     footer { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; margin-top: 2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: 0.9rem; }
 `;
@@ -615,10 +614,8 @@ export function renderPagesIndex(summary, { repository = 'dillonzq/LoveIt', sha 
   if (summary.build?.hugo) meta.push(`Hugo <code>${escapeHtml(summary.build.hugo)}</code>`);
   if (generatedAt) meta.push(t.updated(escapeHtml(generatedAt)));
   // Each language by its own name, in its own language.
-  const languageLinks = Object.entries(pagesLanguages).map(([key, { dir, lang, label }]) => (
-    key === language
-      ? `<span aria-current="page" lang="${lang}">${label}</span>`
-      : `<a href="${home}${dir}index.html" hreflang="${lang}" lang="${lang}">${label}</a>`
+  const languageOptions = Object.entries(pagesLanguages).map(([key, { dir, lang, label }]) => (
+    `<option value="${home}${dir}index.html" lang="${lang}"${key === language ? ' selected' : ''}>${label}</option>`
   ));
 
   const renderScore = (label, value, text) => {
@@ -722,7 +719,9 @@ export function renderPagesIndex(summary, { repository = 'dillonzq/LoveIt', sha 
     '  <main>',
     '    <header>',
     `      <h1>${logoUri ? `<img src="${logoUri}" alt="" width="46" height="46">` : ''}${t.title}</h1>`,
-    `      <nav class="languages" aria-label="${t.languages}">${languageLinks.join('')}</nav>`,
+    // Like the theme's language menu: a native list, invisible over the icon. The
+    // reset keeps this page's language selected for a reader who comes back.
+    `      <form class="language">${translateIcon}<select title="${t.selectLanguage}" autocomplete="off" onchange="location = this.value; this.form.reset()">${languageOptions.join('')}</select></form>`,
     `      <p class="lede">${t.lede(runs)}</p>`,
     ...(meta.length ? ['      <ul class="meta">', ...meta.map(item => `        <li>${item}</li>`), '      </ul>'] : []),
     '    </header>',
