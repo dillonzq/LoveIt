@@ -220,7 +220,7 @@ test('the Pages index draws the history of earlier commits', () => {
   assert.match(html, /good up to 2500 ms/);
   // One marker per chart, between the last commit without a version and the first with one.
   assert.equal(html.match(/class="upgrade" d="M50 0V100"/g).length, 4);
-  assert.match(html, /A vertical line marks a Lighthouse upgrade/);
+  assert.match(html, /Vertical lines mark Lighthouse upgrades/);
   assert.match(html, new RegExp(`href="https://github\\.com/dillonzq/LoveIt/commit/${'4'.padStart(40, '0')}" tabindex="-1" data-tip="2026-12-05  0000000&#10;home 2600 ms`));
   assert.match(html, /<th scope="row"><a href="[^"]+"><code>0000000<\/code><\/a><\/th><td>13\.8\.0<\/td><td class="num">97<\/td><td class="num">2600 ms<\/td><td class="num">0 ms<\/td><td class="num">100 KiB<\/td>/);
   assert.doesNotMatch(html, /<b>(?!\d)|NaN|undefined/);
@@ -269,11 +269,11 @@ test('the Pages index has a Simplified Chinese version under zh-cn/, like the ex
   assert.equal(indexes['index.html'], renderPagesIndex(summary, options));
   const { 'index.html': english, 'zh-cn/index.html': chinese } = indexes;
 
-  // Each page links to the other, which it names in that language.
+  // Each page lists both languages, each by its own name, with its own selected.
   assert.match(english, /<html lang="en">/);
-  assert.match(english, /<nav class="languages" aria-label="Language"><span aria-current="page" lang="en">English<\/span><a href="zh-cn\/index\.html" hreflang="zh-CN" lang="zh-CN">简体中文<\/a><\/nav>/);
+  assert.match(english, /<form class="language"><svg [^>]+><path [^>]+><\/svg><select title="Select Language" autocomplete="off" onchange="location = this\.value; this\.form\.reset\(\)"><option value="index\.html" lang="en" selected>English<\/option><option value="zh-cn\/index\.html" lang="zh-CN">简体中文<\/option><\/select><\/form>/);
   assert.match(chinese, /<html lang="zh-CN">/);
-  assert.match(chinese, /<nav class="languages" aria-label="语言"><a href="\.\.\/index\.html" hreflang="en" lang="en">English<\/a><span aria-current="page" lang="zh-CN">简体中文<\/span><\/nav>/);
+  assert.match(chinese, /<form class="language"><svg [^>]+><path [^>]+><\/svg><select title="选择语言" autocomplete="off" onchange="location = this\.value; this\.form\.reset\(\)"><option value="\.\.\/index\.html" lang="en">English<\/option><option value="\.\.\/zh-cn\/index\.html" lang="zh-CN" selected>简体中文<\/option><\/select><\/form>/);
   // The Chinese page opens its own copy of the reports, and the JSON files
   // that both languages share at the root.
   assert.match(chinese, /<a href="lighthouse\/home-mobile\.html">完整报告<span class="sr">：home，移动设备<\/span><\/a>/);
@@ -293,11 +293,11 @@ test('the Pages index has a Simplified Chinese version under zh-cn/, like the ex
   assert.match(chinese, /<abbr title="首次内容绘制">FCP<\/abbr><\/th><td class="num good">750 ms<span class="sr">（良好）<\/span>/);
   assert.match(chinese, /<abbr title="首次内容绘制">FCP<\/abbr><\/th><td class="num poor">2000 ms<span class="sr">（较差）<\/span>/);
   assert.match(chinese, /<h2 id="history">历史趋势<\/h2>/);
-  assert.match(chinese, /最近 2 个已测量提交.*竖线标出 Lighthouse 升级的位置/);
+  assert.match(chinese, /最近 2 个已测量提交.*竖线表示 Lighthouse 升级/);
   assert.match(chinese, /<h3>最大内容绘制（LCP）<\/h3>/);
   assert.match(chinese, />2500 ms 以内为良好</);
   assert.match(chinese, /<th scope="col">日期<\/th><th scope="col">提交<\/th><th scope="col">Lighthouse<\/th><th scope="col" class="num">性能<\/th>/);
-  assert.match(chinese, /FCP 指首次内容绘制（First Contentful Paint）/);
+  assert.match(chinese, /FCP：首次内容绘制（First Contentful Paint）/);
 
   // Nothing a reader sees is left in English, apart from names and units.
   const allowed = new Set([
