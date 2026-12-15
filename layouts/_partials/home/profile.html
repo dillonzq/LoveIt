@@ -8,7 +8,7 @@
         {{- /* The avatar is 6rem wide above the posts, else 8rem: copies for 1x, 2x and 3x screens. */ -}}
         {{- $sizes := cond (ne .Site.Params.home.posts.enable false) "6rem" "8rem" -}}
         {{- $widths := cond (eq $sizes "6rem") (slice 96 192 288) (slice 128 256 384) -}}
-        {{- $alt := $profile.title | default .Site.Title | plainify | htmlUnescape -}}
+        {{- $alt := $profile.title | default .Site.Title | plainify | htmlUnescape | strings.TrimSpace -}}
         {{- $image := dict "Src" $avatar "Alt" $alt "Resources" .Resources "Eager" true "Sizes" $sizes "Widths" $widths -}}
         <div class="home-avatar">
             {{- $menus := $.Site.Menus.main | default slice -}}
