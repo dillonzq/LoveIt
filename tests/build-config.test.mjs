@@ -13,7 +13,7 @@ test('the example site switches language and image settings at separate Hugo ver
   assert.deepEqual(overlays('1.0.0'), []);
 });
 
-test('Netlify previews use staging and only pull requests include drafts', () => {
+test('Netlify builds master like production, hidden from search engines, and other previews in staging', () => {
   const netlify = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
   const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const commands = Object.fromEntries([...netlify.matchAll(/\[context\.([\w-]+)\]\s+command\s*=\s*"([^"]+)"/g)]
@@ -21,6 +21,8 @@ test('Netlify previews use staging and only pull requests include drafts', () =>
 
   assert.equal(commands.production, 'npm run build -- --baseURL ${URL}');
   assert.equal(commands['deploy-preview'], 'npm run build:preview -- --baseURL ${DEPLOY_PRIME_URL} --buildDrafts');
+  assert.equal(commands.master, 'npm run build -- --baseURL ${DEPLOY_PRIME_URL}');
+  assert.match(netlify, /\[context\.master\.environment\]\s+HUGO_PARAMS_PAGE_HIDDENFROMSEARCHENGINES = "true"/);
   assert.equal(commands['branch-deploy'], 'npm run build:preview -- --baseURL ${DEPLOY_PRIME_URL}');
   assert.match(scripts.build, /--environment production\b/);
   assert.match(scripts.build, /--panicOnWarning\b/);

@@ -57,6 +57,8 @@ This file starts at 0.4.0. Older releases are described on the
   post, beside the date of its last update, instead of in the post meta. A
   view counts when the reader gets near the comments, not when the page opens,
   so the numbers grow more slowly, above all on long posts.
+- The repository locks Hugo 0.172.3 (standard edition) for development and CI;
+  the minimum supported version is unchanged.
 
 ### Removed
 
