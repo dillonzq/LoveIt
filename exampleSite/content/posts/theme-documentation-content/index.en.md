@@ -278,7 +278,7 @@ A post links its Markdown as a `MediaObject` when the site has an [output format
 A page that is no post is a `WebPage`; `schemaType` in the front matter chooses another type, such as `AboutPage`, `ContactPage` or `ProfilePage`.
 A `ProfilePage` is about the site author.
 
-`schema` in the front matter adds nodes to the graph. The first one is the main entity of a page that is no post.
+`schema` in the front matter adds nodes to the graph. On a page that is no post, the first one is the main entity of the page, unless the page has one already: a `ProfilePage` is about the site author, and a list has its `ItemList`.
 A node without `@id` gets the URL of the page with `#schema-1`, `#schema-2` and so on. Write the `@id` of the site author, the root URL of the site with `#person`, to name it:
 
 ```toml

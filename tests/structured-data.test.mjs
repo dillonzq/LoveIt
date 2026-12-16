@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -189,5 +190,43 @@ test('a "schema" map in the front matter warns, because Hugo writes its keys in 
     assert.equal(graph(readFileSync(path.join(site, 'public/app/index.html'), 'utf8')).length, 4);
   } finally {
     rmSync(site, { recursive: true, force: true });
+  }
+});
+
+test('the image of the site author: the avatar of the author, else the home profile as it shows it', async () => {
+  const { binary } = await getHugo();
+  const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-structured-data-'));
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>';
+  const personImage = (site, file = 'index.html') => graph(readFileSync(path.join(site, 'public', file), 'utf8'))[0].image;
+  const run = (site, args = ['--panicOnWarning']) => {
+    const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', ...args], { cwd: site, env: toolEnv, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  try {
+    // Gravatar comes before avatarURL, as in the profile.
+    const gravatar = path.join(temporary, 'gravatar');
+    build(gravatar, { 'posts/first.md': 'title: First\n' }, ['[params.home.profile]', 'avatarURL = "https://cdn.example.com/me.jpg"', 'gravatarEmail = "me@example.org"']);
+    run(gravatar);
+    assert.equal(personImage(gravatar), `https://www.gravatar.com/avatar/${createHash('md5').update('me@example.org').digest('hex')}?s=240&d=mp`);
+
+    // avatarURL may name a resource of the home page bundle.
+    const bundle = path.join(temporary, 'bundle');
+    build(bundle, { '_index.md': 'resources:\n  - src: face.svg\n    name: profile-avatar\n' }, ['[params.home.profile]', 'avatarURL = "profile-avatar"']);
+    writeFileSync(path.join(bundle, 'content/face.svg'), svg);
+    run(bundle);
+    assert.deepEqual(personImage(bundle), { '@type': 'ImageObject', url: `${base}face.svg` });
+
+    // The avatar of a post replaces the image of the site author, size included.
+    const own = path.join(temporary, 'own');
+    build(own, { 'posts/own/index.md': 'title: Own\nauthorAvatar: face.svg\n' }, ['avatar = "images/avatar.png"']);
+    mkdirSync(path.join(own, 'assets/images'), { recursive: true });
+    copyFileSync(path.join(root, 'exampleSite/assets/images/avatar.png'), path.join(own, 'assets/images/avatar.png'));
+    writeFileSync(path.join(own, 'content/posts/own/face.svg'), svg);
+    // authorAvatar is deprecated and warns.
+    run(own, []);
+    assert.deepEqual(personImage(own), { '@type': 'ImageObject', url: `${base}images/avatar.png`, width: 528, height: 560 });
+    assert.deepEqual(personImage(own, 'posts/own/index.html'), { '@type': 'ImageObject', url: `${base}posts/own/face.svg` });
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
   }
 });

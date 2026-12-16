@@ -42,13 +42,18 @@
 {{- with partialCached "function/author-person.html" (dict "Site" .Site "Key" "") .Site.Language.Lang "" -}}
     {{- $person := . -}}
     {{- $siteID = index . "@id" -}}
-    {{- $profile := $.Site.Params.home.profile | default dict -}}
-    {{- $avatar := $.Site.Params.Author.avatar | default $profile.avatarURL -}}
-    {{- if not $avatar | and $profile.gravatarEmail -}}
-        {{- $avatar = md5 $profile.gravatarEmail | printf "https://www.gravatar.com/avatar/%v?s=240&d=mp" -}}
+    {{- with $.Site.Params.Author.avatar -}}
+        {{- $siteImage = dict "Path" . | partial "function/schema-image.html" -}}
+    {{- else -}}
+        {{- /* The avatar of the home profile, as the profile shows it: Gravatar first, a resource of the home page bundle too. */ -}}
+        {{- $profile := $.Site.Params.home.profile | default dict -}}
+        {{- $avatar := $profile.avatarURL -}}
+        {{- with $profile.gravatarEmail -}}
+            {{- $avatar = md5 . | printf "https://www.gravatar.com/avatar/%v?s=240&d=mp" -}}
+        {{- end -}}
+        {{- $siteImage = dict "Path" $avatar "Resources" $home.Resources | partial "function/schema-image.html" -}}
     {{- end -}}
-    {{- with dict "Path" $avatar | partial "function/schema-image.html" -}}
-        {{- $siteImage = . -}}
+    {{- with $siteImage -}}
         {{- $person = merge $person (dict "image" .) -}}
     {{- end -}}
     {{- $people = merge $people (dict $siteID $person) -}}
@@ -267,7 +272,15 @@
             {{- if not (in $order .) -}}
                 {{- $order = $order | append . -}}
             {{- end -}}
-            {{- $people = merge $people (dict . $author) -}}
+            {{- /* Replace the Person, not merge into it: merge would keep the size of another image. */ -}}
+            {{- $id := . -}}
+            {{- $others := dict -}}
+            {{- range $key, $value := $people -}}
+                {{- if ne $key $id -}}
+                    {{- $others = merge $others (dict $key $value) -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $people = merge $others (dict $id $author) -}}
             {{- $bylines = $bylines | append (dict "@id" .) -}}
         {{- else -}}
             {{- $bylines = $bylines | append $author -}}

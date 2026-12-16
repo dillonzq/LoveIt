@@ -274,7 +274,7 @@ resources:
 非文章页面是 `WebPage`; 前置参数中的 `schemaType` 可以选择其他类型, 例如 `AboutPage`, `ContactPage` 或 `ProfilePage`.
 `ProfilePage` 的主体是网站作者.
 
-前置参数中的 `schema` 向 graph 添加节点. 对非文章页面, 第一个节点是页面的主体 (`mainEntity`).
+前置参数中的 `schema` 向 graph 添加节点. 对非文章页面, 第一个节点是页面的主体 (`mainEntity`), 除非页面已有主体: `ProfilePage` 的主体是网站作者, 列表页面的主体是其 `ItemList`.
 没有 `@id` 的节点会得到页面 URL 加上 `#schema-1`, `#schema-2` 等. 网站作者的 `@id` 是网站根 URL 加上 `#person`, 可以用它引用作者:
 
 ```toml
