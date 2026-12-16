@@ -34,7 +34,7 @@ math:
 [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass) is necessary for `style` shortcode, because the style content is compiled with it. The extended edition of Hugo alone is not enough, see [Theme Documentation - Basics](../theme-documentation-basics).
 {{< /admonition >}}
 
-`style` is a shortcode to insert custom style in your post.
+`style` is a shortcode to insert custom style in your page.
 
 The `style` shortcode has two positional parameters.
 
@@ -352,7 +352,7 @@ The full documentation is provided in [Theme Documentation - typeit Shortcode](.
 
 {{< version 0.2.8 >}}
 
-`script` is a shortcode to insert custom **:(fab fa-js): Javascript** in your post.
+`script` is a shortcode to insert custom **:(fab fa-js): Javascript** in your page.
 
 {{< admonition >}}
 The script content can be guaranteed to be executed in order after all third-party libraries are loaded. So you are free to use third-party libraries.
@@ -376,7 +376,7 @@ console.log('Hello LoveIt!');
 
 {{< version 0.2.11 >}}
 
-`raw` is a shortcode to insert raw **:(fab fa-html5): HTML** content in your post.
+`raw` is a shortcode to insert raw **:(fab fa-html5): HTML** content in your page.
 This is useful when you want to include some Markdown content to **avoid being rendered or escaped** by Hugo.
 
 Example `raw` input:

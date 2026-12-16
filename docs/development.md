@@ -103,7 +103,7 @@ When Pagefind is enabled, the build generates its index after Hugo completes.
 `/_pagefind/`. It must be a local directory relative to the site's base URL.
 The loader and result URLs account for deployment under a subpath. Pagefind
 indexes regular page content and honors `hiddenFromSearch`, including site-wide
-defaults and explicit page overrides. Navigation, comments and article metadata
+defaults and explicit page overrides. Navigation, comments and post metadata
 are excluded.
 
 `hugo server` does not run the Pagefind post-build step. For Pagefind preview,
@@ -326,10 +326,10 @@ npm run metrics:compare -- --baseline path/to/master/summary.json
 `npm run metrics` builds the example site into `build/metrics/site` twice, from
 empty caches and again with them warm, and records the build time Hugo reports.
 It then serves the output locally with brotli (gzip for clients without it),
-runs `@axe-core/playwright` on the home page, an article, the post list,
+runs `@axe-core/playwright` on the home page, a post, the post list,
 the 404 page and the open search dropdown (also warming up Chromium and the
 local server), and runs Lighthouse CI
-(`lighthouserc.json`, seven runs) on the home page and an article twice: with
+(`lighthouserc.json`, seven runs) on the home page and a post twice: with
 Lighthouse's mobile defaults and with its desktop preset
 (`build/metrics/lighthouse-desktop`). It also records the size of
 `assets/lib`. `build/metrics/summary.md` and `summary.json` hold the results;

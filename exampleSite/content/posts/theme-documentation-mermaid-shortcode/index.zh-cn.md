@@ -23,11 +23,11 @@ hiddenFromHomePage: true
 
 <!--more-->
 
-[mermaid](https://mermaid.js.org/) 是一个可以帮助你在文章中绘制图表和流程图的库, 类似 Markdown 的语法.
+[mermaid](https://mermaid.js.org/) 是一个可以帮助你在页面中绘制图表和流程图的库, 类似 Markdown 的语法.
 
 只需将你的 mermaid 代码插入 `mermaid` shortcode 中即可.
 
-语言为 `mermaid` 的围栏代码块也会被渲染为图表. 该功能由[网站配置](../theme-documentation-basics#site-configuration)中的 `[params.page.code.render] mermaid` 控制 (默认开启), 也可以在[前置参数](../theme-documentation-content#front-matter)中通过 `code.render.mermaid` 针对单篇文章覆盖.
+语言为 `mermaid` 的围栏代码块也会被渲染为图表. 该功能由[网站配置](../theme-documentation-basics#site-configuration)中的 `[params.page.code.render] mermaid` 控制 (默认开启), 也可以在[前置参数](../theme-documentation-content#front-matter)中通过 `code.render.mermaid` 针对单个页面覆盖.
 
 ````markdown
 ```mermaid
@@ -38,7 +38,7 @@ graph LR;
 
 ## 渲染器 {#renderer}
 
-{{< version 0.4.2 >}} 图表默认使用 [Pele](https://pele.run) 渲染. 在[网站配置](../theme-documentation-basics#site-configuration)的 `[params.page.mermaid]` 中设置 `renderer`, 或者在文章[前置参数](../theme-documentation-content#front-matter)中设置 `mermaid.renderer`, 可以选择渲染器:
+{{< version 0.4.2 >}} 图表默认使用 [Pele](https://pele.run) 渲染. 在[网站配置](../theme-documentation-basics#site-configuration)的 `[params.page.mermaid]` 中设置 `renderer`, 或者在页面的[前置参数](../theme-documentation-content#front-matter)中设置 `mermaid.renderer`, 可以选择渲染器:
 
 * `"pele"`: Pele 是一个轻量的 Mermaid 语法渲染器. 它加载的 JavaScript 比 Mermaid 少得多, 渲染更快, 会为窄屏重新布局图表, 并在图表缩小以适应宽度时提供缩放按钮. 它的颜色跟随浅色和深色主题, 切换主题时无需重新渲染图表.
 * `"mermaid"`: [Mermaid](https://mermaid.js.org/) 库.

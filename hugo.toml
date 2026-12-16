@@ -107,30 +107,30 @@
     # 许可协议信息 (支持 HTML 格式)
     license= ""
 
-  # Section (all posts) page config
-  # Section (所有文章) 页面配置
+  # Section page config
+  # Section 页面配置
   [params.section]
-    # special amount of posts in each section page
-    # section 页面每页显示文章数量
+    # number of pages listed on each section page
+    # section 页面每页列出的页面数量
     paginate = 20
     # date format (month and day)
     # 日期格式 (月和日)
     dateFormat = "01-02"
-    # amount of RSS pages
-    # RSS 文章数目
+    # number of RSS items
+    # RSS 条目数量
     rss = 10
 
   # List (category or tag) page config
   # List (目录或标签) 页面配置
   [params.list]
-    # special amount of posts in each list page
-    # list 页面每页显示文章数量
+    # number of pages listed on each list page
+    # list 页面每页列出的页面数量
     paginate = 20
     # date format (month and day)
     # 日期格式 (月和日)
     dateFormat = "01-02"
-    # amount of RSS pages
-    # RSS 文章数目
+    # number of RSS items
+    # RSS 条目数量
     rss = 10
 
   # App icon config
@@ -182,7 +182,7 @@
     # 搜索引擎的类型 ["fuse", "algolia", "pagefind"] ("lunr" 已弃用)
     type = "fuse"
     # max index length of the chunked content
-    # 文章内容最长索引长度
+    # 页面内容最长索引长度
     contentLength = 4000
     # placeholder of the search bar
     # 搜索框的占位提示语
@@ -220,26 +220,26 @@
       basePath = "/_pagefind/"
 
   # Home page config
-  # 主页信息设置
+  # 首页信息设置
   [params.home]
-    # amount of RSS pages
-    # RSS 文章数目
+    # number of RSS items
+    # RSS 条目数量
     rss = 10
     # Home page profile
-    # 主页个人信息
+    # 首页个人信息
     [params.home.profile]
       enable = true
       # Gravatar Email for preferred avatar in home page
-      # Gravatar 邮箱，用于优先在主页显示的头像
+      # Gravatar 邮箱，用于优先在首页显示的头像
       gravatarEmail = ""
       # URL of avatar shown in home page
-      # 主页显示头像的 URL
+      # 首页显示头像的 URL
       avatarURL = ""
       # title shown in home page (HTML format is supported)
-      # 主页显示的网站标题 (支持 HTML 格式)
+      # 首页显示的网站标题 (支持 HTML 格式)
       title = ""
       # subtitle shown in home page (HTML format is supported)
-      # 主页显示的网站副标题 (允许 HTML 格式)
+      # 首页显示的网站副标题 (允许 HTML 格式)
       subtitle = "This is my cool site"
       # whether to use typeit animation for subtitle
       # 是否为副标题显示打字机动画
@@ -257,14 +257,14 @@
       # 免责声明 (支持 HTML 格式)
       disclaimer = ""
     # Home page posts
-    # 主页文章列表
+    # 首页文章列表
     [params.home.posts]
       enable = true
-      # special amount of posts in each home posts page
-      # 主页每页显示文章数量
+      # number of posts listed on each home page
+      # 首页每页显示文章数量
       paginate = 6
   # Social config in home page
-  # 主页的社交信息设置
+  # 首页的社交信息设置
   [params.social]
     GitHub = ""
     Linkedin = ""
@@ -366,16 +366,16 @@
     sizes = ""
 
   # Page global config
-  # 文章页面全局配置
+  # 页面全局配置
   [params.page]
-    # whether to hide a page from home page
-    # 是否在主页隐藏一篇文章
+    # whether to hide a post from the home page
+    # 是否在首页隐藏一篇文章
     hiddenFromHomePage = false
     # whether to hide a page from search results
-    # 是否在搜索结果中隐藏一篇文章
+    # 是否在搜索结果中隐藏一个页面
     hiddenFromSearch = false
     # whether to ask search engines not to index a page and leave it out of the sitemap
-    # 是否要求搜索引擎不收录一篇文章并将其从站点地图中排除
+    # 是否要求搜索引擎不收录一个页面并将其从站点地图中排除
     hiddenFromSearchEngines = false
     # whether to enable twemoji
     # 是否使用 twemoji
@@ -545,8 +545,8 @@
       # Disqus comment config (https://disqus.com/)
       # Disqus 评论系统设置 (https://disqus.com/)
       [params.page.comment.disqus]
-        # Disqus shortname to use Disqus in posts
-        # Disqus 的 shortname，用来在文章中启用 Disqus 评论系统
+        # Disqus shortname to use Disqus on pages
+        # Disqus 的 shortname，用来在页面中启用 Disqus 评论系统
         shortname = ""
       # Gitalk comment config (https://github.com/gitalk/gitalk)
       # Gitalk 评论系统设置 (https://github.com/gitalk/gitalk)

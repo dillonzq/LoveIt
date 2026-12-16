@@ -2,7 +2,7 @@
 title: "关于 LoveIt"
 date: 2019-08-02T11:04:49+08:00
 draft: false
-description: "写下所想，读到所爱。LoveIt 是一个简洁、优雅且高效的 Hugo 博客主题。"
+description: "写下所想，读到所爱。LoveIt 是一个简洁、优雅且高效的 Hugo 主题。"
 
 lightgallery: true
 
@@ -14,7 +14,7 @@ math:
 {{< image src="/images/loveit-animated.svg" alt="LoveIt 主题 | Hugo" width="560" height="174" linked=false >}}
 
 **写下所想，读到所爱。**<br>
-一个简洁、优雅且高效的 [Hugo](https://gohugo.io/) 博客主题
+一个简洁、优雅且高效的 [Hugo](https://gohugo.io/) 主题
 
 [![Release](https://img.shields.io/github/v/release/dillonzq/LoveIt?style=flat&logo=github&logoColor=white&labelColor=334155&label=Release&color=2563eb)](https://github.com/dillonzq/LoveIt/releases)
 [![Hugo](https://img.shields.io/badge/Hugo-0.146.0%2B-db2777?style=flat&logo=hugo&logoColor=white&labelColor=334155)](https://gohugo.io/)
@@ -35,7 +35,7 @@ math:
 * **技术写作**。直接在 Markdown 中写代码、列公式、画流程图，读者还能一键复制代码。
 * **阅读舒适**。清晰的标题层级和恰当的留白，让文章在手机和桌面上都易读。支持深色模式和代码高亮，目录随阅读进度自动展开。
 * **性能优先**。响应式图片和按需加载的脚本让页面打开更快。
-* **面向 AI**。支持多语言 [`llms.txt`](https://llmstxt.org/) 和 Markdown 输出，方便 AI 智能体查找和阅读文章。
+* **面向 AI**。支持多语言 [`llms.txt`](https://llmstxt.org/) 和 Markdown 输出，方便 AI 智能体查找和阅读内容。
 * **易于扩展**。在自己的网站中自定义样式、覆盖模板或添加短代码，无需修改主题源码。
 
 ## 特性
@@ -58,7 +58,7 @@ math:
 * :(fas fa-project-diagram): 使用 [Pele](https://github.com/obsidianmd/pele) 或 [Mermaid](https://github.com/mermaid-js/mermaid) 绘制**流程图和时序图**
 * :(fas fa-chart-pie): 使用 [ECharts](https://echarts.apache.org/) 创建**交互式图表**
 * :(far fa-images): 使用 [lightGallery](https://github.com/sachinchoolur/lightgallery) 展示**图片画廊**
-* :(far fa-list-alt): 随阅读进度自动展开的**文章目录**
+* :(far fa-list-alt): 随阅读进度自动展开的**目录**
 * :(fas fa-search): **站内搜索**支持 [Fuse.js](https://fusejs.io/)、[Algolia](https://www.algolia.com/) 或 [Pagefind](https://pagefind.app/)
 
 ### 性能与规范
@@ -68,7 +68,7 @@ math:
   * 文章页 [![文章页移动端性能评分][score-post-mobile]](https://metrics.hugoloveit.com/zh-cn/lighthouse/post-mobile.html) · [![文章页桌面端性能评分][score-post-desktop]](https://metrics.hugoloveit.com/zh-cn/lighthouse/post-desktop.html)
 * :(fas fa-cloud-download-alt): 支持**响应式图片**、WebP 和浏览器原生懒加载，预留图片空间以减少布局偏移。
 * :(fas fa-tachometer-alt): 第三方库默认从**本站**加载，也内置支持切换 **CDN**。
-* :(fas fa-universal-access): **无障碍浏览**。可用键盘跳到正文、搜索文章和复制代码，也可跟随系统设置减少动画。
+* :(fas fa-universal-access): **无障碍浏览**。可用键盘跳到正文、搜索内容和复制代码，也可跟随系统设置减少动画。
 * :(fas fa-shield-halved): 支持配置[内容安全策略（CSP）](../theme-documentation-basics/#csp)和子资源完整性校验（SRI）。
 * :(fas fa-list-check): [完整报告](https://metrics.hugoloveit.com/zh-cn/)还展示无障碍、最佳做法和 SEO 评分，以及智能体浏览通过了多少项检查。
 
@@ -79,9 +79,9 @@ math:
 
 ### AI 与 SEO
 
-* :(fas fa-robot): 支持为每种语言生成 [`llms.txt`](https://llmstxt.org/)，按栏目列出文章，方便 AI 智能体查找内容。[查看示例](../llms.txt)
-* :(fas fa-file-lines): 启用 [Markdown 输出](../theme-documentation-basics/#llms-txt) 后，AI 智能体可直接读取[文章正文](../theme-documentation-basics/index.md)。
-* :(fab fa-searchengin): 通过 **JSON-LD 结构化数据**、规范链接和 `hreflang` 帮助搜索引擎识别文章及其不同语言版本。
+* :(fas fa-robot): 支持为每种语言生成 [`llms.txt`](https://llmstxt.org/)，按栏目列出页面，方便 AI 智能体查找内容。[查看示例](../llms.txt)
+* :(fas fa-file-lines): 启用 [Markdown 输出](../theme-documentation-basics/#llms-txt) 后，AI 智能体可直接读取[页面正文](../theme-documentation-basics/index.md)。
+* :(fab fa-searchengin): 通过 **JSON-LD 结构化数据**、规范链接和 `hreflang` 帮助搜索引擎识别页面及其不同语言版本。
 * :(fas fa-share-nodes): 支持 **Open Graph** 和 **Twitter Cards**，分享链接时可预览标题、摘要和封面。
 * :(fas fa-sitemap): 支持 Google、Bing、Yandex 和百度的**网站验证**。
 

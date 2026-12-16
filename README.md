@@ -38,9 +38,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 
 ## Quick Start
 
-Install [Hugo](https://gohugo.io/installation/) 0.146.0 or later, [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads),
-and [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) if you [customize the styles](https://hugoloveit.com/theme-documentation-basics/#style-customization) or use the [`style` shortcode](https://hugoloveit.com/theme-documentation-extended-shortcodes/#1-style).
-Then create a site that uses the latest release of LoveIt as a [Hugo Module](https://gohugo.io/hugo-modules/):
+Install [Hugo](https://gohugo.io/installation/) 0.146.0 or later, then create a site with LoveIt as a [Hugo Module](https://gohugo.io/hugo-modules/):
 
 ```bash
 hugo new site my_website
@@ -49,7 +47,7 @@ hugo mod init github.com/username/my_website
 hugo mod get github.com/dillonzq/LoveIt
 ```
 
-Add `theme = "github.com/dillonzq/LoveIt"` at the top level of `hugo.toml`. Then create your first post and preview it as a draft.
+Add `theme = "github.com/dillonzq/LoveIt"` at the top level of `hugo.toml`. Then create your first post and preview it:
 
 ```bash
 hugo new posts/hello.md
@@ -58,8 +56,7 @@ hugo server -D
 
 Open [http://localhost:1313/](http://localhost:1313/) and edit `content/posts/hello.md`. The preview updates when you save the file.
 
-To install the theme as a Git submodule or a `.zip` file instead, and to configure it,
-see the [installation guide](https://hugoloveit.com/theme-documentation-basics/#2-installation).
+Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods and configuration, see the [installation guide](https://hugoloveit.com/theme-documentation-basics/#2-installation).
 
 ## Features
 
@@ -87,8 +84,8 @@ see the [installation guide](https://hugoloveit.com/theme-documentation-basics/#
 ### Performance and Standards
 
 * LoveIt is optimized for **performance** on mobile and desktop. See the demo site’s [Lighthouse performance scores](https://metrics.hugoloveit.com/).
-  * Home page [![Home page performance on mobile][score-home-mobile]](https://metrics.hugoloveit.com/lighthouse/home-mobile.html) · [![Home page performance on desktop][score-home-desktop]](https://metrics.hugoloveit.com/lighthouse/home-desktop.html)
-  * Article [![Article performance on mobile][score-post-mobile]](https://metrics.hugoloveit.com/lighthouse/post-mobile.html) · [![Article performance on desktop][score-post-desktop]](https://metrics.hugoloveit.com/lighthouse/post-desktop.html)
+  * Home [![Home page performance on mobile][score-home-mobile]](https://metrics.hugoloveit.com/lighthouse/home-mobile.html) · [![Home page performance on desktop][score-home-desktop]](https://metrics.hugoloveit.com/lighthouse/home-desktop.html)
+  * Post [![Post performance on mobile][score-post-mobile]](https://metrics.hugoloveit.com/lighthouse/post-mobile.html) · [![Post performance on desktop][score-post-desktop]](https://metrics.hugoloveit.com/lighthouse/post-desktop.html)
 * **Responsive images** support WebP and native lazy loading. Image dimensions reserve space to reduce layout shifts.
 * Third-party libraries load from **your site** by default. LoveIt has built-in support for switching to a **CDN**.
 * **Accessibility.** Readers can skip to the main content, search and copy code with the keyboard. LoveIt respects reduced motion preferences.
@@ -102,9 +99,9 @@ see the [installation guide](https://hugoloveit.com/theme-documentation-basics/#
 
 ### AI and SEO
 
-* LoveIt can generate an [`llms.txt`](https://hugoloveit.com/llms.txt) index for each language, grouping articles by section so AI agents can find them.
-* With [Markdown output](https://hugoloveit.com/theme-documentation-basics/#llms-txt) enabled, AI agents can read the [article source](https://hugoloveit.com/theme-documentation-basics/index.md) directly.
-* **JSON-LD structured data**, canonical URLs and `hreflang` help search engines identify articles and their translations.
+* LoveIt can generate an [`llms.txt`](https://hugoloveit.com/llms.txt) index for each language, grouping pages by section so AI agents can find them.
+* With [Markdown output](https://hugoloveit.com/theme-documentation-basics/#llms-txt) enabled, AI agents can read the [page source](https://hugoloveit.com/theme-documentation-basics/index.md) directly.
+* **JSON-LD structured data**, canonical URLs and `hreflang` help search engines identify pages and their translations.
 * **Open Graph** and **Twitter Cards** provide titles, descriptions and cover images for link previews.
 * LoveIt supports **site verification** for Google, Bing, Yandex and Baidu.
 

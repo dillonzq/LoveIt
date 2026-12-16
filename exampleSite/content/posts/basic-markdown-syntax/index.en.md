@@ -5,7 +5,7 @@ date: 2019-12-01T21:57:40+08:00
 lastmod: 2020-01-01T16:45:40+08:00
 draft: false
 author: "Dillon"
-description: "This article shows the basic Markdown syntax and format."
+description: "This post shows the basic Markdown syntax and format."
 images: []
 resources:
 - name: "featured-image"
@@ -17,12 +17,12 @@ categories: ["Markdown"]
 lightgallery: true
 ---
 
-This article offers a sample of basic Markdown syntax that can be used in Hugo content files.
+This post offers a sample of basic Markdown syntax that can be used in Hugo content files.
 
 <!--more-->
 
 {{< admonition >}}
-This article is a shameful copy of the great [Grav original page](https://learn.getgrav.org/content/markdown).
+This post is a shameful copy of the great [Grav original page](https://learn.getgrav.org/content/markdown).
 
 If you want to know about the extended Markdown syntax of **LoveIt** theme, please read [extended Markdown syntax page](../theme-documentation-content#extended-markdown-syntax).
 {{< /admonition >}}

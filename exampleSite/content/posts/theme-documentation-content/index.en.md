@@ -30,7 +30,7 @@ Find out how to create and organize your content quickly and intuitively in **Lo
 
 A few suggestions to help you get a good looking site quickly:
 
-* Keep post pages in the `content/posts` directory, for example: `content/posts/my-first-post.md`
+* Keep posts in the `content/posts` directory, for example: `content/posts/my-first-post.md`
 * Keep other pages in the `content` directory, for example: `content/about.md`
 * Local resources organization
 
@@ -42,9 +42,9 @@ There are three ways to reference local resources such as **images** and **music
 1. Using [page resources](https://gohugo.io/content-management/page-resources/) in [page bundles](https://gohugo.io/content-management/page-bundles/).
    You can reference page resources by the value for `Resources.GetMatch` or the filepath of the resource relative to the page directory directly.
 2. Store resources in the **assets** directory, which is `/assets` by default.
-   The filepath of the resource to reference in the post is relative to the assets directory.
+   The filepath of the resource to reference in the page is relative to the assets directory.
 3. Store resources in the **static** directory, which is `/static` by default.
-   The filepath of the resource to reference in the post is relative to the static directory.
+   The filepath of the resource to reference in the page is relative to the static directory.
 
 The **priority** of references is also in the above order.
 
@@ -91,7 +91,7 @@ Other images use the browser's native lazy loading (`loading="lazy"`).
 **Hugo** allows you to add front matter in `yaml`, `toml` or `json` to your content files.
 
 {{< admonition >}}
-**Not all** of the below front matters need to be set in each of your posts.
+**Not all** of the below front matters need to be set in each of your pages.
 It is necessary only if the front matters and the `page` part in your [site configuration](../theme-documentation-basics#site-configuration) are inconsistent.
 {{< /admonition >}}
 
@@ -185,7 +185,7 @@ seo:
 * **authorLink**: {{< version 0.4.3 deprecated >}} the link of the author. It is [deprecated](../theme-documentation-basics#deprecated-options): add the author to `params.authors` with its `link` and set `author` to its key. Until 0.5.0, it is still the link of the one author of the content, resolved against the page.
 * **authorAvatar**: {{< version 0.4.2 >}} {{< version 0.4.3 deprecated >}} the avatar of the author, shown in the post meta instead of the user icon: the name of a page resource, a path under `static/` or `assets/`, or a URL. It is [deprecated](../theme-documentation-basics#deprecated-options): add the author to `params.authors` with its `avatar` and set `author` to its key. Until 0.5.0, it is still the avatar of the one author of the content.
 * **description**: the description for the content.
-* **license**: the special license for this content.
+* **license**: the special license for this post.
 * **images**: page images for Open Graph and Twitter Cards.
 * **canonicalURL**: {{< version 0.4.3 >}} the URL of the original of a regular page that duplicates it, such as a post first published on Medium or dev.to.
   It replaces the permalink of the page in `<link rel="canonical">`, `og:url` and the structured data, telling search engines which URL you prefer them to show;
@@ -200,10 +200,10 @@ seo:
 * **categories**: the categories for the content.
 
 * **featuredImage**: the featured image for the content.
-* **featuredImageCaption**: {{< version 0.4.3 >}} a caption under the featured image of the content, in inline Markdown, for example the credit of a photo: `Photo by [Jane Doe](https://example.com/jane) on [Pexels](https://www.pexels.com/)`. It is set per page.
+* **featuredImageCaption**: {{< version 0.4.3 >}} a caption under the featured image of the content, in inline Markdown, for example the credit of a photo: `Photo by [Jane Doe](https://example.com/jane) on [Pexels](https://www.pexels.com/)`. It is set per post.
 * **featuredImagePreview**: the featured image for the content preview in the home page.
 
-* **hiddenFromHomePage**: if `true`, the content will not be shown in the home page.
+* **hiddenFromHomePage**: if `true`, the post will not be shown on the home page.
 * **hiddenFromSearch**: {{< version 0.2.0 >}} if `true`, the content will not be shown in the search results.
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} if `true`, the content asks search engines not to index it and is left out of the sitemap (see [Search Engines and robots.txt](../theme-documentation-basics#robots)).
 * **twemoji**: {{< version 0.2.0 >}} if `true`, the content will enable the twemoji.
@@ -221,13 +221,13 @@ seo:
 * **math**: {{< version 0.2.0 changed >}} the same as the `params.page.math` part in the [site configuration](../theme-documentation-basics#site-configuration).
 * **mapbox**: {{< version 0.2.0 >}} the same as the `params.page.mapbox` part in the [site configuration](../theme-documentation-basics#site-configuration).
 * **share**: the same as the `params.page.share` part in the [site configuration](../theme-documentation-basics#site-configuration).
-* **comment**: {{< version 0.2.0 changed >}} the same as the `params.page.comment` part in the [site configuration](../theme-documentation-basics#site-configuration). {{< version 0.4.2 >}} Set `comment.mastodon.url` to the URL of the post whose replies are the comments of this page (see [Mastodon comments](../theme-documentation-basics#site-configuration)). {{< version 0.4.3 >}} `comment.type` chooses the one comment system of this page, `comment: true` shows the comments of the site on this page and `comment: false` hides them.
+* **comment**: {{< version 0.2.0 changed >}} the same as the `params.page.comment` part in the [site configuration](../theme-documentation-basics#site-configuration). {{< version 0.4.2 >}} Set `comment.mastodon.url` to the URL of the Mastodon post whose replies are the comments of this page (see [Mastodon comments](../theme-documentation-basics#site-configuration)). {{< version 0.4.3 >}} `comment.type` chooses the one comment system of this page, `comment: true` shows the comments of the site on this page and `comment: false` hides them.
 * **library**: {{< version 0.2.7 >}} the same as the `params.page.library` part in the [site configuration](../theme-documentation-basics#site-configuration).
 * **seo**: {{< version 0.2.10 >}} the same as the `params.page.seo` part in the [site configuration](../theme-documentation-basics#site-configuration).
 * **security**: {{< version 0.4.4 >}} `security.contentSecurityPolicy` adds sources and directives to the map of directives in `params.security.contentSecurityPolicy` for this page (see [Content-Security-Policy](../theme-documentation-basics#csp)).
 
 {{< admonition tip "Update lastmod automatically" >}}
-The theme shows `lastmod` as the "Updated on" date at the end of a page, and uses it in the sitemap and structured data.
+The theme shows `lastmod` as the "Updated on" date at the end of a post, and uses it in the sitemap and structured data.
 Instead of setting it by hand, set `enableGitInfo = true` in the site configuration:
 Hugo then uses the date of the last Git commit that changed the content file, ahead of `lastmod` in the front matter.
 To change that order, configure [front matter dates](https://gohugo.io/configuration/front-matter/#dates) in Hugo.
@@ -297,7 +297,7 @@ If you are creating content in a [CJK]^(Chinese/Japanese/Korean) language and wa
 
 ### Manual Summary Splitting
 
-Alternatively, you may add the `<!--more-->` summary divider where you want to split the article.
+Alternatively, you may add the `<!--more-->` summary divider where you want to split the post.
 
 Content that comes before the summary divider will be used as that content’s summary.
 
@@ -307,24 +307,24 @@ Be careful to enter `<!--more-->` exactly; i.e., all lowercase and with no white
 
 ### Front Matter Summary
 
-You might want your summary to be something other than the text that starts the article. In this case you can provide a separate summary in the `summary` variable of the article front matter.
+You might want your summary to be something other than the text that starts the post. In this case you can provide a separate summary in the `summary` variable of the post front matter.
 
 ### Use Description as Summary
 
-You might want your description in the `description` variable of the article front matter as the summary.
+You might want your description in the `description` variable of the post front matter as the summary.
 
-You may add the `<!--more-->` summary divider at the start of the article. Keep content that comes before the summary divider empty. Then **LoveIt** theme will use your description as the summary.
+You may add the `<!--more-->` summary divider at the start of the post. Keep content that comes before the summary divider empty. Then **LoveIt** theme will use your description as the summary.
 
 ### Priority Order of Summary Selection
 
 Because there are multiple ways in which a summary can be specified it is useful to understand the order. It is as follows:
 
-1. If there is a `<!--more-->` summary divider present in the article with content before it, the text up to the divider will be provided as per the manual summary split method.
-2. Otherwise, if there is a summary variable in the article front matter, the value of the variable will be provided as per the front matter summary method.
-3. Otherwise, if there is no `<!--more-->` summary divider, the text at the start of the article will be provided as per the automatic summary split method.
+1. If there is a `<!--more-->` summary divider present in the post with content before it, the text up to the divider will be provided as per the manual summary split method.
+2. Otherwise, if there is a summary variable in the post front matter, the value of the variable will be provided as per the front matter summary method.
+3. Otherwise, if there is no `<!--more-->` summary divider, the text at the start of the post will be provided as per the automatic summary split method.
 4. If the summary is still empty (for example, a `<!--more-->` divider with no content before it and no `summary` in the front matter), the `description` will be used as the summary.
 
-In other words, the `description` is only a fallback: a `summary` in the front matter takes precedence over it, even if the article starts with an empty `<!--more-->` divider.
+In other words, the `description` is only a fallback: a `summary` in the front matter takes precedence over it, even if the post starts with an empty `<!--more-->` divider.
 
 {{< admonition >}}
 It is not recommended to include rich text block elements in the summary, which will cause typographic errors. Such as code blocks, pictures, tables, etc.
@@ -336,7 +336,7 @@ This part is shown in the [basic markdown syntax page](../basic-markdown-syntax/
 
 ## 5 Extended Markdown Syntax {#extended-markdown-syntax}
 
-**LoveIt** theme has some extended syntax elements for you to write articles.
+**LoveIt** theme has some extended syntax elements for you to write content.
 
 ### Code Blocks {#code-blocks}
 
@@ -468,7 +468,7 @@ This part is shown in the [emoji support page](../emoji-support/).
 **LoveIt** theme supports mathematical formulas based on [$\KaTeX$](https://katex.org/).
 
 Set the property `enable = true` under `[params.page.math]` in your [site configuration](../theme-documentation-basics#site-configuration)
-and the property `math: true` of the article front matter to enable the automatic rendering of mathematical formulas.
+and the property `math: true` of the page front matter to enable the automatic rendering of mathematical formulas.
 **$\KaTeX$** automatically renders formulas based on **specific delimiters**.
 
 {{< admonition tip >}}
@@ -635,7 +635,7 @@ Select and copy the formula rendered in the previous section, and you can find t
 
 **[mhchem](https://github.com/Khan/KaTeX/tree/master/contrib/mhchem)** is an extension for **$\KaTeX$**.
 
-By the extension, you can write beautiful chemical equations easily in the article.
+By the extension, you can write beautiful chemical equations easily in your pages.
 
 mhchem is on by default when math is enabled. Set the property `mhchem = false` under `[params.page.math]` in your [site configuration](../theme-documentation-basics#site-configuration) to disable it.
 
@@ -707,7 +707,7 @@ The rendered output looks like this:
 ### Font Awesome {#fontawesome}
 
 **LoveIt** theme uses [Font Awesome](https://fontawesome.com/) as the icon library.
-You can easily use these icons in your articles.
+You can easily use these icons in your pages.
 
 Get the `class` of icons you wanted from the [Font Awesome website](https://fontawesome.com/icons?d=gallery).
 
