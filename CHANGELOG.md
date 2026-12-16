@@ -79,9 +79,7 @@ This file starts at 0.4.0. Older releases are described on the
   pages are a `WebPage`, and section, tag and category lists a
   `CollectionPage`. Posts outside `content/posts` need `type: posts`.
 - Home profile: disclaimer heading level, avatar alt text and WebP sizes.
-- Post summaries on the home page use `h2` titles, so the page keeps a single
-  `h1`. Their featured images use the post title as alt text, and the first
-  one of each page loads eagerly with high priority.
+- Home posts: heading levels, image alt text and eager first image.
 
 ## [0.4.3] - 2026-12-12
 
