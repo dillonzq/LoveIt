@@ -15,6 +15,48 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-16
+
+0.4.4 loads comments only when the reader gets near them, inlines the Font
+Awesome icons in content so that most pages need no icon font, lets a page
+extend the Content-Security-Policy of the site, and improves the metadata for
+search engines. **Hugo 0.146.0** or later is still required.
+
+### Before You Upgrade
+
+- **Waline comment count.** `params.page.comment.waline.comment` has no effect
+  and warns until 0.5.0, which fails builds with `--panicOnWarning`. Remove it.
+- **Page views** of Twikoo and Waline move to the end of a post and count only
+  readers who get near the comments, so the numbers grow more slowly.
+- **Custom CSS for icons** in content, such as `.content i.fa-rocket`, no longer
+  matches the inline SVG. Give the icon a class of your own:
+  `:(fas fa-rocket my-icon):`.
+- **Your own scripts** that add Font Awesome icons need
+  `params.page.fontawesomeCSS = true`, and those that use the library of a
+  comment system as the page loads need to load it themselves.
+- **Posts outside `content/posts`** need `type: posts` to stay a `BlogPosting`
+  in the structured data.
+- **Template overrides.** Compare your copies of `baseof.html`, `home.html`,
+  `section.html`, `term.html`, `posts/single.html`, `_partials/comment.html` and
+  `_partials/single/footer.html` with the new ones. See
+  [how to paginate a custom list](https://hugoloveit.com/theme-documentation-basics/#4-multilingual-and-i18n).
+
+### Highlights
+
+- Comments load when the reader gets near them: about 90 KB instead of 225 KB
+  for a visit to an article of the example site with Twikoo that does not
+  reach them
+- Font Awesome icons in content as inline SVG, without the stylesheet and
+  webfonts on most pages
+- A Content-Security-Policy built from directives, which a page can extend in
+  its front matter (thanks @jkroepke)
+- SEO: `hreflang` links between translations and a canonical URL for each page
+  of a list
+- Structured data that marks only posts as a `BlogPosting` (thanks @jkroepke)
+- Better headings, image alt text and image loading on the home page
+  (thanks @jkroepke)
+- Guides with troubleshooting examples and steps to upgrade or roll back
+
 ### Added
 
 - The English and Chinese guides now include [troubleshooting examples](https://hugoloveit.com/theme-documentation-basics/#troubleshooting)
@@ -26,10 +68,11 @@ This file starts at 0.4.0. Older releases are described on the
   can be a map of directives, such as `script-src = ["'self'"]`, instead of
   a policy string, and `security.contentSecurityPolicy` in the front matter of
   a page adds sources and directives to it, for example `'wasm-unsafe-eval'`
-  or the host of an API, without allowing them on every page. With a map, `hugo server` adds the WebSocket of
-  its live reload to `connect-src`. `frame-ancestors`, `report-uri` and
-  `sandbox` are left out with a warning, since browsers ignore them in a meta
-  tag; another invalid directive of the site fails the build
+  or the host of an API, without allowing them on every page. With a map,
+  `hugo server` adds the WebSocket of its live reload to `connect-src`.
+  `frame-ancestors`, `report-uri` and `sandbox` are left out with a warning,
+  since browsers ignore them in a meta tag; another invalid directive of the
+  site fails the build
   ([#1114](https://github.com/dillonzq/LoveIt/issues/1114)).
 
 ### Changed
@@ -891,7 +934,8 @@ for the full upgrade guide.
 - The Discord server invite social link ([#1037]).
 - Nested shortcodes, TypeIt, utterances and cached page content.
 
-[Unreleased]: https://github.com/dillonzq/LoveIt/compare/v0.4.3...HEAD
+[Unreleased]: https://github.com/dillonzq/LoveIt/compare/v0.4.4...HEAD
+[0.4.4]: https://github.com/dillonzq/LoveIt/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/dillonzq/LoveIt/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/dillonzq/LoveIt/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/dillonzq/LoveIt/compare/v0.4.0...v0.4.1
