@@ -15,6 +15,26 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+### Added
+
+- Structured data: `schemaType` in the front matter sets the schema.org type
+  of a page that is no post, such as `AboutPage` or `ProfilePage`, and
+  `schema` adds nodes to the graph of a page, such as the software that it
+  describes. `params.author.alternateName` and `params.author.knowsAbout`
+  describe the site author.
+
+### Changed
+
+- Structured data: every page has one JSON-LD `@graph`, whose nodes name
+  each other by `@id`: the site author, the WebSite, the page, its
+  breadcrumbs and, for a post, the BlogPosting. Lists name their posts in an
+  `ItemList`, and a post links its Markdown when the site has a Markdown
+  output format. Without `params.page.seo.publisher`, the publisher of a post
+  is its first author instead of an Organization with the name of a person.
+  The image of the site author falls back to the avatar of the home profile.
+  Overrides of `head/seo.html` and tools that read the JSON-LD as one object
+  need an update.
+
 ## [0.4.4] - 2026-12-16
 
 0.4.4 loads comments only when the reader gets near them, inlines the Font

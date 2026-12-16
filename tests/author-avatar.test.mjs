@@ -4,12 +4,14 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { node } from './json-ld.mjs';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 const byline = html => html.match(/<span class="?post-author"?>(.*?)<\/span>/s)?.[1];
 const avatar = html => byline(html)?.match(/<img[^>]*>/)?.[0];
 const attribute = (tag, name) => tag?.match(new RegExp(`\\s${name}=(?:"([^"]*)"|([^\\s>]*))`))?.slice(1).find(value => value !== undefined);
-const author = html => JSON.parse(html.match(/<script type="?application\/ld\+json"?>(.*?)<\/script>/s)[1]).author;
+// The authors of a post, or the author of the site on the home page.
+const author = html => (node(html, 'BlogPosting') ?? node(html, 'WebSite')).author;
 
 const posts = {
   // No author of its own: the site author and avatar. The newest post, so it is on the home page.

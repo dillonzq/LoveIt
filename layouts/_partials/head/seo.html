@@ -16,105 +16,238 @@
     <meta name="baidu-site-verification" content="{{ . }}" />
 {{- end -}}
 
-{{- /* Structured data is built as a dict and serialized with jsonify, so values are always valid JSON. */ -}}
+{{- /*
+    Structured data: one JSON-LD @graph per page, built as dicts and serialized
+    with jsonify, so values are always valid JSON. The nodes link to each other
+    by @id: the site author (Person), the WebSite, the page (its @id is its
+    URL), a BreadcrumbList, a BlogPosting for a post, and the nodes of the
+    front matter "schema". So search engines see the posts and pages of a site
+    as the work of the same person.
+*/ -}}
 {{- $language := partialCached "function/language.html" .Site .Site.Language.Lang -}}
-{{- $schema := dict -}}
+{{- $home := .Site.Home -}}
 {{- /* A post is what the home page lists: a page in the posts section, or of type "posts" or "post". */ -}}
 {{- $isPost := and .IsPage (or (eq .Section "posts") (in (slice "posts" "post") .Type)) -}}
+{{- $isList := or .IsHome (in (slice "section" "taxonomy" "term") .Kind) -}}
+{{- /* Each page of a paginated list is its own URL, as in the canonical link. */ -}}
+{{- $url := or (.Scratch.Get "loveit.pagerURL") (partial "function/canonical.html" .) -}}
+{{- $ref := dict "@id" $url -}}
 
-{{- /* Home SEO */ -}}
-{{- if .IsHome -}}
-    {{- $schema = dict
-        "@context" "https://schema.org"
-        "@type" "WebSite"
-        "url" .Permalink
-        "name" .Site.Title
-    -}}
-    {{- with $language.locale -}}
-        {{- $schema = merge $schema (dict "inLanguage" .) -}}
+{{- /* The site author, with the avatar of the site configuration or of the home profile.
+    The Person nodes of the graph are kept by @id, in order. */ -}}
+{{- $people := dict -}}
+{{- $order := slice -}}
+{{- $siteID := "" -}}
+{{- $siteImage := "" -}}
+{{- with partialCached "function/author-person.html" (dict "Site" .Site "Key" "") .Site.Language.Lang "" -}}
+    {{- $person := . -}}
+    {{- $siteID = index . "@id" -}}
+    {{- $profile := $.Site.Params.home.profile | default dict -}}
+    {{- $avatar := $.Site.Params.Author.avatar | default $profile.avatarURL -}}
+    {{- if not $avatar | and $profile.gravatarEmail -}}
+        {{- $avatar = md5 $profile.gravatarEmail | printf "https://www.gravatar.com/avatar/%v?s=240&d=mp" -}}
     {{- end -}}
-    {{- with partialCached "function/author-person.html" (dict "Site" .Site "Key" "") .Site.Language.Lang "" -}}
-        {{- $person := . -}}
-        {{- with dict "Path" $.Site.Params.Author.avatar | partial "function/schema-image.html" -}}
-            {{- $person = merge $person (dict "image" .) -}}
-        {{- end -}}
-        {{- $schema = merge $schema (dict "author" $person) -}}
+    {{- with dict "Path" $avatar | partial "function/schema-image.html" -}}
+        {{- $siteImage = . -}}
+        {{- $person = merge $person (dict "image" .) -}}
     {{- end -}}
-    {{- with .Site.Params.description -}}
-        {{- $schema = merge $schema (dict "description" .) -}}
-    {{- end -}}
-    {{- /* A WebSite has one image: the first that resolves, in the shared image order. */ -}}
-    {{- range partial "function/page-images.html" . -}}
-        {{- if not $schema.image -}}
-            {{- with dict "Path" . "Resources" $.Resources | partial "function/schema-image.html" -}}
-                {{- $schema = merge $schema (dict "image" .) -}}
-            {{- end -}}
-        {{- end -}}
-    {{- end -}}
-    {{- with dict "Path" .Site.Params.seo.thumbnailUrl "Resources" .Resources | partial "function/schema-image.html" -}}
-        {{- /* thumbnailUrl is a URL, not an ImageObject. */ -}}
-        {{- $thumbnail := . -}}
-        {{- if reflect.IsMap . -}}
-            {{- $thumbnail = .url -}}
-        {{- end -}}
-        {{- $schema = merge $schema (dict "thumbnailUrl" $thumbnail) -}}
-    {{- end -}}
-    {{- with .Site.Copyright -}}
-        {{- $schema = merge $schema (dict "license" .) -}}
-    {{- end -}}
+    {{- $people = merge $people (dict $siteID $person) -}}
+    {{- $order = $order | append $siteID -}}
+{{- end -}}
+{{- $personRef := cond (ne $siteID "") (dict "@id" $siteID) "" -}}
 
-{{- /* Post SEO */ -}}
-{{- else if $isPost -}}
-    {{- $canonical := partial "function/canonical.html" . -}}
-    {{- $schema = dict
-        "@context" "https://schema.org"
-        "@type" "BlogPosting"
-        "headline" .Title
-        "inLanguage" $language.locale
-        "mainEntityOfPage" (dict "@type" "WebPage" "@id" $canonical)
-        "genre" .Type
-        "wordCount" .WordCount
-        "url" $canonical
-    -}}
-    {{- $imageObjects := slice -}}
-    {{- range partial "function/page-images.html" . -}}
-        {{- with dict "Path" . "Resources" $.Resources | partial "function/schema-image.html" -}}
-            {{- $imageObjects = $imageObjects | append . -}}
-        {{- end -}}
-    {{- end -}}
-    {{- with $imageObjects -}}
-        {{- $schema = merge $schema (dict "image" .) -}}
-    {{- end -}}
-    {{- with .Params.tags -}}
-        {{- $schema = merge $schema (dict "keywords" (delimit . ", ")) -}}
-    {{- end -}}
-    {{- $published := cond .PublishDate.IsZero .Date .PublishDate -}}
-    {{- if not $published.IsZero -}}
-        {{- $schema = merge $schema (dict "datePublished" ($published.Format "2006-01-02T15:04:05-07:00")) -}}
-    {{- end -}}
-    {{- if not .Lastmod.IsZero -}}
-        {{- $schema = merge $schema (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00")) -}}
-    {{- end -}}
-    {{- with .Site.Copyright -}}
-        {{- $schema = merge $schema (dict "license" .) -}}
-    {{- end -}}
-    {{- $authors := dict "Page" . "Params" $params | partial "function/authors.html" -}}
-    {{- /* seo.publisher, or else the site author, unless the front matter names the authors: then the first of them.
-        An empty name, such as the default of the theme, is unset. */ -}}
-    {{- $publisher := $params.seo.publisher | default dict -}}
-    {{- $name := .Site.Params.Author.name | default (T "author") -}}
-    {{- if or .Params.authors .Params.author -}}
-        {{- $name = (index $authors 0).name -}}
-    {{- end -}}
-    {{- $organization := dict "@type" "Organization" "name" ($publisher.name | default $name) -}}
+{{- /* The publisher: seo.publisher as an Organization, or else the site author. */ -}}
+{{- $publisher := $params.seo.publisher | default dict -}}
+{{- $organization := "" -}}
+{{- if or $publisher.name $publisher.logoUrl -}}
+    {{- $organization = dict "@type" "Organization" "name" ($publisher.name | default .Site.Params.Author.name | default .Site.Title) -}}
     {{- with dict "Path" $publisher.logoUrl "Resources" .Resources | partial "function/schema-image.html" -}}
         {{- $organization = merge $organization (dict "logo" .) -}}
     {{- end -}}
-    {{- $schema = merge $schema (dict "publisher" $organization) -}}
-    {{- /* The authors of the byline, which may come from params.page: one Person, or a list of them. */ -}}
-    {{- $people := slice -}}
-    {{- range $authors -}}
-        {{- $person := .person -}}
+{{- end -}}
+
+{{- /* The site, the same on every page of a language. */ -}}
+{{- $websiteID := printf "%s#website" $home.Permalink -}}
+{{- $website := dict
+    "@type" "WebSite"
+    "@id" $websiteID
+    "url" $home.Permalink
+    "name" .Site.Title
+-}}
+{{- with $language.locale -}}
+    {{- $website = merge $website (dict "inLanguage" .) -}}
+{{- end -}}
+{{- with .Site.Params.description -}}
+    {{- $website = merge $website (dict "description" .) -}}
+{{- end -}}
+{{- with $personRef -}}
+    {{- $website = merge $website (dict "author" .) -}}
+{{- end -}}
+{{- with or $organization $personRef -}}
+    {{- $website = merge $website (dict "publisher" .) -}}
+{{- end -}}
+{{- /* A WebSite has one image: the first of the home page that resolves, in the shared image order. */ -}}
+{{- range partial "function/page-images.html" $home -}}
+    {{- if not $website.image -}}
+        {{- with dict "Path" . "Resources" $home.Resources | partial "function/schema-image.html" -}}
+            {{- $website = merge $website (dict "image" .) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- with dict "Path" .Site.Params.seo.thumbnailUrl "Resources" $home.Resources | partial "function/schema-image.html" -}}
+    {{- /* thumbnailUrl is a URL, not an ImageObject. */ -}}
+    {{- $thumbnail := . -}}
+    {{- if reflect.IsMap . -}}
+        {{- $thumbnail = .url -}}
+    {{- end -}}
+    {{- $website = merge $website (dict "thumbnailUrl" $thumbnail) -}}
+{{- end -}}
+{{- with .Site.Copyright -}}
+    {{- $website = merge $website (dict "license" .) -}}
+{{- end -}}
+
+{{- /* The page */ -}}
+{{- $name := .Title -}}
+{{- if .IsHome -}}
+    {{- $name = .Site.Title -}}
+{{- else if in (slice "section" "taxonomy") .Kind -}}
+    {{- /* A page without a content file gets a title Hugo generates: translate the name instead, as the list layouts do. */ -}}
+    {{- $key := cond (eq .Kind "section") .Section .Data.Plural -}}
+    {{- $name = and .File .Title | default (T $key) | default $key -}}
+{{- else if eq .Kind "term" -}}
+    {{- $name = .Title | default .Data.Term -}}
+{{- end -}}
+{{- $type := "WebPage" -}}
+{{- if $isList -}}
+    {{- $type = "CollectionPage" -}}
+{{- else if and .IsPage (not $isPost) -}}
+    {{- $type = .Params.schemaType | default "WebPage" -}}
+{{- end -}}
+{{- $page := dict
+    "@type" $type
+    "@id" $url
+    "url" $url
+    "name" $name
+    "isPartOf" (dict "@id" $websiteID)
+-}}
+{{- with $language.locale -}}
+    {{- $page = merge $page (dict "inLanguage" .) -}}
+{{- end -}}
+{{- with .Description -}}
+    {{- $page = merge $page (dict "description" .) -}}
+{{- end -}}
+{{- if and .IsHome $personRef -}}
+    {{- $page = merge $page (dict "about" $personRef) -}}
+{{- end -}}
+{{- if and (eq $type "ProfilePage") $personRef -}}
+    {{- $page = merge $page (dict "mainEntity" $personRef) -}}
+{{- end -}}
+
+{{- /* The images of the page, in the shared image order. */ -}}
+{{- $images := slice -}}
+{{- if not $isList -}}
+    {{- range partial "function/page-images.html" . -}}
+        {{- with dict "Path" . "Resources" $.Resources | partial "function/schema-image.html" -}}
+            {{- $images = $images | append . -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $dates := dict -}}
+{{- if .IsPage -}}
+    {{- $published := cond .PublishDate.IsZero .Date .PublishDate -}}
+    {{- if not $published.IsZero -}}
+        {{- $dates = merge $dates (dict "datePublished" ($published.Format "2006-01-02T15:04:05-07:00")) -}}
+    {{- end -}}
+    {{- if not .Lastmod.IsZero -}}
+        {{- $dates = merge $dates (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00")) -}}
+    {{- end -}}
+{{- end -}}
+{{- if and .IsPage (not $isPost) -}}
+    {{- $page = merge $page $dates -}}
+    {{- with $images -}}
+        {{- /* primaryImageOfPage is an ImageObject, also for a remote URL. */ -}}
+        {{- $image := index . 0 -}}
+        {{- $page = merge $page (dict "primaryImageOfPage" (cond (reflect.IsMap $image) $image (dict "@type" "ImageObject" "url" $image))) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* The posts of the list, of this page of the list only. */ -}}
+{{- with .Scratch.Get "loveit.pager" -}}
+    {{- $pages := .Pages -}}
+    {{- with .PageGroups -}}
+        {{- $pages = slice -}}
+        {{- range . -}}
+            {{- $pages = $pages | append .Pages -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $offset := mul (sub .PageNumber 1) .PagerSize -}}
+    {{- $items := slice -}}
+    {{- range $i, $p := $pages -}}
+        {{- $items = $items | append (dict "@type" "ListItem" "position" (add $offset $i 1) "url" (partial "function/canonical.html" $p) "name" $p.Title) -}}
+    {{- end -}}
+    {{- with $items -}}
+        {{- $page = merge $page (dict "mainEntity" (dict "@type" "ItemList" "itemListElement" .)) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $breadcrumb := "" -}}
+{{- /* Breadcrumbs: the home page, the ancestors and the page. Not on the home page. */ -}}
+{{- if not .IsHome -}}
+    {{- $items := slice (dict "@type" "ListItem" "position" 1 "name" (T "home" | default .Site.Title) "item" $home.Permalink) -}}
+    {{- range .Ancestors.Reverse -}}
+        {{- if not .IsHome -}}
+            {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .LinkTitle "item" .Permalink) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" $name "item" .Permalink) -}}
+    {{- $breadcrumbID := printf "%s#breadcrumb" .Permalink -}}
+    {{- $breadcrumb = dict "@type" "BreadcrumbList" "@id" $breadcrumbID "itemListElement" $items -}}
+    {{- $page = merge $page (dict "breadcrumb" (dict "@id" $breadcrumbID)) -}}
+{{- end -}}
+
+{{- /* A post is a BlogPosting, and the main entity of its page. */ -}}
+{{- $posting := "" -}}
+{{- if $isPost -}}
+    {{- $posting = dict
+        "@type" "BlogPosting"
+        "@id" (printf "%s#article" $url)
+        "url" $url
+        "headline" .Title
+        "mainEntityOfPage" $ref
+        "isPartOf" (dict "@id" $websiteID)
+        "genre" .Type
+        "wordCount" .WordCount
+    -}}
+    {{- $posting = merge $posting $dates -}}
+    {{- with $language.locale -}}
+        {{- $posting = merge $posting (dict "inLanguage" .) -}}
+    {{- end -}}
+    {{- with $images -}}
+        {{- $posting = merge $posting (dict "image" .) -}}
+    {{- end -}}
+    {{- with .Params.tags -}}
+        {{- $posting = merge $posting (dict "keywords" (delimit . ", ")) -}}
+    {{- end -}}
+    {{- with .Params.categories -}}
+        {{- $posting = merge $posting (dict "articleSection" .) -}}
+    {{- end -}}
+    {{- with .Site.Copyright -}}
+        {{- $posting = merge $posting (dict "license" .) -}}
+    {{- end -}}
+    {{- with .Description -}}
+        {{- $posting = merge $posting (dict "description" .) -}}
+    {{- end -}}
+    {{- /* The Markdown of the post, when the site has an output format for it. */ -}}
+    {{- range .OutputFormats -}}
+        {{- if and (eq .MediaType.Type "text/markdown") (not $posting.encoding) -}}
+            {{- $posting = merge $posting (dict "encoding" (dict "@type" "MediaObject" "encodingFormat" "text/markdown" "contentUrl" .Permalink)) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- /* The authors of the byline, which may come from params.page: one Person, or a list of them.
+        An author of the site configuration is a node of the graph, and the post points to it by its @id. */ -}}
+    {{- $bylines := slice -}}
+    {{- range dict "Page" . "Params" $params | partial "function/authors.html" -}}
+        {{- $author := .person -}}
         {{- with .avatar -}}
             {{- $image := "" -}}
             {{- with .Permalink -}}
@@ -123,71 +256,72 @@
                 {{- $image = partial "function/schema-image.html" . -}}
             {{- end -}}
             {{- with $image -}}
-                {{- $person = merge $person (dict "image" .) -}}
+                {{- $author = merge $author (dict "image" .) -}}
             {{- end -}}
         {{- end -}}
-        {{- $people = $people | append $person -}}
-    {{- end -}}
-    {{- $schema = merge $schema (dict "author" (cond (eq (len $people) 1) (index $people 0) $people)) -}}
-    {{- with .Description -}}
-        {{- $schema = merge $schema (dict "description" .) -}}
-    {{- end -}}
-
-{{- /* Other pages, such as an about page, are no blog posts. */ -}}
-{{- else if .IsPage -}}
-    {{- $schema = dict
-        "@context" "https://schema.org"
-        "@type" "WebPage"
-        "name" .Title
-        "url" (partial "function/canonical.html" .)
-    -}}
-    {{- with $language.locale -}}
-        {{- $schema = merge $schema (dict "inLanguage" .) -}}
-    {{- end -}}
-    {{- with .Description -}}
-        {{- $schema = merge $schema (dict "description" .) -}}
-    {{- end -}}
-    {{- range partial "function/page-images.html" . -}}
-        {{- if not $schema.primaryImageOfPage -}}
-            {{- with dict "Path" . "Resources" $.Resources | partial "function/schema-image.html" -}}
-                {{- /* primaryImageOfPage is an ImageObject, also for a remote URL. */ -}}
-                {{- $image := cond (reflect.IsMap .) . (dict "@type" "ImageObject" "url" .) -}}
-                {{- $schema = merge $schema (dict "primaryImageOfPage" $image) -}}
+        {{- with index $author "@id" -}}
+            {{- /* The site author keeps the avatar of the home profile when the post has none. */ -}}
+            {{- if and (eq . $siteID) $siteImage (not $author.image) -}}
+                {{- $author = merge $author (dict "image" $siteImage) -}}
             {{- end -}}
+            {{- if not (in $order .) -}}
+                {{- $order = $order | append . -}}
+            {{- end -}}
+            {{- $people = merge $people (dict . $author) -}}
+            {{- $bylines = $bylines | append (dict "@id" .) -}}
+        {{- else -}}
+            {{- $bylines = $bylines | append $author -}}
         {{- end -}}
     {{- end -}}
-    {{- $published := cond .PublishDate.IsZero .Date .PublishDate -}}
-    {{- if not $published.IsZero -}}
-        {{- $schema = merge $schema (dict "datePublished" ($published.Format "2006-01-02T15:04:05-07:00")) -}}
-    {{- end -}}
-    {{- if not .Lastmod.IsZero -}}
-        {{- $schema = merge $schema (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00")) -}}
-    {{- end -}}
+    {{- $posting = merge $posting (dict "author" (cond (eq (len $bylines) 1) (index $bylines 0) $bylines)) -}}
+    {{- /* seo.publisher, or else the first author of the byline. */ -}}
+    {{- $posting = merge $posting (dict "publisher" (or $organization (index $bylines 0))) -}}
+{{- end -}}
 
-{{- /* Section, taxonomy and term lists */ -}}
-{{- else if in (slice "section" "taxonomy" "term") .Kind -}}
-    {{- /* A page without a content file gets a title Hugo generates: translate the name instead, as the list layouts do. */ -}}
-    {{- $name := "" -}}
-    {{- if eq .Kind "term" -}}
-        {{- $name = .Title | default .Data.Term -}}
+{{- /* Nodes of the front matter, such as the SoftwareApplication that a page describes.
+    A list keeps the case of the keys; Hugo writes the keys of a map in lower case. */ -}}
+{{- $nodes := slice -}}
+{{- with .Params.schema -}}
+    {{- if reflect.IsMap . -}}
+        {{- warnidf "loveit-schema-map"
+            "LoveIt: %q: \"schema\" in the front matter must be a list of nodes, such as [[schema]] in TOML or \"schema: [{...}]\" in YAML, because Hugo writes the keys of a map in lower case.\nLoveIt: %q: 前置参数中的 \"schema\" 必须是节点列表, 例如 TOML 中的 [[schema]] 或 YAML 中的 \"schema: [{...}]\", 因为 Hugo 会将映射的键转为小写.\n"
+            $.File.Path $.File.Path
+        -}}
     {{- else -}}
-        {{- $key := cond (eq .Kind "section") .Section .Data.Plural -}}
-        {{- $name = and .File .Title | default (T $key) | default $key -}}
+        {{- range $i, $node := . -}}
+            {{- if reflect.IsMap $node -}}
+                {{- if not (index $node "@id") -}}
+                    {{- $node = merge $node (dict "@id" (printf "%s#schema-%d" $url (add $i 1))) -}}
+                {{- end -}}
+                {{- $nodes = $nodes | append $node -}}
+            {{- end -}}
+        {{- end -}}
     {{- end -}}
-    {{- $schema = dict
-        "@context" "https://schema.org"
-        "@type" "CollectionPage"
-        "name" $name
-        "url" (or (.Scratch.Get "loveit.pagerURL") (partial "function/canonical.html" .))
-    -}}
-    {{- with $language.locale -}}
-        {{- $schema = merge $schema (dict "inLanguage" .) -}}
-    {{- end -}}
-    {{- with .Description -}}
-        {{- $schema = merge $schema (dict "description" .) -}}
+{{- end -}}
+{{- /* The first node is the main entity of a page that is no post and has none. */ -}}
+{{- with $nodes -}}
+    {{- if not (or $posting $page.mainEntity) -}}
+        {{- $page = merge $page (dict "mainEntity" (dict "@id" (index (index . 0) "@id"))) -}}
     {{- end -}}
 {{- end -}}
 
-{{- with $schema -}}
-    <script type="application/ld+json">{{ . | jsonify | safeJS }}</script>
+{{- $graph := slice -}}
+{{- range $order -}}
+    {{- $graph = $graph | append (index $people .) -}}
+{{- end -}}
+{{- $graph = $graph | append $website -}}
+{{- with $breadcrumb -}}
+    {{- $graph = $graph | append . -}}
+{{- end -}}
+{{- $graph = $graph | append $page -}}
+{{- with $posting -}}
+    {{- $graph = $graph | append . -}}
+{{- end -}}
+{{- range $nodes -}}
+    {{- $graph = $graph | append . -}}
+{{- end -}}
+
+{{- /* The 404 page is no page of the site for search engines. */ -}}
+{{- if ne .Kind "404" -}}
+    <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" $graph | jsonify | safeJS }}</script>
 {{- end -}}

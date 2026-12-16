@@ -176,7 +176,7 @@ seo:
 * **author**: 页面内容的作者: `params.authors` 中某位作者的键名 (不区分大小写), 或者作者名. 如果没有设置, 作者是网站作者 `params.author`.
 * **authors**: {{< version 0.4.3 >}} 页面内容的多位作者, 例如 `[alice, bob]`, 每一项的写法与 `author` 相同. 它会代替 `author`. 文章元信息中的作者像标签一样用逗号分隔.
   每一项依次按 `params.authors` 中作者的键名, 网站作者的名字 `params.author.name`, `params.authors` 中作者的名字查找.
-  在 [网站配置](../theme-documentation-basics#site-configuration) 中找到的作者会显示其链接和头像, 并在结构化数据中包含其 `jobTitle` 和 `sameAs`.
+  在 [网站配置](../theme-documentation-basics#site-configuration) 中找到的作者会显示其链接和头像, 并在结构化数据中包含其 `jobTitle`, `sameAs`, `alternateName` 和 `knowsAbout`.
   其他作者只显示名字和用户图标, 没有链接; 如果网站有 `authors` [分类](https://gohugo.io/content-management/taxonomies/), 没有链接的作者会链接到其分类页面.
 * **authorLink**: {{< version 0.4.3 deprecated >}} 作者的链接. 该配置已[弃用](../theme-documentation-basics#deprecated-options): 请在 `params.authors` 中添加该作者及其 `link`, 并将 `author` 设为其键名. 在 0.5.0 之前, 它仍是页面内容唯一作者的链接, 相对于页面解析.
 * **authorAvatar**: {{< version 0.4.2 >}} {{< version 0.4.3 deprecated >}} 作者的头像, 在文章元信息中代替用户图标显示: 页面资源的名称, 位于 `static/` 或 `assets/` 下的路径, 或者 URL. 该配置已[弃用](../theme-documentation-basics#deprecated-options): 请在 `params.authors` 中添加该作者及其 `avatar`, 并将 `author` 设为其键名. 在 0.5.0 之前, 它仍是文章唯一作者的头像.
@@ -221,6 +221,8 @@ seo:
 * **library**: {{< version 0.2.7 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.library` 部分相同.
 * **seo**: {{< version 0.2.10 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.seo` 部分相同.
 * **security**: {{< version 0.4.4 >}} `security.contentSecurityPolicy` 为这个页面的 `params.security.contentSecurityPolicy` 指令表添加来源和指令 (见 [Content-Security-Policy](../theme-documentation-basics#csp)).
+* **schemaType**: {{< version 0.4.5 >}} 非文章页面在 [结构化数据](#structured-data) 中的 schema.org 类型, 例如 `AboutPage`, `ContactPage` 或 `ProfilePage`. 默认为 `WebPage`.
+* **schema**: {{< version 0.4.5 >}} 页面的 [结构化数据](#structured-data) 额外添加的 schema.org 节点列表, 例如页面所介绍的软件或活动.
 
 {{< admonition tip "自动更新 lastmod" >}}
 主题把 `lastmod` 作为 "更新于" 日期显示在文章末尾, 并用于网站地图和结构化数据.
@@ -257,6 +259,39 @@ resources:
 - name: featured-image-preview
   src: featured-image-preview.jpg
 ```
+{{< /admonition >}}
+
+### 结构化数据 {#structured-data}
+
+{{< version 0.4.5 >}}
+
+每个页面都有一个供搜索引擎读取的 [JSON-LD](https://json-ld.org/) `@graph`: 网站作者 (`params.author`) 作为 `Person`, `WebSite`,
+页面本身, 页面的面包屑导航, 以及文章的 `BlogPosting`. 这些节点通过 `@id` 互相引用, 因此搜索引擎会把网站的文章和页面视为同一个人的作品.
+首页, 分区和分类页面是 `CollectionPage`, 并以 `ItemList` 列出当前页的文章.
+`Person` 的图片是 `params.author.avatar`, 否则是首页个人资料的头像.
+如果网站有 Markdown 的 [输出格式](https://gohugo.io/configuration/output-formats/), 文章会以 `MediaObject` 链接其 Markdown.
+
+非文章页面是 `WebPage`; 前置参数中的 `schemaType` 可以选择其他类型, 例如 `AboutPage`, `ContactPage` 或 `ProfilePage`.
+`ProfilePage` 的主体是网站作者.
+
+前置参数中的 `schema` 向 graph 添加节点. 对非文章页面, 第一个节点是页面的主体 (`mainEntity`).
+没有 `@id` 的节点会得到页面 URL 加上 `#schema-1`, `#schema-2` 等. 网站作者的 `@id` 是网站根 URL 加上 `#person`, 可以用它引用作者:
+
+```toml
++++
+title = "My App"
+[[schema]]
+"@type" = "SoftwareApplication"
+name = "My App"
+applicationCategory = "DeveloperApplication"
+operatingSystem = "Web browser"
+sameAs = ["https://github.com/me/my-app"]
+author = { "@id" = "https://example.com/#person" }
++++
+```
+
+{{< admonition warning >}}
+`schema` 必须是列表, 即 TOML 中的 `[[schema]]` 或 YAML 中的 `schema: [...]`: Hugo 会将前置参数中映射的键转为小写, 而 `sameAs` 等 schema.org 键区分大小写. 使用映射会打印警告.
 {{< /admonition >}}
 
 ### 分享图片和结构化数据 {#social-images}

@@ -363,6 +363,10 @@ enableEmoji = true
     jobTitle = ""
     # {{< version 0.4.3 >}} profile URLs of the author in the structured data (JSON-LD), such as GitHub, LinkedIn or Mastodon
     sameAs = []
+    # {{< version 0.4.5 >}} other name of the author in the structured data (JSON-LD), such as a nickname
+    alternateName = ""
+    # {{< version 0.4.5 >}} topics the author knows about in the structured data (JSON-LD)
+    knowsAbout = []
 
   # {{< version 0.4.3 >}} other authors, each referenced in the front matter by its key, such as "author: alice" or "authors: [alice, bob]"
   # with the options of params.author except email

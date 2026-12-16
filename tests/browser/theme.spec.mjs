@@ -2235,25 +2235,26 @@ test('reduced motion disables smooth scrolling, transitions and the TypeIt anima
   await context.close();
 });
 
-async function structuredData(page, path) {
+// A node of the one JSON-LD @graph of a page.
+async function structuredData(page, path, type) {
   await page.goto(path);
   const scripts = page.locator('script[type="application/ld+json"]');
   await expect(scripts).toHaveCount(1);
-  return JSON.parse(await scripts.textContent());
+  const data = JSON.parse(await scripts.textContent());
+  expect(data['@context']).toBe('https://schema.org');
+  return data['@graph'].find(node => node['@type'] === type);
 }
 
 test('JSON-LD is valid for home and pages with special characters and non-raster images', async ({ page }) => {
-  const site = await structuredData(page, '/fuse/blog/');
-  expect(site).toMatchObject({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'LoveIt', inLanguage: 'en' });
+  const site = await structuredData(page, '/fuse/blog/', 'WebSite');
+  expect(site).toMatchObject({ name: 'LoveIt', inLanguage: 'en' });
   expect(site.image).toMatchObject({ '@type': 'ImageObject', width: 1280, height: 640 });
   expect(site.thumbnailUrl).toMatch(/\/fuse\/blog\/images\/screenshot\.png$/);
-  const rtlSite = await structuredData(page, '/fuse/blog/ar/');
+  const rtlSite = await structuredData(page, '/fuse/blog/ar/', 'WebSite');
   expect(rtlSite.thumbnailUrl).toBe('https://cdn.example.com/thumbnail.png');
 
-  const post = await structuredData(page, '/fuse/blog/structured-data/');
+  const post = await structuredData(page, '/fuse/blog/structured-data/', 'BlogPosting');
   expect(post).toMatchObject({
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
     headline: 'Structured "data" \\ </script> check',
     description: 'Quotes " and a closing </script><script>window.injected = true</script> tag',
     keywords: 'quote "tag", plain',
@@ -2267,7 +2268,7 @@ test('JSON-LD is valid for home and pages with special characters and non-raster
   ]);
   expect(await page.evaluate(() => window.injected)).toBeUndefined();
 
-  const translated = await structuredData(page, '/fuse/blog/zh-cn/guide/');
+  const translated = await structuredData(page, '/fuse/blog/zh-cn/guide/', 'BlogPosting');
   expect(translated).toMatchObject({ headline: '中文搜索指南', inLanguage: 'zh-CN' });
   expect(translated).not.toHaveProperty('description');
 });
