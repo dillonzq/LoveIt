@@ -1,0 +1,243 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
+
+const { binary } = await getHugo();
+const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-markdown-'));
+test.after(() => rmSync(temporary, { recursive: true, force: true }));
+
+const formats = [
+  '[outputFormats.llms]\nbaseName = "llms"\nmediaType = "text/plain"\nisPlainText = true\nnotAlternative = true',
+  '[outputFormats.llmsfull]\nbaseName = "llms-full"\nmediaType = "text/plain"\nisPlainText = true\nnotAlternative = true',
+].join('\n');
+
+const post = `---
+title: First post
+date: 2025-01-02
+lastmod: 2025-02-03
+description: |
+  Two
+  lines.
+---
+See ![a chart](images/chart.png), [the second post](../second/) and [this part](#part).
+
+[ref]: images/chart.png
+
+{{< admonition warning "Watch out" >}}
+Text with **bold**.
+
+A {{< link "https://gohugo.io/" "Hugo" >}} link.
+{{< /admonition >}}
+
+{{< admonition tip >}}
+A tip.
+{{< /admonition >}}
+
+{{< image src="images/chart.png" alt="The [chart]" caption="Numbers of 2025" title="Chart" >}}
+
+{{< image "/logo.png" >}}
+
+{{< person url="https://example.com/" name="Dillon" nick="dillonzq" text="The author" >}}
+
+{{< version 0.2.0 changed >}}
+
+{{< highlight go "linenos=table" >}}
+fmt.Println("\`\`\`")
+{{< /highlight >}}
+
+{{< mermaid >}}
+graph LR;
+  A --> B
+{{< /mermaid >}}
+
+{{< typeit code=java >}}
+class A {}
+{{< /typeit >}}
+
+{{< typeit >}}
+Typed *text*
+{{< /typeit >}}
+
+{{< raw >}}<b>raw</b>{{< /raw >}}
+
+{{< script >}}console.log(1);{{< /script >}}
+
+{{< echarts >}}{"title": {"text": "Chart"}}{{< /echarts >}}
+
+{{< music url="song.mp3" name="Song" artist="Singer" cover="cover.png" >}}
+
+{{< music netease song 1 >}}
+
+{{< bilibili BV1Sx411T7QQ 2 >}}
+
+{{< mapbox 121.485 31.233 12 >}}
+
+{{< gist spf13 7896402 "img.html" >}}
+
+\`\`\`md
+[kept](images/chart.png)
+\`\`\`
+`;
+
+const content = {
+  'content/posts/first/index.en.md': post,
+  'content/posts/first/images/chart.png': 'png',
+  'content/posts/second.en.md': '---\ntitle: Second post\ndate: 2025-01-01\n---\nText.\n',
+  'content/about.en.md': '---\ntitle: About\n---\nAbout me.\n',
+  'content/about.zh-cn.md': '---\ntitle: 关于\n---\n{{< admonition >}}\n内容\n{{< /admonition >}}\n',
+};
+
+function site(name, config) {
+  const directory = path.join(temporary, name);
+  for (const [file, text] of Object.entries(content)) {
+    mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
+    writeFileSync(path.join(directory, file), text);
+  }
+  writeFileSync(path.join(directory, 'hugo.toml'), [
+    'baseURL = "https://example.org/blog/"',
+    'title = "Test Site"',
+    `themesDir = ${JSON.stringify(path.dirname(path.resolve(root)))}`,
+    `theme = ${JSON.stringify(path.basename(path.resolve(root)))}`,
+    'defaultContentLanguage = "en"',
+    'disableKinds = ["taxonomy", "term"]',
+    config,
+    // The raw shortcode and the link in the admonition write HTML.
+    '[markup.goldmark.renderer]\nunsafe = true',
+    '[params]\ndescription = "Notes"',
+    '[languages.en]\nweight = 1',
+    '[languages.zh-cn]\nweight = 2',
+  ].join('\n'));
+  const result = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], {
+    cwd: directory, env: toolEnv, encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  return file => {
+    const target = path.join(directory, 'public', file);
+    return existsSync(target) ? readFileSync(target, 'utf8') : undefined;
+  };
+}
+
+// The content of the first post, with "base" in front of the links that point next to the page.
+const body = base => [
+  `See ![a chart](${base}images/chart.png), [the second post](${base ? 'https://example.org/blog/posts/second/' : '../second/'}) and [this part](${base}#part).`,
+  '',
+  `[ref]: ${base}images/chart.png`,
+  '',
+  '> **Watch out**',
+  '>',
+  '> Text with **bold**.',
+  '>',
+  '> A [Hugo](https://gohugo.io/) link.',
+  '',
+  // Without a title, the translated type.
+  '> **Tip**',
+  '>',
+  '> A tip.',
+  '',
+  // Shortcodes link resources and other paths by their absolute URL.
+  '![The \\[chart\\]](https://example.org/blog/posts/first/images/chart.png "Chart")',
+  '',
+  '*Numbers of 2025*',
+  '',
+  '![/logo.png](https://example.org/logo.png)',
+  '',
+  '[Dillon (dillonzq)](https://example.com/ "The author")',
+  '',
+  '[LoveIt CHANGED | 0.2.0](https://github.com/dillonzq/LoveIt/releases/tag/v0.2.0)',
+  '',
+  '````go',
+  'fmt.Println("```")',
+  '````',
+  '',
+  '```mermaid',
+  'graph LR;',
+  '  A --> B',
+  '```',
+  '',
+  '```java',
+  'class A {}',
+  '```',
+  '',
+  'Typed *text*',
+  '',
+  '<b>raw</b>',
+  '',
+  // Scripts and charts leave nothing, and the blank lines around them become one.
+  '[Song - Singer](https://example.org/blog/posts/first/song.mp3)',
+  '',
+  '[Bilibili BV1Sx411T7QQ](https://www.bilibili.com/video/BV1Sx411T7QQ/?p=2)',
+  '',
+  '[31.233, 121.485](https://www.openstreetmap.org/?mlat=31.233&mlon=121.485#map=12/31.233/121.485)',
+  '',
+  '[spf13/7896402 img.html](https://gist.github.com/spf13/7896402#file-img-html)',
+  '',
+  // Code blocks stay as they are.
+  '```md',
+  '[kept](images/chart.png)',
+  '```',
+];
+
+const header = [
+  '# First post',
+  '',
+  '> Two lines.',
+  '',
+  'Canonical URL: https://example.org/blog/posts/first/',
+  'Published: 2025-01-02',
+  'Last modified: 2025-02-03',
+  '',
+];
+
+test('the Markdown version of a page renders the shortcodes of LoveIt as Markdown', () => {
+  const page = site('markdown', `[outputs]\npage = ["html", "markdown"]`);
+  assert.equal(page('posts/first/index.md'), [...header, ...body(''), ''].join('\n'));
+  assert.equal(page('posts/second/index.md'), '# Second post\n\nCanonical URL: https://example.org/blog/posts/second/\nPublished: 2025-01-01\n\nText.\n');
+  assert.equal(page('zh-cn/about/index.md'), '# 关于\n\nCanonical URL: https://example.org/blog/zh-cn/about/\n\n> **注意**\n>\n> 内容\n');
+  // The HTML page keeps its shortcodes.
+  assert.match(page('posts/first/index.html'), /class="details admonition warning open"/);
+  assert.equal(page('llms-full.txt'), undefined);
+});
+
+test('llms-full.txt holds the Markdown version of every page of llms.txt, with absolute links', () => {
+  const page = site('llms-full', `${formats}\n[outputs]\nhome = ["html", "llms", "llmsfull"]\npage = ["html", "markdown"]`);
+  assert.equal(page('llms-full.txt'), [
+    '# Test Site',
+    '',
+    '> Notes',
+    '',
+    '---',
+    '',
+    '# About',
+    '',
+    'Canonical URL: https://example.org/blog/about/',
+    '',
+    'About me.',
+    '',
+    '---',
+    '',
+    ...header,
+    ...body('https://example.org/blog/posts/first/'),
+    '',
+    '---',
+    '',
+    '# Second post',
+    '',
+    'Canonical URL: https://example.org/blog/posts/second/',
+    'Published: 2025-01-01',
+    '',
+    'Text.',
+    '',
+  ].join('\n'));
+  assert.match(page('llms.txt'), /\n- \[Second post\]\(https:\/\/example\.org\/blog\/posts\/second\/index\.md\)\n\n## Optional\n\n- \[llms-full\.txt\]\(https:\/\/example\.org\/blog\/llms-full\.txt\)\n$/);
+  assert.match(page('zh-cn/llms-full.txt'), /^# Test Site\n\n> Notes\n\n---\n\n# 关于\n/);
+});
+
+test('llms.txt links no llms-full.txt that the site does not publish', () => {
+  const page = site('llms-only', `${formats}\n[outputs]\nhome = ["html", "llms"]\npage = ["html", "markdown"]`);
+  assert.equal(page('llms-full.txt'), undefined);
+  assert.doesNotMatch(page('llms.txt'), /Optional|llms-full/);
+});

@@ -1,0 +1,15 @@
+{{- /* The absolute URL of a link or image destination in the Markdown version of a page: a page or site resource by its permalink, anything else resolved against the HTML page, as a browser does. Spaces and parentheses are encoded, so the URL fits in a Markdown link. */ -}}
+{{- $url := .Path | default "" | strings.TrimSpace -}}
+{{- with $url -}}
+    {{- with dict "Path" . "Resources" $.Page.Resources | partial "function/resource.html" -}}
+        {{- $url = .Permalink -}}
+    {{- else -}}
+        {{- $base := $.Page.Permalink -}}
+        {{- with $.Page.OutputFormats.Get "html" -}}
+            {{- $base = .Permalink -}}
+        {{- end -}}
+        {{- $url = ((urls.Parse $base).ResolveReference (urls.Parse $url)).String -}}
+    {{- end -}}
+{{- end -}}
+{{- $url = $url | replaceRE ` ` "%20" | replaceRE `\(` "%28" | replaceRE `\)` "%29" -}}
+{{- return $url -}}

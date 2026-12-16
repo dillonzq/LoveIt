@@ -1012,10 +1012,17 @@ enableEmoji = true
   isPlainText = true
   notAlternative = true
 
+# {{< version 0.4.5 >}} Output format of llms-full.txt, see [Markdown Output and llms.txt](#llms-txt)
+[outputFormats.llmsfull]
+  baseName = "llms-full"
+  mediaType = "text/plain"
+  isPlainText = true
+  notAlternative = true
+
 # Options to make hugo output files
 [outputs]
-  # {{< version 0.4.2 changed >}}
-  home = ["HTML", "RSS", "JSON", "llms"]
+  # {{< version 0.4.5 changed >}}
+  home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
   # "markdown" is the output format built into Hugo for the .md version of a page
   page = ["HTML", "markdown"]
   section = ["HTML", "RSS"]
@@ -1369,6 +1376,37 @@ A multilingual site has one `llms.txt` per language, in the root of each languag
 Each page links the `llms.txt` of its language with `<link rel="describedby">`.
 
 To change the content, copy `layouts/home.llms.txt` of the theme to `layouts/home.llms.txt` in your project and edit it.
+
+{{< version 0.4.5 changed >}} The Markdown version of a page starts with its title, `description`, the URL of its HTML page and its dates, followed by its content.
+The shortcodes of the theme are rendered as Markdown:
+`admonition` becomes a quote with its title in bold,
+`image` a Markdown image with the caption below it,
+`link` and `person` a Markdown link,
+`highlight`, `mermaid` and `typeit` with `code` a fenced code block,
+`bilibili`, `gist`, `mapbox`, `music` and `version` a link,
+`raw`, `style` and `typeit` their content,
+and `script` and `echarts` leave nothing.
+Links and images of shortcodes point to absolute URLs.
+Shortcodes without a Markdown template, such as the built-in `figure` and `youtube` of Hugo or your own, are rendered as HTML.
+To render your own shortcode as Markdown, add `layouts/_shortcodes/<name>.md` next to its HTML template, and `<name>.llmsfull.txt` for `llms-full.txt`.
+
+{{< version 0.4.5 >}} `llms-full.txt` holds the Markdown version of every page that `llms.txt` lists, in the same order, for tools that read a single file.
+To publish `/llms-full.txt`, define the `llmsfull` output format and add it to the outputs of `home`:
+
+```toml
+[outputFormats.llmsfull]
+  baseName = "llms-full"
+  mediaType = "text/plain"
+  isPlainText = true
+  notAlternative = true
+
+[outputs]
+  home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
+```
+
+The file sits in the root of the language, so links and images in the content point to absolute URLs there; code blocks stay as they are.
+`llms.txt` links it under an "Optional" heading.
+To change it, copy `layouts/home.llmsfull.txt` of the theme to your project.
 
 {{< admonition warning "Remove the old Markdown output settings" >}}
 Site configurations based on the example of earlier versions make the `.md` files with these settings:

@@ -1,0 +1,36 @@
+{{- /* The content of a page as Markdown, with its shortcodes rendered by their Markdown templates. Runs of blank lines that shortcodes without Markdown output leave behind become one. With "Absolute", the destinations of Markdown links and images become absolute URLs, for a file such as llms-full.txt that does not sit next to the page. Code blocks stay as they are. */ -}}
+{{- $lines := slice -}}
+{{- $fence := "" -}}
+{{- $blank := false -}}
+{{- range split (.Page.RenderShortcodes | string | strings.TrimSpace) "\n" -}}
+    {{- $line := . -}}
+    {{- $marker := "" -}}
+    {{- range findRESubmatch "^ {0,3}(`{3,}|~{3,})" $line 1 -}}
+        {{- $marker = index . 1 -}}
+    {{- end -}}
+    {{- if $marker -}}
+        {{- if not $fence -}}
+            {{- $fence = $marker -}}
+        {{- else if and (strings.HasPrefix $marker (substr $fence 0 1)) (ge (len $marker) (len $fence)) -}}
+            {{- $fence = "" -}}
+        {{- end -}}
+    {{- else if not $fence -}}
+        {{- if not (strings.TrimSpace $line) -}}
+            {{- if $blank -}}
+                {{- continue -}}
+            {{- end -}}
+            {{- $line = "" -}}
+        {{- else if $.Absolute -}}
+            {{- /* Inline links and images, then link reference definitions */ -}}
+            {{- range slice `(\]\(\s*<?)([^\s()<>]+)([\s)>])` `^( {0,3}\[[^\]]+\]:\s*<?)([^\s<>]+)(\s|>|$)` -}}
+                {{- range findRESubmatch . $line -}}
+                    {{- $url := dict "Path" (index . 2) "Page" $.Page | partial "function/markdown-url.html" -}}
+                    {{- $line = replace $line (index . 0) (printf "%s%s%s" (index . 1) $url (index . 3)) -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $blank = and (not $fence) (eq $line "") -}}
+    {{- $lines = $lines | append $line -}}
+{{- end -}}
+{{- return delimit $lines "\n" -}}

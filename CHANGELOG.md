@@ -15,6 +15,21 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+### Added
+
+- An optional `llms-full.txt`: the `llmsfull` output format of the home page
+  publishes the Markdown version of every page of `llms.txt` in one file,
+  with absolute links and images, and `llms.txt` links it under "Optional".
+
+### Changed
+
+- The Markdown version of a page (`markdown` output format) renders the
+  shortcodes of the theme as Markdown instead of printing them as written,
+  for example an admonition as a quote and an image as a Markdown image, and
+  starts with the description, the URL and the dates of the page. Other
+  shortcodes, such as your own, are rendered as HTML there now; add a
+  `layouts/_shortcodes/<name>.md` template to render one as Markdown.
+
 ## [0.4.4] - 2026-12-16
 
 0.4.4 loads comments only when the reader gets near them, inlines the Font

@@ -1009,10 +1009,17 @@ enableEmoji = true
   isPlainText = true
   notAlternative = true
 
+# {{< version 0.4.5 >}} llms-full.txt 的输出格式, 参见 [Markdown 输出和 llms.txt](#llms-txt)
+[outputFormats.llmsfull]
+  baseName = "llms-full"
+  mediaType = "text/plain"
+  isPlainText = true
+  notAlternative = true
+
 # 用于 Hugo 输出文档的设置
 [outputs]
-  # {{< version 0.4.2 changed >}}
-  home = ["HTML", "RSS", "JSON", "llms"]
+  # {{< version 0.4.5 changed >}}
+  home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
   # "markdown" 是 Hugo 内置的输出格式, 用于生成页面的 .md 版本
   page = ["HTML", "markdown"]
   section = ["HTML", "RSS"]
@@ -1363,6 +1370,37 @@ $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospac
 每个页面都会用 `<link rel="describedby">` 链接其语言的 `llms.txt`.
 
 要修改内容, 把主题的 `layouts/home.llms.txt` 复制到你项目的 `layouts/home.llms.txt` 再编辑.
+
+{{< version 0.4.5 changed >}} 页面的 Markdown 版本以标题, `description`, HTML 页面的 URL 和日期开头, 然后是页面内容.
+主题的 shortcode 会渲染为 Markdown:
+`admonition` 变为以粗体标题开头的引用,
+`image` 变为 Markdown 图片, 标题 (caption) 在其下方,
+`link` 和 `person` 变为 Markdown 链接,
+`highlight`, `mermaid` 和带 `code` 的 `typeit` 变为围栏代码块,
+`bilibili`, `gist`, `mapbox`, `music` 和 `version` 变为链接,
+`raw`, `style` 和 `typeit` 保留其内容,
+`script` 和 `echarts` 不输出任何内容.
+shortcode 中的链接和图片使用绝对 URL.
+没有 Markdown 模板的 shortcode, 例如 Hugo 内置的 `figure` 和 `youtube` 或你自己的 shortcode, 会渲染为 HTML.
+要把你自己的 shortcode 渲染为 Markdown, 在它的 HTML 模板旁边添加 `layouts/_shortcodes/<name>.md`, 并为 `llms-full.txt` 添加 `<name>.llmsfull.txt`.
+
+{{< version 0.4.5 >}} `llms-full.txt` 按相同顺序包含 `llms.txt` 列出的每个页面的 Markdown 版本, 供只读取一个文件的工具使用.
+要生成 `/llms-full.txt`, 定义 `llmsfull` 输出格式, 并把它加入 `home` 的 outputs:
+
+```toml
+[outputFormats.llmsfull]
+  baseName = "llms-full"
+  mediaType = "text/plain"
+  isPlainText = true
+  notAlternative = true
+
+[outputs]
+  home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
+```
+
+该文件位于语言的根目录, 因此其中内容的链接和图片使用绝对 URL; 代码块保持不变.
+`llms.txt` 会在 "Optional" 标题下链接它.
+要修改它, 把主题的 `layouts/home.llmsfull.txt` 复制到你的项目中.
 
 {{< admonition warning "删除旧的 Markdown 输出设置" >}}
 基于早期版本示例的网站配置用下面的设置生成 `.md` 文件:
