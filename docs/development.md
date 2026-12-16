@@ -34,12 +34,14 @@ cancelled or skipped, and manual runs of other versions or branches, leave it
 alone.
 
 Netlify runs `npm run build` in production and for the branch deploy of
-`master`, which therefore has comments like the public site;
-`params.page.hiddenFromSearchEngines` keeps it out of search results. Deploy
-previews and other branch deploys use `npm run build:preview` with Hugo's
-`staging` environment so pages request `noindex, nofollow`. Only deploy previews
-include drafts. The theme warns when it disables production features, so only
-builds with `npm run build` fail on warnings.
+`master`, which therefore has comments like the public site; both read their
+custom `baseURL` from Netlify's `HUGO_BASEURL` environment variable, and
+`params.page.hiddenFromSearchEngines` keeps `master` out of search results.
+Deploy previews and other branch deploys use `npm run build:preview` with
+Hugo's `staging` environment and `--baseURL ${DEPLOY_PRIME_URL}` so pages
+request `noindex, nofollow`. Only deploy previews include drafts. The theme
+warns when it disables production features, so only builds with `npm run build`
+fail on warnings.
 
 hvm looks up Hugo releases through the GitHub API, which allows 60 anonymous
 requests an hour. CI passes the workflow token as `HVM_GITHUB_TOKEN`; set the

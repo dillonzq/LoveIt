@@ -4,8 +4,9 @@
     [build.environment]
       HUGO_ENABLEGITINFO = "true"
 
+# Production and master read their custom baseURL from HUGO_BASEURL in Netlify UI.
 [context.production]
-  command = "npm run build -- --baseURL ${URL}"
+  command = "npm run build"
 
 [context.deploy-preview]
   command = "npm run build:preview -- --baseURL ${DEPLOY_PRIME_URL} --buildDrafts"
@@ -15,7 +16,7 @@
 
 # Built like production, so that it has comments, but hidden from search engines.
 [context.master]
-  command = "npm run build -- --baseURL ${DEPLOY_PRIME_URL}"
+  command = "npm run build"
 
     [context.master.environment]
       HUGO_PARAMS_PAGE_HIDDENFROMSEARCHENGINES = "true"

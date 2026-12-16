@@ -19,9 +19,9 @@ test('Netlify builds master like production, hidden from search engines, and oth
   const commands = Object.fromEntries([...netlify.matchAll(/\[context\.([\w-]+)\]\s+command\s*=\s*"([^"]+)"/g)]
     .map(([, context, command]) => [context, command]));
 
-  assert.equal(commands.production, 'npm run build -- --baseURL ${URL}');
+  assert.equal(commands.production, 'npm run build');
   assert.equal(commands['deploy-preview'], 'npm run build:preview -- --baseURL ${DEPLOY_PRIME_URL} --buildDrafts');
-  assert.equal(commands.master, 'npm run build -- --baseURL ${DEPLOY_PRIME_URL}');
+  assert.equal(commands.master, 'npm run build');
   assert.match(netlify, /\[context\.master\.environment\]\s+HUGO_PARAMS_PAGE_HIDDENFROMSEARCHENGINES = "true"/);
   assert.equal(commands['branch-deploy'], 'npm run build:preview -- --baseURL ${DEPLOY_PRIME_URL}');
   assert.match(scripts.build, /--environment production\b/);
