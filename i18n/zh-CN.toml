@@ -205,7 +205,7 @@ other = "原文发布于 {{ .Link }}"
 other = "返回"
 
 [home]
-other = "主页"
+other = "首页"
 
 [pages]
 other = "页面"

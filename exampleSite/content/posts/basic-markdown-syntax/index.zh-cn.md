@@ -17,7 +17,7 @@ categories: ["Markdown"]
 lightgallery: true
 ---
 
-这篇文章提供了可以在 Hugo 的文章中使用的基本 Markdown 语法示例.
+这篇文章提供了可以在 Hugo 页面中使用的基本 Markdown 语法示例.
 
 <!--more-->
 

@@ -59,6 +59,7 @@ This file starts at 0.4.0. Older releases are described on the
   so the numbers grow more slowly, above all on long posts.
 - The repository locks Hugo 0.172.3 (standard edition) for development and CI;
   the minimum supported version is unchanged.
+- The Chinese translations call the home page 首页 (首頁), no longer 主页 (主頁).
 
 ### Removed
 

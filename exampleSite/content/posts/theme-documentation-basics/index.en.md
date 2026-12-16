@@ -5,7 +5,7 @@ date: 2020-03-06T21:29:01+08:00
 lastmod: 2020-03-06T21:29:01+08:00
 draft: false
 author: "Dillon"
-description: "Discover what the Hugo - LoveIt theme is all about and the core-concepts behind it."
+description: "Install the LoveIt theme, configure and customize your site, and upgrade the theme later."
 images: []
 resources:
 - name: "featured-image"
@@ -20,7 +20,7 @@ toc:
   auto: false
 ---
 
-Discover what the Hugo - **LoveIt** theme is all about and the core-concepts behind it.
+Install the **LoveIt** theme, configure and customize your site, and upgrade the theme later.
 
 <!--more-->
 
@@ -28,30 +28,22 @@ Discover what the Hugo - **LoveIt** theme is all about and the core-concepts beh
 
 ## 1 Requirements
 
-Install the latest edition of [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/) for your OS (**Windows**, **Linux**, **macOS**).
-The theme ships its styles compiled, so [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) is needed only when you [customize the styles](#style-customization)
-or use the [`style` shortcode](../theme-documentation-extended-shortcodes#1-style).
+Install [:(far fa-file-archive): Hugo](https://gohugo.io/installation/) **0.146.0 or later**.
 
-To install the theme as a [Hugo Module](#hugo-module), the recommended way, also install [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads).
+[Hugo Modules](#hugo-module), the recommended way to install the theme, use [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads). The [release .zip file](#release-zip) needs neither.
 
-{{< admonition note "LoveIt 0.4.X requires Hugo 0.146.0 or later" >}}
-{{< version 0.4.0 >}}
-
-**LoveIt 0.4.X** requires **Hugo 0.146.0 or later**.
-When the theme compiles its styles, it does so with [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass):
-install it next to Hugo, as the extended edition of Hugo is not enough, and Hugo 0.170.0 no longer ships one.
-{{< version 0.4.3 changed >}} A site that keeps the theme styles builds without Dart Sass.
+Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) only if you [customize the styles](#style-customization)
+or use the [`style` shortcode](../theme-documentation-extended-shortcodes#1-style). The extended edition of Hugo does not replace it.
 
 If you are upgrading from LoveIt 0.3.X, read [Upgrade from 0.3.X](#upgrade-from-0-3) first.
-{{< /admonition >}}
 
 ## 2 Installation
 
-The following steps are here to help you initialize your new website. If you don’t know Hugo at all, we strongly suggest you learn more about it by following this [great documentation for beginners](https://gohugo.io/getting-started/quick-start/).
+These steps create a new site with the theme. If you are new to Hugo, read its [quick start](https://gohugo.io/getting-started/quick-start/) first.
 
 ### 2.1 Create Your Project
 
-Hugo provides a `new` command to create a new website:
+Create a site with the `hugo new site` command:
 
 ```bash
 hugo new site my_website
@@ -96,7 +88,7 @@ git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveI
 
 Your site repository records the version of the theme, and `-b release` lets you [upgrade it](#upgrade-the-theme) to the next release.
 
-#### 2.2.3 Release .zip File
+#### 2.2.3 Release .zip File {#release-zip}
 
 Open the [latest release](https://github.com/dillonzq/LoveIt/releases/latest) of the theme
 and download its **:(far fa-file-archive): Source code (zip)**.
@@ -209,42 +201,45 @@ label = "English"
 ```
 
 {{< admonition >}}
-When building the website, you can set a theme by using `--theme` option. However, we suggest you modify the configuration file (**hugo.toml**) and set the theme as the default.
+Set the theme in `hugo.toml`, as above, so that you do not need the `--theme` option for each command.
 {{< /admonition >}}
 
 ### 2.4 Create Your First Post
 
-Here is the way to create your first post:
+Posts are in the `content/posts` directory. Create one:
 
 ```bash
 hugo new posts/first_post.md
 ```
 
-Feel free to edit the post file by adding some sample content and replacing the title value in the beginning of the file.
+Open `content/posts/first_post.md`, change the `title` and write some content below the front matter.
+
+Other pages, such as an about page, are outside `content/posts`: create one with `hugo new about.md`.
+See [Contents Organization](../theme-documentation-content#contents-organization) for where to keep your files.
 
 {{< admonition >}}
-By default all posts and pages are created as a draft. If you want to render these pages, remove the property `draft: true` from the metadata, set the property `draft: false` or add `-D`/`--buildDrafts` parameter to `hugo` command.
+New pages, including posts, are drafts (`draft: true`), which Hugo leaves out of the site. To publish a page, set `draft: false` in its front matter.
 {{< /admonition >}}
 
 ### 2.5 Launching the Website Locally
 
-Launch by using the following command:
+Start the local server:
 
 ```bash
 hugo server -D
 ```
 
-Open `http://localhost:1313`. The `-D` flag includes drafts in the preview. Set `draft: false` before publishing.
+Open `http://localhost:1313`. The `-D` (`--buildDrafts`) flag includes drafts in the preview.
 
 ![Basic configuration preview](basic-configuration-preview.png "Basic configuration preview")
 
 {{< admonition tip >}}
-When you run `hugo server`, when the contents of the files change, the page automatically refreshes with the changes.
+The page refreshes when you save a file.
 {{< /admonition >}}
 
 {{< admonition >}}
-Since the theme uses `.Scratch` in Hugo to implement some features,
-it is highly recommended that you add `--disableFastRender` parameter to `hugo server` command for the live preview of the page you are editing.
+Some features of the theme use `.Scratch` in Hugo.
+Add `--disableFastRender` for a reliable live preview of the page you are editing:
 
 ```bash
 hugo server -D --disableFastRender
@@ -254,13 +249,13 @@ hugo server -D --disableFastRender
 
 ### 2.6 Build the Website
 
-When your site is ready to deploy, run the following command:
+When your site is ready to deploy, build it:
 
 ```bash
 hugo
 ```
 
-A `public` folder will be generated, containing all static content and assets for your website. It can now be deployed on any web server.
+Hugo writes the site to the `public` directory, which you can deploy on any web server.
 
 {{< admonition tip >}}
 The website can be automatically published and hosted with [Netlify](https://gohugo.io/host-and-deploy/deploy-to-netlify/),
@@ -415,22 +410,22 @@ enableEmoji = true
     # license info (HTML format is supported)
     license = ""
 
-  # {{< version 0.2.0 >}} Section (all posts) page config
+  # {{< version 0.2.0 >}} Section page config
   [params.section]
-    # special amount of posts in each section page
+    # number of pages listed on each section page
     paginate = 20
     # date format (month and day)
     dateFormat = "01-02"
-    # amount of RSS pages
+    # number of RSS items
     rss = 10
 
   # {{< version 0.2.0 >}} List (category or tag) page config
   [params.list]
-    # special amount of posts in each list page
+    # number of pages listed on each list page
     paginate = 20
     # date format (month and day)
     dateFormat = "01-02"
-    # amount of RSS pages
+    # number of RSS items
     rss = 10
 
   # {{< version 0.2.0 >}} App icon config
@@ -483,7 +478,7 @@ enableEmoji = true
 
   # Home page config
   [params.home]
-    # {{< version 0.2.0 >}} amount of RSS pages
+    # {{< version 0.2.0 >}} number of RSS items
     rss = 10
     # Home page profile
     [params.home.profile]
@@ -509,7 +504,7 @@ enableEmoji = true
     # Home page posts
     [params.home.posts]
       enable = true
-      # special amount of posts in each home posts page
+      # number of posts listed on each home page
       paginate = 6
 
   # Social config about the author
@@ -614,7 +609,7 @@ enableEmoji = true
 
   # {{< version 0.2.0 changed >}} Page global config
   [params.page]
-    # {{< version 0.2.0 >}} whether to hide a page from home page
+    # {{< version 0.2.0 >}} whether to hide a post from the home page
     hiddenFromHomePage = false
     # {{< version 0.2.0 >}} whether to hide a page from search results
     hiddenFromSearch = false
@@ -752,7 +747,7 @@ enableEmoji = true
       type = ""
       # {{< link "https://disqus.com/" Disqus >}} comment config
       [params.page.comment.disqus]
-        # Disqus shortname to use Disqus in posts
+        # Disqus shortname to use Disqus on pages
         shortname = ""
       # {{< link "https://github.com/gitalk/gitalk" Gitalk >}} comment config
       # clientSecret is published in any page with Gitalk enabled, see "Notes about comment systems" below
@@ -1303,7 +1298,7 @@ Here is an example:
 $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospace;
 ```
 
-#### Home page avatar and article width {#avatar-and-width}
+#### Home page avatar and post width {#avatar-and-width}
 
 Put a photo at `assets/avatar.jpg` in your site and set these options in `hugo.toml`.
 Leave `gravatarEmail` empty because it takes precedence over the local photo.
@@ -1335,7 +1330,7 @@ The avatar defaults to `6rem` with the post list and `8rem` without it. This sel
 ```
 
 Use `border-radius: 0` for square corners or `50%` for a circle.
-Only articles on wide screens get the new width. At 960px and below, the theme's responsive widths still apply.
+Only posts on wide screens get the new width. At 960px and below, the theme's responsive widths still apply.
 
 ### 3.4 Markdown Output and llms.txt {#llms-txt}
 
@@ -1463,7 +1458,7 @@ Pages hidden from search engines and copies whose `canonicalURL` points elsewher
 If the set includes a version in `defaultContentLanguage`, the `x-default` link points to that version.
 
 On the home page and in section, tag and category lists, each page has its own canonical URL and `og:url`.
-Only the first page includes `hreflang` links because the same page number in different languages can list different posts.
+Only the first page includes `hreflang` links because the same page number in different languages can list different pages.
 
 To change only the page size, set `params.home.posts.paginate` for the home page, `params.section.paginate` for sections or `params.list.paginate` for tag and category lists.
 These settings preserve the theme's filters and grouping.
@@ -1705,7 +1700,7 @@ The following is a comparison of the search engines:
 * `pagefind` {{< version 0.4.0 >}}: a static index split into small chunks, so low bandwidth even on large sites and no service to synchronize,
   but the index must be generated after every build
 
-{{< version 0.2.3 >}} The content of the post is separated by `h2` and `h3` HTML tag to improve query performance and basically implement full-text search.
+{{< version 0.2.3 >}} The content of the page is separated by `h2` and `h3` HTML tag to improve query performance and basically implement full-text search.
 `contentLength` is used to limit the max index length of the part starting with `h2` and `h3` HTML tag.
 {{< /admonition >}}
 
@@ -1868,7 +1863,7 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 ## 7 Troubleshooting {#troubleshooting}
 
 * [Wrong language, missing menu or missing commit link](#language-menu-git)
-* [Change the home page avatar or article width](#avatar-and-width)
+* [Change the home page avatar or post width](#avatar-and-width)
 * [Missing copy button on a code block](../theme-documentation-content/#copy-code)
 * [Missing comments, page views or Google Analytics](#views-and-analytics)
 * [Missing share image, Bluesky button or PDF](#sharing-and-files)

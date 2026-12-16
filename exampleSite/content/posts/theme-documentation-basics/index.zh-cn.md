@@ -5,7 +5,7 @@ date: 2020-03-06T21:40:32+08:00
 lastmod: 2020-03-06T21:40:32+08:00
 draft: false
 author: "Dillon"
-description: "探索 Hugo - LoveIt 主题的全部内容和背后的核心概念."
+description: "安装 LoveIt 主题, 配置和自定义网站, 以及日后升级主题."
 images: []
 resources:
 - name: "featured-image"
@@ -20,7 +20,7 @@ toc:
   auto: false
 ---
 
-探索 Hugo - **LoveIt** 主题的全部内容和背后的核心概念.
+安装 **LoveIt** 主题, 配置和自定义网站, 以及日后升级主题.
 
 <!--more-->
 
@@ -28,30 +28,22 @@ toc:
 
 ## 1 准备
 
-安装满足你操作系统 (**Windows**, **Linux**, **macOS**) 的最新版本 [:(far fa-file-archive): Hugo](https://gohugo.io/getting-started/installing/).
-主题附带编译好的样式, 只有 [自定义样式](#style-customization) 或使用 [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) 时
-才需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).
+安装 [:(far fa-file-archive): Hugo](https://gohugo.io/installation/) **0.146.0 或更新版本**.
 
-如果以推荐的 [Hugo 模块](#hugo-module) 方式安装主题, 还需要安装 [Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads).
+推荐使用 [Hugo 模块](#hugo-module) 安装主题, 它会用到 [Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads). [发布版本 .zip 文件](#release-zip) 则不需要它们.
 
-{{< admonition note "LoveIt 0.4.X 需要 Hugo 0.146.0 或更新版本" >}}
-{{< version 0.4.0 >}}
-
-**LoveIt 0.4.X** 需要 **Hugo 0.146.0 或更新版本**.
-主题编译样式时使用 [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass):
-请在安装 Hugo 的同时安装它; 只安装 Hugo extended 版本是不够的, 并且 Hugo 从 0.170.0 起不再提供 extended 版本.
-{{< version 0.4.3 changed >}} 保留主题样式的网站构建时不需要 Dart Sass.
+只有 [自定义样式](#style-customization) 或使用 [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) 时,
+才需要安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass). Hugo extended 版本不能代替它.
 
 如果你从 LoveIt 0.3.X 升级, 请先阅读 [从 0.3.X 升级](#upgrade-from-0-3).
-{{< /admonition >}}
 
 ## 2 安装
 
-以下步骤可帮助你初始化新网站. 如果你根本不了解 Hugo, 我们强烈建议你按照此 [快速入门文档](https://gohugo.io/getting-started/quick-start/) 进一步了解它.
+以下步骤会创建一个使用本主题的新网站. 如果你刚接触 Hugo, 请先阅读它的 [快速入门文档](https://gohugo.io/getting-started/quick-start/).
 
 ### 2.1 创建你的项目
 
-Hugo 提供了一个 `new` 命令来创建一个新的网站:
+使用 `hugo new site` 命令创建网站:
 
 ```bash
 hugo new site my_website
@@ -96,7 +88,7 @@ git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveI
 
 你的网站仓库会记录主题的版本, `-b release` 让你之后可以 [升级](#upgrade-the-theme) 到下一个发布版本.
 
-#### 2.2.3 发布版本 .zip 文件
+#### 2.2.3 发布版本 .zip 文件 {#release-zip}
 
 打开主题的 [最新发布版本](https://github.com/dillonzq/LoveIt/releases/latest)
 并下载它的 **:(far fa-file-archive): Source code (zip)**.
@@ -212,42 +204,45 @@ hasCJKLanguage = true
 ```
 
 {{< admonition >}}
-在构建网站时, 你可以使用 `--theme` 选项设置主题. 但是, 我建议你修改配置文件 (**hugo.toml**) 将本主题设置为默认主题.
+请像上面这样在 `hugo.toml` 中设置主题, 这样就不必为每条命令添加 `--theme` 选项.
 {{< /admonition >}}
 
 ### 2.4 创建你的第一篇文章
 
-以下是创建第一篇文章的方法:
+文章存放在 `content/posts` 目录中. 创建一篇文章:
 
 ```bash
 hugo new posts/first_post.md
 ```
 
-通过添加一些示例内容并替换文件开头的标题, 你可以随意编辑文章.
+打开 `content/posts/first_post.md`, 修改 `title`, 并在前置参数下方写一些内容.
+
+其他页面 (例如关于页面) 存放在 `content/posts` 以外, 可以用 `hugo new about.md` 创建.
+文件的存放位置参见 [内容组织](../theme-documentation-content#contents-organization).
 
 {{< admonition >}}
-默认情况下, 所有文章和页面均作为草稿创建. 如果想要渲染这些页面, 请从元数据中删除属性 `draft: true`, 设置属性 `draft: false` 或者为 `hugo` 命令添加 `-D`/`--buildDrafts` 参数.
+新建的页面 (包括文章) 都是草稿 (`draft: true`), Hugo 不会把草稿构建到网站中. 要发布页面, 请在前置参数中设置 `draft: false`.
 {{< /admonition >}}
 
 ### 2.5 在本地启动网站
 
-使用以下命令启动网站:
+启动本地服务器:
 
 ```bash
 hugo server -D
 ```
 
-打开 `http://localhost:1313`。`-D` 允许你预览草稿，发布前请将文章设为 `draft: false`。
+打开 `http://localhost:1313`. `-D` (`--buildDrafts`) 参数使预览包含草稿.
 
 ![基本配置下的预览](basic-configuration-preview.zh-cn.png "基本配置下的预览")
 
 {{< admonition tip >}}
-当你运行 `hugo server` 时, 当文件内容更改时, 页面会随着更改自动刷新.
+保存文件后, 页面会自动刷新.
 {{< /admonition >}}
 
 {{< admonition >}}
-由于本主题使用了 Hugo 中的 `.Scratch` 来实现一些特性,
-非常建议你为 `hugo server` 命令添加 `--disableFastRender` 参数来实时预览你正在编辑的文章页面.
+本主题的一些特性使用了 Hugo 中的 `.Scratch`.
+请添加 `--disableFastRender` 参数, 以便可靠地实时预览你正在编辑的页面:
 
 ```bash
 hugo server -D --disableFastRender
@@ -257,13 +252,13 @@ hugo server -D --disableFastRender
 
 ### 2.6 构建网站
 
-当你准备好部署你的网站时, 运行以下命令:
+准备好部署时, 构建网站:
 
 ```bash
 hugo
 ```
 
-会生成一个 `public` 目录, 其中包含你网站的所有静态内容和资源. 现在可以将其部署在任何 Web 服务器上.
+Hugo 会把网站生成到 `public` 目录, 你可以把它部署在任何 Web 服务器上.
 
 {{< admonition tip >}}
 网站可以通过 [Netlify](https://gohugo.io/host-and-deploy/deploy-to-netlify/),
@@ -419,22 +414,22 @@ enableEmoji = true
     # 许可协议信息 (支持 HTML 格式)
     license = ""
 
-  # {{< version 0.2.0 >}} Section (所有文章) 页面配置
+  # {{< version 0.2.0 >}} Section 页面配置
   [params.section]
-    # section 页面每页显示文章数量
+    # section 页面每页列出的页面数量
     paginate = 20
     # 日期格式 (月和日)
     dateFormat = "01-02"
-    # RSS 文章数目
+    # RSS 条目数量
     rss = 10
 
   # {{< version 0.2.0 >}} List (目录或标签) 页面配置
   [params.list]
-    # list 页面每页显示文章数量
+    # list 页面每页列出的页面数量
     paginate = 20
     # 日期格式 (月和日)
     dateFormat = "01-02"
-    # RSS 文章数目
+    # RSS 条目数量
     rss = 10
 
   # {{< version 0.2.0 >}} 应用图标配置
@@ -455,7 +450,7 @@ enableEmoji = true
     enable = false
     # {{< version 0.4.3 changed >}} 搜索引擎的类型 ["fuse", "algolia", "pagefind"] ("lunr" 已弃用)
     type = "fuse"
-    # 文章内容最长索引长度
+    # 页面内容最长索引长度
     contentLength = 4000
     # 搜索框的占位提示语
     placeholder = ""
@@ -485,20 +480,20 @@ enableEmoji = true
       # Pagefind 索引所在目录, 相对于 baseURL
       basePath = "/_pagefind/"
 
-  # 主页配置
+  # 首页配置
   [params.home]
-    # {{< version 0.2.0 >}} RSS 文章数目
+    # {{< version 0.2.0 >}} RSS 条目数量
     rss = 10
-    # 主页个人信息
+    # 首页个人信息
     [params.home.profile]
       enable = true
-      # Gravatar 邮箱，用于优先在主页显示的头像
+      # Gravatar 邮箱，用于优先在首页显示的头像
       gravatarEmail = ""
-      # 主页显示头像的 URL
+      # 首页显示头像的 URL
       avatarURL = ""
-      # {{< version 0.2.7 changed >}} 主页显示的网站标题 (支持 HTML 格式)
+      # {{< version 0.2.7 changed >}} 首页显示的网站标题 (支持 HTML 格式)
       title = ""
-      # 主页显示的网站副标题 (允许 HTML 格式)
+      # 首页显示的网站副标题 (允许 HTML 格式)
       subtitle = "这是我的全新 Hugo 网站"
       # 是否为副标题显示打字机动画
       typeit = true
@@ -510,10 +505,10 @@ enableEmoji = true
       social = true
       # {{< version 0.2.0 >}} 免责声明 (支持 HTML 格式)
       disclaimer = ""
-    # 主页文章列表
+    # 首页文章列表
     [params.home.posts]
       enable = true
-      # 主页每页显示文章数量
+      # 首页每页显示文章数量
       paginate = 6
 
   # 作者的社交信息设置
@@ -613,13 +608,13 @@ enableEmoji = true
     # 这些图片的 sizes 属性, 告诉浏览器图片显示的宽度 ("" 使用主题内容栏的宽度)
     sizes = ""
 
-  # {{< version 0.2.0 changed >}} 文章页面全局配置
+  # {{< version 0.2.0 changed >}} 页面全局配置
   [params.page]
-    # {{< version 0.2.0 >}} 是否在主页隐藏一篇文章
+    # {{< version 0.2.0 >}} 是否在首页隐藏一篇文章
     hiddenFromHomePage = false
-    # {{< version 0.2.0 >}} 是否在搜索结果中隐藏一篇文章
+    # {{< version 0.2.0 >}} 是否在搜索结果中隐藏一个页面
     hiddenFromSearch = false
-    # {{< version 0.4.3 >}} 是否要求搜索引擎不收录一篇文章, 参考下面的 "搜索引擎和 robots.txt"
+    # {{< version 0.4.3 >}} 是否要求搜索引擎不收录一个页面, 参考下面的 "搜索引擎和 robots.txt"
     hiddenFromSearchEngines = false
     # {{< version 0.2.0 >}} 是否使用 twemoji
     twemoji = false
@@ -753,7 +748,7 @@ enableEmoji = true
       type = ""
       # {{< link "https://disqus.com/" Disqus >}} 评论系统设置
       [params.page.comment.disqus]
-        # Disqus 的 shortname，用来在文章中启用 Disqus 评论系统
+        # Disqus 的 shortname，用来在页面中启用 Disqus 评论系统
         shortname = ""
       # {{< link "https://github.com/gitalk/gitalk" Gitalk >}} 评论系统设置
       # clientSecret 会公开在启用 Gitalk 的页面中, 参见下文的 "关于评论系统"
@@ -1457,7 +1452,7 @@ meta 标签只能让策略更严格. 如果托管服务同时发送 `Content-Sec
 如果其中有 `defaultContentLanguage` 指定的默认语言版本, `x-default` 链接会指向该版本.
 
 首页、栏目、标签和分类列表分页后, 每一页的规范网址和 `og:url` 都指向当前页.
-不同语言的同一页码可能对应不同的文章, 因此仅第一页包含 `hreflang` 链接.
+不同语言的同一页码可能列出不同的页面, 因此仅第一页包含 `hreflang` 链接.
 
 如果只想调整每页篇数, 首页请设置 `params.home.posts.paginate`, 栏目请设置 `params.section.paginate`, 标签和分类列表请设置 `params.list.paginate`.
 这些设置会保留主题的筛选和分组规则.
@@ -1619,7 +1614,7 @@ defaultContentLanguage = "zh-cn"
 {{< /admonition >}}
 
 {{< admonition tip >}}
-也可以使用 [文章前置参数](https://gohugo.io/content-management/multilingual#translate-your-content) 来翻译网址.
+也可以使用 [前置参数](https://gohugo.io/content-management/multilingual#translate-your-content) 来翻译网址.
 {{< /admonition >}}
 
 ### 4.3 修改默认的翻译字符串
@@ -1660,7 +1655,7 @@ defaultContentLanguage = "zh-cn"
   enable = true
   # {{< version 0.4.3 changed >}} 搜索引擎的类型 ["fuse", "algolia", "pagefind"] ("lunr" 已弃用)
   type = "fuse"
-  # 文章内容最长索引长度
+  # 页面内容最长索引长度
   contentLength = 4000
   # 搜索框的占位提示语
   placeholder = ""
@@ -1698,7 +1693,7 @@ defaultContentLanguage = "zh-cn"
 * `algolia`: 高性能并且占用带宽低, 但需要同步 `index.json` 且有 `contentLength` 的限制
 * `pagefind` {{< version 0.4.0 >}}: 静态索引被切分成小块按需加载, 大型网站占用带宽也低, 无需同步到任何服务, 但每次构建后都要重新生成索引
 
-{{< version 0.2.3 >}} 文章内容被 `h2` 和 `h3` HTML 标签切分来提高查询效果并且基本实现全文搜索.
+{{< version 0.2.3 >}} 页面内容被 `h2` 和 `h3` HTML 标签切分来提高查询效果并且基本实现全文搜索.
 `contentLength` 用来限制 `h2` 和 `h3` HTML 标签开头的内容部分的最大长度.
 {{< /admonition >}}
 
@@ -1819,7 +1814,7 @@ npx pagefind --site public --output-subdir _pagefind --serve
 * [Fuse.js 和 Pagefind](#5-搜索) 搜索引擎
 * [Content-Security-Policy](#site-configuration) meta 标签 (`[params.security]`)
 * 数学公式的服务端渲染, Markdown 表格和引用块提示 (alert) 的渲染钩子
-* 主页个人信息副标题下方的额外文本 (`[params.home.profile]` 中的 `extra`)
+* 首页个人信息副标题下方的额外文本 (`[params.home.profile]` 中的 `extra`)
 
 ### 6.3 弃用的配置 {#deprecated-options}
 

@@ -34,7 +34,7 @@ math:
 `style` shortcode 需要 [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass), 样式内容会用它来编译. 仅有 Hugo extended 版本是不够的, 参见 [主题文档 - 基本概念](../theme-documentation-basics).
 {{< /admonition >}}
 
-`style` shortcode 用来在你的文章中插入自定义样式.
+`style` shortcode 用来在你的页面中插入自定义样式.
 
 `style` shortcode 有两个位置参数.
 
@@ -352,7 +352,7 @@ This is a **right-aligned** paragraph.
 
 {{< version 0.2.8 >}}
 
-`script` shortcode 用来在你的文章中插入 **:(fab fa-js): Javascript** 脚本.
+`script` shortcode 用来在你的页面中插入 **:(fab fa-js): Javascript** 脚本.
 
 {{< admonition >}}
 脚本内容可以保证在所有的第三方库加载之后按顺序执行.
@@ -377,7 +377,7 @@ console.log('Hello LoveIt!');
 
 {{< version 0.2.11 >}}
 
-`raw` shortcode 用来在你的文章中插入原始 **:(fab fa-html5): HTML** 内容.
+`raw` shortcode 用来在你的页面中插入原始 **:(fab fa-html5): HTML** 内容.
 
 一个 `raw` 示例:
 
@@ -407,7 +407,7 @@ console.log('Hello LoveIt!');
 
 ## 13 person
 
-`person` shortcode 用来在你的文章中以 [h-card](https://microformats.org/wiki/h-card) 的格式插入个人网站链接.
+`person` shortcode 用来在你的页面中以 [h-card](https://microformats.org/wiki/h-card) 的格式插入个人网站链接.
 
 `person` shortcode 有以下命名参数:
 

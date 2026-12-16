@@ -7,7 +7,7 @@
 [English](README.md) | 简体中文
 
 **写下所想，读到所爱。**<br>
-一个简洁、优雅且高效的 [Hugo](https://gohugo.io/) 博客主题
+一个简洁、优雅且高效的 [Hugo](https://gohugo.io/) 主题
 
 [![Release](https://img.shields.io/github/v/release/dillonzq/LoveIt?style=flat&logo=github&logoColor=white&labelColor=334155&label=Release&color=2563eb)](https://github.com/dillonzq/LoveIt/releases)
 [![Hugo](https://img.shields.io/badge/Hugo-0.146.0%2B-db2777?style=flat&logo=hugo&logoColor=white&labelColor=334155)](https://gohugo.io/)
@@ -33,14 +33,12 @@
 * **技术写作**。直接在 Markdown 中写代码、列公式、画流程图，读者还能一键复制代码。
 * **阅读舒适**。清晰的标题层级和恰当的留白，让文章在手机和桌面上都易读。支持深色模式和代码高亮，目录随阅读进度自动展开。
 * **性能优先**。响应式图片和按需加载的脚本让页面打开更快。
-* **面向 AI**。支持多语言 [`llms.txt`](https://llmstxt.org/) 和 Markdown 输出，方便 AI 智能体查找和阅读文章。
+* **面向 AI**。支持多语言 [`llms.txt`](https://llmstxt.org/) 和 Markdown 输出，方便 AI 智能体查找和阅读内容。
 * **易于扩展**。在自己的网站中自定义样式、覆盖模板或添加短代码，无需修改主题源码。
 
 ## 快速开始
 
-安装 [Hugo](https://gohugo.io/installation/) 0.146.0 或更新版本、[Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads)，
-[自定义样式](https://hugoloveit.com/zh-cn/theme-documentation-basics/#style-customization)或使用 [`style` 短代码](https://hugoloveit.com/zh-cn/theme-documentation-extended-shortcodes/#1-style)时还需要安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass)。
-然后创建一个以 [Hugo 模块](https://gohugo.io/hugo-modules/) 方式使用 LoveIt 最新发布版本的网站：
+安装 [Hugo](https://gohugo.io/installation/) 0.146.0 或更新版本，然后创建网站，并以 [Hugo 模块](https://gohugo.io/hugo-modules/)方式安装 LoveIt：
 
 ```bash
 hugo new site my_website
@@ -49,9 +47,7 @@ hugo mod init github.com/username/my_website
 hugo mod get github.com/dillonzq/LoveIt
 ```
 
-在网站的 `hugo.toml` 顶层设置 `theme = "github.com/dillonzq/LoveIt"` 和 `defaultContentLanguage = "zh-cn"`。将原有的 `locale`（Hugo 0.158.0 之前为 `languageCode`）改为 `"zh-CN"`。
-
-创建第一篇文章并在本地预览草稿。
+在 `hugo.toml` 顶层设置 `theme = "github.com/dillonzq/LoveIt"` 和 `defaultContentLanguage = "zh-cn"`，并将 `locale`（Hugo 0.158.0 之前为 `languageCode`）改为 `"zh-CN"`。然后创建第一篇文章并预览：
 
 ```bash
 hugo new posts/hello.md
@@ -60,7 +56,7 @@ hugo server -D
 
 打开 [http://localhost:1313/](http://localhost:1313/)，编辑 `content/posts/hello.md`，保存后即可看到更新。
 
-如需以 Git 子模块或 `.zip` 文件方式安装主题，以及配置主题，请参阅[安装指南](https://hugoloveit.com/zh-cn/theme-documentation-basics/#2-安装)。
+Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其他安装方式和配置方法，请参阅[安装指南](https://hugoloveit.com/zh-cn/theme-documentation-basics/#2-安装)。
 
 ## 特性
 
@@ -82,7 +78,7 @@ hugo server -D
 * 使用 [Pele](https://github.com/obsidianmd/pele) 或 [Mermaid](https://github.com/mermaid-js/mermaid) 绘制**流程图和时序图**
 * 使用 [ECharts](https://echarts.apache.org/) 创建**交互式图表**
 * 使用 [lightGallery](https://github.com/sachinchoolur/lightgallery) 展示**图片画廊**
-* 随阅读进度自动展开的**文章目录**
+* 随阅读进度自动展开的**目录**
 * **站内搜索**支持 [Fuse.js](https://fusejs.io/)、[Algolia](https://www.algolia.com/) 或 [Pagefind](https://pagefind.app/)
 
 ### 性能与规范
@@ -92,7 +88,7 @@ hugo server -D
   * 文章页 [![文章页移动端性能评分][score-post-mobile]](https://metrics.hugoloveit.com/zh-cn/lighthouse/post-mobile.html) · [![文章页桌面端性能评分][score-post-desktop]](https://metrics.hugoloveit.com/zh-cn/lighthouse/post-desktop.html)
 * 支持**响应式图片**、WebP 和浏览器原生懒加载，预留图片空间以减少布局偏移。
 * 第三方库默认从**本站**加载，也内置支持切换 **CDN**。
-* **无障碍浏览**。可用键盘跳到正文、搜索文章和复制代码，也可跟随系统设置减少动画。
+* **无障碍浏览**。可用键盘跳到正文、搜索内容和复制代码，也可跟随系统设置减少动画。
 * 支持配置[内容安全策略（CSP）](https://hugoloveit.com/zh-cn/theme-documentation-basics/#csp)和子资源完整性校验（SRI）。
 * [完整报告](https://metrics.hugoloveit.com/zh-cn/)还展示无障碍、最佳做法和 SEO 评分，以及智能体浏览通过了多少项检查。
 
@@ -103,9 +99,9 @@ hugo server -D
 
 ### AI 与 SEO
 
-* 支持为每种语言生成 [`llms.txt`](https://hugoloveit.com/zh-cn/llms.txt)，按栏目列出文章，方便 AI 智能体查找内容。
-* 启用 [Markdown 输出](https://hugoloveit.com/zh-cn/theme-documentation-basics/#llms-txt) 后，AI 智能体可直接读取[文章正文](https://hugoloveit.com/zh-cn/theme-documentation-basics/index.md)。
-* 通过 **JSON-LD 结构化数据**、规范链接和 `hreflang` 帮助搜索引擎识别文章及其不同语言版本。
+* 支持为每种语言生成 [`llms.txt`](https://hugoloveit.com/zh-cn/llms.txt)，按栏目列出页面，方便 AI 智能体查找内容。
+* 启用 [Markdown 输出](https://hugoloveit.com/zh-cn/theme-documentation-basics/#llms-txt) 后，AI 智能体可直接读取[页面正文](https://hugoloveit.com/zh-cn/theme-documentation-basics/index.md)。
+* 通过 **JSON-LD 结构化数据**、规范链接和 `hreflang` 帮助搜索引擎识别页面及其不同语言版本。
 * 支持 **Open Graph** 和 **Twitter Cards**，分享链接时可预览标题、摘要和封面。
 * 支持 Google、Bing、Yandex 和百度的**网站验证**。
 
@@ -217,7 +213,7 @@ LoveIt 根据 **MIT** 许可协议授权。 更多信息请查看 [LICENSE 文�
 
 MIT 许可协议只适用于主题自身的代码。主题打包的第三方库各自保留原有的许可证，详见 [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md)。其中部分库不是宽松许可证：
 
-* [TypeIt](https://typeitjs.com/) 和 [lightGallery](https://github.com/sachinchoolur/lightgallery) 采用 GPL-3.0 与付费商业许可证的双许可。TypeIt 用于主页副标题的打字动画，默认开启；lightGallery 默认关闭。无法满足 GPL-3.0 要求的商业站点，应购买商业许可证或关闭这些功能。关闭功能只会让生成的站点不包含该库，主题源码中仍然有它，再分发主题源码时仍须遵守该库的许可证。
+* [TypeIt](https://typeitjs.com/) 和 [lightGallery](https://github.com/sachinchoolur/lightgallery) 采用 GPL-3.0 与付费商业许可证的双许可。TypeIt 用于首页副标题的打字动画，默认开启；lightGallery 默认关闭。无法满足 GPL-3.0 要求的商业站点，应购买商业许可证或关闭这些功能。关闭功能只会让生成的站点不包含该库，主题源码中仍然有它，再分发主题源码时仍须遵守该库的许可证。
 * [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 不是开源软件，使用时须遵守 Mapbox 服务条款。
 
 ## 星标趋势
