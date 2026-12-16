@@ -8,6 +8,11 @@
     {{- $posts := .Site.Params.home.posts -}}
 
     <div class="page home"{{ if ne $posts.enable false }} data-home="posts"{{ end }}>
+        {{- /* Without a visible profile title, the hidden site title is the h1 of the page. */ -}}
+        {{- if or (eq $profile.enable false) (not $profile.title) -}}
+            <h1 class="visually-hidden">{{ .Site.Title }}</h1>
+        {{- end -}}
+
         {{- /* Profile */ -}}
         {{- if ne $profile.enable false -}}
             {{- partial "home/profile.html" . -}}
@@ -24,7 +29,15 @@
 
         {{- /* Posts */ -}}
         {{- with or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
+            {{- /* summary.html loads the first featured image of each page eagerly, as it is often the largest element of the first screen. */ -}}
+            {{- $eager := true -}}
             {{- range .Pages -}}
+                {{- $params := .Params | merge $.Site.Params.page -}}
+                {{- $image := or $params.featuredimagepreview $params.featuredimage (.Resources.GetMatch "featured-image") (.Resources.GetMatch "featured-image-preview") -}}
+                {{- .Store.Set "loveit.summaryEager" (and $eager (ne $image nil)) -}}
+                {{- if $image -}}
+                    {{- $eager = false -}}
+                {{- end -}}
                 {{- .Render "summary" -}}
             {{- end -}}
             {{- partial "paginator.html" $ -}}
