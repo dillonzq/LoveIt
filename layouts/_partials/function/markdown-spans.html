@@ -1,4 +1,4 @@
-{{- /* "Text", a paragraph outside code blocks, with the links of "Page" made absolute outside its code spans. A code span runs from a backtick run to the next run of the same length, across lines too; a run after an escaping backslash opens none. */ -}}
+{{- /* "Text", a paragraph outside code blocks, with the links of "Page" made absolute outside its code spans. A code span runs from a backtick run to the next run of the same length, across lines too; a backslash escapes the first backtick of a run. */ -}}
 {{- $tokens := findRE "`+|[^`]+" .Text -}}
 {{- $out := "" -}}
 {{- $prose := "" -}}
@@ -11,27 +11,32 @@
             {{- $span = "" -}}
         {{- end -}}
     {{- else if strings.HasPrefix $token "`" -}}
+        {{- $run := $token -}}
+        {{- /* An odd number of backslashes in front escapes the first backtick of the run */ -}}
+        {{- if findRE `(?:^|[^\\])(?:\\\\)*\\$` $previous 1 -}}
+            {{- $prose = printf "%s`" $prose -}}
+            {{- $run = substr $token 1 -}}
+        {{- end -}}
         {{- $closed := false -}}
-        {{- /* An odd number of backslashes in front escapes the run */ -}}
-        {{- if not (findRE `(?:^|[^\\])(?:\\\\)*\\$` $previous 1) -}}
+        {{- with $run -}}
             {{- range after (add $i 1) $tokens -}}
-                {{- if eq . $token -}}
+                {{- if eq . $run -}}
                     {{- $closed = true -}}
                     {{- break -}}
                 {{- end -}}
             {{- end -}}
         {{- end -}}
         {{- if $closed -}}
-            {{- $out = printf "%s%s%s" $out (dict "Text" $prose "Page" $.Page | partial "function/markdown-links.html") $token -}}
+            {{- $out = printf "%s%s%s" $out (dict "Text" $prose "Page" $.Page "Continued" (ne $out "") | partial "function/markdown-links.html") $run -}}
             {{- $prose = "" -}}
-            {{- $span = $token -}}
+            {{- $span = $run -}}
         {{- else -}}
-            {{- $prose = printf "%s%s" $prose $token -}}
+            {{- $prose = printf "%s%s" $prose $run -}}
         {{- end -}}
     {{- else -}}
         {{- $prose = printf "%s%s" $prose $token -}}
     {{- end -}}
     {{- $previous = $token -}}
 {{- end -}}
-{{- $out = printf "%s%s" $out (dict "Text" $prose "Page" $.Page | partial "function/markdown-links.html") -}}
+{{- $out = printf "%s%s" $out (dict "Text" $prose "Page" $.Page "Continued" (ne $out "") | partial "function/markdown-links.html") -}}
 {{- return $out -}}

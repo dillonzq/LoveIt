@@ -401,3 +401,29 @@ test('llms-full.txt keeps code that spans lines, closes a code block left open a
   // A code block left open ends with its page.
   assert.equal(page('llms-full.txt'), `# Test Site\n\n> Notes\n\n---\n\n${body(true).join('\n')}\n\`\`\`\n`);
 });
+
+test('llms-full.txt escapes only the first backtick of a run, rewrites only real reference definitions and closes a code block in its list item', () => {
+  const page = site('third-edges', `${formats}\n[outputs]\nhome = ["html", "llmsfull"]\npage = ["html", "markdown"]`, {
+    'content/posts/third/index.en.md': '---\ntitle: Third\ndate: 2025-01-05\n---\n\\``[inside](x.png)` [outside](o.png)\n\n`x`[label]: /path\n\n[label]: ref.png\n\n- item\n\n  ```\n  [literal](x.png)\n',
+  });
+  const base = 'https://example.org/blog/posts/third/';
+  assert.equal(page('llms-full.txt'), [
+    '# Test Site', '', '> Notes', '', '---', '',
+    '# Third', '', 'Canonical URL: https://example.org/blog/posts/third/', 'Published: 2025-01-05', '',
+    // The second backtick opens a code span.
+    `\\\`\`[inside](x.png)\` [outside](${base}o.png)`,
+    '',
+    // Text after a code span is no reference definition.
+    '`x`[label]: /path',
+    '',
+    `[label]: ${base}ref.png`,
+    '',
+    '- item',
+    '',
+    '  ```',
+    '  [literal](x.png)',
+    // The closing fence keeps the indentation of the list item.
+    '  ```',
+    '',
+  ].join('\n'));
+});

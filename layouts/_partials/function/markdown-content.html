@@ -4,6 +4,7 @@
 {{- $fence := "" -}}
 {{- $fenceDepth := 0 -}}
 {{- $fenceIndent := 0 -}}
+{{- $fencePrefix := "" -}}
 {{- $indented := false -}}
 {{- $list := false -}}
 {{- $blank := true -}}
@@ -46,6 +47,8 @@
                 {{- $fence = index . 1 -}}
                 {{- $fenceDepth = $depth -}}
                 {{- $fenceIndent = $indent -}}
+                {{- /* The quote markers and indentation of the opening fence, for a closing one */ -}}
+                {{- $fencePrefix = printf "%s%s" $prefix (replaceRE `^([ \t]*)(?s:.*)$` "$1" $inner) -}}
                 {{- $code = true -}}
             {{- end -}}
         {{- end -}}
@@ -77,6 +80,6 @@
     {{- $lines = first (sub (len $lines) 1) $lines -}}
 {{- end -}}
 {{- if and $.Absolute $fence -}}
-    {{- $lines = $lines | append (printf "%s%s" (strings.Repeat $fenceDepth "> ") $fence) -}}
+    {{- $lines = $lines | append (printf "%s%s" $fencePrefix $fence) -}}
 {{- end -}}
 {{- return delimit $lines "\n" -}}
