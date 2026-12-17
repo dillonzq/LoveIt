@@ -1,1 +1,1 @@
-{{- .Inner | strings.TrimSpace -}}
+{{- .Inner | partial "function/trim-blank-lines.html" -}}

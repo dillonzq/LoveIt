@@ -1398,7 +1398,7 @@ shortcode 中的链接和图片使用绝对 URL.
   home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
 ```
 
-该文件位于语言的根目录, 因此其中内容的链接和图片使用绝对 URL; 代码块保持不变.
+该文件位于语言的根目录, 因此其中内容的链接和图片使用绝对 URL; 代码块和行内代码保持不变.
 `llms.txt` 会在 "Optional" 标题下链接它.
 要修改它, 把主题的 `layouts/home.llmsfull.txt` 复制到你的项目中.
 

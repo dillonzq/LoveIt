@@ -1,0 +1,3 @@
+{{- /* The text without its leading and trailing blank lines. Unlike strings.TrimSpace, it keeps the indentation of the first line, which makes an indented code block. */ -}}
+{{- $text := . | default "" | string | replaceRE `^(?:[ \t]*\r?\n)+` "" | replaceRE `\s+$` "" -}}
+{{- return $text -}}

@@ -1404,7 +1404,7 @@ To publish `/llms-full.txt`, define the `llmsfull` output format and add it to t
   home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
 ```
 
-The file sits in the root of the language, so links and images in the content point to absolute URLs there; code blocks stay as they are.
+The file sits in the root of the language, so links and images in the content point to absolute URLs there; code blocks and code spans stay as they are.
 `llms.txt` links it under an "Optional" heading.
 To change it, copy `layouts/home.llmsfull.txt` of the theme to your project.
 

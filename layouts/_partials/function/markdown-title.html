@@ -1,0 +1,6 @@
+{{- /* A Markdown link title in double quotes, with a space in front: backslashes and quotes escaped. Empty without a title. */ -}}
+{{- $title := "" -}}
+{{- with . -}}
+    {{- $title = string . | replaceRE `([\\"])` `\$1` | printf ` "%s"` -}}
+{{- end -}}
+{{- return $title -}}

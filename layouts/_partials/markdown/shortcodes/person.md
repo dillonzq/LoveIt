@@ -9,7 +9,7 @@
 {{- end -}}
 {{- with $url -}}
     {{- $url = dict "Path" . "Page" $.Page | partial "function/markdown-url.html" -}}
-    [{{ $label | default $url }}]({{ $url }}{{ with $text }} "{{ replace . `"` `\"` }}"{{ end }})
+    [{{ $label | default $url | partial "function/markdown-text.html" }}]({{ $url }}{{ partial "function/markdown-title.html" $text }})
 {{- else -}}
     {{- $label -}}
 {{- end -}}

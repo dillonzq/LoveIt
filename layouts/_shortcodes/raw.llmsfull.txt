@@ -1,1 +1,1 @@
-{{- .Inner | strings.TrimSpace -}}
+{{- .Inner -}}

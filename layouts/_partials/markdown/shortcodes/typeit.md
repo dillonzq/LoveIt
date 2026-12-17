@@ -3,5 +3,5 @@
 {{- with .Get "code" -}}
     {{- dict "Content" $content "Lang" . | partial "markdown/shortcodes/fence.md" -}}
 {{- else -}}
-    {{- $content | strings.TrimSpace -}}
+    {{- $content | partial "function/trim-blank-lines.html" -}}
 {{- end -}}

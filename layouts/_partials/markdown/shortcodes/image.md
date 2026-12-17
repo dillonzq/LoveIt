@@ -3,13 +3,8 @@
 {{- $alt := cond .IsNamedParams (.Get "alt") (.Get 1) | default $src | plainify | replaceRE `\s+` " " -}}
 {{- $caption := cond .IsNamedParams (.Get "caption") (.Get 2) | strings.TrimSpace -}}
 {{- $url := dict "Path" $src "Page" .Page | partial "function/markdown-url.html" -}}
-{{- $title := "" -}}
-{{- if .IsNamedParams -}}
-    {{- with .Get "title" -}}
-        {{- $title = replace . `"` `\"` | printf ` "%s"` -}}
-    {{- end -}}
-{{- end -}}
-![{{ $alt | replaceRE `([\[\]])` `\$1` }}]({{ $url }}{{ $title }})
+{{- $title := cond .IsNamedParams (.Get "title") "" | partial "function/markdown-title.html" -}}
+![{{ partial "function/markdown-text.html" $alt }}]({{ $url }}{{ $title }})
 {{- with $caption }}
 
 {{ cond (strings.Contains . "*") . (printf "*%s*" .) }}

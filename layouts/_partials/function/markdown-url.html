@@ -1,14 +1,21 @@
-{{- /* The absolute URL of a link or image destination in the Markdown version of a page: a page or site resource by its permalink, anything else resolved against the HTML page, as a browser does. Spaces and parentheses are encoded, so the URL fits in a Markdown link. */ -}}
-{{- $url := .Path | default "" | strings.TrimSpace -}}
+{{- /* The absolute URL of a link or image destination in the Markdown version of a page: a page or site resource by its permalink, with the query and fragment of the destination, anything else resolved against the HTML page, as a browser does. Spaces and parentheses are encoded, so the URL fits in a Markdown link. */ -}}
+{{- $url := .Path | default "" | string | strings.TrimSpace -}}
 {{- with $url -}}
+    {{- $parsed := urls.Parse . -}}
     {{- with dict "Path" . "Resources" $.Page.Resources | partial "function/resource.html" -}}
         {{- $url = .Permalink -}}
+        {{- with $parsed.RawQuery -}}
+            {{- $url = printf "%s?%s" $url . -}}
+        {{- end -}}
+        {{- with $parsed.EscapedFragment -}}
+            {{- $url = printf "%s#%s" $url . -}}
+        {{- end -}}
     {{- else -}}
         {{- $base := $.Page.Permalink -}}
         {{- with $.Page.OutputFormats.Get "html" -}}
             {{- $base = .Permalink -}}
         {{- end -}}
-        {{- $url = ((urls.Parse $base).ResolveReference (urls.Parse $url)).String -}}
+        {{- $url = ((urls.Parse $base).ResolveReference $parsed).String -}}
     {{- end -}}
 {{- end -}}
 {{- $url = $url | replaceRE ` ` "%20" | replaceRE `\(` "%28" | replaceRE `\)` "%29" -}}

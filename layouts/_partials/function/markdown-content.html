@@ -1,36 +1,89 @@
-{{- /* The content of a page as Markdown, with its shortcodes rendered by their Markdown templates. Runs of blank lines that shortcodes without Markdown output leave behind become one. With "Absolute", the destinations of Markdown links and images become absolute URLs, for a file such as llms-full.txt that does not sit next to the page. Code blocks stay as they are. */ -}}
+{{- /* The content of a page as Markdown, with its shortcodes rendered by their Markdown templates. Runs of blank lines that shortcodes without Markdown output leave behind become one. With "Absolute", the destinations of Markdown links and images become absolute URLs, for a file such as llms-full.txt that does not sit next to the page. Code stays as it is: fenced code blocks, also in block quotes, indented code blocks and code spans. */ -}}
 {{- $lines := slice -}}
 {{- $fence := "" -}}
-{{- $blank := false -}}
-{{- range split (.Page.RenderShortcodes | string | strings.TrimSpace) "\n" -}}
+{{- $fenceDepth := 0 -}}
+{{- $indented := false -}}
+{{- $list := false -}}
+{{- $blank := true -}}
+{{- range split (.Page.RenderShortcodes | string | partial "function/trim-blank-lines.html") "\n" -}}
     {{- $line := . -}}
-    {{- $marker := "" -}}
-    {{- range findRESubmatch "^ {0,3}(`{3,}|~{3,})" $line 1 -}}
-        {{- $marker = index . 1 -}}
+    {{- /* The block quote markers in front of the line, and the line without them */ -}}
+    {{- $prefix := replaceRE `^((?: {0,3}> ?)*)(?s:.*)$` "$1" $line -}}
+    {{- $depth := len (findRE ">" $prefix) -}}
+    {{- $inner := strings.TrimPrefix $prefix $line -}}
+    {{- $empty := not (strings.TrimSpace $inner) -}}
+    {{- $code := false -}}
+    {{- if and $fence (lt $depth $fenceDepth) -}}
+        {{- /* The end of the block quote ends its fenced code block */ -}}
+        {{- $fence = "" -}}
     {{- end -}}
-    {{- if $marker -}}
-        {{- if not $fence -}}
-            {{- $fence = $marker -}}
-        {{- else if and (strings.HasPrefix $marker (substr $fence 0 1)) (ge (len $marker) (len $fence)) -}}
-            {{- $fence = "" -}}
-        {{- end -}}
-    {{- else if not $fence -}}
-        {{- if not (strings.TrimSpace $line) -}}
-            {{- if $blank -}}
-                {{- continue -}}
+    {{- if $fence -}}
+        {{- $code = true -}}
+        {{- /* A closing fence: the same character, at least as long, then only spaces */ -}}
+        {{- range findRESubmatch "^[ \t]*(`+|~+)[ \t]*$" $inner 1 -}}
+            {{- $marker := index . 1 -}}
+            {{- if and (eq (substr $marker 0 1) (substr $fence 0 1)) (ge (len $marker) (len $fence)) -}}
+                {{- $fence = "" -}}
             {{- end -}}
-            {{- $line = "" -}}
-        {{- else if $.Absolute -}}
-            {{- /* Inline links and images, then link reference definitions */ -}}
-            {{- range slice `(\]\(\s*<?)([^\s()<>]+)([\s)>])` `^( {0,3}\[[^\]]+\]:\s*<?)([^\s<>]+)(\s|>|$)` -}}
-                {{- range findRESubmatch . $line -}}
-                    {{- $url := dict "Path" (index . 2) "Page" $.Page | partial "function/markdown-url.html" -}}
-                    {{- $line = replace $line (index . 0) (printf "%s%s%s" (index . 1) $url (index . 3)) -}}
+        {{- end -}}
+    {{- else if $empty -}}
+        {{- if and $blank (not $indented) (eq $depth 0) -}}
+            {{- continue -}}
+        {{- end -}}
+    {{- else if and (findRE "^( {4}|\t)" $inner 1) (or $indented (and $blank (not $list))) -}}
+        {{- /* An indented code block, which cannot interrupt a paragraph or continue a list item */ -}}
+        {{- $code = true -}}
+        {{- $indented = true -}}
+    {{- else -}}
+        {{- $indented = false -}}
+        {{- range findRESubmatch "^[ \t]*(`{3,}|~{3,})(.*)$" $inner 1 -}}
+            {{- /* The info string of a backtick fence has no backtick */ -}}
+            {{- if not (and (strings.HasPrefix (index . 1) "`") (strings.Contains (index . 2) "`")) -}}
+                {{- $fence = index . 1 -}}
+                {{- $fenceDepth = $depth -}}
+                {{- $code = true -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if findRE `^[ \t]*([-*+]|[0-9]{1,9}[.)])([ \t]|$)` $inner 1 -}}
+            {{- $list = true -}}
+        {{- else if and $blank (not (findRE `^[ \t]` $inner 1)) -}}
+            {{- $list = false -}}
+        {{- end -}}
+        {{- if and $.Absolute (not $code) -}}
+            {{- /* Code spans: a run of backticks up to the next run of the same length */ -}}
+            {{- $tokens := findRE "`+|[^`]+" $line -}}
+            {{- $out := "" -}}
+            {{- $prose := "" -}}
+            {{- $span := "" -}}
+            {{- range $i, $token := $tokens -}}
+                {{- if $span -}}
+                    {{- $out = printf "%s%s" $out $token -}}
+                    {{- if eq $token $span -}}
+                        {{- $span = "" -}}
+                    {{- end -}}
+                {{- else if strings.HasPrefix $token "`" -}}
+                    {{- $closed := false -}}
+                    {{- range after (add $i 1) $tokens -}}
+                        {{- if eq . $token -}}
+                            {{- $closed = true -}}
+                            {{- break -}}
+                        {{- end -}}
+                    {{- end -}}
+                    {{- if $closed -}}
+                        {{- $out = printf "%s%s%s" $out (dict "Text" $prose "Page" $.Page | partial "function/markdown-links.html") $token -}}
+                        {{- $prose = "" -}}
+                        {{- $span = $token -}}
+                    {{- else -}}
+                        {{- $prose = printf "%s%s" $prose $token -}}
+                    {{- end -}}
+                {{- else -}}
+                    {{- $prose = printf "%s%s" $prose $token -}}
                 {{- end -}}
             {{- end -}}
+            {{- $line = printf "%s%s" $out (dict "Text" $prose "Page" $.Page | partial "function/markdown-links.html") -}}
         {{- end -}}
     {{- end -}}
-    {{- $blank = and (not $fence) (eq $line "") -}}
+    {{- $blank = and $empty (not $code) -}}
     {{- $lines = $lines | append $line -}}
 {{- end -}}
 {{- return delimit $lines "\n" -}}

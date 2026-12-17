@@ -91,9 +91,9 @@ const content = {
   'content/about.zh-cn.md': '---\ntitle: 关于\n---\n{{< admonition >}}\n内容\n{{< /admonition >}}\n',
 };
 
-function site(name, config) {
+function site(name, config, files = content) {
   const directory = path.join(temporary, name);
-  for (const [file, text] of Object.entries(content)) {
+  for (const [file, text] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
     writeFileSync(path.join(directory, file), text);
   }
@@ -169,6 +169,9 @@ const body = base => [
   // Scripts and charts leave nothing, and the blank lines around them become one.
   '[Song - Singer](https://example.org/blog/posts/first/song.mp3)',
   '',
+  // Music given by platform and ID links to NetEase Cloud Music.
+  '[netease song 1](https://music.163.com/#/song?id=1)',
+  '',
   '[Bilibili BV1Sx411T7QQ](https://www.bilibili.com/video/BV1Sx411T7QQ/?p=2)',
   '',
   '[31.233, 121.485](https://www.openstreetmap.org/?mlat=31.233&mlon=121.485#map=12/31.233/121.485)',
@@ -240,4 +243,106 @@ test('llms.txt links no llms-full.txt that the site does not publish', () => {
   const page = site('llms-only', `${formats}\n[outputs]\nhome = ["html", "llms"]\npage = ["html", "markdown"]`);
   assert.equal(page('llms-full.txt'), undefined);
   assert.doesNotMatch(page('llms.txt'), /Optional|llms-full/);
+});
+
+const edge = `---
+title: Edge
+date: 2025-01-03
+---
+    indented [x](a.png)
+
+See [manual](manual.pdf#page=5), [report](files/report(2025).pdf), \`[span](code.png)\` and [\`code\`](y.md).
+
+    [indented](local.png)
+
+- item
+
+    [continued](item.png)
+
+\`\`\`
+\`\`\`python
+[fenced](f.png)
+\`\`\`
+
+{{< admonition >}}
+    [quoted indented](q.png)
+
+\`\`\`md
+[quoted fenced](qf.png)
+\`\`\`
+
+[quoted](qa.png)
+{{< /admonition >}}
+
+{{< image src="a.png" alt=\`C:\\[x]\` title=\`C:\\\` >}}
+
+{{< link href="https://example.com/" content="Guide]" title=\`a"b\\\` >}}
+
+before{{< raw >}} text {{< /raw >}}after
+
+{{< music auto="//music.163.com/#/playlist?id=60198" >}}
+
+{{< music server="tencent" type="song" id="abc" >}}
+
+{{< style "color: red" >}}
+    styled code
+{{< /style >}}
+`;
+
+test('Markdown output keeps code, escapes link texts and titles, and keeps query and fragment', () => {
+  const page = site('edge', `${formats}\n[outputs]\nhome = ["html", "llmsfull"]\npage = ["html", "markdown"]`, {
+    'content/posts/edge/index.en.md': edge,
+    'content/posts/edge/manual.pdf': 'pdf',
+  });
+  const base = 'https://example.org/blog/posts/edge/';
+  const expected = absolute => [
+    '# Edge',
+    '',
+    'Canonical URL: https://example.org/blog/posts/edge/',
+    'Published: 2025-01-03',
+    '',
+    // Indented code keeps its indentation and its links.
+    '    indented [x](a.png)',
+    '',
+    absolute
+      ? `See [manual](${base}manual.pdf#page=5), [report](${base}files/report%282025%29.pdf), \`[span](code.png)\` and [\`code\`](${base}y.md).`
+      : 'See [manual](manual.pdf#page=5), [report](files/report(2025).pdf), `[span](code.png)` and [`code`](y.md).',
+    '',
+    '    [indented](local.png)',
+    '',
+    '- item',
+    '',
+    // The continuation of a list item is no code.
+    `    [continued](${absolute ? base : ''}item.png)`,
+    '',
+    // A fence followed by text does not close the block.
+    '```',
+    '```python',
+    '[fenced](f.png)',
+    '```',
+    '',
+    '> **Note**',
+    '>',
+    '>     [quoted indented](q.png)',
+    '>',
+    '> ```md',
+    '> [quoted fenced](qf.png)',
+    '> ```',
+    '>',
+    `> [quoted](${absolute ? base : ''}qa.png)`,
+    '',
+    `![C:\\\\\\[x\\]](${base}a.png "C:\\\\")`,
+    '',
+    '[Guide\\]](https://example.com/ "a\\"b\\\\")',
+    '',
+    'before text after',
+    '',
+    '<https://music.163.com/#/playlist?id=60198>',
+    '',
+    'tencent song abc',
+    '',
+    '    styled code',
+  ].join('\n');
+  assert.equal(page('posts/edge/index.md'), `${expected(false)}\n`);
+  assert.equal(page('llms-full.txt'), `# Test Site\n\n> Notes\n\n---\n\n${expected(true)}\n`);
 });
