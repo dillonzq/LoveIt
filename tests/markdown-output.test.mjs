@@ -404,7 +404,7 @@ test('llms-full.txt keeps code that spans lines, closes a code block left open a
 
 test('llms-full.txt escapes only the first backtick of a run, rewrites only real reference definitions and closes a code block in its list item', () => {
   const page = site('third-edges', `${formats}\n[outputs]\nhome = ["html", "llmsfull"]\npage = ["html", "markdown"]`, {
-    'content/posts/third/index.en.md': '---\ntitle: Third\ndate: 2025-01-05\n---\n\\``[inside](x.png)` [outside](o.png)\n\n`x`[label]: /path\n\n[label]: ref.png\n[other]: other.png\nUse [label]: ref.png here.\n\n- item\n\n  ```\n  [literal](x.png)\n',
+    'content/posts/third/index.en.md': '---\ntitle: Third\ndate: 2025-01-05\n---\n\\``[inside](x.png)` [outside](o.png)\n\n`x`[label]: /path\n\n[label]: ref.png\n[other]: other.png\nUse [label]: ref.png\n\n- item\n\n  ```\n  [literal](x.png)\n',
   });
   const base = 'https://example.org/blog/posts/third/';
   assert.equal(page('llms-full.txt'), [
@@ -419,7 +419,7 @@ test('llms-full.txt escapes only the first backtick of a run, rewrites only real
     // Definitions on consecutive lines; the same text inside a line stays as it is.
     `[label]: ${base}ref.png`,
     `[other]: ${base}other.png`,
-    'Use [label]: ref.png here.',
+    'Use [label]: ref.png',
     '',
     '- item',
     '',
