@@ -1,7 +1,7 @@
 {{- /* "Text", a piece of a line outside code, with the destinations of its Markdown links, images and link reference definitions made absolute for "Page". A destination may hold one level of balanced parentheses. */ -}}
 {{- $text := .Text -}}
 {{- $page := .Page -}}
-{{- range slice `(\]\(\s*<?)((?:[^\s()<>]|\([^\s()<>]*\))+)([\s)>])` `^((?: {0,3}> ?)* {0,3}\[[^\]]+\]:\s*<?)([^\s<>]+)(\s|>|$)` -}}
+{{- range slice `(\]\(\s*<?)((?:[^\s()<>]|\([^\s()<>]*\))+)([\s)>])` `(?m)^((?: {0,3}> ?)* {0,3}\[[^\]]+\]:\s*<?)([^\s<>]+)(\s|>|$)` -}}
     {{- range findRESubmatch . $text -}}
         {{- $url := dict "Path" (index . 2) "Page" $page | partial "function/markdown-url.html" -}}
         {{- $text = replace $text (index . 0) (printf "%s%s%s" (index . 1) $url (index . 3)) -}}

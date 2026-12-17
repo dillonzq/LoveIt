@@ -346,3 +346,58 @@ test('Markdown output keeps code, escapes link texts and titles, and keeps query
   assert.equal(page('posts/edge/index.md'), `${expected(false)}\n`);
   assert.equal(page('llms-full.txt'), `# Test Site\n\n> Notes\n\n---\n\n${expected(true)}\n`);
 });
+
+const second = `---
+title: More edges
+date: 2025-01-04
+canonicalURL: https://elsewhere.example/more/
+---
+\`\`\`
+    \`\`\`
+[still fenced](f.png)
+\`\`\`
+
+A span \`over
+[two lines](span.png)\` and [after](after.png).
+
+[a\\\`b](one.png) [c\\\`d](two.png)
+
+before{{< style "color: red" "span" >}}text {{< /style >}}after
+
+\`\`\`
+[open at the end](open.png)
+`;
+
+test('llms-full.txt keeps code that spans lines, closes a code block left open and names the canonical URL', () => {
+  const page = site('more-edges', `${formats}\n[outputs]\nhome = ["html", "llmsfull"]\npage = ["html", "markdown"]`, {
+    'content/posts/more/index.en.md': second,
+  });
+  const base = 'https://example.org/blog/posts/more/';
+  const body = absolute => [
+    '# More edges',
+    '',
+    // The canonicalURL of the page, as in its HTML head.
+    'Canonical URL: https://elsewhere.example/more/',
+    'Published: 2025-01-04',
+    '',
+    // A fence indented four spaces does not close the block.
+    '```',
+    '    ```',
+    '[still fenced](f.png)',
+    '```',
+    '',
+    `A span \`over`,
+    `[two lines](span.png)\` and [after](${absolute ? base : ''}after.png).`,
+    '',
+    // An escaped backtick opens no code span.
+    `[a\\\`b](${absolute ? base : ''}one.png) [c\\\`d](${absolute ? base : ''}two.png)`,
+    '',
+    'beforetext after',
+    '',
+    '```',
+    '[open at the end](open.png)',
+  ];
+  assert.equal(page('posts/more/index.md'), `${body(false).join('\n')}\n`);
+  // A code block left open ends with its page.
+  assert.equal(page('llms-full.txt'), `# Test Site\n\n> Notes\n\n---\n\n${body(true).join('\n')}\n\`\`\`\n`);
+});

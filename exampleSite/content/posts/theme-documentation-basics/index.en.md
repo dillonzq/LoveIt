@@ -1407,6 +1407,7 @@ To publish `/llms-full.txt`, define the `llmsfull` output format and add it to t
 The file sits in the root of the language, so links and images in the content point to absolute URLs there; code blocks and code spans stay as they are.
 `llms.txt` links it under an "Optional" heading.
 To change it, copy `layouts/home.llmsfull.txt` of the theme to your project.
+Both files list the pages of `layouts/_partials/function/llms-pages.html`: to leave pages out of both, override that partial rather than `home.llms.txt`.
 
 {{< admonition warning "Remove the old Markdown output settings" >}}
 Site configurations based on the example of earlier versions make the `.md` files with these settings:

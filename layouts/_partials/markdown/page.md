@@ -6,7 +6,12 @@
 {{- end -}}
 {{- $meta := slice -}}
 {{- with $page.OutputFormats.Get "html" -}}
-    {{- $meta = $meta | append (printf "Canonical URL: %s" .Permalink) -}}
+    {{- /* The canonicalURL of the page, as in the HTML head, otherwise its HTML page */ -}}
+    {{- $canonical := partial "function/canonical.html" $page -}}
+    {{- if eq $canonical $page.Permalink -}}
+        {{- $canonical = .Permalink -}}
+    {{- end -}}
+    {{- $meta = $meta | append (printf "Canonical URL: %s" $canonical) -}}
 {{- end -}}
 {{- if not $page.Date.IsZero -}}
     {{- $meta = $meta | append (printf "Published: %s" ($page.Date.Format "2006-01-02")) -}}

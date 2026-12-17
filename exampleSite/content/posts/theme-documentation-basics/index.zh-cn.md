@@ -1401,6 +1401,7 @@ shortcode 中的链接和图片使用绝对 URL.
 该文件位于语言的根目录, 因此其中内容的链接和图片使用绝对 URL; 代码块和行内代码保持不变.
 `llms.txt` 会在 "Optional" 标题下链接它.
 要修改它, 把主题的 `layouts/home.llmsfull.txt` 复制到你的项目中.
+两个文件都列出 `layouts/_partials/function/llms-pages.html` 中的页面: 要在两者中都排除某些页面, 请覆盖该 partial, 而不是 `home.llms.txt`.
 
 {{< admonition warning "删除旧的 Markdown 输出设置" >}}
 基于早期版本示例的网站配置用下面的设置生成 `.md` 文件:

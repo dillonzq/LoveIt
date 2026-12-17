@@ -1,0 +1,37 @@
+{{- /* "Text", a paragraph outside code blocks, with the links of "Page" made absolute outside its code spans. A code span runs from a backtick run to the next run of the same length, across lines too; a run after an escaping backslash opens none. */ -}}
+{{- $tokens := findRE "`+|[^`]+" .Text -}}
+{{- $out := "" -}}
+{{- $prose := "" -}}
+{{- $span := "" -}}
+{{- $previous := "" -}}
+{{- range $i, $token := $tokens -}}
+    {{- if $span -}}
+        {{- $out = printf "%s%s" $out $token -}}
+        {{- if eq $token $span -}}
+            {{- $span = "" -}}
+        {{- end -}}
+    {{- else if strings.HasPrefix $token "`" -}}
+        {{- $closed := false -}}
+        {{- /* An odd number of backslashes in front escapes the run */ -}}
+        {{- if not (findRE `(?:^|[^\\])(?:\\\\)*\\$` $previous 1) -}}
+            {{- range after (add $i 1) $tokens -}}
+                {{- if eq . $token -}}
+                    {{- $closed = true -}}
+                    {{- break -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if $closed -}}
+            {{- $out = printf "%s%s%s" $out (dict "Text" $prose "Page" $.Page | partial "function/markdown-links.html") $token -}}
+            {{- $prose = "" -}}
+            {{- $span = $token -}}
+        {{- else -}}
+            {{- $prose = printf "%s%s" $prose $token -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $prose = printf "%s%s" $prose $token -}}
+    {{- end -}}
+    {{- $previous = $token -}}
+{{- end -}}
+{{- $out = printf "%s%s" $out (dict "Text" $prose "Page" $.Page | partial "function/markdown-links.html") -}}
+{{- return $out -}}
