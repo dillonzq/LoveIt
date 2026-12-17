@@ -1,11 +1,18 @@
-{{- /* "Text", a piece of a paragraph outside code spans, with the destinations of its Markdown links, images and link reference definitions made absolute for "Page". A destination may hold one level of balanced parentheses. A reference definition starts a line: with "Continued", the text goes on after a code span, so its start is no line start. */ -}}
-{{- $text := .Text -}}
+{{- /* "Text", a piece of a paragraph outside code spans, with the destinations of its Markdown links, images and link reference definitions made absolute for "Page". A destination may hold one level of balanced parentheses. A reference definition starts a line: with "Continued", the text goes on after a code span, so its first line is no line start. */ -}}
 {{- $page := .Page -}}
-{{- $start := cond .Continued `\n` `(?:^|\n)` -}}
-{{- range slice `(\]\(\s*<?)((?:[^\s()<>]|\([^\s()<>]*\))+)([\s)>])` (printf `(%s(?: {0,3}> ?)* {0,3}\[[^\]]+\]:\s*<?)([^\s<>]+)(\s|>|$)` $start) -}}
-    {{- range findRESubmatch . $text -}}
-        {{- $url := dict "Path" (index . 2) "Page" $page | partial "function/markdown-url.html" -}}
-        {{- $text = replace $text (index . 0) (printf "%s%s%s" (index . 1) $url (index . 3)) -}}
+{{- $lines := slice -}}
+{{- range $i, $line := split .Text "\n" -}}
+    {{- if or $i (not $.Continued) -}}
+        {{- range findRESubmatch `^((?: {0,3}> ?)* {0,3}\[[^\]]+\]:[ \t]*<?)([^\s<>]+)(.*)$` $line 1 -}}
+            {{- $url := dict "Path" (index . 2) "Page" $page | partial "function/markdown-url.html" -}}
+            {{- $line = printf "%s%s%s" (index . 1) $url (index . 3) -}}
+        {{- end -}}
     {{- end -}}
+    {{- $lines = $lines | append $line -}}
+{{- end -}}
+{{- $text := delimit $lines "\n" -}}
+{{- range findRESubmatch `(\]\(\s*<?)((?:[^\s()<>]|\([^\s()<>]*\))+)([\s)>])` $text -}}
+    {{- $url := dict "Path" (index . 2) "Page" $page | partial "function/markdown-url.html" -}}
+    {{- $text = replace $text (index . 0) (printf "%s%s%s" (index . 1) $url (index . 3)) -}}
 {{- end -}}
 {{- return $text -}}
