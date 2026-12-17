@@ -1,7 +1,9 @@
-{{- /* "Text", a piece of a paragraph outside code spans, with the destinations of its Markdown links, images and link reference definitions made absolute for "Page". A destination may hold one level of balanced parentheses. A reference definition starts a line, and its destination may be on the next one: with "Continued", the text goes on after a code span, so its first line is no line start. */ -}}
+{{- /* "Text", a piece of a paragraph outside code spans, with the destinations of its Markdown links, images and link reference definitions made absolute for "Page". A destination may hold one level of balanced parentheses. A reference definition starts the text or follows another definition, and its destination may be on the next line: with "Continued", the text goes on after a code span, so its first line is no line start. */ -}}
 {{- $page := .Page -}}
 {{- $lines := slice -}}
 {{- $label := false -}}
+{{- /* A definition cannot interrupt a paragraph: it starts the text or follows another definition */ -}}
+{{- $definition := not .Continued -}}
 {{- range $i, $line := split .Text "\n" -}}
     {{- if $label -}}
         {{- /* The destination of a definition whose label ends the line above */ -}}
@@ -10,12 +12,13 @@
             {{- $line = printf "%s%s%s" (index . 1) $url (index . 3) -}}
         {{- end -}}
         {{- $label = false -}}
-    {{- else if or $i (not $.Continued) -}}
+    {{- else if $definition -}}
         {{- range findRESubmatch `^((?: {0,3}> ?)* {0,3}\[[^\]]+\]:[ \t]*<?)([^\s<>]+)(.*)$` $line 1 -}}
             {{- $url := dict "Path" (index . 2) "Page" $page | partial "function/markdown-url.html" -}}
             {{- $line = printf "%s%s%s" (index . 1) $url (index . 3) -}}
         {{- end -}}
         {{- $label = findRE `^(?: {0,3}> ?)* {0,3}\[[^\]]+\]:[ \t]*$` $line 1 | len | ne 0 -}}
+        {{- $definition = findRE `^(?: {0,3}> ?)* {0,3}\[[^\]]+\]:` $line 1 | len | ne 0 -}}
     {{- end -}}
     {{- $lines = $lines | append $line -}}
 {{- end -}}
