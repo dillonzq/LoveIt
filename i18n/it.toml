@@ -163,6 +163,12 @@ other = "Riduci"
 
 [resetZoom]
 other = "Reimposta zoom"
+
+[mapZoomHint]
+other = "Usa {{ .Key }} + scorrimento per eseguire lo zoom della mappa"
+
+[mapMoveHint]
+other = "Usa due dita per spostare la mappa"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

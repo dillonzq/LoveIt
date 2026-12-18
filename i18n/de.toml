@@ -163,6 +163,12 @@ other = "Verkleinern"
 
 [resetZoom]
 other = "Zoom zurücksetzen"
+
+[mapZoomHint]
+other = "Zum Zoomen der Karte {{ .Key }} + Scrollen verwenden"
+
+[mapMoveHint]
+other = "Zum Verschieben der Karte zwei Finger verwenden"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

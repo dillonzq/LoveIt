@@ -1,4 +1,17 @@
 .mapbox {
   margin: .5rem 0;
   padding: .5rem 0;
+
+  // The background is light in both themes.
+  .mapboxgl-ctrl-attrib a,
+  .mapboxgl-ctrl-attrib a:hover {
+    color: rgba(0, 0, 0, .75);
+  }
+}
+
+// A map cannot load its light style in time for printing (assets/js/features/mapbox.js).
+@media print {
+  .mapbox-dark .mapboxgl-canvas {
+    filter: invert(1) hue-rotate(180deg);
+  }
 }

@@ -232,8 +232,10 @@
     {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
     {{- $source := $cdn.mapboxGLJS | default "lib/mapbox-gl/mapbox-gl.min.js" -}}
     {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-    {{- dict "Source" "lib/mapbox-gl/mapbox-gl-language.js" "Minify" true "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-    {{- $config = dict "accessToken" $params.mapbox.accessToken | dict "mapbox" | merge $config -}}
+    {{- $locale := dict "NavigationControl.ZoomIn" (T "zoomIn") "NavigationControl.ZoomOut" (T "zoomOut") -}}
+    {{- $locale = dict "ScrollZoomBlocker.CtrlMessage" (T "mapZoomHint" (dict "Key" "Ctrl")) "ScrollZoomBlocker.CmdMessage" (T "mapZoomHint" (dict "Key" "⌘")) | merge $locale -}}
+    {{- $locale = dict "TouchPanBlocker.Message" (T "mapMoveHint") | merge $locale -}}
+    {{- $config = dict "accessToken" $params.mapbox.accessToken "locale" $locale | dict "mapbox" | merge $config -}}
 {{- end -}}
 
 {{- /* Music */ -}}

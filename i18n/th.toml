@@ -163,6 +163,12 @@ other = "ย่อ"
 
 [resetZoom]
 other = "รีเซ็ตการซูม"
+
+[mapZoomHint]
+other = "กด {{ .Key }} ค้างไว้แล้วเลื่อนเพื่อซูมแผนที่"
+
+[mapMoveHint]
+other = "ใช้ 2 นิ้วเพื่อเลื่อนแผนที่"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

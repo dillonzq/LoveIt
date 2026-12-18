@@ -18,9 +18,6 @@ hiddenFromHomePage: true
 
 toc:
   enable: false
-mapbox:
-  lightStyle: mapbox://styles/mapbox/light-zh-v1?optimize=true
-  darkStyle: mapbox://styles/mapbox/dark-zh-v1?optimize=true
 ---
 
 {{< version 0.2.0 >}}
@@ -32,8 +29,10 @@ mapbox:
 **Mapbox GL JS** 是一个 JavaScript 库，它使用 WebGL, 以 [vector tiles](https://docs.mapbox.com/help/glossary/vector-tiles/) 和 [Mapbox styles](https://docs.mapbox.com/mapbox-gl-js/style-spec/) 为来源, 将它们渲染成互动式地图.
 
 {{< admonition note >}}
-加载 Mapbox 地图需要 access token, 请在[网站配置](../theme-documentation-basics#site-configuration)的 `[params.page.mapbox]` 中通过 `accessToken` 设置. Mapbox GL JS v3 还要求浏览器支持 WebGL 2; 不支持时会跳过地图, 并在浏览器控制台中输出警告.
+加载 Mapbox 地图需要 access token, 请在[网站配置](../theme-documentation-basics#site-configuration)的 `[params.page.mapbox]` 中通过 `accessToken` 设置. 没有设置时不会显示地图, 并在构建时输出警告. Mapbox GL JS v3 还要求浏览器支持 WebGL 2; 不支持时会跳过地图, 并在浏览器控制台中输出警告.
 {{< /admonition >}}
+
+{{< version 0.4.5 changed >}} 地图的标签使用页面的语言 (Mapbox 有该语言的翻译时). 地图在读者接近它时才会加载, 在地图上滚动页面不会缩放地图: 按住 <kbd>Ctrl</kbd> (macOS 上是 <kbd>⌘</kbd>) 并滚动来缩放, 在触摸屏上用双指移动地图.
 
 `mapbox` shortcode 有以下命名参数来使用 Mapbox GL JS:
 
@@ -100,11 +99,11 @@ mapbox:
 一个带有自定义样式的 `mapbox` 示例:
 
 ```markdown
-{{</* mapbox -122.252 37.453 10 false "mapbox://styles/mapbox/streets-zh-v1?optimize=true" */>}}
+{{</* mapbox -122.252 37.453 10 false "mapbox://styles/mapbox/navigation-day-v1?optimize=true" "mapbox://styles/mapbox/navigation-night-v1?optimize=true" */>}}
 或者
-{{</* mapbox lng=-122.252 lat=37.453 zoom=10 marked=false light-style="mapbox://styles/mapbox/streets-zh-v1?optimize=true" */>}}
+{{</* mapbox lng=-122.252 lat=37.453 zoom=10 marked=false light-style="mapbox://styles/mapbox/navigation-day-v1?optimize=true" dark-style="mapbox://styles/mapbox/navigation-night-v1?optimize=true" */>}}
 ```
 
 呈现的输出效果如下:
 
-{{< mapbox -122.252 37.453 10 false "mapbox://styles/mapbox/streets-zh-v1?optimize=true" >}}
+{{< mapbox -122.252 37.453 10 false "mapbox://styles/mapbox/navigation-day-v1?optimize=true" "mapbox://styles/mapbox/navigation-night-v1?optimize=true" >}}

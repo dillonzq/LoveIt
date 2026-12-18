@@ -15,6 +15,26 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+### Changed
+
+- Mapbox GL JS is upgraded to 3.37.1. The default styles are now `light-v11`
+  and `dark-v11`, which show a globe at low zoom levels.
+- Maps load when the reader gets near them, and zoom only with Ctrl or ⌘ held
+  while scrolling, or move with two fingers on a touch screen.
+- Map labels are in the language of the page instead of the browser, with the
+  `language` option of Mapbox GL JS. `mapbox-gl-language.js` is removed: compare
+  your copy of `_partials/assets.html` with the new one.
+- The `mapbox` shortcode shows no map and warns without an access token, `lng`
+  or `lat`, which fails builds with `--panicOnWarning`.
+
+### Fixed
+
+- Maps: the attribution that Mapbox requires, errors and repeated loading when
+  the theme switches, `zoom=0`, CSS functions such as `calc()` in `width` and
+  `height`, and dark maps on paper.
+- Maps and charts no longer leave an empty box in the summaries on the home
+  page.
+
 ## [0.4.4] - 2026-12-16
 
 0.4.4 loads comments only when the reader gets near them, inlines the Font
@@ -821,8 +841,7 @@ Hugo 0.146.0 or later and Dart Sass are still required.
   - **ECharts 6** places the legend at the bottom by default and keeps axis
     labels inside the grid. Set `legend.top` or `grid.outerBoundsMode: 'none'`
     to get the previous layout.
-  - **Mapbox GL JS 3** requires WebGL 2, and the default styles switch to the
-    globe view at low zoom levels.
+  - **Mapbox GL JS 3** requires WebGL 2.
   - **lightGallery 3** draws its controls with inline SVG icons. It is still
     licensed under GPLv3 or a commercial license.
   - **Mermaid 12** and **TypeIt 8.8** need newer browsers than the previous
