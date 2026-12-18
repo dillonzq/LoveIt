@@ -295,6 +295,9 @@ test('the WebSite has the publisher of the site, a post may have its own', async
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>';
     writeFileSync(path.join(site, 'content/posts/own/logo.svg'), svg);
     writeFileSync(path.join(site, 'content/brand.svg'), svg);
+    // A file of assets/ with the same name does not win over the home page bundle.
+    mkdirSync(path.join(site, 'assets'), { recursive: true });
+    writeFileSync(path.join(site, 'assets/site-logo'), svg);
     const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: site, env: toolEnv, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     const read = file => readFileSync(path.join(site, 'public', file), 'utf8');

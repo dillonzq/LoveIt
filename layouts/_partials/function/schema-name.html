@@ -20,9 +20,10 @@
 {{- else if eq $page.Kind "term" -}}
     {{- $name = $page.Title | default $page.Data.Term -}}
 {{- end -}}
-{{- if .LinkTitle -}}
-    {{- with $page.Params.linkTitle -}}
-        {{- $name = printf "%v" . -}}
+{{- /* LinkTitle differs from Title only when the front matter sets linkTitle. */ -}}
+{{- if and .LinkTitle (ne $page.LinkTitle $page.Title) -}}
+    {{- with $page.LinkTitle -}}
+        {{- $name = . -}}
     {{- end -}}
 {{- end -}}
 {{- return $name -}}

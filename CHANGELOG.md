@@ -18,7 +18,8 @@ This file starts at 0.4.0. Older releases are described on the
 ### Added
 
 - Structured data: `seo.schemaType` in the front matter sets the schema.org
-  type of a page that is no post, such as `AboutPage` or `ProfilePage`, and
+  type of a regular page that is no post, such as `AboutPage` or
+  `ProfilePage` (on a post or a list page it warns and has no effect), and
   `seo.schema` adds nodes to the graph of a page, such as the software that
   it describes. `params.author.alternateName` is another name of the site
   author, such as a nickname.
@@ -31,17 +32,18 @@ This file starts at 0.4.0. Older releases are described on the
   your copy of `_partials/assets.html`.
 - The `mapbox` shortcode warns without an access token, `lng` or `lat`, which
   fails builds with `--panicOnWarning`.
-- Structured data: every page has one JSON-LD `@graph`, whose nodes name
-  each other by `@id`: the site author, the WebSite, the page, its
-  breadcrumbs and, for a post, the BlogPosting. The home page, sections and
-  terms name their posts in an `ItemList`, and a post links its Markdown
-  when the site has a Markdown output format. Without `params.page.seo.publisher`, the publisher of a post
-  is its first author instead of an Organization with the name of a person.
-  The publisher of the WebSite is `seo.publisher` of the site configuration
-  only. The image of the site author falls back to the avatar of the home
-  profile, when the profile is shown.
-  Overrides of `head/seo.html` and tools that read the JSON-LD as one object
-  need an update.
+- Structured data: every page except the 404 page has one JSON-LD `@graph`,
+  whose nodes name each other by `@id`: the site author, the WebSite, the
+  page, its breadcrumbs (except on the home page) and, for a post, the
+  BlogPosting. The home page, sections and terms name their posts in an
+  `ItemList`, and a post links its Markdown when the post has a Markdown
+  output format. Without `seo.publisher` of the post or of the site, the
+  publisher of a post is its first author instead of an Organization with the
+  name of a person. The publisher of the WebSite is `seo.publisher` of the
+  site configuration only. The image of the site author falls back to the
+  avatar of the home profile, when the profile is shown. Overrides of
+  `head/seo.html` and tools that read the JSON-LD as one object need an
+  update.
 
 ### Fixed
 
