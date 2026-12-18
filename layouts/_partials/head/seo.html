@@ -74,10 +74,10 @@
     The WebSite has the publisher of the site configuration, a post its own,
     which may come from its front matter. */ -}}
 {{- $organization := dict "Publisher" .Site.Params.page.seo.publisher "Site" .Site "Resources" $home.Resources | partial "function/schema-publisher.html" -}}
-{{- $postOrganization := dict "Publisher" $params.seo.publisher "Site" .Site "Resources" .Resources | partial "function/schema-publisher.html" -}}
+{{- $postOrganization := dict "Publisher" $params.seo.publisher "Site" .Site "Resources" .Resources "Fallback" $home.Resources | partial "function/schema-publisher.html" -}}
 
 {{- /* The site, the same on every page of a language. */ -}}
-{{- $websiteID := printf "%s#website" $home.Permalink -}}
+{{- $websiteID := printf "%s#website" $homeURL -}}
 {{- $website := dict
     "@type" "WebSite"
     "@id" $websiteID
@@ -205,7 +205,10 @@
 {{- $breadcrumb := "" -}}
 {{- /* Breadcrumbs: the home page, the ancestors and the page. Not on the home page. */ -}}
 {{- if not .IsHome -}}
-    {{- $items := slice (dict "@type" "ListItem" "position" 1 "name" (T "home" | default .Site.Title) "item" $homeURL) -}}
+    {{- $items := slice -}}
+    {{- with $home.Permalink -}}
+        {{- $items = $items | append (dict "@type" "ListItem" "position" 1 "name" (T "home" | default $.Site.Title) "item" .) -}}
+    {{- end -}}
     {{- range .Ancestors.Reverse -}}
         {{- /* A section that is not rendered (build.render: never) has no URL. */ -}}
         {{- if and (not .IsHome) .Permalink -}}

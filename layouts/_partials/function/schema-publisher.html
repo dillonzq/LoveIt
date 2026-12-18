@@ -6,13 +6,19 @@
     - Publisher: the seo.publisher map.
     - Site: the site.
     - Resources: the resources that resolve the logo, before assets/ and static/.
+    - Fallback: other resources, tried when Resources do not have the logo,
+      such as those of the home page for a publisher of the site.
 */ -}}
 {{- $publisher := .Publisher -}}
 {{- $organization := "" -}}
 {{- if reflect.IsMap $publisher -}}
     {{- if or $publisher.name $publisher.logoUrl -}}
         {{- $organization = dict "@type" "Organization" "name" ($publisher.name | default .Site.Params.Author.name | default .Site.Title) -}}
-        {{- with dict "Path" $publisher.logoUrl "Resources" .Resources | partial "function/schema-image.html" -}}
+        {{- $logo := dict "Path" $publisher.logoUrl "Resources" .Resources | partial "function/schema-image.html" -}}
+        {{- if and $logo (not (reflect.IsMap $logo)) .Fallback -}}
+            {{- $logo = dict "Path" $publisher.logoUrl "Resources" .Fallback | partial "function/schema-image.html" -}}
+        {{- end -}}
+        {{- with $logo -}}
             {{- $organization = merge $organization (dict "logo" .) -}}
         {{- end -}}
     {{- end -}}

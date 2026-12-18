@@ -226,6 +226,12 @@ test('breadcrumbs: translated section names, linkTitle, no page that is not rend
     assert.deepEqual(crumbs('posts/first/index.html'), [[1, '首页', '/'], [2, '文章', '/posts/'], [3, 'First', '/posts/first/']]);
     assert.deepEqual(crumbs('docs/guide/index.html'), [[1, '首页', '/'], [2, 'Docs', '/docs/'], [3, 'Guide', '/docs/guide/']]);
     assert.deepEqual(crumbs('hidden/inner/index.html'), [[1, '首页', '/'], [2, 'Inner', '/hidden/inner/']]);
+    // A home page that is not rendered: no breadcrumb to it, the WebSite keeps the root URL.
+    writeFileSync(path.join(site, 'content/_index.md'), '---\nbuild:\n  render: never\n---\n');
+    const again = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning', '--cleanDestinationDir'], { cwd: site, env: toolEnv, encoding: 'utf8' });
+    assert.equal(again.status, 0, again.stderr);
+    assert.deepEqual(crumbs('posts/first/index.html'), [[1, '文章', '/posts/'], [2, 'First', '/posts/first/']]);
+    assert.equal(node(readFileSync(path.join(site, 'public/posts/first/index.html'), 'utf8'), 'WebSite')['@id'], `${base}#website`);
   } finally {
     rmSync(site, { recursive: true, force: true });
   }
@@ -283,15 +289,16 @@ test('the WebSite has the publisher of the site, a post may have its own', async
     build(site, {
       'posts/own/index.md': 'title: Own\nseo:\n  publisher:\n    name: Post Media\n    logoUrl: logo.svg\n',
       'posts/plain.md': 'title: Plain\n',
-    }, ['[params.page.seo.publisher]', 'name = "Site Media"', 'logoUrl = "images/logo.svg"']);
+      // The logo of the site publisher is a resource of the home page bundle.
+      '_index.md': 'resources:\n  - src: brand.svg\n    name: site-logo\n',
+    }, ['[params.page.seo.publisher]', 'name = "Site Media"', 'logoUrl = "site-logo"']);
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>';
     writeFileSync(path.join(site, 'content/posts/own/logo.svg'), svg);
-    mkdirSync(path.join(site, 'assets/images'), { recursive: true });
-    writeFileSync(path.join(site, 'assets/images/logo.svg'), svg);
+    writeFileSync(path.join(site, 'content/brand.svg'), svg);
     const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: site, env: toolEnv, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     const read = file => readFileSync(path.join(site, 'public', file), 'utf8');
-    const sitePublisher = { '@type': 'Organization', name: 'Site Media', logo: { '@type': 'ImageObject', url: `${base}images/logo.svg` } };
+    const sitePublisher = { '@type': 'Organization', name: 'Site Media', logo: { '@type': 'ImageObject', url: `${base}brand.svg` } };
     for (const file of ['index.html', 'posts/own/index.html', 'posts/plain/index.html']) {
       assert.deepEqual(node(read(file), 'WebSite').publisher, sitePublisher, file);
     }
