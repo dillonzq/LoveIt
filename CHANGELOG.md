@@ -17,23 +17,18 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Changed
 
-- Mapbox GL JS is upgraded to 3.37.1. The default styles are now `light-v11`
-  and `dark-v11`, which show a globe at low zoom levels.
-- Maps load when the reader gets near them, and zoom only with Ctrl or ⌘ held
-  while scrolling, or move with two fingers on a touch screen.
-- Map labels are in the language of the page instead of the browser, with the
-  `language` option of Mapbox GL JS. `mapbox-gl-language.js` is removed: compare
-  your copy of `_partials/assets.html` with the new one.
-- The `mapbox` shortcode shows no map and warns without an access token, `lng`
-  or `lat`, which fails builds with `--panicOnWarning`.
+- Upgrade Mapbox GL JS to 3.37.1, with the `light-v11` and `dark-v11` styles by
+  default. Maps load near the viewport, use the language of the page, and need
+  Ctrl or ⌘ to zoom by scrolling. `mapbox-gl-language.js` is removed: update
+  your copy of `_partials/assets.html`.
+- The `mapbox` shortcode warns without an access token, `lng` or `lat`, which
+  fails builds with `--panicOnWarning`.
 
 ### Fixed
 
-- Maps: the attribution that Mapbox requires, errors and repeated loading when
-  the theme switches, `zoom=0`, CSS functions such as `calc()` in `width` and
-  `height`, and dark maps on paper.
-- Maps and charts no longer leave an empty box in the summaries on the home
-  page.
+- Map attribution, theme switching, printing, `zoom=0` and CSS functions in
+  `width` and `height`.
+- Empty boxes of maps and charts in the summaries on the home page.
 
 ## [0.4.4] - 2026-12-16
 

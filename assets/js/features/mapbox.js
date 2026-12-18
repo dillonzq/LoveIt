@@ -29,7 +29,7 @@ export default function initMapbox(theme) {
             container: $mapbox,
             center: [lng, lat],
             zoom: zoom,
-            minZoom: .2,
+            minZoom: 0,
             style,
             language,
             locale,

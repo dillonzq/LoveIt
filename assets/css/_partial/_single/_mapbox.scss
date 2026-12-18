@@ -3,9 +3,16 @@
   padding: .5rem 0;
 
   // The background is light in both themes.
+  .mapboxgl-ctrl-attrib,
   .mapboxgl-ctrl-attrib a,
   .mapboxgl-ctrl-attrib a:hover {
     color: rgba(0, 0, 0, .75);
+  }
+
+  // _reduced-motion.scss removes the delay that keeps the zoom and move hints readable.
+  .mapboxgl-scroll-zoom-blocker:not(.mapboxgl-scroll-zoom-blocker-show),
+  .mapboxgl-touch-pan-blocker:not(.mapboxgl-touch-pan-blocker-show) {
+    transition-delay: 1s !important;
   }
 }
 

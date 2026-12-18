@@ -1,10 +1,10 @@
-{{- $mapbox := (partial "function/params.html" .Page).mapbox | default dict -}}
+{{- $mapbox := partial "function/mapbox.html" .Page -}}
 
 {{- $lng := cond .IsNamedParams (.Get "lng") (.Get 0) -}}
 {{- $lat := cond .IsNamedParams (.Get "lat") (.Get 1) -}}
 {{- $zoom := cond .IsNamedParams (.Get "zoom") (.Get 2) -}}
 {{- /* Not "default", which replaces 0 too */ -}}
-{{- if in (slice nil "") $zoom -}}
+{{- if eq $zoom nil "" -}}
     {{- $zoom = 10 -}}
 {{- end -}}
 {{- $marked := cond .IsNamedParams (.Get "marked") (.Get 3) | ne false -}}
@@ -34,7 +34,7 @@
 
 {{- if not $mapbox.accessToken -}}
     {{- warnidf "loveit-mapbox-token" "The mapbox shortcode needs an access token of Mapbox: set params.page.mapbox.accessToken. The maps are not shown.\nmapbox shortcode 需要 Mapbox 的 access token: 请设置 params.page.mapbox.accessToken. 地图不会显示.\n" -}}
-{{- else if or (in (slice nil "") $lng) (in (slice nil "") $lat) -}}
+{{- else if or (eq $lng nil "") (eq $lat nil "") -}}
     {{- warnidf "loveit-mapbox-center" "The mapbox shortcode needs both lng and lat. The map is not shown: %s\nmapbox shortcode 需要 lng 和 lat. 地图不会显示: %s\n" .Position .Position -}}
 {{- else -}}
     {{- $options := dict "lng" $lng "lat" $lat "zoom" $zoom "marked" $marked "lightStyle" $lightStyle "darkStyle" $darkStyle "geolocate" $geolocate "navigation" $navigation "scale" $scale "fullscreen" $fullscreen -}}

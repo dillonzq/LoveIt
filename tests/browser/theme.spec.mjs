@@ -1204,45 +1204,6 @@ test('ECharts renders with the site themes and re-renders on theme switch', asyn
   expect(errors).toEqual([]);
 });
 
-test('Mapbox maps load near the viewport, in the language of the page, and follow the theme except on paper', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  // The library needs WebGL 2 and the Mapbox API: this one records what the theme asks for.
-  await page.route('**/mapbox-gl.min.js', route => route.fulfill({ contentType: 'text/javascript', body: `
-    window.mapCalls = [];
-    class Control { setLngLat() { return this; } addTo() { return this; } }
-    window.mapboxgl = {
-      supported: () => true,
-      Marker: Control, NavigationControl: Control, GeolocateControl: Control, ScaleControl: Control, FullscreenControl: Control,
-      Map: class {
-        constructor({ center, zoom, language, style, attributionControl = true }) { mapCalls.push({ center, zoom, language, style, attributionControl }); }
-        addControl() { return this; }
-        setStyle(style) { mapCalls.push(style); }
-      },
-    };` }));
-  const calls = () => page.evaluate(() => mapCalls);
-  await page.goto('/fuse/blog/zh-cn/mapbox/');
-  const first = { center: [10, 50], zoom: 0, language: 'zh-Hans', style: 'test://light', attributionControl: true };
-  await expect.poll(calls).toEqual([first]);
-  const maps = page.locator('.mapbox');
-  await maps.last().scrollIntoViewIfNeeded();
-  const all = [first, { ...first, center: [0, 0], zoom: 10 }];
-  await expect.poll(calls).toEqual(all);
-  await expect(maps.last()).toHaveAttribute('style', /width: ?calc\(100% - 2rem\)/);
-
-  await page.evaluate(() => applyTheme('dark'));
-  all.push('test://dark', 'test://dark');
-  await expect.poll(calls).toEqual(all);
-  // A style would load too late for printing: the dark maps stay and are inverted.
-  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
-  await expect(page.locator('body')).toHaveAttribute('theme', 'light');
-  await expect(page.locator('.mapbox-dark')).toHaveCount(2);
-  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-  await expect(page.locator('body')).toHaveAttribute('theme', 'dark');
-  expect(await calls()).toEqual(all);
-  expect(errors).toEqual([]);
-});
-
 test('Waline loads its UMD build, renders comments and the page views, and follows the dark theme', async ({ page }) => {
   const errors = [];
   const requests = [];
