@@ -32,6 +32,13 @@
 {{- /* Each page of a paginated list is its own URL, as in the canonical link. */ -}}
 {{- $url := or (.Scratch.Get "loveit.pagerURL") (partial "function/canonical.html" .) -}}
 {{- $ref := dict "@id" $url -}}
+{{- /* A home page that is not rendered (build.render: never) has no permalink. */ -}}
+{{- $homeURL := $home.Permalink | default ("" | absLangURL) -}}
+{{- /* The options of the front matter only, not params.page.seo of the site. */ -}}
+{{- $seo := .Params.seo -}}
+{{- if not (reflect.IsMap $seo) -}}
+    {{- $seo = dict -}}
+{{- end -}}
 
 {{- /* The site author, with the avatar of the site configuration or of the home profile.
     The Person nodes of the graph are kept by @id, in order. */ -}}
@@ -45,13 +52,15 @@
     {{- with $.Site.Params.Author.avatar -}}
         {{- $siteImage = dict "Path" . | partial "function/schema-image.html" -}}
     {{- else -}}
-        {{- /* The avatar of the home profile, as the profile shows it: Gravatar first, a resource of the home page bundle too. */ -}}
+        {{- /* The avatar of the home profile, when the profile is shown, as it shows it: Gravatar first, a resource of the home page bundle too. */ -}}
         {{- $profile := $.Site.Params.home.profile | default dict -}}
-        {{- $avatar := $profile.avatarURL -}}
-        {{- with $profile.gravatarEmail -}}
-            {{- $avatar = md5 . | printf "https://www.gravatar.com/avatar/%v?s=240&d=mp" -}}
+        {{- if ne $profile.enable false -}}
+            {{- $avatar := $profile.avatarURL -}}
+            {{- with $profile.gravatarEmail -}}
+                {{- $avatar = md5 . | printf "https://www.gravatar.com/avatar/%v?s=240&d=mp" -}}
+            {{- end -}}
+            {{- $siteImage = dict "Path" $avatar "Resources" $home.Resources | partial "function/schema-image.html" -}}
         {{- end -}}
-        {{- $siteImage = dict "Path" $avatar "Resources" $home.Resources | partial "function/schema-image.html" -}}
     {{- end -}}
     {{- with $siteImage -}}
         {{- $person = merge $person (dict "image" .) -}}
@@ -61,22 +70,18 @@
 {{- end -}}
 {{- $personRef := cond (ne $siteID "") (dict "@id" $siteID) "" -}}
 
-{{- /* The publisher: seo.publisher as an Organization, or else the site author. */ -}}
-{{- $publisher := $params.seo.publisher | default dict -}}
-{{- $organization := "" -}}
-{{- if or $publisher.name $publisher.logoUrl -}}
-    {{- $organization = dict "@type" "Organization" "name" ($publisher.name | default .Site.Params.Author.name | default .Site.Title) -}}
-    {{- with dict "Path" $publisher.logoUrl "Resources" .Resources | partial "function/schema-image.html" -}}
-        {{- $organization = merge $organization (dict "logo" .) -}}
-    {{- end -}}
-{{- end -}}
+{{- /* The publisher: seo.publisher as an Organization, or else the site author.
+    The WebSite has the publisher of the site configuration, a post its own,
+    which may come from its front matter. */ -}}
+{{- $organization := dict "Publisher" .Site.Params.page.seo.publisher "Site" .Site "Resources" $home.Resources | partial "function/schema-publisher.html" -}}
+{{- $postOrganization := dict "Publisher" $params.seo.publisher "Site" .Site "Resources" .Resources | partial "function/schema-publisher.html" -}}
 
 {{- /* The site, the same on every page of a language. */ -}}
 {{- $websiteID := printf "%s#website" $home.Permalink -}}
 {{- $website := dict
     "@type" "WebSite"
     "@id" $websiteID
-    "url" $home.Permalink
+    "url" $homeURL
     "name" .Site.Title
 -}}
 {{- with $language.locale -}}
@@ -112,21 +117,20 @@
 {{- end -}}
 
 {{- /* The page */ -}}
-{{- $name := .Title -}}
-{{- if .IsHome -}}
-    {{- $name = .Site.Title -}}
-{{- else if in (slice "section" "taxonomy") .Kind -}}
-    {{- /* A page without a content file gets a title Hugo generates: translate the name instead, as the list layouts do. */ -}}
-    {{- $key := cond (eq .Kind "section") .Section .Data.Plural -}}
-    {{- $name = and .File .Title | default (T $key) | default $key -}}
-{{- else if eq .Kind "term" -}}
-    {{- $name = .Title | default .Data.Term -}}
-{{- end -}}
+{{- $name := partial "function/schema-name.html" (dict "Page" .) -}}
 {{- $type := "WebPage" -}}
 {{- if $isList -}}
     {{- $type = "CollectionPage" -}}
-{{- else if and .IsPage (not $isPost) -}}
-    {{- $type = .Params.schemaType | default "WebPage" -}}
+{{- end -}}
+{{- with $seo.schematype -}}
+    {{- if and $.IsPage (not $isPost) -}}
+        {{- $type = printf "%v" . -}}
+    {{- else -}}
+        {{- warnidf "loveit-seo-schematype"
+            "LoveIt: %q: \"seo.schemaType\" has no effect on a post or a list page: a post is a BlogPosting, a list a CollectionPage.\nLoveIt: %q: \"seo.schemaType\" 对文章和列表页面无效: 文章是 BlogPosting, 列表是 CollectionPage.\n"
+            $.Path $.Path
+        -}}
+    {{- end -}}
 {{- end -}}
 {{- $page := dict
     "@type" $type
@@ -187,8 +191,11 @@
     {{- end -}}
     {{- $offset := mul (sub .PageNumber 1) .PagerSize -}}
     {{- $items := slice -}}
-    {{- range $i, $p := $pages -}}
-        {{- $items = $items | append (dict "@type" "ListItem" "position" (add $offset $i 1) "url" (partial "function/canonical.html" $p) "name" $p.Title) -}}
+    {{- range $pages -}}
+        {{- /* A page that is not rendered (build.render: never) has no URL. */ -}}
+        {{- if .Permalink -}}
+            {{- $items = $items | append (dict "@type" "ListItem" "position" (add $offset (len $items) 1) "url" (partial "function/canonical.html" .) "name" .Title) -}}
+        {{- end -}}
     {{- end -}}
     {{- with $items -}}
         {{- $page = merge $page (dict "mainEntity" (dict "@type" "ItemList" "itemListElement" .)) -}}
@@ -198,13 +205,14 @@
 {{- $breadcrumb := "" -}}
 {{- /* Breadcrumbs: the home page, the ancestors and the page. Not on the home page. */ -}}
 {{- if not .IsHome -}}
-    {{- $items := slice (dict "@type" "ListItem" "position" 1 "name" (T "home" | default .Site.Title) "item" $home.Permalink) -}}
+    {{- $items := slice (dict "@type" "ListItem" "position" 1 "name" (T "home" | default .Site.Title) "item" $homeURL) -}}
     {{- range .Ancestors.Reverse -}}
-        {{- if not .IsHome -}}
-            {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" .LinkTitle "item" .Permalink) -}}
+        {{- /* A section that is not rendered (build.render: never) has no URL. */ -}}
+        {{- if and (not .IsHome) .Permalink -}}
+            {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" (partial "function/schema-name.html" (dict "Page" . "LinkTitle" true)) "item" .Permalink) -}}
         {{- end -}}
     {{- end -}}
-    {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" $name "item" .Permalink) -}}
+    {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" (partial "function/schema-name.html" (dict "Page" . "LinkTitle" true)) "item" .Permalink) -}}
     {{- $breadcrumbID := printf "%s#breadcrumb" .Permalink -}}
     {{- $breadcrumb = dict "@type" "BreadcrumbList" "@id" $breadcrumbID "itemListElement" $items -}}
     {{- $page = merge $page (dict "breadcrumb" (dict "@id" $breadcrumbID)) -}}
@@ -288,19 +296,14 @@
     {{- end -}}
     {{- $posting = merge $posting (dict "author" (cond (eq (len $bylines) 1) (index $bylines 0) $bylines)) -}}
     {{- /* seo.publisher, or else the first author of the byline. */ -}}
-    {{- $posting = merge $posting (dict "publisher" (or $organization (index $bylines 0))) -}}
+    {{- $posting = merge $posting (dict "publisher" (or $postOrganization (index $bylines 0))) -}}
 {{- end -}}
 
-{{- /* Nodes of the front matter, such as the SoftwareApplication that a page describes.
+{{- /* Nodes of seo.schema in the front matter, such as the SoftwareApplication that a page describes.
     A list keeps the case of the keys; Hugo writes the keys of a map in lower case. */ -}}
 {{- $nodes := slice -}}
-{{- with .Params.schema -}}
-    {{- if reflect.IsMap . -}}
-        {{- warnidf "loveit-schema-map"
-            "LoveIt: %q: \"schema\" in the front matter must be a list of nodes, such as [[schema]] in TOML or \"schema: [{...}]\" in YAML, because Hugo writes the keys of a map in lower case.\nLoveIt: %q: 前置参数中的 \"schema\" 必须是节点列表, 例如 TOML 中的 [[schema]] 或 YAML 中的 \"schema: [{...}]\", 因为 Hugo 会将映射的键转为小写.\n"
-            $.File.Path $.File.Path
-        -}}
-    {{- else -}}
+{{- with $seo.schema -}}
+    {{- if reflect.IsSlice . -}}
         {{- range $i, $node := . -}}
             {{- if reflect.IsMap $node -}}
                 {{- if not (index $node "@id") -}}
@@ -309,6 +312,11 @@
                 {{- $nodes = $nodes | append $node -}}
             {{- end -}}
         {{- end -}}
+    {{- else -}}
+        {{- warnidf "loveit-seo-schema"
+            "LoveIt: %q: \"seo.schema\" in the front matter must be a list of nodes, such as [[seo.schema]] in TOML or \"schema: [{...}]\" under \"seo\" in YAML. A map does not work either, because Hugo writes its keys in lower case.\nLoveIt: %q: 前置参数中的 \"seo.schema\" 必须是节点列表, 例如 TOML 中的 [[seo.schema]] 或 YAML 中 \"seo\" 下的 \"schema: [{...}]\". 映射也无效, 因为 Hugo 会将其键转为小写.\n"
+            $.Path $.Path
+        -}}
     {{- end -}}
 {{- end -}}
 {{- /* The first node is the main entity of a page that is no post and has none. */ -}}

@@ -1,0 +1,28 @@
+{{- /*
+    The name of a page in the structured data: the title of the site for the
+    home page; for a section or a taxonomy without a title of its own, the
+    translated name, as the list layouts show it; for a term without a title,
+    the term.
+
+    Options:
+    - Page: the page.
+    - LinkTitle: true to prefer the linkTitle of the front matter, as a
+      breadcrumb does.
+*/ -}}
+{{- $page := .Page -}}
+{{- $name := $page.Title -}}
+{{- if $page.IsHome -}}
+    {{- $name = $page.Site.Title -}}
+{{- else if in (slice "section" "taxonomy") $page.Kind -}}
+    {{- /* A page without a content file gets a title Hugo generates: translate the name instead, as the list layouts do. */ -}}
+    {{- $key := cond (eq $page.Kind "section") $page.Section $page.Data.Plural -}}
+    {{- $name = and $page.File $page.Title | default (T $key) | default $key -}}
+{{- else if eq $page.Kind "term" -}}
+    {{- $name = $page.Title | default $page.Data.Term -}}
+{{- end -}}
+{{- if .LinkTitle -}}
+    {{- with $page.Params.linkTitle -}}
+        {{- $name = printf "%v" . -}}
+    {{- end -}}
+{{- end -}}
+{{- return $name -}}

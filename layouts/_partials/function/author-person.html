@@ -15,9 +15,8 @@
     "#person-<key>" for another author, the same in every language unless the
     languages have a baseURL of their own. url is the link of the author
     resolved against baseURL, as the byline links it; alternateName (another
-    name, such as a nickname), jobTitle, sameAs (the profile URLs of the
-    author) and knowsAbout (topics) are optional; sameAs and knowsAbout are a
-    list or one value.
+    name, such as a nickname), jobTitle and sameAs (the profile URLs of the
+    author, a list or one URL) are optional.
 
     An author of params.authors without a name is named by its key; the
     site author without a name has no Person: returns "". The image is left to the
@@ -49,18 +48,15 @@
                 {{- $person = merge $person (dict $key (printf "%v" .)) -}}
             {{- end -}}
         {{- end -}}
-        {{- range slice "sameAs" "knowsAbout" -}}
-            {{- $key := . -}}
-            {{- with index $config . -}}
-                {{- $values := slice -}}
-                {{- range (cond (reflect.IsSlice .) . (slice .)) -}}
-                    {{- with . -}}
-                        {{- $values = $values | append (printf "%v" .) -}}
-                    {{- end -}}
+        {{- with $config.sameAs -}}
+            {{- $sameAs := slice -}}
+            {{- range (cond (reflect.IsSlice .) . (slice .)) -}}
+                {{- with . -}}
+                    {{- $sameAs = $sameAs | append (printf "%v" .) -}}
                 {{- end -}}
-                {{- with $values -}}
-                    {{- $person = merge $person (dict $key .) -}}
-                {{- end -}}
+            {{- end -}}
+            {{- with $sameAs -}}
+                {{- $person = merge $person (dict "sameAs" .) -}}
             {{- end -}}
         {{- end -}}
     {{- end -}}

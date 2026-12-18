@@ -1,0 +1,20 @@
+{{- /*
+    seo.publisher as a schema.org Organization for the JSON-LD, or "" when it
+    has neither a name nor a logo.
+
+    Options:
+    - Publisher: the seo.publisher map.
+    - Site: the site.
+    - Resources: the resources that resolve the logo, before assets/ and static/.
+*/ -}}
+{{- $publisher := .Publisher -}}
+{{- $organization := "" -}}
+{{- if reflect.IsMap $publisher -}}
+    {{- if or $publisher.name $publisher.logoUrl -}}
+        {{- $organization = dict "@type" "Organization" "name" ($publisher.name | default .Site.Params.Author.name | default .Site.Title) -}}
+        {{- with dict "Path" $publisher.logoUrl "Resources" .Resources | partial "function/schema-image.html" -}}
+            {{- $organization = merge $organization (dict "logo" .) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $organization -}}

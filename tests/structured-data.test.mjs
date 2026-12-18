@@ -13,26 +13,28 @@ const pages = {
   'posts/second.md': 'title: Second\ndate: 2025-01-01\n',
   // A page of type "posts" outside the posts section is a post too, as on the home page.
   'notes/typed.md': 'title: Typed\ndate: 2025-01-03\ntype: posts\n',
-  'about/index.md': 'title: About\ndate: 2025-01-04\ndescription: Who writes here\nimages: [https://cdn.example.com/about.jpg]\nschemaType: ProfilePage\n',
-  'contact.md': 'title: Contact\ndate: 2025-01-05\nschemaType: ContactPage\n',
+  'about/index.md': 'title: About\ndate: 2025-01-04\ndescription: Who writes here\nimages: [https://cdn.example.com/about.jpg]\nseo:\n  schemaType: ProfilePage\n',
+  'contact.md': 'title: Contact\ndate: 2025-01-05\nseo:\n  schemaType: ContactPage\n',
   // A list of nodes keeps the case of its keys.
   'app/index.md': [
     'title: App',
     'date: 2025-01-06',
-    'schema:',
-    '  - "@type": SoftwareApplication',
-    '    name: App',
-    '    applicationCategory: DeveloperApplication',
-    '    sameAs: [https://code.example.com/app]',
-    '    author: {"@id": "https://example.org/blog/#person"}',
-    '  - "@type": Event',
-    '    "@id": https://example.org/blog/app/#launch',
-    '    name: Launch',
+    'seo:',
+    '  schema:',
+    '    - "@type": SoftwareApplication',
+    '      name: App',
+    '      applicationCategory: DeveloperApplication',
+    '      sameAs: [https://code.example.com/app]',
+    '      author: {"@id": "https://example.org/blog/#person"}',
+    '    - "@type": Event',
+    '      "@id": https://example.org/blog/app/#launch',
+    '      name: Launch',
     '',
   ].join('\n'),
 };
 
-const build = (site, files, config = []) => {
+// config follows [params.author]; top comes before it.
+const build = (site, files, config = [], top = []) => {
   for (const [file, frontMatter] of Object.entries(files)) {
     const target = path.join(site, 'content', file);
     mkdirSync(path.dirname(target), { recursive: true });
@@ -43,6 +45,7 @@ const build = (site, files, config = []) => {
     'title = "Site"',
     `theme = ${JSON.stringify(path.basename(root))}`,
     `themesDir = ${JSON.stringify(path.dirname(root))}`,
+    ...top,
     '[params.author]',
     'name = "Site Author"',
     ...config,
@@ -59,7 +62,6 @@ test('one linked JSON-LD graph: Person, WebSite, BreadcrumbList, the page, a Blo
   try {
     build(site, pages, [
       'alternateName = "SA"',
-      'knowsAbout = ["Go", "Hugo"]',
       '[params.home.profile]',
       'avatarURL = "https://cdn.example.com/me.jpg"',
       '[params.section]',
@@ -74,7 +76,7 @@ test('one linked JSON-LD graph: Person, WebSite, BreadcrumbList, the page, a Blo
     // The site author and the site on every page; the avatar of the home profile is the image of the site author.
     const home = read('index.html');
     assert.deepEqual(graph(home).slice(0, 2), [
-      { '@type': 'Person', ...person, name: 'Site Author', alternateName: 'SA', knowsAbout: ['Go', 'Hugo'], image: 'https://cdn.example.com/me.jpg' },
+      { '@type': 'Person', ...person, name: 'Site Author', alternateName: 'SA', image: 'https://cdn.example.com/me.jpg' },
       { '@type': 'WebSite', ...website, url: base, name: 'Site', inLanguage: 'en', description: 'This is my cool site', author: person, publisher: person },
     ]);
     assert.deepEqual(graph(read('about/index.html')).slice(0, 2), graph(home).slice(0, 2));
@@ -134,7 +136,7 @@ test('one linked JSON-LD graph: Person, WebSite, BreadcrumbList, the page, a Blo
     ]);
     assert.equal(main(read('notes/typed/index.html'))['@type'], 'BlogPosting');
 
-    // schemaType: a ProfilePage is about the site author.
+    // seo.schemaType: a ProfilePage is about the site author.
     assert.deepEqual(page(read('about/index.html')), {
       '@type': 'ProfilePage',
       '@id': `${base}about/`,
@@ -179,15 +181,51 @@ test('one linked JSON-LD graph: Person, WebSite, BreadcrumbList, the page, a Blo
   }
 });
 
-test('a "schema" map in the front matter warns, because Hugo writes its keys in lower case', async () => {
+test('seo.schema and seo.schemaType warn where they do not work', async () => {
   const { binary } = await getHugo();
   const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-structured-data-'));
   try {
-    build(site, { 'app.md': 'title: App\nschema:\n  "@type": SoftwareApplication\n  applicationCategory: DeveloperApplication\n' });
+    build(site, {
+      'map.md': 'title: Map\nseo:\n  schema:\n    "@type": SoftwareApplication\n',
+      'scalar.md': 'title: Scalar\nseo:\n  schema: Foo\n',
+      'posts/typed.md': 'title: Typed\ntags: [one]\nseo:\n  schemaType: AboutPage\n',
+      // A map that cascade gives to pages without a file, such as the taxonomy pages.
+      '_index.md': 'title: Site\ncascade:\n  seo:\n    schema:\n      "@type": Thing\n',
+    });
     const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout + result.stderr, /"schema" in the front matter must be a list of nodes/);
-    assert.equal(graph(readFileSync(path.join(site, 'public/app/index.html'), 'utf8')).length, 4);
+    const output = result.stdout + result.stderr;
+    for (const page of ['/map', '/scalar', '/tags']) {
+      assert.match(output, new RegExp(`"${page}": "seo.schema" in the front matter must be a list of nodes`), page);
+    }
+    assert.match(output, /"\/posts\/typed": "seo.schemaType" has no effect on a post or a list page/);
+    const read = file => graph(readFileSync(path.join(site, 'public', file), 'utf8'));
+    assert.equal(read('scalar/index.html').length, 4);
+    assert.equal(read('tags/index.html').length, 4);
+    assert.equal(read('posts/typed/index.html').find(node => node['@type'] === 'BlogPosting')['@id'], `${base}posts/typed/#article`);
+  } finally {
+    rmSync(site, { recursive: true, force: true });
+  }
+});
+
+test('breadcrumbs: translated section names, linkTitle, no page that is not rendered', async () => {
+  const { binary } = await getHugo();
+  const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-structured-data-'));
+  try {
+    build(site, {
+      'posts/first.md': 'title: First\n',
+      'posts/_index.md': 'description: No title\n',
+      'docs/_index.md': 'title: Documentation\nlinkTitle: Docs\n',
+      'docs/guide.md': 'title: Guide\n',
+      'hidden/_index.md': 'title: Hidden\nbuild:\n  render: never\n  list: always\n',
+      'hidden/inner.md': 'title: Inner\n',
+    }, [], ['defaultContentLanguage = "zh-cn"']);
+    const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: site, env: toolEnv, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const crumbs = file => node(readFileSync(path.join(site, 'public', file), 'utf8'), 'BreadcrumbList').itemListElement.map(item => [item.position, item.name, item.item.replace(base, '/')]);
+    assert.deepEqual(crumbs('posts/first/index.html'), [[1, '首页', '/'], [2, '文章', '/posts/'], [3, 'First', '/posts/first/']]);
+    assert.deepEqual(crumbs('docs/guide/index.html'), [[1, '首页', '/'], [2, 'Docs', '/docs/'], [3, 'Guide', '/docs/guide/']]);
+    assert.deepEqual(crumbs('hidden/inner/index.html'), [[1, '首页', '/'], [2, 'Inner', '/hidden/inner/']]);
   } finally {
     rmSync(site, { recursive: true, force: true });
   }
@@ -209,6 +247,13 @@ test('the image of the site author: the avatar of the author, else the home prof
     run(gravatar);
     assert.equal(personImage(gravatar), `https://www.gravatar.com/avatar/${createHash('md5').update('me@example.org').digest('hex')}?s=240&d=mp`);
 
+    // A hidden profile gives no image.
+    const hidden = path.join(temporary, 'hidden');
+    build(hidden, { 'posts/first.md': 'title: First\n' }, ['[params.home.profile]', 'enable = false', 'avatarURL = "https://cdn.example.com/me.jpg"']);
+    run(hidden);
+    assert.equal(personImage(hidden), undefined);
+    assert.equal(personImage(hidden, 'posts/first/index.html'), undefined);
+
     // avatarURL may name a resource of the home page bundle.
     const bundle = path.join(temporary, 'bundle');
     build(bundle, { '_index.md': 'resources:\n  - src: face.svg\n    name: profile-avatar\n' }, ['[params.home.profile]', 'avatarURL = "profile-avatar"']);
@@ -228,5 +273,31 @@ test('the image of the site author: the avatar of the author, else the home prof
     assert.deepEqual(personImage(own, 'posts/own/index.html'), { '@type': 'ImageObject', url: `${base}posts/own/face.svg` });
   } finally {
     rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test('the WebSite has the publisher of the site, a post may have its own', async () => {
+  const { binary } = await getHugo();
+  const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-structured-data-'));
+  try {
+    build(site, {
+      'posts/own/index.md': 'title: Own\nseo:\n  publisher:\n    name: Post Media\n    logoUrl: logo.svg\n',
+      'posts/plain.md': 'title: Plain\n',
+    }, ['[params.page.seo.publisher]', 'name = "Site Media"', 'logoUrl = "images/logo.svg"']);
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>';
+    writeFileSync(path.join(site, 'content/posts/own/logo.svg'), svg);
+    mkdirSync(path.join(site, 'assets/images'), { recursive: true });
+    writeFileSync(path.join(site, 'assets/images/logo.svg'), svg);
+    const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: site, env: toolEnv, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const read = file => readFileSync(path.join(site, 'public', file), 'utf8');
+    const sitePublisher = { '@type': 'Organization', name: 'Site Media', logo: { '@type': 'ImageObject', url: `${base}images/logo.svg` } };
+    for (const file of ['index.html', 'posts/own/index.html', 'posts/plain/index.html']) {
+      assert.deepEqual(node(read(file), 'WebSite').publisher, sitePublisher, file);
+    }
+    assert.deepEqual(node(read('posts/plain/index.html'), 'BlogPosting').publisher, sitePublisher);
+    assert.deepEqual(node(read('posts/own/index.html'), 'BlogPosting').publisher, { '@type': 'Organization', name: 'Post Media', logo: { '@type': 'ImageObject', url: `${base}posts/own/logo.svg` } });
+  } finally {
+    rmSync(site, { recursive: true, force: true });
   }
 });

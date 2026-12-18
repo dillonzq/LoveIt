@@ -369,8 +369,6 @@ enableEmoji = true
     sameAs = []
     # {{< version 0.4.5 >}} 结构化数据 (JSON-LD) 中作者的其他名字, 例如昵称
     alternateName = ""
-    # {{< version 0.4.5 >}} 结构化数据 (JSON-LD) 中作者擅长的主题
-    knowsAbout = []
 
   # {{< version 0.4.3 >}} 其他作者, 在前置参数中用其键名引用, 例如 "author: alice" 或 "authors: [alice, bob]"
   # 选项与 params.author 相同 (email 除外)
