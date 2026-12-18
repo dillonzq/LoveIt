@@ -163,6 +163,12 @@ other = "Thu nhỏ"
 
 [resetZoom]
 other = "Đặt lại thu phóng"
+
+[mapZoomHint]
+other = "Dùng {{ .Key }} + cuộn để thu phóng bản đồ"
+
+[mapMoveHint]
+other = "Dùng hai ngón tay để di chuyển bản đồ"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

@@ -479,10 +479,10 @@
       accessToken = ""
       # style for the light theme
       # 浅色主题的地图样式
-      lightStyle = "mapbox://styles/mapbox/light-v10?optimize=true"
+      lightStyle = "mapbox://styles/mapbox/light-v11?optimize=true"
       # style for the dark theme
       # 深色主题的地图样式
-      darkStyle = "mapbox://styles/mapbox/dark-v10?optimize=true"
+      darkStyle = "mapbox://styles/mapbox/dark-v11?optimize=true"
       # whether to add NavigationControl (https://docs.mapbox.com/mapbox-gl-js/api/#navigationcontrol)
       # 是否添加 NavigationControl (https://docs.mapbox.com/mapbox-gl-js/api/#navigationcontrol)
       navigation = true

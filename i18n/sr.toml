@@ -163,6 +163,12 @@ other = "Умањи"
 
 [resetZoom]
 other = "Поништи увећање"
+
+[mapZoomHint]
+other = "Користите {{ .Key }} + померање точкића да бисте зумирали мапу"
+
+[mapMoveHint]
+other = "Померајте мапу помоћу два прста"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

@@ -163,6 +163,12 @@ other = "ज़ूम आउट करें"
 
 [resetZoom]
 other = "ज़ूम रीसेट करें"
+
+[mapZoomHint]
+other = "मैप को ज़ूम करने के लिए {{ .Key }} + स्क्रोल का इस्तेमाल करें"
+
+[mapMoveHint]
+other = "मैप को खिसकाने के लिए दो उंगलियों का इस्तेमाल करें"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

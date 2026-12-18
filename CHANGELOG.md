@@ -25,17 +25,29 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Changed
 
+- Upgrade Mapbox GL JS to 3.37.1, with the `light-v11` and `dark-v11` styles by
+  default. Maps load near the viewport, use the language of the page, and need
+  Ctrl or ⌘ to zoom by scrolling. `mapbox-gl-language.js` is removed: update
+  your copy of `_partials/assets.html`.
+- The `mapbox` shortcode warns without an access token, `lng` or `lat`, which
+  fails builds with `--panicOnWarning`.
 - Structured data: every page has one JSON-LD `@graph`, whose nodes name
   each other by `@id`: the site author, the WebSite, the page, its
   breadcrumbs and, for a post, the BlogPosting. The home page, sections and
-  terms name their posts in an `ItemList`, and a post links its Markdown when the site has a Markdown
-  output format. Without `params.page.seo.publisher`, the publisher of a post
+  terms name their posts in an `ItemList`, and a post links its Markdown
+  when the site has a Markdown output format. Without `params.page.seo.publisher`, the publisher of a post
   is its first author instead of an Organization with the name of a person.
   The publisher of the WebSite is `seo.publisher` of the site configuration
   only. The image of the site author falls back to the avatar of the home
   profile, when the profile is shown.
   Overrides of `head/seo.html` and tools that read the JSON-LD as one object
   need an update.
+
+### Fixed
+
+- Map attribution, theme switching, printing, `zoom=0` and CSS functions in
+  `width` and `height`.
+- Empty boxes of maps and charts in the summaries on the home page.
 
 ## [0.4.4] - 2026-12-16
 
@@ -843,8 +855,7 @@ Hugo 0.146.0 or later and Dart Sass are still required.
   - **ECharts 6** places the legend at the bottom by default and keeps axis
     labels inside the grid. Set `legend.top` or `grid.outerBoundsMode: 'none'`
     to get the previous layout.
-  - **Mapbox GL JS 3** requires WebGL 2, and the default styles switch to the
-    globe view at low zoom levels.
+  - **Mapbox GL JS 3** requires WebGL 2.
   - **lightGallery 3** draws its controls with inline SVG icons. It is still
     licensed under GPLv3 or a commercial license.
   - **Mermaid 12** and **TypeIt 8.8** need newer browsers than the previous

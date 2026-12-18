@@ -163,6 +163,12 @@ other = "Micșorează"
 
 [resetZoom]
 other = "Resetează zoomul"
+
+[mapZoomHint]
+other = "Folosiți {{ .Key }} + derulare pentru a mări sau micșora harta"
+
+[mapMoveHint]
+other = "Folosiți două degete pentru a deplasa harta"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

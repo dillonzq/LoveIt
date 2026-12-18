@@ -56,8 +56,14 @@
             window.addEventListener('storage', event => { if (event.key === 'theme' || event.key === null) applyTheme(); });
             window.addEventListener('pageshow', event => { if (event.persisted) applyTheme(); });
             /* Paper is white, and browsers leave out backgrounds by default. */
-            window.addEventListener('beforeprint', () => paint(false));
-            window.addEventListener('afterprint', repaint);
+            window.addEventListener('beforeprint', () => {
+              document.body.setAttribute('data-printing', '');
+              paint(false);
+            });
+            window.addEventListener('afterprint', () => {
+              document.body.removeAttribute('data-printing');
+              repaint();
+            });
           })();
         </script>
 

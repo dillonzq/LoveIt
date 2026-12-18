@@ -164,6 +164,12 @@ other = "Uitzoomen"
 
 [resetZoom]
 other = "Zoom herstellen"
+
+[mapZoomHint]
+other = "Gebruik {{ .Key }} + scrollen om in of uit te zoomen op de kaart"
+
+[mapMoveHint]
+other = "Gebruik twee vingers om de kaart te verplaatsen"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

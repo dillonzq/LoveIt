@@ -687,9 +687,9 @@ enableEmoji = true
       # access token of Mapbox GL JS
       accessToken = ""
       # style for the light theme
-      lightStyle = "mapbox://styles/mapbox/light-v10?optimize=true"
+      lightStyle = "mapbox://styles/mapbox/light-v11?optimize=true"
       # style for the dark theme
-      darkStyle = "mapbox://styles/mapbox/dark-v10?optimize=true"
+      darkStyle = "mapbox://styles/mapbox/dark-v11?optimize=true"
       # whether to add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#navigationcontrol" NavigationControl >}}
       navigation = true
       # whether to add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#geolocatecontrol" GeolocateControl >}}

@@ -163,6 +163,12 @@ other = "Uzaklaştır"
 
 [resetZoom]
 other = "Yakınlaştırmayı sıfırla"
+
+[mapZoomHint]
+other = "Haritayı yakınlaştırmak veya uzaklaştırmak için {{ .Key }} + kaydırma kullanın"
+
+[mapMoveHint]
+other = "Haritayı taşımak için iki parmağınızı kullanın"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===
