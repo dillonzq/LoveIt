@@ -154,6 +154,12 @@ other = "Pomniejsz"
 
 [resetZoom]
 other = "Resetuj powiększenie"
+
+[mapZoomHint]
+other = "Użyj {{ .Key }} + przewijania, aby powiększyć lub pomniejszyć mapę"
+
+[mapMoveHint]
+other = "Użyj dwóch palców, aby przesunąć mapę"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

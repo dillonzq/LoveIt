@@ -164,6 +164,12 @@ other = "ছোট করুন"
 
 [resetZoom]
 other = "জুম রিসেট করুন"
+
+[mapZoomHint]
+other = "মানচিত্র জুম করতে {{ .Key }} + স্ক্রোল ব্যবহার করুন"
+
+[mapMoveHint]
+other = "মানচিত্রটি সরাতে দুটি আঙুল ব্যবহার করুন"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

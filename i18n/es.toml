@@ -163,6 +163,12 @@ other = "Alejar"
 
 [resetZoom]
 other = "Restablecer zoom"
+
+[mapZoomHint]
+other = "Usa {{ .Key }} + desplazamiento para acercar o alejar el mapa"
+
+[mapMoveHint]
+other = "Usa dos dedos para mover el mapa"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

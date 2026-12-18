@@ -163,6 +163,12 @@ other = "Redueix"
 
 [resetZoom]
 other = "Restableix el zoom"
+
+[mapZoomHint]
+other = "Fes servir {{ .Key }} + desplaçament per fer zoom al mapa"
+
+[mapMoveHint]
+other = "Fes servir dos dits per moure el mapa"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

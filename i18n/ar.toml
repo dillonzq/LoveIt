@@ -163,6 +163,12 @@ other = "تصغير"
 
 [resetZoom]
 other = "إعادة ضبط التكبير"
+
+[mapZoomHint]
+other = "استخدم {{ .Key }} + التمرير لتكبير الخريطة أو تصغيرها"
+
+[mapMoveHint]
+other = "استخدم إصبعين لتحريك الخريطة"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

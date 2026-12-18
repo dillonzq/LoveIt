@@ -163,6 +163,12 @@ other = "Perkecil"
 
 [resetZoom]
 other = "Atur ulang zoom"
+
+[mapZoomHint]
+other = "Gunakan {{ .Key }} + gulir untuk memperbesar atau memperkecil peta"
+
+[mapMoveHint]
+other = "Gunakan dua jari untuk menggerakkan peta"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

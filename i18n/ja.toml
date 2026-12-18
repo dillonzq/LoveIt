@@ -162,6 +162,12 @@ other = "縮小"
 
 [resetZoom]
 other = "ズームをリセット"
+
+[mapZoomHint]
+other = "地図を拡大・縮小するには {{ .Key }} キーを押しながらスクロールしてください"
+
+[mapMoveHint]
+other = "地図を移動するには 2 本の指で操作してください"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

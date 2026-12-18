@@ -107,7 +107,8 @@ function site(name, config, files = content) {
     config,
     // The raw shortcode and the link in the admonition write HTML.
     '[markup.goldmark.renderer]\nunsafe = true',
-    '[params]\ndescription = "Notes"',
+    // The mapbox shortcode warns without an access token.
+    '[params]\ndescription = "Notes"\n[params.page.mapbox]\naccessToken = "test"',
     '[languages.en]\nweight = 1',
     '[languages.zh-cn]\nweight = 2',
   ].join('\n'));

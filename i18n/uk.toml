@@ -163,6 +163,12 @@ other = "Зменшити"
 
 [resetZoom]
 other = "Скинути масштаб"
+
+[mapZoomHint]
+other = "Щоб змінити масштаб карти, прокручуйте її, утримуючи {{ .Key }}"
+
+[mapMoveHint]
+other = "Щоб перемістити карту, використовуйте два пальці"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===
