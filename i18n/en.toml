@@ -162,6 +162,12 @@ other = "Zoom out"
 
 [resetZoom]
 other = "Reset zoom"
+
+[mapZoomHint]
+other = "Use {{ .Key }} + scroll to zoom the map"
+
+[mapMoveHint]
+other = "Use two fingers to move the map"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

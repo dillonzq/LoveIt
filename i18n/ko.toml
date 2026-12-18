@@ -163,6 +163,12 @@ other = "축소"
 
 [resetZoom]
 other = "확대/축소 초기화"
+
+[mapZoomHint]
+other = "지도를 확대하거나 축소하려면 {{ .Key }} 키를 누른 채 스크롤하세요"
+
+[mapMoveHint]
+other = "지도를 움직이려면 두 손가락을 사용하세요"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

@@ -1,0 +1,6 @@
+{{- /* The Mapbox params of a page. "mapbox:" without keys, as archetypes/default.md writes it, keeps the site defaults. */ -}}
+{{- $mapbox := (partial "function/params.html" .).mapbox -}}
+{{- if not (reflect.IsMap $mapbox) -}}
+    {{- $mapbox = .Site.Params.page.mapbox | default dict -}}
+{{- end -}}
+{{- return $mapbox -}}

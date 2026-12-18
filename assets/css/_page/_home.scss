@@ -162,6 +162,12 @@
         font-size: 1.125rem;
       }
 
+      // Their libraries load only on the page of the post.
+      .echarts,
+      .mapbox {
+        display: none;
+      }
+
       @include link(false, true);
 
       // Underline links so they stand apart from the summary text by more than color.

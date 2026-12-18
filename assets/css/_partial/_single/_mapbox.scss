@@ -1,4 +1,24 @@
 .mapbox {
   margin: .5rem 0;
   padding: .5rem 0;
+
+  // The background is light in both themes.
+  .mapboxgl-ctrl-attrib,
+  .mapboxgl-ctrl-attrib a,
+  .mapboxgl-ctrl-attrib a:hover {
+    color: rgba(0, 0, 0, .75);
+  }
+
+  // _reduced-motion.scss removes the delay that keeps the zoom and move hints readable.
+  .mapboxgl-scroll-zoom-blocker:not(.mapboxgl-scroll-zoom-blocker-show),
+  .mapboxgl-touch-pan-blocker:not(.mapboxgl-touch-pan-blocker-show) {
+    transition-delay: 1s !important;
+  }
+}
+
+// A map cannot load its light style in time for printing (assets/js/features/mapbox.js).
+@media print {
+  .mapbox-dark .mapboxgl-canvas {
+    filter: invert(1) hue-rotate(180deg);
+  }
 }

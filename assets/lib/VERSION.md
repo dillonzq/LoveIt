@@ -12,7 +12,7 @@
 | [Gitalk](https://github.com/gitalk/gitalk)                                          | gitalk            |   1.8.0 | MIT                                     |
 | [KaTeX](https://github.com/KaTeX/KaTeX)                                             | katex             |  0.19.1 | MIT                                     |
 | [lightGallery](https://github.com/sachinchoolur/lightgallery)                       | lightgallery      |   3.0.0 | **GPL-3.0-only OR Commercial**          |
-| [Mapbox GL JS](https://github.com/mapbox/mapbox-gl-js)                              | mapbox-gl         |  3.35.2 | **Proprietary (Mapbox ToS)**            |
+| [Mapbox GL JS](https://github.com/mapbox/mapbox-gl-js)                              | mapbox-gl         |  3.37.1 | **Proprietary (Mapbox ToS)**            |
 | [Mermaid](https://github.com/mermaid-js/mermaid)                                    | mermaid           |  12.3.0 | MIT                                     |
 | [MetingJS](https://github.com/metowolf/MetingJS)                                    | meting            |   2.0.2 | MIT                                     |
 | [modern-normalize](https://github.com/sindresorhus/modern-normalize)                | modern-normalize  |   3.0.1 | MIT                                     |
@@ -53,8 +53,7 @@ that source must still follow the library's license.
 
 Since v2.0, Mapbox GL JS is not open source. Its use is governed by the
 [Mapbox Terms of Service](https://www.mapbox.com/legal/tos/) and needs a Mapbox
-access token. It loads only on pages that use the `mapbox` shortcode. The
-bundled `mapbox-gl-language.js` plugin is BSD-3-Clause.
+access token. It loads only on pages that use the `mapbox` shortcode.
 
 ### Font Awesome icons
 

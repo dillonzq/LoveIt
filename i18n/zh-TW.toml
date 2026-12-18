@@ -163,6 +163,12 @@ other = "縮小"
 
 [resetZoom]
 other = "重設縮放"
+
+[mapZoomHint]
+other = "按住 {{ .Key }} 並捲動可縮放地圖"
+
+[mapMoveHint]
+other = "使用雙指移動地圖"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

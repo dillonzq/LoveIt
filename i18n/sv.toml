@@ -163,6 +163,12 @@ other = "Zooma ut"
 
 [resetZoom]
 other = "Återställ zoom"
+
+[mapZoomHint]
+other = "Använd {{ .Key }} + rullning för att zooma kartan"
+
+[mapMoveHint]
+other = "Använd två fingrar för att flytta kartan"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===
