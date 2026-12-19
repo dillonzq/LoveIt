@@ -41,6 +41,19 @@ This file starts at 0.4.0. Older releases are described on the
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in
   `width` and `height`.
 - Empty boxes of maps and charts in the summaries on the home page.
+- Code block styling, highlighting and accessibility, including neutral
+  plain-text colors, green diff insertions, RTL line numbers, CSS Grid folding
+  without a height cap, inline `hl_inline=true` and `typeit` code highlighting,
+  capped home-page code previews, and CSP-friendly default line counters.
+- `code.maxShownLines` now defaults to `50` in templates to match `hugo.toml`
+  and accepts `0` to collapse every block by default; fenced code blocks also
+  forward `id` and non-reserved `class` attributes.
+
+### Removed
+
+- The Sass `$code-type-list` variable; language labels are now mapped in
+  `layouts/_partials/function/code-lang.html`. Override that partial if you
+  added custom labels in `assets/css/_override.scss`.
 
 ## [0.4.4] - 2026-12-16
 

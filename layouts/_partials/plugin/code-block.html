@@ -1,14 +1,22 @@
 {{- $content := .Content -}}
-{{- $lang := .Lang -}}
+{{- $lang := strings.TrimSpace (string .Lang) -}}
+{{- $langClass := replaceRE `\s+` "-" (lower $lang) -}}
+{{- $langLabel := partialCached "function/code-lang.html" $lang $lang -}}
 {{- $params := partial "function/params.html" .Page -}}
-{{- $maxShownLines := $params.code.maxShownLines | default 10 | int -}}
+{{- $maxShownLines := 50 -}}
+{{- with $params.code -}}
+    {{- if and (ne .maxShownLines nil) (ne (printf "%v" .maxShownLines) "") -}}
+        {{- $maxShownLines = .maxShownLines | int -}}
+    {{- end -}}
+{{- end -}}
 {{- $copy := $params.code.copy | default true -}}
 {{- $lines := split $content "\n" | len -}}
 {{- /* lineNos and wrap: the site and page params set the default state of every block, */ -}}
 {{- /* the options of a block override it, and readers switch it with the header buttons. */ -}}
 {{- /* Option names are case-insensitive (lineNos or linenos): read them by their lower-case names. */ -}}
 {{- $options := dict "linenostart" 1 "linenos" ($params.code.lineNos | default false) "wrap" ($params.code.wrap | default false) -}}
-{{- /* CSS numbers the lines, and wrap is the theme's option, not one of Chroma's. */ -}}
+{{- /* CSS numbers the lines (so Chroma's lineNos / anchorLineNos are not used), */ -}}
+{{- /* and wrap is the theme's option, not one of Chroma's. */ -}}
 {{- $highlightOptions := dict "noClasses" false "lineNos" false -}}
 {{- range $key, $value := .Options | partial "function/dict.html" -}}
     {{- $options = dict (lower $key) $value | merge $options -}}
@@ -23,19 +31,41 @@
 {{- $options = $highlightOptions -}}
 {{- $result := transform.Highlight $content $lang $options -}}
 {{- /* Without a Chroma lexer for the language (or no language), Hugo returns a bare pre:
-    highlight it as plain text so the block keeps its styling and line numbers. */ -}}
-{{- if not (strings.Contains $result `class="chroma"`) -}}
+    highlight it as plain text so the block keeps its styling and line numbers.
+    hl_inline renders <code class="code-inline ..."> without <pre> or class="chroma",
+    so only apply the fallback to block (<pre>) output. */ -}}
+{{- $inline := not (strings.Contains $result "<pre") -}}
+{{- if and (not $inline) (not (strings.Contains $result `class="chroma"`)) -}}
     {{- $result = transform.Highlight $content "text" $options -}}
 {{- end -}}
 {{- /* hl_inline (set on the block or in the site's markup.highlight) renders inline code */ -}}
 {{- /* without the lines that the toggle buttons act on. */ -}}
-{{- $inline := not (strings.Contains $result "<pre") -}}
-{{- $open := le $lines $maxShownLines -}}
-<div class="code-block{{ if $lineNos }} code-line-numbers{{ end }}{{ if $wrap }} code-wrap{{ end }}{{ if $open }} open{{ end }}" style="counter-reset: code-block {{ sub $lineNoStart 1 }}">
-    <div class="code-header language-{{ $lang }}">
-        {{- /* A disclosure button. CSS shows the language label (::after), which not every */}}
-        {{- /* assistive technology reads, so the button is also named by the language. */}}
-        <button type="button" class="code-title link-like" aria-expanded="{{ $open }}" aria-label="{{ $lang | default "Code" }}">{{ dict "Class" "arrow fas fa-angle-right" | partial "plugin/icon.html" }}</button>
+{{- if and $inline .AllowInline -}}
+    {{- $result -}}
+{{- else -}}
+    {{- $open := le $lines $maxShownLines -}}
+    {{- $id := "" -}}
+    {{- with .Id -}}{{- $id = strings.TrimSpace (string .) -}}{{- end -}}
+    {{- $classes := slice "code-block" -}}
+    {{- if $lineNos -}}{{- $classes = $classes | append "code-line-numbers" -}}{{- end -}}
+    {{- if $wrap -}}{{- $classes = $classes | append "code-wrap" -}}{{- end -}}
+    {{- if $open -}}{{- $classes = $classes | append "open" -}}{{- end -}}
+    {{- /* Keep author classes from contradicting the theme's own state classes and ARIA attributes. */ -}}
+    {{- $reservedClasses := slice "code-block" "open" "code-wrap" "code-line-numbers" "copied" "copy-failed" -}}
+    {{- with .Class -}}
+        {{- range split (replaceRE `\s+` " " (strings.TrimSpace (string .))) " " -}}
+            {{- if and . (not (in $reservedClasses .)) -}}
+                {{- $classes = $classes | append . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- /* CSS resets code-block to 0 by default; only a custom lineNoStart emits an inline style */ -}}
+    {{- /* (which falls back to starting at 1 under a strict style-src-attr 'none' CSP). */ -}}
+<div{{ with $id }} id="{{ . }}"{{ end }} class="{{ delimit $classes " " }}"{{ if ne $lineNoStart 1 }} style="counter-reset: code-block {{ sub $lineNoStart 1 }}"{{ end }}>
+    <div class="code-header{{ with $langClass }} language-{{ . }}{{ end }}">
+        {{- /* A disclosure button whose label is drawn from aria-label via CSS attr(), so the */}}
+        {{- /* visible and accessible names match (WCAG 2.5.3) without leaking into page text. */}}
+        <button type="button" class="code-title link-like" aria-expanded="{{ $open }}" aria-label="{{ $langLabel }}">{{ dict "Class" "arrow fas fa-angle-right" | partial "plugin/icon.html" }}</button>
         <span class="ellipses">{{ dict "Class" "fas fa-ellipsis-h" | partial "plugin/icon.html" }}</span>
         {{- /* Toggle buttons: aria-pressed (highlighted in CSS) tells whether the feature is on. */}}
         {{- if not $inline }}
@@ -44,5 +74,10 @@
         {{- end }}
         {{ if $copy }}<button type="button" class="copy link-like" title="{{ T "copyToClipboard" }}" aria-label="{{ T "copyToClipboard" }}" data-copied="{{ T "success" }}" data-copy-failed="{{ T "failure" }}">{{ dict "Class" "far fa-copy" | partial "plugin/icon.html" }}</button><span class="copy-status" role="status"></span>{{ end }}
     </div>
+    {{- if $inline -}}
+    <div class="highlight"><pre tabindex="0">{{- $result -}}</pre></div>
+    {{- else -}}
     {{- $result -}}
+    {{- end -}}
 </div>
+{{- end -}}

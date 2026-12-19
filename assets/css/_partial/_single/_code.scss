@@ -18,16 +18,43 @@ code {
 pre {
   margin: 0;
   padding: 8px;
+  overflow-x: auto;
+  font-size: var(--code-font-size);
+  color: $code-block-color;
   @include tab-size(4);
 
+  [theme=dark] & {
+    color: $code-block-color-dark;
+  }
+
   code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    max-width: none;
     padding: 0;
+    color: inherit;
+    @include overflow-wrap(normal);
+    @include line-break(auto);
+
+    [theme=dark] & {
+      color: inherit;
+    }
   }
 
   img {
     min-height: 1em;
     max-height: 1.2em;
     vertical-align: text-bottom;
+  }
+}
+
+code.chroma,
+code.code-inline {
+  color: $code-block-color;
+
+  [theme=dark] & {
+    color: $code-block-color-dark;
   }
 }
 
@@ -39,9 +66,55 @@ code, pre {
   }
 }
 
+:is(.highlight, .chroma, .code-inline) {
+  // A pale yellow tint marks highlighted lines in the light theme; darkening
+  // the gray background instead would push the code colors below 4.5:1.
+  .hl {
+    background-color: round-rgb(color.mix(#fff3b0, $code-background-color, 50%, $method: rgb));
+
+    [theme=dark] & {
+      background-color: color.adjust($code-background-color-dark, $lightness: 5%, $space: hsl);
+    }
+  }
+
+  .c, /* Comment */
+  .ch, /* CommentHashbang */
+  .cm, /* CommentMultiline */
+  .c1, /* CommentSingle */
+  .cs, /* CommentSpecial */
+  .cp, /* CommentPreproc */
+  .cpf, /* CommentPreprocFile */
+  .ge /* GenericEmph */ {
+    font-style: italic;
+  }
+
+  .gs /* GenericStrong */ {
+    font-weight: bold;
+  }
+
+  .gl /* GenericUnderline */ {
+    text-decoration: underline;
+  }
+
+  @each $class, $color in $code-highlight-color-map {
+    .#{$class} { color: $color; }
+  }
+
+  [theme=dark] & {
+    @each $class, $color in $code-highlight-color-map-dark {
+      .#{$class} { color: $color; }
+    }
+  }
+}
+
 .code-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 0fr;
   line-height: 1.25rem;
   margin: .5rem 0;
+  counter-reset: code-block 0;
+  @include transition(grid-template-rows 0.25s ease);
 
   .code-header {
     display: flex;
@@ -59,12 +132,12 @@ code, pre {
       background: color.adjust($code-background-color-dark, $lightness: 6%, $space: hsl);
     }
 
-    &:hover {
-      cursor: pointer;
-    }
-
     .code-title {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       padding: .4rem;
       color: inherit;
       font-weight: inherit;
@@ -73,13 +146,7 @@ code, pre {
 
     .code-title::after {
       padding-inline-start: .2rem;
-      content: "Code";
-    }
-
-    @each $type, $text in $code-type-list {
-      &.#{$type} .code-title::after {
-        content: $text;
-      }
+      content: attr(aria-label);
     }
 
     .arrow {
@@ -92,7 +159,9 @@ code, pre {
     }
 
     .ellipses {
+      flex-shrink: 0;
       padding: .4rem;
+      cursor: pointer;
     }
 
     // Announces the result of the copy button to screen readers only.
@@ -107,6 +176,7 @@ code, pre {
 
     .line-numbers-toggle, .wrap-toggle, .copy {
       display: none;
+      flex-shrink: 0;
       padding: .4rem;
       color: inherit;
 
@@ -143,62 +213,27 @@ code, pre {
     }
   }
 
-  .highlight {
+  > :not(.code-header) {
     position: relative;
-    max-height: 0;
-    overflow-y: hidden;
+    min-height: 0;
+    overflow: hidden;
     visibility: hidden;
-    @include details-transition-open;
+    transition: visibility 0s linear 0.25s;
     background: $code-background-color;
 
     [theme=dark] & {
       background: $code-background-color-dark;
     }
+  }
 
-    // A pale yellow tint marks highlighted lines in the light theme; darkening
-    // the gray background instead would push the code colors below 4.5:1.
-    .hl {
-      background-color: round-rgb(color.mix(#fff3b0, $code-background-color, 50%, $method: rgb));
-
-      [theme=dark] & {
-        background-color: color.adjust($code-background-color-dark, $lightness: 5%, $space: hsl);
-      }
-    }
-
-    code {
-      min-width: 100%;
-
-      span.line {
-        display: block;
-        min-width: 100%;
-      }
-    }
-
-    .c, /* Comment */
-    .ch /* CommentHashbang */,
-    .cm /* CommentMultiline */,
-    .c1 /* CommentSingle */,
-    .cs /* CommentSpecial */,
-    .cp /* CommentPreproc */,
-    .cpf /* CommentPreprocFile */ {
-      font-style: italic
-    }
-    .gl /* GenericUnderline */ {
-      text-decoration: underline
-    }
-
-    @each $class, $color in $code-highlight-color-map {
-      .#{$class} { color: $color; }
-    }
-
-    [theme=dark] & {
-      @each $class, $color in $code-highlight-color-map-dark {
-        .#{$class} { color: $color; }
-      }
-    }
+  pre code span.line {
+    display: block;
+    min-width: 100%;
   }
 
   &.open {
+    grid-template-rows: auto 1fr;
+
     .code-header {
       background: color.adjust($code-background-color, $lightness: -3%, $space: hsl);
 
@@ -219,30 +254,23 @@ code, pre {
       }
     }
 
-    .highlight {
-      max-height: 20000px;
+    > :not(.code-header) {
       visibility: visible;
-      @include details-transition-close;
-    }
-  }
-
-  &:not(.open) {
-    ::-webkit-scrollbar {
-      height: 0;
+      transition: visibility 0s;
     }
   }
 
   &.code-line-numbers {
     span.line::before {
       display: inline-block;
+      flex-shrink: 0;
       counter-increment: code-block;
       content: counter(code-block);
       min-width: 4ch;
-      text-align: right;
+      text-align: end;
       text-wrap: nowrap;
       box-sizing: border-box;
-      border-width: 0;
-      margin-right: 1rem;
+      margin-inline-end: 1rem;
       color: $code-info-color;
 
       [theme=dark] & {
@@ -253,20 +281,22 @@ code, pre {
 
   // Long lines wrap within the block, between words where they can. A line is
   // a flex row, so its wrapped part stays to the right of the line number.
-  // Wrapped code can be taller than the max-height that animates opening.
-  &.open.code-wrap .highlight {
-    max-height: none;
-  }
+  &.code-wrap {
+    pre code {
+      width: 100%;
+      max-width: 100%;
+    }
 
-  &.code-wrap .highlight span.line {
-    display: flex;
+    span.line {
+      display: flex;
 
-    > .cl {
-      flex: 1;
-      min-width: 0;
-      white-space: pre-wrap;
-      @include line-break(auto);
-      overflow-wrap: anywhere;
+      > .cl {
+        flex: 1;
+        min-width: 0;
+        white-space: pre-wrap;
+        @include line-break(auto);
+        overflow-wrap: anywhere;
+      }
     }
   }
 
@@ -293,7 +323,7 @@ code, pre {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    &.copied span.cl {
+    &.copied code {
       animation: code-copied-flash 1s both;
     }
   }

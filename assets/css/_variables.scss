@@ -123,76 +123,21 @@ $code-font-size: .875rem !default;
 // Color of the code
 $code-color: #c0392b !default;
 $code-color-dark: #E5BF78 !default;
+$code-block-color: #333333 !default;
+$code-block-color-dark: #b0b9c6 !default;
 
 // Color of the code background
 $code-background-color: #f5f5f5 !default;
 $code-background-color-dark: #1c1f24 !default;
 
 $code-info-color: #626262 !default;
-$code-info-color-dark: #b1b0b0 !default;
+$code-info-color-dark: #bcbbc0 !default;
 
 // Color of the copy button after the code is copied or could not be copied
 $code-copied-color: #2e7d32 !default;
 $code-copied-color-dark: #66bb6a !default;
 $code-copy-failed-color: #c62828 !default;
 $code-copy-failed-color-dark: #ef5350 !default;
-
-// Code type list
-$code-type-list:
-  "language-bash" "Bash",
-  "language-c" "C",
-  "language-cs" "C#",
-  "language-cpp" "C++",
-  "language-clojure" "Clojure",
-  "language-coffeescript" "CoffeeScript",
-  "language-css" "CSS",
-  "language-dart" "Dart",
-  "language-diff" "Diff",
-  "language-erlang" "Erlang",
-  "language-go" "Go",
-  "language-go-html-template" "Go HTML Template",
-  "language-groovy" "Groovy",
-  "language-haskell" "Haskell",
-  "language-html" "HTML",
-  "language-http" "HTTP",
-  "language-xml" "XML",
-  "language-java" "Java",
-  "language-js" "JavaScript",
-  "language-javascript" "JavaScript",
-  "language-json" "JSON",
-  "language-kotlin" "Kotlin",
-  "language-latex" "LaTeX",
-  "language-less" "Less",
-  "language-lisp" "Lisp",
-  "language-lua" "Lua",
-  "language-makefile" "Makefile",
-  "language-markdown" "Markdown",
-  "language-matlab" "Matlab",
-  "language-objectivec" "Objective-C",
-  "language-php" "PHP",
-  "language-perl" "Perl",
-  "language-powershell" "PowerShell",
-  "language-posh" "PowerShell",
-  "language-proto" "Proto", 
-  "language-puppet" "Puppet",
-  "language-pwsh" "PowerShell",
-  "language-python" "Python",
-  "language-r" "R",
-  "language-ruby" "Ruby",
-  "language-rust" "Rust",
-  "language-scala" "Scala",
-  "language-scss" "Scss",
-  "language-shell" "Shell",
-  "language-sql" "SQL",
-  "language-swift" "Swift",
-  "language-tex" "TeX",
-  "language-toml" "TOML",
-  "language-ts" "TypeScript",
-  "language-typescript" "TypeScript",
-  "language-vue" "Vue",
-  "language-yml" "YAML",
-  "language-yaml" "YAML",
-  !default;
 
 // Color map of the code highlight
 $code-highlight-color-map: (
@@ -262,7 +207,7 @@ $code-highlight-color-map: (
   /* GenericEmph */ "ge": #d0293a,
   /* GenericError */ "gr": #d0293a,
   /* GenericHeading */ "gh": #d0293a,
-  /* GenericInserted */ "gi": #d0293a,
+  /* GenericInserted */ "gi": #1c7e34,
   /* GenericOutput */ "go": #d0293a,
   /* GenericPrompt */ "gp": #d0293a,
   /* GenericStrong */ "gs": #d0293a,
@@ -337,7 +282,7 @@ $code-highlight-color-map-dark: (
   /* GenericEmph */ "ge": #f26c7a,
   /* GenericError */ "gr": #f26c7a,
   /* GenericHeading */ "gh": #f26c7a,
-  /* GenericInserted */ "gi": #f26c7a,
+  /* GenericInserted */ "gi": #90c974,
   /* GenericOutput */ "go": #f26c7a,
   /* GenericPrompt */ "gp": #f26c7a,
   /* GenericStrong */ "gs": #f26c7a,

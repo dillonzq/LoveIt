@@ -50,7 +50,9 @@
     {{- /* Summary content */ -}}
     <div class="content">
         {{- with .Summary -}}
-            {{- dict "Content" . "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | safeHTML -}}
+            {{- /* Clipped code previews in a summary do not scroll, so strip Chroma's tabindex="0" from <pre>. */ -}}
+            {{- $summary := replaceRE `(<pre\b[^>]*?)\s+tabindex=(?:"0"|'0'|0\b)` "$1" . -}}
+            {{- dict "Content" $summary "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | safeHTML -}}
         {{- else -}}
             {{- .Description | safeHTML -}}
         {{- end -}}

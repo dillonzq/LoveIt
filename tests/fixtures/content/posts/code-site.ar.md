@@ -7,6 +7,8 @@ date: 2024-12-26
 echo "the site options of this language turn line numbers and wrapping on"
 ```
 
+<!--more-->
+
 ```bash {lineNos=false wrap=false}
 echo "a block overrides the site options"
 ```

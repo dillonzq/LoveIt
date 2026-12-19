@@ -23,8 +23,8 @@ export default function initCode() {
         const $ellipses = $codeBlock.querySelector('.code-header .ellipses');
         if ($ellipses) $ellipses.addEventListener('click', toggle, false);
         const $copy = $codeBlock.querySelector('.code-header .copy');
-        if ($copy) {
-            const $code = $codeBlock.querySelector('code');
+        const $code = $codeBlock.querySelector('code');
+        if ($copy && $code) {
             const $status = $codeBlock.querySelector('.code-header .copy-status');
             let resetTimeout;
             $copy.addEventListener('click', () => {

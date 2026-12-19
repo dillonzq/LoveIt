@@ -2536,6 +2536,117 @@ test('copy buttons fall back to execCommand and leave the code selected when cop
   expect(errors).toEqual([]);
 });
 
+test('code blocks style plain text, diff tokens, inline highlights, RTL numbers, long blocks, and home summaries', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 600, height: 800 });
+  await page.goto('/fuse/blog/code-rendering/');
+
+  // #4 & #13: case-insensitive labels match accessible names, and id/class pass through.
+  const pyBlock = page.locator('#py-block.code-block.custom-code');
+  await expect(pyBlock).toHaveCount(1);
+  await expect(pyBlock.getByRole('button', { name: 'Python', exact: true })).toBeVisible();
+  await expect(pyBlock).not.toHaveAttribute('style');
+  // #16: header container itself does not show a pointer cursor.
+  await expect(pyBlock.locator('.code-header')).toHaveCSS('cursor', 'auto');
+
+  // #3: <pre> owns horizontal scrolling and .hl spans the full scrolled code width.
+  const pre = pyBlock.locator('pre');
+  const hlWidth = await pyBlock.locator('span.line.hl').evaluate(el => el.getBoundingClientRect().width);
+  const codeWidth = await pyBlock.locator('pre code').evaluate(el => el.getBoundingClientRect().width);
+  expect(await pre.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(Math.abs(hlWidth - codeWidth)).toBeLessThanOrEqual(1);
+
+  // #4: alias "js" renders and names the button "JavaScript".
+  const jsBlock = page.locator('.code-block').nth(1);
+  await expect(jsBlock.getByRole('button', { name: 'JavaScript', exact: true })).toBeVisible();
+
+  // #8: diff inserted (.gi) is green while deleted (.gd) is red; markdown .ge/.gs are italic/bold.
+  const diffBlock = page.locator('.code-block').nth(2);
+  await expect(diffBlock.locator('.gi')).toHaveCSS('color', 'rgb(28, 126, 52)');
+  await expect(diffBlock.locator('.gd')).toHaveCSS('color', 'rgb(208, 41, 58)');
+  const mdBlock = page.locator('.code-block').nth(3);
+  await expect(mdBlock.locator('.ge')).toHaveCSS('font-style', 'italic');
+  await expect(mdBlock.locator('.gs')).toHaveCSS('font-weight', '700');
+
+  // #2: plain untokenized pre code uses neutral text color rather than inline code red.
+  const plainBlock = page.locator('.code-block').nth(4);
+  await expect(plainBlock.getByRole('button', { name: 'Code', exact: true })).toBeVisible();
+  await expect(plainBlock.locator('pre code')).toHaveCSS('color', 'rgb(51, 51, 51)');
+
+  // #5 & #6: fenced hl_inline keeps syntax colors, preserves multiline indentation even when minified,
+  // and collapses/expands; shortcode hl_inline stays inline in <p>.
+  const inlineFence = page.locator('.code-block').nth(5);
+  const inlineCode = inlineFence.locator('pre > code.code-inline');
+  await expect(inlineCode.locator('.s2').first()).toHaveCSS('color', 'rgb(28, 126, 52)');
+  expect(await inlineCode.textContent()).toBe('echo "inline fence"\n  echo "indented second line"');
+  expect((await inlineCode.boundingBox()).height).toBeGreaterThan(30);
+  await inlineFence.getByRole('button', { name: 'Bash', exact: true }).click();
+  await expect(inlineFence).not.toHaveClass(/\bopen\b/);
+  await expect(inlineCode).toBeHidden();
+  await inlineFence.getByRole('button', { name: 'Bash', exact: true }).click();
+  await expect(inlineCode).toBeVisible();
+
+  const inlineShortcode = page.locator('#content p > code.code-inline');
+  await expect(inlineShortcode).toHaveCount(1);
+  await expect(inlineShortcode.locator('.kr')).toHaveCSS('color', 'rgb(181, 1, 169)');
+  await expect(inlineShortcode).toHaveCSS('color', 'rgb(51, 51, 51)');
+
+  // #6: TypeIt with code=... receives syntax highlight colors once scrolled into view.
+  await page.locator('.typeit .highlight').scrollIntoViewIfNeeded();
+  await expect(page.locator('.typeit .highlight .kr')).toHaveCSS('color', 'rgb(181, 1, 169)', { timeout: 5_000 });
+
+  // #10: unwrapped blocks taller than 20,000px are not clipped by a max-height cap,
+  // and custom wrapper classes still follow the grid collapse rules.
+  await pyBlock.locator('pre code').evaluate(el => {
+    const line = el.querySelector('span.line');
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 1200; i++) frag.appendChild(line.cloneNode(true));
+    el.appendChild(frag);
+  });
+  const pyHighlight = pyBlock.locator('> .highlight');
+  expect(await pyHighlight.evaluate(el => el.scrollHeight)).toBeGreaterThan(20_000);
+  expect(await pyHighlight.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await pyHighlight.evaluate(el => { el.className = 'custom-wrapper'; });
+  await pyBlock.getByRole('button', { name: 'Python', exact: true }).click();
+  await expect(pyBlock.locator('> .custom-wrapper')).toBeHidden();
+  await pyBlock.getByRole('button', { name: 'Python', exact: true }).click();
+  await expect(pyBlock.locator('> .custom-wrapper')).toBeVisible();
+
+  // Dark theme checks for #2, #5, and #8 (WCAG AAA 7:1 on dark .hl).
+  await page.locator('body').evaluate(el => el.setAttribute('theme', 'dark'));
+  await expect(plainBlock.locator('pre code')).toHaveCSS('color', 'rgb(176, 185, 198)');
+  await expect(inlineShortcode).toHaveCSS('color', 'rgb(176, 185, 198)');
+  await expect(diffBlock.locator('.gi')).toHaveCSS('color', 'rgb(144, 201, 116)');
+
+  // #11: RTL line numbers keep a logical inline-end margin and end alignment between the number and code.
+  await page.goto('/fuse/blog/ar/code-site/');
+  const rtlGap = await page.locator('.code-block.code-line-numbers span.line').first().evaluate(el => {
+    const style = getComputedStyle(el, '::before');
+    return {
+      marginLeft: parseFloat(style.marginLeft),
+      marginRight: parseFloat(style.marginRight),
+      textAlign: style.textAlign,
+    };
+  });
+  expect(rtlGap.marginLeft).toBeGreaterThan(10);
+  expect(rtlGap.marginRight).toBe(0);
+  expect(rtlGap.textAlign).toBe('end');
+
+  // #15: home page manual summaries hide code block headers, cap long collapsed previews,
+  // and omit focusable tabindex="0" on clipped <pre> elements.
+  await page.goto('/fuse/blog/ar/');
+  const longSummary = page.locator('.home .summary').filter({ hasText: 'معاينة شيفرة طويلة' });
+  const collapsedBlock = longSummary.locator('.content .code-block').first();
+  await expect(collapsedBlock).toHaveCount(1);
+  await expect(collapsedBlock).not.toHaveClass(/\bopen\b/);
+  await expect(collapsedBlock.locator('.code-header')).toBeHidden();
+  await expect(collapsedBlock.locator('.highlight')).toBeVisible();
+  expect((await collapsedBlock.boundingBox()).height).toBeLessThan(120);
+  await expect(longSummary.locator('.content pre[tabindex]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('home page and its feed list the posts section and pages typed "posts" or "post"', async ({ page, request }) => {
   await page.goto('/fuse/blog/');
   const titles = page.locator('.home .single-title');
