@@ -100,7 +100,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 ### AI and SEO
 
 * LoveIt can generate an [`llms.txt`](https://hugoloveit.com/llms.txt) index for each language, grouping pages by section so AI agents can find them.
-* With [Markdown output](https://hugoloveit.com/theme-documentation-basics/#llms-txt) enabled, AI agents can read the [page source](https://hugoloveit.com/theme-documentation-basics/index.md) directly.
+* With [Markdown output](https://hugoloveit.com/theme-documentation-basics/#llms-txt) enabled, AI agents can read [each page as Markdown](https://hugoloveit.com/theme-documentation-basics/index.md), with the shortcodes rendered, or every page in one `llms-full.txt`.
 * **JSON-LD structured data**, canonical URLs and `hreflang` help search engines identify pages and their translations.
 * **Open Graph** and **Twitter Cards** provide titles, descriptions and cover images for link previews.
 * LoveIt supports **site verification** for Google, Bing, Yandex and Baidu.
