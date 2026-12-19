@@ -15,6 +15,8 @@
         {{- /* Only the home page and regular pages show their content (list pages show titles). */ -}}
         {{- if or .IsHome .IsPage -}}
             {{- $content := dict "Content" .Content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | string -}}
+            {{- /* Reused by the page's content block within the same baseof.html render, then deleted. */ -}}
+            {{- .Scratch.Set "loveit.content" $content -}}
             {{- $html = $html | append $content -}}
             {{- /* lightGallery shows the title and data-sub-html attributes of the image links as HTML, as it is. */ -}}
             {{- if $params.lightgallery -}}

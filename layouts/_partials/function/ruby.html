@@ -1,5 +1,29 @@
 {{- /* Ruby */ -}}
 {{- /* [EN]^(English) -> <strong><ruby>EN<rt>English</rt></ruby></strong> */ -}}
-{{- $REin := `\[(.+?)\]\^\((.+?)\)` -}}
-{{- $REout := `<strong><ruby>$1<rt>$2</rt></ruby></strong>` -}}
-{{- return replaceRE $REin $REout . -}}
+{{- $content := string . -}}
+{{- if strings.Contains $content "]^(" -}}
+    {{- $attrs := `(?:\s(?:[^"'<>]|"[^"]*"|'[^']*')*)?` -}}
+    {{- $void := `<(?:img|br|wbr)(?:\s(?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>` -}}
+    {{- $inlineNames := slice "em" "strong" "b" "i" "u" "s" "del" "ins" "mark" "sup" "sub" "small" "kbd" "code" "span" "a" "abbr" -}}
+    {{- $nestNames := slice "em" "strong" "b" "i" "del" "s" "ins" "mark" "sup" "sub" "span" "a" "abbr" -}}
+    {{- $baseL1 := slice -}}
+    {{- $rtL1 := slice -}}
+    {{- range $inlineNames -}}
+        {{- $baseL1 = $baseL1 | append (printf `<%s%s>[^\[\]<>\r\n]*</%s\s*>` . $attrs .) -}}
+        {{- $rtL1 = $rtL1 | append (printf `<%s%s>[^()<>\r\n]*</%s\s*>` . $attrs .) -}}
+    {{- end -}}
+    {{- $baseInner := printf `(?:[^\[\]<>\r\n]|%s|%s)*` (delimit $baseL1 "|") $void -}}
+    {{- $rtInner := printf `(?:[^()<>\r\n]|%s|%s)*` (delimit $rtL1 "|") $void -}}
+    {{- $baseL2 := slice -}}
+    {{- $rtL2 := slice -}}
+    {{- range $nestNames -}}
+        {{- $baseL2 = $baseL2 | append (printf `<%s%s>%s</%s\s*>` . $attrs $baseInner .) -}}
+        {{- $rtL2 = $rtL2 | append (printf `<%s%s>%s</%s\s*>` . $attrs $rtInner .) -}}
+    {{- end -}}
+    {{- $baseAtom := printf `(?:[^\[\]<>\r\n]|%s|%s|%s)` (delimit $baseL1 "|") (delimit $baseL2 "|") $void -}}
+    {{- $rtAtom := printf `(?:[^()<>\r\n]|%s|%s|%s)` (delimit $rtL1 "|") (delimit $rtL2 "|") $void -}}
+    {{- $REin := printf `(?i)\[(%s+)\]\^\((%s+)\)` $baseAtom $rtAtom -}}
+    {{- $REout := `<strong><ruby>${1}<rt>${2}</rt></ruby></strong>` -}}
+    {{- $content = replaceRE $REin $REout $content -}}
+{{- end -}}
+{{- return $content -}}

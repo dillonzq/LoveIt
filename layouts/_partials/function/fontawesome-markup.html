@@ -3,17 +3,85 @@
 {{- /* function/content.html), so that the icons inlined as SVG do not count. */ -}}
 {{- $content := string . -}}
 {{- $need := false -}}
-{{- /* Scan complete tags so attribute values, comments and prose cannot supply a class attribute. */ -}}
-{{- $tags := findRE `(?is)<!--.*?(?:-->|$)|<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<textarea\b[^>]*>.*?</textarea\s*>|<title\b[^>]*>.*?</title\s*>|<[a-z][\w:-]*(?:\s+(?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>` $content -}}
-{{- range $tags -}}
-    {{- with findRESubmatch `(?i)^<[a-z][\w:-]*(?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>]+))?)*?\s+class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+))` . 1 -}}
-        {{- $class := delimit (after 1 (index . 0)) "" | htmlUnescape -}}
-        {{- if findRE `(?:^|\s)fa(?:[srb]|-[\w-]+)?(?:\s|$)` $class 1 -}}
-            {{- $need = true -}}
-        {{- end -}}
+{{- if findRE `(?i)class[ \t\r\n\f]*=[ \t\r\n\f]*(?:"[^"<>]*(?:[<>]|fa|&#)|'[^'<>]*(?:[<>]|fa|&#)|[^ \t\r\n\f"'=<>]*(?:fa|&#))` $content 1 -}}
+    {{- $hasRaw := gt (len (findRE `(?i)<(?:script|style|textarea|title)(?:[ \t\r\n\f/>]|$)` $content 1)) 0 -}}
+    {{- $hasForeign := gt (len (findRE `(?i)<(?:svg|math)(?:[ \t\r\n\f/>]|$)` $content 1)) 0 -}}
+    {{- $hasSelfCloseRaw := and $hasRaw $hasForeign (gt (len (findRE `(?i)<(?:script|style|title)(?:[ \t\r\n\f](?:[^"'<>]|"[^"]*"|'[^']*')*)?/>` $content 1)) 0) -}}
+    {{- $hasCdata := strings.Contains $content "<![CDATA[" -}}
+    {{- $trackForeign := or $hasSelfCloseRaw (and $hasForeign $hasCdata) -}}
+
+    {{- $rawWhole := "" -}}
+    {{- if $hasRaw -}}
+        {{- $rawOpenAttrs := cond $hasSelfCloseRaw `(?:[ \t\r\n\f]+(?:[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*(?:"[^"]*"|'[^']*')[ \t\r\n\f]*|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*[^ \t\r\n\f"'=<>]+[ \t\r\n\f]*|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*)*)?>` `(?:[ \t\r\n\f](?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>` -}}
+        {{- $foreignXmlAtoms := cond $hasForeign `|<!\[CDATA\[(?:\]?[^\]]|\]\]+[^\]>])*\]\]+>|<!--(?:-?(?:[^<-]|<(?:[^!]|!(?:[^-]|-[^-])))|--+[^->])*--+>` "" -}}
+        {{- $noCloseScript := `(?:[^<-]|-[^<-]|--+[^<>-]|(?:-*<(?:/(?:s(?:c(?:r(?:i(?:p(?:t)?)?)?)?)?)?)?)*-*<(?:[^/<-]|/(?:[^s<-]|s(?:[^c<-]|c(?:[^r<-]|r(?:[^i<-]|i(?:[^p<-]|p(?:[^t<-]|t[^ \t\r\n\f/><-])))))))|(?:-*<(?:/(?:s(?:c(?:r(?:i(?:p(?:t)?)?)?)?)?)?)?)+(?:-[^<-]|--+[^<>-]))*(?:-*<(?:/(?:s(?:c(?:r(?:i(?:p(?:t)?)?)?)?)?)?)?)*-*` -}}
+        {{- $doubleEscScript := printf `<!--(?:%s<script(?:[ \t\r\n\f/>]|$)%s</script(?:[ \t\r\n\f/][^>]*)?>)+` $noCloseScript $noCloseScript -}}
+        {{- $scriptWhole := printf `script%s(?:[^<]%s|%s|.)*?(?:</script(?:[ \t\r\n\f/][^>]*)?>|$)` $rawOpenAttrs $foreignXmlAtoms $doubleEscScript -}}
+        {{- $styleWhole := printf `style%s(?:[^<]%s|.)*?(?:</style(?:[ \t\r\n\f/][^>]*)?>|$)` $rawOpenAttrs $foreignXmlAtoms -}}
+        {{- $textareaWhole := `textarea(?:[ \t\r\n\f](?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>.*?(?:</textarea(?:[ \t\r\n\f/][^>]*)?>|$)` -}}
+        {{- $titleWhole := printf `title%s(?:[^<]%s|.)*?(?:</title(?:[ \t\r\n\f/][^>]*)?>|$)` $rawOpenAttrs $foreignXmlAtoms -}}
+        {{- $rawWhole = printf `|%s|%s|%s|%s` $scriptWhole $styleWhole $textareaWhole $titleWhole -}}
     {{- end -}}
-    {{- if $need -}}
-        {{- break -}}
+
+    {{- $commentTok := `!--+>|!--(?:-?[^-]|--+[^->])*--+>|!--` -}}
+    {{- $cdataTok := cond $hasCdata `|!\[CDATA\[(?:\]?[^\]]|\]\]+[^\]>])*\]\]+>|!\[CDATA\[` "" -}}
+    {{- $foreignTags := cond $trackForeign (printf `|/?(?:svg|math%s)(?:[ \t\r\n\f](?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>` (cond $hasSelfCloseRaw `|script|style|title` "")) "" -}}
+    {{- /* Scan comments, raw-text elements and tags that may carry a Font Awesome class or "<" in an attribute, */ -}}
+    {{- /* so attribute values, comments and prose cannot supply a class attribute, while unrelated tags (such as */ -}}
+    {{- /* syntax-highlighting spans) are skipped in Go's regex engine. */ -}}
+    {{- $tags := findRE (printf `(?is)<(?:%s%s%s%s|[a-z][^ \t\r\n\f"'/<>=]*[ \t\r\n\f](?:[^"'<>]|"[^"<]*"|'[^'<]*')*(?:"[^"]*<[^"]*"|'[^']*<[^']*'|class[ \t\r\n\f]*=[ \t\r\n\f]*(?:"[^"]*(?:fa|&#)[^"]*"|'[^']*(?:fa|&#)[^']*'|[^ \t\r\n\f"'=<>]*(?:fa|&#)[^ \t\r\n\f"'=<>]*))(?:[^"'<>]|"[^"]*"|'[^']*')*/?>)` $commentTok $cdataTok $rawWhole $foreignTags) $content -}}
+    {{- $classRE := `(?i)^<[a-z][^ \t\r\n\f"'/<>=]*[ \t\r\n\f]+(?:[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*(?:"[^"]*"|'[^']*')[ \t\r\n\f]*|[^ \t\r\n\f"'<>/=]+(?:[ \t\r\n\f]*=[ \t\r\n\f]*[^ \t\r\n\f"'=<>]+)?[ \t\r\n\f]+)*?class[ \t\r\n\f]*=[ \t\r\n\f]*(?:"([^"]*)"|'([^']*)'|([^ \t\r\n\f"'=<>]+))` -}}
+    {{- $selfCloseForeign := `(?i)^<(?:svg|math)(?:[ \t\r\n\f]+(?:[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*(?:"[^"]*"|'[^']*')[ \t\r\n\f]*|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*[^ \t\r\n\f"'=<>]+[ \t\r\n\f]+|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*)*)?/>$` -}}
+    {{- $selfCloseForeignRaw := `(?i)^<(?:script|style|title)(?:[ \t\r\n\f]+(?:[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*(?:"[^"]*"|'[^']*')[ \t\r\n\f]*|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*[^ \t\r\n\f"'=<>]+[ \t\r\n\f]+|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*)*)?/>$` -}}
+    {{- $tagHead := cond $hasSelfCloseRaw `(?i)^<(/)?(svg|math|script|style|title)(?:[ \t\r\n\f/>]|$)` `(?i)^<(/)?(svg|math)(?:[ \t\r\n\f/>]|$)` -}}
+    {{- $rawHead := `(?i)^<(?:script|style|textarea|title)(?:[ \t\r\n\f/>]|$)` -}}
+    {{- $svg := 0 -}}
+    {{- $math := 0 -}}
+    {{- $rawTag := "" -}}
+    {{- range $tags -}}
+        {{- $tok := . -}}
+        {{- if ne $rawTag "" -}}
+            {{- if findRE (printf `(?i)^</%s(?:[ \t\r\n\f/>]|$)` $rawTag) $tok 1 -}}
+                {{- $rawTag = "" -}}
+            {{- end -}}
+        {{- else if eq $tok "<!--" -}}
+            {{- break -}}
+        {{- else if eq $tok "<![CDATA[" -}}
+            {{- if gt (add $svg $math) 0 }}{{ break }}{{ end -}}
+        {{- else if and (not (hasPrefix $tok "<!--")) (not (hasPrefix $tok "<![CDATA[")) -}}
+            {{- $checkClass := true -}}
+            {{- if $trackForeign -}}
+                {{- with findRESubmatch $tagHead $tok 1 -}}
+                    {{- $tag := lower (index . 0 2) -}}
+                    {{- if or (eq $tag "svg") (eq $tag "math") -}}
+                        {{- if index . 0 1 -}}
+                            {{- $checkClass = false -}}
+                            {{- if and (eq $tag "svg") (gt $svg 0) }}{{ $svg = sub $svg 1 }}
+                            {{- else if and (eq $tag "math") (gt $math 0) }}{{ $math = sub $math 1 }}{{ end -}}
+                        {{- else if not (findRE $selfCloseForeign $tok 1) -}}
+                            {{- if eq $tag "svg" }}{{ $svg = add $svg 1 }}
+                            {{- else }}{{ $math = add $math 1 }}{{ end -}}
+                        {{- end -}}
+                    {{- else -}}
+                        {{- $checkClass = false -}}
+                        {{- if and (not (index . 0 1)) (eq (add $svg $math) 0) (gt (len (findRE $selfCloseForeignRaw $tok 1)) 0) -}}
+                            {{- $rawTag = $tag -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+            {{- if and $checkClass (not (findRE $rawHead $tok 1)) -}}
+                {{- with findRESubmatch $classRE $tok 1 -}}
+                    {{- $class := delimit (after 1 (index . 0)) "" | htmlUnescape -}}
+                    {{- if findRE `(?:^|[ \t\r\n\f])fa(?:[srb]|-[\w-]+)?(?:[ \t\r\n\f]|$)` $class 1 -}}
+                        {{- $need = true -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if $need -}}
+            {{- break -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
 {{- return $need -}}

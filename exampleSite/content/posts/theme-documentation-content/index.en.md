@@ -715,7 +715,7 @@ and an invalid formula stops the build with its position.
 An extended Markdown syntax for **ruby annotation** is supported in **LoveIt** theme:
 
 ```markdown
-[Hugo]{?^}(An open-source static site generator)
+[Hugo]^(An open-source static site generator)
 ```
 
 The rendered output looks like this:
@@ -729,9 +729,9 @@ The rendered output looks like this:
 An extended Markdown syntax for **fraction** is supported in **LoveIt** theme:
 
 ```markdown
-[Light]{?/}[Dark]
+[Light]/[Dark]
 
-[99]{?/}[100]
+[99]/[100]
 ```
 
 The rendered output looks like this:
@@ -748,9 +748,9 @@ You can easily use these icons in your pages.
 Get the `class` of icons you wanted from the [Font Awesome website](https://fontawesome.com/icons?d=gallery).
 
 ```markdown
-Gone camping! {?:}(fas fa-campground): Be back soon.
+Gone camping! :(fas fa-campground): Be back soon.
 
-That is so funny! {?:}(far fa-grin-tears):
+That is so funny! :(far fa-grin-tears):
 ```
 
 The rendered output looks like this:
@@ -789,6 +789,11 @@ The rendered output looks like this:
 
 {{< admonition tip >}}
 This is related to **[an issue for Hugo](https://github.com/gohugoio/hugo/issues/4978)**, which has not been resolved.
+{{< /admonition >}}
+
+{{< admonition note >}}
+Ruby annotation, fraction, and Font Awesome extended syntaxes no longer run inside code blocks, inline code, HTML attributes, `<script>`, `<style>`, `<svg>`, or math markup.
+For backward compatibility, the escape syntax `{{??}X}` still applies inside code blocks until 0.5.0 and will skip code blocks starting in 0.5.0; in ordinary Markdown code blocks, use Hugo's native `{{</*/* name */*/>}}` comment syntax to show shortcodes (note that single-layer shortcode comments do not prevent execution inside shortcodes such as `admonition` that re-render their body).
 {{< /admonition >}}
 
 Another example is:

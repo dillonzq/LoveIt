@@ -3,39 +3,242 @@
 {{- /* Only tags with class, aria-hidden and aria-label attributes are converted; other tags, and icons */ -}}
 {{- /* with Font Awesome modifiers (fa-spin, fa-2x...), stay and load the webfont instead. */ -}}
 {{- $html := string . -}}
-{{- if findRE `<i\s` $html 1 -}}
-    {{- /* Scripts, styles, comments and attribute values that contain such a tag keep it: set them aside, */ -}}
-    {{- /* each in its place. They are found in order, so the first match of the text is the one to replace. */ -}}
-    {{- /* The marker has the hash of the HTML, so the HTML cannot contain it already. */ -}}
-    {{- $marker := md5 $html | printf "<!--loveit-icons-%v-%%d-->" -}}
-    {{- $kept := slice -}}
-    {{- range findRE `(?is)<!--.*?(?:-->|$)|<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<textarea\b[^>]*>.*?</textarea\s*>|<title\b[^>]*>.*?</title\s*>|<[a-z][\w:-]*\s(?:[^"'<>]|"[^"]*"|'[^']*')*>` $html -}}
-        {{- if findRE `(?s)^.+<i\s` . 1 -}}
-            {{- $html = replace $html . (printf $marker (len $kept)) 1 -}}
-            {{- $kept = $kept | append . -}}
-        {{- end -}}
+{{- if and (or (strings.Contains $html "<i") (strings.Contains $html "<I")) (findRE `(?i)<i[ \t\r\n\f]` $html 1) -}}
+    {{- $hash := md5 $html -}}
+    {{- $hasRaw := gt (len (findRE `(?i)<(?:script|style|textarea|title)(?:[ \t\r\n\f/>]|$)` $html 1)) 0 -}}
+    {{- $hasForeign := gt (len (findRE `(?i)<(?:svg|math)(?:[ \t\r\n\f/>]|$)` $html 1)) 0 -}}
+    {{- $hasSelfCloseRaw := and $hasRaw $hasForeign (gt (len (findRE `(?i)<(?:script|style|title)(?:[ \t\r\n\f](?:[^"'<>]|"[^"]*"|'[^']*')*)?/>` $html 1)) 0) -}}
+    {{- $hasCdata := strings.Contains $html "<![CDATA[" -}}
+    {{- $trackForeign := or $hasSelfCloseRaw (and $hasForeign $hasCdata) -}}
+
+    {{- $rawWhole := "" -}}
+    {{- if $hasRaw -}}
+        {{- $rawOpenAttrs := cond $hasSelfCloseRaw `(?:[ \t\r\n\f]+(?:[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*(?:"[^"]*"|'[^']*')[ \t\r\n\f]*|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*[^ \t\r\n\f"'=<>]+[ \t\r\n\f]*|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*)*)?>` `(?:[ \t\r\n\f](?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>` -}}
+        {{- $foreignXmlAtoms := cond $hasForeign `|<!\[CDATA\[(?:\]?[^\]]|\]\]+[^\]>])*\]\]+>|<!--(?:-?(?:[^<-]|<(?:[^!]|!(?:[^-]|-[^-])))|--+[^->])*--+>` "" -}}
+        {{- $noCloseScript := `(?:[^<-]|-[^<-]|--+[^<>-]|(?:-*<(?:/(?:s(?:c(?:r(?:i(?:p(?:t)?)?)?)?)?)?)?)*-*<(?:[^/<-]|/(?:[^s<-]|s(?:[^c<-]|c(?:[^r<-]|r(?:[^i<-]|i(?:[^p<-]|p(?:[^t<-]|t[^ \t\r\n\f/><-])))))))|(?:-*<(?:/(?:s(?:c(?:r(?:i(?:p(?:t)?)?)?)?)?)?)?)+(?:-[^<-]|--+[^<>-]))*(?:-*<(?:/(?:s(?:c(?:r(?:i(?:p(?:t)?)?)?)?)?)?)?)*-*` -}}
+        {{- $doubleEscScript := printf `<!--(?:%s<script(?:[ \t\r\n\f/>]|$)%s</script(?:[ \t\r\n\f/][^>]*)?>)+` $noCloseScript $noCloseScript -}}
+        {{- $scriptWhole := printf `script%s(?:[^<]%s|%s|.)*?(?:</script(?:[ \t\r\n\f/][^>]*)?>|$)` $rawOpenAttrs $foreignXmlAtoms $doubleEscScript -}}
+        {{- $styleWhole := printf `style%s(?:[^<]%s|.)*?(?:</style(?:[ \t\r\n\f/][^>]*)?>|$)` $rawOpenAttrs $foreignXmlAtoms -}}
+        {{- $textareaWhole := `textarea(?:[ \t\r\n\f](?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>.*?(?:</textarea(?:[ \t\r\n\f/][^>]*)?>|$)` -}}
+        {{- $titleWhole := printf `title%s(?:[^<]%s|.)*?(?:</title(?:[ \t\r\n\f/][^>]*)?>|$)` $rawOpenAttrs $foreignXmlAtoms -}}
+        {{- $rawWhole = printf `|%s|%s|%s|%s` $scriptWhole $styleWhole $textareaWhole $titleWhole -}}
     {{- end -}}
-    {{- range findRE `<i\s[^>]*>\s*</i>` $html | uniq -}}
-        {{- $tag := . -}}
-        {{- /* Whole attributes in order, so text in a value is not taken for another attribute. */ -}}
-        {{- $attribute := `\s(class|aria-hidden|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)')` -}}
-        {{- $rest := replaceRE `^<i|>\s*</i>$` "" $tag | replaceRE $attribute "" | strings.TrimSpace -}}
-        {{- $attributes := dict -}}
-        {{- range findRESubmatch $attribute $tag -}}
-            {{- $attributes = merge (dict (index . 1) (add (index . 2) (index . 3) | htmlUnescape)) $attributes -}}
-        {{- end -}}
-        {{- if not $rest | and $attributes.class -}}
-            {{- /* An icon that is explicitly hidden stays hidden, whatever its label. */ -}}
-            {{- $label := cond (eq (index $attributes "aria-hidden") "true") "" (index $attributes "aria-label") -}}
-            {{- with partial "plugin/icon.html" (dict "Class" $attributes.class "Label" $label) -}}
-                {{- if hasPrefix . "<svg" -}}
-                    {{- $html = replace $html $tag . -}}
-                {{- end -}}
-            {{- end -}}
-        {{- end -}}
+
+    {{- /* Only mask comments, raw-text elements and tags whose quoted attributes contain an "<i " or protected opener, */ -}}
+    {{- /* allowing earlier quoted attributes to contain ordinary "<" while keeping <i aria-label="a < b"> inlinable. */ -}}
+    {{- $probe := $html -}}
+    {{- if strings.Contains $probe `data-sub-html="` -}}
+        {{- $probe = replace (replace (replace (replace $probe "<h2>" "") "</h2>" "") "<p>" "") "</p>" "" -}}
     {{- end -}}
-    {{- range $index, $text := $kept -}}
-        {{- $html = replace $html (printf $marker $index) $text 1 -}}
+    {{- $hasAttr := or (gt (len (findRE `="[^"<>]*[<>]` $probe 1)) 0) (and (strings.Contains $probe "='") (gt (len (findRE `='[^'<>]*[<>]` $probe 1)) 0)) (gt (len (findRE `=[ \t\r\n\f]+["']` $probe 1)) 0) -}}
+    {{- $attrBranch := "" -}}
+    {{- if $hasAttr -}}
+        {{- $attrBranch = `|[a-z][^ \t\r\n\f"'/<>=]*[ \t\r\n\f](?:[^"'<>]|"[^"]*"|'[^']*')*(?:"[^"]*(?:<!--|<!\[CDATA\[|</?(?:script|style|textarea|title|svg|math)|<i[ \t\r\n\f])[^"]*"|'[^']*(?:<!--|<!\[CDATA\[|</?(?:script|style|textarea|title|svg|math)|<i[ \t\r\n\f])[^']*')(?:[^"'<>]|"[^"]*"|'[^']*')*/?>` -}}
+    {{- end -}}
+    {{- $commentTok := `!--+>|!--(?:-?[^-]|--+[^->])*--+>|!--` -}}
+    {{- $cdataTok := cond $hasCdata `|!\[CDATA\[(?:\]?[^\]]|\]\]+[^\]>])*\]\]+>|!\[CDATA\[` "" -}}
+    {{- $foreignTags := cond $trackForeign (printf `|/?(?:svg|math%s)(?:[ \t\r\n\f](?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>` (cond $hasSelfCloseRaw `|script|style|title` "")) "" -}}
+    {{- $protectRE := printf `(?is)<(?:%s%s%s%s%s)` $commentTok $cdataTok $rawWhole $foreignTags $attrBranch -}}
+
+    {{- $store := newScratch -}}
+    {{- $keptSlot := printf "<!--loveit-icons-kept-%s-->" $hash -}}
+    {{- $splitMarker := printf "<!--loveit-icons-split-%s-->" $hash -}}
+    {{- $marked := replaceRE $protectRE (printf "%s${0}%s" $splitMarker $splitMarker) $html -}}
+    {{- if strings.Contains $marked $splitMarker -}}
+        {{- $chunks := split $marked $splitMarker -}}
+        {{- $html = partial "inline/icons-mask.html" (dict "Chunks" $chunks "Store" $store "Slot" $keptSlot "TrackForeign" $trackForeign "HasSelfCloseRaw" $hasSelfCloseRaw) | string -}}
+    {{- end -}}
+
+    {{- $iconRE := `(?i)<i[ \t\r\n\f](?:[^"'<>]|"[^"]*"|'[^']*')*>[ \t\r\n\f]*</i[ \t\r\n\f]*>` -}}
+    {{- $iconSplit := printf "<!--loveit-icons-tag-%s-->" $hash -}}
+    {{- $iconMarked := replaceRE $iconRE (printf "%s${0}%s" $iconSplit $iconSplit) $html -}}
+    {{- if strings.Contains $iconMarked $iconSplit -}}
+        {{- $chunks := split $iconMarked $iconSplit -}}
+        {{- $html = partial "inline/icons-convert.html" $chunks | string -}}
+    {{- end -}}
+
+    {{- if gt ($store.Get "n" | default 0) 0 -}}
+        {{- $html = partial "inline/icons-restore.html" (dict "HTML" $html "Slot" $keptSlot "Store" $store) | string -}}
     {{- end -}}
 {{- end -}}
 {{- return $html -}}
+
+{{- define "_partials/inline/icons-mask.html" -}}
+    {{- $chunks := .Chunks -}}
+    {{- $store := .Store -}}
+    {{- $slot := .Slot -}}
+    {{- $trackForeign := .TrackForeign -}}
+    {{- $hasSelfCloseRaw := .HasSelfCloseRaw -}}
+    {{- $selfCloseForeign := `(?i)^<(?:svg|math)(?:[ \t\r\n\f]+(?:[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*(?:"[^"]*"|'[^']*')[ \t\r\n\f]*|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*[^ \t\r\n\f"'=<>]+[ \t\r\n\f]+|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*)*)?/>$` -}}
+    {{- $selfCloseForeignRaw := `(?i)^<(?:script|style|title)(?:[ \t\r\n\f]+(?:[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*(?:"[^"]*"|'[^']*')[ \t\r\n\f]*|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*=[ \t\r\n\f]*[^ \t\r\n\f"'=<>]+[ \t\r\n\f]+|[^ \t\r\n\f"'<>/=]+[ \t\r\n\f]*)*)?/>$` -}}
+    {{- $tagHead := cond $hasSelfCloseRaw `(?i)^<(/)?(svg|math|script|style|title)(?:[ \t\r\n\f/>]|$)` `(?i)^<(/)?(svg|math)(?:[ \t\r\n\f/>]|$)` -}}
+
+    {{- $start := 0 -}}
+    {{- $hasIcon := false -}}
+    {{- $svg := 0 -}}
+    {{- $math := 0 -}}
+    {{- $rawTag := "" -}}
+    {{- $unclosed := false -}}
+    {{- $n := 0 -}}
+
+    {{- range $idx, $piece := $chunks -}}
+        {{- $in := or (ne $rawTag "") $unclosed -}}
+        {{- if eq (mod $idx 2) 0 -}}
+            {{- if $in -}}
+                {{- if and (not $hasIcon) (findRE `(?i)<i[ \t\r\n\f]` $piece 1) -}}
+                    {{- $hasIcon = true -}}
+                {{- end -}}
+            {{- else -}}
+                {{- $piece | safeHTML -}}
+            {{- end -}}
+        {{- else -}}
+            {{- $tok := $piece -}}
+            {{- $closedNow := false -}}
+            {{- if $unclosed -}}
+                {{- if and (not $hasIcon) (findRE `(?i)<i[ \t\r\n\f]` $tok 1) -}}
+                    {{- $hasIcon = true -}}
+                {{- end -}}
+            {{- else if ne $rawTag "" -}}
+                {{- if and (not $hasIcon) (findRE `(?i)<i[ \t\r\n\f]` $tok 1) -}}
+                    {{- $hasIcon = true -}}
+                {{- end -}}
+                {{- if findRE (printf `(?i)^</%s(?:[ \t\r\n\f/>]|$)` $rawTag) $tok 1 -}}
+                    {{- $rawTag = "" -}}
+                    {{- $closedNow = true -}}
+                {{- end -}}
+            {{- else if eq $tok "<!--" -}}
+                {{- $start = $idx -}}
+                {{- $hasIcon = false -}}
+                {{- $unclosed = true -}}
+            {{- else if eq $tok "<![CDATA[" -}}
+                {{- if gt (add $svg $math) 0 -}}
+                    {{- $start = $idx -}}
+                    {{- $hasIcon = false -}}
+                    {{- $unclosed = true -}}
+                {{- else -}}
+                    {{- $tok | safeHTML -}}
+                {{- end -}}
+            {{- else if or (hasPrefix $tok "<!--") (hasPrefix $tok "<![CDATA[") -}}
+                {{- if findRE `(?is)^.+<i[ \t\r\n\f]` $tok 1 -}}
+                    {{- $store.Set (printf "k%d" $n) (slice $tok) -}}
+                    {{- $n = add $n 1 -}}
+                    {{- $slot | safeHTML -}}
+                {{- else -}}
+                    {{- $tok | safeHTML -}}
+                {{- end -}}
+            {{- else -}}
+                {{- $handled := false -}}
+                {{- if $trackForeign -}}
+                    {{- with findRESubmatch $tagHead $tok 1 -}}
+                        {{- $tag := lower (index . 0 2) -}}
+                        {{- if or (eq $tag "svg") (eq $tag "math") -}}
+                            {{- $handled = true -}}
+                            {{- if index . 0 1 -}}
+                                {{- if and (eq $tag "svg") (gt $svg 0) }}{{ $svg = sub $svg 1 }}
+                                {{- else if and (eq $tag "math") (gt $math 0) }}{{ $math = sub $math 1 }}{{ end -}}
+                            {{- else if not (findRE $selfCloseForeign $tok 1) -}}
+                                {{- if eq $tag "svg" }}{{ $svg = add $svg 1 }}
+                                {{- else }}{{ $math = add $math 1 }}{{ end -}}
+                            {{- end -}}
+                            {{- if findRE `(?is)^.+<i[ \t\r\n\f]` $tok 1 -}}
+                                {{- $store.Set (printf "k%d" $n) (slice $tok) -}}
+                                {{- $n = add $n 1 -}}
+                                {{- $slot | safeHTML -}}
+                            {{- else -}}
+                                {{- $tok | safeHTML -}}
+                            {{- end -}}
+                        {{- else if and (not (index . 0 1)) (eq (add $svg $math) 0) (gt (len (findRE $selfCloseForeignRaw $tok 1)) 0) -}}
+                            {{- $handled = true -}}
+                            {{- $rawTag = $tag -}}
+                            {{- $start = $idx -}}
+                            {{- $hasIcon = gt (len (findRE `(?is)^.+<i[ \t\r\n\f]` $tok 1)) 0 -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- if not $handled -}}
+                    {{- if findRE `(?is)^.+<i[ \t\r\n\f]` $tok 1 -}}
+                        {{- $store.Set (printf "k%d" $n) (slice $tok) -}}
+                        {{- $n = add $n 1 -}}
+                        {{- $slot | safeHTML -}}
+                    {{- else -}}
+                        {{- $tok | safeHTML -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+
+            {{- if and $closedNow (not (or (ne $rawTag "") $unclosed)) -}}
+                {{- $sub := $chunks | after $start | first (add (sub $idx $start) 1) -}}
+                {{- if $hasIcon -}}
+                    {{- $store.Set (printf "k%d" $n) $sub -}}
+                    {{- $n = add $n 1 -}}
+                    {{- $slot | safeHTML -}}
+                {{- else -}}
+                    {{- range $sub -}}{{- . | safeHTML -}}{{- end -}}
+                {{- end -}}
+                {{- $hasIcon = false -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- if or (ne $rawTag "") $unclosed -}}
+        {{- $sub := $chunks | after $start -}}
+        {{- if $hasIcon -}}
+            {{- $store.Set (printf "k%d" $n) $sub -}}
+            {{- $n = add $n 1 -}}
+            {{- $slot | safeHTML -}}
+        {{- else -}}
+            {{- range $sub -}}{{- . | safeHTML -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $store.Set "n" $n -}}
+{{- end -}}
+
+{{- define "_partials/inline/icons-convert.html" -}}
+    {{- $allowedTag := `(?i)^<i\s+(?:(?:class|aria-hidden|aria-label)\s*=\s*(?:"[^"]*"|'[^']*')\s*|(?:class|aria-hidden|aria-label)\s*=\s*[^\s"'=<>\x60]+\s+)*(?:class|aria-hidden|aria-label)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>\x60]+)\s*>\s*</i\s*>$` -}}
+    {{- $attribute := `(?i)(class|aria-hidden|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60]+))` -}}
+    {{- $cache := newScratch -}}
+    {{- range $idx, $piece := . -}}
+        {{- if eq (mod $idx 2) 0 -}}
+            {{- $piece | safeHTML -}}
+        {{- else -}}
+            {{- $tag := $piece -}}
+            {{- $cached := $cache.Get $tag -}}
+            {{- if ne $cached nil -}}
+                {{- $cached | safeHTML -}}
+            {{- else -}}
+                {{- $replacement := $tag -}}
+                {{- if findRE $allowedTag $tag 1 -}}
+                    {{- $inner := replaceRE `(?i)^<i\s+|>\s*</i\s*>$` "" $tag -}}
+                    {{- $attributes := dict -}}
+                    {{- range findRESubmatch $attribute $inner -}}
+                        {{- $name := lower (index . 1) -}}
+                        {{- $value := delimit (after 2 .) "" | htmlUnescape -}}
+                        {{- $attributes = merge (dict $name $value) $attributes -}}
+                    {{- end -}}
+                    {{- if $attributes.class -}}
+                        {{- /* An icon that is explicitly hidden stays hidden, whatever its label. */ -}}
+                        {{- $hidden := eq (lower (index $attributes "aria-hidden" | default "")) "true" -}}
+                        {{- $label := cond $hidden "" (index $attributes "aria-label") -}}
+                        {{- with partial "plugin/icon.html" (dict "Class" $attributes.class "Label" $label) -}}
+                            {{- if hasPrefix . "<svg" -}}
+                                {{- $replacement = . -}}
+                            {{- end -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $cache.Set $tag $replacement -}}
+                {{- $replacement | safeHTML -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- define "_partials/inline/icons-restore.html" -}}
+    {{- $store := .Store -}}
+    {{- range $i, $part := split .HTML .Slot -}}
+        {{- $part | safeHTML -}}
+        {{- with $store.Get (printf "k%d" $i) -}}
+            {{- range . -}}{{- . | safeHTML -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}

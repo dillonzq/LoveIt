@@ -15,7 +15,11 @@
 
         {{- /* Content */ -}}
         <div class="content" id="content">
-            {{- dict "Content" .Content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | safeHTML -}}
+            {{- $content := .Scratch.Get "loveit.content" -}}
+            {{- if eq $content nil -}}
+                {{- $content = dict "Content" .Content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" -}}
+            {{- end -}}
+            {{- $content | safeHTML -}}
         </div>
 
         {{- /* Comment */ -}}

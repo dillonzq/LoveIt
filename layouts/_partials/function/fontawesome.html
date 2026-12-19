@@ -1,14 +1,20 @@
 {{- /* Font Awesome */ -}}
 {{- /* :(far fa-circle): -> <i class="far fa-circle" aria-hidden="true"></i> */ -}}
+{{- $content := string . -}}
+{{- if strings.Contains $content ":(" -}}
+    {{- /* Require a valid class list containing at least one hyphenated icon token (e.g. fa-rocket, icon-x). */ -}}
+    {{- $classes := `(?:[a-zA-Z0-9_-]+ +)*[a-zA-Z0-9_]+-[a-zA-Z0-9_-]+(?: +[a-zA-Z0-9_-]+)*` -}}
+    {{- $icon := printf `:\( *(%s) *\):` $classes -}}
 
-{{- $REin := ` (:\([\w- ]+?\):)` -}}
-{{- $REout := `&nbsp;$1` -}}
-{{- $content := replaceRE $REin $REout . -}}
+    {{- $REin := printf ` (%s)` $icon -}}
+    {{- $REout := `&nbsp;${1}` -}}
+    {{- $content = replaceRE $REin $REout $content -}}
 
-{{- $REin = `(:\([\w- ]+?\):) ` -}}
-{{- $REout = `$1&nbsp;` -}}
-{{- $content = replaceRE $REin $REout . -}}
+    {{- $REin = printf `(%s) ` $icon -}}
+    {{- $REout = `${1}&nbsp;` -}}
+    {{- $content = replaceRE $REin $REout $content -}}
 
-{{- $REin = `:\(([\w- ]+?)\):` -}}
-{{- $REout = `<i class="$1" aria-hidden="true"></i>` -}}
-{{- return replaceRE $REin $REout $content -}}
+    {{- $REout = `<i class="${1}" aria-hidden="true"></i>` -}}
+    {{- $content = replaceRE $icon $REout $content -}}
+{{- end -}}
+{{- return $content -}}
