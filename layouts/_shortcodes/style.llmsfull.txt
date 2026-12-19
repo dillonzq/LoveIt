@@ -1,1 +1,1 @@
-{{- .Inner | partial "function/trim-blank-lines.html" -}}
+{{- partial "markdown/shortcodes/style.md" . -}}

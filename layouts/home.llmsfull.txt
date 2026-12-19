@@ -1,4 +1,4 @@
-{{- /* llms-full.txt: the site title and description, then the Markdown version of every page of llms.txt, in its order. The file sits at the root, so links and images point to absolute URLs. */ -}}
+{{- /* llms-full.txt: the site title and description, then the Markdown version of every page of llms.txt, in its order. Each page starts with its URL, against which its relative links resolve. */ -}}
 # {{ .Site.Title | replaceRE `\s+` " " }}
 {{- with .Site.Params.description }}
 
@@ -7,5 +7,5 @@
 {{ range partial "function/llms-pages.html" . }}
 ---
 
-{{ dict "Page" .page "Absolute" true | partial "markdown/page.md" }}
+{{ dict "Page" .page | partial "markdown/page.md" }}
 {{ end -}}

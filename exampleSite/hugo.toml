@@ -931,8 +931,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   isPlainText = true
   notAlternative = true
 
-# Output format of llms-full.txt, the Markdown of every page of llms.txt in one file, add "llmsfull" to the outputs of home to publish it
-# llms-full.txt 的输出格式, 即 llms.txt 中每个页面的 Markdown 合为一个文件, 在 home 的 outputs 中加入 "llmsfull" 以生成它
+# Output format of llms-full.txt, the Markdown of every page of llms.txt in one file, published by "llmsfull" in the outputs of home below
+# llms-full.txt 的输出格式, 即 llms.txt 中每个页面的 Markdown 合为一个文件, 由下面 home 的 outputs 中的 "llmsfull" 生成
 [outputFormats.llmsfull]
   baseName = "llms-full"
   mediaType = "text/plain"

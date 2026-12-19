@@ -1,7 +1,7 @@
 {{- /* The text that the animation types: code as a fenced code block */ -}}
-{{- $content := trim .Inner "\n" -}}
+{{- $inner := partial "function/markdown-inner.html" .Inner -}}
+{{- $text := $inner.Content -}}
 {{- with .Get "code" -}}
-    {{- dict "Content" $content "Lang" . | partial "markdown/shortcodes/fence.md" -}}
-{{- else -}}
-    {{- $content | partial "function/trim-blank-lines.html" -}}
+    {{- $text = dict "Content" $text "Lang" . | partial "markdown/shortcodes/fence.md" -}}
 {{- end -}}
+{{- dict "Text" $text "Indent" $inner.Indent | partial "function/markdown-indent.html" -}}

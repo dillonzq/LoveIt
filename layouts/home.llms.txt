@@ -1,26 +1,36 @@
-{{- /* llms.txt (https://llmstxt.org/): the site title and description, then an H2 list per heading of function/llms-pages.html, and an "Optional" link to llms-full.txt when the site publishes it */ -}}
-# {{ .Site.Title | replaceRE `\s+` " " }}
-{{ with .Site.Params.description }}
-> {{ . | replaceRE `\s+` " " | strings.TrimSpace }}
-{{ end -}}
-{{- $heading := "" -}}
+{{- /* llms.txt (https://llmstxt.org/): the site title and description, then an H2 list per heading of function/llms-pages.html, and llms-full.txt under "Full content" when the site publishes it */ -}}
+{{- $entries := slice -}}
 {{- range partial "function/llms-pages.html" . -}}
-    {{- if ne .heading $heading -}}
-        {{- $heading = .heading }}
-## {{ $heading }}
-
-{{ end -}}
     {{- /* Brackets as character references: llms.txt parsers end the link text at the first "]", even an escaped one */ -}}
     {{- /* llms.txt parsers need a link text; an untitled page is named by its path */ -}}
     {{- $title := .page.LinkTitle | replaceRE `\s+` " " | strings.TrimSpace | default .page.Path | replaceRE `\\` `\\` -}}
     {{- $title = replace (replace $title "[" "&#91;") "]" "&#93;" -}}
-    {{- printf "- [%s](%s)" $title (.url | replaceRE `\(` "%28" | replaceRE `\)` "%29") -}}
+    {{- $line := printf "- [%s](%s)" $title (.url | replaceRE `\(` "%28" | replaceRE `\)` "%29") -}}
     {{- with .page.Description -}}
-        {{- printf ": %s" (. | replaceRE `\s+` " " | strings.TrimSpace) -}}
-    {{- end }}
+        {{- $line = printf "%s: %s" $line (. | replaceRE `\s+` " " | strings.TrimSpace) -}}
+    {{- end -}}
+    {{- $entries = $entries | append (dict "heading" .heading "line" $line) -}}
+{{- end -}}
+{{- with .OutputFormats.Get "llmsfull" -}}
+    {{- $entries = $entries | append (dict "heading" "Full content" "line" (printf "- [%s](%s): The Markdown of all pages above in one file" (path.Base .Permalink) .Permalink)) -}}
+{{- end -}}
+{{- /* Each heading once, with its entries, in the order of its first entry */ -}}
+{{- $headings := slice -}}
+{{- range $entries -}}
+    {{- if not (in $headings .heading) -}}
+        {{- $headings = $headings | append .heading -}}
+    {{- end -}}
+{{- end -}}
+# {{ .Site.Title | replaceRE `\s+` " " }}
+{{ with .Site.Params.description }}
+> {{ . | replaceRE `\s+` " " | strings.TrimSpace }}
 {{ end -}}
-{{- with .OutputFormats.Get "llmsfull" }}
-## Optional
+{{- range $headings -}}
+    {{- $lines := slice -}}
+    {{- range where $entries "heading" . -}}
+        {{- $lines = $lines | append .line -}}
+    {{- end }}
+## {{ . }}
 
-- [{{ path.Base .Permalink }}]({{ .Permalink }})
+{{ delimit $lines "\n" }}
 {{ end -}}

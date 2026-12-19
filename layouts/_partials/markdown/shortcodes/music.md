@@ -5,7 +5,7 @@
 {{- $auto := "" -}}
 {{- if .IsNamedParams -}}
     {{- with .Get "url" -}}
-        {{- $url := dict "Path" . "Page" $.Page | partial "function/markdown-url.html" -}}
+        {{- $url := dict "Path" . "Page" $.Page "Resource" true | partial "function/markdown-url.html" -}}
         {{- $label := $.Get "name" | default $url -}}
         {{- with $.Get "artist" -}}
             {{- $label = printf "%s - %s" $label . -}}

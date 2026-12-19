@@ -1023,8 +1023,8 @@ enableEmoji = true
 
 # Options to make hugo output files
 [outputs]
-  # {{< version 0.4.5 changed >}}
-  home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
+  # {{< version 0.4.2 changed >}}
+  home = ["HTML", "RSS", "JSON", "llms"]
   # "markdown" is the output format built into Hugo for the .md version of a page
   page = ["HTML", "markdown"]
   section = ["HTML", "RSS"]
@@ -1373,16 +1373,17 @@ To publish `/llms.txt`, define the `llms` output format and add it to the output
 `llms.txt` starts with the site title and `description` in `[params]`.
 It lists the pages outside any section under a "Pages" heading in the language of the site, then the pages of each top-level section under a heading with the section title, nested sections included.
 Each page links to its Markdown version when it has one, otherwise to its HTML page, with the `description` from its front matter.
-Pages hidden from search (`hiddenFromSearch`) and pages that publish neither are left out.
+Pages hidden from search (`hiddenFromSearch`), {{< version 0.4.5 >}} pages hidden from search engines (`hiddenFromSearchEngines`) and pages that publish neither are left out.
 A multilingual site has one `llms.txt` per language, in the root of each language, such as `/zh-cn/llms.txt`.
 Each page links the `llms.txt` of its language with `<link rel="describedby">`.
 
 To change the content, copy `layouts/home.llms.txt` of the theme to `layouts/home.llms.txt` in your project and edit it.
 
-{{< version 0.4.5 changed >}} The Markdown version of a page starts with its title, `description`, the URL of its HTML page and its dates, followed by its content.
+{{< version 0.4.5 changed >}} The Markdown version of a page starts with its title, `description`, its `URL` (the HTML page, otherwise the Markdown version itself), the `canonicalURL` when it is another one, and its dates, followed by its content.
+Links in the content stay as written: relative links resolve against the `URL` of the page.
 The shortcodes of the theme are rendered as Markdown:
 `admonition` becomes a quote with its title in bold,
-`image` a Markdown image with the caption below it,
+`image` a Markdown image with the caption after it,
 `link` and `person` a Markdown link,
 `highlight`, `mermaid` and `typeit` with `code` a fenced code block,
 `bilibili`, `gist`, `mapbox`, `music` and `version` a link,
@@ -1406,8 +1407,8 @@ To publish `/llms-full.txt`, define the `llmsfull` output format and add it to t
   home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
 ```
 
-The file sits in the root of the language, so links and images in the content point to absolute URLs there; code blocks and code spans stay as they are.
-`llms.txt` links it under an "Optional" heading.
+Each page in it starts with its `URL`, against which its relative links resolve.
+`llms.txt` links it under a "Full content" heading.
 To change it, copy `layouts/home.llmsfull.txt` of the theme to your project.
 Both files list the pages of `layouts/_partials/function/llms-pages.html`: to leave pages out of both, override that partial rather than `home.llms.txt`.
 

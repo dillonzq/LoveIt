@@ -122,11 +122,11 @@ function site(name, config, files = content) {
   };
 }
 
-// The content of the first post, with "base" in front of the links that point next to the page.
-const body = base => [
-  `See ![a chart](${base}images/chart.png), [the second post](${base ? 'https://example.org/blog/posts/second/' : '../second/'}) and [this part](${base}#part).`,
+// The content of the first post: its own links stay as written, shortcodes link absolute URLs.
+const body = [
+  'See ![a chart](images/chart.png), [the second post](../second/) and [this part](#part).',
   '',
-  `[ref]: ${base}images/chart.png`,
+  '[ref]: images/chart.png',
   '',
   '> **Watch out**',
   '>',
@@ -139,16 +139,15 @@ const body = base => [
   '>',
   '> A tip.',
   '',
-  // Shortcodes link resources and other paths by their absolute URL.
-  '![The \\[chart\\]](https://example.org/blog/posts/first/images/chart.png "Chart")',
-  '',
-  '*Numbers of 2025*',
+  // Shortcodes link resources and other paths by their absolute URL; the caption follows on the same line.
+  '![The \\[chart\\]](https://example.org/blog/posts/first/images/chart.png "Chart") *Numbers of 2025*',
   '',
   '![/logo.png](https://example.org/logo.png)',
   '',
   '[Dillon (dillonzq)](https://example.com/ "The author")',
   '',
-  '[LoveIt CHANGED | 0.2.0](https://github.com/dillonzq/LoveIt/releases/tag/v0.2.0)',
+  // No vertical bar, which would split a table cell.
+  '[LoveIt CHANGED 0.2.0](https://github.com/dillonzq/LoveIt/releases/tag/v0.2.0)',
   '',
   '````go',
   'fmt.Println("```")',
@@ -167,7 +166,11 @@ const body = base => [
   '',
   '<b>raw</b>',
   '',
-  // Scripts and charts leave nothing, and the blank lines around them become one.
+  // Scripts and charts leave nothing; the blank lines around them stay.
+  '',
+  '',
+  '',
+  '',
   '[Song - Singer](https://example.org/blog/posts/first/song.mp3)',
   '',
   // Music given by platform and ID links to NetEase Cloud Music.
@@ -179,7 +182,6 @@ const body = base => [
   '',
   '[spf13/7896402 img.html](https://gist.github.com/spf13/7896402#file-img-html)',
   '',
-  // Code blocks stay as they are.
   '```md',
   '[kept](images/chart.png)',
   '```',
@@ -190,7 +192,7 @@ const header = [
   '',
   '> Two lines.',
   '',
-  'Canonical URL: https://example.org/blog/posts/first/',
+  'URL: https://example.org/blog/posts/first/',
   'Published: 2025-01-02',
   'Last modified: 2025-02-03',
   '',
@@ -198,15 +200,15 @@ const header = [
 
 test('the Markdown version of a page renders the shortcodes of LoveIt as Markdown', () => {
   const page = site('markdown', `[outputs]\npage = ["html", "markdown"]`);
-  assert.equal(page('posts/first/index.md'), [...header, ...body(''), ''].join('\n'));
-  assert.equal(page('posts/second/index.md'), '# Second post\n\nCanonical URL: https://example.org/blog/posts/second/\nPublished: 2025-01-01\n\nText.\n');
-  assert.equal(page('zh-cn/about/index.md'), '# 关于\n\nCanonical URL: https://example.org/blog/zh-cn/about/\n\n> **注意**\n>\n> 内容\n');
+  assert.equal(page('posts/first/index.md'), [...header, ...body, ''].join('\n'));
+  assert.equal(page('posts/second/index.md'), '# Second post\n\nURL: https://example.org/blog/posts/second/\nPublished: 2025-01-01\n\nText.\n');
+  assert.equal(page('zh-cn/about/index.md'), '# 关于\n\nURL: https://example.org/blog/zh-cn/about/\n\n> **注意**\n>\n> 内容\n');
   // The HTML page keeps its shortcodes.
   assert.match(page('posts/first/index.html'), /class="details admonition warning open"/);
   assert.equal(page('llms-full.txt'), undefined);
 });
 
-test('llms-full.txt holds the Markdown version of every page of llms.txt, with absolute links', () => {
+test('llms-full.txt holds the Markdown version of every page of llms.txt', () => {
   const page = site('llms-full', `${formats}\n[outputs]\nhome = ["html", "llms", "llmsfull"]\npage = ["html", "markdown"]`);
   assert.equal(page('llms-full.txt'), [
     '# Test Site',
@@ -217,225 +219,127 @@ test('llms-full.txt holds the Markdown version of every page of llms.txt, with a
     '',
     '# About',
     '',
-    'Canonical URL: https://example.org/blog/about/',
+    'URL: https://example.org/blog/about/',
     '',
     'About me.',
     '',
     '---',
     '',
     ...header,
-    ...body('https://example.org/blog/posts/first/'),
+    ...body,
     '',
     '---',
     '',
     '# Second post',
     '',
-    'Canonical URL: https://example.org/blog/posts/second/',
+    'URL: https://example.org/blog/posts/second/',
     'Published: 2025-01-01',
     '',
     'Text.',
     '',
   ].join('\n'));
-  assert.match(page('llms.txt'), /\n- \[Second post\]\(https:\/\/example\.org\/blog\/posts\/second\/index\.md\)\n\n## Optional\n\n- \[llms-full\.txt\]\(https:\/\/example\.org\/blog\/llms-full\.txt\)\n$/);
+  assert.match(page('llms.txt'), /\n- \[Second post\]\(https:\/\/example\.org\/blog\/posts\/second\/index\.md\)\n\n## Full content\n\n- \[llms-full\.txt\]\(https:\/\/example\.org\/blog\/llms-full\.txt\): The Markdown of all pages above in one file\n$/);
   assert.match(page('zh-cn/llms-full.txt'), /^# Test Site\n\n> Notes\n\n---\n\n# 关于\n/);
 });
 
 test('llms.txt links no llms-full.txt that the site does not publish', () => {
   const page = site('llms-only', `${formats}\n[outputs]\nhome = ["html", "llms"]\npage = ["html", "markdown"]`);
   assert.equal(page('llms-full.txt'), undefined);
-  assert.doesNotMatch(page('llms.txt'), /Optional|llms-full/);
+  assert.doesNotMatch(page('llms.txt'), /Full content|llms-full/);
 });
 
-const edge = `---
-title: Edge
-date: 2025-01-03
----
-    indented [x](a.png)
-
-See [manual](manual.pdf#page=5), [report](files/report(2025).pdf), \`[span](code.png)\` and [\`code\`](y.md).
-
-    [indented](local.png)
-
-- item
-
-    [continued](item.png)
-
-\`\`\`
-\`\`\`python
-[fenced](f.png)
-\`\`\`
-
-{{< admonition >}}
-    [quoted indented](q.png)
-
-\`\`\`md
-[quoted fenced](qf.png)
-\`\`\`
-
-[quoted](qa.png)
-{{< /admonition >}}
-
-{{< image src="a.png" alt=\`C:\\[x]\` title=\`C:\\\` >}}
-
-{{< link href="https://example.com/" content="Guide]" title=\`a"b\\\` >}}
-
-before{{< raw >}} text {{< /raw >}}after
-
-{{< music auto="//music.163.com/#/playlist?id=60198" >}}
-
-{{< music server="tencent" type="song" id="abc" >}}
-
-{{< style "color: red" >}}
-    styled code
-{{< /style >}}
-`;
-
-test('Markdown output keeps code, escapes link texts and titles, and keeps query and fragment', () => {
-  const page = site('edge', `${formats}\n[outputs]\nhome = ["html", "llmsfull"]\npage = ["html", "markdown"]`, {
-    'content/posts/edge/index.en.md': edge,
-    'content/posts/edge/manual.pdf': 'pdf',
+test('a section titled "Full content" lists llms-full.txt under the same heading', () => {
+  const page = site('full-content', `${formats}\n[outputs]\nhome = ["html", "llms", "llmsfull"]\npage = ["html", "markdown"]`, {
+    'content/full/_index.en.md': '---\ntitle: Full content\n---\n',
+    'content/full/page.en.md': '---\ntitle: Page\n---\nText.\n',
   });
-  const base = 'https://example.org/blog/posts/edge/';
-  const expected = absolute => [
-    '# Edge',
+  const list = page('llms.txt');
+  assert.equal(list.match(/## Full content/g).length, 1, list);
+  assert.match(list, /## Full content\n\n- \[Page\]\(https:\/\/example\.org\/blog\/full\/page\/index\.md\)\n- \[llms-full\.txt\]/);
+});
+
+const edges = {
+  // Line ends of Windows; paired shortcodes in a list item keep its indentation.
+  'content/posts/list/index.en.md': [
+    '---', 'title: " "', 'date: 2025-01-06', '---',
+    '- item', '', '  {{< highlight go >}}', '  a := 1', '', '  b := 2', '  {{< /highlight >}}', '',
+    '  {{< admonition tip >}}', '  Text', '   ', '  more', '  {{< /admonition >}}', '',
+    '  {{< mermaid >}}', '  graph LR;', '  {{< /mermaid >}}', '',
+    '  {{< typeit code=go >}}', '  x := 1', '  {{< /typeit >}}', '',
+    '  {{< style "color: red" >}}', '  Red', '  text', '  {{< /style >}}',
+    '- next', '',
+    '1. {{< image src="a.png" caption="cap" >}}', '',
+    '| Version |', '| --- |', '| {{< version 0.3.1 >}} |', '',
+    '{{< highlight >}}', 'plain', '{{< /highlight >}}', '',
+    // Not a URL, and a path that is no glob pattern: as written, or resolved as in HTML.
+    '{{< person url="100%real" name="A" >}} {{< person url="%5B" name="B" >}}', '',
+    // Footnotes and percent signs stay as written.
+    'Text[^1] and [item](50% off).', '', '[^1]: 50% of users', '',
+  ].join('\r\n'),
+  'content/posts/hidden.en.md': '---\ntitle: Hidden\ndate: 2025-01-07\nhiddenFromSearchEngines: true\n---\nText.\n',
+  'content/posts/copy.en.md': '---\ntitle: Copy\ndate: 2025-01-08\ncanonicalURL: https://elsewhere.example/copy/\n---\nText.\n',
+  'content/posts/md-only.en.md': '---\ntitle: Markdown only\ndate: 2025-01-09\noutputs: [markdown]\n---\nText.\n',
+};
+
+test('Markdown output keeps list items, tables and line ends intact', () => {
+  const page = site('edges', `${formats}\n[outputs]\nhome = ["html", "llms", "llmsfull"]\npage = ["html", "markdown"]`, edges);
+  assert.equal(page('posts/list/index.md'), [
+    // An untitled page is named by its path.
+    '# /posts/list',
     '',
-    'Canonical URL: https://example.org/blog/posts/edge/',
-    'Published: 2025-01-03',
-    '',
-    // Indented code keeps its indentation and its links.
-    '    indented [x](a.png)',
-    '',
-    absolute
-      ? `See [manual](${base}manual.pdf#page=5), [report](${base}files/report%282025%29.pdf), \`[span](code.png)\` and [\`code\`](${base}y.md).`
-      : 'See [manual](manual.pdf#page=5), [report](files/report(2025).pdf), `[span](code.png)` and [`code`](y.md).',
-    '',
-    '    [indented](local.png)',
+    'URL: https://example.org/blog/posts/list/',
+    'Published: 2025-01-06',
     '',
     '- item',
     '',
-    // The continuation of a list item is no code.
-    `    [continued](${absolute ? base : ''}item.png)`,
+    '  ```go',
+    '  a := 1',
     '',
-    // A fence followed by text does not close the block.
-    '```',
-    '```python',
-    '[fenced](f.png)',
-    '```',
-    '',
-    '> **Note**',
-    '>',
-    '>     [quoted indented](q.png)',
-    '>',
-    '> ```md',
-    '> [quoted fenced](qf.png)',
-    '> ```',
-    '>',
-    `> [quoted](${absolute ? base : ''}qa.png)`,
-    '',
-    `![C:\\\\\\[x\\]](${base}a.png "C:\\\\")`,
-    '',
-    '[Guide\\]](https://example.com/ "a\\"b\\\\")',
-    '',
-    'before text after',
-    '',
-    '<https://music.163.com/#/playlist?id=60198>',
-    '',
-    'tencent song abc',
-    '',
-    '    styled code',
-  ].join('\n');
-  assert.equal(page('posts/edge/index.md'), `${expected(false)}\n`);
-  assert.equal(page('llms-full.txt'), `# Test Site\n\n> Notes\n\n---\n\n${expected(true)}\n`);
-});
-
-const second = `---
-title: More edges
-date: 2025-01-04
-canonicalURL: https://elsewhere.example/more/
----
-\`\`\`
-    \`\`\`
-[still fenced](f.png)
-\`\`\`
-
-A span \`over
-[two lines](span.png)\` and [after](after.png).
-
-[a\\\`b](one.png) [c\\\`d](two.png)
-
-before{{< style "color: red" "span" >}}text {{< /style >}}after
-
-\`\`\`
-[open at the end](open.png)
-`;
-
-test('llms-full.txt keeps code that spans lines, closes a code block left open and names the canonical URL', () => {
-  const page = site('more-edges', `${formats}\n[outputs]\nhome = ["html", "llmsfull"]\npage = ["html", "markdown"]`, {
-    'content/posts/more/index.en.md': second,
-  });
-  const base = 'https://example.org/blog/posts/more/';
-  const body = absolute => [
-    '# More edges',
-    '',
-    // The canonicalURL of the page, as in its HTML head.
-    'Canonical URL: https://elsewhere.example/more/',
-    'Published: 2025-01-04',
-    '',
-    // A fence indented four spaces does not close the block.
-    '```',
-    '    ```',
-    '[still fenced](f.png)',
-    '```',
-    '',
-    `A span \`over`,
-    `[two lines](span.png)\` and [after](${absolute ? base : ''}after.png).`,
-    '',
-    // An escaped backtick opens no code span.
-    `[a\\\`b](${absolute ? base : ''}one.png) [c\\\`d](${absolute ? base : ''}two.png)`,
-    '',
-    'beforetext after',
-    '',
-    '```',
-    '[open at the end](open.png)',
-  ];
-  assert.equal(page('posts/more/index.md'), `${body(false).join('\n')}\n`);
-  // A code block left open ends with its page.
-  assert.equal(page('llms-full.txt'), `# Test Site\n\n> Notes\n\n---\n\n${body(true).join('\n')}\n\`\`\`\n`);
-});
-
-test('llms-full.txt escapes only the first backtick of a run, rewrites only real reference definitions and closes a code block in its list item', () => {
-  const page = site('third-edges', `${formats}\n[outputs]\nhome = ["html", "llmsfull"]\npage = ["html", "markdown"]`, {
-    'content/posts/third/index.en.md': '---\ntitle: Third\ndate: 2025-01-05\n---\n\\``[inside](x.png)` [outside](o.png)\n\n`x`[label]: /path\n\n[label]: ref.png\n[other]: other.png\nUse [label]: ref.png\n\n[next]:\n  next.png\n\nText.\n[para]: img.png\n\n- item\n\n  ```\n  [literal](x.png)\n',
-  });
-  const base = 'https://example.org/blog/posts/third/';
-  assert.equal(page('llms-full.txt'), [
-    '# Test Site', '', '> Notes', '', '---', '',
-    '# Third', '', 'Canonical URL: https://example.org/blog/posts/third/', 'Published: 2025-01-05', '',
-    // The second backtick opens a code span.
-    `\\\`\`[inside](x.png)\` [outside](${base}o.png)`,
-    '',
-    // Text after a code span is no reference definition.
-    '`x`[label]: /path',
-    '',
-    // Definitions on consecutive lines; the same text inside a line stays as it is.
-    `[label]: ${base}ref.png`,
-    `[other]: ${base}other.png`,
-    'Use [label]: ref.png',
-    '',
-    // The destination on the line after the label.
-    '[next]:',
-    `  ${base}next.png`,
-    '',
-    // A definition cannot interrupt a paragraph.
-    'Text.',
-    '[para]: img.png',
-    '',
-    '- item',
-    '',
+    '  b := 2',
     '  ```',
-    '  [literal](x.png)',
-    // The closing fence keeps the indentation of the list item.
+    '',
+    '  > **Tip**',
+    '  >',
+    '  > Text',
+    '  >',
+    '  > more',
+    '',
+    '  ```mermaid',
+    '  graph LR;',
     '  ```',
+    '',
+    '  ```go',
+    '  x := 1',
+    '  ```',
+    '',
+    '  Red',
+    '  text',
+    '- next',
+    '',
+    '1. ![a.png](https://example.org/blog/posts/list/a.png) *cap*',
+    '',
+    '| Version |',
+    '| --- |',
+    '| [LoveIt NEW 0.3.1](https://github.com/dillonzq/LoveIt/releases/tag/v0.3.1) |',
+    '',
+    // No language, no "<no value>".
+    '```',
+    'plain',
+    '```',
+    '',
+    '[A](100%real) [B](https://example.org/blog/posts/list/%5B)',
+    '',
+    'Text[^1] and [item](50% off).',
+    '',
+    '[^1]: 50% of users',
     '',
   ].join('\n'));
+  // The canonicalURL follows the URL when it is another one.
+  assert.equal(page('posts/copy/index.md'), '# Copy\n\nURL: https://example.org/blog/posts/copy/\nCanonical URL: https://elsewhere.example/copy/\nPublished: 2025-01-08\n\nText.\n');
+  // A page without HTML gives the URL of its Markdown version.
+  assert.match(page('llms-full.txt'), /\n# Markdown only\n\nURL: https:\/\/example\.org\/blog\/posts\/md-only\/index\.md\n/);
+  // A page hidden from search engines is in neither file.
+  assert.doesNotMatch(page('llms.txt'), /Hidden/);
+  assert.doesNotMatch(page('llms-full.txt'), /# Hidden/);
+  assert.notEqual(page('posts/hidden/index.md'), undefined);
 });

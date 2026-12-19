@@ -1020,8 +1020,8 @@ enableEmoji = true
 
 # 用于 Hugo 输出文档的设置
 [outputs]
-  # {{< version 0.4.5 changed >}}
-  home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
+  # {{< version 0.4.2 changed >}}
+  home = ["HTML", "RSS", "JSON", "llms"]
   # "markdown" 是 Hugo 内置的输出格式, 用于生成页面的 .md 版本
   page = ["HTML", "markdown"]
   section = ["HTML", "RSS"]
@@ -1367,16 +1367,17 @@ $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospac
 `llms.txt` 以网站标题和 `[params]` 中的 `description` 开头.
 它先在以网站语言显示的 "页面" 标题下列出不属于任何章节的页面, 再在以章节标题为标题的小节下列出每个顶级章节的页面, 包括嵌套章节中的页面.
 每个页面有 Markdown 版本时链接到 Markdown 版本, 否则链接到 HTML 页面, 并附上其前置参数中的 `description`.
-对搜索隐藏的页面 (`hiddenFromSearch`) 以及两者都不生成的页面不会列出.
+对搜索隐藏的页面 (`hiddenFromSearch`), {{< version 0.4.5 >}} 对搜索引擎隐藏的页面 (`hiddenFromSearchEngines`) 以及两者都不生成的页面不会列出.
 多语言网站的每种语言各有一个 `llms.txt`, 位于该语言的根目录, 例如 `/zh-cn/llms.txt`.
 每个页面都会用 `<link rel="describedby">` 链接其语言的 `llms.txt`.
 
 要修改内容, 把主题的 `layouts/home.llms.txt` 复制到你项目的 `layouts/home.llms.txt` 再编辑.
 
-{{< version 0.4.5 changed >}} 页面的 Markdown 版本以标题, `description`, HTML 页面的 URL 和日期开头, 然后是页面内容.
+{{< version 0.4.5 changed >}} 页面的 Markdown 版本以标题, `description`, `URL` (HTML 页面, 否则为 Markdown 版本本身), 不同时的 `canonicalURL` 和日期开头, 然后是页面内容.
+内容中的链接保持原样: 相对链接相对于页面的 `URL` 解析.
 主题的 shortcode 会渲染为 Markdown:
 `admonition` 变为以粗体标题开头的引用,
-`image` 变为 Markdown 图片, 标题 (caption) 在其下方,
+`image` 变为 Markdown 图片, 标题 (caption) 在其后,
 `link` 和 `person` 变为 Markdown 链接,
 `highlight`, `mermaid` 和带 `code` 的 `typeit` 变为围栏代码块,
 `bilibili`, `gist`, `mapbox`, `music` 和 `version` 变为链接,
@@ -1400,8 +1401,8 @@ shortcode 中的链接和图片使用绝对 URL.
   home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
 ```
 
-该文件位于语言的根目录, 因此其中内容的链接和图片使用绝对 URL; 代码块和行内代码保持不变.
-`llms.txt` 会在 "Optional" 标题下链接它.
+其中每个页面以其 `URL` 开头, 页面的相对链接相对于它解析.
+`llms.txt` 会在 "Full content" 标题下链接它.
 要修改它, 把主题的 `layouts/home.llmsfull.txt` 复制到你的项目中.
 两个文件都列出 `layouts/_partials/function/llms-pages.html` 中的页面: 要在两者中都排除某些页面, 请覆盖该 partial, 而不是 `home.llms.txt`.
 
