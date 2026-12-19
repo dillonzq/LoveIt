@@ -707,7 +707,7 @@ Hugo 不会读取主题中的 `markup` 配置, 所以需要在你自己的 [网�
 **LoveIt** 主题支持一种 **字符注音或者注释** Markdown 扩展语法:
 
 ```markdown
-[Hugo]{?^}(一个开源的静态网站生成工具)
+[Hugo]^(一个开源的静态网站生成工具)
 ```
 
 呈现的输出效果如下:
@@ -721,9 +721,9 @@ Hugo 不会读取主题中的 `markup` 配置, 所以需要在你自己的 [网�
 **LoveIt** 主题支持一种 **分数** Markdown 扩展语法:
 
 ```markdown
-[浅色]{?/}[深色]
+[浅色]/[深色]
 
-[99]{?/}[100]
+[99]/[100]
 ```
 
 呈现的输出效果如下:
@@ -740,9 +740,9 @@ Hugo 不会读取主题中的 `markup` 配置, 所以需要在你自己的 [网�
 从 [Font Awesome 网站](https://fontawesome.com/icons?d=gallery) 上获取所需的图标 `class`.
 
 ```markdown
-去露营啦! {?:}(fas fa-campground): 很快就回来.
+去露营啦! :(fas fa-campground): 很快就回来.
 
-真开心! {?:}(far fa-grin-tears):
+真开心! :(far fa-grin-tears):
 ```
 
 呈现的输出效果如下:
@@ -781,6 +781,11 @@ Hugo 不会读取主题中的 `markup` 配置, 所以需要在你自己的 [网�
 
 {{< admonition tip >}}
 这个方法可以间接解决一个还未解决的 **[Hugo 的 issue](https://github.com/gohugoio/hugo/issues/4978)**.
+{{< /admonition >}}
+
+{{< admonition note >}}
+上标注释、分数与 Font Awesome 扩展语法不再作用于代码块、行内代码、HTML 属性、`<script>`、`<style>`、`<svg>` 和数学公式内部.
+为了兼容已有文章, 转义字符语法 `{{??}X}` 在 0.5.0 之前仍会处理代码块中的内容, 并将从 0.5.0 开始跳过代码块; 在普通 Markdown 代码块中展示 shortcode 示例请使用 Hugo 原生的 `{{</*/* name */*/>}}` 写法 (注意: 在 `admonition` 等会二次渲染正文的 shortcode 内部嵌套展示 shortcode 时不适用单层注释写法).
 {{< /admonition >}}
 
 另一个例子是:

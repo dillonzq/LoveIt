@@ -1,5 +1,6 @@
 {{- /* Ruby */ -}}
 {{- /* [EN]^(English) -> <strong><ruby>EN<rt>English</rt></ruby></strong> */ -}}
-{{- $REin := `\[(.+?)\]\^\((.+?)\)` -}}
+{{- /* Each side is text on one line, in which a closing tag follows an opening one. */ -}}
+{{- $REin := `\[((?:[^\[\]<>\r\n]|<(?:br|img|wbr)[^<>]*>|<[a-z][^<>]*>[^\[\]\r\n]*</[a-z]+>)+)\]\^\(((?:[^()<>\r\n]|\([^()<>\r\n]*\)|<(?:br|img|wbr)[^<>]*>|<[a-z][^<>]*>[^()\r\n]*</[a-z]+>)+)\)` -}}
 {{- $REout := `<strong><ruby>$1<rt>$2</rt></ruby></strong>` -}}
 {{- return replaceRE $REin $REout . -}}

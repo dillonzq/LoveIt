@@ -1,0 +1,5 @@
+{{- /* Puts the parts that function/protect.html set aside back in their places */ -}}
+{{- range $index, $part := split .HTML (.Store.Get "marker") -}}
+    {{- safeHTML $part -}}
+    {{- with $.Store.Get (string $index) }}{{ safeHTML . }}{{ end -}}
+{{- end -}}

@@ -1,0 +1,23 @@
+{{- /* Sets aside the parts of the HTML in which the text to replace (Match) is not content: comments, */ -}}
+{{- /* scripts, styles, SVG, math, the elements in Skip, and tags with it in an attribute. */ -}}
+{{- /* function/restore.html puts the parts, kept in Store, back. Parts without a match are left alone. */ -}}
+{{- $attributes := `(?:[^"'<>]|"[^"]*"|'[^']*')*` -}}
+{{- $parts := slice `!--.*?(?:-->|$)` -}}
+{{- range slice "script" "style" "textarea" "title" "svg" "math" | append (.Skip | default slice) -}}
+    {{- $parts = $parts | append (printf `%[1]s(?:\s%[2]s)?>.*?</%[1]s\s*>` . $attributes) -}}
+{{- end -}}
+{{- /* Only tags with an attribute that has a bracket, so that highlighted code and math stay cheap. */ -}}
+{{- $parts = $parts | append (printf `[a-z][^\s"'<>/=]*\s%[1]s(?:"[^"]*[<(\[{][^"]*"|'[^']*[<(\[{][^']*')%[1]s>` $attributes) -}}
+{{- /* The marker has the hash of the HTML, so the HTML cannot contain it already. */ -}}
+{{- $marker := md5 .HTML | printf "<!--loveit-%s-->" -}}
+{{- .Store.Set "marker" $marker -}}
+{{- $count := 0 -}}
+{{- range $index, $part := split (replaceRE (delimit $parts "|" | printf "(?is)<(?:%s)") (printf "%[1]s${0}%[1]s" $marker) .HTML) $marker -}}
+    {{- if and (eq (mod $index 2) 1) (findRE $.Match $part 1) -}}
+        {{- $.Store.Set (string $count) $part -}}
+        {{- $count = add $count 1 -}}
+        {{- safeHTML $marker -}}
+    {{- else -}}
+        {{- safeHTML $part -}}
+    {{- end -}}
+{{- end -}}

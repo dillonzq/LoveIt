@@ -29,9 +29,9 @@ To enable emoji globally, set `enableEmoji` to `true` in your [site configuratio
 These begin and end with a **colon** and include the **code** of an emoji:
 
 ```markdown
-Gone camping! {?:}tent: Be back soon.
+Gone camping! :tent: Be back soon.
 
-That is so funny! {?:}joy:
+That is so funny! :joy:
 ```
 
 The rendered output looks like this:
