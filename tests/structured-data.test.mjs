@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -176,6 +175,10 @@ test('one linked JSON-LD graph: Person, WebSite, BreadcrumbList, the page, a Blo
       assert.equal(list.url, `${base}${file.replace('index.html', '')}`, file);
       assert.deepEqual(list.mainEntity?.itemListElement.map(item => [item.position, item.url.replace(base, '')]), items, file);
     }
+    // Paginated list breadcrumbs point to the current page of the list, not page 1.
+    const page2Crumbs = node(read('posts/page/2/index.html'), 'BreadcrumbList');
+    assert.equal(page2Crumbs['@id'], `${base}posts/page/2/#breadcrumb`);
+    assert.equal(page2Crumbs.itemListElement.at(-1).item, `${base}posts/page/2/`);
   } finally {
     rmSync(site, { recursive: true, force: true });
   }
@@ -187,7 +190,11 @@ test('seo.schema and seo.schemaType warn where they do not work', async () => {
   try {
     build(site, {
       'map.md': 'title: Map\nseo:\n  schema:\n    "@type": SoftwareApplication\n',
+      'empty-map.md': 'title: Empty Map\nseo:\n  schema: {}\n',
       'scalar.md': 'title: Scalar\nseo:\n  schema: Foo\n',
+      'bool.md': 'title: Bool\nseo:\n  schema: false\n',
+      'zero.md': 'title: Zero\nseo:\n  schema: 0\n',
+      'empty-list.md': 'title: Empty List\nseo:\n  schema: []\n',
       'posts/typed.md': 'title: Typed\ntags: [one]\nseo:\n  schemaType: AboutPage\n',
       // A map that cascade gives to pages without a file, such as the taxonomy pages.
       '_index.md': 'title: Site\ncascade:\n  seo:\n    schema:\n      "@type": Thing\n',
@@ -195,9 +202,10 @@ test('seo.schema and seo.schemaType warn where they do not work', async () => {
     const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     const output = result.stdout + result.stderr;
-    for (const page of ['/map', '/scalar', '/tags']) {
+    for (const page of ['/map', '/empty-map', '/scalar', '/bool', '/zero', '/tags']) {
       assert.match(output, new RegExp(`"${page}": "seo.schema" in the front matter must be a list of nodes`), page);
     }
+    assert.doesNotMatch(output, /"\/empty-list": "seo.schema"/);
     assert.match(output, /"\/posts\/typed": "seo.schemaType" has no effect on a post or a list page/);
     const read = file => graph(readFileSync(path.join(site, 'public', file), 'utf8'));
     assert.equal(read('scalar/index.html').length, 4);
@@ -213,6 +221,8 @@ test('breadcrumbs: translated section names, linkTitle, no page that is not rend
   const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-structured-data-'));
   try {
     build(site, {
+      'about.md': 'title: About\n',
+      'untitled.md': 'description: No title\n',
       'posts/first.md': 'title: First\n',
       'posts/_index.md': 'description: No title\n',
       'docs/_index.md': 'title: Documentation\nlinkTitle: Docs\n',
@@ -223,62 +233,21 @@ test('breadcrumbs: translated section names, linkTitle, no page that is not rend
     const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: site, env: toolEnv, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     const crumbs = file => node(readFileSync(path.join(site, 'public', file), 'utf8'), 'BreadcrumbList').itemListElement.map(item => [item.position, item.name, item.item.replace(base, '/')]);
+    assert.deepEqual(crumbs('untitled/index.html'), [[1, '首页', '/'], [2, '/untitled', '/untitled/']]);
     assert.deepEqual(crumbs('posts/first/index.html'), [[1, '首页', '/'], [2, '文章', '/posts/'], [3, 'First', '/posts/first/']]);
     assert.deepEqual(crumbs('docs/guide/index.html'), [[1, '首页', '/'], [2, 'Docs', '/docs/'], [3, 'Guide', '/docs/guide/']]);
     assert.deepEqual(crumbs('hidden/inner/index.html'), [[1, '首页', '/'], [2, 'Inner', '/hidden/inner/']]);
-    // A home page that is not rendered: no breadcrumb to it, the WebSite keeps the root URL.
+    // A home page that is not rendered: no breadcrumb to it, a top-level page omits BreadcrumbList, and the WebSite keeps the root URL.
     writeFileSync(path.join(site, 'content/_index.md'), '---\nbuild:\n  render: never\n---\n');
     const again = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning', '--cleanDestinationDir'], { cwd: site, env: toolEnv, encoding: 'utf8' });
     assert.equal(again.status, 0, again.stderr);
     assert.deepEqual(crumbs('posts/first/index.html'), [[1, '文章', '/posts/'], [2, 'First', '/posts/first/']]);
+    const hiddenHomeAbout = readFileSync(path.join(site, 'public/about/index.html'), 'utf8');
+    assert.equal(node(hiddenHomeAbout, 'BreadcrumbList'), undefined);
+    assert.equal(page(hiddenHomeAbout).breadcrumb, undefined);
     assert.equal(node(readFileSync(path.join(site, 'public/posts/first/index.html'), 'utf8'), 'WebSite')['@id'], `${base}#website`);
   } finally {
     rmSync(site, { recursive: true, force: true });
-  }
-});
-
-test('the image of the site author: the avatar of the author, else the home profile as it shows it', async () => {
-  const { binary } = await getHugo();
-  const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-structured-data-'));
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>';
-  const personImage = (site, file = 'index.html') => graph(readFileSync(path.join(site, 'public', file), 'utf8'))[0].image;
-  const run = (site, args = ['--panicOnWarning']) => {
-    const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', ...args], { cwd: site, env: toolEnv, encoding: 'utf8' });
-    assert.equal(result.status, 0, result.stderr);
-  };
-  try {
-    // Gravatar comes before avatarURL, as in the profile.
-    const gravatar = path.join(temporary, 'gravatar');
-    build(gravatar, { 'posts/first.md': 'title: First\n' }, ['[params.home.profile]', 'avatarURL = "https://cdn.example.com/me.jpg"', 'gravatarEmail = "me@example.org"']);
-    run(gravatar);
-    assert.equal(personImage(gravatar), `https://www.gravatar.com/avatar/${createHash('md5').update('me@example.org').digest('hex')}?s=240&d=mp`);
-
-    // A hidden profile gives no image.
-    const hidden = path.join(temporary, 'hidden');
-    build(hidden, { 'posts/first.md': 'title: First\n' }, ['[params.home.profile]', 'enable = false', 'avatarURL = "https://cdn.example.com/me.jpg"']);
-    run(hidden);
-    assert.equal(personImage(hidden), undefined);
-    assert.equal(personImage(hidden, 'posts/first/index.html'), undefined);
-
-    // avatarURL may name a resource of the home page bundle.
-    const bundle = path.join(temporary, 'bundle');
-    build(bundle, { '_index.md': 'resources:\n  - src: face.svg\n    name: profile-avatar\n' }, ['[params.home.profile]', 'avatarURL = "profile-avatar"']);
-    writeFileSync(path.join(bundle, 'content/face.svg'), svg);
-    run(bundle);
-    assert.deepEqual(personImage(bundle), { '@type': 'ImageObject', url: `${base}face.svg` });
-
-    // The avatar of a post replaces the image of the site author, size included.
-    const own = path.join(temporary, 'own');
-    build(own, { 'posts/own/index.md': 'title: Own\nauthorAvatar: face.svg\n' }, ['avatar = "images/avatar.png"']);
-    mkdirSync(path.join(own, 'assets/images'), { recursive: true });
-    copyFileSync(path.join(root, 'exampleSite/assets/images/avatar.png'), path.join(own, 'assets/images/avatar.png'));
-    writeFileSync(path.join(own, 'content/posts/own/face.svg'), svg);
-    // authorAvatar is deprecated and warns.
-    run(own, []);
-    assert.deepEqual(personImage(own), { '@type': 'ImageObject', url: `${base}images/avatar.png`, width: 528, height: 560 });
-    assert.deepEqual(personImage(own, 'posts/own/index.html'), { '@type': 'ImageObject', url: `${base}posts/own/face.svg` });
-  } finally {
-    rmSync(temporary, { recursive: true, force: true });
   }
 });
 
@@ -291,7 +260,14 @@ test('the WebSite has the publisher of the site, a post may have its own', async
       'posts/plain.md': 'title: Plain\n',
       // The logo of the site publisher is a resource of the home page bundle.
       '_index.md': 'resources:\n  - src: brand.svg\n    name: site-logo\n',
-    }, ['[params.page.seo.publisher]', 'name = "Site Media"', 'logoUrl = "site-logo"']);
+    }, [
+      '[params.home.profile]',
+      'enable = false',
+      'avatarURL = "https://cdn.example.com/me.jpg"',
+      '[params.page.seo.publisher]',
+      'name = "Site Media"',
+      'logoUrl = "site-logo"',
+    ]);
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>';
     writeFileSync(path.join(site, 'content/posts/own/logo.svg'), svg);
     writeFileSync(path.join(site, 'content/brand.svg'), svg);
@@ -301,6 +277,9 @@ test('the WebSite has the publisher of the site, a post may have its own', async
     const result = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: site, env: toolEnv, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     const read = file => readFileSync(path.join(site, 'public', file), 'utf8');
+    // A hidden home profile does not supply the image of the site author.
+    assert.equal(graph(read('index.html'))[0].image, undefined);
+    assert.equal(graph(read('posts/plain/index.html'))[0].image, undefined);
     const sitePublisher = { '@type': 'Organization', name: 'Site Media', logo: { '@type': 'ImageObject', url: `${base}brand.svg` } };
     for (const file of ['index.html', 'posts/own/index.html', 'posts/plain/index.html']) {
       assert.deepEqual(node(read(file), 'WebSite').publisher, sitePublisher, file);

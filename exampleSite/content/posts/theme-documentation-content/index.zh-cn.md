@@ -266,11 +266,11 @@ resources:
 
 {{< version 0.4.5 >}}
 
-每个页面都有一个供搜索引擎读取的 [JSON-LD](https://json-ld.org/) `@graph`: 网站作者 (`params.author`) 作为 `Person`, `WebSite`,
-页面本身, 页面的面包屑导航, 以及文章的 `BlogPosting`. 这些节点通过 `@id` 互相引用, 因此搜索引擎会把网站的文章和页面视为同一个人的作品.
+除 404 页面外, 每个页面都有一个供搜索引擎读取的 [JSON-LD](https://json-ld.org/) `@graph`: 网站作者 (`params.author`) 作为 `Person`, `WebSite`,
+页面本身, 页面的面包屑导航 (首页除外), 以及文章的 `BlogPosting`. 这些节点通过 `@id` 互相引用, 因此搜索引擎会把网站的文章和页面视为同一个人的作品.
 首页, 分区, 分类和分类项页面是 `CollectionPage`; 首页, 分区和分类项页面以 `ItemList` 列出当前页的文章.
-`Person` 的图片是 `params.author.avatar`, 否则是首页个人资料的头像.
-如果网站有 Markdown 的 [输出格式](https://gohugo.io/configuration/output-formats/), 文章会以 `MediaObject` 链接其 Markdown.
+`Person` 的图片是 `params.author.avatar`, 否则在启用首页个人资料时使用其头像.
+当文章有 Markdown [输出格式](https://gohugo.io/configuration/output-formats/)时, 会以 `MediaObject` 链接其 Markdown.
 
 非文章页面是 `WebPage`; 前置参数中的 `seo.schemaType` 可以选择其他类型, 例如 `AboutPage`, `ContactPage` 或 `ProfilePage`. 它对文章和列表页面无效, 并会打印警告.
 `ProfilePage` 的主体是网站作者.

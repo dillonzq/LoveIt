@@ -270,11 +270,11 @@ resources:
 
 {{< version 0.4.5 >}}
 
-Every page has one [JSON-LD](https://json-ld.org/) `@graph` for search engines: the site author (`params.author`) as a `Person`, the `WebSite`,
-the page itself, its breadcrumbs, and for a post a `BlogPosting`. The nodes name each other by `@id`, so search engines see the posts and pages of the site as the work of the same person.
+Every page except the 404 page has one [JSON-LD](https://json-ld.org/) `@graph` for search engines: the site author (`params.author`) as a `Person`, the `WebSite`,
+the page itself, its breadcrumbs (except on the home page), and for a post a `BlogPosting`. The nodes name each other by `@id`, so search engines see the posts and pages of the site as the work of the same person.
 The home page, sections, taxonomies and terms are a `CollectionPage`; the home page, sections and terms name the posts of the page as an `ItemList`.
-The image of the `Person` is `params.author.avatar`, or else the avatar of the home profile.
-A post links its Markdown as a `MediaObject` when the site has an [output format](https://gohugo.io/configuration/output-formats/) for Markdown.
+The image of the `Person` is `params.author.avatar`, or else the avatar of the home profile when it is enabled.
+A post links its Markdown as a `MediaObject` when it has a Markdown [output format](https://gohugo.io/configuration/output-formats/).
 
 A page that is no post is a `WebPage`; `seo.schemaType` in the front matter chooses another type, such as `AboutPage`, `ContactPage` or `ProfilePage`. It has no effect on a post or a list page, and prints a warning there.
 A `ProfilePage` is about the site author.

@@ -21,7 +21,7 @@
     with jsonify, so values are always valid JSON. The nodes link to each other
     by @id: the site author (Person), the WebSite, the page (its @id is its
     URL), a BreadcrumbList, a BlogPosting for a post, and the nodes of the
-    front matter "schema". So search engines see the posts and pages of a site
+    front matter "seo.schema". So search engines see the posts and pages of a site
     as the work of the same person.
 */ -}}
 {{- $language := partialCached "function/language.html" .Site .Site.Language.Lang -}}
@@ -70,11 +70,8 @@
 {{- end -}}
 {{- $personRef := cond (ne $siteID "") (dict "@id" $siteID) "" -}}
 
-{{- /* The publisher: seo.publisher as an Organization, or else the site author.
-    The WebSite has the publisher of the site configuration, a post its own,
-    which may come from its front matter. */ -}}
+{{- /* The publisher of the WebSite: seo.publisher of the site configuration as an Organization, or else the site author. */ -}}
 {{- $organization := dict "Publisher" .Site.Params.page.seo.publisher "Site" .Site "Resources" $home.Resources | partial "function/schema-publisher.html" -}}
-{{- $postOrganization := dict "Publisher" $params.seo.publisher "Site" .Site "Resources" .Resources "Fallback" $home.Resources | partial "function/schema-publisher.html" -}}
 
 {{- /* The site, the same on every page of a language. */ -}}
 {{- $websiteID := printf "%s#website" $homeURL -}}
@@ -194,7 +191,7 @@
     {{- range $pages -}}
         {{- /* A page that is not rendered (build.render: never) has no URL. */ -}}
         {{- if .Permalink -}}
-            {{- $items = $items | append (dict "@type" "ListItem" "position" (add $offset (len $items) 1) "url" (partial "function/canonical.html" .) "name" .Title) -}}
+            {{- $items = $items | append (dict "@type" "ListItem" "position" (add $offset (len $items) 1) "url" (partial "function/canonical.html" .) "name" (partial "function/schema-name.html" (dict "Page" .))) -}}
         {{- end -}}
     {{- end -}}
     {{- with $items -}}
@@ -215,10 +212,14 @@
             {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" (partial "function/schema-name.html" (dict "Page" . "LinkTitle" true)) "item" .Permalink) -}}
         {{- end -}}
     {{- end -}}
-    {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" (partial "function/schema-name.html" (dict "Page" . "LinkTitle" true)) "item" .Permalink) -}}
-    {{- $breadcrumbID := printf "%s#breadcrumb" .Permalink -}}
-    {{- $breadcrumb = dict "@type" "BreadcrumbList" "@id" $breadcrumbID "itemListElement" $items -}}
-    {{- $page = merge $page (dict "breadcrumb" (dict "@id" $breadcrumbID)) -}}
+    {{- $breadcrumbURL := or (.Scratch.Get "loveit.pagerURL") .Permalink -}}
+    {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" (partial "function/schema-name.html" (dict "Page" . "LinkTitle" true)) "item" $breadcrumbURL) -}}
+    {{- /* Google requires at least two items for a valid BreadcrumbList. */ -}}
+    {{- if ge (len $items) 2 -}}
+        {{- $breadcrumbID := printf "%s#breadcrumb" $breadcrumbURL -}}
+        {{- $breadcrumb = dict "@type" "BreadcrumbList" "@id" $breadcrumbID "itemListElement" $items -}}
+        {{- $page = merge $page (dict "breadcrumb" (dict "@id" $breadcrumbID)) -}}
+    {{- end -}}
 {{- end -}}
 
 {{- /* A post is a BlogPosting, and the main entity of its page. */ -}}
@@ -276,7 +277,7 @@
             {{- end -}}
         {{- end -}}
         {{- with index $author "@id" -}}
-            {{- /* The site author keeps the avatar of the home profile when the post has none. */ -}}
+            {{- /* The site author keeps the site avatar when the post has none. */ -}}
             {{- if and (eq . $siteID) $siteImage (not $author.image) -}}
                 {{- $author = merge $author (dict "image" $siteImage) -}}
             {{- end -}}
@@ -298,16 +299,18 @@
         {{- end -}}
     {{- end -}}
     {{- $posting = merge $posting (dict "author" (cond (eq (len $bylines) 1) (index $bylines 0) $bylines)) -}}
-    {{- /* seo.publisher, or else the first author of the byline. */ -}}
+    {{- /* seo.publisher of the post or site, or else the first author of the byline. */ -}}
+    {{- $postOrganization := dict "Publisher" $params.seo.publisher "Site" .Site "Resources" .Resources "Fallback" $home.Resources | partial "function/schema-publisher.html" -}}
     {{- $posting = merge $posting (dict "publisher" (or $postOrganization (index $bylines 0))) -}}
 {{- end -}}
 
 {{- /* Nodes of seo.schema in the front matter, such as the SoftwareApplication that a page describes.
     A list keeps the case of the keys; Hugo writes the keys of a map in lower case. */ -}}
 {{- $nodes := slice -}}
-{{- with $seo.schema -}}
-    {{- if reflect.IsSlice . -}}
-        {{- range $i, $node := . -}}
+{{- if isset $seo "schema" -}}
+    {{- $schemaNodes := index $seo "schema" -}}
+    {{- if reflect.IsSlice $schemaNodes -}}
+        {{- range $i, $node := $schemaNodes -}}
             {{- if reflect.IsMap $node -}}
                 {{- if not (index $node "@id") -}}
                     {{- $node = merge $node (dict "@id" (printf "%s#schema-%d" $url (add $i 1))) -}}
