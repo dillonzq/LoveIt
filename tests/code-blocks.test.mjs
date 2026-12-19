@@ -88,6 +88,8 @@ const files = {
     '---',
     '',
     `<pre title="Use tabindex='0' for focus" tabindex="0">manual summary</pre>`,
+    `<pre-view tabindex="0">custom element</pre-view>`,
+    `<pre tabindex=0.5>decimal tabindex</pre>`,
     '',
     '<!--more-->',
   ].join('\n'),
@@ -155,10 +157,12 @@ test('maxShownLines defaults to 50, accepts 0, filters reserved state classes, a
   assert.ok(zeroBlock.includes('featured'), 'non-reserved author classes are preserved');
 
   // Home page summary strips tabindex="0" from <pre> inside clipped previews
-  // without altering quoted attribute text such as title="Use tabindex='0' for focus".
+  // without altering quoted attribute text, custom <pre-*> elements, or non-zero values like 0.5.
   const homeHtml = readFileSync(path.join(directory, 'public/index.html'), 'utf8');
-  assert.doesNotMatch(homeHtml, /<pre\b(?:[^>"']|"[^"]*"|'[^']*')*\s+tabindex\s*=/i);
+  assert.doesNotMatch(homeHtml, /<pre(?:\s+(?:[^>"']|"[^"]*"|'[^']*')*?)?\s+tabindex\s*=\s*(?:"0"|'0'|0)[\s/>]/i);
   assert.match(homeHtml, /<pre title="Use tabindex='0' for focus">manual summary<\/pre>/);
+  assert.match(homeHtml, /<pre-view tabindex="?0"?>custom element<\/pre-view>/);
+  assert.match(homeHtml, /<pre tabindex="?0\.5"?>decimal tabindex<\/pre>/);
 });
 
 test('custom markup.highlight.wrapperClass builds cleanly and keeps Chroma classes', () => {

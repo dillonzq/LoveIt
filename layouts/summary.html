@@ -51,7 +51,7 @@
     <div class="content">
         {{- with .Summary -}}
             {{- /* Clipped code previews in a summary do not scroll, so strip Chroma's tabindex="0" from <pre>. */ -}}
-            {{- $summary := replaceRE `(?i)(<pre\b(?:[^>"']|"[^"]*"|'[^']*')*?)\s+tabindex\s*=\s*(?:"0"|'0'|0\b)` "$1" . -}}
+            {{- $summary := replaceRE `(?i)(<pre(?:\s+(?:[^>"']|"[^"]*"|'[^']*')*?)?)\s+tabindex\s*=\s*(?:"0"|'0'|0)([\s/>])` "$1$2" . -}}
             {{- dict "Content" $summary "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | safeHTML -}}
         {{- else -}}
             {{- .Description | safeHTML -}}

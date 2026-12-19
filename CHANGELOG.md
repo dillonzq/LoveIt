@@ -42,7 +42,7 @@ This file starts at 0.4.0. Older releases are described on the
   `width` and `height`.
 - Empty boxes of maps and charts in the summaries on the home page.
 - Code block styling, highlighting and accessibility, including neutral
-  plain-text colors, green diff insertions, RTL line numbers, CSS Grid folding
+  plain-text colors, green diff insertions, RTL line numbers, smooth folding
   without a height cap, inline `hl_inline=true` and `typeit` code highlighting,
   capped home-page code previews, and CSP-friendly default line counters.
 - `code.maxShownLines` now defaults to `50` in templates to match `hugo.toml`

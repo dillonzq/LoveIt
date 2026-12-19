@@ -2596,8 +2596,40 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   await page.locator('.typeit .highlight').scrollIntoViewIfNeeded();
   await expect(page.locator('.typeit .highlight .kr')).toHaveCSS('color', 'rgb(181, 1, 169)', { timeout: 5_000 });
 
-  // #10: unwrapped blocks taller than 20,000px are not clipped by a max-height cap,
-  // and custom wrapper classes still follow the grid collapse rules.
+  // #10: collapsing animates smoothly without stretching .code-header or leaving a gap,
+  // unwrapped blocks taller than 20,000px are not clipped by a max-height cap,
+  // and custom wrapper classes still follow the fold rules.
+  const foldSamples = await diffBlock.evaluate(async block => {
+    const header = block.querySelector('.code-header');
+    const body = block.querySelector(':scope > :not(.code-header)');
+    const title = block.querySelector('.code-title');
+    const initialHeader = header.getBoundingClientRect().height;
+    const initialBlock = block.getBoundingClientRect().height;
+    const samples = [];
+    const start = performance.now();
+    title.click();
+    await new Promise(resolve => {
+      function tick(now) {
+        const b = block.getBoundingClientRect().height;
+        const h = header.getBoundingClientRect().height;
+        const c = body.getBoundingClientRect().height;
+        samples.push({ block: b, header: h, gap: Math.abs(b - h - c) });
+        if (now - start < 320) requestAnimationFrame(tick);
+        else resolve();
+      }
+      requestAnimationFrame(tick);
+    });
+    return { initialHeader, initialBlock, samples };
+  });
+  for (const s of foldSamples.samples) {
+    expect(Math.abs(s.header - foldSamples.initialHeader)).toBeLessThan(1);
+    expect(s.block).toBeLessThanOrEqual(foldSamples.initialBlock + 1);
+    expect(s.gap).toBeLessThan(1);
+  }
+  await expect(diffBlock.locator('> .highlight')).toBeHidden();
+  await diffBlock.getByRole('button', { name: 'Diff', exact: true }).click();
+  await expect(diffBlock.locator('> .highlight')).toBeVisible();
+
   await pyBlock.locator('pre code').evaluate(el => {
     const line = el.querySelector('span.line');
     const frag = document.createDocumentFragment();

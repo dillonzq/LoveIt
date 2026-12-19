@@ -108,13 +108,10 @@ code, pre {
 }
 
 .code-block {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 0fr;
+  position: relative;
   line-height: 1.25rem;
   margin: .5rem 0;
   counter-reset: code-block 0;
-  @include transition(grid-template-rows 0.25s ease);
 
   .code-header {
     display: flex;
@@ -215,10 +212,9 @@ code, pre {
 
   > :not(.code-header) {
     position: relative;
-    min-height: 0;
+    height: 0;
     overflow: hidden;
     visibility: hidden;
-    transition: visibility 0s linear 0.25s;
     background: $code-background-color;
 
     [theme=dark] & {
@@ -232,8 +228,6 @@ code, pre {
   }
 
   &.open {
-    grid-template-rows: auto 1fr;
-
     .code-header {
       background: color.adjust($code-background-color, $lightness: -3%, $space: hsl);
 
@@ -255,8 +249,8 @@ code, pre {
     }
 
     > :not(.code-header) {
+      height: auto;
       visibility: visible;
-      transition: visibility 0s;
     }
   }
 
