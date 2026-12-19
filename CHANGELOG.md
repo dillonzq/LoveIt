@@ -20,6 +20,10 @@ This file starts at 0.4.0. Older releases are described on the
 - An optional `llms-full.txt`: the `llmsfull` output format of the home page
   publishes the Markdown version of every page of `llms.txt` in one file,
   with absolute links and images, and `llms.txt` links it under "Optional".
+- Structured data: `seo.schemaType` in front matter sets a non-post page's
+  schema.org type (such as `ProfilePage`), `seo.schema` adds custom nodes to
+  any page's `@graph`, and `params.author.alternateName` (and
+  `params.authors.<key>`) sets an author's alternate name, such as a nickname.
 
 ### Changed
 
@@ -35,12 +39,40 @@ This file starts at 0.4.0. Older releases are described on the
   starts with the description, the URL and the dates of the page. Other
   shortcodes, such as your own, are rendered as HTML there now; add a
   `layouts/_shortcodes/<name>.md` template to render one as Markdown.
+- Structured data: every page except 404 now emits one linked JSON-LD `@graph`
+  (including breadcrumbs, list `ItemList`, and Markdown links when enabled).
+  Without `seo.publisher`, a post's publisher defaults to its first author
+  instead of a generated `Organization`. Overrides of `head/seo.html` and tools
+  that read JSON-LD as a single object need an update.
+- Ruby, fraction, Font Awesome and `{?X}` syntax no longer applies in HTML
+  attributes, scripts, styles, SVG, comments or math, and the first three also
+  skip code. `{?X}` still works in code until 0.5.0.
+- `:(...):` needs a hyphenated class name, such as `fa-rocket`.
+- Checkbox icons replace only those of lists outside forms, as in task lists.
 
 ### Fixed
 
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in
   `width` and `height`.
 - Empty boxes of maps and charts in the summaries on the home page.
+- Ruby and fractions swallowing earlier brackets on the line, breaking HTML tags
+  or cutting nested parentheses.
+- Space before icons, icons in tags with `>` in an attribute, `{?X}` with HTML
+  entities, and task lists with `xhtml = true`.
+- Page content is processed once instead of twice with `fontawesomeCSS = "auto"`.
+- Code block styling, highlighting and accessibility, including neutral
+  plain-text colors, green diff insertions, RTL line numbers, smooth folding
+  without a height cap, inline `hl_inline=true` and `typeit` code highlighting,
+  capped home-page code previews, and CSP-friendly default line counters.
+- `code.maxShownLines` now defaults to `50` in templates to match `hugo.toml`
+  and accepts `0` to collapse every block by default; fenced code blocks also
+  forward `id` and non-reserved `class` attributes.
+
+### Removed
+
+- The Sass `$code-type-list` variable; language labels are now mapped in
+  `layouts/_partials/function/code-lang.html`. Override that partial if you
+  added custom labels in `assets/css/_override.scss`.
 
 ## [0.4.4] - 2026-12-16
 

@@ -1,25 +1,22 @@
-{{- $content := .Content -}}
+{{- $html := string .Content -}}
 
-{{- if $content -}}
-
+{{- /* Extended Markdown syntax, outside code */ -}}
+{{- $syntax := `\]\^\(|\]/\[|:\(` -}}
+{{- if or .Ruby .Fraction .Fontawesome | and (findRE $syntax $html 1) -}}
+    {{- $store := newScratch -}}
+    {{- $html = partial "function/protect.html" (dict "HTML" $html "Match" $syntax "Skip" (slice "pre" "code") "Store" $store) | string -}}
     {{- if .Ruby -}}
-        {{- $content = partial "function/ruby.html" $content -}}
+        {{- $html = partial "function/ruby.html" $html -}}
     {{- end -}}
-
     {{- if .Fraction -}}
-        {{- $content = partial "function/fraction.html" $content -}}
+        {{- $html = partial "function/fraction.html" $html -}}
     {{- end -}}
-
     {{- if .Fontawesome -}}
-        {{- $content = partial "function/fontawesome.html" $content -}}
+        {{- $html = partial "function/fontawesome.html" $html -}}
     {{- end -}}
-
-    {{- $content = partial "function/icons.html" $content -}}
-
-    {{- $content = partial "function/checkbox.html" $content -}}
-
-    {{- $content = partial "function/escape.html" $content -}}
-
+    {{- $html = partial "function/restore.html" (dict "HTML" $html "Store" $store) | string -}}
 {{- end -}}
 
-{{- return $content -}}
+{{- $html = partial "function/icons.html" $html -}}
+{{- $html = partial "function/checkbox.html" $html -}}
+{{- return partial "function/escape.html" $html -}}

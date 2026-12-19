@@ -14,8 +14,9 @@
     root URL of the site with "#person" for the site author, and with
     "#person-<key>" for another author, the same in every language unless the
     languages have a baseURL of their own. url is the link of the author
-    resolved against baseURL, as the byline links it; jobTitle and sameAs (the
-    profile URLs of the author, a list or one URL) are optional.
+    resolved against baseURL, as the byline links it; alternateName (another
+    name, such as a nickname), jobTitle and sameAs (the profile URLs of the
+    author, a list or one URL) are optional.
 
     An author of params.authors without a name is named by its key; the
     site author without a name has no Person: returns "". The image is left to the
@@ -41,8 +42,11 @@
         {{- with dict "Link" $config.link "Base" ("" | absURL) | partial "function/resolve-url.html" -}}
             {{- $person = merge $person (dict "url" .) -}}
         {{- end -}}
-        {{- with $config.jobTitle -}}
-            {{- $person = merge $person (dict "jobTitle" (printf "%v" .)) -}}
+        {{- range slice "alternateName" "jobTitle" -}}
+            {{- $key := . -}}
+            {{- with index $config . -}}
+                {{- $person = merge $person (dict $key (printf "%v" .)) -}}
+            {{- end -}}
         {{- end -}}
         {{- with $config.sameAs -}}
             {{- $sameAs := slice -}}

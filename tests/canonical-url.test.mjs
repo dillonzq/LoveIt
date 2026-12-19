@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
+import { main as schema } from './json-ld.mjs';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 // Parentheses and quotes are kept as written in every output: a server may route them literally.
@@ -115,7 +116,6 @@ const decode = value => value?.replace(/&(amp|#39|#43|#34|lt|gt);/g, entity => e
 const attribute = (html, pattern) => decode(html.match(pattern)?.slice(1).find(value => value !== undefined));
 const canonical = html => attribute(html, /<link rel="?canonical"? href=(?:"([^"]*)"|([^\s>]*))/);
 const ogURL = html => attribute(html, /<meta property="?og:url"? content=(?:"([^"]*)"|([^\s>]*))/);
-const schema = html => JSON.parse(html.match(/<script type="?application\/ld\+json"?>(.*?)<\/script>/s)[1]);
 const metaLine = html => html.match(/<span class="?post-canonical"?>(.*?)<\/span>/s)?.[1];
 
 // Runs the script that sets the default path of GoatCounter on the settings of a site.
@@ -153,7 +153,7 @@ test('canonicalURL in the front matter replaces the permalink as the canonical U
     assert.equal(canonical(html), original);
     assert.equal(ogURL(html), original);
     assert.equal(schema(html).url, original);
-    assert.deepEqual(schema(html).mainEntityOfPage, { '@type': 'WebPage', '@id': original });
+    assert.equal(schema(html).mainEntityOfPage['@id'], original);
     const line = metaLine(html);
     assert.ok(line, 'the post shows where it was first published');
     assert.match(line, /Originally published at <a href="?https:\/\/medium\.com\/@someone\/hello-%E4%BD%A0-\(123\)\?source=rss&amp;x=&#39;1&#39;&amp;lt;"? rel="?noopener noreferrer"? target="?_blank"?>medium\.com<\/a>/);

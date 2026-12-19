@@ -168,6 +168,27 @@
         display: none;
       }
 
+      // Code block toolbars belong on the post page, not inside a 3-line summary.
+      .code-header {
+        display: none;
+      }
+
+      pre {
+        overflow: hidden;
+      }
+
+      .code-block {
+        margin: .25rem 0;
+
+        // line-clamp does not constrain nested blocks or scroll containers, so cap previews to 3 lines.
+        > :not(.code-header) {
+          height: auto;
+          visibility: visible;
+          max-height: calc(3 * 1.25rem + 8px);
+          overflow: hidden;
+        }
+      }
+
       @include link(false, true);
 
       // Underline links so they stand apart from the summary text by more than color.

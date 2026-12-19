@@ -1,10 +1,18 @@
 {{- /* Task list checkboxes become icons named by their state */ -}}
-{{- /* Checkbox unchecked */ -}}
-{{- $old := `<input disabled="" type="checkbox">` -}}
-{{- $new := dict "Class" "task-checkbox far fa-square" "Label" (T "taskUnchecked") | partial "plugin/icon.html" -}}
-{{- $content := replace . $old $new -}}
+{{- $html := string . -}}
+{{- if strings.Contains $html `type="checkbox"` -}}
+    {{- $store := newScratch -}}
+    {{- $html = partial "function/protect.html" (dict "HTML" $html "Match" `type="checkbox"` "Skip" (slice "form") "Store" $store) | string -}}
+    {{- $task := `(<li>\s*(?:<p>)?)<input %sdisabled="" type="checkbox"(?: /)?>` -}}
 
-{{- /* Checkbox checked */ -}}
-{{- $old = `<input checked="" disabled="" type="checkbox">` -}}
-{{- $new = dict "Class" "task-checkbox far fa-square-check" "Label" (T "taskChecked") | partial "plugin/icon.html" -}}
-{{- return replace $content $old $new -}}
+    {{- /* Checkbox unchecked */ -}}
+    {{- $new := dict "Class" "task-checkbox far fa-square" "Label" (T "taskUnchecked") | partial "plugin/icon.html" -}}
+    {{- $html = replaceRE (printf $task "") (printf "${1}%s" $new) $html -}}
+
+    {{- /* Checkbox checked */ -}}
+    {{- $new = dict "Class" "task-checkbox far fa-square-check" "Label" (T "taskChecked") | partial "plugin/icon.html" -}}
+    {{- $html = replaceRE (printf $task `checked="" `) (printf "${1}%s" $new) $html -}}
+
+    {{- $html = partial "function/restore.html" (dict "HTML" $html "Store" $store) | string -}}
+{{- end -}}
+{{- return $html -}}

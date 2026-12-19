@@ -2235,25 +2235,26 @@ test('reduced motion disables smooth scrolling, transitions and the TypeIt anima
   await context.close();
 });
 
-async function structuredData(page, path) {
+// A node of the one JSON-LD @graph of a page.
+async function structuredData(page, path, type) {
   await page.goto(path);
   const scripts = page.locator('script[type="application/ld+json"]');
   await expect(scripts).toHaveCount(1);
-  return JSON.parse(await scripts.textContent());
+  const data = JSON.parse(await scripts.textContent());
+  expect(data['@context']).toBe('https://schema.org');
+  return data['@graph'].find(node => node['@type'] === type);
 }
 
 test('JSON-LD is valid for home and pages with special characters and non-raster images', async ({ page }) => {
-  const site = await structuredData(page, '/fuse/blog/');
-  expect(site).toMatchObject({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'LoveIt', inLanguage: 'en' });
+  const site = await structuredData(page, '/fuse/blog/', 'WebSite');
+  expect(site).toMatchObject({ name: 'LoveIt', inLanguage: 'en' });
   expect(site.image).toMatchObject({ '@type': 'ImageObject', width: 1280, height: 640 });
   expect(site.thumbnailUrl).toMatch(/\/fuse\/blog\/images\/screenshot\.png$/);
-  const rtlSite = await structuredData(page, '/fuse/blog/ar/');
+  const rtlSite = await structuredData(page, '/fuse/blog/ar/', 'WebSite');
   expect(rtlSite.thumbnailUrl).toBe('https://cdn.example.com/thumbnail.png');
 
-  const post = await structuredData(page, '/fuse/blog/structured-data/');
+  const post = await structuredData(page, '/fuse/blog/structured-data/', 'BlogPosting');
   expect(post).toMatchObject({
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
     headline: 'Structured "data" \\ </script> check',
     description: 'Quotes " and a closing </script><script>window.injected = true</script> tag',
     keywords: 'quote "tag", plain',
@@ -2267,7 +2268,7 @@ test('JSON-LD is valid for home and pages with special characters and non-raster
   ]);
   expect(await page.evaluate(() => window.injected)).toBeUndefined();
 
-  const translated = await structuredData(page, '/fuse/blog/zh-cn/guide/');
+  const translated = await structuredData(page, '/fuse/blog/zh-cn/guide/', 'BlogPosting');
   expect(translated).toMatchObject({ headline: '中文搜索指南', inLanguage: 'zh-CN' });
   expect(translated).not.toHaveProperty('description');
 });
@@ -2532,6 +2533,177 @@ test('copy buttons fall back to execCommand and leave the code selected when cop
   await expect(block.getByRole('status')).toHaveText('Copy to clipboard: Failure');
   expect(await page.evaluate(() => window.getSelection().toString().trim())).toContain('echo three');
   await expect(block.locator('.copy')).toHaveCSS('color', 'rgb(198, 40, 40)');
+  expect(errors).toEqual([]);
+});
+
+test('code blocks style plain text, diff tokens, inline highlights, RTL numbers, long blocks, and home summaries', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 600, height: 800 });
+  await page.goto('/fuse/blog/code-rendering/');
+
+  // #4 & #13: case-insensitive labels match accessible names, and id/class pass through.
+  const pyBlock = page.locator('#py-block.code-block.custom-code');
+  await expect(pyBlock).toHaveCount(1);
+  await expect(pyBlock.getByRole('button', { name: 'Python', exact: true })).toBeVisible();
+  await expect(pyBlock).not.toHaveAttribute('style');
+  // #16: header container itself does not show a pointer cursor.
+  await expect(pyBlock.locator('.code-header')).toHaveCSS('cursor', 'auto');
+
+  // #3: <pre> owns horizontal scrolling and .hl spans the full scrolled code width.
+  const pre = pyBlock.locator('pre');
+  const hlWidth = await pyBlock.locator('span.line.hl').evaluate(el => el.getBoundingClientRect().width);
+  const codeWidth = await pyBlock.locator('pre code').evaluate(el => el.getBoundingClientRect().width);
+  expect(await pre.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(Math.abs(hlWidth - codeWidth)).toBeLessThanOrEqual(1);
+
+  // #4: alias "js" renders and names the button "JavaScript".
+  const jsBlock = page.locator('.code-block').nth(1);
+  await expect(jsBlock.getByRole('button', { name: 'JavaScript', exact: true })).toBeVisible();
+
+  // #8: diff inserted (.gi) is green while deleted (.gd) is red; markdown .ge/.gs are italic/bold.
+  const diffBlock = page.locator('.code-block').nth(2);
+  await expect(diffBlock.locator('.gi')).toHaveCSS('color', 'rgb(28, 126, 52)');
+  await expect(diffBlock.locator('.gd')).toHaveCSS('color', 'rgb(208, 41, 58)');
+  const mdBlock = page.locator('.code-block').nth(3);
+  await expect(mdBlock.locator('.ge')).toHaveCSS('font-style', 'italic');
+  await expect(mdBlock.locator('.gs')).toHaveCSS('font-weight', '700');
+
+  // #2: plain untokenized pre code uses neutral text color rather than inline code red.
+  const plainBlock = page.locator('.code-block').nth(4);
+  await expect(plainBlock.getByRole('button', { name: 'Code', exact: true })).toBeVisible();
+  await expect(plainBlock.locator('pre code')).toHaveCSS('color', 'rgb(51, 51, 51)');
+
+  // #5 & #6: fenced hl_inline keeps syntax colors, preserves multiline indentation even when minified,
+  // and collapses/expands; shortcode hl_inline stays inline in <p>.
+  const inlineFence = page.locator('.code-block').nth(5);
+  const inlineCode = inlineFence.locator('pre > code.code-inline');
+  await expect(inlineCode.locator('.s2').first()).toHaveCSS('color', 'rgb(28, 126, 52)');
+  expect(await inlineCode.textContent()).toBe('echo "inline fence"\n  echo "indented second line"');
+  expect((await inlineCode.boundingBox()).height).toBeGreaterThan(30);
+  await inlineFence.getByRole('button', { name: 'Bash', exact: true }).click();
+  await expect(inlineFence).not.toHaveClass(/\bopen\b/);
+  await expect(inlineCode).toBeHidden();
+  await inlineFence.getByRole('button', { name: 'Bash', exact: true }).click();
+  await expect(inlineCode).toBeVisible();
+
+  const inlineShortcode = page.locator('#content p > code.code-inline');
+  await expect(inlineShortcode).toHaveCount(1);
+  await expect(inlineShortcode.locator('.kr')).toHaveCSS('color', 'rgb(181, 1, 169)');
+  await expect(inlineShortcode).toHaveCSS('color', 'rgb(51, 51, 51)');
+
+  // #6: TypeIt with code=... receives syntax highlight colors once scrolled into view.
+  await page.locator('.typeit .highlight').scrollIntoViewIfNeeded();
+  await expect(page.locator('.typeit .highlight .kr')).toHaveCSS('color', 'rgb(181, 1, 169)', { timeout: 5_000 });
+
+  // #10: collapsing animates smoothly without stretching .code-header or leaving a gap,
+  // unwrapped blocks taller than 20,000px are not clipped by a max-height cap,
+  // and custom wrapper classes still follow the fold rules.
+  const foldSamples = await diffBlock.evaluate(async block => {
+    const header = block.querySelector('.code-header');
+    const body = block.querySelector(':scope > :not(.code-header)');
+    const title = block.querySelector('.code-title');
+    const initialHeader = header.getBoundingClientRect().height;
+    const initialBlock = block.getBoundingClientRect().height;
+    const samples = [];
+    const start = performance.now();
+    title.click();
+    await new Promise(resolve => {
+      function tick(now) {
+        const b = block.getBoundingClientRect().height;
+        const h = header.getBoundingClientRect().height;
+        const c = body.getBoundingClientRect().height;
+        samples.push({ block: b, header: h, gap: Math.abs(b - h - c) });
+        if (now - start < 320) requestAnimationFrame(tick);
+        else resolve();
+      }
+      requestAnimationFrame(tick);
+    });
+    return { initialHeader, initialBlock, samples };
+  });
+  for (const s of foldSamples.samples) {
+    expect(Math.abs(s.header - foldSamples.initialHeader)).toBeLessThan(1);
+    expect(s.block).toBeLessThanOrEqual(foldSamples.initialBlock + 1);
+    expect(s.gap).toBeLessThan(1);
+  }
+  await expect(diffBlock.locator('> .highlight')).toBeHidden();
+  await diffBlock.getByRole('button', { name: 'Diff', exact: true }).click();
+  await expect(diffBlock.locator('> .highlight')).toBeVisible();
+
+  await pyBlock.locator('pre code').evaluate(el => {
+    const line = el.querySelector('span.line');
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 1200; i++) frag.appendChild(line.cloneNode(true));
+    el.appendChild(frag);
+  });
+  const pyHighlight = pyBlock.locator('> .highlight');
+  expect(await pyHighlight.evaluate(el => el.scrollHeight)).toBeGreaterThan(20_000);
+  expect(await pyHighlight.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await pyHighlight.evaluate(el => { el.className = 'custom-wrapper'; });
+  await pyBlock.getByRole('button', { name: 'Python', exact: true }).click();
+  await expect(pyBlock.locator('> .custom-wrapper')).toBeHidden();
+  await pyBlock.getByRole('button', { name: 'Python', exact: true }).click();
+  await expect(pyBlock.locator('> .custom-wrapper')).toBeVisible();
+
+  // Line numbers use a dedicated slate color distinct from code text, meet text contrast
+  // targets in both themes (4.5:1 light, 7:1 dark), and stay steady when copying.
+  const lineNumberContrast = () => jsBlock.evaluate(block => {
+    const fg = getComputedStyle(block.querySelector('span.line'), '::before').color;
+    const bg = getComputedStyle(block.querySelector('pre')).backgroundColor;
+    const lum = rgb => {
+      const [r, g, b] = rgb.match(/\d+/g).map(n => {
+        const v = Number(n) / 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const l1 = lum(fg), l2 = lum(bg);
+    return { fg, ratio: (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05) };
+  });
+  await jsBlock.getByRole('button', { name: 'Line numbers' }).click();
+  await expect(jsBlock).toHaveClass(/\bcode-line-numbers\b/);
+  const lightLineNumbers = await lineNumberContrast();
+  expect(lightLineNumbers.fg).toBe('rgb(101, 109, 118)');
+  expect(lightLineNumbers.ratio).toBeGreaterThanOrEqual(4.5);
+  await jsBlock.evaluate(el => el.classList.add('copied'));
+  await expect(jsBlock.locator('pre code')).toHaveCSS('animation-name', 'none');
+  await expect(jsBlock.locator('span.cl').first()).toHaveCSS('animation-name', 'code-copied-flash');
+  await jsBlock.evaluate(el => el.classList.remove('copied'));
+
+  // Dark theme checks for #2, #5, #8 (WCAG AAA 7:1 on dark .hl), and AAA dark line numbers.
+  await page.locator('body').evaluate(el => el.setAttribute('theme', 'dark'));
+  await expect(plainBlock.locator('pre code')).toHaveCSS('color', 'rgb(176, 185, 198)');
+  await expect(inlineShortcode).toHaveCSS('color', 'rgb(176, 185, 198)');
+  await expect(diffBlock.locator('.gi')).toHaveCSS('color', 'rgb(144, 201, 116)');
+  const darkLineNumbers = await lineNumberContrast();
+  expect(darkLineNumbers.fg).toBe('rgb(161, 171, 184)');
+  expect(darkLineNumbers.ratio).toBeGreaterThanOrEqual(7);
+
+  // #11: RTL line numbers keep a logical inline-end margin and end alignment between the number and code.
+  await page.goto('/fuse/blog/ar/code-site/');
+  const rtlGap = await page.locator('.code-block.code-line-numbers span.line').first().evaluate(el => {
+    const style = getComputedStyle(el, '::before');
+    return {
+      marginLeft: parseFloat(style.marginLeft),
+      marginRight: parseFloat(style.marginRight),
+      textAlign: style.textAlign,
+    };
+  });
+  expect(rtlGap.marginLeft).toBeGreaterThan(10);
+  expect(rtlGap.marginRight).toBe(0);
+  expect(rtlGap.textAlign).toBe('end');
+
+  // #15: home page manual summaries hide code block headers, cap long collapsed previews,
+  // and omit focusable tabindex="0" on clipped <pre> elements.
+  await page.goto('/fuse/blog/ar/');
+  const longSummary = page.locator('.home .summary').filter({ hasText: 'معاينة شيفرة طويلة' });
+  const collapsedBlock = longSummary.locator('.content .code-block').first();
+  await expect(collapsedBlock).toHaveCount(1);
+  await expect(collapsedBlock).not.toHaveClass(/\bopen\b/);
+  await expect(collapsedBlock.locator('.code-header')).toBeHidden();
+  await expect(collapsedBlock.locator('.highlight')).toBeVisible();
+  expect((await collapsedBlock.boundingBox()).height).toBeLessThan(120);
+  await expect(longSummary.locator('.content pre[tabindex]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

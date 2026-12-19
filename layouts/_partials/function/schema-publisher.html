@@ -1,0 +1,31 @@
+{{- /*
+    seo.publisher as a schema.org Organization for the JSON-LD, or "" when it
+    has neither a name nor a logo.
+
+    Options:
+    - Publisher: the seo.publisher map.
+    - Site: the site.
+    - Resources: the resources that resolve the logo, before assets/ and static/.
+    - Fallback: other resources, tried when Resources do not have the logo,
+      such as those of the home page for a publisher of the site.
+*/ -}}
+{{- $publisher := .Publisher -}}
+{{- $organization := "" -}}
+{{- if reflect.IsMap $publisher -}}
+    {{- if or $publisher.name $publisher.logoUrl -}}
+        {{- $organization = dict "@type" "Organization" "name" ($publisher.name | default .Site.Params.Author.name | default .Site.Title) -}}
+        {{- /* The page resources first, then the fallback resources, then assets/ and static/. */ -}}
+        {{- $resources := .Resources -}}
+        {{- with .Fallback -}}
+            {{- $path := (urls.Parse (printf "%v" ($publisher.logoUrl | default ""))).Path -}}
+            {{- if and $path (not ($resources | and ($resources.GetMatch $path))) (.GetMatch $path) -}}
+                {{- $resources = . -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $logo := dict "Path" $publisher.logoUrl "Resources" $resources | partial "function/schema-image.html" -}}
+        {{- with $logo -}}
+            {{- $organization = merge $organization (dict "logo" .) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $organization -}}

@@ -4,7 +4,11 @@
 {{- $content := string . -}}
 {{- $need := false -}}
 {{- /* Scan complete tags so attribute values, comments and prose cannot supply a class attribute. */ -}}
-{{- $tags := findRE `(?is)<!--.*?(?:-->|$)|<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<textarea\b[^>]*>.*?</textarea\s*>|<title\b[^>]*>.*?</title\s*>|<[a-z][\w:-]*(?:\s+(?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>` $content -}}
+{{- /* Scanning is slow, so skip the HTML without such a word. */ -}}
+{{- $tags := slice -}}
+{{- if findRE `["'\s=]fa(?:[srb]|-[\w-]+)?["'\s>]` (htmlUnescape $content) 1 -}}
+    {{- $tags = findRE `(?is)<!--.*?(?:-->|$)|<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<textarea\b[^>]*>.*?</textarea\s*>|<title\b[^>]*>.*?</title\s*>|<[a-z][\w:-]*(?:\s+(?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>` $content -}}
+{{- end -}}
 {{- range $tags -}}
     {{- with findRESubmatch `(?i)^<[a-z][\w:-]*(?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>]+))?)*?\s+class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+))` . 1 -}}
         {{- $class := delimit (after 1 (index . 0)) "" | htmlUnescape -}}

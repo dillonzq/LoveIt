@@ -1,0 +1,189 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
+
+const { binary } = await getHugo();
+const directory = mkdtempSync(path.join(os.tmpdir(), 'loveit-code-blocks-'));
+test.after(() => rmSync(directory, { recursive: true, force: true }));
+
+const lines = count => Array.from({ length: count }, (_, i) => `line ${i + 1}`).join('\n');
+
+const files = {
+  'hugo.toml': [
+    'baseURL = "https://example.org/"',
+    `themesDir = ${JSON.stringify(path.dirname(path.resolve(root)))}`,
+    `theme = ${JSON.stringify(path.basename(path.resolve(root)))}`,
+    '[markup.goldmark.renderer]',
+    'unsafe = true',
+  ].join('\n'),
+  'content/posts/features.md': [
+    '---',
+    'title: Code block features',
+    '---',
+    '',
+    '```Python {#py-demo .featured}',
+    'print("hi")',
+    '```',
+    '',
+    '```js',
+    'const x = 1;',
+    '```',
+    '',
+    '```kql {lineNoStart=5 lineNos=true}',
+    'print 1',
+    '```',
+    '',
+    '```',
+    'plain text',
+    '```',
+    '',
+    'Inline {{< highlight go "hl_inline = true" >}}fmt.Println("ok"){{< /highlight >}} code.',
+    '',
+    '```bash {hl_inline=true}',
+    'echo "first"',
+    '  echo "indented"',
+    '```',
+    '',
+    '{{< highlight bash "lineNos = true, lineNoStart = 4" >}}',
+    'echo four',
+    '{{< /highlight >}}',
+    '',
+    '{{< highlight bash "" >}}',
+    'echo empty options',
+    '{{< /highlight >}}',
+  ].join('\n'),
+  'content/posts/default-lines.md': [
+    '---',
+    'title: Default maxShownLines',
+    '---',
+    '',
+    '```text',
+    lines(15),
+    '```',
+    '',
+    '```text',
+    lines(51),
+    '```',
+  ].join('\n'),
+  'content/posts/zero-lines.md': [
+    '---',
+    'title: Zero maxShownLines',
+    'code:',
+    '  maxShownLines: 0',
+    '---',
+    '',
+    '```bash {.open .code-wrap .featured}',
+    'echo collapsed',
+    '```',
+    '',
+    '<!--more-->',
+  ].join('\n'),
+  'content/posts/manual-pre-summary.md': [
+    '---',
+    'title: Manual pre summary',
+    '---',
+    '',
+    `<pre title="Use tabindex='0' for focus" tabindex="0">manual summary</pre>`,
+    `<pre-view tabindex="0">custom element</pre-view>`,
+    `<pre tabindex=0.5>decimal tabindex</pre>`,
+    '',
+    '<!--more-->',
+  ].join('\n'),
+};
+
+for (const [file, content] of Object.entries(files)) {
+  mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
+  writeFileSync(path.join(directory, file), content);
+}
+
+const buildResult = spawnSync(binary, ['--source', directory, '--environment', 'production', '--minify', '--noBuildLock', '--panicOnWarning'], {
+  cwd: directory, env: toolEnv, encoding: 'utf8',
+});
+
+const readPost = name => readFileSync(path.join(directory, 'public/posts', name, 'index.html'), 'utf8');
+
+test('code blocks map labels case-insensitively without leaking into page text, pass safe id/class, omit default inline style, and preserve hl_inline whitespace', () => {
+  assert.equal(buildResult.status, 0, `${buildResult.stdout}\n${buildResult.stderr}`);
+  const html = readPost('features');
+
+  // Attributes id and class pass through to the wrapper, without an inline counter-reset style when lineNoStart=1.
+  assert.match(html, /<div id="?py-demo"? class="code-block open featured">/);
+  assert.match(html, /<div class="code-header language-python"><button type="?button"? class="code-title link-like" aria-expanded="?true"? aria-label="?Python"?>/);
+
+  // Canonical label is set in aria-label (drawn via CSS attr()) so visual & accessible names match without leaking into og:description.
+  assert.match(html, /<div class="code-header language-js"><button type="?button"? class="code-title link-like" aria-expanded="?true"? aria-label="?JavaScript"?>/);
+  const ogDescMatch = html.match(/<meta property="?og:description"? content=(?:"([^"]*)"|'([^']*)')/);
+  const ogDesc = ogDescMatch?.[1] ?? ogDescMatch?.[2] ?? '';
+  assert.ok(ogDesc, 'og:description meta tag should be present and non-empty');
+  assert.ok(!ogDesc.includes('Python '), `language label leaked into og:description: ${ogDesc}`);
+  assert.ok(!ogDesc.includes('JavaScript '), `language label leaked into og:description: ${ogDesc}`);
+
+  // Unknown languages keep their written name; custom lineNoStart emits the inline style.
+  assert.match(html, /<div class="code-block code-line-numbers open" style="counter-reset:code-block 4">/);
+  assert.match(html, /<div class="code-header language-kql"><button type="?button"? class="code-title link-like" aria-expanded="?true"? aria-label="?kql"?>/);
+
+  // Unspecified language falls back to "Code" and omits an empty language- class.
+  assert.match(html, /<div class="?code-header"?><button type="?button"? class="code-title link-like" aria-expanded="?true"? aria-label="?Code"?>/);
+
+  // Shortcode with hl_inline=true renders inline inside the paragraph with preserved syntax tokens.
+  assert.match(html, /<p>Inline <code class="code-inline language-go"><span class="?nx"?>fmt<\/span>.*<\/code> code\.<\/p>/);
+
+  // Fenced hl_inline=true wraps in <pre> so HTML minification preserves leading indentation and newlines.
+  assert.match(html, /<pre tabindex="?0"?><code class="code-inline language-bash">[\s\S]*\n  <span class="?nb"?>echo<\/span>/);
+
+  // dict.html trims whitespace around "=" and skips empty options cleanly.
+  assert.match(html, /<div class="code-block code-line-numbers open" style="counter-reset:code-block 3">/);
+  assert.match(html, /<span class="?nb"?>echo<\/span> empty options/);
+});
+
+test('maxShownLines defaults to 50, accepts 0, filters reserved state classes, and strips summary pre tabindex', () => {
+  assert.equal(buildResult.status, 0, `${buildResult.stdout}\n${buildResult.stderr}`);
+  const defaultHtml = readPost('default-lines');
+  const defaultBlocks = [...defaultHtml.matchAll(/<div class=(?:"(code-block[^"]*)"|(code-block)\b)/g)]
+    .map(match => (match[1] ?? match[2]).split(' '));
+  assert.equal(defaultBlocks.length, 2);
+  assert.ok(defaultBlocks[0].includes('open'), '15-line block should stay open with default 50');
+  assert.ok(!defaultBlocks[1].includes('open'), '51-line block should collapse with default 50');
+
+  const zeroHtml = readPost('zero-lines');
+  const zeroMatch = zeroHtml.match(/<div class=(?:"(code-block[^"]*)"|(code-block)\b)/);
+  const zeroBlock = (zeroMatch[1] ?? zeroMatch[2]).split(' ');
+  assert.ok(!zeroBlock.includes('open'), 'maxShownLines: 0 should collapse even when author writes {.open}');
+  assert.ok(!zeroBlock.includes('code-wrap'), 'author {.code-wrap} must not bypass wrap state');
+  assert.ok(zeroBlock.includes('featured'), 'non-reserved author classes are preserved');
+
+  // Home page summary strips tabindex="0" from <pre> inside clipped previews
+  // without altering quoted attribute text, custom <pre-*> elements, or non-zero values like 0.5.
+  const homeHtml = readFileSync(path.join(directory, 'public/index.html'), 'utf8');
+  assert.doesNotMatch(homeHtml, /<pre(?:\s+(?:[^>"']|"[^"]*"|'[^']*')*?)?\s+tabindex\s*=\s*(?:"0"|'0'|0)[\s/>]/i);
+  assert.match(homeHtml, /<pre title="Use tabindex='0' for focus">manual summary<\/pre>/);
+  assert.match(homeHtml, /<pre-view tabindex="?0"?>custom element<\/pre-view>/);
+  assert.match(homeHtml, /<pre tabindex="?0\.5"?>decimal tabindex<\/pre>/);
+});
+
+test('custom markup.highlight.wrapperClass builds cleanly and keeps Chroma classes', () => {
+  const customDir = mkdtempSync(path.join(os.tmpdir(), 'loveit-code-wrapper-'));
+  try {
+    mkdirSync(path.join(customDir, 'content/posts'), { recursive: true });
+    writeFileSync(path.join(customDir, 'hugo.toml'), [
+      'baseURL = "https://example.org/"',
+      `themesDir = ${JSON.stringify(path.dirname(path.resolve(root)))}`,
+      `theme = ${JSON.stringify(path.basename(path.resolve(root)))}`,
+      '[markup.highlight]',
+      'wrapperClass = "custom-wrapper"',
+    ].join('\n'));
+    writeFileSync(path.join(customDir, 'content/posts/custom.md'), '---\ntitle: Custom wrapper\n---\n\n```js\nconst a = 1;\n```\n');
+    const res = spawnSync(binary, ['--source', customDir, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], {
+      cwd: customDir, env: toolEnv, encoding: 'utf8',
+    });
+    assert.equal(res.status, 0, `${res.stdout}\n${res.stderr}`);
+    const html = readFileSync(path.join(customDir, 'public/posts/custom/index.html'), 'utf8');
+    assert.match(html, /<div class="custom-wrapper"><pre tabindex="0" class="chroma">/);
+  } finally {
+    rmSync(customDir, { recursive: true, force: true });
+  }
+});

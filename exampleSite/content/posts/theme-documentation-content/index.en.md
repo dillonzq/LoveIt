@@ -180,7 +180,7 @@ seo:
 * **author**: the author for the content: the key of an author in `params.authors` (any case), or a name. Without it, the content is by the site author `params.author`.
 * **authors**: {{< version 0.4.3 >}} several authors for the content, such as `[alice, bob]`, each written like `author`. It replaces `author`. The post meta shows them separated by commas, like the tags.
   A value is looked up as the key of an author in `params.authors`, then as the name of the site author `params.author.name`, then as the name of an author in `params.authors`.
-  An author found in the [site configuration](../theme-documentation-basics#site-configuration) shows its link and avatar, and its `jobTitle` and `sameAs` in the structured data.
+  An author found in the [site configuration](../theme-documentation-basics#site-configuration) shows its link and avatar, and its `jobTitle`, `sameAs` and `alternateName` in the structured data.
   Another author shows only the name and the user icon, without a link; if the site has an `authors` [taxonomy](https://gohugo.io/content-management/taxonomies/), an author without a link links to its term page.
 * **authorLink**: {{< version 0.4.3 deprecated >}} the link of the author. It is [deprecated](../theme-documentation-basics#deprecated-options): add the author to `params.authors` with its `link` and set `author` to its key. Until 0.5.0, it is still the link of the one author of the content, resolved against the page.
 * **authorAvatar**: {{< version 0.4.2 >}} {{< version 0.4.3 deprecated >}} the avatar of the author, shown in the post meta instead of the user icon: the name of a page resource, a path under `static/` or `assets/`, or a URL. It is [deprecated](../theme-documentation-basics#deprecated-options): add the author to `params.authors` with its `avatar` and set `author` to its key. Until 0.5.0, it is still the avatar of the one author of the content.
@@ -224,6 +224,9 @@ seo:
 * **comment**: {{< version 0.2.0 changed >}} the same as the `params.page.comment` part in the [site configuration](../theme-documentation-basics#site-configuration). {{< version 0.4.2 >}} Set `comment.mastodon.url` to the URL of the Mastodon post whose replies are the comments of this page (see [Mastodon comments](../theme-documentation-basics#site-configuration)). {{< version 0.4.3 >}} `comment.type` chooses the one comment system of this page, `comment: true` shows the comments of the site on this page and `comment: false` hides them.
 * **library**: {{< version 0.2.7 >}} the same as the `params.page.library` part in the [site configuration](../theme-documentation-basics#site-configuration).
 * **seo**: {{< version 0.2.10 >}} the same as the `params.page.seo` part in the [site configuration](../theme-documentation-basics#site-configuration).
+  Two keys exist only in the front matter of a page, see [structured data](#structured-data):
+  * **seo.schemaType**: {{< version 0.4.5 >}} the schema.org type of a page that is no post, such as `AboutPage`, `ContactPage` or `ProfilePage`. The default is `WebPage`.
+  * **seo.schema**: {{< version 0.4.5 >}} a list of schema.org nodes that the page adds, such as the software or the event that the page describes.
 * **security**: {{< version 0.4.4 >}} `security.contentSecurityPolicy` adds sources and directives to the map of directives in `params.security.contentSecurityPolicy` for this page (see [Content-Security-Policy](../theme-documentation-basics#csp)).
 
 {{< admonition tip "Update lastmod automatically" >}}
@@ -261,6 +264,39 @@ resources:
 - name: featured-image-preview
   src: featured-image-preview.jpg
 ```
+{{< /admonition >}}
+
+### Structured data {#structured-data}
+
+{{< version 0.4.5 >}}
+
+Every page except the 404 page has one [JSON-LD](https://json-ld.org/) `@graph` for search engines: the site author (`params.author`) as a `Person`, the `WebSite`,
+the page itself, its breadcrumbs (except on the home page), and for a post a `BlogPosting`. The nodes name each other by `@id`, so search engines see the posts and pages of the site as the work of the same person.
+The home page, sections, taxonomies and terms are a `CollectionPage`; the home page, sections and terms name the posts of the page as an `ItemList`.
+The image of the `Person` is `params.author.avatar`, or else the avatar of the home profile when it is enabled.
+A post links its Markdown as a `MediaObject` when it has a Markdown [output format](https://gohugo.io/configuration/output-formats/).
+
+A page that is no post is a `WebPage`; `seo.schemaType` in the front matter chooses another type, such as `AboutPage`, `ContactPage` or `ProfilePage`. It has no effect on a post or a list page, and prints a warning there.
+A `ProfilePage` is about the site author.
+
+`seo.schema` in the front matter adds nodes to the graph. On a page that is no post, the first one is the main entity of the page, unless the page has one already: a `ProfilePage` is about the site author, and a list has its `ItemList`.
+A node without `@id` gets the URL of the page with `#schema-1`, `#schema-2` and so on. Write the `@id` of the site author, the root URL of the site with `#person`, to name it:
+
+```toml
++++
+title = "My App"
+[[seo.schema]]
+"@type" = "SoftwareApplication"
+name = "My App"
+applicationCategory = "DeveloperApplication"
+operatingSystem = "Web browser"
+sameAs = ["https://github.com/me/my-app"]
+author = { "@id" = "https://example.com/#person" }
++++
+```
+
+{{< admonition warning >}}
+`seo.schema` must be a list, `[[seo.schema]]` in TOML or `schema: [...]` under `seo:` in YAML: Hugo writes the keys of a map in the front matter in lower case, and schema.org keys such as `sameAs` are case-sensitive. A map or a single value prints a warning.
 {{< /admonition >}}
 
 ### Images for social sharing and structured data {#social-images}
@@ -679,7 +715,7 @@ and an invalid formula stops the build with its position.
 An extended Markdown syntax for **ruby annotation** is supported in **LoveIt** theme:
 
 ```markdown
-[Hugo]{?^}(An open-source static site generator)
+[Hugo]^(An open-source static site generator)
 ```
 
 The rendered output looks like this:
@@ -693,9 +729,9 @@ The rendered output looks like this:
 An extended Markdown syntax for **fraction** is supported in **LoveIt** theme:
 
 ```markdown
-[Light]{?/}[Dark]
+[Light]/[Dark]
 
-[99]{?/}[100]
+[99]/[100]
 ```
 
 The rendered output looks like this:
@@ -712,9 +748,9 @@ You can easily use these icons in your pages.
 Get the `class` of icons you wanted from the [Font Awesome website](https://fontawesome.com/icons?d=gallery).
 
 ```markdown
-Gone camping! {?:}(fas fa-campground): Be back soon.
+Gone camping! :(fas fa-campground): Be back soon.
 
-That is so funny! {?:}(far fa-grin-tears):
+That is so funny! :(far fa-grin-tears):
 ```
 
 The rendered output looks like this:
@@ -753,6 +789,11 @@ The rendered output looks like this:
 
 {{< admonition tip >}}
 This is related to **[an issue for Hugo](https://github.com/gohugoio/hugo/issues/4978)**, which has not been resolved.
+{{< /admonition >}}
+
+{{< admonition note >}}
+Ruby annotation, fraction, and Font Awesome extended syntaxes no longer run inside code blocks, inline code, HTML attributes, `<script>`, `<style>`, `<svg>`, or math markup.
+For backward compatibility, the escape syntax `{{??}X}` still applies inside code blocks until 0.5.0 and will skip code blocks starting in 0.5.0; in ordinary Markdown code blocks, use Hugo's native `{{</*/* name */*/>}}` comment syntax to show shortcodes (note that single-layer shortcode comments do not prevent execution inside shortcodes such as `admonition` that re-render their body).
 {{< /admonition >}}
 
 Another example is:

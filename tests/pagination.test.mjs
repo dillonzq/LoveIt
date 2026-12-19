@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { node, page as pageNode } from './json-ld.mjs';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 const { binary } = await getHugo();
@@ -65,8 +66,9 @@ test('each list page has its own URL and only the first pages link translations'
         const html = read(page + 'index.html');
         checkHead(html, base + page);
         if (!list) {
-          const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
-          assert.equal(schema.url, base + first);
+          // The WebSite is the first page of the home page; this page of the list has its own URL.
+          assert.equal(node(html, 'WebSite').url, base + first);
+          assert.equal(pageNode(html).url, base + page);
         }
       }
       assert.equal(read(first + `p/${count + 1}/index.html`), undefined);

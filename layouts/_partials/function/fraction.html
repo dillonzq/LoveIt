@@ -1,5 +1,6 @@
 {{- /* Fraction */ -}}
 {{- /* [A]/[B] -> <sup>A</sup>/<sub>B</sub> */ -}}
-{{- $REin := `\[(.+?)\]/\[(.+?)\]` -}}
+{{- /* Each side is text on one line, in which a closing tag follows an opening one. */ -}}
+{{- $side := `\[((?:[^\[\]<>\r\n]|<(?:br|img|wbr)[^<>]*>|<[a-z][^<>]*>[^\[\]\r\n]*</[a-z]+>)+)\]` -}}
 {{- $REout := `<sup>$1</sup>/<sub>$2</sub>` -}}
-{{- return replaceRE $REin $REout . -}}
+{{- return replaceRE (printf "%[1]s/%[1]s" $side) $REout . -}}

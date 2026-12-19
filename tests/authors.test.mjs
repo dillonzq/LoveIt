@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { main as schema } from './json-ld.mjs';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 const { binary } = await getHugo();
@@ -20,7 +21,6 @@ const bylineAuthors = html => [...byline(html).matchAll(/<(a|span)\b([^>]*)>(.*?
   name: content.replace(/<svg.*<\/svg>|<img[^>]*>/s, ''),
   tag,
 }));
-const schema = html => JSON.parse(html.match(/<script type="?application\/ld\+json"?>(.*?)<\/script>/s)[1]);
 const authorLinks = html => [...html.matchAll(/<link rel="?author"? href=(?:"([^"]*)"|([^\s>]*))/g)].map(match => match[1] ?? match[2]);
 const fontawesome = html => /fontawesome-free\/css\/all\.min\.css/.test(html);
 

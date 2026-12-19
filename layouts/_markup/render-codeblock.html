@@ -16,9 +16,17 @@
     {{- end -}}
 {{- end -}}
 {{- /* wrap is not a highlighting option, so Hugo keeps it in .Attributes. */ -}}
+{{- $id := "" -}}
+{{- $class := "" -}}
 {{- with .Attributes -}}
     {{- if isset . "wrap" -}}
         {{- $options = merge $options (dict "wrap" .wrap) -}}
     {{- end -}}
+    {{- with .id -}}
+        {{- $id = string . -}}
+    {{- end -}}
+    {{- with .class -}}
+        {{- $class = string . -}}
+    {{- end -}}
 {{- end -}}
-{{- dict "Content" .Inner "Lang" .Type "Options" $options "Page" .Page | partial "plugin/code-block.html" -}}
+{{- dict "Content" .Inner "Lang" .Type "Options" $options "Page" .Page "Id" $id "Class" $class | partial "plugin/code-block.html" -}}
