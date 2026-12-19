@@ -43,7 +43,7 @@ test('opt-in: the analytics scripts wait in a template beside the banner', async
   const outside = html.replace(/<template id="consent-scripts">[\s\S]*?<\/template>/, '');
   assert.doesNotMatch(outside, /googletagmanager|plausible\.io|gtag\(/);
   assert.doesNotMatch(html, /cookieconsent\.min\.(js|css)/, 'no Cookie Consent library');
-  assert.match(html, /"cookieconsent":\{"mode":"opt-in"\}/);
+  assert.match(html, /"cookieconsent":\{"expires":365,"mode":"opt-in"\}/);
   assert.match(html, /<link rel="modulepreload" href="[^"]*\/js\/features\/consent\.[^"]*">/);
 
   const banner = html.match(/<div id="consent"[\s\S]*?<\/div>\s*<\/div>/)?.[0];
@@ -64,6 +64,12 @@ test('opt-in: the texts of the banner can be set', async () => {
   assert.match(html, /<p id="consent-text">Statistics with <b>Google<\/b>\? <a href="https:\/\/example\.org\/privacy\/">Privacy<\/a><\/p>/);
   assert.match(html, /data-consent="denied">No</);
   assert.match(html, /data-consent="granted">Yes</);
+});
+
+test('opt-in: expires can be set, 0 keeps the choice for good', async () => {
+  const { binary } = await getHugo();
+  const html = build(binary, [...optIn, 'expires = 0', ...analytics]);
+  assert.match(html, /"cookieconsent":\{"expires":0,"mode":"opt-in"\}/);
 });
 
 test('opt-in without analytics, or outside production, shows no banner', async () => {

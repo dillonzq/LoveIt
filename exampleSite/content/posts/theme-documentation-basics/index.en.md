@@ -944,6 +944,8 @@ enableEmoji = true
     enable = false
     # {{< version 0.4.5 >}} "notice" or "opt-in", see [Cookie consent](#cookie-consent)
     mode = "notice"
+    # {{< version 0.4.5 >}} opt-in mode: days until the banner asks again, 0 for never
+    expires = 365
     # text strings used for Cookie consent banner
     [params.cookieconsent.content]
       message = ""
@@ -1236,7 +1238,7 @@ With `mode = "opt-in"`, no analytics script under `[params.analytics]` runs befo
 The banner has two buttons that look the same, "Deny" and "Allow", and shows only on pages that load analytics (in production).
 The page renders the analytics scripts into a `<template>`, which the browser does not run, and the theme runs them after "Allow".
 Google Analytics then starts in [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) with analytics only: ad storage, ad user data and ad personalization stay denied.
-The choice is kept in the `localStorage` of the browser.
+The choice is kept in the `localStorage` of the browser, and the banner asks again after `expires` days (365 by default, 0 for never).
 A "Cookie settings" link in the footer, and any other link to `#cookie-settings`, opens the banner again.
 "Deny" deletes the cookies of Google Analytics and Yandex Metrica and reloads the page when the scripts were already running.
 Name the services, what they collect and where the data goes in your privacy page: the theme cannot know that.

@@ -941,6 +941,8 @@ enableEmoji = true
     enable = false
     # {{< version 0.4.5 >}} "notice" 或 "opt-in", 参见 [Cookie 许可](#cookie-consent)
     mode = "notice"
+    # {{< version 0.4.5 >}} opt-in 模式: 多少天后横幅再次询问, 0 表示永不
+    expires = 365
     # 用于 Cookie 许可横幅的文本字符串
     [params.cookieconsent.content]
       message = ""
@@ -1231,7 +1233,7 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 横幅有两个外观相同的按钮 "拒绝" 和 "允许", 只在加载统计脚本的页面 (production 环境) 显示.
 页面把统计脚本放在浏览器不会执行的 `<template>` 中, 读者点击 "允许" 后由主题执行.
 Google Analytics 随后以 [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) 启动, 只用于统计: 广告存储, 广告用户数据和广告个性化保持拒绝.
-选择保存在浏览器的 `localStorage` 中.
+选择保存在浏览器的 `localStorage` 中, 横幅会在 `expires` 天后再次询问 (默认 365, 0 表示永不).
 页脚的 "Cookie 设置" 链接以及其他指向 `#cookie-settings` 的链接可以再次打开横幅.
 "拒绝" 会删除 Google Analytics 和 Yandex Metrica 的 Cookies, 如果脚本已经在运行, 页面会重新加载.
 请在隐私页面中说明这些服务, 它们收集的数据以及数据的去向: 主题无法知道这些.

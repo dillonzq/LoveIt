@@ -6,12 +6,19 @@ const storageKey = 'loveit-consent';
 // The cookies that Google Analytics and Yandex Metrica set on the site.
 const analyticsCookie = /^_(ga|gid|gat|ym)/;
 
-const readChoice = () => {
+// The choice and when it was made, as "granted 1734567890123". A choice older than `expires` days
+// (0: never) counts as none, and the banner asks again.
+const readChoice = expires => {
+    let value;
     try {
-        return localStorage.getItem(storageKey);
+        value = localStorage.getItem(storageKey);
     } catch {
         return null;
     }
+    const [choice, time] = (value || '').split(' ');
+    if (choice !== 'granted' && choice !== 'denied') return null;
+    if (expires > 0 && !(Date.now() - Number(time) < expires * 86400000)) return null;
+    return choice;
 };
 
 const deleteCookies = test => {
@@ -26,7 +33,7 @@ const deleteCookies = test => {
     }
 };
 
-function optIn() {
+function optIn(expires) {
     const banner = document.getElementById('consent');
     const template = document.getElementById('consent-scripts');
     if (!banner || !template) return;
@@ -47,7 +54,7 @@ function optIn() {
 
     const choose = value => {
         try {
-            localStorage.setItem(storageKey, value);
+            localStorage.setItem(storageKey, `${value} ${Date.now()}`);
         } catch {
             // Without storage, the choice holds for this page.
         }
@@ -81,7 +88,7 @@ function optIn() {
     // The choice of the notice mode means nothing here.
     deleteCookies(name => name === 'cookieconsent_status');
 
-    const choice = readChoice();
+    const choice = readChoice(expires);
     if (choice === 'granted') load();
     if (location.hash === '#cookie-settings') {
         show();
@@ -91,9 +98,10 @@ function optIn() {
 }
 
 export default function initConsent(theme) {
-    if (theme.config.cookieconsent.mode === 'opt-in') {
-        optIn();
+    const config = theme.config.cookieconsent;
+    if (config.mode === 'opt-in') {
+        optIn(config.expires);
     } else {
-        cookieconsent.initialise(theme.config.cookieconsent);
+        cookieconsent.initialise(config);
     }
 }

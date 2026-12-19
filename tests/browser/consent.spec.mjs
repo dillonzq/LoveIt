@@ -71,13 +71,30 @@ test('opt-in: analytics load only after Allow, and Deny withdraws the consent', 
   await expect(banner).toBeVisible();
   await expect(banner.getByRole('button', { name: 'Deny' })).toBeFocused();
   await Promise.all([page.waitForEvent('load'), banner.getByRole('button', { name: 'Deny' }).click()]);
-  expect(await page.evaluate(() => [document.cookie, window.loaded, localStorage.getItem('loveit-consent')])).toEqual(['other=1', undefined, 'denied']);
+  expect(await page.evaluate(() => [document.cookie, window.loaded, localStorage.getItem('loveit-consent').split(' ')[0]])).toEqual(['other=1', undefined, 'denied']);
   await expect(banner).toBeHidden();
 });
 
 test('opt-in: a link to #cookie-settings from another page opens the banner', async ({ page }) => {
   await serve(page);
-  await page.addInitScript(() => localStorage.setItem('loveit-consent', 'denied'));
+  await page.addInitScript(() => localStorage.setItem('loveit-consent', `denied ${Date.now()}`));
   await page.goto('https://consent.test/posts/post/#cookie-settings');
   await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeVisible();
+});
+
+test('opt-in: a choice older than expires (365 days) asks again', async ({ page }) => {
+  const loaded = await serve(page);
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('loveit-consent', `granted ${Date.now() - 366 * 86400000}`);
+    }
+  });
+  await page.goto('https://consent.test/posts/post/');
+  await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeVisible();
+  expect(loaded).toEqual([]);
+  await page.evaluate(() => localStorage.setItem('loveit-consent', `granted ${Date.now() - 300 * 86400000}`));
+  await page.reload();
+  await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.loaded?.length)).toBe(2);
 });

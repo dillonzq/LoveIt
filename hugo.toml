@@ -756,6 +756,9 @@
     # "notice": 提示网站使用 Cookies, 统计脚本立即加载
     # "opt-in": 统计脚本只在读者允许后加载
     mode = "notice"
+    # opt-in: days until the banner asks again, 0 for never
+    # opt-in: 多少天后横幅再次询问, 0 表示永不
+    expires = 365
     # text strings used for Cookie consent banner
     # 用于 Cookie 许可横幅的文本字符串
     [params.cookieconsent.content]

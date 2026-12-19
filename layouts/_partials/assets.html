@@ -260,7 +260,12 @@
 {{- $cookieconsent := .Site.Params.cookieconsent | default dict -}}
 {{- if and $cookieconsent.enable (eq $cookieconsent.mode "opt-in") -}}
     {{- with partial "function/consent.html" . -}}
-        {{- $config = dict "mode" "opt-in" | dict "cookieconsent" | merge $config -}}
+        {{- /* Days until the banner asks again; 0 keeps the choice for good. */ -}}
+        {{- $expires := 365 -}}
+        {{- if isset $cookieconsent "expires" -}}
+            {{- $expires = $cookieconsent.expires -}}
+        {{- end -}}
+        {{- $config = dict "mode" "opt-in" "expires" $expires | dict "cookieconsent" | merge $config -}}
     {{- end -}}
 {{- else if $cookieconsent.enable -}}
     {{- $source := $cdn.cookieconsentCSS | default "lib/cookieconsent/cookieconsent.min.css" -}}

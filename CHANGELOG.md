@@ -20,7 +20,8 @@ This file starts at 0.4.0. Older releases are described on the
 - Cookie consent: `params.cookieconsent.mode = "opt-in"` runs the analytics
   scripts only after the reader clicks "Allow" in the theme's own banner, with
   Google Analytics in Consent Mode v2 (analytics only). The choice can be
-  changed with the "Cookie settings" link in the footer, and "Deny" deletes the
+  changed with the "Cookie settings" link in the footer, expires after
+  `params.cookieconsent.expires` days (365 by default), and "Deny" deletes the
   analytics cookies. The default mode `notice` is unchanged.
 
 - Structured data: `seo.schemaType` in front matter sets a non-post page's
