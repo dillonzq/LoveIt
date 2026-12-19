@@ -51,6 +51,19 @@ This file starts at 0.4.0. Older releases are described on the
 - Space before icons, icons in tags with `>` in an attribute, `{?X}` with HTML
   entities, and task lists with `xhtml = true`.
 - Page content is processed once instead of twice with `fontawesomeCSS = "auto"`.
+- Code block styling, highlighting and accessibility, including neutral
+  plain-text colors, green diff insertions, RTL line numbers, smooth folding
+  without a height cap, inline `hl_inline=true` and `typeit` code highlighting,
+  capped home-page code previews, and CSP-friendly default line counters.
+- `code.maxShownLines` now defaults to `50` in templates to match `hugo.toml`
+  and accepts `0` to collapse every block by default; fenced code blocks also
+  forward `id` and non-reserved `class` attributes.
+
+### Removed
+
+- The Sass `$code-type-list` variable; language labels are now mapped in
+  `layouts/_partials/function/code-lang.html`. Override that partial if you
+  added custom labels in `assets/css/_override.scss`.
 
 ## [0.4.4] - 2026-12-16
 
