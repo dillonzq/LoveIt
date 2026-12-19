@@ -265,10 +265,10 @@ code, pre {
       text-wrap: nowrap;
       box-sizing: border-box;
       margin-inline-end: 1rem;
-      color: $code-info-color;
+      color: $code-line-number-color;
 
       [theme=dark] & {
-        color: $code-info-color-dark;
+        color: $code-line-number-color-dark;
       }
     }
   }
@@ -317,8 +317,13 @@ code, pre {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    &.copied code {
-      animation: code-copied-flash 1s both;
+    // Animate only the line content (and inline-highlight code without .cl) so
+    // line numbers rendered on span.line::before stay steady while copying.
+    &.copied {
+      span.cl,
+      code.code-inline {
+        animation: code-copied-flash 1s both;
+      }
     }
   }
 }

@@ -2645,11 +2645,23 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   await pyBlock.getByRole('button', { name: 'Python', exact: true }).click();
   await expect(pyBlock.locator('> .custom-wrapper')).toBeVisible();
 
-  // Dark theme checks for #2, #5, and #8 (WCAG AAA 7:1 on dark .hl).
+  // Line numbers use a dedicated muted color distinct from code text, and stay steady when copying.
+  await jsBlock.getByRole('button', { name: 'Line numbers' }).click();
+  await expect(jsBlock).toHaveClass(/\bcode-line-numbers\b/);
+  const lightLineNumberColor = await jsBlock.locator('span.line').first().evaluate(el => getComputedStyle(el, '::before').color);
+  expect(lightLineNumberColor).toBe('rgb(132, 141, 151)');
+  await jsBlock.evaluate(el => el.classList.add('copied'));
+  await expect(jsBlock.locator('pre code')).toHaveCSS('animation-name', 'none');
+  await expect(jsBlock.locator('span.cl').first()).toHaveCSS('animation-name', 'code-copied-flash');
+  await jsBlock.evaluate(el => el.classList.remove('copied'));
+
+  // Dark theme checks for #2, #5, #8 (WCAG AAA 7:1 on dark .hl), and muted dark line numbers.
   await page.locator('body').evaluate(el => el.setAttribute('theme', 'dark'));
   await expect(plainBlock.locator('pre code')).toHaveCSS('color', 'rgb(176, 185, 198)');
   await expect(inlineShortcode).toHaveCSS('color', 'rgb(176, 185, 198)');
   await expect(diffBlock.locator('.gi')).toHaveCSS('color', 'rgb(144, 201, 116)');
+  const darkLineNumberColor = await jsBlock.locator('span.line').first().evaluate(el => getComputedStyle(el, '::before').color);
+  expect(darkLineNumberColor).toBe('rgb(110, 118, 129)');
 
   // #11: RTL line numbers keep a logical inline-end margin and end alignment between the number and code.
   await page.goto('/fuse/blog/ar/code-site/');
