@@ -39,15 +39,15 @@ This file starts at 0.4.0. Older releases are described on the
   attributes, scripts, styles, SVG, comments or math, and the first three also
   skip code. `{?X}` still works in code until 0.5.0.
 - `:(...):` needs a hyphenated class name, such as `fa-rocket`.
-- Checkbox icons replace only those of task lists, not of forms or tables.
+- Checkbox icons replace only those of lists outside forms, as in task lists.
 
 ### Fixed
 
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in
   `width` and `height`.
 - Empty boxes of maps and charts in the summaries on the home page.
-- Ruby and fractions swallowing earlier brackets on the line or breaking HTML
-  tags.
+- Ruby and fractions swallowing earlier brackets on the line, breaking HTML tags
+  or cutting nested parentheses.
 - Space before icons, icons in tags with `>` in an attribute, `{?X}` with HTML
   entities, and task lists with `xhtml = true`.
 - Page content is processed once instead of twice with `fontawesomeCSS = "auto"`.

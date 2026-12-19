@@ -1,23 +1,6 @@
 {{- /* Fraction */ -}}
 {{- /* [A]/[B] -> <sup>A</sup>/<sub>B</sub> */ -}}
-{{- $content := string . -}}
-{{- if strings.Contains $content "]/[" -}}
-    {{- $attrs := `(?:\s(?:[^"'<>]|"[^"]*"|'[^']*')*)?` -}}
-    {{- $void := `<(?:img|br|wbr)(?:\s(?:[^"'<>]|"[^"]*"|'[^']*')*)?/?>` -}}
-    {{- $inlineNames := slice "em" "strong" "b" "i" "u" "s" "del" "ins" "mark" "sup" "sub" "small" "kbd" "code" "span" "a" "abbr" -}}
-    {{- $nestNames := slice "em" "strong" "b" "i" "del" "s" "ins" "mark" "sup" "sub" "span" "a" "abbr" -}}
-    {{- $l1 := slice -}}
-    {{- range $inlineNames -}}
-        {{- $l1 = $l1 | append (printf `<%s%s>[^\[\]<>\r\n]*</%s\s*>` . $attrs .) -}}
-    {{- end -}}
-    {{- $inner := printf `(?:[^\[\]<>\r\n]|%s|%s)*` (delimit $l1 "|") $void -}}
-    {{- $l2 := slice -}}
-    {{- range $nestNames -}}
-        {{- $l2 = $l2 | append (printf `<%s%s>%s</%s\s*>` . $attrs $inner .) -}}
-    {{- end -}}
-    {{- $atom := printf `(?:[^\[\]<>\r\n]|%s|%s|%s)` (delimit $l1 "|") (delimit $l2 "|") $void -}}
-    {{- $REin := printf `(?i)\[(%s+)\]/\[(%s+)\]` $atom $atom -}}
-    {{- $REout := `<sup>${1}</sup>/<sub>${2}</sub>` -}}
-    {{- $content = replaceRE $REin $REout $content -}}
-{{- end -}}
-{{- return $content -}}
+{{- /* Each side is text on one line, in which a closing tag follows an opening one. */ -}}
+{{- $side := `\[((?:[^\[\]<>\r\n]|<(?:br|img|wbr)[^<>]*>|<[a-z][^<>]*>[^\[\]\r\n]*</[a-z]+>)+)\]` -}}
+{{- $REout := `<sup>$1</sup>/<sub>$2</sub>` -}}
+{{- return replaceRE (printf "%[1]s/%[1]s" $side) $REout . -}}

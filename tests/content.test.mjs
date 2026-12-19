@@ -90,7 +90,7 @@ test('code, attributes, scripts, comments, SVG and math are kept as they are', (
     // Escapes keep working in code until 0.5.0.
     '`[a]{?^}(b)`',
   ].join('\n\n'));
-  includes(content, [...kept, `<code>${syntax}</code>`, '\\text{[a]/[b]}</annotation>', '<code>[a]^(b)</code>']);
+  includes(content, [...kept, `<code>${syntax}</code>`, '\\text{[a]/&#91;b]}</annotation>', '<code>[a]^(b)</code>']);
   assert.equal(content.split(syntax).length, 8);
   assert.doesNotMatch(content, /<ruby>|<sup>|<i\b/);
 });
