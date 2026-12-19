@@ -4,9 +4,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { main as schema, node } from './json-ld.mjs';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
-const schema = html => JSON.parse(html.match(/<script type="?application\/ld\+json"?>(.*?)<\/script>/s)[1]);
 const authorLinks = html => [...html.matchAll(/<link rel="?author"? href=(?:"([^"]*)"|([^\s>]*))/g)].map(match => match[1] ?? match[2]);
 const bylineLink = html => html.match(/<a href=(?:"([^"]*)"|([^\s>]*))[^>]*class="?author"?/).slice(1).find(Boolean);
 const footerLink = html => html.match(/<span class="?author"? itemprop="?copyrightHolder"?>&nbsp;<a href=(?:"([^"]*)"|([^\s>]*))/).slice(1).find(Boolean);
@@ -145,8 +145,7 @@ test('the site author is one Person in the structured data and the author link',
       // The same Person, with the same @id, in every language.
       for (const prefix of ['', 'de/']) {
         const home = read(`${prefix}index.html`);
-        assert.equal(schema(home)['@type'], 'WebSite', label(`${prefix}home`));
-        assert.deepEqual(schema(home).author, person, label(`${prefix}home`));
+        assert.deepEqual(node(home, 'WebSite').author, person, label(`${prefix}home`));
         assert.deepEqual(authorLinks(home), link ? [link] : [], label(`${prefix}home`));
         assert.equal(footerLink(home), href(prefix), label(`${prefix}home footer`));
         for (const name of own) {

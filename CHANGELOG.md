@@ -15,6 +15,13 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+### Added
+
+- Structured data: `seo.schemaType` in front matter sets a non-post page's
+  schema.org type (such as `ProfilePage`), `seo.schema` adds custom nodes to
+  any page's `@graph`, and `params.author.alternateName` (and
+  `params.authors.<key>`) sets an author's alternate name, such as a nickname.
+
 ### Changed
 
 - Upgrade Mapbox GL JS to 3.37.1, with the `light-v11` and `dark-v11` styles by
@@ -23,6 +30,11 @@ This file starts at 0.4.0. Older releases are described on the
   your copy of `_partials/assets.html`.
 - The `mapbox` shortcode warns without an access token, `lng` or `lat`, which
   fails builds with `--panicOnWarning`.
+- Structured data: every page except 404 now emits one linked JSON-LD `@graph`
+  (including breadcrumbs, list `ItemList`, and Markdown links when enabled).
+  Without `seo.publisher`, a post's publisher defaults to its first author
+  instead of a generated `Organization`. Overrides of `head/seo.html` and tools
+  that read JSON-LD as a single object need an update.
 
 ### Fixed
 
