@@ -939,11 +939,17 @@ enableEmoji = true
   # {{< version 0.2.7 >}} Cookie 许可配置
   [params.cookieconsent]
     enable = false
+    # {{< version 0.4.5 >}} "notice" 或 "opt-in", 参见 [Cookie 许可](#cookie-consent)
+    mode = "notice"
     # 用于 Cookie 许可横幅的文本字符串
     [params.cookieconsent.content]
       message = ""
       dismiss = ""
       link = ""
+      # {{< version 0.4.5 >}} opt-in 模式: 两个按钮的文本, 以及链接的 URL (例如隐私页面)
+      allow = ""
+      deny = ""
+      href = ""
 
   # {{< version 0.4.3 changed >}} 第三方库文件的 CDN 设置
   [params.cdn]
@@ -1201,6 +1207,34 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 评论跟随网站的主题, 切换主题时也会立即切换.
 `locale` 为空时, Remark42 使用页面的语言, 不支持该语言时使用英语.
 地址不是服务器的 http(s) 地址 (或带有用户名, 查询参数或片段) 时, 构建时会输出警告, 页面不显示评论.
+{{< /admonition >}}
+
+#### Cookie 许可 {#cookie-consent}
+
+{{< admonition tip "在统计脚本加载前征求同意" >}}
+{{< version 0.4.5 >}}
+
+默认情况下 (`mode = "notice"`), Cookie 许可横幅只提示读者网站使用 Cookies, 统计脚本会立即加载.
+使用 `mode = "opt-in"` 时, `[params.analytics]` 下的统计脚本在读者点击 "允许" 之前都不会运行:
+
+```toml
+[params.cookieconsent]
+  enable = true
+  mode = "opt-in"
+  [params.cookieconsent.content]
+    # 默认文本会列出服务名称, 例如 "本网站可以使用 Google Analytics 统计访问量吗? ..."
+    message = ""
+    # 文本后的链接, 设置 href 后显示
+    href = "/privacy/"
+```
+
+横幅有两个外观相同的按钮 "拒绝" 和 "允许", 只在加载统计脚本的页面 (production 环境) 显示.
+页面把统计脚本放在浏览器不会执行的 `<template>` 中, 读者点击 "允许" 后由主题执行.
+Google Analytics 随后以 [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) 启动, 只用于统计: 广告存储, 广告用户数据和广告个性化保持拒绝.
+选择保存在浏览器的 `localStorage` 中.
+页脚的 "Cookie 设置" 链接以及其他指向 `#cookie-settings` 的链接可以再次打开横幅.
+"拒绝" 会删除 Google Analytics 和 Yandex Metrica 的 Cookies, 如果脚本已经在运行, 页面会重新加载.
+请在隐私页面中说明这些服务, 它们收集的数据以及数据的去向: 主题无法知道这些.
 {{< /admonition >}}
 
 #### CDN 和社交链接 {#cdn-and-social}
@@ -1917,6 +1951,7 @@ Hello, LoveIt!
 ```
 
 运行 `hugo`，在生成的文章 HTML 中搜索 `gtag/js?id=G-`，核对后面的 ID。
+使用 Cookie 许可的 [opt-in 模式](#cookie-consent) 时，在横幅中点击 "允许" 之前不会发送任何数据。
 GA4 的流量数据在 Google Analytics 中查看。`params.analytics.enable` 另有用途，它在设置了 `params.analytics.goatCounter.code` 时控制文章底部的计数器。
 
 ### 分享图或 Bluesky 按钮缺失、PDF 打不开 {#sharing-and-files}

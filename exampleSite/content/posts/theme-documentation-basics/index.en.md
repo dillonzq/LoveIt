@@ -942,11 +942,17 @@ enableEmoji = true
   # {{< version 0.2.7 >}} Cookie consent config
   [params.cookieconsent]
     enable = false
+    # {{< version 0.4.5 >}} "notice" or "opt-in", see [Cookie consent](#cookie-consent)
+    mode = "notice"
     # text strings used for Cookie consent banner
     [params.cookieconsent.content]
       message = ""
       dismiss = ""
       link = ""
+      # {{< version 0.4.5 >}} opt-in mode: the two buttons, and the URL of the link (such as the privacy page)
+      allow = ""
+      deny = ""
+      href = ""
 
   # {{< version 0.4.3 changed >}} CDN config for third-party library files
   [params.cdn]
@@ -1206,6 +1212,34 @@ Remark42 keeps the comments of a page by its permalink, so each translation of a
 The comments follow the theme of the site, also when it switches.
 With `locale` empty, Remark42 uses the language of the page, and English if it does not support that language.
 A URL that is not the http(s) URL of a server (with no user, query or fragment) prints a build warning and no comments are shown.
+{{< /admonition >}}
+
+#### Cookie consent {#cookie-consent}
+
+{{< admonition tip "Ask before analytics load" >}}
+{{< version 0.4.5 >}}
+
+By default (`mode = "notice"`), the cookie consent banner only tells the reader that the site uses cookies, and the analytics scripts load at once.
+With `mode = "opt-in"`, no analytics script under `[params.analytics]` runs before the reader clicks "Allow":
+
+```toml
+[params.cookieconsent]
+  enable = true
+  mode = "opt-in"
+  [params.cookieconsent.content]
+    # the default text names the services, such as "May this site use Google Analytics to count visits? ..."
+    message = ""
+    # the link after the text, shown when href is set
+    href = "/privacy/"
+```
+
+The banner has two buttons that look the same, "Deny" and "Allow", and shows only on pages that load analytics (in production).
+The page renders the analytics scripts into a `<template>`, which the browser does not run, and the theme runs them after "Allow".
+Google Analytics then starts in [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) with analytics only: ad storage, ad user data and ad personalization stay denied.
+The choice is kept in the `localStorage` of the browser.
+A "Cookie settings" link in the footer, and any other link to `#cookie-settings`, opens the banner again.
+"Deny" deletes the cookies of Google Analytics and Yandex Metrica and reloads the page when the scripts were already running.
+Name the services, what they collect and where the data goes in your privacy page: the theme cannot know that.
 {{< /admonition >}}
 
 #### CDN and social links {#cdn-and-social}
@@ -1929,6 +1963,7 @@ For Google Analytics 4 (GA4), use your measurement ID in `hugo.toml`:
 ```
 
 Run `hugo` and search the generated post HTML for `gtag/js?id=G-` followed by your ID.
+With the [opt-in mode](#cookie-consent) of the cookie consent, nothing is sent before you click "Allow" in the banner.
 GA4 reports traffic in Google Analytics. The separate `params.analytics.enable` switch controls the post footer counter when `params.analytics.goatCounter.code` is set.
 
 ### Missing share image, Bluesky button or PDF {#sharing-and-files}

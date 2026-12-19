@@ -155,6 +155,18 @@ other = "Essere d'accordo"
 [cookieconsentLink]
 other = "Per saperne di più"
 
+[cookieconsentOptIn]
+other = "Questo sito può usare {{ .Services }} per contare le visite? Non viene caricato nulla senza il tuo consenso, e puoi cambiare la tua scelta in qualsiasi momento da «Impostazioni cookie» in fondo alla pagina."
+
+[cookieconsentAllow]
+other = "Consenti"
+
+[cookieconsentDeny]
+other = "Rifiuta"
+
+[cookieconsentSettings]
+other = "Impostazioni cookie"
+
 [zoomIn]
 other = "Ingrandisci"
 

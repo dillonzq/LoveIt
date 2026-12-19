@@ -155,6 +155,18 @@ other = "Mengerti!"
 [cookieconsentLink]
 other = "Pelajari lebih lanjut"
 
+[cookieconsentOptIn]
+other = "Bolehkah situs ini menggunakan {{ .Services }} untuk menghitung kunjungan? Tidak ada yang dimuat kecuali Anda mengizinkannya, dan Anda dapat mengubah pilihan kapan saja melalui “Pengaturan cookie” di bagian bawah halaman."
+
+[cookieconsentAllow]
+other = "Izinkan"
+
+[cookieconsentDeny]
+other = "Tolak"
+
+[cookieconsentSettings]
+other = "Pengaturan cookie"
+
 [zoomIn]
 other = "Perbesar"
 

@@ -155,6 +155,18 @@ other = "Zustimmen"
 [cookieconsentLink]
 other = "Erfahren Sie mehr"
 
+[cookieconsentOptIn]
+other = "Darf diese Website {{ .Services }} nutzen, um Besuche zu zählen? Ohne Ihre Zustimmung wird nichts geladen, und Sie können Ihre Wahl jederzeit unter „Cookie-Einstellungen“ unten auf der Seite ändern."
+
+[cookieconsentAllow]
+other = "Erlauben"
+
+[cookieconsentDeny]
+other = "Ablehnen"
+
+[cookieconsentSettings]
+other = "Cookie-Einstellungen"
+
 [zoomIn]
 other = "Vergrößern"
 

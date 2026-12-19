@@ -155,6 +155,18 @@ other = "알겠습니다"
 [cookieconsentLink]
 other = "더 보기"
 
+[cookieconsentOptIn]
+other = "이 사이트에서 방문 수를 세기 위해 {{ .Services }}을(를) 사용해도 될까요? 허용하지 않으면 아무것도 불러오지 않으며, 페이지 하단의 “쿠키 설정”에서 언제든지 선택을 바꿀 수 있습니다."
+
+[cookieconsentAllow]
+other = "허용"
+
+[cookieconsentDeny]
+other = "거부"
+
+[cookieconsentSettings]
+other = "쿠키 설정"
+
 [zoomIn]
 other = "확대"
 

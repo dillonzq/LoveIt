@@ -155,6 +155,18 @@ other = "Согласен"
 [cookieconsentLink]
 other = "Учить больше"
 
+[cookieconsentOptIn]
+other = "Можно ли этому сайту использовать {{ .Services }} для подсчёта посещений? Без вашего согласия ничего не загружается, а изменить свой выбор можно в любой момент в «Настройках cookie» внизу страницы."
+
+[cookieconsentAllow]
+other = "Разрешить"
+
+[cookieconsentDeny]
+other = "Отклонить"
+
+[cookieconsentSettings]
+other = "Настройки cookie"
+
 [zoomIn]
 other = "Увеличить"
 

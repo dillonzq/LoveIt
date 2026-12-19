@@ -751,12 +751,22 @@
   # Cookie 许可配置
   [params.cookieconsent]
     enable = false
+    # "notice": a notice that the site uses cookies, analytics load at once
+    # "opt-in": analytics load only after the reader allows them
+    # "notice": 提示网站使用 Cookies, 统计脚本立即加载
+    # "opt-in": 统计脚本只在读者允许后加载
+    mode = "notice"
     # text strings used for Cookie consent banner
     # 用于 Cookie 许可横幅的文本字符串
     [params.cookieconsent.content]
       message = ""
       dismiss = ""
       link = ""
+      # opt-in: the two buttons, and the URL of the link (such as the privacy page)
+      # opt-in: 两个按钮的文本, 以及链接的 URL (例如隐私页面)
+      allow = ""
+      deny = ""
+      href = ""
 
   # CDN config for third-party library files
   # 第三方库文件的 CDN 设置

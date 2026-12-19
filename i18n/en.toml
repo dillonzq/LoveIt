@@ -154,6 +154,18 @@ other = "Got it!"
 [cookieconsentLink]
 other = "Learn more"
 
+[cookieconsentOptIn]
+other = "May this site use {{ .Services }} to count visits? Nothing is loaded unless you allow it, and you can change your choice at any time under “Cookie settings” at the bottom of the page."
+
+[cookieconsentAllow]
+other = "Allow"
+
+[cookieconsentDeny]
+other = "Deny"
+
+[cookieconsentSettings]
+other = "Cookie settings"
+
 [zoomIn]
 other = "Zoom in"
 

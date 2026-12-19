@@ -1,0 +1,30 @@
+{{- /*
+    The analytics services of a page that wait for the consent of the reader:
+    their names, in the order of plugin/analytics.html, when
+    params.cookieconsent is enabled with mode = "opt-in" and the page loads
+    analytics (only in production). Otherwise an empty slice, and the
+    analytics scripts load as before.
+*/ -}}
+{{- $services := slice -}}
+{{- $consent := .Site.Params.cookieconsent | default dict -}}
+{{- if and $consent.enable (eq $consent.mode "opt-in") -}}
+    {{- $analytics := .Scratch.Get "analytics" | default dict -}}
+    {{- with $analytics.google.id | default site.Config.Services.GoogleAnalytics.ID -}}
+        {{- if not (strings.HasPrefix (lower .) "ua-") -}}
+            {{- $services = $services | append "Google Analytics" -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with $analytics.fathom.id -}}
+        {{- $services = $services | append "Fathom Analytics" -}}
+    {{- end -}}
+    {{- with $analytics.plausible.dataDomain -}}
+        {{- $services = $services | append "Plausible Analytics" -}}
+    {{- end -}}
+    {{- with $analytics.yandexMetrica.id -}}
+        {{- $services = $services | append "Yandex Metrica" -}}
+    {{- end -}}
+    {{- with $analytics.goatCounter.code -}}
+        {{- $services = $services | append "GoatCounter" -}}
+    {{- end -}}
+{{- end -}}
+{{- return $services -}}

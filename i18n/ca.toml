@@ -155,6 +155,18 @@ other = "Entenc!"
 [cookieconsentLink]
 other = "Més informació"
 
+[cookieconsentOptIn]
+other = "Aquest lloc pot fer servir {{ .Services }} per comptar les visites? No es carrega res si no ho permets, i pots canviar la teva elecció en qualsevol moment a «Configuració de galetes», al peu de la pàgina."
+
+[cookieconsentAllow]
+other = "Permetre"
+
+[cookieconsentDeny]
+other = "Rebutjar"
+
+[cookieconsentSettings]
+other = "Configuració de galetes"
+
 [zoomIn]
 other = "Amplia"
 

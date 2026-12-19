@@ -155,6 +155,18 @@ other = "De acord"
 [cookieconsentLink]
 other = "Aflați mai multe"
 
+[cookieconsentOptIn]
+other = "Poate acest site să folosească {{ .Services }} pentru a număra vizitele? Nu se încarcă nimic fără acordul tău și îți poți schimba oricând alegerea din „Setări cookie” din partea de jos a paginii."
+
+[cookieconsentAllow]
+other = "Permite"
+
+[cookieconsentDeny]
+other = "Refuză"
+
+[cookieconsentSettings]
+other = "Setări cookie"
+
 [zoomIn]
 other = "Mărește"
 

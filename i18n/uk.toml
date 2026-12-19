@@ -155,6 +155,18 @@ other = "Зрозуміло!"
 [cookieconsentLink]
 other = "Дізнатися більше"
 
+[cookieconsentOptIn]
+other = "Чи може цей сайт використовувати {{ .Services }} для підрахунку відвідувань? Без вашої згоди нічого не завантажується, а змінити свій вибір можна будь-коли в «Налаштуваннях cookie» внизу сторінки."
+
+[cookieconsentAllow]
+other = "Дозволити"
+
+[cookieconsentDeny]
+other = "Відхилити"
+
+[cookieconsentSettings]
+other = "Налаштування cookie"
+
 [zoomIn]
 other = "Збільшити"
 

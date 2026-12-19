@@ -155,6 +155,18 @@ other = "حسنًا"
 [cookieconsentLink]
 other = "معرفة المزيد"
 
+[cookieconsentOptIn]
+other = "هل يمكن لهذا الموقع استخدام {{ .Services }} لإحصاء الزيارات؟ لا يُحمَّل شيء إلا إذا سمحت بذلك، ويمكنك تغيير اختيارك في أي وقت من خلال «إعدادات ملفات تعريف الارتباط» أسفل الصفحة."
+
+[cookieconsentAllow]
+other = "السماح"
+
+[cookieconsentDeny]
+other = "الرفض"
+
+[cookieconsentSettings]
+other = "إعدادات ملفات تعريف الارتباط"
+
 [zoomIn]
 other = "تكبير"
 

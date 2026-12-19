@@ -1,0 +1,32 @@
+{{- /*
+    The analytics scripts of a page (plugin/analytics.html), as they are or,
+    in the opt-in mode of params.cookieconsent, in a template that the browser
+    does not run, with the consent banner. assets/js/features/consent.js runs
+    the scripts once the reader allows them.
+    Input: dict "Page" the page, "Scripts" the output of plugin/analytics.html.
+*/ -}}
+{{- $page := .Page -}}
+{{- $services := partial "function/consent.html" $page -}}
+{{- if not $services -}}
+    {{- .Scripts -}}
+{{- else -}}
+    {{- $content := site.Params.cookieconsent.content | default dict -}}
+    <template id="consent-scripts">{{ .Scripts }}</template>
+    <div id="consent" class="consent" role="dialog" aria-label="{{ T "cookieconsentSettings" }}" aria-describedby="consent-text" hidden>
+        <p id="consent-text">
+            {{- with $content.message -}}
+                {{- safeHTML . -}}
+            {{- else -}}
+                {{- T "cookieconsentOptIn" (dict "Services" (delimit $services ", ")) -}}
+            {{- end -}}
+            {{- with $content.href -}}
+                {{- " " -}}<a href="{{ partial "function/rel-url.html" . }}">{{ $content.link | default (T "cookieconsentLink") }}</a>
+            {{- end -}}
+        </p>
+        {{- /* Both choices look the same: rejecting must be as easy as accepting. */}}
+        <div class="consent-buttons">
+            <button type="button" class="consent-button" data-consent="denied">{{ $content.deny | default (T "cookieconsentDeny") }}</button>
+            <button type="button" class="consent-button" data-consent="granted">{{ $content.allow | default (T "cookieconsentAllow") }}</button>
+        </div>
+    </div>
+{{- end -}}

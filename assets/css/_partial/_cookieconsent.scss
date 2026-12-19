@@ -15,3 +15,77 @@
     }
   }
 }
+
+// The banner of the opt-in mode (layouts/_partials/plugin/consent.html)
+.consent {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 200;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem 1.2rem;
+  border: 1px solid $global-border-color;
+  border-radius: 8px;
+  font-size: .875rem;
+  line-height: 1.5;
+  color: $global-font-color;
+  background: $global-background-color;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .15);
+
+  [theme=dark] & {
+    border-color: $global-border-color-dark;
+    color: $global-font-color-dark;
+    background: $global-background-color-dark;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  p {
+    margin: 0 0 .6rem;
+  }
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+}
+
+// Both choices look the same: rejecting must be as easy as accepting.
+.consent-buttons {
+  display: flex;
+  gap: .6rem;
+  justify-content: flex-end;
+}
+
+.consent-button {
+  flex: 0 1 8rem;
+  padding: .45rem 1rem;
+  border: 1px solid $global-font-color;
+  border-radius: 4px;
+  font: inherit;
+  color: $global-font-color;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: $global-background-color;
+    background: $global-font-color;
+  }
+
+  [theme=dark] & {
+    border-color: $global-font-color-dark;
+    color: $global-font-color-dark;
+
+    &:hover,
+    &:focus-visible {
+      color: $global-background-color-dark;
+      background: $global-font-color-dark;
+    }
+  }
+}

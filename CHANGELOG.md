@@ -17,6 +17,12 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Added
 
+- Cookie consent: `params.cookieconsent.mode = "opt-in"` runs the analytics
+  scripts only after the reader clicks "Allow" in the theme's own banner, with
+  Google Analytics in Consent Mode v2 (analytics only). The choice can be
+  changed with the "Cookie settings" link in the footer, and "Deny" deletes the
+  analytics cookies. The default mode `notice` is unchanged.
+
 - Structured data: `seo.schemaType` in front matter sets a non-post page's
   schema.org type (such as `ProfilePage`), `seo.schema` adds custom nodes to
   any page's `@graph`, and `params.author.alternateName` (and

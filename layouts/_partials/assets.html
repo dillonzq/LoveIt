@@ -255,7 +255,14 @@
 {{- end -}}
 
 {{- /* Cookie Consent */ -}}
-{{- if .Site.Params.cookieconsent | and .Site.Params.cookieconsent.enable -}}
+{{- /* In the opt-in mode, the theme shows its own banner (plugin/consent.html) where the page */ -}}
+{{- /* loads analytics, and the Cookie Consent library is not needed. */ -}}
+{{- $cookieconsent := .Site.Params.cookieconsent | default dict -}}
+{{- if and $cookieconsent.enable (eq $cookieconsent.mode "opt-in") -}}
+    {{- with partial "function/consent.html" . -}}
+        {{- $config = dict "mode" "opt-in" | dict "cookieconsent" | merge $config -}}
+    {{- end -}}
+{{- else if $cookieconsent.enable -}}
     {{- $source := $cdn.cookieconsentCSS | default "lib/cookieconsent/cookieconsent.min.css" -}}
     {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
     {{- $source := $cdn.cookieconsentJS | default "lib/cookieconsent/cookieconsent.min.js" -}}
@@ -313,4 +320,4 @@
     {{- partial "plugin/script.html" . -}}
 {{- end -}}
 
-{{- partial "plugin/analytics.html" . -}}
+{{- dict "Page" . "Scripts" (partial "plugin/analytics.html" .) | partial "plugin/consent.html" -}}

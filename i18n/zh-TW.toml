@@ -155,6 +155,18 @@ other = "同意"
 [cookieconsentLink]
 other = "了解更多"
 
+[cookieconsentOptIn]
+other = "本網站可以使用 {{ .Services }} 統計造訪次數嗎? 只有在您允許後才會載入, 您可以隨時在頁面底部的 「Cookie 設定」 中變更您的選擇."
+
+[cookieconsentAllow]
+other = "允許"
+
+[cookieconsentDeny]
+other = "拒絕"
+
+[cookieconsentSettings]
+other = "Cookie 設定"
+
 [zoomIn]
 other = "放大"
 

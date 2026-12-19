@@ -155,6 +155,18 @@ other = "समझ गया!"
 [cookieconsentLink]
 other = "और अधिक जानें"
 
+[cookieconsentOptIn]
+other = "क्या यह साइट विज़िट गिनने के लिए {{ .Services }} का उपयोग कर सकती है? आपकी अनुमति के बिना कुछ भी लोड नहीं होता, और आप पेज के नीचे “कुकी सेटिंग्स” में कभी भी अपनी पसंद बदल सकते हैं।"
+
+[cookieconsentAllow]
+other = "अनुमति दें"
+
+[cookieconsentDeny]
+other = "अस्वीकार करें"
+
+[cookieconsentSettings]
+other = "कुकी सेटिंग्स"
+
 [zoomIn]
 other = "ज़ूम इन करें"
 

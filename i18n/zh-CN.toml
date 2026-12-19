@@ -155,6 +155,18 @@ other = "同意"
 [cookieconsentLink]
 other = "了解更多"
 
+[cookieconsentOptIn]
+other = "本网站可以使用 {{ .Services }} 统计访问量吗? 只有在您允许后才会加载, 您可以随时在页面底部的 “Cookie 设置” 中更改您的选择."
+
+[cookieconsentAllow]
+other = "允许"
+
+[cookieconsentDeny]
+other = "拒绝"
+
+[cookieconsentSettings]
+other = "Cookie 设置"
+
 [zoomIn]
 other = "放大"
 
