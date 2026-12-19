@@ -17,6 +17,8 @@ const files = {
     'baseURL = "https://example.org/"',
     `themesDir = ${JSON.stringify(path.dirname(path.resolve(root)))}`,
     `theme = ${JSON.stringify(path.basename(path.resolve(root)))}`,
+    '[markup.goldmark.renderer]',
+    'unsafe = true',
   ].join('\n'),
   'content/posts/features.md': [
     '---',
@@ -77,6 +79,15 @@ const files = {
     '```bash {.open .code-wrap .featured}',
     'echo collapsed',
     '```',
+    '',
+    '<!--more-->',
+  ].join('\n'),
+  'content/posts/manual-pre-summary.md': [
+    '---',
+    'title: Manual pre summary',
+    '---',
+    '',
+    `<pre title="Use tabindex='0' for focus" tabindex="0">manual summary</pre>`,
     '',
     '<!--more-->',
   ].join('\n'),
@@ -143,9 +154,11 @@ test('maxShownLines defaults to 50, accepts 0, filters reserved state classes, a
   assert.ok(!zeroBlock.includes('code-wrap'), 'author {.code-wrap} must not bypass wrap state');
   assert.ok(zeroBlock.includes('featured'), 'non-reserved author classes are preserved');
 
-  // Home page summary strips tabindex="0" from <pre> inside clipped previews.
+  // Home page summary strips tabindex="0" from <pre> inside clipped previews
+  // without altering quoted attribute text such as title="Use tabindex='0' for focus".
   const homeHtml = readFileSync(path.join(directory, 'public/index.html'), 'utf8');
-  assert.doesNotMatch(homeHtml, /<pre\b[^>]*tabindex=/);
+  assert.doesNotMatch(homeHtml, /<pre\b(?:[^>"']|"[^"]*"|'[^']*')*\s+tabindex\s*=/i);
+  assert.match(homeHtml, /<pre title="Use tabindex='0' for focus">manual summary<\/pre>/);
 });
 
 test('custom markup.highlight.wrapperClass builds cleanly and keeps Chroma classes', () => {
