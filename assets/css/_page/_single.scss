@@ -266,14 +266,6 @@
           }
         }
       }
-
-      &::-webkit-scrollbar {
-        background-color: $table-background-color;
-
-        [theme=dark] & {
-          background-color: $table-background-color-dark;
-        }
-      }
     }
 
     table {
