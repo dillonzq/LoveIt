@@ -40,6 +40,10 @@ This file starts at 0.4.0. Older releases are described on the
   skip code. `{?X}` still works in code until 0.5.0.
 - `:(...):` needs a hyphenated class name, such as `fa-rocket`.
 - Checkbox icons replace only those of lists outside forms, as in task lists.
+- Scrollbars look the same everywhere in the theme, Firefox included, and follow
+  the light and dark themes. `$scrollbar-color` and `$scrollbar-hover-color` now
+  apply to the light theme only: set `$scrollbar-color-dark` and
+  `$scrollbar-hover-color-dark` too.
 
 ### Fixed
 

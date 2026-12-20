@@ -1,9 +1,13 @@
 // Scrollbars, form controls and other parts that the browser draws follow the theme too.
 :root {
   color-scheme: light;
+  --scrollbar-color: #{$scrollbar-color};
+  --scrollbar-hover-color: #{$scrollbar-hover-color};
 
   &:has(> body[theme=dark]) {
     color-scheme: dark;
+    --scrollbar-color: #{$scrollbar-color-dark};
+    --scrollbar-hover-color: #{$scrollbar-hover-color-dark};
   }
 }
 
@@ -34,17 +38,38 @@ html {
   }
 }
 
-/* scrollbar, only support webkit */
+// Chromium and Safari. Setting scrollbar-color or scrollbar-width there would turn these rules
+// off, along with those of APlayer, Waline and Twikoo.
 ::-webkit-scrollbar {
   width: .5rem;
   height: .5rem;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: $scrollbar-color;
+  background-color: var(--scrollbar-color);
 
   &:hover {
-    background-color: $scrollbar-hover-color;
+    background-color: var(--scrollbar-hover-color);
+  }
+}
+
+// Comments and APlayer keep the shape of their own scrollbars.
+:where(:not(#comments *, .aplayer *))::-webkit-scrollbar-thumb {
+  border-radius: .25rem;
+}
+
+// Firefox. Comments and APlayer keep the scrollbars of the browser.
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-color: var(--scrollbar-color) transparent;
+  }
+
+  :where(#comments, .aplayer) {
+    scrollbar-color: auto;
+  }
+
+  :where(:not(#comments *, .aplayer *)) {
+    scrollbar-width: thin;
   }
 }
 
@@ -60,7 +85,6 @@ body {
   background-color: $global-background-color;
   color: $global-font-color;
   @include overflow-wrap(break-word);
-  scrollbar-color: auto;
 
   &[theme=dark] {
     color: $global-font-color-dark;
