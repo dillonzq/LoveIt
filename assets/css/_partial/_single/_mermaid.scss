@@ -8,7 +8,7 @@
   --pele-line: #{$global-font-secondary-color};
   --pele-surface: #{$table-thead-color};
   --pele-surface-alt: #{$header-background-color};
-  --pele-border: #a9a9b3;
+  --pele-border: #{$scrollbar-hover-color};
   --pele-accent: #{$single-link-color};
   --pele-font-mono: var(--code-font-family);
 }
@@ -20,6 +20,6 @@
   --pele-line: #{$global-font-secondary-color-dark};
   --pele-surface: #{$search-background-color-dark};
   --pele-surface-alt: #{$header-background-color-dark};
-  --pele-border: #87878d;
+  --pele-border: #{$scrollbar-hover-color-dark};
   --pele-accent: #{$single-link-color-dark};
 }

@@ -38,8 +38,7 @@ html {
   }
 }
 
-// Chromium and Safari. Setting scrollbar-color or scrollbar-width there would turn these rules
-// off, along with those of APlayer, Waline and Twikoo.
+// Chromium and Safari. Setting scrollbar-color or scrollbar-width there would turn these rules off.
 ::-webkit-scrollbar {
   width: .5rem;
   height: .5rem;
@@ -47,28 +46,22 @@ html {
 
 ::-webkit-scrollbar-thumb {
   background-color: var(--scrollbar-color);
+  border-radius: .25rem;
 
   &:hover {
     background-color: var(--scrollbar-hover-color);
   }
 }
 
-// Comments and APlayer keep the shape of their own scrollbars.
-:where(:not(#comments *, .aplayer *))::-webkit-scrollbar-thumb {
-  border-radius: .25rem;
+// White by default, in the dark theme too.
+::-webkit-scrollbar-corner {
+  background-color: transparent;
 }
 
-// Firefox. Comments and APlayer keep the scrollbars of the browser.
+// Firefox
 @supports not selector(::-webkit-scrollbar) {
-  :root {
+  * {
     scrollbar-color: var(--scrollbar-color) transparent;
-  }
-
-  :where(#comments, .aplayer) {
-    scrollbar-color: auto;
-  }
-
-  :where(:not(#comments *, .aplayer *)) {
     scrollbar-width: thin;
   }
 }
