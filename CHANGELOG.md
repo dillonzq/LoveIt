@@ -17,12 +17,9 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Added
 
-- An optional `llms-full.txt`: the `llmsfull` output format of the home page
-  publishes the Markdown version of every page of `llms.txt` in one file, and
-  `llms.txt` links it under "Full content". Each page starts with its `URL`,
-  against which its relative links resolve. Your own shortcodes need a
-  `layouts/_shortcodes/<name>.llmsfull.txt` template to render as Markdown
-  there.
+- An optional `llms-full.txt` (`llmsfull` output format of the home page) with
+  the Markdown version of every page of `llms.txt`. Your shortcodes need a
+  `<name>.llmsfull.txt` template to render as Markdown there.
 - Structured data: `seo.schemaType` in front matter sets a non-post page's
   schema.org type (such as `ProfilePage`), `seo.schema` adds custom nodes to
   any page's `@graph`, and `params.author.alternateName` (and
@@ -36,13 +33,9 @@ This file starts at 0.4.0. Older releases are described on the
   your copy of `_partials/assets.html`.
 - The `mapbox` shortcode warns without an access token, `lng` or `lat`, which
   fails builds with `--panicOnWarning`.
-- The Markdown version of a page (`markdown` output format) renders the
-  shortcodes of the theme as Markdown instead of printing them as written,
-  for example an admonition as a quote and an image as a Markdown image, and
-  starts with the description, the URL and the dates of the page. Links in
-  the content stay as written. Other shortcodes, such as your own, are
-  rendered as HTML there now; add a `layouts/_shortcodes/<name>.md` template
-  to render one as Markdown.
+- The Markdown version of a page renders the theme's shortcodes as Markdown
+  and starts with the page's URL and dates. Your shortcodes render as HTML
+  there; add a `layouts/_shortcodes/<name>.md` template to change that.
 - `llms.txt` leaves out pages hidden from search engines
   (`hiddenFromSearchEngines`), as `sitemap.xml` does.
 - Structured data: every page except 404 now emits one linked JSON-LD `@graph`
