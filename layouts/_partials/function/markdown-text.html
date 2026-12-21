@@ -1,0 +1,3 @@
+{{- /* Text for a Markdown link text or image description: backslashes and brackets escaped, so they cannot end it early, and vertical bars, so they cannot split a table cell. */ -}}
+{{- $text := . | default "" | string | replaceRE `([\\\[\]|])` `\$1` -}}
+{{- return $text -}}

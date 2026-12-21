@@ -931,12 +931,20 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   isPlainText = true
   notAlternative = true
 
+# Output format of llms-full.txt, the Markdown of every page of llms.txt in one file, published by "llmsfull" in the outputs of home below
+# llms-full.txt 的输出格式, 即 llms.txt 中每个页面的 Markdown 合为一个文件, 由下面 home 的 outputs 中的 "llmsfull" 生成
+[outputFormats.llmsfull]
+  baseName = "llms-full"
+  mediaType = "text/plain"
+  isPlainText = true
+  notAlternative = true
+
 # Options to make hugo output files
 # 用于 Hugo 输出文档的设置
 # "markdown" is the output format built into Hugo for the .md version of a page
 # "markdown" 是 Hugo 内置的输出格式, 用于生成页面的 .md 版本
 [outputs]
-  home = ["HTML", "RSS", "JSON", "llms"]
+  home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
   page = ["HTML", "markdown"]
   section = ["HTML", "RSS"]
   taxonomy = ["HTML", "RSS"]

@@ -1014,6 +1014,13 @@ enableEmoji = true
   isPlainText = true
   notAlternative = true
 
+# {{< version 0.4.5 >}} Output format of llms-full.txt, see [Markdown Output and llms.txt](#llms-txt)
+[outputFormats.llmsfull]
+  baseName = "llms-full"
+  mediaType = "text/plain"
+  isPlainText = true
+  notAlternative = true
+
 # Options to make hugo output files
 [outputs]
   # {{< version 0.4.2 changed >}}
@@ -1366,11 +1373,44 @@ To publish `/llms.txt`, define the `llms` output format and add it to the output
 `llms.txt` starts with the site title and `description` in `[params]`.
 It lists the pages outside any section under a "Pages" heading in the language of the site, then the pages of each top-level section under a heading with the section title, nested sections included.
 Each page links to its Markdown version when it has one, otherwise to its HTML page, with the `description` from its front matter.
-Pages hidden from search (`hiddenFromSearch`) and pages that publish neither are left out.
+Pages hidden from search (`hiddenFromSearch`), {{< version 0.4.5 >}} pages hidden from search engines (`hiddenFromSearchEngines`) and pages that publish neither are left out.
 A multilingual site has one `llms.txt` per language, in the root of each language, such as `/zh-cn/llms.txt`.
 Each page links the `llms.txt` of its language with `<link rel="describedby">`.
 
 To change the content, copy `layouts/home.llms.txt` of the theme to `layouts/home.llms.txt` in your project and edit it.
+
+{{< version 0.4.5 changed >}} The Markdown version of a page starts with its title, `description`, its `URL` (the HTML page, otherwise the Markdown version itself), the `canonicalURL` when it is another one, and its dates, followed by its content.
+Links in the content stay as written: relative links resolve against the `URL` of the page.
+The shortcodes of the theme are rendered as Markdown:
+`admonition` becomes a quote with its title in bold,
+`image` a Markdown image with the caption after it,
+`link` and `person` a Markdown link,
+`highlight`, `mermaid` and `typeit` with `code` a fenced code block,
+`bilibili`, `gist`, `mapbox`, `music` and `version` a link,
+`raw`, `style` and `typeit` their content,
+and `script` and `echarts` leave nothing.
+Links and images of shortcodes point to absolute URLs.
+Shortcodes without a Markdown template, such as the built-in `figure` and `youtube` of Hugo or your own, are rendered as HTML.
+To render your own shortcode as Markdown, add `layouts/_shortcodes/<name>.md` next to its HTML template, and `<name>.llmsfull.txt` for `llms-full.txt`.
+
+{{< version 0.4.5 >}} `llms-full.txt` holds the Markdown version of every page that `llms.txt` lists, in the same order, for tools that read a single file.
+To publish `/llms-full.txt`, define the `llmsfull` output format and add it to the outputs of `home`:
+
+```toml
+[outputFormats.llmsfull]
+  baseName = "llms-full"
+  mediaType = "text/plain"
+  isPlainText = true
+  notAlternative = true
+
+[outputs]
+  home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
+```
+
+Each page in it starts with its `URL`, against which its relative links resolve.
+`llms.txt` links it under a "Full content" heading.
+To change it, copy `layouts/home.llmsfull.txt` of the theme to your project.
+Both files list the pages of `layouts/_partials/function/llms-pages.html`: to leave pages out of both, override that partial rather than `home.llms.txt`.
 
 {{< admonition warning "Remove the old Markdown output settings" >}}
 Site configurations based on the example of earlier versions make the `.md` files with these settings:

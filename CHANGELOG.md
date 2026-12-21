@@ -17,6 +17,9 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Added
 
+- An optional `llms-full.txt` (`llmsfull` output format of the home page) with
+  the Markdown version of every page of `llms.txt`. Your shortcodes need a
+  `<name>.llmsfull.txt` template to render as Markdown there.
 - Structured data: `seo.schemaType` in front matter sets a non-post page's
   schema.org type (such as `ProfilePage`), `seo.schema` adds custom nodes to
   any page's `@graph`, and `params.author.alternateName` (and
@@ -30,6 +33,11 @@ This file starts at 0.4.0. Older releases are described on the
   your copy of `_partials/assets.html`.
 - The `mapbox` shortcode warns without an access token, `lng` or `lat`, which
   fails builds with `--panicOnWarning`.
+- The Markdown version of a page renders the theme's shortcodes as Markdown
+  and starts with the page's URL and dates. Your shortcodes render as HTML
+  there; add a `layouts/_shortcodes/<name>.md` template to change that.
+- `llms.txt` leaves out pages hidden from search engines
+  (`hiddenFromSearchEngines`), as `sitemap.xml` does.
 - Structured data: every page except 404 now emits one linked JSON-LD `@graph`
   (including breadcrumbs, list `ItemList`, and Markdown links when enabled).
   Without `seo.publisher`, a post's publisher defaults to its first author

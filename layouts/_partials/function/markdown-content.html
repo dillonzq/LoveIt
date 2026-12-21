@@ -1,0 +1,3 @@
+{{- /* The content of a page as Markdown, with its shortcodes rendered by their Markdown templates, line ends normalized and the blank lines at the start and the end trimmed. Links stay as written: relative ones resolve against the URL of the page. */ -}}
+{{- $content := .RenderShortcodes | string | replaceRE `\r\n?` "\n" | partial "function/trim-blank-lines.html" -}}
+{{- return $content -}}

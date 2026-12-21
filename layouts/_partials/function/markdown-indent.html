@@ -1,0 +1,9 @@
+{{- /* "Text" with "Indent" in front of every line after the first that is not blank, so a block keeps its place in a list item */ -}}
+{{- $lines := slice -}}
+{{- range $i, $line := split .Text "\n" -}}
+    {{- if and $i $.Indent (strings.TrimSpace $line) -}}
+        {{- $line = printf "%s%s" $.Indent $line -}}
+    {{- end -}}
+    {{- $lines = $lines | append $line -}}
+{{- end -}}
+{{- return delimit $lines "\n" -}}
