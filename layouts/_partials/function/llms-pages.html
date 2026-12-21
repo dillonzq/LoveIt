@@ -1,0 +1,65 @@
+{{- /* The pages of llms.txt and llms-full.txt (https://llmstxt.org/), in their order: the pages outside any section, then one group per top-level section. Each entry has the page, its "heading" and the "url" to link: its Markdown version when it has one, otherwise its HTML page; pages with neither are left out. Pages hidden from search are left out, as in index.json, and pages hidden from search engines, as in sitemap.xml. */ -}}
+{{- $pages := .Site.RegularPages -}}
+{{- if .Site.Params.page.hiddenFromSearch -}}
+    {{- $pages = where $pages "Params.hiddenfromsearch" false -}}
+{{- else -}}
+    {{- $pages = where $pages "Params.hiddenfromsearch" "!=" true -}}
+{{- end -}}
+{{- /* The pages outside any section, the top-level sections in the order of Hugo, then the sections that Hugo does not list, such as one with "build.list = never" */ -}}
+{{- $keys := slice "" -}}
+{{- range .Sections -}}
+    {{- $keys = $keys | append .Section -}}
+{{- end -}}
+{{- range $pages -}}
+    {{- if not (in $keys .Section) -}}
+        {{- $keys = $keys | append .Section -}}
+    {{- end -}}
+{{- end -}}
+{{- /* Entries keyed by their heading: a section titled like another heading, such as the "Pages" heading, joins it, so each heading appears once */ -}}
+{{- $entries := slice -}}
+{{- $headings := slice -}}
+{{- range $keys -}}
+    {{- $key := . -}}
+    {{- $heading := T "pages" -}}
+    {{- with $key -}}
+        {{- $heading = . -}}
+        {{- with $.Site.GetPage (printf "/%s" .) -}}
+            {{- if eq .Kind "section" -}}
+                {{- $heading = .Title -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $heading = $heading | replaceRE `\s+` " " | strings.TrimSpace | default $key -}}
+    {{- range where $pages "Section" $key -}}
+        {{- /* Hugo publishes no file for a page that it only lists or links */ -}}
+        {{- if not (partial "function/published.html" .) -}}
+            {{- continue -}}
+        {{- end -}}
+        {{- /* Nor its full content for a page that asks search engines not to index it, as in sitemap.xml */ -}}
+        {{- if partial "function/hidden-from-search-engines.html" . -}}
+            {{- continue -}}
+        {{- end -}}
+        {{- $url := "" -}}
+        {{- with .OutputFormats.Get "markdown" -}}
+            {{- $url = .Permalink -}}
+        {{- end -}}
+        {{- if not $url -}}
+            {{- with .OutputFormats.Get "html" -}}
+                {{- $url = .Permalink -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if $url -}}
+            {{- $entries = $entries | append (dict "heading" $heading "page" . "url" $url) -}}
+            {{- if not (in $headings $heading) -}}
+                {{- $headings = $headings | append $heading -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $ordered := slice -}}
+{{- range $headings -}}
+    {{- range where $entries "heading" . -}}
+        {{- $ordered = $ordered | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- return $ordered -}}

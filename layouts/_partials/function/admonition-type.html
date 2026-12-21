@@ -1,0 +1,18 @@
+{{- /* The admonition type that an alias such as "warn" stands for. */ -}}
+{{- $aliases := dict "summary" "abstract" -}}
+{{- $aliases  = dict "tldr" "abstract" | merge $aliases -}}
+{{- $aliases  = dict "hint" "tip" | merge $aliases -}}
+{{- $aliases  = dict "important" "tip" | merge $aliases -}}
+{{- $aliases  = dict "check" "success" | merge $aliases -}}
+{{- $aliases  = dict "done" "success" | merge $aliases -}}
+{{- $aliases  = dict "help" "question" | merge $aliases -}}
+{{- $aliases  = dict "faq" "question" | merge $aliases -}}
+{{- $aliases  = dict "warn" "warning" | merge $aliases -}}
+{{- $aliases  = dict "caution" "warning" | merge $aliases -}}
+{{- $aliases  = dict "attention" "warning" | merge $aliases -}}
+{{- $aliases  = dict "fail" "failure" | merge $aliases -}}
+{{- $aliases  = dict "missing" "failure" | merge $aliases -}}
+{{- $aliases  = dict "error" "danger" | merge $aliases -}}
+{{- $aliases  = dict "cite" "quote" | merge $aliases -}}
+{{- $type := index $aliases . | default . -}}
+{{- return $type -}}

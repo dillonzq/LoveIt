@@ -1019,6 +1019,13 @@ enableEmoji = true
   isPlainText = true
   notAlternative = true
 
+# {{< version 0.4.5 >}} llms-full.txt 的输出格式, 参见 [Markdown 输出和 llms.txt](#llms-txt)
+[outputFormats.llmsfull]
+  baseName = "llms-full"
+  mediaType = "text/plain"
+  isPlainText = true
+  notAlternative = true
+
 # 用于 Hugo 输出文档的设置
 [outputs]
   # {{< version 0.4.2 changed >}}
@@ -1396,11 +1403,44 @@ $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospac
 `llms.txt` 以网站标题和 `[params]` 中的 `description` 开头.
 它先在以网站语言显示的 "页面" 标题下列出不属于任何章节的页面, 再在以章节标题为标题的小节下列出每个顶级章节的页面, 包括嵌套章节中的页面.
 每个页面有 Markdown 版本时链接到 Markdown 版本, 否则链接到 HTML 页面, 并附上其前置参数中的 `description`.
-对搜索隐藏的页面 (`hiddenFromSearch`) 以及两者都不生成的页面不会列出.
+对搜索隐藏的页面 (`hiddenFromSearch`), {{< version 0.4.5 >}} 对搜索引擎隐藏的页面 (`hiddenFromSearchEngines`) 以及两者都不生成的页面不会列出.
 多语言网站的每种语言各有一个 `llms.txt`, 位于该语言的根目录, 例如 `/zh-cn/llms.txt`.
 每个页面都会用 `<link rel="describedby">` 链接其语言的 `llms.txt`.
 
 要修改内容, 把主题的 `layouts/home.llms.txt` 复制到你项目的 `layouts/home.llms.txt` 再编辑.
+
+{{< version 0.4.5 changed >}} 页面的 Markdown 版本以标题, `description`, `URL` (HTML 页面, 否则为 Markdown 版本本身), 不同时的 `canonicalURL` 和日期开头, 然后是页面内容.
+内容中的链接保持原样: 相对链接相对于页面的 `URL` 解析.
+主题的 shortcode 会渲染为 Markdown:
+`admonition` 变为以粗体标题开头的引用,
+`image` 变为 Markdown 图片, 标题 (caption) 在其后,
+`link` 和 `person` 变为 Markdown 链接,
+`highlight`, `mermaid` 和带 `code` 的 `typeit` 变为围栏代码块,
+`bilibili`, `gist`, `mapbox`, `music` 和 `version` 变为链接,
+`raw`, `style` 和 `typeit` 保留其内容,
+`script` 和 `echarts` 不输出任何内容.
+shortcode 中的链接和图片使用绝对 URL.
+没有 Markdown 模板的 shortcode, 例如 Hugo 内置的 `figure` 和 `youtube` 或你自己的 shortcode, 会渲染为 HTML.
+要把你自己的 shortcode 渲染为 Markdown, 在它的 HTML 模板旁边添加 `layouts/_shortcodes/<name>.md`, 并为 `llms-full.txt` 添加 `<name>.llmsfull.txt`.
+
+{{< version 0.4.5 >}} `llms-full.txt` 按相同顺序包含 `llms.txt` 列出的每个页面的 Markdown 版本, 供只读取一个文件的工具使用.
+要生成 `/llms-full.txt`, 定义 `llmsfull` 输出格式, 并把它加入 `home` 的 outputs:
+
+```toml
+[outputFormats.llmsfull]
+  baseName = "llms-full"
+  mediaType = "text/plain"
+  isPlainText = true
+  notAlternative = true
+
+[outputs]
+  home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
+```
+
+其中每个页面以其 `URL` 开头, 页面的相对链接相对于它解析.
+`llms.txt` 会在 "Full content" 标题下链接它.
+要修改它, 把主题的 `layouts/home.llmsfull.txt` 复制到你的项目中.
+两个文件都列出 `layouts/_partials/function/llms-pages.html` 中的页面: 要在两者中都排除某些页面, 请覆盖该 partial, 而不是 `home.llms.txt`.
 
 {{< admonition warning "删除旧的 Markdown 输出设置" >}}
 基于早期版本示例的网站配置用下面的设置生成 `.md` 文件:

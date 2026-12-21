@@ -1,0 +1,11 @@
+{{- /* llms-full.txt: the site title and description, then the Markdown version of every page of llms.txt, in its order. Each page starts with its URL, against which its relative links resolve. */ -}}
+# {{ .Site.Title | replaceRE `\s+` " " }}
+{{- with .Site.Params.description }}
+
+> {{ . | replaceRE `\s+` " " | strings.TrimSpace }}
+{{- end }}
+{{ range partial "function/llms-pages.html" . }}
+---
+
+{{ dict "Page" .page | partial "markdown/page.md" }}
+{{ end -}}

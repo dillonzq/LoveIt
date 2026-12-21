@@ -1,0 +1,11 @@
+{{- /* The inner content of a paired shortcode for its Markdown template: "Content" with line ends normalized, without the indentation of the closing tag and without blank lines at the start and the end, and that "Indent". Hugo does not indent the lines of .Inner after the first, so a shortcode in a list item gives its lines the indentation of the closing tag again (function/markdown-indent.html). */ -}}
+{{- $inner := . | default "" | string | replaceRE `\r\n?` "\n" -}}
+{{- $indent := "" -}}
+{{- range findRESubmatch `\n([ \t]*)$` $inner 1 -}}
+    {{- $indent = index . 1 -}}
+{{- end -}}
+{{- $lines := slice -}}
+{{- range split $inner "\n" -}}
+    {{- $lines = $lines | append (strings.TrimPrefix $indent .) -}}
+{{- end -}}
+{{- return dict "Content" (delimit $lines "\n" | partial "function/trim-blank-lines.html") "Indent" $indent -}}

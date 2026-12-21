@@ -1,3 +1,1 @@
-# {{ .Title }}
-
-{{ .RawContent }}
+{{- dict "Page" . | partial "markdown/page.md" }}
