@@ -33,7 +33,7 @@ function links(name, social, ...args) {
   // No link is missed for having no title.
   assert.equal(all.length, html.split('<a ').length - 1, html);
   for (const [, , title, icon] of all) assert.match(icon, /<(svg|img|i) /, title);
-  return { output, links: all.map(([, href, title]) => [title, href]) };
+  return { output, links: all.map(([, href, title]) => [title, href]), icons: all.map(([, , , icon]) => icon) };
 }
 
 test('social links go to the profile of the configured ID', () => {
@@ -85,4 +85,19 @@ test('a list in params.home.profile.social chooses the links and their order', (
   const { links: listed } = links('list', social, '["email", "X", "TikTok", "GitHub"]', '--panicOnWarning');
   assert.deepEqual(listed.map(([title]) => title), ['Email', 'X', 'GitHub']);
   assert.match(links('misspelled', social, '["GitHbu", "GitHub"]').output, /"GitHbu" in params\.home\.profile\.social/);
+});
+
+test('a custom icon shows on a new link and replaces the default one', () => {
+  const icons = [
+    ['class = "fas fa-rocket"', /^<svg .*Font Awesome/s],
+    ['simpleicons = "hugo"', /^<svg [^>]*viewBox="0 0 24 24"/],
+    ['src = "https://example.com/icon.svg"', /^<img [^>]*src="https:\/\/example\.com\/icon\.svg"/],
+  ];
+  for (const [index, [icon, expected]] of icons.entries()) {
+    // The default icons are a class, a Simple Icon and a file.
+    const social = ['GitHub', 'Zhihu', 'Plume', 'Custom'].map(name => `${name} = { id = "someone", title = "Link", icon = { ${icon} } }`);
+    const result = links(`icons-${index}`, social, '--panicOnWarning');
+    assert.match(result.icons[0], expected);
+    assert.deepEqual(result.icons, Array(4).fill(result.icons[0]));
+  }
 });
