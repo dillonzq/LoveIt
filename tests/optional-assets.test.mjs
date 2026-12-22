@@ -33,9 +33,6 @@ function build(binary, site, config = []) {
     ...config,
     '[params.page]',
     'lightgallery = true',
-    '[params.page.share]',
-    'enable = true',
-    'X = true',
   ].join('\n'));
   return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
 }
@@ -43,7 +40,7 @@ function build(binary, site, config = []) {
 const read = (site, page) => readFileSync(path.join(site, 'public', page, 'index.html'), 'utf8');
 const themeScript = html => html.match(/<script src="([^"]*\/js\/theme\.[^"]*)"[^>]*>/);
 
-test('lightGallery and Sharer.js load only on the pages that use them', async t => {
+test('lightGallery loads only on the pages that use it', async t => {
   const { binary } = await getHugo();
   const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-optional-'));
   t.after(() => rmSync(site, { recursive: true, force: true }));
@@ -59,17 +56,14 @@ test('lightGallery and Sharer.js load only on the pages that use them', async t 
     assert.equal(/"lightgallery":true/.test(html), gallery, `${name}: lightGallery config`);
     // The module of the gallery feature downloads beside the theme script on these pages only.
     assert.equal(/<link rel="modulepreload" href="[^"]*\/js\/features\/gallery\.js">/.test(html), gallery, `${name}: gallery module preload`);
-    // Every post has share buttons.
-    assert.match(html, /data-sharer="x"/, `${name}: share buttons`);
-    assert.match(html, /sharer\.min\.js/, `${name}: Sharer.js`);
   }
   // The home page shows the summaries with their gallery links, but the gallery binds to the
-  // content of a page only (#content): neither lightGallery nor its module, and no share buttons.
+  // content of a page only (#content): neither lightGallery nor its module.
   const home = read(site, '');
   assert.match(home, /class="lightgallery"/);
-  assert.doesNotMatch(home, /lightgallery\.min\.js|lightgallery-bundle|"lightgallery":true|features\/gallery|sharer\.min\.js/);
-  // The list of the section shows no content: neither, although the site enables both.
-  assert.doesNotMatch(read(site, 'posts'), /lightgallery|sharer\.min\.js|modulepreload/);
+  assert.doesNotMatch(home, /lightgallery\.min\.js|lightgallery-bundle|"lightgallery":true|features\/gallery/);
+  // The list of the section shows no content: neither, although the site enables lightGallery.
+  assert.doesNotMatch(read(site, 'posts'), /lightgallery|modulepreload/);
 });
 
 test('the theme script imports the module of an optional feature only by its URL', async t => {

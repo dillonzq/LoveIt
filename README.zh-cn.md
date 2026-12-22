@@ -130,7 +130,6 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 
 ### 扩展功能
 
-* 支持 **Twemoji**
 * 支持 **[Font Awesome](https://fontawesome.com/) 图标**的扩展 Markdown 语法
 * 支持**上标注释**的扩展 Markdown 语法
 * 支持**分数**的扩展 Markdown 语法
@@ -140,7 +139,7 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 * 支持多种**注释**的 shortcode
 * 支持**自定义样式**的 shortcode
 * 支持**自定义脚本**的 shortcode
-* 支持基于 [TypeIt](https://typeitjs.com/) 的**打字动画** shortcode
+* 支持**打字动画** shortcode
 * 支持基于 [cookieconsent](https://github.com/osano/cookieconsent) 的 **Cookie 许可横幅**
 * 支持**人物标签**的 shortcode
 * ...
@@ -213,7 +212,7 @@ LoveIt 根据 **MIT** 许可协议授权。 更多信息请查看 [LICENSE 文�
 
 MIT 许可协议只适用于主题自身的代码。主题打包的第三方库各自保留原有的许可证，详见 [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md)。其中部分库不是宽松许可证：
 
-* [TypeIt](https://typeitjs.com/) 和 [lightGallery](https://github.com/sachinchoolur/lightgallery) 采用 GPL-3.0 与付费商业许可证的双许可。TypeIt 用于首页副标题的打字动画，默认开启；lightGallery 默认关闭。无法满足 GPL-3.0 要求的商业站点，应购买商业许可证或关闭这些功能。关闭功能只会让生成的站点不包含该库，主题源码中仍然有它，再分发主题源码时仍须遵守该库的许可证。
+* [lightGallery](https://github.com/sachinchoolur/lightgallery) 采用 GPL-3.0 与付费商业许可证的双许可，默认关闭。无法满足 GPL-3.0 要求的商业站点，应购买商业许可证或保持关闭。关闭该功能只会让生成的站点不包含该库，主题源码中仍然有它，再分发主题源码时仍须遵守该库的许可证。
 * [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 不是开源软件，使用时须遵守 Mapbox 服务条款。
 
 ## 星标趋势
@@ -233,16 +232,12 @@ LoveIt 基于 [LeaveIt](https://github.com/liuzc/LeaveIt) 和 [KeepIt](https://g
 
 LoveIt 主题中用到了以下项目，感谢它们的作者：
 
-* [modern-normalize](https://github.com/sindresorhus/modern-normalize)
 * [Font Awesome](https://fontawesome.com/)
 * [Simple Icons](https://github.com/simple-icons/simple-icons)
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [Twemoji](https://github.com/jdecked/twemoji)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
-* [Sharer.js](https://github.com/ellisonleao/sharer.js)
-* [TypeIt](https://typeitjs.com/)
 * [KaTeX](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)

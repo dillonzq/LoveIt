@@ -24,10 +24,12 @@ const isRequested = root => {
 
 // Puts the scripts and styles of the comment system in the page, in place of the template.
 // Resolves once each has loaded or failed: a feature without its library reports the error.
-const insertAssets = root => {
+const insertAssets = (root, isDark) => {
     const template = root.querySelector('template.comment-assets');
     if (!template) return Promise.resolve();
     const content = document.importNode(template.content, true);
+    // The Telegram widget reads its options from its script, once.
+    if (isDark) content.querySelector('script[data-comments-app-website]')?.setAttribute('data-dark', '1');
     const assets = [...content.querySelectorAll('script[src]:not([nomodule]), link[rel~="stylesheet"]')];
     const loaded = assets.map(element => new Promise(resolve => {
         // Inserted scripts are async by default; these run in order, as in the page.
@@ -78,7 +80,7 @@ export default function initComments(theme, systems) {
         started = true;
         observer.disconnect();
         window.removeEventListener('hashchange', onHashChange);
-        const assets = insertAssets(root);
+        const assets = insertAssets(root, theme.isDark);
         // The module of the comment system downloads beside its library, and starts after it.
         theme.start(systems.map(system => ({
             ...system,

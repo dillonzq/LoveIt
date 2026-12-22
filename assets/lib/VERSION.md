@@ -15,13 +15,9 @@
 | [Mapbox GL JS](https://github.com/mapbox/mapbox-gl-js)                              | mapbox-gl         |  3.37.1 | **Proprietary (Mapbox ToS)**            |
 | [Mermaid](https://github.com/mermaid-js/mermaid)                                    | mermaid           |  12.3.0 | MIT                                     |
 | [MetingJS](https://github.com/metowolf/MetingJS)                                    | meting            |   2.0.2 | MIT                                     |
-| [modern-normalize](https://github.com/sindresorhus/modern-normalize)                | modern-normalize  |   3.0.1 | MIT                                     |
 | [Pele](https://github.com/obsidianmd/pele)                                          | pele              |  1.13.0 | MIT                                     |
-| [sharer.js](https://github.com/ellisonleao/sharer.js)                               | sharer            |   0.5.4 | MIT                                     |
 | [Simple Icons](https://github.com/simple-icons/simple-icons)                        | simple-icons      | 16.38.0 | CC0-1.0                                 |
-| [Twemoji](https://github.com/jdecked/twemoji)                                       | twemoji           |  17.0.3 | MIT AND CC-BY-4.0                       |
 | [Twikoo](https://github.com/twikoojs/twikoo)                                        | twikoo            |  2.0.20 | MIT                                     |
-| [TypeIt](https://github.com/alexmacarthur/typeit)                                   | typeit            |   8.8.7 | **GPL-3.0-only OR Commercial**          |
 | [Waline](https://github.com/walinejs/waline)                                        | waline            |  3.16.3 | MIT                                     |
 
 Licenses are SPDX identifiers taken from each library's published package and
@@ -31,23 +27,17 @@ before you enable the feature that loads them.
 
 ## Licenses to check
 
-### TypeIt and lightGallery
+### lightGallery
 
-Both are dual-licensed: GPL-3.0 or a paid commercial license.
+lightGallery is dual-licensed: GPL-3.0 or a paid commercial license. Terms are in
+`lightgallery/LICENSE` and `lightgallery/LICENSE-COMMERCIAL.md`. It loads only
+when `params.page.lightgallery` (or the page's `lightgallery` front matter) is
+`true`. The default is `false`.
 
-- **TypeIt** loads when any `typeit` option is on or a page uses the `typeit`
-  shortcode. The default config turns it on for the home page subtitle
-  (`params.home.profile.typeit = true`). Its author offers a paid license for
-  commercial projects that cannot meet the GPL-3.0 terms:
-  <https://www.typeitjs.com/licenses>.
-- **lightGallery** loads only when `params.page.lightgallery` (or the page's
-  `lightgallery` front matter) is `true`. The default is `false`. Terms are in
-  `lightgallery/LICENSE` and `lightgallery/LICENSE-COMMERCIAL.md`.
-
-A site that cannot meet GPL-3.0 should buy a commercial license or turn these
-features off. Turning a feature off only keeps its library out of the generated
-site. The theme source still contains the library, so anyone who redistributes
-that source must still follow the library's license.
+A site that cannot meet GPL-3.0 should buy a commercial license or leave the
+gallery off. Turning it off only keeps the library out of the generated site.
+The theme source still contains the library, so anyone who redistributes that
+source must still follow the library's license.
 
 ### Mapbox GL JS
 
@@ -71,8 +61,3 @@ are CC0-1.0.
 To upgrade Font Awesome, copy `css/all.min.css`, `webfonts/*.woff2` and
 `sprites/*.svg` of the same `@fortawesome/fontawesome-free` release unchanged,
 and update the version here and in `assets/data/cdn/*.yml`.
-
-### Emoji images
-
-Twemoji graphics (`params.page.twemoji`) are loaded from a CDN, not bundled.
-They are CC-BY-4.0, which requires attribution.

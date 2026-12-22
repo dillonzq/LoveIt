@@ -9,16 +9,12 @@
 
   a {
     font-size: .8rem;
-    color: $global-font-secondary-color;
+    color: var(--global-font-secondary-color);
     letter-spacing: .1rem;
     font-weight: 700;
     padding: 5px 5px;
     text-decoration: none;
     @include transition(0.3s);
-
-    [theme=dark] & {
-      color: $global-font-secondary-color-dark;
-    }
   }
 
   li {
@@ -33,11 +29,7 @@
     }
 
     &:hover a {
-      color: $pagination-link-hover-color;
-    }
-
-    [theme=dark] &:hover a {
-      color: $pagination-link-hover-color-dark;
+      color: var(--pagination-link-hover-color);
     }
 
     &:before,
@@ -46,14 +38,9 @@
       content: "";
       width: 0;
       height: 3px;
-      background: $pagination-link-hover-color;
+      background: var(--pagination-link-hover-color);
       @include transition(0.3s);
       bottom: 0px;
-    }
-
-    [theme=dark] &:before,
-    [theme=dark] &:after {
-      background: $pagination-link-hover-color-dark;
     }
 
     &:before .active,
@@ -79,11 +66,7 @@
 
     &.active {
       a {
-        color: $pagination-link-hover-color;
-      }
-
-      [theme=dark] & a {
-        color: $pagination-link-hover-color-dark;
+        color: var(--pagination-link-hover-color);
       }
 
       &:before,

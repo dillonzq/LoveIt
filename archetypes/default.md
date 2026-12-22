@@ -19,7 +19,6 @@ featuredImagePreview: ""
 
 hiddenFromHomePage: false
 hiddenFromSearch: false
-twemoji: false
 lightgallery: true
 ruby: true
 fraction: true
@@ -39,9 +38,7 @@ math:
   # ...
 mapbox:
   # ...
-share:
-  enable: true
-  # ...
+share: true
 comment:
   enable: true
   # ...

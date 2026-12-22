@@ -67,13 +67,6 @@
     {{- end -}}
 {{- end -}}
 
-{{- /* twemoji */ -}}
-{{- if $params.twemoji -}}
-    {{- $source := $cdn.twemojiJS | default "lib/twemoji/twemoji.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-    {{- $config = dict "twemoji" true | merge $config -}}
-{{- end -}}
-
 {{- /* lightgallery, only on pages whose content links images to the gallery. It binds to #content */ -}}
 {{- /* (assets/js/features/gallery.js), so the summaries of the home page, outside it, need none. */ -}}
 {{- if $params.lightgallery | and (or $contentAssets.lightgallery $this.lightgallery) -}}
@@ -91,17 +84,9 @@
     {{- $config = dict "lightgallery" true | merge $config -}}
 {{- end -}}
 
-{{- /* Sharer.js, only on pages with share buttons (plugin/share.html) */ -}}
-{{- if $this.share -}}
-    {{- $source := $cdn.sharerJS | default "lib/sharer/sharer.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-{{- end -}}
-
-{{- /* TypeIt */ -}}
+{{- /* Typing animation */ -}}
 {{- with $typeitMap -}}
     {{- $typeit := $.Site.Params.typeit -}}
-    {{- $source := $cdn.typeitJS | default "lib/typeit/index.umd.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" $.Scratch "Data" | partial "scratch/script.html" -}}
     {{- $config = dict "speed" $typeit.speed "cursorSpeed" $typeit.cursorSpeed "cursorChar" $typeit.cursorChar "duration" $typeit.duration "data" . | dict "typeit" | merge $config -}}
 {{- end -}}
 

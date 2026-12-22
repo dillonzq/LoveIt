@@ -9,17 +9,11 @@ libFiles:
   algoliasearchJS: algoliasearch@5.65.0/dist/lite/builds/browser.umd.min.js
   # fuse.js@7.5.0 https://fusejs.io/
   fuseJS: fuse.js@7.5.0/dist/fuse.min.mjs
-  # @twemoji/api@17.0.3 https://github.com/jdecked/twemoji
-  twemojiJS: "@twemoji/api@17.0.3/dist/twemoji.min.js"
   # lightgallery@3.0.0 https://github.com/sachinchoolur/lightgallery
   lightgalleryCSS: lightgallery@3.0.0/css/lightgallery-bundle.min.css
   lightgalleryJS: lightgallery@3.0.0/lightgallery.min.js
   lightgalleryThumbnailJS: lightgallery@3.0.0/plugins/thumbnail/lg-thumbnail.min.js
   lightgalleryZoomJS: lightgallery@3.0.0/plugins/zoom/lg-zoom.min.js
-  # sharer.js@0.5.4 https://github.com/ellisonleao/sharer.js
-  sharerJS: sharer.js@0.5.4/sharer.min.js
-  # typeit@8.8.7 https://github.com/alexmacarthur/typeit
-  typeitJS: typeit@8.8.7/dist/index.umd.js
   # katex@0.19.1 https://katex.org/
   katexCSS: katex@0.19.1/dist/katex.min.css
   katexJS: katex@0.19.1/dist/katex.min.js

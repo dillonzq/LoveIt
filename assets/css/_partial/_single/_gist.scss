@@ -1,5 +1,3 @@
-@use "sass:color";
-
 .gist {
   font-family: var(--code-font-family);
   font-size: var(--code-font-size);
@@ -19,20 +17,19 @@
 
   .gist-meta {
     padding: .4rem .8rem;
-    background-color: color.adjust($code-background-color, $lightness: -5%, $space: hsl);
+    background-color: var(--gist-meta-background-color);
 
     @include link(false, false);
 
     [theme=dark] & {
-      color: $global-font-secondary-color-dark;
-      background-color: color.adjust($code-background-color-dark, $lightness: 5%, $space: hsl);
+      color: var(--global-font-secondary-color);
     }
   }
 
   [theme=dark] & {
     // imported from https://github.com/lonekorean/gist-syntax-themes/blob/master/stylesheets/one-dark.css
     .highlight {
-      background: $code-background-color-dark;
+      background: var(--code-background-color);
     }
     .blob-num,
     .blob-code-inner,

@@ -5,7 +5,7 @@
 {{- $profile := .Site.Params.home.profile -}}
 {{- if ne $profile.enable false -}}
     {{- $html := slice (partial "function/icons.html" $profile.title) (partial "function/icons.html" $profile.extra) (partial "function/icons.html" $profile.disclaimer) -}}
-    {{- /* TypeIt types the subtitle as HTML, as it is. */ -}}
+    {{- /* The typing animation types the subtitle as HTML, as it is. */ -}}
     {{- $html = $html | append (cond (eq $profile.typeit true) (string $profile.subtitle) (partial "function/icons.html" $profile.subtitle)) -}}
     {{- /* Social icons that plugin/icon.html cannot inline fall back to the webfont. */ -}}
     {{- if $profile.social -}}

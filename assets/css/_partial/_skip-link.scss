@@ -5,8 +5,8 @@
   z-index: 300;
   padding: .5rem 1rem;
   font-weight: bold;
-  color: $global-font-color;
-  background-color: $global-background-color;
+  color: var(--global-font-color);
+  background-color: var(--global-background-color);
   border: 2px solid $global-link-hover-color;
   @include border-radius(4px);
   transform: translateY(calc(-100% - 1rem));
@@ -17,16 +17,7 @@
   }
 
   &:hover {
-    color: $global-link-hover-color;
-  }
-
-  [theme=dark] & {
-    color: $global-font-color-dark;
-    background-color: $global-background-color-dark;
-
-    &:hover {
-      color: $global-link-hover-color-dark;
-    }
+    color: var(--global-link-hover-color);
   }
 }
 

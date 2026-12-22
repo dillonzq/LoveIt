@@ -1,0 +1,250 @@
+# Share buttons of the posts, in their default order. Read by layouts/_partials/function/share.html.
+#
+# Key:     the name in params.page.share, in lowercase.
+# Aliases: optional old names of the button.
+# Title:   the name in the label of the button.
+# Icon:    see layouts/_partials/function/icon.html.
+# Url:     the share page of the service.
+# Query:   its query parameters, with the names of their values in layouts/_partials/plugin/share.html.
+#          An empty name adds the value alone. Quote "n" and "y", which older Hugo versions read as booleans.
+
+# X
+- Key: x
+  Aliases: [twitter]
+  Title: X
+  Icon:
+    Class: fab fa-x-twitter
+  Url: https://x.com/intent/tweet
+  Query: { text: title, url: url, hashtags: tags, via: x }
+
+# Threads
+- Key: threads
+  Title: Threads
+  Icon:
+    Class: fab fa-threads
+  Url: https://www.threads.com/intent/post
+  Query: { text: text }
+
+# Facebook
+- Key: facebook
+  Title: Facebook
+  Icon:
+    Class: fab fa-facebook-square
+  Url: https://www.facebook.com/sharer/sharer.php
+  Query: { u: url, hashtag: hashtag }
+
+# Linkedin
+- Key: linkedin
+  Title: Linkedin
+  Icon:
+    Class: fab fa-linkedin
+  Url: https://www.linkedin.com/shareArticle?mini=true
+  Query: { url: url }
+
+# WhatsApp
+- Key: whatsapp
+  Title: WhatsApp
+  Icon:
+    Class: fab fa-whatsapp
+  Url: https://wa.me/
+  Query: { text: text }
+
+# Viber
+- Key: viber
+  Title: Viber
+  Icon:
+    Class: fab fa-viber
+  Url: viber://forward
+  Query: { text: text }
+
+# Pinterest
+- Key: pinterest
+  Title: Pinterest
+  Icon:
+    Class: fab fa-pinterest
+  Url: https://www.pinterest.com/pin/create/button/
+  Query: { url: url, media: image, description: description }
+
+# Tumblr
+- Key: tumblr
+  Title: Tumblr
+  Icon:
+    Class: fab fa-tumblr
+  Url: https://www.tumblr.com/widgets/share/tool?posttype=link
+  Query: { canonicalUrl: url, content: url, title: title, caption: description, tags: tags }
+
+# Hacker News
+- Key: hackernews
+  Title: Hacker News
+  Icon:
+    Class: fab fa-hacker-news
+  Url: https://news.ycombinator.com/submitlink
+  Query: { u: url, t: title }
+
+# Reddit
+- Key: reddit
+  Title: Reddit
+  Icon:
+    Class: fab fa-reddit
+  Url: https://www.reddit.com/submit
+  Query: { url: url }
+
+# VK
+- Key: vk
+  Title: VK
+  Icon:
+    Class: fab fa-vk
+  Url: https://vk.com/share.php
+  Query: { url: url, title: title, description: description, image: image }
+
+# Buffer
+- Key: buffer
+  Title: Buffer
+  Icon:
+    Class: fab fa-buffer
+  Url: https://buffer.com/add
+  Query: { url: url, title: title, via: x, picture: image }
+
+# Xing
+- Key: xing
+  Title: Xing
+  Icon:
+    Class: fab fa-xing
+  Url: https://www.xing.com/social/share/spi
+  Query: { url: url }
+
+# Line
+- Key: line
+  Title: Line
+  Icon:
+    Simpleicons: line
+  Url: https://line.me/R/msg/text/
+  Query: { "": text }
+
+# Instapaper
+- Key: instapaper
+  Title: Instapaper
+  Icon:
+    Simpleicons: instapaper
+  Url: https://www.instapaper.com/edit
+  Query: { url: url, title: title, description: description }
+
+# Flipboard
+- Key: flipboard
+  Title: Flipboard
+  Icon:
+    Class: fab fa-flipboard
+  Url: https://share.flipboard.com/bookmarklet/popout?v=2
+  Query: { title: title, url: url }
+
+# Weibo
+- Key: weibo
+  Title: 微博
+  Icon:
+    Class: fab fa-weibo
+  Url: https://service.weibo.com/share/share.php?language=zh_cn
+  Query: { url: url, title: title, pic: image, ralateUid: weibo }
+
+# Blogger
+- Key: blogger
+  Title: Blogger
+  Icon:
+    Class: fab fa-blogger
+  Url: https://www.blogger.com/blog-this.g
+  Query: { u: url, "n": title, t: description }
+
+# OK.RU
+- Key: odnoklassniki
+  Title: OK.RU
+  Icon:
+    Class: fab fa-odnoklassniki
+  Url: https://connect.ok.ru/dk?st.cmd=WidgetSharePreview
+  Query: { st.shareUrl: url, title: title }
+
+# Evernote
+- Key: evernote
+  Title: Evernote
+  Icon:
+    Class: fab fa-evernote
+  Url: https://www.evernote.com/clip.action
+  Query: { url: url, title: title }
+
+# Trello
+- Key: trello
+  Title: Trello
+  Icon:
+    Class: fab fa-trello
+  Url: https://trello.com/add-card?mode=popup
+  Query: { url: url, name: title, desc: description }
+
+# Diaspora
+- Key: diaspora
+  Title: Diaspora
+  Icon:
+    Class: fab fa-diaspora
+  Url: https://share.diasporafoundation.org/
+  Query: { title: title, url: url }
+
+# Mix
+- Key: mix
+  Title: Mix
+  Icon:
+    Class: fab fa-mix
+  Url: https://mix.com/add
+  Query: { url: url, description: title }
+
+# Telegram
+- Key: telegram
+  Title: Telegram
+  Icon:
+    Class: fab fa-telegram
+  Url: https://t.me/share/url
+  Query: { url: url, text: title }
+
+# Bluesky
+- Key: bluesky
+  Title: Bluesky
+  Icon:
+    Class: fab fa-bluesky
+  Url: https://bsky.app/intent/compose
+  Query: { text: text }
+
+# Email
+- Key: email
+  Title: Email
+  Icon:
+    Class: fas fa-envelope
+  Url: "mailto:"
+  Query: { subject: title, body: body }
+
+# Douban
+- Key: douban
+  Title: 豆瓣
+  Icon:
+    Simpleicons: douban
+  Url: https://www.douban.com/share/service
+  Query: { href: url, name: title, comment: description, image: image }
+
+# Qzone
+- Key: qzone
+  Title: QQ 空间
+  Icon:
+    Simpleicons: qzone
+  Url: https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey
+  Query: { url: url }
+
+# Pinboard
+- Key: pinboard
+  Title: Pinboard
+  Icon:
+    Simpleicons: pinboard
+  Url: https://pinboard.in/add
+  Query: { url: url, title: title, description: description }
+
+# WordPress
+- Key: wordpress
+  Title: WordPress
+  Icon:
+    Class: fab fa-wordpress
+  Url: https://wordpress.com/wp-admin/press-this.php
+  Query: { u: url, t: title, s: title }

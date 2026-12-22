@@ -26,20 +26,13 @@
   max-width: 34rem;
   margin: 0 auto;
   padding: 1rem 1.2rem;
-  border: 1px solid $global-border-color;
+  border: 1px solid var(--global-border-color);
   border-radius: 8px;
   font-size: .875rem;
   line-height: 1.5;
-  color: $global-font-color;
-  background: $global-background-color;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, .15);
-
-  [theme=dark] & {
-    border-color: $global-border-color-dark;
-    color: $global-font-color-dark;
-    background: $global-background-color-dark;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
-  }
+  color: var(--global-font-color);
+  background: var(--global-background-color);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
 
   &[hidden] {
     display: none;
@@ -65,27 +58,16 @@
 .consent-button {
   flex: 0 1 8rem;
   padding: .45rem 1rem;
-  border: 1px solid $global-font-color;
+  border: 1px solid var(--global-font-color);
   border-radius: 4px;
   font: inherit;
-  color: $global-font-color;
+  color: var(--global-font-color);
   background: transparent;
   cursor: pointer;
 
   &:hover,
   &:focus-visible {
-    color: $global-background-color;
-    background: $global-font-color;
-  }
-
-  [theme=dark] & {
-    border-color: $global-font-color-dark;
-    color: $global-font-color-dark;
-
-    &:hover,
-    &:focus-visible {
-      color: $global-background-color-dark;
-      background: $global-font-color-dark;
-    }
+    color: var(--global-background-color);
+    background: var(--global-font-color);
   }
 }

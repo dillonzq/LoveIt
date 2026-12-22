@@ -110,7 +110,6 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 
 ### Extended Features
 
-* :(far fa-grin-tongue-wink): **Twemoji** supported
 * :(fab fa-font-awesome): Extended Markdown syntax for **[Font Awesome](https://fontawesome.com/) icons**
 * :(fas fa-superscript): Extended Markdown syntax for **ruby annotation**
 * :(fas fa-percentage): Extended Markdown syntax for **fraction**
@@ -120,7 +119,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(fas fa-note-sticky): Kinds of **admonitions** shortcode
 * :(fab fa-css3): **Custom style** shortcode
 * :(fab fa-js-square): **Custom script** shortcode
-* :(fas fa-i-cursor): **Animated typing** supported by [TypeIt](https://typeitjs.com/)
+* :(fas fa-i-cursor): **Animated typing** shortcode
 * :(fas fa-cookie-bite): **Cookie consent banner** supported by [cookieconsent](https://github.com/osano/cookieconsent)
 * :(far fa-user-circle): **Person** shortcode
 * ...
@@ -137,16 +136,12 @@ LoveIt is based on [LeaveIt](https://github.com/liuzc/LeaveIt) and [KeepIt](http
 
 We also thank the authors of the following projects used in LoveIt:
 
-* [modern-normalize](https://github.com/sindresorhus/modern-normalize)
 * [Font Awesome](https://fontawesome.com/)
 * [Simple Icons](https://github.com/simple-icons/simple-icons)
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [Twemoji](https://github.com/jdecked/twemoji)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
-* [Sharer.js](https://github.com/ellisonleao/sharer.js)
-* [TypeIt](https://typeitjs.com/)
 * [$\KaTeX$](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)

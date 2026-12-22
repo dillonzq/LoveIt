@@ -6,9 +6,9 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@lhci/cli": "0.17.0",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "pagefind": "1.6.0",
-    "sass-embedded": "1.108.2"
+    "sass-embedded": "1.109.0"
   },
   "scripts": {
     "hugo": "node scripts/hugo.mjs build --buildDrafts --gc",
@@ -17,7 +17,7 @@
     "hugo-server": "node scripts/hugo.mjs server --buildDrafts --disableFastRender",
     "hugo-server-development": "node scripts/hugo.mjs server --buildDrafts --disableFastRender --environment development",
     "hugo-server-production": "node scripts/hugo.mjs server --minify --disableFastRender --environment production",
-    "htmlproofer": "bundle exec htmlproofer exampleSite/public --disable-external --ignore-missing-alt --no-enforce-https",
+    "htmlproofer": "bundle exec htmlproofer exampleSite/public --disable-external --ignore-missing-alt --no-enforce-https --ignore-empty-mailto",
     "build": "node scripts/hugo.mjs build --gc --minify --environment production --panicOnWarning",
     "build:preview": "node scripts/hugo.mjs build --gc --minify --environment staging",
     "dev": "node scripts/hugo.mjs server --buildDrafts --disableFastRender --environment development",

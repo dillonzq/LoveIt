@@ -1,5 +1,3 @@
-@use "sass:color";
-
 // Search dialog opened from the header buttons, `/` or Ctrl/⌘+K.
 // It is a transparent layer over the page: the search bar sits over the header
 // control that opened it (placed by assets/js/features/search.js through the
@@ -17,12 +15,8 @@
   padding: 0;
   border: none;
   overflow: hidden;
-  color: $global-font-color;
+  color: var(--global-font-color);
   background: transparent;
-
-  [theme=dark] & {
-    color: $global-font-color-dark;
-  }
 
   // body.blur dims and blurs the page under the header, as the mobile menu does.
   &::backdrop {
@@ -57,11 +51,7 @@
   min-width: 0;
   height: 100%;
   max-height: 2.5rem;
-  color: $global-font-secondary-color;
-
-  [theme=dark] & {
-    color: $global-font-secondary-color-dark;
-  }
+  color: var(--global-font-secondary-color);
 
   .search-icon,
   .search-loading,
@@ -87,11 +77,7 @@
   }
 
   .search-clear:hover {
-    color: #d45959;
-
-    [theme=dark] & {
-      color: #ff6b6b;
-    }
+    color: var(--search-clear-hover-color);
   }
 }
 
@@ -102,27 +88,18 @@
   padding: 0 2rem;
   border: none;
   font: inherit;
-  color: $global-font-color;
-  background-color: $search-background-color;
+  color: var(--global-font-color);
+  background-color: var(--search-background-color);
   @include border-radius(.5rem);
 
   &::placeholder {
-    color: $global-font-secondary-color;
+    color: var(--global-font-secondary-color);
     opacity: 1;
   }
 
   // The only control in its bar, with the caret in it.
   &:focus {
     outline: none;
-  }
-
-  [theme=dark] & {
-    color: $global-font-color-dark;
-    background-color: $search-background-color-dark;
-
-    &::placeholder {
-      color: $global-font-secondary-color-dark;
-    }
   }
 }
 
@@ -145,13 +122,8 @@
   max-width: calc(100% - 2rem);
   max-height: calc(100% - var(--search-dropdown-top, var(--header-height)));
   overflow: hidden;
-  background-color: $global-background-color;
+  background-color: var(--search-dropdown-background-color);
   @include box-shadow(0 .125rem .25rem rgba(0, 0, 0, .1));
-
-  [theme=dark] & {
-    // A shadow barely shows on a dark page, so the panel is lighter than it.
-    background-color: $header-background-color-dark;
-  }
 
   &[hidden],
   .is-closing & {
@@ -187,19 +159,11 @@
     &:hover,
     &[aria-selected=true],
     &:first-child:not(:has(~ [aria-selected=true])) {
-      background: color.adjust($code-background-color, $lightness: -5%, $space: hsl);
-
-      [theme=dark] & {
-        background: color.adjust($code-background-color-dark, $lightness: 5%, $space: hsl);
-      }
+      background: var(--search-active-background-color);
     }
 
     &[aria-selected=true] {
-      border-inline-start-color: $global-link-hover-color;
-
-      [theme=dark] & {
-        border-inline-start-color: $global-link-hover-color-dark;
-      }
+      border-inline-start-color: var(--global-link-hover-color);
     }
 
     .suggestion-title {
@@ -216,14 +180,10 @@
       float: right;
       font-size: .875rem;
       text-align: end;
-      color: $global-font-secondary-color;
+      color: var(--global-font-secondary-color);
 
       [dir=rtl] & {
         float: left;
-      }
-
-      [theme=dark] & {
-        color: $global-font-secondary-color-dark;
       }
     }
 
@@ -234,22 +194,13 @@
       overflow: hidden;
       text-overflow: ellipsis;
       @include overflow-wrap(break-word);
-      color: $global-font-secondary-color;
-
-      [theme=dark] & {
-        color: $global-font-secondary-color-dark;
-      }
+      color: var(--global-font-secondary-color);
     }
 
     em {
       font-style: normal;
-      color: $global-font-color;
-      background-color: $selection-color;
-
-      [theme=dark] & {
-        color: $global-font-color-dark;
-        background-color: $selection-color-dark;
-      }
+      color: var(--global-font-color);
+      background-color: var(--selection-color);
     }
   }
 }
@@ -260,10 +211,7 @@
 
   .search-query {
     font-weight: bold;
-
-    [theme=dark] & {
-      color: #f2f2f5;
-    }
+    color: var(--strong-color, inherit);
   }
 }
 
@@ -286,11 +234,7 @@
   gap: .25rem 1rem;
   padding: .5rem 1rem;
   font-size: .8rem;
-  color: $global-font-secondary-color;
-
-  [theme=dark] & {
-    color: $global-font-secondary-color-dark;
-  }
+  color: var(--global-font-secondary-color);
 
   @include link(false, false);
 
@@ -339,11 +283,7 @@
     height: var(--header-height);
     padding: calc((var(--header-height) - 2.5rem) / 2) 1rem;
     line-height: 2.5rem;
-    background-color: $header-background-color;
-
-    [theme=dark] & {
-      background-color: $header-background-color-dark;
-    }
+    background-color: var(--header-background-color);
 
     .search-cancel {
       display: inline;

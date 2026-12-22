@@ -32,6 +32,9 @@ This file starts at 0.4.0. Older releases are described on the
   schema.org type (such as `ProfilePage`), `seo.schema` adds custom nodes to
   any page's `@graph`, and `params.author.alternateName` (and
   `params.authors.<key>`) sets an author's alternate name, such as a nickname.
+- `params.home.profile.social` and `params.page.share` (or `share` in front
+  matter) can be a list of names, such as `["GitHub", "Email"]`, that chooses
+  the social links or share buttons and their order.
 
 ### Changed
 
@@ -59,9 +62,34 @@ This file starts at 0.4.0. Older releases are described on the
 - Scrollbars look the same across the theme and follow the light and dark themes.
   If you set `$scrollbar-color` or `$scrollbar-hover-color`, set its `-dark`
   variant too.
+- The first click of the theme switch from the site's default mode always
+  changes the look of the page. Copies of `baseof.html` need an update.
+- The colors of the light and dark themes are now CSS variables, such as
+  `--global-font-color`; the Sass variables still set them. A color in your
+  `_custom.scss` that used to apply only to the light theme may now apply to the
+  dark one too: add a `[theme=dark]` rule where you need another color there.
+- The theme has its own typing animation in place of TypeIt, with the same
+  `typeit` shortcode and options. Update your copy of `_partials/assets.html`.
+- Without JavaScript, sites with `defaultTheme = "auto"` follow the system. Your
+  `[theme=dark]` rules do not apply there; the CSS variables do.
+- `params.page.share` is a list by default: update your copy of
+  `_partials/plugin/share.html`.
+
+### Deprecated
+
+- The `[params.page.share]` table, and `share` with `enable` or a switch per
+  button in front matter. Both warn until 0.5.0; use a list, such as
+  `share = ["X", "Email"]` in `[params.page]`, or `true` or `false` in front
+  matter.
 
 ### Fixed
 
+- Theme switching: the tilted icons, links and buttons changing color later than
+  the page, light Telegram comments in the dark theme (they follow a later
+  switch after a reload), and `defaultTheme = "dark"` having no effect without
+  JavaScript.
+- Social links with a `weight` of `0` or below are sorted correctly.
+- Custom `icon`s of social links are shown again, and can replace any default icon.
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in
   `width` and `height`.
 - Empty boxes of maps and charts in the summaries on the home page.
@@ -80,9 +108,21 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Removed
 
+- Twemoji: emoji show in the font of the reader's system, which on Windows has no
+  flags. `params.page.twemoji` has no effect and warns until 0.5.0, which fails
+  builds with `--panicOnWarning`. Remove it, also from front matter, where it
+  does not warn.
 - The Sass `$code-type-list` variable; language labels are now mapped in
   `layouts/_partials/function/code-lang.html`. Override that partial if you
   added custom labels in `assets/css/_override.scss`.
+- Sharer.js and its `sharerJS` CDN key. Share buttons are now links that open in
+  a new tab and work without JavaScript: update your copies of
+  `_partials/assets.html` and `_partials/plugin/share.html`.
+- TypeIt 8.8.7 (GPL-3.0 or commercial license), with the `typeitJS` key of the
+  CDN data files. Your own scripts that use `TypeIt` need to load it themselves.
+- modern-normalize: the few rules the theme needs are now in
+  `assets/css/_core/_base.scss`. A copy of `modern-normalize.css` in your site
+  has no effect.
 
 ## [0.4.4] - 2026-12-16
 

@@ -5,7 +5,7 @@ date: 2020-03-03T10:29:41+08:00
 lastmod: 2020-03-03T10:29:41+08:00
 draft: false
 author: "Dillon"
-description: "The typeit shortcode provides typing animation based on TypeIt library."
+description: "The typeit shortcode provides typing animation."
 images: []
 resources:
 - name: "featured-image"
@@ -17,7 +17,7 @@ categories: ["documentation"]
 hiddenFromHomePage: true
 ---
 
-The `typeit` shortcode provides typing animation based on [TypeIt](https://typeitjs.com/) library.
+The `typeit` shortcode provides typing animation.
 
 <!--more-->
 
@@ -53,14 +53,14 @@ Example `typeit` input:
 
 ```markdown
 {{</* typeit */>}}
-This is a *paragraph* with **typing animation** based on [TypeIt](https://typeitjs.com/)...
+This is a *paragraph* with **typing animation** and a [link](https://github.com/dillonzq/LoveIt)...
 {{</* /typeit */>}}
 ```
 
 The rendered output looks like this:
 
 {{< typeit >}}
-This is a *paragraph* with **typing animation** based on [TypeIt](https://typeitjs.com/)...
+This is a *paragraph* with **typing animation** and a [link](https://github.com/dillonzq/LoveIt)...
 {{< /typeit >}}
 
 Alternatively, you can use custom **HTML tags**.
@@ -69,14 +69,14 @@ Example `typeit` input with `h4` tag:
 
 ```markdown
 {{</* typeit tag=h4 */>}}
-This is a *paragraph* with **typing animation** based on [TypeIt](https://typeitjs.com/)...
+This is a *paragraph* with **typing animation** and a [link](https://github.com/dillonzq/LoveIt)...
 {{</* /typeit */>}}
 ```
 
 The rendered output looks like this:
 
 {{< typeit tag=h4 >}}
-This is a *paragraph* with **typing animation** based on [TypeIt](https://typeitjs.com/)...
+This is a *paragraph* with **typing animation** and a [link](https://github.com/dillonzq/LoveIt)...
 {{< /typeit >}}
 
 ## 2 Code Content {#code-content}

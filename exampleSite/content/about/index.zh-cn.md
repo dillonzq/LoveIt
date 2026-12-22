@@ -110,7 +110,6 @@ math:
 
 ### 扩展功能
 
-* :(far fa-grin-tongue-wink): 支持 **Twemoji**
 * :(fab fa-font-awesome): 支持 **[Font Awesome](https://fontawesome.com/) 图标**的扩展 Markdown 语法
 * :(fas fa-superscript): 支持**上标注释**的扩展 Markdown 语法
 * :(fas fa-percentage): 支持**分数**的扩展 Markdown 语法
@@ -120,7 +119,7 @@ math:
 * :(fas fa-note-sticky): 支持多种**注释**的 shortcode
 * :(fab fa-css3): 支持**自定义样式**的 shortcode
 * :(fab fa-js-square): 支持**自定义脚本**的 shortcode
-* :(fas fa-i-cursor): 支持基于 [TypeIt](https://typeitjs.com/) 的**打字动画** shortcode
+* :(fas fa-i-cursor): 支持**打字动画** shortcode
 * :(fas fa-cookie-bite): 支持基于 [cookieconsent](https://github.com/osano/cookieconsent) 的 **Cookie 许可横幅**
 * :(far fa-user-circle): 支持**人物标签**的 shortcode
 * ...
@@ -137,16 +136,12 @@ LoveIt 基于 [LeaveIt](https://github.com/liuzc/LeaveIt) 和 [KeepIt](https://g
 
 LoveIt 主题中用到了以下项目，感谢它们的作者：
 
-* [modern-normalize](https://github.com/sindresorhus/modern-normalize)
 * [Font Awesome](https://fontawesome.com/)
 * [Simple Icons](https://github.com/simple-icons/simple-icons)
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [Twemoji](https://github.com/jdecked/twemoji)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
-* [Sharer.js](https://github.com/ellisonleao/sharer.js)
-* [TypeIt](https://typeitjs.com/)
 * [$\KaTeX$](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)

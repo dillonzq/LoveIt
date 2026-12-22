@@ -1,17 +1,20 @@
-{{- /* Social links of the home profile: params.social over the defaults in data/social.yml, sorted by weight. */ -}}
+{{- /* Social links of the home profile: params.social over the defaults in data/social.yml. */ -}}
+{{- /* A list of names in params.home.profile.social shows those links in that order; otherwise all are sorted by weight. */ -}}
 {{- /* Shared by home/profile.html and function/fontawesome-home.html. */ -}}
 {{- $socialMap := resources.Get "data/social.yml" | transform.Unmarshal -}}
 {{- $socialArr := slice -}}
 {{- range $key, $value := .Site.Params.social -}}
-    {{- $social := $key | lower | index $socialMap | default dict -}}
+    {{- $name := lower $key -}}
+    {{- $social := index $socialMap $name | default dict -}}
     {{- with $social.Alias -}}
+        {{- $name = . -}}
         {{- $social = index $socialMap . | default dict -}}
     {{- end -}}
     {{- /* "Removed" marks a service that shut down. */ -}}
     {{- if and $value (not $social.Removed) -}}
         {{- if reflect.IsMap $value -}}
-            {{- with $value.weight -}}
-                {{- $social = dict "Weight" . | merge $social -}}
+            {{- if ne $value.weight nil -}}
+                {{- $social = dict "Weight" $value.weight | merge $social -}}
             {{- end -}}
             {{- with $value.prefix -}}
                 {{- $social = dict "Prefix" . | merge $social -}}
@@ -32,7 +35,8 @@
                 {{- $social = dict "Newtab" . | merge $social -}}
             {{- end -}}
             {{- with $value.icon -}}
-                {{- $social = dict "Icon" . | merge $social -}}
+                {{- /* Every key is set: merge keeps the others of the default icon, and changes those of the configuration to lowercase. */ -}}
+                {{- $social = dict "Class" .class "Simpleicons" .simpleicons "Src" .src | dict "Icon" | merge $social -}}
             {{- end -}}
             {{- with $value.rel -}}
                 {{- $social = dict "Rel" . | merge $social -}}
@@ -44,7 +48,32 @@
             {{- $prefix := ($.Scratch.Get "cdn" | default dict).simpleIconsPrefix -}}
             {{- $social = dict "Prefix" $prefix | dict "Icon" | merge $social -}}
         {{- end -}}
+        {{- /* Numbers of the configuration and of the data file have different types, which sort does not order reliably. */ -}}
+        {{- $social = dict "Name" $name "Weight" (float ($social.Weight | default 0)) | merge $social -}}
         {{- $socialArr = $socialArr | append $social -}}
     {{- end -}}
 {{- end -}}
-{{- return sort $socialArr "Weight" -}}
+{{- $socialArr = sort $socialArr "Weight" -}}
+
+{{- $list := .Site.Params.home.profile.social -}}
+{{- if reflect.IsSlice $list -}}
+    {{- $names := slice -}}
+    {{- range $list -}}
+        {{- $name := string . | strings.TrimSpace | lower -}}
+        {{- if not (or (isset $socialMap $name) (isset $.Site.Params.social $name)) -}}
+            {{- warnidf "loveit-social-name"
+                "LoveIt: %q in params.home.profile.social is neither in params.social nor a social link of the theme. See assets/data/social.yml for the names.\nLoveIt: params.home.profile.social 中的 %q 既不在 params.social 中, 也不是主题支持的社交链接, 可用的名称见 assets/data/social.yml.\n"
+                . .
+            -}}
+        {{- end -}}
+        {{- $names = $names | append ((index $socialMap $name | default dict).Alias | default $name) -}}
+    {{- end -}}
+    {{- $listed := slice -}}
+    {{- range uniq $names -}}
+        {{- range where $socialArr "Name" . -}}
+            {{- $listed = $listed | append . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $socialArr = $listed -}}
+{{- end -}}
+{{- return $socialArr -}}
