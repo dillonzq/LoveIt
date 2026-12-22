@@ -1,0 +1,5 @@
+{{- /* function/content.html, cached: the page, its head, the search index and the full-text feeds show the */ -}}
+{{- /* same page content. Not for summaries and tables of contents: they are cheap to convert, and Hugo */ -}}
+{{- /* keeps only 1000 cached partials per site. */ -}}
+{{- $options := dict "Content" .Content "Ruby" .Params.ruby "Fraction" .Params.fraction "Fontawesome" .Params.fontawesome -}}
+{{- return partialCached "function/content.html" $options .Content .Params.ruby .Params.fraction .Params.fontawesome -}}
