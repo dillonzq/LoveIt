@@ -191,9 +191,13 @@ test('params.page.share chooses the share buttons and their order', async () => 
     }
     assert.match(run('share = ["Wiebo", "X"]'), /"Wiebo" in params\.page\.share/);
 
+    // On a site that sets no buttons, the switches keep the default order.
+    assert.deepEqual(deprecated(run('')), ['front-matter-share']);
+    const shown = name => Object.keys(buttons(readFileSync(path.join(temporary, 'public/posts', name, 'index.html'), 'utf8')));
+    assert.deepEqual(shown('switches'), ['threads', 'facebook', 'hackernews', 'reddit', 'line', 'weibo', 'diaspora']);
+
     // Without buttons on the site, the switches of a page add to none.
     run('share = false');
-    const shown = name => Object.keys(buttons(readFileSync(path.join(temporary, 'public/posts', name, 'index.html'), 'utf8')));
     assert.deepEqual(['enabled', 'switches', 'inherited', 'on'].map(shown), [[], ['reddit', 'weibo'], [], []]);
 
     // The deprecated table warns, and keeps the default order and the default switches it does not set.

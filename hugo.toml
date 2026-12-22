@@ -504,3 +504,241 @@
       # Meting API URL, supports :server, :type, :id, :auth and :r placeholders
       # Meting API 地址, 支持 :server, :type, :id, :auth 和 :r 占位符
       api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r"
+    # Comment config
+    # 评论系统设置
+    [params.page.comment]
+      enable = false
+      # the comment system of the pages, one of "disqus", "gitalk", "telegram", "utterances",
+      # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; none when empty
+      # (until 0.5.0, the first comment system with the deprecated enable on)
+      # 页面使用的评论系统, 可选 "disqus", "gitalk", "telegram", "utterances",
+      # "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
+      # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
+      type = ""
+      # Disqus comment config (https://disqus.com/)
+      # Disqus 评论系统设置 (https://disqus.com/)
+      [params.page.comment.disqus]
+        # Disqus shortname to use Disqus on pages
+        # Disqus 的 shortname，用来在页面中启用 Disqus 评论系统
+        shortname = ""
+      # Gitalk comment config (https://github.com/gitalk/gitalk)
+      # Gitalk 评论系统设置 (https://github.com/gitalk/gitalk)
+      [params.page.comment.gitalk]
+        owner = ""
+        repo = ""
+        clientId = ""
+        clientSecret = ""
+      # Telegram comments config (https://comments.app/)
+      # Telegram comments 评论系统设置 (https://comments.app/)
+      [params.page.comment.telegram]
+        siteID = ""
+        limit = 5
+        height = ""
+        color = ""
+        colorful = true
+        dislikes = false
+        outlined = false
+      # utterances comment config (https://utteranc.es/)
+      # utterances comment 评论系统设置 (https://utteranc.es/)
+      [params.page.comment.utterances]
+        # owner/repo
+        repo = ""
+        issueTerm = "pathname"
+        label = ""
+        lightTheme = "github-light"
+        darkTheme = "github-dark"
+      # giscus comment config (https://giscus.app/)
+      # giscus comment 评论系统设置 (https://giscus.app/zh-CN)
+      [params.page.comment.giscus]
+        # You can refer to the official documentation of giscus to use the following configuration.
+        # 你可以参考官方文档来使用下列配置
+        repo = ""
+        repoId = ""
+        category = "Announcements"
+        categoryId = ""
+        # automatically adapt the current theme i18n configuration when empty
+        # 为空时自动适配当前主题 i18n 配置
+        lang = ""
+        mapping = "pathname"
+        reactionsEnabled = "1"
+        emitMetadata = "0"
+        inputPosition = "bottom"
+        lazyLoading = false
+        lightTheme = "light"
+        darkTheme = "dark"
+      # Twikoo comment config (https://twikoo.js.org/)
+      # Twikoo 评论系统设置 (https://twikoo.js.org/)
+      [params.page.comment.twikoo]
+        # URL of the Twikoo server, or the ID of the Tencent CloudBase environment
+        # Twikoo 服务端地址, 或腾讯云云开发环境的 ID
+        envId = ""
+        # region of the Tencent CloudBase environment, such as "ap-guangzhou", the Twikoo default is used when empty
+        # 腾讯云云开发环境的地域, 例如 "ap-guangzhou", 为空时使用 Twikoo 的默认值
+        region = ""
+        # automatically adapt the current theme i18n configuration when empty
+        # 为空时自动适配当前主题 i18n 配置
+        lang = ""
+        # show the page views at the end of a post, counted by the Twikoo server when the reader gets near the comments
+        # 在文章末尾显示文章的浏览量, 读者接近评论区时由 Twikoo 服务端统计
+        pageview = false
+      # Mastodon (Fediverse) comment config: the replies to a post on a server with the Mastodon API
+      # Mastodon (联邦宇宙) 评论系统设置: 显示一条嘟文 (支持 Mastodon API 的服务器上的帖子) 的回复
+      [params.page.comment.mastodon]
+        # URL of the post whose replies are the comments, set it in the front matter of each page
+        # 评论来源的帖子链接, 在每个页面的前置参数中设置
+        url = ""
+      # Comentario comment config (https://comentario.app/), needs your own Comentario server
+      # Comentario 评论系统设置 (https://comentario.app/), 需要自托管的 Comentario 服务器
+      [params.page.comment.comentario]
+        # URL of your Comentario server, which serves "/comentario.js"
+        # Comentario 服务器的地址, 它提供 "/comentario.js"
+        url = ""
+        # the language of the page when empty
+        # 为空时使用页面的语言
+        lang = ""
+        # deepest level of nested replies, 1 turns nesting off, the Comentario default (10) when 0
+        # 嵌套回复的最大层级, 1 表示不嵌套, 为 0 时使用 Comentario 的默认值 (10)
+        maxLevel = 0
+        # update the comments as they are posted
+        # 实时显示新发表的评论
+        liveUpdate = true
+        # use the fonts of the theme instead of the Comentario font
+        # 使用主题的字体, 而不是 Comentario 的字体
+        noFonts = true
+        # URL of a stylesheet that overrides the Comentario styles, or "false" to load no Comentario styles
+        # 覆盖 Comentario 样式的样式表地址, 或设为 "false" 不加载 Comentario 的样式
+        cssOverride = ""
+      # Remark42 comment config (https://remark42.com/), needs your own Remark42 server, 1.17.0 or later
+      # Remark42 评论系统设置 (https://remark42.com/), 需要自托管的 Remark42 服务器, 1.17.0 及以上版本
+      [params.page.comment.remark42]
+        # URL of your Remark42 server (its REMARK_URL), which serves "/web/embed.mjs"
+        # Remark42 服务器的地址 (即其 REMARK_URL), 它提供 "/web/embed.mjs"
+        host = ""
+        # site ID, the SITE of the server, "remark" (the Remark42 default) when empty
+        # 站点 ID, 即服务器的 SITE, 为空时使用 Remark42 的默认值 "remark"
+        siteId = ""
+        # the language of the page when empty
+        # 为空时使用页面的语言
+        locale = ""
+        # number of top-level comments shown at first, the Remark42 default when 0
+        # 初始显示的顶层评论数, 为 0 时使用 Remark42 的默认值
+        maxShownComments = 0
+        # let readers subscribe to the replies by email
+        # 允许读者通过邮件订阅回复
+        showEmailSubscription = true
+        # let readers subscribe to the comments by RSS
+        # 允许读者通过 RSS 订阅评论
+        showRssSubscription = true
+        # hide the formatting toolbar and the preview button
+        # 隐藏格式工具栏和预览按钮
+        simpleView = false
+        # hide the footer with the links to Remark42
+        # 隐藏带有 Remark42 链接的页脚
+        noFooter = false
+    # Third-party library config
+    # 第三方库配置
+    [params.page.library]
+      [params.page.library.css]
+        # someCSS = "some.css"
+        # located in "assets/" 位于 "assets/"
+        # Or 或者
+        # someCSS = "https://cdn.example.com/some.css"
+      [params.page.library.js]
+        # someJavascript = "some.js"
+        # located in "assets/" 位于 "assets/"
+        # Or 或者
+        # someJavascript = "https://cdn.example.com/some.js"
+    # Page SEO config
+    # 页面 SEO 配置
+    [params.page.seo]
+      # image URL
+      # 图片 URL
+      images = []
+      # Publisher info
+      # 出版者信息
+      [params.page.seo.publisher]
+        name = ""
+        logoUrl = ""
+
+  # TypeIt config
+  # TypeIt 配置
+  [params.typeit]
+    # typing speed between each step (measured in milliseconds)
+    # 每一步的打字速度 (单位是毫秒)
+    speed = 100
+    # blinking speed of the cursor (measured in milliseconds)
+    # 光标的闪烁速度 (单位是毫秒)
+    cursorSpeed = 1000
+    # character used for the cursor (HTML format is supported)
+    # 光标的字符 (支持 HTML 格式)
+    cursorChar = "|"
+    # cursor duration after typing finishing (measured in milliseconds, "-1" means unlimited)
+    # 打字结束之后光标的持续时间 (单位是毫秒, "-1" 代表无限大)
+    duration = -1
+
+  # Site verification code for Google/Bing/Yandex/Pinterest/Baidu
+  # 网站验证代码，用于 Google/Bing/Yandex/Pinterest/Baidu
+  [params.verification]
+    google = ""
+    bing = ""
+    yandex = ""
+    pinterest = ""
+    baidu = ""
+
+  # Site SEO config
+  # 网站 SEO 配置
+  [params.seo]
+    # image URL
+    # 图片 URL
+    image = ""
+    # thumbnail URL
+    # 缩略图 URL
+    thumbnailUrl = ""
+
+  # Analytics config
+  # 网站分析配置
+  [params.analytics]
+    # Google Analytics
+    [params.analytics.google]
+      id = ""
+      # whether to respect the browser’s “do not track” setting
+      # 是否遵循浏览器的 “Do Not Track” 设置
+      respectDoNotTrack = false
+    # Fathom Analytics
+    [params.analytics.fathom]
+      id = ""
+      # server url for your tracker if you're self hosting
+      # 自行托管追踪器时的主机路径
+      server = ""
+    # Plausible Analytics
+    [params.analytics.plausible]
+      dataDomain = ""
+    # Yandex Metrica
+    [params.analytics.yandexMetrica]
+      id = ""
+
+  # Cookie consent config
+  # Cookie 许可配置
+  [params.cookieconsent]
+    enable = false
+    # text strings used for Cookie consent banner
+    # 用于 Cookie 许可横幅的文本字符串
+    [params.cookieconsent.content]
+      message = ""
+      dismiss = ""
+      link = ""
+
+  # CDN config for third-party library files
+  # 第三方库文件的 CDN 设置
+  [params.cdn]
+    # CDN data file name, default is "" (serve the library files bundled with the theme)
+    # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
+    # located in the "assets/data/cdn/" directory of the theme
+    # you can store your own data files in the same path under your project:
+    # "assets/data/cdn/"
+    # CDN 数据文件名称, 默认是 "" (使用主题自带的库文件)
+    # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
+    # 位于主题的 "assets/data/cdn/" 目录
+    # 可以在你的项目下相同路径存放你自己的数据文件:
+    # "assets/data/cdn/"
+    data = ""

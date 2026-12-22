@@ -60,7 +60,14 @@
         -}}
     {{- end -}}
 {{- end -}}
+{{- $keys = uniq $keys -}}
 {{- with $switches -}}
+    {{- /* A list in the default order, such as the theme's own, keeps that order with the switches. */ -}}
+    {{- $order := slice -}}
+    {{- range $services -}}
+        {{- $order = $order | append .Key -}}
+    {{- end -}}
+    {{- $ordered := eq (delimit $keys ",") (delimit (intersect $order $keys) ",") -}}
     {{- range $services -}}
         {{- $value := index $switches .Key -}}
         {{- range .Aliases -}}
@@ -71,6 +78,9 @@
         {{- else if eq $value false -}}
             {{- $keys = complement (slice .Key) $keys -}}
         {{- end -}}
+    {{- end -}}
+    {{- if $ordered -}}
+        {{- $keys = intersect $order $keys -}}
     {{- end -}}
 {{- end -}}
 
