@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
-function build(binary, config, environment = 'production') {
+function build(binary, config, environment = 'production', check) {
   const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-consent-'));
   const directory = path.join(site, 'content/posts/post');
   mkdirSync(directory, { recursive: true });
@@ -19,6 +19,7 @@ function build(binary, config, environment = 'production') {
   ].join('\n'));
   const result = spawnSync(binary, ['--source', site, '--environment', environment, '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
+  check?.(result.stdout + result.stderr);
   const html = readFileSync(path.join(site, 'public/posts/post/index.html'), 'utf8');
   rmSync(site, { recursive: true, force: true });
   return html;
@@ -70,6 +71,15 @@ test('opt-in: expires can be set, 0 keeps the choice for good', async () => {
   const { binary } = await getHugo();
   const html = build(binary, [...optIn, 'expires = 0', ...analytics]);
   assert.match(html, /"cookieconsent":\{"expires":0,"mode":"opt-in"\}/);
+});
+
+test('opt-in without the theme footer warns once that the reader needs a link to change the choice', async () => {
+  const { binary } = await getHugo();
+  let log = '';
+  build(binary, ['[params.footer]', 'enable = false', ...optIn, ...analytics], 'production', output => { log = output; });
+  assert.equal(log.match(/loveit-consent-settings/g)?.length, 1, log);
+  build(binary, [...optIn, ...analytics], 'production', output => { log = output; });
+  assert.doesNotMatch(log, /loveit-consent-settings/);
 });
 
 test('opt-in without analytics, or outside production, shows no banner', async () => {

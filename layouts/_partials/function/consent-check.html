@@ -1,0 +1,9 @@
+{{- /*
+    Warns once per site and language when the opt-in mode has no "Cookie settings" link in the
+    theme footer: without a link to #cookie-settings, a reader who allowed analytics cannot
+    withdraw the consent. Call it with partialCached:
+      partialCached "function/consent-check.html" .Site .Site.Language.Lang
+*/ -}}
+{{- if eq .Params.footer.enable false -}}
+    {{- warnidf "loveit-consent-settings" "params.cookieconsent.mode is \"opt-in\" and params.footer.enable is false: add a link to \"#cookie-settings\" to your pages, so that readers can withdraw their consent.\nparams.cookieconsent.mode 为 \"opt-in\" 且 params.footer.enable 为 false: 请在页面中添加指向 \"#cookie-settings\" 的链接, 以便读者撤回同意.\n" -}}
+{{- end -}}

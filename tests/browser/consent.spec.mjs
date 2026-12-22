@@ -98,3 +98,16 @@ test('opt-in: a choice older than expires (365 days) asks again', async ({ page 
   await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeHidden();
   await expect.poll(() => page.evaluate(() => window.loaded?.length)).toBe(2);
 });
+
+test('opt-in: a choice in another tab applies to this one', async ({ page, context }) => {
+  await serve(page);
+  await page.goto('https://consent.test/posts/post/');
+  const other = await context.newPage();
+  await other.goto('https://consent.test/posts/post/');
+  await other.getByRole('button', { name: 'Allow' }).click();
+  await expect(page.getByRole('dialog', { name: 'Cookie settings' })).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.loaded?.length)).toBe(2);
+  await other.getByRole('link', { name: 'Cookie settings' }).click();
+  await Promise.all([page.waitForEvent('load'), other.getByRole('button', { name: 'Deny' }).click()]);
+  expect(await page.evaluate(() => window.loaded)).toBeUndefined();
+});

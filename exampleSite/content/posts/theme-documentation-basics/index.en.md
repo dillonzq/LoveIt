@@ -1214,6 +1214,8 @@ The page renders the analytics scripts into a `<template>`, which the browser do
 Google Analytics then starts in [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) with analytics only: ad storage, ad user data and ad personalization stay denied.
 The choice is kept in the `localStorage` of the browser, and the banner asks again after `expires` days (365 by default, 0 for never).
 A "Cookie settings" link in the footer, and any other link to `#cookie-settings`, opens the banner again.
+Without the footer of the theme (`params.footer.enable = false`), add such a link to your pages: the build warns about it.
+A choice made in another tab applies to all open tabs.
 "Deny" deletes the cookies of Google Analytics and Yandex Metrica and reloads the page when the scripts were already running.
 Name the services, what they collect and where the data goes in your privacy page: the theme cannot know that.
 {{< /admonition >}}

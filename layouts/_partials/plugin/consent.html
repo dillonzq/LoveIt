@@ -10,6 +10,7 @@
 {{- if not $services -}}
     {{- .Scripts -}}
 {{- else -}}
+    {{- $_ := partialCached "function/consent-check.html" site site.Language.Lang -}}
     {{- $content := site.Params.cookieconsent.content | default dict -}}
     <template id="consent-scripts">{{ .Scripts }}</template>
     <div id="consent" class="consent" role="dialog" aria-label="{{ T "cookieconsentSettings" }}" aria-describedby="consent-text" hidden>

@@ -21,9 +21,15 @@ const readChoice = expires => {
     return choice;
 };
 
+// A cookie may be set for the host or any of its parent domains, such as .example.co.uk for
+// blog.example.co.uk: try them all (the browser ignores a public suffix).
 const deleteCookies = test => {
-    const host = location.hostname;
-    const domains = ['', host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`];
+    const labels = location.hostname.split('.');
+    const domains = [''];
+    for (let i = 0; i < labels.length - 1; i++) {
+        const domain = labels.slice(i).join('.');
+        domains.push(domain, `.${domain}`);
+    }
     for (const cookie of document.cookie.split(';')) {
         const name = cookie.split('=')[0].trim();
         if (!test(name)) continue;
@@ -83,6 +89,18 @@ function optIn(expires) {
         if (!event.target.closest?.('a[href$="#cookie-settings"]')) return;
         event.preventDefault();
         show();
+    });
+
+    // A choice made in another tab: a tab that runs the scripts loads again without them.
+    window.addEventListener('storage', event => {
+        if (event.key !== storageKey && event.key !== null) return;
+        const choice = readChoice(expires);
+        if (choice === 'granted') {
+            banner.hidden = true;
+            load();
+        } else if (loaded) {
+            location.reload();
+        }
     });
 
     // The choice of the notice mode means nothing here.
