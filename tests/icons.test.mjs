@@ -218,7 +218,7 @@ test('icons in configured HTML are inline SVG', () => {
     assert.ok(!loadsFont(html), page);
   }
 
-  // TypeIt types the subtitle as it is configured.
+  // The typing animation types the subtitle as it is configured.
   const typed = build(config(name => `<i class="fas fa-${name}"></i>`, true), plain);
   assert.ok(loadsFont(typed('')));
   assert.ok(!loadsFont(typed('posts/plain')));

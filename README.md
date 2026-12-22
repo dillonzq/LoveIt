@@ -139,7 +139,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * Kinds of **admonitions** shortcode
 * **Custom style** shortcode
 * **Custom script** shortcode
-* **Animated typing** supported by [TypeIt](https://typeitjs.com/)
+* **Animated typing** shortcode
 * **Cookie consent banner** supported by [cookieconsent](https://github.com/osano/cookieconsent)
 * **Person** shortcode
 * ...
@@ -212,7 +212,7 @@ LoveIt is licensed under the **MIT** license. Check the [LICENSE file](https://g
 
 The MIT license covers the theme's own code only. Bundled third-party libraries keep their own licenses, listed in [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md). Some of them are not permissive:
 
-* [TypeIt](https://typeitjs.com/) and [lightGallery](https://github.com/sachinchoolur/lightgallery) are dual-licensed under GPL-3.0 or a paid commercial license. TypeIt runs the home page subtitle animation, which is on by default; lightGallery is off by default. A commercial site that cannot meet GPL-3.0 should buy a commercial license or turn these features off. Turning a feature off only keeps its library out of the generated site; the theme source still contains it, and redistributing that source must follow the library's license.
+* [lightGallery](https://github.com/sachinchoolur/lightgallery) is dual-licensed under GPL-3.0 or a paid commercial license. It is off by default. A commercial site that cannot meet GPL-3.0 should buy a commercial license or leave it off. Turning it off only keeps the library out of the generated site; the theme source still contains it, and redistributing that source must follow the library's license.
 * [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) is proprietary and follows the Mapbox Terms of Service.
 
 ## Star History
@@ -239,7 +239,6 @@ We also thank the authors of the following projects used in LoveIt:
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
-* [TypeIt](https://typeitjs.com/)
 * [KaTeX](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)

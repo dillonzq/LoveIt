@@ -657,8 +657,8 @@
         name = ""
         logoUrl = ""
 
-  # TypeIt config
-  # TypeIt 配置
+  # Typing animation config
+  # 打字动画配置
   [params.typeit]
     # typing speed between each step (measured in milliseconds)
     # 每一步的打字速度 (单位是毫秒)

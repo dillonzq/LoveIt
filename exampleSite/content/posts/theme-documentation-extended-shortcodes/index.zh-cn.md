@@ -344,7 +344,7 @@ This is a **right-aligned** paragraph.
 
 ## 10 typeit
 
-`typeit` shortcode 基于 [TypeIt](https://typeitjs.com/) 库提供了打字动画.
+`typeit` shortcode 提供了打字动画.
 
 完整文档请查看页面 [主题文档 - typeit Shortcode](../theme-documentation-typeit-shortcode).
 

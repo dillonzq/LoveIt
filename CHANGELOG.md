@@ -60,6 +60,8 @@ This file starts at 0.4.0. Older releases are described on the
   `--global-font-color`; the Sass variables still set them. A color in your
   `_custom.scss` that used to apply only to the light theme may now apply to the
   dark one too: add a `[theme=dark]` rule where you need another color there.
+- The theme has its own typing animation in place of TypeIt, with the same
+  `typeit` shortcode and options. Update your copy of `_partials/assets.html`.
 - Without JavaScript, sites with `defaultTheme = "auto"` follow the system. Your
   `[theme=dark]` rules do not apply there; the CSS variables do.
 - `params.page.share` is a list by default: update your copy of
@@ -108,6 +110,8 @@ This file starts at 0.4.0. Older releases are described on the
 - Sharer.js and its `sharerJS` CDN key. Share buttons are now links that open in
   a new tab and work without JavaScript: update your copies of
   `_partials/assets.html` and `_partials/plugin/share.html`.
+- TypeIt 8.8.7 (GPL-3.0 or commercial license), with the `typeitJS` key of the
+  CDN data files. Your own scripts that use `TypeIt` need to load it themselves.
 
 ## [0.4.4] - 2026-12-16
 

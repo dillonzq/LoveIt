@@ -344,7 +344,7 @@ The full documentation is provided in [Theme Documentation - bilibili Shortcode]
 
 ## 10 typeit
 
-The `typeit` shortcode provides typing animation based on [TypeIt](https://typeitjs.com/) library.
+The `typeit` shortcode provides typing animation.
 
 The full documentation is provided in [Theme Documentation - typeit Shortcode](../theme-documentation-typeit-shortcode).
 

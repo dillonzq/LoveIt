@@ -1090,7 +1090,7 @@ test('the theme script is a module, starts before later DOMContentLoaded handler
   await page.route('**/echarts.min.js', route => route.abort());
   await page.goto('/fuse/blog/feature-isolation/');
   await expect(page.locator('script[src*="/js/theme"]')).toHaveAttribute('type', 'module');
-  // TypeIt and the TOC start after ECharts.
+  // The typing animation and the TOC start after ECharts.
   await expect(page.locator('.typeit > div')).toHaveText('Typed after the chart');
   await expect(page.locator('#toc-auto')).toBeVisible();
   await expect(page.locator('#toc-auto a.active')).toHaveCount(1);
@@ -1133,13 +1133,17 @@ test('the theme starts when the config and theme scripts are added after the pag
   expect(errors).toEqual([]);
 });
 
-test('content shortcodes survive cached content and nesting; grouped TypeIt types in order', async ({ page }) => {
+test('content shortcodes survive cached content and nesting; grouped typing animations run in order', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/fuse/blog/typeit/');
   const lines = page.locator('.typeit > div');
   await expect(lines.nth(0)).toContainText('First typed line', { timeout: 15_000 });
   await expect(lines.nth(1)).toContainText('Second typed line', { timeout: 15_000 });
+  // The cursor stays only in the last element of the group, outside its inline elements.
+  await expect(lines.nth(0).locator('.ti-cursor')).toHaveCount(0);
+  await expect(lines.nth(1).locator('> strong + .ti-cursor')).toHaveCSS('animation-name', 'ti-cursor-blink');
+  await expect(page.locator('.typeit > input')).toHaveValue('Typed input', { timeout: 15_000 });
   await expect(page.locator('.raw-check')).toHaveText('Raw HTML');
   await expect(page.getByText('Styled text')).toHaveCSS('color', 'rgb(1, 2, 3)');
   await expect(page.getByText('Nested alpha')).toHaveCSS('color', 'rgb(4, 5, 6)');
@@ -2255,7 +2259,7 @@ test('skip link is the first tab stop and moves focus to the main content', asyn
   await expect(page.locator('.skip-link')).toHaveText('跳到正文');
 });
 
-test('reduced motion disables smooth scrolling, transitions and the TypeIt animation', async ({ browser, page }) => {
+test('reduced motion disables smooth scrolling, transitions and the typing animation', async ({ browser, page }) => {
   await page.goto('/fuse/blog/guide/');
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
 
@@ -2636,7 +2640,7 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   await expect(inlineShortcode.locator('.kr')).toHaveCSS('color', 'rgb(181, 1, 169)');
   await expect(inlineShortcode).toHaveCSS('color', 'rgb(51, 51, 51)');
 
-  // #6: TypeIt with code=... receives syntax highlight colors once scrolled into view.
+  // #6: typeit with code=... receives syntax highlight colors once scrolled into view.
   await page.locator('.typeit .highlight').scrollIntoViewIfNeeded();
   await expect(page.locator('.typeit .highlight .kr')).toHaveCSS('color', 'rgb(181, 1, 169)', { timeout: 5_000 });
 

@@ -84,11 +84,9 @@
     {{- $config = dict "lightgallery" true | merge $config -}}
 {{- end -}}
 
-{{- /* TypeIt */ -}}
+{{- /* Typing animation */ -}}
 {{- with $typeitMap -}}
     {{- $typeit := $.Site.Params.typeit -}}
-    {{- $source := $cdn.typeitJS | default "lib/typeit/index.umd.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" $.Scratch "Data" | partial "scratch/script.html" -}}
     {{- $config = dict "speed" $typeit.speed "cursorSpeed" $typeit.cursorSpeed "cursorChar" $typeit.cursorChar "duration" $typeit.duration "data" . | dict "typeit" | merge $config -}}
 {{- end -}}
 

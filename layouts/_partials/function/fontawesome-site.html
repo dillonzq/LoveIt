@@ -3,7 +3,7 @@
 {{- $html := slice -}}
 {{- with .Params.header.title -}}
     {{- $html = $html | append (partialCached "function/icons.html" (string .pre) (string .pre)) (partialCached "function/icons.html" (string .post) (string .post)) -}}
-    {{- /* TypeIt types the name as HTML, as it is */ -}}
+    {{- /* The typing animation types the name as HTML, as it is */ -}}
     {{- if .typeit -}}
         {{- $html = $html | append (string .name) -}}
     {{- end -}}

@@ -5,7 +5,7 @@ date: 2020-03-03T10:29:59+08:00
 lastmod: 2020-03-03T10:29:59+08:00
 draft: false
 author: "Dillon"
-description: "typeit shortcode 基于 TypeIt 库提供了打字动画."
+description: "typeit shortcode 提供了打字动画."
 images: []
 resources:
 - name: "featured-image"
@@ -17,7 +17,7 @@ categories: ["documentation"]
 hiddenFromHomePage: true
 ---
 
-`typeit` shortcode 基于 [TypeIt](https://typeitjs.com/) 库提供了打字动画.
+`typeit` shortcode 提供了打字动画.
 
 <!--more-->
 
@@ -53,14 +53,14 @@ hiddenFromHomePage: true
 
 ```markdown
 {{</* typeit */>}}
-这一个带有基于 [TypeIt](https://typeitjs.com/) 的 **打字动画** 的 *段落*...
+这是一个带有 **打字动画** 和 [链接](https://github.com/dillonzq/LoveIt) 的 *段落*...
 {{</* /typeit */>}}
 ```
 
 呈现的输出效果如下:
 
 {{< typeit >}}
-这一个带有基于 [TypeIt](https://typeitjs.com/) 的 **打字动画** 的 *段落*...
+这是一个带有 **打字动画** 和 [链接](https://github.com/dillonzq/LoveIt) 的 *段落*...
 {{< /typeit >}}
 
 另外, 你也可以自定义 **HTML 标签**.
@@ -69,14 +69,14 @@ hiddenFromHomePage: true
 
 ```markdown
 {{</* typeit tag=h4 */>}}
-这一个带有基于 [TypeIt](https://typeitjs.com/) 的 **打字动画** 的 *段落*...
+这是一个带有 **打字动画** 和 [链接](https://github.com/dillonzq/LoveIt) 的 *段落*...
 {{</* /typeit */>}}
 ```
 
 呈现的输出效果如下:
 
 {{< typeit tag=h4 >}}
-这一个带有基于 [TypeIt](https://typeitjs.com/) 的 **打字动画** 的 *段落*...
+这是一个带有 **打字动画** 和 [链接](https://github.com/dillonzq/LoveIt) 的 *段落*...
 {{< /typeit >}}
 
 ## 2 代码内容 {#code-content}

@@ -841,7 +841,7 @@ enableEmoji = true
         name = ""
         logoUrl = ""
 
-  # {{< version 0.2.5 >}} TypeIt config
+  # {{< version 0.2.5 >}} Typing animation config
   [params.typeit]
     # typing speed between each step (measured in milliseconds)
     speed = 100
