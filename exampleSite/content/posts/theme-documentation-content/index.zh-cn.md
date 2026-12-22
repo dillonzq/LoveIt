@@ -117,7 +117,6 @@ featuredImagePreview: ""
 hiddenFromHomePage: false
 hiddenFromSearch: false
 hiddenFromSearchEngines: false
-twemoji: false
 lightgallery: true
 ruby: true
 fraction: true
@@ -200,7 +199,6 @@ seo:
 * **hiddenFromHomePage**: 如果设为 `true`, 这篇文章将不会显示在首页上.
 * **hiddenFromSearch**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面将不会显示在搜索结果中.
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} 如果设为 `true`, 这个页面会要求搜索引擎不要收录它, 并且不会出现在站点地图中 (参考 [搜索引擎和 robots.txt](../theme-documentation-basics#robots)).
-* **twemoji**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 twemoji.
 * **lightgallery**: 如果设为 `true`, 页面中的图片将可以按照画廊形式呈现. {{< version 0.4.3 changed >}} 只有内容中有链接到画廊的图片 (带有标题或说明的图片) 的页面才会加载 lightGallery, 因此为整个网站启用它不会增加其他页面的负担.
 * **ruby**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [上标注释扩展语法](#ruby).
 * **fraction**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [分数扩展语法](#fraction).

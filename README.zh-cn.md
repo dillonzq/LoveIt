@@ -130,7 +130,6 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 
 ### 扩展功能
 
-* 支持 **Twemoji**
 * 支持 **[Font Awesome](https://fontawesome.com/) 图标**的扩展 Markdown 语法
 * 支持**上标注释**的扩展 Markdown 语法
 * 支持**分数**的扩展 Markdown 语法
@@ -239,7 +238,6 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [Twemoji](https://github.com/jdecked/twemoji)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
 * [Sharer.js](https://github.com/ellisonleao/sharer.js)
 * [TypeIt](https://typeitjs.com/)

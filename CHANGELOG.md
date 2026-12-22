@@ -97,6 +97,10 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Removed
 
+- Twemoji: emoji show in the font of the reader's system, which on Windows has no
+  flags. `params.page.twemoji` has no effect and warns until 0.5.0, which fails
+  builds with `--panicOnWarning`. Remove it, also from front matter, where it
+  does not warn.
 - The Sass `$code-type-list` variable; language labels are now mapped in
   `layouts/_partials/function/code-lang.html`. Override that partial if you
   added custom labels in `assets/css/_override.scss`.

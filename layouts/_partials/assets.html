@@ -67,13 +67,6 @@
     {{- end -}}
 {{- end -}}
 
-{{- /* twemoji */ -}}
-{{- if $params.twemoji -}}
-    {{- $source := $cdn.twemojiJS | default "lib/twemoji/twemoji.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-    {{- $config = dict "twemoji" true | merge $config -}}
-{{- end -}}
-
 {{- /* lightgallery, only on pages whose content links images to the gallery. It binds to #content */ -}}
 {{- /* (assets/js/features/gallery.js), so the summaries of the home page, outside it, need none. */ -}}
 {{- if $params.lightgallery | and (or $contentAssets.lightgallery $this.lightgallery) -}}

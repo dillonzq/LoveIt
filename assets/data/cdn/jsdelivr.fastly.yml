@@ -9,8 +9,6 @@ libFiles:
   algoliasearchJS: algoliasearch@5.65.0/dist/lite/builds/browser.umd.min.js
   # fuse.js@7.5.0 https://fusejs.io/
   fuseJS: fuse.js@7.5.0/dist/fuse.min.mjs
-  # @twemoji/api@17.0.3 https://github.com/jdecked/twemoji
-  twemojiJS: "@twemoji/api@17.0.3/dist/twemoji.min.js"
   # lightgallery@3.0.0 https://github.com/sachinchoolur/lightgallery
   lightgalleryCSS: lightgallery@3.0.0/css/lightgallery-bundle.min.css
   lightgalleryJS: lightgallery@3.0.0/lightgallery.min.js
