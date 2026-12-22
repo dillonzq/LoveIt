@@ -58,3 +58,10 @@ header.is-hidden {
     opacity: 0.2;
   }
 }
+
+// While the theme switches, colors with a transition change with the rest of the page (layouts/baseof.html).
+[data-switching-theme] {
+  &, *, *::before, *::after {
+    transition: none !important;
+  }
+}
