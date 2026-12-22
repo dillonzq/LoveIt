@@ -89,7 +89,6 @@ test('a site that changes the theme styles needs Dart Sass, and the error names 
     { 'assets/css/_override.scss': '/*! loud */\n' },
     { 'assets/css/_core/_base.scss': `${theme('css/_core/_base.scss')}\n.base { color: red; }\n` },
     { 'assets/css/_extra.sass': '' },
-    { 'assets/lib/modern-normalize/modern-normalize.css': '' },
   ]) {
     const [file] = Object.keys(files);
     const { status, output } = build({ files });
@@ -118,5 +117,4 @@ test('the manifest lists every Sass source of the theme', () => {
   const { files } = JSON.parse(readFileSync(path.join(root, manifest), 'utf8'));
   assert.ok(files['css/style.scss']);
   assert.ok(files['css/_custom.scss']);
-  assert.ok(files['lib/modern-normalize/modern-normalize.css']);
 });

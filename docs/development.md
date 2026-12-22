@@ -72,16 +72,15 @@ versions use a single quality setting for all image formats.
 Sites that keep the theme styles need no Dart Sass: the theme ships
 `assets/css/dist/style.min.css`, compiled from `assets/css/style.scss`, and
 `assets/css/dist/style.json`, the hashes of the files that can change it (the
-Sass sources under `assets/css` and `assets/lib/modern-normalize`).
+Sass sources under `assets/css`).
 `layouts/_partials/function/style-changed.html` hashes the same files of the
 site, with CRLF line endings read as LF, and publishes the prebuilt file as
 `css/style.min.css` when they all match. An `_override.scss` or `_custom.scss`
 with only comments matches too, unless one is a `/*! */` comment, which Sass
 keeps. Otherwise Hugo compiles the Sass sources with Dart Sass into `css/style.custom.min.css`, with a source map in development.
 
-**Run `npm run style` after changing anything under `assets/css` or
-`assets/lib/modern-normalize`, or upgrading `sass-embedded`, and commit
-`assets/css/dist` in the same pull request.** CI runs `npm run style -- --check`
+**Run `npm run style` after changing anything under `assets/css` or upgrading
+`sass-embedded`, and commit `assets/css/dist` in the same pull request.** CI runs `npm run style -- --check`
 and fails when the prebuilt files are out of date. Until they are updated, a
 local build compiles the changed sources, so the change still shows.
 
