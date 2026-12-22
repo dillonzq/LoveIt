@@ -51,14 +51,14 @@ This file starts at 0.4.0. Older releases are described on the
 - Scrollbars look the same across the theme and follow the light and dark themes.
   If you set `$scrollbar-color` or `$scrollbar-hover-color`, set its `-dark`
   variant too.
-- The theme switch goes from the default mode to the theme that looks different
-  first, so the first click always shows. Copies of `baseof.html` need an update.
+- The first click of the theme switch from the site's default mode always
+  changes the look of the page. Copies of `baseof.html` need an update.
 
 ### Fixed
 
 - Theme switching: the tilted icons, links and buttons changing color later than
-  the page, light Telegram comments in the dark theme, and `defaultTheme` having
-  no effect without JavaScript.
+  the page, light Telegram comments in the dark theme (they follow a later
+  switch after a reload), and `defaultTheme` having no effect without JavaScript.
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in
   `width` and `height`.
 - Empty boxes of maps and charts in the summaries on the home page.
