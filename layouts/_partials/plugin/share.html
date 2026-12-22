@@ -1,43 +1,51 @@
 {{- with partial "function/share.html" . -}}
-    {{- /* The buttons need Sharer.js: load it on this page (layouts/_partials/assets.html). */ -}}
-    {{- $.Scratch.SetInMap "this" "share" true -}}
     {{- $prefix := ($.Scratch.Get "cdn" | default dict).simpleIconsPrefix -}}
     {{- /* Only the services that take an image publish it. */ -}}
     {{- $image := "" -}}
     {{- range . -}}
-        {{- if intersect (.Data | default slice) (slice "image" "picture") -}}
+        {{- $names := slice -}}
+        {{- range .Query -}}
+            {{- $names = $names | append . -}}
+        {{- end -}}
+        {{- if in $names "image" -}}
             {{- $image = partial "function/featured-image.html" $ -}}
             {{- break -}}
         {{- end -}}
     {{- end -}}
     {{- $tags := $.Params.tags | default slice -}}
-    {{- /* The values of the data-* attributes that "Data" in data/share.yml names; empty ones are left out. */ -}}
-    {{- $data := dict
+    {{- $hashtag := "" -}}
+    {{- with index $tags 0 -}}
+        {{- $hashtag = printf "#%s" (strings.TrimPrefix "#" (string .)) -}}
+    {{- end -}}
+    {{- /* The values that "Query" in data/share.yml names; empty ones are left out. */ -}}
+    {{- $values := dict
+        "url" $.Permalink
         "title" $.Title
-        "name" $.Title
-        "subject" $.Title
+        "text" (printf "%v %v" $.Title $.Permalink)
+        "body" (printf "%v\n%v" $.Title $.Permalink)
         "description" $.Description
-        "caption" $.Description
-        "tags" (delimit $tags ",")
-        "hashtags" (delimit $tags ",")
-        "hashtag" (index $tags 0)
         "image" $image
-        "picture" $image
-        "via" (dict "Site" $.Site "Keys" (slice "X" "Twitter") | partial "function/social-id.html")
-        "ralateuid" (dict "Site" $.Site "Keys" (slice "Weibo") | partial "function/social-id.html")
-        "link" "true"
+        "tags" (delimit $tags ",")
+        "hashtag" $hashtag
+        "x" (dict "Site" $.Site "Keys" (slice "X" "Twitter") | partial "function/social-id.html")
+        "weibo" (dict "Site" $.Site "Keys" (slice "Weibo") | partial "function/social-id.html")
     -}}
     {{- range . -}}
         {{- $label := printf "%v %v" (T "shareOn") .Title -}}
-        {{- $icon := dict "Prefix" $prefix | merge .Icon | partial "plugin/icon.html" -}}
-        {{- if .Url -}}
-            <a href="{{ .Url }}?url={{ $.Permalink }}&amp;{{ .Text }}={{ $.Title }}" target="_blank" title="{{ $label }}">
-                {{- $icon -}}
-            </a>
-        {{- else -}}
-            <button type="button" class="link-like" title="{{ $label }}" aria-label="{{ $label }}" data-sharer="{{ .Sharer }}" data-url="{{ $.Permalink }}"{{ range .Data }}{{ $name := . }}{{ with index $data . }} data-{{ $name }}="{{ . }}"{{ end }}{{ end }}>
-                {{- $icon -}}
-            </button>
+        {{- $url := .Url -}}
+        {{- range $name, $value := .Query -}}
+            {{- with index $values $value -}}
+                {{- /* "%20" and not "+", which mail and messaging apps show as it is. */ -}}
+                {{- $query := replace (urlquery .) "+" "%20" -}}
+                {{- with $name -}}
+                    {{- $query = printf "%s=%s" . $query -}}
+                {{- end -}}
+                {{- $url = printf "%s%s%s" $url (cond (in $url "?") "&" "?") $query -}}
+            {{- end -}}
         {{- end -}}
+        {{- /* safeURL: Hugo blocks the "viber:" scheme otherwise. */ -}}
+        <a href="{{ $url | safeURL }}" title="{{ $label }}" aria-label="{{ $label }}"{{ if hasPrefix $url "http" }} rel="noopener noreferrer" target="_blank"{{ end }}>
+            {{- dict "Prefix" $prefix | merge .Icon | partial "plugin/icon.html" -}}
+        </a>
     {{- end -}}
 {{- end -}}

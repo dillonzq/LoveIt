@@ -239,7 +239,6 @@ We also thank the authors of the following projects used in LoveIt:
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
-* [Sharer.js](https://github.com/ellisonleao/sharer.js)
 * [TypeIt](https://typeitjs.com/)
 * [KaTeX](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)

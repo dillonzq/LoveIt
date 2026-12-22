@@ -844,11 +844,8 @@ test('mobile navigation and search survive resizing', async ({ page }) => {
   await expect(page.locator('#search-results .suggestion-title')).toContainText('Search');
 });
 
-test('header, share and back controls are labelled, keyboard-operable buttons', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.__opened = [];
-    window.open = url => { window.__opened.push(String(url)); return null; };
-  });
+test('header, share and back controls are labelled and keyboard-operable', async ({ page, context }) => {
+  await context.route('https://x.com/**', route => route.fulfill({ body: '' }));
   await page.goto('/fuse/blog/');
   await page.goto('/fuse/blog/gallery/');
   await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0);
@@ -870,10 +867,12 @@ test('header, share and back controls are labelled, keyboard-operable buttons', 
   await expect(themeSwitch).toHaveAccessibleName('Switch Theme: Light');
   await expect(page.locator('#header-mobile .theme-switch')).toHaveAttribute('aria-label', 'Switch Theme: Light');
 
-  const shareOnX = page.getByRole('button', { name: 'Share on X' });
+  const shareOnX = page.getByRole('link', { name: 'Share on X' });
   await shareOnX.focus();
+  const opened = context.waitForEvent('page');
   await page.keyboard.press('Enter');
-  await expect.poll(() => page.evaluate(() => window.__opened)).toEqual([expect.stringContaining('x.com')]);
+  await expect(await opened).toHaveURL(/^https:\/\/x\.com\/intent\/tweet\?/);
+  await page.bringToFront();
 
   await page.locator('.post-info-more').getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL(/\/fuse\/blog\/$/);
@@ -2846,11 +2845,9 @@ for (const { name, width, toc, ordered } of targetSizeCases) {
       window.scrollTo({ top: top - 10, behavior: 'instant' });
     });
     await expect(page.locator(`${toc} ${ordered ? 'ol' : 'ul'} a[href$="#custom-id"]`)).toBeVisible();
-    // Both kinds of share control: a button (X) and a plain link (Telegram).
-    await expect(page.locator('.post-info-share button[data-sharer="x"]')).toBeVisible();
-    await expect(page.locator('.post-info-share a[href^="https://t.me/"]')).toBeVisible();
+    await expect(page.locator('.post-info-share a[href^="https://x.com/"]')).toBeVisible();
 
-    const targets = page.locator(`${toc} .toc-content a, .post-info-share a, .post-info-share button`);
+    const targets = page.locator(`${toc} .toc-content a, .post-info-share a`);
     const boxes = (await Promise.all((await targets.all()).map(target => target.boundingBox()))).filter(Boolean);
     expect(boxes.length).toBeGreaterThan(4);
     for (const box of boxes) {

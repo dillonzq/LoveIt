@@ -105,6 +105,9 @@ This file starts at 0.4.0. Older releases are described on the
 - The Sass `$code-type-list` variable; language labels are now mapped in
   `layouts/_partials/function/code-lang.html`. Override that partial if you
   added custom labels in `assets/css/_override.scss`.
+- Sharer.js and its `sharerJS` CDN key. Share buttons are now links that open in
+  a new tab and work without JavaScript: update your copies of
+  `_partials/assets.html` and `_partials/plugin/share.html`.
 
 ## [0.4.4] - 2026-12-16
 
