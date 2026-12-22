@@ -110,7 +110,6 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 
 ### Extended Features
 
-* :(far fa-grin-tongue-wink): **Twemoji** supported
 * :(fab fa-font-awesome): Extended Markdown syntax for **[Font Awesome](https://fontawesome.com/) icons**
 * :(fas fa-superscript): Extended Markdown syntax for **ruby annotation**
 * :(fas fa-percentage): Extended Markdown syntax for **fraction**
@@ -143,7 +142,6 @@ We also thank the authors of the following projects used in LoveIt:
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [Twemoji](https://github.com/jdecked/twemoji)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
 * [Sharer.js](https://github.com/ellisonleao/sharer.js)
 * [TypeIt](https://typeitjs.com/)

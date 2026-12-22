@@ -110,7 +110,6 @@ math:
 
 ### 扩展功能
 
-* :(far fa-grin-tongue-wink): 支持 **Twemoji**
 * :(fab fa-font-awesome): 支持 **[Font Awesome](https://fontawesome.com/) 图标**的扩展 Markdown 语法
 * :(fas fa-superscript): 支持**上标注释**的扩展 Markdown 语法
 * :(fas fa-percentage): 支持**分数**的扩展 Markdown 语法
@@ -143,7 +142,6 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [Twemoji](https://github.com/jdecked/twemoji)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
 * [Sharer.js](https://github.com/ellisonleao/sharer.js)
 * [TypeIt](https://typeitjs.com/)

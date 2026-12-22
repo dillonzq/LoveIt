@@ -130,7 +130,6 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 
 ### Extended Features
 
-* **Twemoji** supported
 * Extended Markdown syntax for **[Font Awesome](https://fontawesome.com/) icons**
 * Extended Markdown syntax for **ruby annotation**
 * Extended Markdown syntax for **fraction**
@@ -239,7 +238,6 @@ We also thank the authors of the following projects used in LoveIt:
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [Twemoji](https://github.com/jdecked/twemoji)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
 * [Sharer.js](https://github.com/ellisonleao/sharer.js)
 * [TypeIt](https://typeitjs.com/)

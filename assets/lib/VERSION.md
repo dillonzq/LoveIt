@@ -19,7 +19,6 @@
 | [Pele](https://github.com/obsidianmd/pele)                                          | pele              |  1.13.0 | MIT                                     |
 | [sharer.js](https://github.com/ellisonleao/sharer.js)                               | sharer            |   0.5.4 | MIT                                     |
 | [Simple Icons](https://github.com/simple-icons/simple-icons)                        | simple-icons      | 16.38.0 | CC0-1.0                                 |
-| [Twemoji](https://github.com/jdecked/twemoji)                                       | twemoji           |  17.0.3 | MIT AND CC-BY-4.0                       |
 | [Twikoo](https://github.com/twikoojs/twikoo)                                        | twikoo            |  2.0.20 | MIT                                     |
 | [TypeIt](https://github.com/alexmacarthur/typeit)                                   | typeit            |   8.8.7 | **GPL-3.0-only OR Commercial**          |
 | [Waline](https://github.com/walinejs/waline)                                        | waline            |  3.16.3 | MIT                                     |
@@ -71,8 +70,3 @@ are CC0-1.0.
 To upgrade Font Awesome, copy `css/all.min.css`, `webfonts/*.woff2` and
 `sprites/*.svg` of the same `@fortawesome/fontawesome-free` release unchanged,
 and update the version here and in `assets/data/cdn/*.yml`.
-
-### Emoji images
-
-Twemoji graphics (`params.page.twemoji`) are loaded from a CDN, not bundled.
-They are CC-BY-4.0, which requires attribution.

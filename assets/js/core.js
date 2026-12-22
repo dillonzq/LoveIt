@@ -21,10 +21,6 @@ export default class Theme {
         });
     }
 
-    initTwemoji() {
-        if (this.config.twemoji) twemoji.parse(document.body);
-    }
-
     setMenuMobileOpen(open) {
         const $menuToggleMobile = document.getElementById('menu-toggle-mobile');
         $menuToggleMobile.classList.toggle('active', open);
@@ -199,7 +195,6 @@ export default class Theme {
     init(features) {
         this.run([
             this.initRaw,
-            this.initTwemoji,
             this.initMenuMobile,
             this.onClickMask,
             this.initSwitchTheme,

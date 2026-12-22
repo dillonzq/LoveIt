@@ -238,6 +238,13 @@
       将 [params.page.share] 表改为要按顺序显示的按钮列表: 在 [params.page] 中设置
       share = ["X", "Weibo"], 不显示按钮时设置 share = [].
 
+- key: params.page.twemoji
+  since: 0.4.5
+  removal: 0.5.0
+  hint:
+    en: Remove it. It has no effect, because the theme no longer includes Twemoji. Emoji show in the font of the system.
+    zh: 删除该配置. 主题不再包含 Twemoji, 该配置已不起作用. Emoji 使用系统字体显示.
+
 - key: params.social.skype
   since: 0.4.3
   removal: 0.5.0
