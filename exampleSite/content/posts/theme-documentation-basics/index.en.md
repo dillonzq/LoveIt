@@ -1307,7 +1307,7 @@ Here is an example:
 $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospace;
 ```
 
-{{< version 0.4.5 >}} The colors are also CSS variables of the same names, such as `--global-font-color` for `$global-font-color` and `$global-font-color-dark`.
+{{< version 0.4.5 >}} The colors that the theme uses are also CSS variables, such as `--global-font-color` for `$global-font-color` and `$global-font-color-dark`. `assets/css/_core/_variables.scss` of the theme lists them.
 They change with the theme, so your styles in `assets/css/_custom.scss` need no separate rule for the dark theme when they use them:
 
 ```scss
@@ -1328,6 +1328,8 @@ A fixed color applies to both themes. Add a `[theme=dark]` rule to give the dark
   }
 }
 ```
+
+In the `auto` mode without JavaScript, the page follows the system but `[theme=dark]` rules do not apply, so prefer the CSS variables for text and backgrounds.
 
 To change a color of the theme, set its Sass variables in `assets/css/_override.scss`: the shades derived from it, such as those of code block headers and Waline comments, then follow.
 

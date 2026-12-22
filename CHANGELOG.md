@@ -57,7 +57,8 @@ This file starts at 0.4.0. Older releases are described on the
   `--global-font-color`; the Sass variables still set them. A color in your
   `_custom.scss` that used to apply only to the light theme may now apply to the
   dark one too: add a `[theme=dark]` rule where you need another color there.
-- Without JavaScript, sites with `defaultTheme = "auto"` follow the system.
+- Without JavaScript, sites with `defaultTheme = "auto"` follow the system. Your
+  `[theme=dark]` rules do not apply there; the CSS variables do.
 
 ### Fixed
 
