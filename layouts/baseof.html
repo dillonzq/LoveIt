@@ -2,7 +2,6 @@
 {{- /* A failed render in hugo server may have skipped the cleanup at the end. */ -}}
 {{- .Scratch.Delete "loveit.pager" -}}
 {{- .Scratch.Delete "loveit.pagerURL" -}}
-{{- .Scratch.Delete "loveit.content" -}}
 {{- /* Hugo caches the first pagination call. Let the list layout choose the pages before rendering the head. */ -}}
 {{- block "paginate" . }}{{ end -}}
 {{- with .Scratch.Get "loveit.pager" -}}
@@ -114,5 +113,4 @@
 </html>
 {{- /* Scratch is shared with other output formats, which may use a different base template. */ -}}
 {{- .Scratch.Delete "loveit.pager" -}}
-{{- .Scratch.Delete "loveit.pagerURL" -}}
-{{- .Scratch.Delete "loveit.content" }}
+{{- .Scratch.Delete "loveit.pagerURL" }}
