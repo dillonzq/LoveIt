@@ -119,7 +119,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(fas fa-note-sticky): Kinds of **admonitions** shortcode
 * :(fab fa-css3): **Custom style** shortcode
 * :(fab fa-js-square): **Custom script** shortcode
-* :(fas fa-i-cursor): **Animated typing** supported by [TypeIt](https://typeitjs.com/)
+* :(fas fa-i-cursor): **Animated typing** shortcode
 * :(fas fa-cookie-bite): **Cookie consent banner** supported by [cookieconsent](https://github.com/osano/cookieconsent)
 * :(far fa-user-circle): **Person** shortcode
 * ...
@@ -143,7 +143,6 @@ We also thank the authors of the following projects used in LoveIt:
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
-* [TypeIt](https://typeitjs.com/)
 * [$\KaTeX$](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)

@@ -8,7 +8,7 @@ First typed line
 {{< /typeit >}}
 
 {{< typeit group=pair >}}
-Second typed line
+Second typed **line**
 {{< /typeit >}}
 
 {{< typeit tag=input >}}

@@ -393,7 +393,32 @@
   --ti-cursor-font-weight: var(--global-font-weight);
   --ti-cursor-line-height: var(--global-line-height);
   --ti-cursor-color: var(--global-font-secondary-color);
-  --ti-cursor-margin-left: 0;
+}
+
+.ti-cursor {
+  display: inline-block;
+  width: 0;
+  color: var(--ti-cursor-color);
+  font-family: var(--ti-cursor-font-family);
+  font-size: var(--ti-cursor-font-size);
+  font-style: var(--ti-cursor-font-style, inherit);
+  font-weight: var(--ti-cursor-font-weight);
+  line-height: var(--ti-cursor-line-height);
+  transform: var(--ti-cursor-transform, translateX(-.125em));
+  -webkit-user-select: none;
+  user-select: none;
+  // The script sets the duration to params.typeit.cursorSpeed.
+  animation: ti-cursor-blink 1s step-end infinite;
+
+  &.is-typing {
+    animation: none;
+  }
+}
+
+@keyframes ti-cursor-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .lg-toolbar .lg-icon::after {

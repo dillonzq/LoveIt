@@ -839,7 +839,7 @@ enableEmoji = true
         name = ""
         logoUrl = ""
 
-  # {{< version 0.2.5 >}} TypeIt 配置
+  # {{< version 0.2.5 >}} 打字动画配置
   [params.typeit]
     # 每一步的打字速度 (单位是毫秒)
     speed = 100

@@ -19,7 +19,6 @@
 | [Pele](https://github.com/obsidianmd/pele)                                          | pele              |  1.13.0 | MIT                                     |
 | [Simple Icons](https://github.com/simple-icons/simple-icons)                        | simple-icons      | 16.38.0 | CC0-1.0                                 |
 | [Twikoo](https://github.com/twikoojs/twikoo)                                        | twikoo            |  2.0.20 | MIT                                     |
-| [TypeIt](https://github.com/alexmacarthur/typeit)                                   | typeit            |   8.8.7 | **GPL-3.0-only OR Commercial**          |
 | [Waline](https://github.com/walinejs/waline)                                        | waline            |  3.16.3 | MIT                                     |
 
 Licenses are SPDX identifiers taken from each library's published package and
@@ -29,23 +28,17 @@ before you enable the feature that loads them.
 
 ## Licenses to check
 
-### TypeIt and lightGallery
+### lightGallery
 
-Both are dual-licensed: GPL-3.0 or a paid commercial license.
+lightGallery is dual-licensed: GPL-3.0 or a paid commercial license. Terms are in
+`lightgallery/LICENSE` and `lightgallery/LICENSE-COMMERCIAL.md`. It loads only
+when `params.page.lightgallery` (or the page's `lightgallery` front matter) is
+`true`. The default is `false`.
 
-- **TypeIt** loads when any `typeit` option is on or a page uses the `typeit`
-  shortcode. The default config turns it on for the home page subtitle
-  (`params.home.profile.typeit = true`). Its author offers a paid license for
-  commercial projects that cannot meet the GPL-3.0 terms:
-  <https://www.typeitjs.com/licenses>.
-- **lightGallery** loads only when `params.page.lightgallery` (or the page's
-  `lightgallery` front matter) is `true`. The default is `false`. Terms are in
-  `lightgallery/LICENSE` and `lightgallery/LICENSE-COMMERCIAL.md`.
-
-A site that cannot meet GPL-3.0 should buy a commercial license or turn these
-features off. Turning a feature off only keeps its library out of the generated
-site. The theme source still contains the library, so anyone who redistributes
-that source must still follow the library's license.
+A site that cannot meet GPL-3.0 should buy a commercial license or leave the
+gallery off. Turning it off only keeps the library out of the generated site.
+The theme source still contains the library, so anyone who redistributes that
+source must still follow the library's license.
 
 ### Mapbox GL JS
 

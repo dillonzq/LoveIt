@@ -119,7 +119,7 @@ math:
 * :(fas fa-note-sticky): 支持多种**注释**的 shortcode
 * :(fab fa-css3): 支持**自定义样式**的 shortcode
 * :(fab fa-js-square): 支持**自定义脚本**的 shortcode
-* :(fas fa-i-cursor): 支持基于 [TypeIt](https://typeitjs.com/) 的**打字动画** shortcode
+* :(fas fa-i-cursor): 支持**打字动画** shortcode
 * :(fas fa-cookie-bite): 支持基于 [cookieconsent](https://github.com/osano/cookieconsent) 的 **Cookie 许可横幅**
 * :(far fa-user-circle): 支持**人物标签**的 shortcode
 * ...
@@ -143,7 +143,6 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
 * [lightGallery](https://github.com/sachinchoolur/lightgallery)
-* [TypeIt](https://typeitjs.com/)
 * [$\KaTeX$](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)
