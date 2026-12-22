@@ -1266,7 +1266,7 @@ When your site changes the theme styles, Hugo compiles them again with [**Dart S
 
 Your site changes the theme styles when `assets/css/_override.scss` or `assets/css/_custom.scss` has more than comments
 (a `/*! ... */` comment counts, as Sass keeps it in the CSS),
-or when it has other `.scss` or `.sass` files under `assets/css`, or files under `assets/lib/modern-normalize`, even ones that the styles do not import.
+or when it has other `.scss` or `.sass` files under `assets/css`, even ones that the styles do not import.
 If Dart Sass is missing, the build fails with an error that lists these files.
 {{< /admonition >}}
 

@@ -112,6 +112,9 @@ This file starts at 0.4.0. Older releases are described on the
   `_partials/assets.html` and `_partials/plugin/share.html`.
 - TypeIt 8.8.7 (GPL-3.0 or commercial license), with the `typeitJS` key of the
   CDN data files. Your own scripts that use `TypeIt` need to load it themselves.
+- modern-normalize: the few rules the theme needs are now in
+  `assets/css/_core/_base.scss`. A copy of `modern-normalize.css` in your site
+  has no effect.
 
 ## [0.4.4] - 2026-12-16
 

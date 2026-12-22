@@ -18,18 +18,17 @@ export const stylesheet = 'assets/css/dist/style.min.css';
 export const manifest = 'assets/css/dist/style.json';
 
 // Kept in sync with resources.Match in layouts/_partials/function/style-changed.html:
-// the Sass sources and the CSS file imported from outside assets/css.
+// the Sass sources under assets/css.
 function inputs() {
   const files = [];
   const walk = directory => {
     for (const entry of readdirSync(path.join(assets, directory), { withFileTypes: true })) {
       const file = `${directory}/${entry.name}`;
       if (entry.isDirectory()) walk(file);
-      else if (directory.startsWith('lib/') || /\.(?:scss|sass)$/.test(entry.name)) files.push(file);
+      else if (/\.(?:scss|sass)$/.test(entry.name)) files.push(file);
     }
   };
   walk('css');
-  walk('lib/modern-normalize');
   return files.sort();
 }
 

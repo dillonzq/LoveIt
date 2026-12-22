@@ -136,7 +136,6 @@ LoveIt is based on [LeaveIt](https://github.com/liuzc/LeaveIt) and [KeepIt](http
 
 We also thank the authors of the following projects used in LoveIt:
 
-* [modern-normalize](https://github.com/sindresorhus/modern-normalize)
 * [Font Awesome](https://fontawesome.com/)
 * [Simple Icons](https://github.com/simple-icons/simple-icons)
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)

@@ -1,6 +1,6 @@
 {
   "files": {
-    "css/_core/_base.scss": "190f48417b19a2606c7ce7a668dfc28f1f4b9ebc84123d61f869ed31dc347b1f",
+    "css/_core/_base.scss": "0e01e6a4b51814bb0ef12057ba9b6504577736396ea19417a5fc20209706b127",
     "css/_core/_footer.scss": "74ea04bdf891d4c2f2c679e36e57741c3bcc19e6651fab2cf5b3b371add28295",
     "css/_core/_header.scss": "55d4e9f1214bb2396a4045a0a0c84a28875ed72fc45146ec5abc655e114d888c",
     "css/_core/_layout.scss": "93cc9faa6d00d63e076976a40a650ae2a7100e5918253ffc2cd6503f0f0d8a6a",
@@ -45,7 +45,6 @@
     "css/_partial/_single/_toc.scss": "d5038f59c309ab4d9edf3c883bd1a53e12fb7579c082aa4d951d3d3f2e3a8c5a",
     "css/_partial/_skip-link.scss": "528c716b4b440eb5d6772751ca2aeda499864cdc547a7e8c3ea6efd3b566a74a",
     "css/_variables.scss": "704f8bb64e643a328b2be45065eca1aebb307763f27971a32f7a78e18cbcac86",
-    "css/style.scss": "f3cd3a22b751d1c2716b2578ce681858b3845ac02af127b0870151c7b86b442d",
-    "lib/modern-normalize/modern-normalize.css": "f01381cf7973a5bb00aadf3487653cdfed5c754a715cad9a0badde715df17d37"
+    "css/style.scss": "5e3ade44e688b30b7528d1c9bf6df8594835f32a370ef770a53544faeb63b7b4"
   }
 }
