@@ -35,7 +35,8 @@
                 {{- $social = dict "Newtab" . | merge $social -}}
             {{- end -}}
             {{- with $value.icon -}}
-                {{- $social = dict "Icon" . | merge $social -}}
+                {{- /* Every key is set: merge keeps the others of the default icon, and changes those of the configuration to lowercase. */ -}}
+                {{- $social = dict "Class" .class "Simpleicons" .simpleicons "Src" .src | dict "Icon" | merge $social -}}
             {{- end -}}
             {{- with $value.rel -}}
                 {{- $social = dict "Rel" . | merge $social -}}
