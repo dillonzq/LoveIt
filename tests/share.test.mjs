@@ -79,7 +79,7 @@ function buttons(html) {
   const result = {};
   for (const [, link] of (html.match(/<div class="post-info-share">[\s\S]*?<\/div>/)?.[0] ?? '').matchAll(/<a href="([^"]*)"/g)) {
     const href = link.replaceAll('&amp;', '&');
-    const [, key] = services.find(([, , url]) => href.startsWith(url));
+    const [, key] = services.find(([, , url]) => href.split('?')[0] === url);
     result[key] = Object.fromEntries(new URL(href).searchParams);
   }
   return result;
