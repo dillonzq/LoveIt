@@ -717,7 +717,6 @@ test('Pele diagrams survive cached content; math, copy controls and persisted th
   // Pele colors come from CSS variables: switching the theme recolors the same SVG.
   await page.locator('.mermaid svg.pele').evaluate(svg => { svg.dataset.original = ''; });
   const before = await page.locator('body').getAttribute('cfg-theme');
-  // The switch cycles auto, light and dark.
   for (let i = 0; i < 3 && await page.locator('body').getAttribute('theme') !== 'dark'; i++) {
     await page.locator('#header-desktop .theme-switch').click();
   }
@@ -864,12 +863,12 @@ test('header, share and back controls are labelled, keyboard-operable buttons', 
   await expect(themeSwitch).toHaveAccessibleName('Switch Theme: Auto');
   await themeSwitch.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('body')).toHaveAttribute('cfg-theme', 'light');
-  await expect(themeSwitch).toHaveAccessibleName('Switch Theme: Light');
-  await page.keyboard.press('Space');
   await expect(page.locator('body')).toHaveAttribute('cfg-theme', 'dark');
   await expect(themeSwitch).toHaveAccessibleName('Switch Theme: Dark');
-  await expect(page.locator('#header-mobile .theme-switch')).toHaveAttribute('aria-label', 'Switch Theme: Dark');
+  await page.keyboard.press('Space');
+  await expect(page.locator('body')).toHaveAttribute('cfg-theme', 'light');
+  await expect(themeSwitch).toHaveAccessibleName('Switch Theme: Light');
+  await expect(page.locator('#header-mobile .theme-switch')).toHaveAttribute('aria-label', 'Switch Theme: Light');
 
   const shareOnX = page.getByRole('button', { name: 'Share on X' });
   await shareOnX.focus();
@@ -907,7 +906,7 @@ test('icons are inline SVG and only content with other Font Awesome markup loads
   const visibleIcon = () => page.locator('#header-desktop .theme-switch svg:visible').getAttribute('class');
   await expect.poll(visibleIcon).toContain('theme-icon-auto');
   await page.locator('#header-desktop .theme-switch').click();
-  await expect.poll(visibleIcon).toContain('theme-icon-light');
+  await expect.poll(visibleIcon).toContain('theme-icon-dark');
 
   await page.goto('/fuse/blog/font-awesome/');
   await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
@@ -1196,7 +1195,6 @@ test('ECharts renders with the site themes and re-renders on theme switch', asyn
   const background = () => page.locator('.echarts').evaluate(element => echarts.getInstanceByDom(element).getOption().backgroundColor);
   await expect(page.locator('body')).toHaveAttribute('theme', 'light');
   expect(await background()).toBe('rgba(0,0,0,0)');
-  // The switch cycles auto -> light -> dark.
   for (let i = 0; i < 3 && await page.locator('body').getAttribute('theme') !== 'dark'; i++) await page.locator('#header-desktop .theme-switch').click();
   await expect(page.locator('body')).toHaveAttribute('theme', 'dark');
   expect(await background()).toBe('#1c1f24');
@@ -1767,16 +1765,52 @@ test('in the auto mode, the whole page follows the color scheme of the system', 
   expect(errors).toEqual([]);
 });
 
+test('the first click of the switch changes the look of the page, all at once', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const cycle = async () => {
+    const modes = [];
+    for (let i = 0; i < 3; i++) {
+      await page.locator('#header-desktop .theme-switch').click();
+      modes.push(await page.locator('body').getAttribute('cfg-theme'));
+    }
+    return modes;
+  };
+  await page.goto('/fuse/blog/');
+  expect(await cycle()).toEqual(['dark', 'light', 'auto']);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect(await cycle()).toEqual(['light', 'dark', 'auto']);
+
+  // The color of this button has a transition, which the switch leaves out.
+  const color = () => page.locator('#back-to-top').evaluate(button => getComputedStyle(button).color);
+  const [before, after] = await page.evaluate(() => {
+    const color = () => getComputedStyle(document.getElementById('back-to-top')).color;
+    const before = color();
+    applyTheme('light');
+    return [before, color()];
+  });
+  expect(after).not.toBe(before);
+  await page.waitForTimeout(500);
+  expect(await color()).toBe(after);
+
+  // On a site with a default of its own, the cycle starts from it.
+  await page.evaluate(() => localStorage.clear());
+  await page.route('/fuse/blog/', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/cfg-theme="?auto"? data-default-theme="?auto"?/, 'theme=light cfg-theme=light data-default-theme=light');
+    await route.fulfill({ response, body });
+  });
+  await page.goto('/fuse/blog/');
+  expect(await theme(page)).toBe('light');
+  expect(await cycle()).toEqual(['dark', 'auto', 'light']);
+});
+
 test('a theme chosen in another tab, or before coming back to a cached page, applies', async ({ page, context }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/fuse/blog/');
   const other = await context.newPage();
   await other.emulateMedia({ colorScheme: 'light' });
   await other.goto('/fuse/blog/echarts/');
-  for (const mode of ['light', 'dark']) {
-    await page.locator('#header-desktop .theme-switch').click();
-    await expect(page.locator('body')).toHaveAttribute('cfg-theme', mode);
-  }
+  await page.locator('#header-desktop .theme-switch').click();
   await expect(other.locator('body')).toHaveAttribute('theme', 'dark');
   await expect(other.locator('#header-desktop .theme-switch')).toHaveAccessibleName('Switch Theme: Dark');
 
@@ -1911,7 +1945,6 @@ test('Comentario loads the script of its server once and its theme follows the s
   expect(requests).toEqual(['/sub/comentario.js']);
 
   const comments = page.locator('#comentario comentario-comments');
-  // The switch cycles auto -> light -> dark.
   for (let i = 0; i < 3 && await page.locator('body').getAttribute('theme') !== 'dark'; i++) await page.locator('#header-desktop .theme-switch').click();
   await expect(comments).toHaveAttribute('theme', 'dark');
   // In the auto mode, the theme follows the color scheme of the system.
@@ -1955,7 +1988,6 @@ test('Remark42 loads the embed script of its server once and its theme follows t
   expect(requests).toEqual(['/sub/web/embed.mjs']);
 
   const themes = () => page.evaluate(() => window.remark42Themes.at(-1));
-  // The switch cycles auto -> light -> dark.
   for (let i = 0; i < 3 && await page.locator('body').getAttribute('theme') !== 'dark'; i++) await page.locator('#header-desktop .theme-switch').click();
   await expect.poll(themes).toBe('dark');
   // In the auto mode, the theme follows the color scheme of the system.

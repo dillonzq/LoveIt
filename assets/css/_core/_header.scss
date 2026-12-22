@@ -64,10 +64,6 @@ header {
   }
 }
 
-.theme-switch .icon {
-  @include transform(rotate(225deg));
-}
-
 // Show the icon of the configured mode (plugin/theme-switch.html).
 .theme-switch .theme-icon-light,
 .theme-switch .theme-icon-dark,
