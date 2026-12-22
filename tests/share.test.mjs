@@ -71,12 +71,16 @@ function build(binary, site, { base, prefix = new URL(base).pathname, config = [
   return spawnSync(binary, ['--source', site, '--config', configs.join(','), '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
 }
 
-// The data-* attributes of each share button, by service.
+// The share page of each service.
+const services = [...readFileSync(path.join(root, 'assets/data/share.yml'), 'utf8').matchAll(/^- Key: (\S+)$[\s\S]*?^ {2}Url: "?([^"?\s]+)/gm)];
+
+// The query parameters of each share link, by service.
 function buttons(html) {
   const result = {};
-  for (const [tag] of html.matchAll(/<button[^>]*data-sharer=[^>]*>/g)) {
-    const attributes = Object.fromEntries([...tag.matchAll(/data-([a-z]+)=(?:"([^"]*)"|([^\s>]+))/g)].map(([, key, quoted, bare]) => [key, quoted ?? bare]));
-    result[attributes.sharer] = attributes;
+  for (const [, link] of (html.match(/<div class="post-info-share">[\s\S]*?<\/div>/)?.[0] ?? '').matchAll(/<a href="([^"]*)"/g)) {
+    const href = link.replaceAll('&amp;', '&');
+    const [, key] = services.find(([, , url]) => href.startsWith(url));
+    result[key] = Object.fromEntries(new URL(href).searchParams);
   }
   return result;
 }
@@ -128,14 +132,14 @@ test('share buttons, feeds and Twitter Cards use absolute featured image URLs an
         }
         const html = readFileSync(path.join(site, 'public/posts', post, 'index.html'), 'utf8');
         const share = buttons(html);
-        assert.equal(share.pinterest.image, image, where);
+        assert.equal(share.pinterest.media, image, where);
         assert.equal(share.vk.image, image, where);
         assert.equal(share.buffer.picture, image, where);
-        assert.equal(share.weibo.image, image, where);
+        assert.equal(share.weibo.pic, image, where);
         assert.equal(share.douban.image, image, where);
         assert.equal(share.x.via, via, where);
         assert.equal(share.buffer.via, via, where);
-        assert.equal(share.weibo.ralateuid, uid, where);
+        assert.equal(share.weibo.ralateUid, uid, where);
         for (const feed of feeds) {
           assert.ok(post in feed, `${where} (feed)`);
           assert.equal(feed[post], image, `${where} (feed)`);
@@ -166,7 +170,7 @@ test('params.page.share chooses the share buttons and their order', async () => 
   try {
     mkdirSync(path.join(temporary, 'content/posts'), { recursive: true });
     for (const [name, [front]] of Object.entries(pages)) {
-      writeFileSync(path.join(temporary, 'content/posts', `${name}.md`), `---\ntitle: ${name}\n${front}\n---\n\nText.\n`);
+      writeFileSync(path.join(temporary, 'content/posts', `${name}.md`), `---\ntitle: C++ ${name}\n${front}\n---\n\nText.\n`);
     }
     const deprecated = output => [...output.matchAll(/'loveit-deprecated-([a-z-]+)'/g)].map(([, id]) => id).sort();
     const run = share => {
@@ -187,14 +191,15 @@ test('params.page.share chooses the share buttons and their order', async () => 
     for (const [name, [, expected]] of Object.entries(pages)) {
       const html = readFileSync(path.join(temporary, 'public/posts', name, 'index.html'), 'utf8');
       assert.deepEqual(Object.keys(buttons(html)), expected, name);
-      assert.equal(html.includes('sharer.min.js'), expected.length > 0, `${name}: Sharer.js`);
+      // Mail apps show a "+" as it is: spaces are "%20".
+      if (expected.includes('email')) assert.ok(html.includes(`"mailto:?body=C%2B%2B%20${name}%0Ahttps%3A%2F%2Fexample.org%2Fposts%2F${name}%2F&amp;subject=C%2B%2B%20${name}"`), name);
     }
     assert.match(run('share = ["Wiebo", "X"]'), /"Wiebo" in params\.page\.share/);
 
     // On a site that sets no buttons, the switches keep the default order.
     assert.deepEqual(deprecated(run('')), ['front-matter-share']);
     const shown = name => Object.keys(buttons(readFileSync(path.join(temporary, 'public/posts', name, 'index.html'), 'utf8')));
-    assert.deepEqual(shown('switches'), ['threads', 'facebook', 'hackernews', 'reddit', 'line', 'weibo', 'diaspora']);
+    assert.deepEqual(shown('switches'), ['threads', 'facebook', 'hackernews', 'reddit', 'line', 'weibo', 'diaspora', 'telegram']);
 
     // Without buttons on the site, the switches of a page add to none.
     run('share = false');
@@ -202,7 +207,7 @@ test('params.page.share chooses the share buttons and their order', async () => 
 
     // The deprecated table warns, and keeps the default order and the default switches it does not set.
     assert.deepEqual(deprecated(run('[params.page.share]\nReddit = true\nX = false')), ['front-matter-share', 'params-page-share']);
-    assert.deepEqual(shown('inherited'), ['threads', 'facebook', 'hackernews', 'reddit', 'line', 'weibo', 'diaspora']);
+    assert.deepEqual(shown('inherited'), ['threads', 'facebook', 'hackernews', 'reddit', 'line', 'weibo', 'diaspora', 'telegram']);
     assert.deepEqual(deprecated(run('[params.page.share]\nenable = false')), ['front-matter-share', 'params-page-share']);
     assert.deepEqual(shown('on'), []);
   } finally {
