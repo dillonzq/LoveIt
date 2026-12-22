@@ -1307,6 +1307,30 @@ Here is an example:
 $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospace;
 ```
 
+{{< version 0.4.5 >}} The colors are also CSS variables of the same names, such as `--global-font-color` for `$global-font-color` and `$global-font-color-dark`.
+They change with the theme, so your styles in `assets/css/_custom.scss` need no separate rule for the dark theme when they use them:
+
+```scss
+.my-note {
+  color: var(--global-font-secondary-color);
+  border: 1px solid var(--global-border-color);
+}
+```
+
+A fixed color applies to both themes. Add a `[theme=dark]` rule to give the dark theme another one:
+
+```scss
+.my-note {
+  border-inline-start: 4px solid #c62f6c;
+
+  [theme=dark] & {
+    border-inline-start-color: #ff7aa8;
+  }
+}
+```
+
+To change a color of the theme, set its Sass variables in `assets/css/_override.scss`: the shades derived from it, such as those of code block headers and Waline comments, then follow.
+
 #### Home page avatar and post width {#avatar-and-width}
 
 Put a photo at `assets/avatar.jpg` in your site and set these options in `hugo.toml`.

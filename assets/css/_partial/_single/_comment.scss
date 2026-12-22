@@ -260,11 +260,7 @@
 
   .mastodon-status {
     margin: 0 0 1rem;
-    color: $global-font-secondary-color;
-
-    [theme=dark] & {
-      color: $global-font-secondary-color-dark;
-    }
+    color: var(--global-font-secondary-color);
 
     &:empty {
       margin: 0;
@@ -279,11 +275,7 @@
     .mastodon-replies {
       margin-block-start: .75rem;
       padding-inline-start: 1rem;
-      border-inline-start: 2px solid $global-border-color;
-
-      [theme=dark] & {
-        border-inline-start-color: $global-border-color-dark;
-      }
+      border-inline-start: 2px solid var(--global-border-color);
 
       @media only screen and (min-width: 681px) {
         padding-inline-start: 1.5rem;
@@ -297,12 +289,8 @@
 
   .mastodon-reply {
     padding: .75rem 1rem;
-    border: 1px solid $global-border-color;
+    border: 1px solid var(--global-border-color);
     border-radius: 6px;
-
-    [theme=dark] & {
-      border-color: $global-border-color-dark;
-    }
   }
 
   .mastodon-reply-header {
@@ -349,11 +337,7 @@
   .mastodon-acct,
   .mastodon-date,
   .mastodon-date:hover {
-    color: $global-font-secondary-color;
-
-    [theme=dark] & {
-      color: $global-font-secondary-color-dark;
-    }
+    color: var(--global-font-secondary-color);
   }
 
   .mastodon-author {
@@ -361,13 +345,8 @@
     border-radius: 4px;
     font-size: .75rem;
     line-height: 1.25rem;
-    color: $global-background-color;
-    background-color: $single-link-color;
-
-    [theme=dark] & {
-      color: $global-background-color-dark;
-      background-color: $single-link-color-dark;
-    }
+    color: var(--global-background-color);
+    background-color: var(--single-link-color);
   }
 
   .mastodon-date {

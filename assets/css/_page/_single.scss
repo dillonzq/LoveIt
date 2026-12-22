@@ -1,5 +1,3 @@
-@use "sass:color";
-
 @import "../_partial/_single/toc";
 @import "../_partial/_single/mermaid";
 
@@ -28,11 +26,7 @@
   .post-meta,
   .featured-image-caption {
     font-size: .875rem;
-    color: $global-font-secondary-color;
-
-    [theme=dark] & {
-      color: $global-font-secondary-color-dark;
-    }
+    color: var(--global-font-secondary-color);
 
     @include link(false, true);
 
@@ -126,10 +120,6 @@
     h6 {
       font-weight: bold;
       margin: 1.2rem 0;
-
-      [theme=dark] & {
-        font-weight: bolder;
-      }
     }
 
     > h2,
@@ -146,11 +136,7 @@
         // The mark is decoration: keep it out of the heading's accessible name.
         content: "|" / "";
         margin-right: .3125rem;
-        color: $single-link-color;
-
-        [theme=dark] & {
-          color: $single-link-color-dark;
-        }
+        color: var(--single-link-color);
       }
     }
 
@@ -165,9 +151,16 @@
 
     b, strong {
       font-weight: bold;
+    }
 
-      [theme=dark] & {
-        color: #f2f2f5;
+    // No specificity, so any color a site sets for bold text wins. In links, it keeps theirs.
+    @at-root {
+      :where(.single .content :is(b, strong)) {
+        color: var(--strong-color, inherit);
+      }
+
+      :where(.single .content a :is(b, strong)) {
+        color: inherit;
       }
     }
 
@@ -186,14 +179,6 @@
           text-decoration: inherit;
         }
       }
-
-      [theme=dark] & b, [theme=dark] & strong {
-        color: $single-link-color-dark;
-      }
-    }
-
-    [theme=dark] a:hover b, [theme=dark] a:hover strong {
-      color: $single-link-hover-color-dark;
     }
 
     ul, ol {
@@ -206,18 +191,10 @@
     }
 
     ruby {
-      background: $code-background-color;
+      background: var(--code-background-color);
 
       rt {
-        color: $global-font-secondary-color;
-      }
-
-      [theme=dark] & {
-        background: $code-background-color-dark;
-
-        rt {
-          color: $global-font-secondary-color-dark;
-        }
+        color: var(--global-font-secondary-color);
       }
     }
 
@@ -226,12 +203,8 @@
       margin: .625rem 0;
 
       &:focus-visible {
-        outline: 2px solid $single-link-color;
+        outline: 2px solid var(--single-link-color);
         outline-offset: 2px;
-
-        [theme=dark] & {
-          outline-color: $single-link-color-dark;
-        }
       }
 
       > table {
@@ -273,28 +246,16 @@
       max-width: 100%;
       margin: .625rem 0;
       border-spacing: 0;
-      background: $table-background-color;
+      background: var(--table-background-color);
       border-collapse: collapse;
 
-      [theme=dark] & {
-        background: $table-background-color-dark;
-      }
-
       thead {
-        background: $table-thead-color;
-
-        [theme=dark] & {
-          background-color: $table-thead-color-dark;
-        }
+        background: var(--table-thead-color);
       }
 
       th, td {
         padding: .3rem 1rem;
-        border: 1px solid color.adjust($table-thead-color, $lightness: -2%, $space: hsl);
-
-        [theme=dark] & {
-          border-color: color.adjust($table-thead-color-dark, $lightness: 8%, $space: hsl);
-        }
+        border: 1px solid var(--table-border-color);
 
         @media only screen and (max-width: 1280px) {
           padding: .35rem .5rem;
@@ -319,11 +280,7 @@
         padding: .5rem;
         margin: 0 auto;
         font-size: .875rem;
-        color: $global-font-secondary-color;
-
-        [theme=dark] & {
-          color: $global-font-secondary-color-dark;
-        }
+        color: var(--global-font-secondary-color);
       }
 
       img {
@@ -336,24 +293,14 @@
 
     blockquote {
       display: block;
-      border-left: .5rem solid $blockquote-color;
-      background-color: rgba($blockquote-color, .2);
+      border-left: .5rem solid var(--blockquote-color);
+      background-color: var(--blockquote-background-color);
       padding: .25rem .75rem;
       margin: 1rem 0;
-
-      [theme=dark] & {
-        border-left-color: $blockquote-color-dark;
-        // A lighter tint keeps text in nested quotes readable.
-        background-color: rgba($blockquote-color-dark, .12);
-      }
     }
 
     .footnotes {
-      color: $global-font-secondary-color;
-
-      [theme=dark] & {
-        color: $global-font-secondary-color-dark;
-      }
+      color: var(--global-font-secondary-color);
 
       p {
         margin: .25rem 0;
@@ -364,9 +311,9 @@
     // Links take the text color (underlined) so everything stays readable on the tint.
     .footnotes li:target,
     sup[id^="fnref"]:target {
-      color: $global-font-color;
-      background-color: $selection-color;
-      outline: 2px solid $single-link-color;
+      color: var(--global-font-color);
+      background-color: var(--footnote-target-background-color);
+      outline: 2px solid var(--single-link-color);
       outline-offset: 2px;
       @include border-radius(3px);
 
@@ -374,12 +321,6 @@
       a:hover {
         color: inherit;
         text-decoration: underline;
-      }
-
-      [theme=dark] & {
-        color: $global-font-color-dark;
-        background-color: rgba($selection-color-dark, .2);
-        outline-color: $single-link-color-dark;
       }
 
       @media (prefers-reduced-motion: no-preference) {
@@ -399,33 +340,21 @@
     hr {
       margin: 1rem 0;
       position: relative;
-      border-top: 1px dashed $global-border-color;
+      border-top: 1px dashed var(--global-border-color);
       border-bottom: none;
-
-      [theme=dark] & {
-        border-top: 1px dashed $global-border-color-dark;
-      }
     }
 
     kbd {
       display: inline-block;
       padding: .25rem;
-      background-color: $global-background-color;
-      border: 1px solid $global-border-color;
-      border-bottom-color: $global-border-color;
+      background-color: var(--global-background-color);
+      border: 1px solid var(--global-border-color);
+      border-bottom-color: var(--global-border-color);
       @include border-radius(3px);
-      @include box-shadow(inset 0 -1px 0 $global-border-color);
+      @include box-shadow(inset 0 -1px 0 var(--global-border-color));
       font-size: .8rem;
       font-family: var(--code-font-family);
-      color: $code-color;
-
-      [theme=dark] & {
-        background-color: $global-background-color-dark;
-        border: 1px solid $global-border-color-dark;
-        border-bottom-color: $global-border-color-dark;
-        @include box-shadow(inset 0 -1px 0 $global-border-color-dark);
-        color: $code-color-dark;
-      }
+      color: var(--code-color);
     }
 
     .version {
@@ -463,12 +392,8 @@
   --ti-cursor-font-size: var(--global-font-size);
   --ti-cursor-font-weight: var(--global-font-weight);
   --ti-cursor-line-height: var(--global-line-height);
-  --ti-cursor-color: #{$global-font-secondary-color};
+  --ti-cursor-color: var(--global-font-secondary-color);
   --ti-cursor-margin-left: 0;
-
-  [theme=dark] & {
-    --ti-cursor-color: #{$global-font-secondary-color-dark};
-  }
 }
 
 .lg-toolbar .lg-icon::after {

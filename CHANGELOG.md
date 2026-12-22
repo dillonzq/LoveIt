@@ -53,6 +53,11 @@ This file starts at 0.4.0. Older releases are described on the
   variant too.
 - The first click of the theme switch from the site's default mode always
   changes the look of the page. Copies of `baseof.html` need an update.
+- The colors of the light and dark themes are now CSS variables, such as
+  `--global-font-color`; the Sass variables still set them. A color in your
+  `_custom.scss` that used to apply only to the light theme may now apply to the
+  dark one too: add a `[theme=dark]` rule where you need another color there.
+- Without JavaScript, sites with `defaultTheme = "auto"` follow the system.
 
 ### Fixed
 

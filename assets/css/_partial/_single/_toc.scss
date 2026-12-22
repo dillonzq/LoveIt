@@ -1,5 +1,3 @@
-@use "sass:color";
-
 .toc {
   .toc-title {
     font-size: var(--toc-title-font-size);
@@ -33,11 +31,7 @@
         content: "|";
         font-weight: bolder;
         margin-inline-end: .5rem;
-        color: $single-link-color;
-
-        [theme=dark] & {
-          color: $single-link-color-dark;
-        }
+        color: var(--single-link-color);
       }
 
       ul {
@@ -47,18 +41,10 @@
   }
 
   ruby {
-    background: $code-background-color;
+    background: var(--code-background-color);
 
     rt {
-      color: $global-font-secondary-color;
-    }
-
-    [theme=dark] & {
-      background: $code-background-color-dark;
-
-      rt {
-        color: $global-font-secondary-color-dark;
-      }
+      color: var(--global-font-secondary-color);
     }
   }
 }
@@ -70,7 +56,7 @@
   width: 10000px;
   max-width: 0;
   padding: 0 .8rem;
-  border-inline-start: 4px solid $global-border-color;
+  border-inline-start: 4px solid var(--global-border-color);
   @include overflow-wrap(break-word);
   box-sizing: border-box;
   top: 10rem;
@@ -82,10 +68,6 @@
   }
 
   @include blur;
-
-  [theme=dark] & {
-    border-inline-start-color: $global-border-color-dark;
-  }
 
   .toc-title {
     flex: none;
@@ -121,18 +103,10 @@
 
     a.active {
       font-weight: bold;
-      color: $single-link-color;
-
-      [theme=dark] & {
-        color: $single-link-color-dark;
-      }
+      color: var(--single-link-color);
 
       &::before {
-        color: $single-link-hover-color;
-
-        [theme=dark] & {
-          color: $single-link-hover-color-dark;
-        }
+        color: var(--single-link-hover-color);
       }
     }
   }
@@ -151,34 +125,22 @@
     justify-content: space-between;
     line-height: 2em;
     padding: 0 .75rem;
-    background: color.adjust($code-background-color, $lightness: -6%, $space: hsl);
-
-    [theme=dark] & {
-      background: color.adjust($code-background-color-dark, $lightness: 6%, $space: hsl);
-    }
+    background: var(--toc-title-background-color);
   }
 
   .toc-content {
-    background-color: $code-background-color;
+    background-color: var(--code-background-color);
 
     > nav > ul {
       margin: 0;
       padding-block: .4rem;
       padding-inline: 1.8rem 1rem;
     }
-
-    [theme=dark] & {
-      background-color: $code-background-color-dark;
-    }
   }
 
   &.open {
     .toc-title {
-      background: color.adjust($code-background-color, $lightness: -3%, $space: hsl);
-
-      [theme=dark] & {
-        background: color.adjust($code-background-color-dark, $lightness: 4%, $space: hsl);
-      }
+      background: var(--toc-title-open-background-color);
     }
   }
 }

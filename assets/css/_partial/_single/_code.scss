@@ -1,5 +1,3 @@
-@use "sass:color";
-
 code {
   display: inline-block;
   max-width: 100%;
@@ -8,11 +6,7 @@ code {
   @include line-break(anywhere);
   font-size: var(--code-font-size);
   font-family: var(--code-font-family);
-  color: $code-color;
-
-  [theme=dark] & {
-    color: $code-color-dark;
-  }
+  color: var(--code-color);
 }
 
 pre {
@@ -20,12 +14,8 @@ pre {
   padding: 8px;
   overflow-x: auto;
   font-size: var(--code-font-size);
-  color: $code-block-color;
+  color: var(--code-block-color);
   @include tab-size(4);
-
-  [theme=dark] & {
-    color: $code-block-color-dark;
-  }
 
   code {
     display: block;
@@ -36,10 +26,6 @@ pre {
     color: inherit;
     @include overflow-wrap(normal);
     @include line-break(auto);
-
-    [theme=dark] & {
-      color: inherit;
-    }
   }
 
   img {
@@ -51,30 +37,16 @@ pre {
 
 code.chroma,
 code.code-inline {
-  color: $code-block-color;
-
-  [theme=dark] & {
-    color: $code-block-color-dark;
-  }
+  color: var(--code-block-color);
 }
 
 code, pre {
-  background: $code-background-color;
-
-  [theme=dark] & {
-    background: $code-background-color-dark;
-  }
+  background: var(--code-background-color);
 }
 
 :is(.highlight, .chroma, .code-inline) {
-  // A pale yellow tint marks highlighted lines in the light theme; darkening
-  // the gray background instead would push the code colors below 4.5:1.
   .hl {
-    background-color: round-rgb(color.mix(#fff3b0, $code-background-color, 50%, $method: rgb));
-
-    [theme=dark] & {
-      background-color: color.adjust($code-background-color-dark, $lightness: 5%, $space: hsl);
-    }
+    background-color: var(--code-hl-background-color);
   }
 
   .c, /* Comment */
@@ -96,14 +68,8 @@ code, pre {
     text-decoration: underline;
   }
 
-  @each $class, $color in $code-highlight-color-map {
-    .#{$class} { color: $color; }
-  }
-
-  [theme=dark] & {
-    @each $class, $color in $code-highlight-color-map-dark {
-      .#{$class} { color: $color; }
-    }
+  @each $name, $selectors in $code-highlight-groups {
+    :is(#{$selectors}) { color: var(--code-highlight-#{$name}); }
   }
 }
 
@@ -121,13 +87,8 @@ code, pre {
     width: 100%;
     font-family: var(--global-font-family);
     font-weight: bold;
-    color: $code-info-color;
-    background: color.adjust($code-background-color, $lightness: -8%, $space: hsl);
-
-    [theme=dark] & {
-      color: $code-info-color-dark;
-      background: color.adjust($code-background-color-dark, $lightness: 6%, $space: hsl);
-    }
+    color: var(--code-info-color);
+    background: var(--code-header-background-color);
 
     .code-title {
       flex: 1;
@@ -179,11 +140,7 @@ code, pre {
 
       &:hover {
         cursor: pointer;
-        color: $global-link-hover-color;
-
-        [theme=dark] & {
-          color: $global-link-hover-color-dark;
-        }
+        color: var(--global-link-hover-color);
       }
     }
 
@@ -191,20 +148,12 @@ code, pre {
     // off only darkens its icon, so it does not look on.
     .line-numbers-toggle, .wrap-toggle {
       &:hover {
-        color: $global-link-color;
-
-        [theme=dark] & {
-          color: $global-link-hover-color-dark;
-        }
+        color: var(--code-toggle-hover-color);
       }
 
       &[aria-pressed=true] {
         &, &:hover {
-          color: $single-link-color;
-        }
-
-        [theme=dark] &, [theme=dark] &:hover {
-          color: $single-link-color-dark;
+          color: var(--single-link-color);
         }
       }
     }
@@ -215,11 +164,7 @@ code, pre {
     height: 0;
     overflow: hidden;
     visibility: hidden;
-    background: $code-background-color;
-
-    [theme=dark] & {
-      background: $code-background-color-dark;
-    }
+    background: var(--code-background-color);
   }
 
   pre code span.line {
@@ -229,11 +174,7 @@ code, pre {
 
   &.open {
     .code-header {
-      background: color.adjust($code-background-color, $lightness: -3%, $space: hsl);
-
-      [theme=dark] & {
-        background: color.adjust($code-background-color-dark, $lightness: 4%, $space: hsl);
-      }
+      background: var(--code-header-open-background-color);
 
       .arrow {
         @include transform(rotate(90deg));
@@ -265,11 +206,7 @@ code, pre {
       text-wrap: nowrap;
       box-sizing: border-box;
       margin-inline-end: 1rem;
-      color: $code-line-number-color;
-
-      [theme=dark] & {
-        color: $code-line-number-color-dark;
-      }
+      color: var(--code-line-number-color);
     }
   }
 
@@ -298,21 +235,13 @@ code, pre {
   // code flashes, or the button turns red and the code is left selected.
   &.copied .code-header .copy {
     &, &:hover {
-      color: $code-copied-color;
-    }
-
-    [theme=dark] &, [theme=dark] &:hover {
-      color: $code-copied-color-dark;
+      color: var(--code-copied-color);
     }
   }
 
   &.copy-failed .code-header .copy {
     &, &:hover {
-      color: $code-copy-failed-color;
-    }
-
-    [theme=dark] &, [theme=dark] &:hover {
-      color: $code-copy-failed-color-dark;
+      color: var(--code-copy-failed-color);
     }
   }
 

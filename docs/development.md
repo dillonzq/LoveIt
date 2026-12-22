@@ -87,6 +87,9 @@ local build compiles the changed sources, so the change still shows.
 
 `assets/css/_override.scss` (variables) and `assets/css/_custom.scss` (styles)
 remain supported and are checked by browser fixtures that override both files.
+Colors that differ between the light and dark themes belong in `$theme-colors` in
+`assets/css/_core/_variables.scss`; rules use them as `var(--name)` rather than
+adding a `[theme=dark]` rule.
 Global deprecated Sass functions have been migrated. Only the `import` deprecation is silenced to keep
 the public override API compatible; other warnings still fail strict builds.
 
