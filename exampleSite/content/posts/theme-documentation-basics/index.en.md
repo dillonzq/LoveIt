@@ -499,7 +499,8 @@ enableEmoji = true
       extra = ""
       # {{< version 0.4.0 >}} whether to show the extra text in italic
       extraItalic = true
-      # whether to show social links
+      # {{< version 0.4.5 changed >}} whether to show social links,
+      # or a list of the links to show in order, such as ["GitHub", "Email", "RSS"]
       social = true
       # {{< version 0.2.0 >}} disclaimer (HTML format is supported)
       disclaimer = ""
@@ -637,6 +638,11 @@ enableEmoji = true
     linkToCanonical = true
     # {{< version 0.2.4 >}} whether to show the full text content in RSS
     rssFullText = false
+    # {{< version 0.4.5 changed >}} share buttons of the posts, in order; [] shows none. The names are:
+    # X, Threads, Facebook, Linkedin, Whatsapp, Viber, Pinterest, Tumblr, HackerNews, Reddit,
+    # VK, Buffer, Xing, Line, Instapaper, Flipboard, Weibo, Blogger, Odnoklassniki, Evernote,
+    # Trello, Diaspora, Mix, Telegram, Bluesky, Email, Douban, Qzone, Pinboard, WordPress
+    share = ["X", "Threads", "Facebook", "HackerNews", "Line", "Weibo", "Diaspora", "Telegram"]
     # {{< version 0.2.0 >}} Table of the contents config
     [params.page.toc]
       # whether to enable the table of the contents
@@ -702,43 +708,6 @@ enableEmoji = true
     [params.page.music]
       # Meting API URL, supports :server, :type, :id, :auth and :r placeholders
       api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r"
-    # {{< version 0.2.0 changed >}} social share links in post page
-    [params.page.share]
-      enable = true
-      X = true # {{< version 0.3.1 >}}
-      Twitter = false # {{< version 0.3.1 deprecated >}}
-      Threads = true # {{< version 0.3.1 >}}
-      Facebook = true
-      Linkedin = false
-      Whatsapp = false
-      Viber = false
-      Pinterest = false
-      Tumblr = false
-      HackerNews = true
-      Reddit = false
-      VK = false
-      Buffer = false
-      Xing = false
-      Line = true
-      Instapaper = false
-      Pocket = false # {{< version 0.4.1 deleted >}}
-      Flipboard = false
-      Weibo = true
-      Blogger = false
-      Baidu = false # {{< version 0.4.1 deleted >}}
-      Odnoklassniki = false
-      Evernote = false
-      Skype = false # {{< version 0.4.1 deleted >}}
-      Trello = false
-      Diaspora = true # {{< version 0.3.1 >}}
-      Mix = false
-      Telegram = true # {{< version 0.3.1 >}}
-      Bluesky = false # {{< version 0.4.1 >}}
-      Email = false # {{< version 0.4.1 >}}
-      Douban = false # {{< version 0.4.1 >}}
-      Qzone = false # {{< version 0.4.1 >}}
-      Pinboard = false # {{< version 0.4.1 >}}
-      WordPress = false # {{< version 0.4.1 >}}
     # {{< version 0.2.0 changed >}} Comment config
     [params.page.comment]
       enable = false
@@ -1248,15 +1217,24 @@ For Mastodon, use the full profile URL so the link points to the right instance.
 ```
 
 The Bluesky link points to `https://bsky.app/profile/example.bsky.social`.
-To customize the icon order or tooltip, replace the `Mastodon` line above with this table. Higher weights place icons later.
+To customize the tooltip, for example, replace the `Mastodon` line above with this table:
 
 ```toml
 [params.social.Mastodon]
-  weight = 80
   id = "@example"
   prefix = "https://mastodon.social/"
   title = "Mastodon"
 ```
+
+{{< version 0.4.5 >}} To choose the links and their order, list their names in `params.home.profile.social`.
+A link that is not listed, or has no account in `[params.social]`, is not shown.
+
+```toml
+[params.home.profile]
+  social = ["Mastodon", "Bluesky"]
+```
+
+With `social = true`, all the links are shown, sorted by the `weight` of each table, lowest first.
 
 See `assets/data/social.yml` in the theme for the defaults. Configure [post sharing buttons](#sharing-and-files) separately.
 {{< /admonition >}}
@@ -1912,7 +1890,8 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 
 An option counts as used when it is set to a value other than `false` or an empty string,
 so the `false` defaults copied from the theme configuration do not warn.
-A deprecated value, such as `params.search.type = "lunr"`, warns only when the option is set to that value.
+A deprecated value, such as `params.search.type = "lunr"`, warns only when the option is set to that value,
+and `params.page.share` only when it is a table, whatever its switches are set to.
 
 | Option | Deprecated in | Removed in | What to do |
 |:-------|:-------------:|:----------:|:-----------|
@@ -1921,6 +1900,7 @@ A deprecated value, such as `params.search.type = "lunr"`, warns only when the o
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
 | `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
 | `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | Remove it, also from front matter. It has no effect: the post meta no longer shows the comment count of Waline, which would load Waline on every visit. The comments still show it. |
+| `[params.page.share]` table (`enable` and a switch per button), also as `share` in front matter | 0.4.5 | 0.5.0 | Replace it with a list of the buttons to show, in order: `share = ["X", "Weibo"]` in `[params.page]`, or `share = []` for none. In front matter, use a list such as `share: [X, Weibo]`, `share: true` instead of `share.enable: true`, or `share: false` instead of `share.enable: false`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it. The theme no longer shows the link: both services shut down. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |
@@ -2008,10 +1988,11 @@ Add `images: ["card.jpg"]` to the YAML front matter and `[Download the PDF](guid
 * For a Bluesky share button, add the following to `hugo.toml`. The separate `params.social.Bluesky` setting links to [your profile on the home page](#cdn-and-social).
 
   ```toml
-  [params.page.share]
-    enable = true
-    Bluesky = true
+  [params.page]
+    share = ["X", "Bluesky"]
   ```
+
+  {{< version 0.4.5 changed >}} The buttons are shown in the order of the list. The `[params.page.share]` table of earlier versions is [deprecated](#deprecated-options).
 
 * Open the image URL and the PDF link in a private window after deployment. Check that each serves the file without a login or an HTML error page.
   If either fails, check filename case and the deployment path. Include the public URL, HTTP status and error message when asking for help.

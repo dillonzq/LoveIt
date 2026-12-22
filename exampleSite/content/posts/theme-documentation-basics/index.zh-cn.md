@@ -503,7 +503,8 @@ enableEmoji = true
       extra = ""
       # {{< version 0.4.0 >}} 是否以斜体显示额外文本
       extraItalic = true
-      # 是否显示社交账号
+      # {{< version 0.4.5 changed >}} 是否显示社交账号,
+      # 也可以是要按顺序显示的账号列表, 例如 ["GitHub", "Email", "RSS"]
       social = true
       # {{< version 0.2.0 >}} 免责声明 (支持 HTML 格式)
       disclaimer = ""
@@ -638,6 +639,11 @@ enableEmoji = true
     linkToCanonical = true
     # {{< version 0.2.4 >}} 是否在 RSS 中显示全文内容
     rssFullText = false
+    # {{< version 0.4.5 changed >}} 文章页面的分享按钮, 按顺序显示; [] 表示不显示. 可用的名称:
+    # X, Threads, Facebook, Linkedin, Whatsapp, Viber, Pinterest, Tumblr, HackerNews, Reddit,
+    # VK, Buffer, Xing, Line, Instapaper, Flipboard, Weibo, Blogger, Odnoklassniki, Evernote,
+    # Trello, Diaspora, Mix, Telegram, Bluesky, Email, Douban, Qzone, Pinboard, WordPress
+    share = ["X", "Threads", "Facebook", "HackerNews", "Line", "Weibo", "Diaspora", "Telegram"]
     # {{< version 0.2.0 >}} 目录配置
     [params.page.toc]
       # 是否使用目录
@@ -703,43 +709,6 @@ enableEmoji = true
     [params.page.music]
       # Meting API 地址, 支持 :server, :type, :id, :auth 和 :r 占位符
       api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r"
-    # {{< version 0.2.0 changed >}} 文章页面的分享信息设置
-    [params.page.share]
-      enable = true
-      X = true # {{< version 0.3.1 >}}
-      Twitter = false # {{< version 0.3.1 deprecated >}}
-      Threads = true # {{< version 0.3.1 >}}
-      Facebook = true
-      Linkedin = false
-      Whatsapp = false
-      Viber = false
-      Pinterest = false
-      Tumblr = false
-      HackerNews = true
-      Reddit = false
-      VK = false
-      Buffer = false
-      Xing = false
-      Line = true
-      Instapaper = false
-      Pocket = false # {{< version 0.4.1 deleted >}}
-      Flipboard = false
-      Weibo = true
-      Blogger = false
-      Baidu = false # {{< version 0.4.1 deleted >}}
-      Odnoklassniki = false
-      Evernote = false
-      Skype = false # {{< version 0.4.1 deleted >}}
-      Trello = false
-      Diaspora = true # {{< version 0.3.1 >}}
-      Mix = false
-      Telegram = true # {{< version 0.3.1 >}}
-      Bluesky = false # {{< version 0.4.1 >}}
-      Email = false # {{< version 0.4.1 >}}
-      Douban = false # {{< version 0.4.1 >}}
-      Qzone = false # {{< version 0.4.1 >}}
-      Pinboard = false # {{< version 0.4.1 >}}
-      WordPress = false # {{< version 0.4.1 >}}
     # {{< version 0.2.0 changed >}} 评论系统设置
     [params.page.comment]
       enable = false
@@ -1243,15 +1212,24 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 ```
 
 上面的 Bluesky 链接指向 `https://bsky.app/profile/example.bsky.social`。
-要自定义图标顺序或提示文字，可将上面的 `Mastodon` 一行替换为以下配置。权重越大，图标越靠后。
+要自定义提示文字等内容，可将上面的 `Mastodon` 一行替换为以下配置：
 
 ```toml
 [params.social.Mastodon]
-  weight = 80
   id = "@example"
   prefix = "https://mastodon.social/"
   title = "Mastodon"
 ```
+
+{{< version 0.4.5 >}} 要选择显示哪些链接及其顺序，在 `params.home.profile.social` 中列出名称。
+没有列出的链接，以及没有在 `[params.social]` 中填写账号的链接，都不会显示。
+
+```toml
+[params.home.profile]
+  social = ["Mastodon", "Bluesky"]
+```
+
+`social = true` 时显示所有链接，按各项配置中的 `weight` 从小到大排列。
 
 默认设置见主题的 `assets/data/social.yml`。文章底部的[分享按钮](#sharing-and-files)需要单独配置。
 {{< /admonition >}}
@@ -1903,6 +1881,7 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 
 配置项的值不是 `false` 或空字符串时才算使用, 因此从主题配置中复制的 `false` 默认值不会产生警告.
 弃用的取值 (例如 `params.search.type = "lunr"`) 只在配置项设为该值时产生警告.
+`params.page.share` 只在它是一个表时产生警告, 无论其中的开关是什么值.
 
 | 配置项 | 弃用于 | 移除于 | 处理方式 |
 |:-------|:------:|:------:|:---------|
@@ -1911,6 +1890,7 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
 | `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
 | `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | 删除该配置, 包括前置参数中的. 它已不起作用: 文章元信息不再显示 Waline 的评论数, 因为显示它需要在每次访问时加载 Waline. 评论区仍会显示评论数. |
+| `[params.page.share]` 表 (`enable` 和每个按钮的开关), 包括前置参数中的 `share` | 0.4.5 | 0.5.0 | 改为要按顺序显示的按钮列表: 在 `[params.page]` 中设置 `share = ["X", "Weibo"]`, 不显示按钮时设置 `share = []`. 在前置参数中使用 `share: [X, Weibo]` 这样的列表, 将 `share.enable: true` 改为 `share: true`, 将 `share.enable: false` 改为 `share: false`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | 删除该配置. 主题不再显示该链接: 这两个服务都已停止. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |
@@ -1996,10 +1976,11 @@ GA4 的流量数据在 Google Analytics 中查看。`params.analytics.enable` �
 * 要显示 Bluesky 分享按钮，请在 `hugo.toml` 中添加以下配置。首页的[个人资料链接](#cdn-and-social)由 `params.social.Bluesky` 单独设置。
 
   ```toml
-  [params.page.share]
-    enable = true
-    Bluesky = true
+  [params.page]
+    share = ["X", "Bluesky"]
   ```
+
+  {{< version 0.4.5 changed >}} 按钮按列表的顺序显示。旧版本的 `[params.page.share]` 表[已弃用](#deprecated-options)。
 
 * 部署后，用无痕窗口分别打开图片地址和 PDF 链接，确认无需登录即可获取文件，且返回的内容不是 HTML 错误页。
   如果打不开，请检查文件名大小写和部署路径。求助时请附上公开地址、HTTP 状态码和报错信息。

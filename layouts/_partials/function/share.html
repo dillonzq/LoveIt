@@ -1,0 +1,93 @@
+{{- /* The share buttons of a page, in order: the entries of data/share.yml that params.page.share, */ -}}
+{{- /* or the "share" front matter instead of it, names. "share: true" shows those of the site. */ -}}
+{{- $services := resources.Get "data/share.yml" | transform.Unmarshal -}}
+{{- $site := .Site.Params.page.share -}}
+{{- if eq $site false -}}
+    {{- $site = slice -}}
+{{- end -}}
+{{- $share := (partial "function/params.html" .).share -}}
+{{- if eq $share true -}}
+    {{- $share = $site -}}
+{{- end -}}
+{{- $list := slice -}}
+{{- $switches := dict -}}
+{{- if reflect.IsSlice $share -}}
+    {{- $list = $share -}}
+{{- else if reflect.IsMap $share -}}
+    {{- /* Deprecated: a map with "enable" and a switch per button, shown in the order of data/share.yml. The site */ -}}
+    {{- /* configuration warns about it in function/config.html (assets/data/deprecations.yml), the front matter here. */ -}}
+    {{- if reflect.IsMap .Params.share -}}
+        {{- $deprecations := resources.Get "data/deprecations.yml" | transform.Unmarshal -}}
+        {{- with index (where $deprecations "key" "params.page.share") 0 -}}
+            {{- warnidf "loveit-deprecated-front-matter-share"
+                "LoveIt: \"share\" with \"enable\" and a switch per button in the front matter is deprecated since v%v and will be removed in v%v. Use a list of the buttons to show, in order, such as \"share: [X, Weibo]\", \"share: true\" for the buttons of the site, or \"share: false\" for none.\nLoveIt: 前置参数 \"share\" 中的 \"enable\" 和各按钮的开关已于 v%v 弃用, 将在 v%v 移除. 请改为要按顺序显示的按钮列表, 例如 \"share: [X, Weibo]\", 或用 \"share: true\" 显示网站配置的按钮, \"share: false\" 不显示按钮.\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#deprecated-options\n"
+                .since .removal .since .removal
+            -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if reflect.IsSlice $site -}}
+        {{- /* The switches of the front matter change the list of the site. */ -}}
+        {{- if ne $share.enable false -}}
+            {{- $list = $site -}}
+            {{- $switches = $share -}}
+        {{- end -}}
+    {{- else -}}
+        {{- /* The switches that the theme's hugo.toml turned on by default. */ -}}
+        {{- $defaults := dict "enable" true "x" true "threads" true "facebook" true "hackernews" true "line" true "weibo" true "diaspora" true "telegram" true -}}
+        {{- $share = merge $defaults $share -}}
+        {{- if $share.enable -}}
+            {{- $switches = $share -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $keys := slice -}}
+{{- range $list -}}
+    {{- $name := . -}}
+    {{- $key := string $name | strings.TrimSpace | lower -}}
+    {{- $found := false -}}
+    {{- range $services -}}
+        {{- if or (eq .Key $key) (in (.Aliases | default slice) $key) -}}
+            {{- $keys = $keys | append .Key -}}
+            {{- $found = true -}}
+            {{- break -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not $found -}}
+        {{- warnidf "loveit-share-name"
+            "LoveIt: %q in params.page.share (or \"share\" in the front matter) is not a share button of the theme. See assets/data/share.yml for the names.\nLoveIt: params.page.share (或前置参数中的 \"share\") 中的 %q 不是主题支持的分享按钮, 可用的名称见 assets/data/share.yml.\n"
+            $name $name
+        -}}
+    {{- end -}}
+{{- end -}}
+{{- $keys = uniq $keys -}}
+{{- with $switches -}}
+    {{- /* A list in the default order, such as the theme's own, keeps that order with the switches. */ -}}
+    {{- $order := slice -}}
+    {{- range $services -}}
+        {{- $order = $order | append .Key -}}
+    {{- end -}}
+    {{- $ordered := eq (delimit $keys ",") (delimit (intersect $order $keys) ",") -}}
+    {{- range $services -}}
+        {{- $value := index $switches .Key -}}
+        {{- range .Aliases -}}
+            {{- $value = $value | default (index $switches .) -}}
+        {{- end -}}
+        {{- if $value -}}
+            {{- $keys = $keys | append .Key -}}
+        {{- else if eq $value false -}}
+            {{- $keys = complement (slice .Key) $keys -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $ordered -}}
+        {{- $keys = intersect $order $keys -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $buttons := slice -}}
+{{- range uniq $keys -}}
+    {{- range where $services "Key" . -}}
+        {{- $buttons = $buttons | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- return $buttons -}}

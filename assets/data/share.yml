@@ -1,0 +1,247 @@
+# Share buttons of the posts, in their default order. Read by layouts/_partials/function/share.html.
+#
+# Key:     the name in params.page.share, in lowercase.
+# Aliases: optional old names of the button.
+# Title:   the name in the label of the button.
+# Icon:    see layouts/_partials/function/icon.html.
+# Sharer:  the name of the service in Sharer.js, with Data, the data-* attributes it reads
+#          besides data-url (their values are in layouts/_partials/plugin/share.html).
+# Url:     for services without Sharer.js, the share page, with Text, the query parameter of the title.
+
+# X
+- Key: x
+  Aliases: [twitter]
+  Title: X
+  Icon:
+    Class: fab fa-x-twitter
+  Sharer: x
+  Data: [title, via, hashtags]
+
+# Threads
+- Key: threads
+  Title: Threads
+  Icon:
+    Class: fab fa-threads
+  Sharer: threads
+  Data: [title]
+
+# Facebook
+- Key: facebook
+  Title: Facebook
+  Icon:
+    Class: fab fa-facebook-square
+  Sharer: facebook
+  Data: [hashtag]
+
+# Linkedin
+- Key: linkedin
+  Title: Linkedin
+  Icon:
+    Class: fab fa-linkedin
+  Sharer: linkedin
+
+# WhatsApp
+- Key: whatsapp
+  Title: WhatsApp
+  Icon:
+    Class: fab fa-whatsapp
+  Sharer: whatsapp
+  Data: [title]
+
+# Viber
+- Key: viber
+  Title: Viber
+  Icon:
+    Class: fab fa-viber
+  Sharer: viber
+  Data: [title]
+
+# Pinterest
+- Key: pinterest
+  Title: Pinterest
+  Icon:
+    Class: fab fa-pinterest
+  Sharer: pinterest
+  Data: [description, image]
+
+# Tumblr
+- Key: tumblr
+  Title: Tumblr
+  Icon:
+    Class: fab fa-tumblr
+  Sharer: tumblr
+  Data: [title, caption, tags]
+
+# Hacker News
+- Key: hackernews
+  Title: Hacker News
+  Icon:
+    Class: fab fa-hacker-news
+  Sharer: hackernews
+  Data: [title]
+
+# Reddit
+- Key: reddit
+  Title: Reddit
+  Icon:
+    Class: fab fa-reddit
+  Sharer: reddit
+
+# VK
+- Key: vk
+  Title: VK
+  Icon:
+    Class: fab fa-vk
+  Sharer: vk
+  Data: [title, caption, image]
+
+# Buffer
+- Key: buffer
+  Title: Buffer
+  Icon:
+    Class: fab fa-buffer
+  Sharer: buffer
+  Data: [title, via, picture]
+
+# Xing
+- Key: xing
+  Title: Xing
+  Icon:
+    Class: fab fa-xing
+  Sharer: xing
+  Data: [title]
+
+# Line
+- Key: line
+  Title: Line
+  Icon:
+    Simpleicons: line
+  Sharer: line
+  Data: [title]
+
+# Instapaper
+- Key: instapaper
+  Title: Instapaper
+  Icon:
+    Simpleicons: instapaper
+  Sharer: instapaper
+  Data: [title, description]
+
+# Flipboard
+- Key: flipboard
+  Title: Flipboard
+  Icon:
+    Class: fab fa-flipboard
+  Sharer: flipboard
+  Data: [title]
+
+# Weibo
+- Key: weibo
+  Title: 微博
+  Icon:
+    Class: fab fa-weibo
+  Sharer: weibo
+  Data: [title, image, ralateuid]
+
+# Blogger
+- Key: blogger
+  Title: Blogger
+  Icon:
+    Class: fab fa-blogger
+  Sharer: blogger
+  Data: [title, description]
+
+# OK.RU
+- Key: odnoklassniki
+  Title: OK.RU
+  Icon:
+    Class: fab fa-odnoklassniki
+  Sharer: okru
+  Data: [title]
+
+# Evernote
+- Key: evernote
+  Title: Evernote
+  Icon:
+    Class: fab fa-evernote
+  Sharer: evernote
+  Data: [title]
+
+# Trello
+- Key: trello
+  Title: Trello
+  Icon:
+    Class: fab fa-trello
+  Sharer: trello
+  Data: [title, description]
+
+# Diaspora
+- Key: diaspora
+  Title: Diaspora
+  Icon:
+    Class: fab fa-diaspora
+  Sharer: diaspora
+  Data: [title, description]
+
+# Mix
+- Key: mix
+  Title: Mix
+  Icon:
+    Class: fab fa-mix
+  Url: https://mix.com/add
+  Text: description
+
+# Telegram
+- Key: telegram
+  Title: Telegram
+  Icon:
+    Class: fab fa-telegram
+  Url: https://t.me/share/url
+  Text: text
+
+# Bluesky
+- Key: bluesky
+  Title: Bluesky
+  Icon:
+    Class: fab fa-bluesky
+  Sharer: bluesky
+  Data: [title]
+
+# Email
+- Key: email
+  Title: Email
+  Icon:
+    Class: fas fa-envelope
+  Sharer: email
+  Data: [title, subject, link]
+
+# Douban
+- Key: douban
+  Title: 豆瓣
+  Icon:
+    Simpleicons: douban
+  Sharer: douban
+  Data: [name, description, image]
+
+# Qzone
+- Key: qzone
+  Title: QQ 空间
+  Icon:
+    Simpleicons: qzone
+  Sharer: qzone
+
+# Pinboard
+- Key: pinboard
+  Title: Pinboard
+  Icon:
+    Simpleicons: pinboard
+  Sharer: pinboard
+  Data: [title, description]
+
+# WordPress
+- Key: wordpress
+  Title: WordPress
+  Icon:
+    Class: fab fa-wordpress
+  Sharer: wordpress
+  Data: [title]

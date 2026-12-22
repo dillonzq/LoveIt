@@ -5,6 +5,8 @@
 #              that value of the key is deprecated, for example one choice of an option; the match is
 #              case-sensitive. The warning ID ends with "-" and the value in lowercase, dots kept
 #              (Hugo lowercases warning IDs). It cannot have a replacement.
+# type:        optional, only "map". When set, only a map (a table) deprecates the key, whatever it holds.
+#              It cannot have a replacement.
 # replacement: optional new key. While the new key is unset, the normalized configuration copies
 #              the old value to it, so templates only read the new key. The new key wins when both
 #              are set, so it must not have a default in the theme's hugo.toml (templates apply its
@@ -222,6 +224,19 @@
     zh: >-
       删除该配置. 文章元信息不再显示 Waline 的评论数, 该配置已不起作用: 显示它需要在每次访问时加载 Waline.
       评论区仍会显示评论数.
+
+# The front matter warns in layouts/_partials/function/share.html, which also reads the table until the removal.
+- key: params.page.share
+  type: map
+  since: 0.4.5
+  removal: 0.5.0
+  hint:
+    en: >-
+      Replace the [params.page.share] table with a list of the buttons to show, in order: set
+      share = ["X", "Weibo"] in [params.page], or share = [] for no buttons.
+    zh: >-
+      将 [params.page.share] 表改为要按顺序显示的按钮列表: 在 [params.page] 中设置
+      share = ["X", "Weibo"], 不显示按钮时设置 share = [].
 
 - key: params.social.skype
   since: 0.4.3

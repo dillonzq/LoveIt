@@ -33,9 +33,7 @@ function build(binary, site, config = []) {
     ...config,
     '[params.page]',
     'lightgallery = true',
-    '[params.page.share]',
-    'enable = true',
-    'X = true',
+    'share = ["X"]',
   ].join('\n'));
   return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
 }

@@ -24,6 +24,9 @@ This file starts at 0.4.0. Older releases are described on the
   schema.org type (such as `ProfilePage`), `seo.schema` adds custom nodes to
   any page's `@graph`, and `params.author.alternateName` (and
   `params.authors.<key>`) sets an author's alternate name, such as a nickname.
+- `params.home.profile.social` and `params.page.share` (or `share` in front
+  matter) can be a list of names, such as `["GitHub", "Email"]`, that chooses
+  the social links or share buttons and their order.
 
 ### Changed
 
@@ -59,6 +62,15 @@ This file starts at 0.4.0. Older releases are described on the
   dark one too: add a `[theme=dark]` rule where you need another color there.
 - Without JavaScript, sites with `defaultTheme = "auto"` follow the system. Your
   `[theme=dark]` rules do not apply there; the CSS variables do.
+- `params.page.share` is a list by default: update your copy of
+  `_partials/plugin/share.html`.
+
+### Deprecated
+
+- The `[params.page.share]` table, and `share` with `enable` or a switch per
+  button in front matter. Both warn until 0.5.0; use a list, such as
+  `share = ["X", "Email"]` in `[params.page]`, or `true` or `false` in front
+  matter.
 
 ### Fixed
 
@@ -66,6 +78,7 @@ This file starts at 0.4.0. Older releases are described on the
   the page, light Telegram comments in the dark theme (they follow a later
   switch after a reload), and `defaultTheme = "dark"` having no effect without
   JavaScript.
+- Social links with a `weight` of `0` or below are sorted correctly.
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in
   `width` and `height`.
 - Empty boxes of maps and charts in the summaries on the home page.
