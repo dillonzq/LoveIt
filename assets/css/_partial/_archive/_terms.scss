@@ -54,27 +54,15 @@
   text-overflow: ellipsis;
 
   &:hover {
-    color: $global-link-hover-color;
+    color: var(--global-link-hover-color);
     background-color: transparent;
-  }
-
-  [theme=dark] & {
-    color: $global-link-color-dark;
-
-    &:hover {
-      color: $global-link-hover-color-dark;
-    }
   }
 }
 
 .archive-item-date {
   width: 5em;
   text-align: right;
-  color: $global-font-secondary-color;
-
-  [theme=dark] & {
-    color: $global-font-secondary-color-dark;
-  }
+  color: var(--global-font-secondary-color);
 }
 
 .more-post {

@@ -1,3 +1,9 @@
+@mixin dark-browser-parts {
+  color-scheme: dark;
+  --scrollbar-color: #{$scrollbar-color-dark};
+  --scrollbar-hover-color: #{$scrollbar-hover-color-dark};
+}
+
 // Scrollbars, form controls and other parts that the browser draws follow the theme too.
 :root {
   color-scheme: light;
@@ -5,9 +11,14 @@
   --scrollbar-hover-color: #{$scrollbar-hover-color};
 
   &:has(> body[theme=dark]) {
-    color-scheme: dark;
-    --scrollbar-color: #{$scrollbar-color-dark};
-    --scrollbar-hover-color: #{$scrollbar-hover-color-dark};
+    @include dark-browser-parts;
+  }
+
+  // Without scripts, as in _variables.scss.
+  @media screen and (prefers-color-scheme: dark) {
+    &:has(> body:not([theme])) {
+      @include dark-browser-parts;
+    }
   }
 }
 
@@ -67,22 +78,13 @@ html {
 }
 
 ::selection {
-  background-color: $selection-color;
-
-  [theme=dark] & {
-    background-color: $selection-color-dark;
-  }
+  background-color: var(--selection-color);
 }
 
 body {
-  background-color: $global-background-color;
-  color: $global-font-color;
+  background-color: var(--global-background-color);
+  color: var(--global-font-color);
   @include overflow-wrap(break-word);
-
-  &[theme=dark] {
-    color: $global-font-color-dark;
-    background-color: $global-background-color-dark;
-  }
 }
 
 /* Buttons that look like the surrounding links or icons */

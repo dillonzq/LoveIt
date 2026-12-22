@@ -31,29 +31,20 @@
   font-size: 1rem;
   line-height: 1.3rem;
   padding: .6rem .6rem;
-  color: $global-font-secondary-color;
-  background: $header-background-color;
+  color: var(--global-font-secondary-color);
+  background: var(--header-background-color);
   @include border-radius(2rem);
   @include transition(color 0.4s ease);
 
   @include blur;
 
   &:hover, &:active {
-    color: $global-font-color;
+    color: var(--global-font-color);
     cursor: pointer;
   }
 
   &:active, &:focus, &:hover {
     outline: none;
-  }
-
-  [theme=dark] & {
-    color: $global-font-secondary-color-dark;
-    background: $header-background-color-dark;
-
-    &:hover, &:active {
-      color: $global-font-color-dark;
-    }
   }
 
   &:nth-last-of-type(1) {

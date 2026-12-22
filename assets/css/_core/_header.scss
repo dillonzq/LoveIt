@@ -1,12 +1,8 @@
 header {
   width: 100%;
   z-index: 150;
-  background-color: $header-background-color;
+  background-color: var(--header-background-color);
   @include transition(box-shadow 0.3s ease, transform 0.5s ease, opacity 0.5s ease);
-
-  [theme=dark] & {
-    background-color: $header-background-color-dark;
-  }
 
   .logo {
     min-height: 1.5em;
@@ -111,11 +107,7 @@ header {
         margin: 0 .5rem;
 
         &.delimiter {
-          border-inline-start: 1.5px solid $global-font-color;
-
-          [theme=dark] & {
-            border-inline-start-color: $global-font-color-dark;
-          }
+          border-inline-start: 1.5px solid var(--global-font-color);
         }
 
         &.language {
@@ -150,11 +142,7 @@ header {
 
       a.active {
         font-weight: 900;
-        color: $header-hover-color;
-
-        [theme=dark] & {
-          color: $header-hover-color-dark;
-        }
+        color: var(--header-hover-color);
       }
     }
   }
@@ -196,15 +184,11 @@ header {
 
         span {
           display: block;
-          background: $global-font-color;
+          background: var(--global-font-color);
           width: 1.5rem;
           height: 2px;
           @include border-radius(3px);
           @include transition(all 0.3s ease-in-out);
-
-          [theme=dark] & {
-            background: $global-font-color-dark;
-          }
         }
 
         span:nth-child(1) {
@@ -233,8 +217,8 @@ header {
 
     .menu {
       text-align: center;
-      background: $header-background-color;
-      border-top: 2px solid $global-border-color;
+      background: var(--header-background-color);
+      border-top: 2px solid var(--global-border-color);
       display: none;
       padding-top: .5rem;
       @include box-shadow(0 .125rem .25rem rgba(0, 0, 0, .1));
@@ -260,15 +244,10 @@ header {
         border: 0;
         font: inherit;
         line-height: inherit;
-        color: $global-font-secondary-color;
-        background-color: $search-background-color;
+        color: var(--global-font-secondary-color);
+        background-color: var(--search-background-color);
         cursor: text;
         @include border-radius(.5rem);
-
-        [theme=dark] & {
-          color: $global-font-secondary-color-dark;
-          background-color: $search-background-color-dark;
-        }
 
         .search-icon {
           flex: none;
@@ -293,11 +272,6 @@ header {
 
       &.active {
         display: block;
-      }
-
-      [theme=dark] & {
-        background: $header-background-color-dark;
-        border-top-color: $global-border-color-dark;
       }
     }
   }

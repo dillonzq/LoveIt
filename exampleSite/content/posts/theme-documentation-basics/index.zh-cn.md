@@ -1302,6 +1302,32 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospace;
 ```
 
+{{< version 0.4.5 >}} 主题使用的颜色同时也是 CSS 变量, 例如 `$global-font-color` 和 `$global-font-color-dark` 对应 `--global-font-color`. 完整列表见主题的 `assets/css/_core/_variables.scss`.
+它们会随主题切换, 所以在 `assets/css/_custom.scss` 中使用它们时, 不需要再为深色主题单独写规则:
+
+```scss
+.my-note {
+  color: var(--global-font-secondary-color);
+  border: 1px solid var(--global-border-color);
+}
+```
+
+固定的颜色会同时用于两种主题. 如果深色主题需要另一种颜色, 请添加 `[theme=dark]` 规则:
+
+```scss
+.my-note {
+  border-inline-start: 4px solid #c62f6c;
+
+  [theme=dark] & {
+    border-inline-start-color: #ff7aa8;
+  }
+}
+```
+
+在禁用 JavaScript 的 `auto` 模式下, 页面会跟随系统, 但 `[theme=dark]` 规则不会生效, 所以文字和背景的颜色建议优先使用 CSS 变量.
+
+要修改主题的颜色, 请在 `assets/css/_override.scss` 中设置对应的 Sass 变量, 这样由它派生的颜色 (例如代码块标题栏和 Waline 评论的颜色) 也会一起改变.
+
 #### 首页头像和文章宽度 {#avatar-and-width}
 
 把头像放在网站的 `assets/avatar.jpg`，并在 `hugo.toml` 中设置以下选项。`gravatarEmail` 优先于本地头像，请留空。

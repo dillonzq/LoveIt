@@ -1765,6 +1765,19 @@ test('in the auto mode, the whole page follows the color scheme of the system', 
   expect(errors).toEqual([]);
 });
 
+test('without JavaScript, the auto mode follows the system, and prints in the light theme', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: 'dark' });
+  const page = await context.newPage();
+  await page.goto('/fuse/blog/');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(19, 20, 23)');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.emulateMedia({ media: 'screen', colorScheme: 'light' });
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await context.close();
+});
+
 test('the first click of the switch changes the look of the page, all at once', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   const cycle = async () => {
