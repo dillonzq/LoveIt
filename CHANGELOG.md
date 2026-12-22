@@ -79,6 +79,7 @@ This file starts at 0.4.0. Older releases are described on the
   switch after a reload), and `defaultTheme = "dark"` having no effect without
   JavaScript.
 - Social links with a `weight` of `0` or below are sorted correctly.
+- Custom `icon`s of social links are shown again, and can replace any default icon.
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in
   `width` and `height`.
 - Empty boxes of maps and charts in the summaries on the home page.
