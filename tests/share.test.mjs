@@ -59,9 +59,7 @@ function build(binary, site, { base, prefix = new URL(base).pathname, config = [
     'rss = 50',
     '[params.page]',
     ...page,
-    '[params.page.share]',
-    'enable = true',
-    ...['Pinterest', 'VK', 'Buffer', 'Weibo', 'Douban'].map(name => `${name} = true`),
+    'share = ["X", "Pinterest", "VK", "Buffer", "Weibo", "Douban"]',
     '[params.social]',
     ...social,
   ].join('\n'));
@@ -146,6 +144,63 @@ test('share buttons, feeds and Twitter Cards use absolute featured image URLs an
         assert.equal(handle, via && (via.startsWith('@') ? via : `@${via}`), `${where} (twitter:site)`);
       }
     }
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test('params.page.share chooses the share buttons and their order', async () => {
+  const { binary } = await getHugo();
+  const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-share-list-'));
+  const pages = {
+    inherited: ['', ['weibo', 'x', 'email']],
+    list: ['share: [Email, HackerNews]', ['email', 'hackernews']],
+    empty: ['share: []', []],
+    on: ['share: true', ['weibo', 'x', 'email']],
+    off: ['share: false', []],
+    // The deprecated switches change the list of the site.
+    enabled: ['share: { enable: true }', ['weibo', 'x', 'email']],
+    disabled: ['share: { enable: false }', []],
+    switches: ['share: { X: false, Reddit: true, Weibo: true }', ['weibo', 'email', 'reddit']],
+  };
+  try {
+    mkdirSync(path.join(temporary, 'content/posts'), { recursive: true });
+    for (const [name, [front]] of Object.entries(pages)) {
+      writeFileSync(path.join(temporary, 'content/posts', `${name}.md`), `---\ntitle: ${name}\n${front}\n---\n\nText.\n`);
+    }
+    const deprecated = output => [...output.matchAll(/'loveit-deprecated-([a-z-]+)'/g)].map(([, id]) => id).sort();
+    const run = share => {
+      writeFileSync(path.join(temporary, 'hugo.toml'), [
+        'baseURL = "https://example.org/"',
+        `theme = ${JSON.stringify(path.basename(root))}`,
+        `themesDir = ${JSON.stringify(path.dirname(root))}`,
+        '[params.page]',
+        share,
+      ].join('\n'));
+      const result = spawnSync(binary, ['--source', temporary, '--environment', 'production', '--noBuildLock'], { cwd: temporary, env: toolEnv, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+      return `${result.stdout}\n${result.stderr}`;
+    };
+    const output = run('share = ["Weibo", "twitter", "Email", "X"]');
+    assert.deepEqual(deprecated(output), ['front-matter-share'], output);
+    assert.doesNotMatch(output, /is not a share button/);
+    for (const [name, [, expected]] of Object.entries(pages)) {
+      const html = readFileSync(path.join(temporary, 'public/posts', name, 'index.html'), 'utf8');
+      assert.deepEqual(Object.keys(buttons(html)), expected, name);
+      assert.equal(html.includes('sharer.min.js'), expected.length > 0, `${name}: Sharer.js`);
+    }
+    assert.match(run('share = ["Wiebo", "X"]'), /"Wiebo" in params\.page\.share/);
+
+    // Without buttons on the site, the switches of a page add to none.
+    run('share = false');
+    const shown = name => Object.keys(buttons(readFileSync(path.join(temporary, 'public/posts', name, 'index.html'), 'utf8')));
+    assert.deepEqual(['enabled', 'switches', 'inherited', 'on'].map(shown), [[], ['reddit', 'weibo'], [], []]);
+
+    // The deprecated table warns, and keeps the default order and the default switches it does not set.
+    assert.deepEqual(deprecated(run('[params.page.share]\nReddit = true\nX = false')), ['front-matter-share', 'params-page-share']);
+    assert.deepEqual(shown('inherited'), ['threads', 'facebook', 'hackernews', 'reddit', 'line', 'weibo', 'diaspora']);
+    assert.deepEqual(deprecated(run('[params.page.share]\nenable = false')), ['front-matter-share', 'params-page-share']);
+    assert.deepEqual(shown('on'), []);
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

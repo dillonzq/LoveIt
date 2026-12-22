@@ -12,13 +12,14 @@ test.after(() => rmSync(temporary, { recursive: true, force: true }));
 
 // The links of the home profile, by title.
 function links(name, social, ...args) {
+  const show = args[0]?.startsWith('[') ? args.shift() : 'true';
   const directory = path.join(temporary, name);
   mkdirSync(directory, { recursive: true });
   writeFileSync(path.join(directory, 'hugo.toml'), [
     'baseURL = "https://example.org/"',
     `themesDir = ${JSON.stringify(path.dirname(path.resolve(root)))}`,
     `theme = ${JSON.stringify(path.basename(path.resolve(root)))}`,
-    '[params.home.profile]\nenable = true\nsocial = true',
+    `[params.home.profile]\nenable = true\nsocial = ${show}`,
     '[params.social]',
     ...social,
   ].join('\n'));
@@ -68,4 +69,20 @@ test('Skype and Vine, whose services shut down, warn and show no link', () => {
 
   // Empty values, as in the configurations of earlier versions, do not warn.
   links('empty', ['GitHub = "someone"', 'Skype = ""', 'Vine = ""'], '--panicOnWarning');
+});
+
+test('links are sorted by weight, whatever its sign', () => {
+  const result = links('weights', [
+    'GitHub = "someone"', 'Email = "someone"',
+    'TikTok = { id = "someone", weight = 0 }', 'X = { id = "someone", weight = -1 }', 'Reddit = { id = "someone", weight = 98 }',
+  ], '--panicOnWarning');
+  assert.deepEqual(result.links.map(([title]) => title), ['X', 'TikTok', 'GitHub', 'Reddit', 'Email']);
+});
+
+test('a list in params.home.profile.social chooses the links and their order', () => {
+  const social = ['GitHub = "someone"', 'Email = "someone"', 'Twitter = "someone"'];
+  // A name matches in any case and by its alias; one without an account shows no link.
+  const { links: listed } = links('list', social, '["email", "X", "TikTok", "GitHub"]', '--panicOnWarning');
+  assert.deepEqual(listed.map(([title]) => title), ['Email', 'X', 'GitHub']);
+  assert.match(links('misspelled', social, '["GitHbu", "GitHub"]').output, /"GitHbu" in params\.home\.profile\.social/);
 });

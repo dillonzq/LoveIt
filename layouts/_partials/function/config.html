@@ -44,6 +44,11 @@
         {{- $label = printf "%s = %s" .key (jsonify .value) -}}
         {{- /* The value keeps its dots; Hugo lowercases warning IDs, so it is lowercased here too. */ -}}
         {{- $id = printf "%s-%v" $id .value | lower -}}
+    {{- else if eq .type "map" -}}
+        {{- if isset . "replacement" -}}
+            {{- errorf "assets/data/deprecations.yml: %q cannot have both a type and a replacement" .key -}}
+        {{- end -}}
+        {{- $value = reflect.IsMap $value -}}
     {{- end -}}
     {{- if $value -}}
         {{- $hint := .hint | default dict -}}
