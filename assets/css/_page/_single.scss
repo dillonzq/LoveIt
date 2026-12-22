@@ -401,10 +401,10 @@
   color: var(--ti-cursor-color);
   font-family: var(--ti-cursor-font-family);
   font-size: var(--ti-cursor-font-size);
-  font-style: normal;
+  font-style: var(--ti-cursor-font-style, inherit);
   font-weight: var(--ti-cursor-font-weight);
   line-height: var(--ti-cursor-line-height);
-  transform: translateX(-.125em);
+  transform: var(--ti-cursor-transform, translateX(-.125em));
   -webkit-user-select: none;
   user-select: none;
   // The script sets the duration to params.typeit.cursorSpeed.
