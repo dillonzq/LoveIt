@@ -11,9 +11,14 @@
     @include transition(all ease-out 0.3s);
 
     &:active,
-    &:focus,
-    &:hover {
-      @include transform(scale(1.2));
+    &:focus-visible {
+      @include transform(scale(1.1));
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        @include transform(scale(1.1));
+      }
     }
 
     sup {

@@ -7,15 +7,6 @@ $details: ":where(.details, .single .content details)";
   margin: .75rem 0;
   background: var(--code-background-color);
 
-  // assets/js/core.js animates the height, and folds the block at once: its content shows until then.
-  &:where([data-folding]) {
-    overflow: clip;
-
-    &::details-content {
-      content-visibility: visible;
-    }
-  }
-
   > :where(summary) {
     display: block;
     position: relative;
@@ -64,6 +55,15 @@ $details: ":where(.details, .single .content details)";
     &::after {
       @include transform(rotate(135deg));
     }
+  }
+}
+
+// assets/js/core.js animates the height, and folds the block at once: its content shows until then.
+:where([data-folding]) {
+  overflow: clip;
+
+  &::details-content {
+    content-visibility: visible;
   }
 }
 

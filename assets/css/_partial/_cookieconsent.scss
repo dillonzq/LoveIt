@@ -40,6 +40,16 @@
 
   &::backdrop {
     background: rgba(0, 0, 0, .45);
+    opacity: 0;
+    transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete;
+  }
+
+  &[open]::backdrop {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
   }
 
   &:not(:modal) :is(.consent-later, .consent-close, .consent-status),
@@ -204,7 +214,7 @@ html:has(.consent[open]:not(:modal)) {
       border: solid;
       border-width: 0 1.5px 1.5px 0;
       transform: rotate(45deg);
-      transition: transform .2s;
+      transition: transform .25s;
     }
   }
 

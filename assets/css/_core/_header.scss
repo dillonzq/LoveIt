@@ -19,8 +19,11 @@ header {
     padding-inline-start: .25rem;
   }
 
-  &:hover {
-    @include box-shadow(0 0 1.5rem 0 rgba(0, 0, 0, .1));
+  // Touch screens keep the hover styles after a tap, here and wherever something moves.
+  @media (hover: hover) {
+    &:hover {
+      @include box-shadow(0 0 1.5rem 0 rgba(0, 0, 0, .1));
+    }
   }
 }
 
@@ -180,8 +183,6 @@ header {
       .menu-toggle {
         line-height: 4rem;
         cursor: pointer;
-        @include transition(width 0.3s ease);
-
         span {
           display: block;
           background: var(--global-font-color);
@@ -221,6 +222,8 @@ header {
       border-top: 2px solid var(--global-border-color);
       display: none;
       padding-top: .5rem;
+      clip-path: inset(0 0 100%);
+      transition: clip-path .25s ease, display .25s allow-discrete;
       @include box-shadow(0 .125rem .25rem rgba(0, 0, 0, .1));
 
       // The search dialog's bar covers this row (see _search.scss).
@@ -272,6 +275,11 @@ header {
 
       &.active {
         display: block;
+        clip-path: inset(0 0 -1rem);
+
+        @starting-style {
+          clip-path: inset(0 0 100%);
+        }
       }
     }
   }
@@ -285,6 +293,7 @@ header {
     .menu {
       padding-top: 0;
       border-top: none;
+      transition: none;
 
       .menu-item {
         display: none;

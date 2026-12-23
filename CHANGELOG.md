@@ -101,6 +101,9 @@ This file starts at 0.4.0. Older releases are described on the
   the page, light Telegram comments in the dark theme (they follow a later
   switch after a reload), and `defaultTheme = "dark"` having no effect without
   JavaScript.
+- Animations: the header and buttons that ignored slow scrolling, the header
+  that stayed after using its menu, the trembling avatar on the home page, and
+  the mobile menu, search and cookie dialog that opened or closed abruptly.
 - Social links with a `weight` of `0` or below are sorted correctly.
 - Custom `icon`s of social links are shown again, and can replace any default icon.
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in

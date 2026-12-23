@@ -284,6 +284,12 @@
     padding: calc((var(--header-height) - 2.5rem) / 2) 1rem;
     line-height: 2.5rem;
     background-color: var(--header-background-color);
+    transition: opacity .2s;
+
+    // Fades out while the title row slides back under it.
+    .is-closing & {
+      opacity: 0;
+    }
 
     .search-cancel {
       display: inline;
