@@ -76,9 +76,10 @@ export default function initLightbox({ config }) {
         const lightbox = new PhotoSwipeLightbox({
             gallery: '#content',
             children: LINKS,
-            // PhotoSwipe has canceled the click by now: without its core, open the image as the link does.
+            // PhotoSwipe has canceled the click by now: without its core, a copy of the link, which it
+            // does not know, opens the image.
             pswpModule: () => import(coreURL).catch(err => {
-                location.assign(document.querySelectorAll(`#content :is(${LINKS})`)[lightbox.options.index].href);
+                document.querySelectorAll(`#content :is(${LINKS})`)[lightbox.options.index].cloneNode().click();
                 throw err;
             }),
             // Opaque: the page would show through transparent images.
@@ -152,8 +153,11 @@ export default function initLightbox({ config }) {
                         if (link !== current) renderCaption(element, link);
                         current = link;
                     });
-                    // PhotoSwipe cancels the wheel; a long caption scrolls with it.
+                    // PhotoSwipe cancels the wheel and the arrow keys; a long caption scrolls with them.
                     element.addEventListener('wheel', event => event.stopPropagation(), { passive: true });
+                    pswp.on('keydown', ({ originalEvent: { key } }) => {
+                        if (key === 'ArrowUp' || key === 'ArrowDown') element.scrollBy(0, key === 'ArrowUp' ? -40 : 40);
+                    });
                 },
             });
         });
