@@ -87,7 +87,7 @@ export default class Theme {
             const $summary = event.target.closest?.('summary');
             const $details = $summary?.parentElement;
             // A link in the title is followed instead, and the browser folds the others of a named group at once.
-            if (event.defaultPrevented || event.target.closest?.('a, button, input, label') || !$details?.matches('.details, .content details')
+            if (event.defaultPrevented || event.target.closest?.('a, button, input, label, select, textarea') || !$details?.matches('.details, .content details')
                 || $details.name || prefersReducedMotion()) return;
             event.preventDefault();
             // A click during the animation turns it back from the current height.

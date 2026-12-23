@@ -74,9 +74,10 @@ This file starts at 0.4.0. Older releases are described on the
   `_partials/plugin/share.html`.
 - Admonitions, code blocks and the static table of contents are `<details>`
   elements with one style and animation, as are those in content. Update your
-  copies of `posts/single.html`, `_partials/plugin/admonition.html` and
-  `_partials/plugin/code-block.html`, and use `[open]` instead of `.open` and
-  `summary` instead of `.details-summary` and `.code-title` in your CSS.
+  copies of `posts/single.html`, `summary.html`, `_partials/rss/item.html`,
+  `_partials/plugin/admonition.html` and `_partials/plugin/code-block.html`, and
+  use `[open]` instead of `.open` and `summary` instead of `.details-summary`
+  and `.code-title` in your CSS.
 
 ### Deprecated
 

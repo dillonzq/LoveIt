@@ -2790,7 +2790,7 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   const longSummary = page.locator('.home .summary').filter({ hasText: 'معاينة شيفرة طويلة' });
   const collapsedBlock = longSummary.locator('.content .code-block').first();
   await expect(collapsedBlock).toHaveCount(1);
-  await expect(collapsedBlock).not.toHaveAttribute('open');
+  await expect(collapsedBlock).toHaveAttribute('open');
   await expect(collapsedBlock.locator('.code-header')).toBeHidden();
   await expect(collapsedBlock.locator('.highlight')).toBeVisible();
   expect((await collapsedBlock.boundingBox()).height).toBeLessThan(120);
