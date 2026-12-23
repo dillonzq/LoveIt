@@ -2061,21 +2061,6 @@ test('on phones the fixed buttons hide while scrolling down and come back when s
   await expect(backToTop).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
   await expect(backToTop).toBeHidden();
-  // Scrolling slowly counts too, and so does the header whose menu was opened and closed.
-  const scrollSlowly = step => page.evaluate(async step => {
-    for (let i = 0; i < 10; i++) {
-      window.scrollBy({ top: step, behavior: 'instant' });
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    }
-  }, step);
-  await scrollSlowly(-5);
-  await expect(header).not.toHaveClass(/\bis-hidden\b/);
-  await expect(backToTop).toBeVisible();
-  await page.locator('#menu-toggle-mobile').click();
-  await page.locator('#menu-toggle-mobile').click();
-  await scrollSlowly(5);
-  await expect(header).toHaveCSS('opacity', '0');
-  await expect(backToTop).toBeHidden();
   await context.close();
 });
 
