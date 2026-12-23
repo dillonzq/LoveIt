@@ -167,6 +167,24 @@ other = "Rifiuta"
 [cookieconsentSettings]
 other = "Impostazioni cookie"
 
+[imageViewer]
+other = "Visualizzatore di immagini"
+
+[close]
+other = "Chiudi"
+
+[zoomImage]
+other = "Zoom"
+
+[previousImage]
+other = "Immagine precedente"
+
+[nextImage]
+other = "Immagine successiva"
+
+[imageError]
+other = "Impossibile caricare l'immagine."
+
 [zoomIn]
 other = "Ingrandisci"
 

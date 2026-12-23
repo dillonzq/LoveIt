@@ -167,6 +167,24 @@ other = "ปฏิเสธ"
 [cookieconsentSettings]
 other = "การตั้งค่าคุกกี้"
 
+[imageViewer]
+other = "ตัวดูรูปภาพ"
+
+[close]
+other = "ปิด"
+
+[zoomImage]
+other = "ซูม"
+
+[previousImage]
+other = "รูปภาพก่อนหน้า"
+
+[nextImage]
+other = "รูปภาพถัดไป"
+
+[imageError]
+other = "ไม่สามารถโหลดรูปภาพได้"
+
 [zoomIn]
 other = "ขยาย"
 

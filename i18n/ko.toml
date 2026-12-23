@@ -167,6 +167,24 @@ other = "거부"
 [cookieconsentSettings]
 other = "쿠키 설정"
 
+[imageViewer]
+other = "이미지 뷰어"
+
+[close]
+other = "닫기"
+
+[zoomImage]
+other = "확대/축소"
+
+[previousImage]
+other = "이전 이미지"
+
+[nextImage]
+other = "다음 이미지"
+
+[imageError]
+other = "이미지를 불러올 수 없습니다."
+
 [zoomIn]
 other = "확대"
 

@@ -167,6 +167,24 @@ other = "Tolak"
 [cookieconsentSettings]
 other = "Pengaturan cookie"
 
+[imageViewer]
+other = "Penampil gambar"
+
+[close]
+other = "Tutup"
+
+[zoomImage]
+other = "Zum"
+
+[previousImage]
+other = "Gambar sebelumnya"
+
+[nextImage]
+other = "Gambar berikutnya"
+
+[imageError]
+other = "Gambar tidak dapat dimuat."
+
 [zoomIn]
 other = "Perbesar"
 

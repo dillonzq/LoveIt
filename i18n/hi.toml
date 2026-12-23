@@ -167,6 +167,24 @@ other = "अस्वीकार करें"
 [cookieconsentSettings]
 other = "कुकी सेटिंग्स"
 
+[imageViewer]
+other = "छवि दर्शक"
+
+[close]
+other = "बंद करें"
+
+[zoomImage]
+other = "ज़ूम"
+
+[previousImage]
+other = "पिछली छवि"
+
+[nextImage]
+other = "अगली छवि"
+
+[imageError]
+other = "छवि लोड नहीं हो सकी।"
+
 [zoomIn]
 other = "ज़ूम इन करें"
 

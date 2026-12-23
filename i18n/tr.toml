@@ -167,6 +167,24 @@ other = "Reddet"
 [cookieconsentSettings]
 other = "Çerez ayarları"
 
+[imageViewer]
+other = "Resim görüntüleyici"
+
+[close]
+other = "Kapat"
+
+[zoomImage]
+other = "Yakınlaştır"
+
+[previousImage]
+other = "Önceki resim"
+
+[nextImage]
+other = "Sonraki resim"
+
+[imageError]
+other = "Resim yüklenemedi."
+
 [zoomIn]
 other = "Yakınlaştır"
 

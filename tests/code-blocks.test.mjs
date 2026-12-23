@@ -111,11 +111,11 @@ test('code blocks map labels case-insensitively without leaking into page text, 
   const html = readPost('features');
 
   // Attributes id and class pass through to the wrapper, without an inline counter-reset style when lineNoStart=1.
-  assert.match(html, /<div id="?py-demo"? class="code-block open featured">/);
-  assert.match(html, /<div class="code-header language-python"><button type="?button"? class="code-title link-like" aria-expanded="?true"? aria-label="?Python"?>/);
+  assert.match(html, /<details id="?py-demo"? class="details code-block featured" open>/);
+  assert.match(html, /<summary class="code-header language-python" aria-label="?Python"?>/);
 
   // Canonical label is set in aria-label (drawn via CSS attr()) so visual & accessible names match without leaking into og:description.
-  assert.match(html, /<div class="code-header language-js"><button type="?button"? class="code-title link-like" aria-expanded="?true"? aria-label="?JavaScript"?>/);
+  assert.match(html, /<summary class="code-header language-js" aria-label="?JavaScript"?>/);
   const ogDescMatch = html.match(/<meta property="?og:description"? content=(?:"([^"]*)"|'([^']*)')/);
   const ogDesc = ogDescMatch?.[1] ?? ogDescMatch?.[2] ?? '';
   assert.ok(ogDesc, 'og:description meta tag should be present and non-empty');
@@ -123,11 +123,11 @@ test('code blocks map labels case-insensitively without leaking into page text, 
   assert.ok(!ogDesc.includes('JavaScript '), `language label leaked into og:description: ${ogDesc}`);
 
   // Unknown languages keep their written name; custom lineNoStart emits the inline style.
-  assert.match(html, /<div class="code-block code-line-numbers open" style="counter-reset:code-block 4">/);
-  assert.match(html, /<div class="code-header language-kql"><button type="?button"? class="code-title link-like" aria-expanded="?true"? aria-label="?kql"?>/);
+  assert.match(html, /<details class="details code-block code-line-numbers" style="counter-reset:code-block 4" open>/);
+  assert.match(html, /<summary class="code-header language-kql" aria-label="?kql"?>/);
 
   // Unspecified language falls back to "Code" and omits an empty language- class.
-  assert.match(html, /<div class="?code-header"?><button type="?button"? class="code-title link-like" aria-expanded="?true"? aria-label="?Code"?>/);
+  assert.match(html, /<summary class="?code-header"? aria-label="?Code"?>/);
 
   // Shortcode with hl_inline=true renders inline inside the paragraph with preserved syntax tokens.
   assert.match(html, /<p>Inline <code class="code-inline language-go"><span class="?nx"?>fmt<\/span>.*<\/code> code\.<\/p>/);
@@ -136,23 +136,19 @@ test('code blocks map labels case-insensitively without leaking into page text, 
   assert.match(html, /<pre tabindex="?0"?><code class="code-inline language-bash">[\s\S]*\n  <span class="?nb"?>echo<\/span>/);
 
   // dict.html trims whitespace around "=" and skips empty options cleanly.
-  assert.match(html, /<div class="code-block code-line-numbers open" style="counter-reset:code-block 3">/);
+  assert.match(html, /<details class="details code-block code-line-numbers" style="counter-reset:code-block 3" open>/);
   assert.match(html, /<span class="?nb"?>echo<\/span> empty options/);
 });
 
 test('maxShownLines defaults to 50, accepts 0, filters reserved state classes, and strips summary pre tabindex', () => {
   assert.equal(buildResult.status, 0, `${buildResult.stdout}\n${buildResult.stderr}`);
   const defaultHtml = readPost('default-lines');
-  const defaultBlocks = [...defaultHtml.matchAll(/<div class=(?:"(code-block[^"]*)"|(code-block)\b)/g)]
-    .map(match => (match[1] ?? match[2]).split(' '));
-  assert.equal(defaultBlocks.length, 2);
-  assert.ok(defaultBlocks[0].includes('open'), '15-line block should stay open with default 50');
-  assert.ok(!defaultBlocks[1].includes('open'), '51-line block should collapse with default 50');
+  const defaultBlocks = [...defaultHtml.matchAll(/<details class="[^"]*\bcode-block\b[^"]*"([^>]*)>/g)].map(match => match[1].includes('open'));
+  assert.deepEqual(defaultBlocks, [true, false], 'by default, 15 lines stay open and 51 lines collapse');
 
-  const zeroHtml = readPost('zero-lines');
-  const zeroMatch = zeroHtml.match(/<div class=(?:"(code-block[^"]*)"|(code-block)\b)/);
-  const zeroBlock = (zeroMatch[1] ?? zeroMatch[2]).split(' ');
-  assert.ok(!zeroBlock.includes('open'), 'maxShownLines: 0 should collapse even when author writes {.open}');
+  const zeroMatch = readPost('zero-lines').match(/<details class="([^"]*\bcode-block\b[^"]*)"([^>]*)>/);
+  const zeroBlock = zeroMatch[1].split(' ');
+  assert.ok(!zeroMatch[2].includes('open'), 'maxShownLines: 0 should collapse even when author writes {.open}');
   assert.ok(!zeroBlock.includes('code-wrap'), 'author {.code-wrap} must not bypass wrap state');
   assert.ok(zeroBlock.includes('featured'), 'non-reserved author classes are preserved');
 

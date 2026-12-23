@@ -204,7 +204,7 @@ test('the Markdown version of a page renders the shortcodes of LoveIt as Markdow
   assert.equal(page('posts/second/index.md'), '# Second post\n\nURL: https://example.org/blog/posts/second/\nPublished: 2025-01-01\n\nText.\n');
   assert.equal(page('zh-cn/about/index.md'), '# 关于\n\nURL: https://example.org/blog/zh-cn/about/\n\n> **注意**\n>\n> 内容\n');
   // The HTML page keeps its shortcodes.
-  assert.match(page('posts/first/index.html'), /class="details admonition warning open"/);
+  assert.match(page('posts/first/index.html'), /<details class="details admonition warning" open>/);
   assert.equal(page('llms-full.txt'), undefined);
 });
 

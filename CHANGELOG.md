@@ -38,6 +38,12 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Changed
 
+- Images open in a lightbox made with [PhotoSwipe](https://photoswipe.com/)
+  (MIT) instead of lightGallery (GPL-3.0 or commercial), which is removed. The
+  thumbnail strip and the download button are gone; a click zooms the image. The
+  option is now `lightbox`, the class of the links `lightbox-link`, and the
+  `photoswipe*` keys of the CDN data files replace `lightgallery*`. Copies of
+  `_partials/assets.html` and `_partials/plugin/img.html` need an update.
 - Upgrade Mapbox GL JS to 3.37.1, with the `light-v11` and `dark-v11` styles by
   default. Maps load near the viewport, use the language of the page, and need
   Ctrl or ⌘ to zoom by scrolling. `mapbox-gl-language.js` is removed: update
@@ -74,6 +80,12 @@ This file starts at 0.4.0. Older releases are described on the
   `[theme=dark]` rules do not apply there; the CSS variables do.
 - `params.page.share` is a list by default: update your copy of
   `_partials/plugin/share.html`.
+- Admonitions, code blocks and the static table of contents are `<details>`
+  elements with one style and animation, as are those in content. Update your
+  copies of `posts/single.html`, `summary.html`, `_partials/rss/item.html`,
+  `_partials/plugin/admonition.html` and `_partials/plugin/code-block.html`, and
+  use `[open]` instead of `.open` and `summary` instead of `.details-summary`
+  and `.code-title` in your CSS.
 
 ### Deprecated
 
@@ -81,6 +93,10 @@ This file starts at 0.4.0. Older releases are described on the
   button in front matter. Both warn until 0.5.0; use a list, such as
   `share = ["X", "Email"]` in `[params.page]`, or `true` or `false` in front
   matter.
+- `lightgallery` in `params.page` and front matter: rename it to `lightbox`. It
+  works until 0.5.0 with a warning, which fails builds with `--panicOnWarning`.
+  The `lightgallery` class, `data-sub-html` and `contentAssets` flag of your own
+  templates also work until then; `docs/development.md` describes the new ones.
 
 ### Fixed
 
@@ -102,6 +118,8 @@ This file starts at 0.4.0. Older releases are described on the
   plain-text colors, green diff insertions, RTL line numbers, smooth folding
   without a height cap, inline `hl_inline=true` and `typeit` code highlighting,
   capped home-page code previews, and CSP-friendly default line counters.
+- Folding blocks: keyboard access, nesting, long content, links into them,
+  printing, use without JavaScript, right-to-left layout and `open="false"`.
 - `code.maxShownLines` now defaults to `50` in templates to match `hugo.toml`
   and accepts `0` to collapse every block by default; fenced code blocks also
   forward `id` and non-reserved `class` attributes.

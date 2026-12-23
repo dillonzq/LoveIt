@@ -167,6 +167,24 @@ other = "Refuser"
 [cookieconsentSettings]
 other = "Paramètres des cookies"
 
+[imageViewer]
+other = "Visionneuse d'images"
+
+[close]
+other = "Fermer"
+
+[zoomImage]
+other = "Zoom"
+
+[previousImage]
+other = "Image précédente"
+
+[nextImage]
+other = "Image suivante"
+
+[imageError]
+other = "Impossible de charger l'image."
+
 [zoomIn]
 other = "Zoom avant"
 

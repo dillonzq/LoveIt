@@ -31,7 +31,7 @@ const optional = name => {
 const features = [
     { name: 'search', when: theme => theme.config.search && document.getElementById('search-dialog'), load: () => ({ default: initSearch }) },
     { name: 'code', when: () => document.querySelector('.code-block'), load: () => ({ default: initCode }) },
-    { name: 'gallery', when: theme => theme.config.lightgallery, load: () => optional('gallery') },
+    { name: 'lightbox', when: theme => theme.config.lightbox, load: () => optional('lightbox') },
     { name: 'math', when: theme => theme.config.math, load: () => optional('math') },
     // A site's own layout can draw diagrams with the Mermaid library it loads itself.
     { name: 'mermaid', when: theme => theme.config.mermaid || (typeof mermaid !== 'undefined' && document.querySelector('.mermaid')), load: () => optional('mermaid') },

@@ -703,7 +703,7 @@ test('Pele diagrams survive cached content; math, copy controls and persisted th
   await expect(page.locator('script[src*="mermaid"]')).toHaveCount(0);
   await expect(page.locator('.mermaid svg.pele')).toBeVisible();
   await expect(page.locator('.katex').first()).toBeVisible();
-  await expect(page.locator('.code-header .copy').first()).toBeVisible();
+  await expect(page.locator('.code-tools .copy').first()).toBeVisible();
   const background = () => page.locator('.mermaid svg.pele').evaluate(svg => getComputedStyle(svg).getPropertyValue('--pele-bg').trim());
   expect(await background()).toBe('#fff');
   // The theme's defaults have no specificity, so site CSS for .mermaid overrides them in both themes.
@@ -914,7 +914,7 @@ test('icons are inline SVG and only content with other Font Awesome markup loads
   await expect(gear).toBeVisible();
   await expect(page.locator('#content i[class*="fa-"]')).toHaveCount(1);
   await expect.poll(() => gear.evaluate(icon => getComputedStyle(icon, '::before').fontFamily)).toContain('Font Awesome');
-  await expect(page.locator('#content .admonition svg.icon')).toHaveCount(3);
+  await expect(page.locator('#content .admonition svg.icon')).toHaveCount(2);
   // Only the title icon is positioned; icons in the admonition body stay in the text flow.
   await expect(page.locator('#content .admonition .admonition-content svg.icon')).toHaveCSS('position', 'static');
   await expect(page.locator('#content').getByRole('img', { name: 'Checked', exact: true })).toHaveCount(2);
@@ -2064,46 +2064,105 @@ test('on phones the fixed buttons hide while scrolling down and come back when s
   await context.close();
 });
 
-test('lightGallery opens linked images with thumbnails, zoom and SVG icons', async ({ page }) => {
-  const { encodesWebP } = await hugoImageFeatures();
+test('the lightbox opens linked images with their caption, zooms and gives the focus back', async ({ page }) => {
   const errors = [];
   const missing = [];
+  const requested = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) missing.push(response.url()); });
+  page.on('request', request => requested.push(request.url()));
+  // Hugo does not know the size of the file under static/, and the browser gets it late.
+  await page.route('**/android-chrome-192x192.png', async route => {
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    await route.continue();
+  });
   await page.goto('/fuse/blog/gallery/');
-  // The image shortcode without alt uses the URL of its original file, which the gallery opens.
-  const avatar = page.locator('#content img').nth(1);
-  await expect(avatar).toHaveAttribute('alt', /\/images\/avatar\.png$/);
-  // lightGallery ignores navigation while a slide transition, including the
-  // opening one, is running, so each step waits for its lgAfterSlide.
-  const slideAfter = async action => {
-    await page.evaluate(() => {
-      window.lgSlid = new Promise(resolve => document.getElementById('content').addEventListener('lgAfterSlide', resolve, { once: true }));
-    });
-    await action();
-    await page.evaluate(() => window.lgSlid);
-  };
-  await slideAfter(() => page.locator('a.lightgallery').first().click());
-  const outer = page.locator('.lg-outer');
-  await expect(outer).toHaveClass(/\blg-visible\b/);
-  await expect(page.locator('.lg-current .lg-image')).toHaveAttribute('src', /Wavelength\.jpg$/);
-  await expect(page.locator('.lg-sub-html h2')).toHaveText('Wavelength');
-  await expect(page.locator('.lg-thumb-item')).toHaveCount(2);
-  // The first thumbnail uses the smallest available copy. The second sets its own (src_s).
-  const firstThumbnail = encodesWebP ? /Wavelength_hu_\w+\.webp$/ : /Wavelength\.jpg$/;
-  await expect(page.locator('.lg-thumb-item img').first()).toHaveAttribute('src', firstThumbnail);
-  await expect(page.locator('.lg-thumb-item img').nth(1)).toHaveAttribute('src', /Wavelength\.jpg$/);
-  for (const button of ['.lg-close', '.lg-download', '.lg-toggle-thumb', '.lg-zoom-in', '.lg-zoom-out']) {
-    await expect(page.locator(`.lg-toolbar ${button} svg`)).toBeVisible();
-  }
-  await slideAfter(() => page.locator('.lg-next').click());
-  await expect(page.locator('.lg-counter')).toContainText('2 / 2');
-  await page.locator('.lg-zoom-in').click();
-  await expect(outer).toHaveClass(/\blg-zoomed\b/);
-  await page.locator('.lg-close').click();
-  await expect(outer).not.toHaveClass(/\blg-visible\b/);
+  // The image shortcode without alt uses the URL of its original file, which the lightbox opens.
+  await expect(page.locator('#content img').nth(1)).toHaveAttribute('alt', /\/images\/avatar\.png$/);
+  const links = page.locator('a.lightbox-link');
+  await expect(links).toHaveCount(3);
+  await expect.poll(() => requested.some(url => url.includes('photoswipe-lightbox.esm.min.js'))).toBe(true);
+  await page.waitForLoadState('load');
+  // The core loads when an image opens.
+  expect(requested.filter(url => url.includes('/photoswipe.esm.min'))).toEqual([]);
+
+  await links.first().focus();
+  await expect(async () => {
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.pswp')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const dialog = page.getByRole('dialog', { name: 'Image viewer' });
+  const caption = dialog.locator('.lightbox-caption');
+  const image = dialog.locator('.pswp__item[aria-hidden="false"] img:not(.pswp__img--placeholder)');
+  await expect(dialog).toHaveAttribute('aria-modal', 'true');
+  await expect(image).toHaveAttribute('src', /Wavelength\.jpg$/);
+  await expect(dialog.locator('.pswp__counter')).toHaveText('1 / 3');
+  // The caption, without repeating the same title below it.
+  await expect(caption).toHaveText('Wavelength');
+  const width = () => image.evaluate(element => Math.round(element.getBoundingClientRect().width));
+  await expect.poll(width).toBe(600);
+  // Smaller than the window, the image still zooms.
+  await dialog.getByRole('button', { name: 'Zoom' }).click();
+  await expect.poll(width).toBe(1200);
+
+  await dialog.getByRole('button', { name: 'Next image' }).click();
+  await expect(dialog.locator('.pswp__counter')).toHaveText('2 / 3');
+  await expect(caption).toHaveText('Avatar');
+  await dialog.getByRole('button', { name: 'Next image' }).click();
+  await expect(caption.locator('em')).toHaveText('static');
+  await expect(caption.locator('p')).toHaveText('Icon');
+  await expect(image).toHaveAttribute('src', /android-chrome-192x192\.png$/);
+  await expect.poll(() => image.evaluate(element => { const { width, height } = element.getBoundingClientRect(); return [width, height].map(Math.round); })).toEqual([192, 192]);
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(links.first()).toBeFocused();
+
+  // An image of unknown size also opens first, here from a link without a thumbnail that tells it,
+  // also when the browser knows the size before PhotoSwipe is open.
+  await page.unrouteAll();
+  await page.reload();
+  await links.nth(2).evaluate(link => link.replaceChildren('Icon'));
+  // A click on an arrow while PhotoSwipe opens does nothing: the next slide is not there yet.
+  await page.evaluate(() => {
+    const click = () => {
+      const next = document.querySelector('.pswp--ui-visible .pswp__button--arrow--next');
+      if (next) next.click();
+      else requestAnimationFrame(click);
+    };
+    click();
+  });
+  await expect(async () => {
+    await links.nth(2).press('Enter');
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect.poll(() => image.evaluate(element => Math.round(element.getBoundingClientRect().width))).toBe(192);
+  await expect(dialog.getByRole('button', { name: 'Zoom' })).toBeVisible();
+  await expect(dialog.locator('.pswp__counter')).toHaveText('3 / 3');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
   expect(errors).toEqual([]);
   expect(missing).toEqual([]);
+});
+
+test('the lightbox tries a failed image again, and without its core the image opens as a link', async ({ page }) => {
+  const link = page.locator('a.lightbox-link').last();
+  await page.route('**/android-chrome-192x192.png', route => route.abort());
+  await page.goto('/fuse/blog/gallery/', { waitUntil: 'networkidle' });
+  await link.press('Enter');
+  await expect(page.locator('.pswp__error-msg')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pswp')).toHaveCount(0);
+  await page.unrouteAll();
+  await link.press('Enter');
+  await expect(page.getByRole('button', { name: 'Zoom' })).toBeVisible();
+
+  await page.route('**/photoswipe.esm.min*.js', route => route.abort());
+  await page.goto('/fuse/blog/gallery/', { waitUntil: 'networkidle' });
+  const failed = page.waitForEvent('requestfailed', request => request.url().includes('/photoswipe.esm.min'));
+  await link.press('Enter');
+  await failed;
+  await expect(page).toHaveURL(/android-chrome-192x192\.png$/);
 });
 
 test('local images get their size, WebP srcset and native lazy loading; others are left alone', async ({ page }) => {
@@ -2196,15 +2255,18 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(styled).toHaveAttribute('title', 'A styled alt & text');
   const captioned = page.locator('#content figure').filter({ hasText: 'The caption' });
   await expect(captioned.locator('img')).toHaveAttribute('alt', 'Captioned alt');
-  await expect(captioned.locator('a.lightgallery')).toHaveAttribute('title', 'Captioned alt');
+  await expect(captioned.locator('a.lightbox-link')).toHaveAttribute('title', 'Captioned alt');
+  // The link has the size of the original as it is shown, for the lightbox.
+  await expect(captioned.locator('a.lightbox-link')).toHaveAttribute('data-width', '400');
+  await expect(captioned.locator('a.lightbox-link')).toHaveAttribute('data-height', '600');
   const escaped = page.locator('#content figure').filter({ hasText: 'Escaped' });
   await expect(escaped.locator('img')).toHaveAttribute('alt', 'Cost *extra* & fees');
-  await expect(escaped.locator('a.lightgallery')).toHaveAttribute('title', 'Cost *extra* & fees');
+  await expect(escaped.locator('a.lightbox-link')).toHaveAttribute('title', 'Cost *extra* & fees');
   const decorative = page.locator('#content p > img[alt=""]');
   await expect(decorative).toHaveCount(1);
   await expect(decorative).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
   await expect(decorative).not.toHaveAttribute('title');
-  // A decorative image with a caption keeps its empty alt; the caption names the link to the gallery.
+  // A decorative image with a caption keeps its empty alt; the caption names the link to the lightbox.
   const decorativeLink = page.getByRole('link', { name: 'Decorative caption', exact: true });
   await expect(decorativeLink.locator('img')).toHaveAttribute('alt', '');
   // A nested image gives its own alt text, as CommonMark does.
@@ -2226,23 +2288,6 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   } else {
     await expect(featured).not.toHaveAttribute('srcset');
   }
-});
-
-test('lightGallery keeps the zoom buttons and mobile defaults on phones', async ({ browser }) => {
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-  });
-  const page = await context.newPage();
-  await page.goto('/fuse/blog/gallery/');
-  await page.locator('a.lightgallery').first().click();
-  await expect(page.locator('.lg-outer')).toHaveClass(/\blg-visible\b/);
-  await expect(page.locator('.lg-toolbar .lg-zoom-in')).toBeVisible();
-  await expect(page.locator('.lg-toolbar .lg-zoom-out')).toBeVisible();
-  for (const hidden of ['.lg-close', '.lg-download', '.lg-next', '.lg-prev']) {
-    await expect(page.locator(hidden)).toHaveCount(0);
-  }
-  await context.close();
 });
 
 test('skip link is the first tab stop and moves focus to the main content', async ({ page }) => {
@@ -2402,12 +2447,12 @@ test('keyboard users can expand a collapsed code block and copy it', async ({ br
   const page = await context.newPage();
   await page.goto('/fuse/blog/code-collapsed/');
   const block = page.locator('.code-block');
-  const toggle = block.getByRole('button', { name: 'Bash' });
+  const toggle = block.locator('> summary');
   const copy = block.getByRole('button', { name: 'Copy to clipboard' });
   const code = block.locator('.highlight pre');
-  const arrow = toggle.locator('.arrow');
-  await expect(block).not.toHaveClass(/\bopen\b/);
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  const arrow = () => toggle.evaluate(element => getComputedStyle(element, '::after').transform);
+  await expect(toggle).toHaveAccessibleName('Bash');
+  await expect(block).not.toHaveAttribute('open');
   await expect(copy).toBeHidden();
   await expect(code).toBeHidden();
   await toggle.focus();
@@ -2415,13 +2460,12 @@ test('keyboard users can expand a collapsed code block and copy it', async ({ br
   await expect(code).not.toBeFocused();
 
   await page.locator('html').evaluate(element => { element.dir = 'rtl'; });
-  await expect(arrow).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)');
+  await expect.poll(arrow).toContain('matrix(-0.707107, -0.707107, 0.707107, -0.707107, 0, 0)');
   await toggle.focus();
   await page.keyboard.press('Enter');
-  await expect(block).toHaveClass(/\bopen\b/);
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(block).toHaveAttribute('open');
   await expect(code).toBeVisible();
-  await expect(arrow).toHaveCSS('transform', 'matrix(0, 1, -1, 0, 0, 0)');
+  await expect.poll(arrow).toContain('matrix(-0.707107, 0.707107, -0.707107, -0.707107, 0, 0)');
   await page.keyboard.press('Tab');
   await expect(block.getByRole('button', { name: 'Line numbers' })).toBeFocused();
   await page.keyboard.press('Tab');
@@ -2593,10 +2637,8 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   // #4 & #13: case-insensitive labels match accessible names, and id/class pass through.
   const pyBlock = page.locator('#py-block.code-block.custom-code');
   await expect(pyBlock).toHaveCount(1);
-  await expect(pyBlock.getByRole('button', { name: 'Python', exact: true })).toBeVisible();
+  await expect(pyBlock.locator('> summary')).toHaveAccessibleName('Python');
   await expect(pyBlock).not.toHaveAttribute('style');
-  // #16: header container itself does not show a pointer cursor.
-  await expect(pyBlock.locator('.code-header')).toHaveCSS('cursor', 'auto');
 
   // #3: <pre> owns horizontal scrolling and .hl spans the full scrolled code width.
   const pre = pyBlock.locator('pre');
@@ -2605,9 +2647,9 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   expect(await pre.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
   expect(Math.abs(hlWidth - codeWidth)).toBeLessThanOrEqual(1);
 
-  // #4: alias "js" renders and names the button "JavaScript".
+  // #4: alias "js" renders and names the block "JavaScript".
   const jsBlock = page.locator('.code-block').nth(1);
-  await expect(jsBlock.getByRole('button', { name: 'JavaScript', exact: true })).toBeVisible();
+  await expect(jsBlock.locator('> summary')).toHaveAccessibleName('JavaScript');
 
   // #8: diff inserted (.gi) is green while deleted (.gd) is red; markdown .ge/.gs are italic/bold.
   const diffBlock = page.locator('.code-block').nth(2);
@@ -2619,7 +2661,7 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
 
   // #2: plain untokenized pre code uses neutral text color rather than inline code red.
   const plainBlock = page.locator('.code-block').nth(4);
-  await expect(plainBlock.getByRole('button', { name: 'Code', exact: true })).toBeVisible();
+  await expect(plainBlock.locator('> summary')).toHaveAccessibleName('Code');
   await expect(plainBlock.locator('pre code')).toHaveCSS('color', 'rgb(51, 51, 51)');
 
   // #5 & #6: fenced hl_inline keeps syntax colors, preserves multiline indentation even when minified,
@@ -2629,10 +2671,10 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   await expect(inlineCode.locator('.s2').first()).toHaveCSS('color', 'rgb(28, 126, 52)');
   expect(await inlineCode.textContent()).toBe('echo "inline fence"\n  echo "indented second line"');
   expect((await inlineCode.boundingBox()).height).toBeGreaterThan(30);
-  await inlineFence.getByRole('button', { name: 'Bash', exact: true }).click();
-  await expect(inlineFence).not.toHaveClass(/\bopen\b/);
+  await inlineFence.locator('> summary').click();
+  await expect(inlineFence).not.toHaveAttribute('open');
   await expect(inlineCode).toBeHidden();
-  await inlineFence.getByRole('button', { name: 'Bash', exact: true }).click();
+  await inlineFence.locator('> summary').click();
   await expect(inlineCode).toBeVisible();
 
   const inlineShortcode = page.locator('#content p > code.code-inline');
@@ -2644,24 +2686,22 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   await page.locator('.typeit .highlight').scrollIntoViewIfNeeded();
   await expect(page.locator('.typeit .highlight .kr')).toHaveCSS('color', 'rgb(181, 1, 169)', { timeout: 5_000 });
 
-  // #10: collapsing animates smoothly without stretching .code-header or leaving a gap,
+  // #10: collapsing animates smoothly without stretching .code-header, over the code,
   // unwrapped blocks taller than 20,000px are not clipped by a max-height cap,
   // and custom wrapper classes still follow the fold rules.
   const foldSamples = await diffBlock.evaluate(async block => {
     const header = block.querySelector('.code-header');
-    const body = block.querySelector(':scope > :not(.code-header)');
-    const title = block.querySelector('.code-title');
+    const body = block.querySelector(':scope > .highlight');
     const initialHeader = header.getBoundingClientRect().height;
     const initialBlock = block.getBoundingClientRect().height;
     const samples = [];
     const start = performance.now();
-    title.click();
+    header.click();
     await new Promise(resolve => {
       function tick(now) {
         const b = block.getBoundingClientRect().height;
         const h = header.getBoundingClientRect().height;
-        const c = body.getBoundingClientRect().height;
-        samples.push({ block: b, header: h, gap: Math.abs(b - h - c) });
+        samples.push({ block: b, header: h, shown: body.checkVisibility({ contentVisibilityAuto: true }) });
         if (now - start < 320) requestAnimationFrame(tick);
         else resolve();
       }
@@ -2672,10 +2712,13 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   for (const s of foldSamples.samples) {
     expect(Math.abs(s.header - foldSamples.initialHeader)).toBeLessThan(1);
     expect(s.block).toBeLessThanOrEqual(foldSamples.initialBlock + 1);
-    expect(s.gap).toBeLessThan(1);
+    if (s.block > foldSamples.initialHeader + 1) expect(s.shown).toBe(true);
   }
+  const heights = foldSamples.samples.map(s => s.block);
+  expect(new Set(heights).size).toBeGreaterThan(3);
+  expect(Math.abs(heights.at(-1) - foldSamples.initialHeader)).toBeLessThan(1);
   await expect(diffBlock.locator('> .highlight')).toBeHidden();
-  await diffBlock.getByRole('button', { name: 'Diff', exact: true }).click();
+  await diffBlock.locator('> summary').click();
   await expect(diffBlock.locator('> .highlight')).toBeVisible();
 
   await pyBlock.locator('pre code').evaluate(el => {
@@ -2688,9 +2731,9 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   expect(await pyHighlight.evaluate(el => el.scrollHeight)).toBeGreaterThan(20_000);
   expect(await pyHighlight.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
   await pyHighlight.evaluate(el => { el.className = 'custom-wrapper'; });
-  await pyBlock.getByRole('button', { name: 'Python', exact: true }).click();
+  await pyBlock.locator('> summary').click();
   await expect(pyBlock.locator('> .custom-wrapper')).toBeHidden();
-  await pyBlock.getByRole('button', { name: 'Python', exact: true }).click();
+  await pyBlock.locator('> summary').click();
   await expect(pyBlock.locator('> .custom-wrapper')).toBeVisible();
 
   // Line numbers use a dedicated slate color distinct from code text, meet text contrast
@@ -2747,12 +2790,42 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   const longSummary = page.locator('.home .summary').filter({ hasText: 'معاينة شيفرة طويلة' });
   const collapsedBlock = longSummary.locator('.content .code-block').first();
   await expect(collapsedBlock).toHaveCount(1);
-  await expect(collapsedBlock).not.toHaveClass(/\bopen\b/);
+  await expect(collapsedBlock).toHaveAttribute('open');
   await expect(collapsedBlock.locator('.code-header')).toBeHidden();
   await expect(collapsedBlock.locator('.highlight')).toBeVisible();
   expect((await collapsedBlock.boundingBox()).height).toBeLessThan(120);
   await expect(longSummary.locator('.content pre[tabindex]')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('blocks fold on their own, turn back during the animation and print their content', async ({ page }) => {
+  await page.goto('/fuse/blog/folding/');
+  const outer = page.locator('.admonition.info');
+  const inner = outer.locator('.admonition.tip');
+  // The shortcode has open="false".
+  await expect(outer).not.toHaveAttribute('open');
+  await outer.locator('> summary').click();
+  await expect(inner.locator('> summary')).toBeVisible();
+  await expect(inner.locator('.admonition-content')).toBeHidden();
+
+  await expect(outer).not.toHaveAttribute('data-folding');
+  expect(await outer.evaluate(async element => {
+    const wait = time => new Promise(resolve => { setTimeout(resolve, time); });
+    const summary = element.querySelector('summary');
+    const full = element.offsetHeight;
+    summary.click();
+    await wait(100);
+    const between = element.offsetHeight;
+    summary.click();
+    await wait(400);
+    return [between > summary.offsetHeight && between < full, element.open, element.offsetHeight === full];
+  })).toEqual([true, true, true]);
+
+  const folded = page.locator('.admonition.tip, #content details:not(.details)');
+  const heights = () => folded.evaluateAll(elements => elements.map(element => element.offsetHeight > element.querySelector('summary').offsetHeight + 20));
+  expect(await heights()).toEqual([false, false]);
+  await page.emulateMedia({ media: 'print' });
+  expect(await heights()).toEqual([true, true]);
 });
 
 test('home page and its feed list the posts section and pages typed "posts" or "post"', async ({ page, request }) => {
@@ -2842,7 +2915,7 @@ for (const { name, width, toc, ordered } of targetSizeCases) {
         }
       });
     }
-    if (toc === '#toc-static' && !(await page.locator('#toc-static.open').count())) await page.locator('#toc-static .toc-title').click();
+    if (toc === '#toc-static' && !(await page.locator('#toc-static[open]').count())) await page.locator('#toc-static .toc-title').click();
     // Scroll to the nested heading so the auto TOC expands the sub-level that holds it.
     await page.evaluate(() => {
       const top = document.getElementById('custom-id').getBoundingClientRect().top + window.scrollY;

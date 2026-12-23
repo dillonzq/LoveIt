@@ -456,9 +456,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # whether to ask search engines not to index a page and leave it out of the sitemap
     # 是否要求搜索引擎不收录一个页面并将其从站点地图中排除
     hiddenFromSearchEngines = false
-    # whether to enable lightgallery
-    # 是否使用 lightgallery
-    lightgallery = false
+    # whether to open the linked images of the content (such as those with a caption) in a lightbox
+    # 是否在灯箱中打开内容中带链接的图片 (例如有标题的图片)
+    lightbox = false
     # whether to enable the ruby extended syntax
     # 是否使用 ruby 扩展语法
     ruby = true

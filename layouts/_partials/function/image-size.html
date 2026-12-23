@@ -1,0 +1,37 @@
+{{- /* The size of an image resource as browsers show it: "Width", "Height" and the Exif "Orientation". */ -}}
+{{- /* An empty dict when Hugo cannot read it: other formats, such as SVG, and unreadable headers. */ -}}
+{{- $size := dict -}}
+{{- $type := .MediaType.SubType -}}
+{{- if eq .ResourceType "image" | and (in (slice "jpeg" "png" "webp" "gif" "bmp" "tiff") $type) -}}
+    {{- with (try (dict "Width" .Width "Height" .Height)).Value -}}
+        {{- $size = . -}}
+    {{- end -}}
+{{- end -}}
+{{- if and $size.Width $size.Height -}}
+    {{- /* The browser applies the Exif orientation to the original; Hugo does not when it resizes. */ -}}
+    {{- /* Unreadable metadata counts as no orientation. */ -}}
+    {{- $orientation := 1 -}}
+    {{- if ge hugo.Version "0.155.0" -}}
+        {{- if in (slice "jpeg" "png" "webp" "tiff") $type -}}
+            {{- with try .Meta -}}
+                {{- with .Value -}}
+                    {{- $orientation = .Orientation | default 1 -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- else if in (slice "jpeg" "tiff") $type -}}
+        {{- with try .Exif -}}
+            {{- with .Value -}}
+                {{- $orientation = index .Tags "Orientation" | default 1 -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $orientation = int $orientation -}}
+    {{- if ge $orientation 5 -}}
+        {{- $size = dict "Width" $size.Height "Height" $size.Width -}}
+    {{- end -}}
+    {{- $size = dict "Orientation" $orientation | merge $size -}}
+{{- else -}}
+    {{- $size = dict -}}
+{{- end -}}
+{{- return $size -}}

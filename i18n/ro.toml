@@ -167,6 +167,24 @@ other = "Refuză"
 [cookieconsentSettings]
 other = "Setări cookie"
 
+[imageViewer]
+other = "Vizualizator de imagini"
+
+[close]
+other = "Închide"
+
+[zoomImage]
+other = "Zoom"
+
+[previousImage]
+other = "Imaginea anterioară"
+
+[nextImage]
+other = "Imaginea următoare"
+
+[imageError]
+other = "Imaginea nu a putut fi încărcată."
+
 [zoomIn]
 other = "Mărește"
 

@@ -4,7 +4,7 @@ date: 2019-08-02T11:04:49+08:00
 draft: false
 description: "写下所想，读到所爱。LoveIt 是一个简洁、优雅且高效的 Hugo 主题。"
 
-lightgallery: true
+lightbox: true
 
 math:
   enable: true
@@ -57,7 +57,7 @@ math:
 * :(fas fa-square-root-alt): 使用 [$\KaTeX$](https://katex.org/) 排版**数学公式**
 * :(fas fa-project-diagram): 使用 [Pele](https://github.com/obsidianmd/pele) 或 [Mermaid](https://github.com/mermaid-js/mermaid) 绘制**流程图和时序图**
 * :(fas fa-chart-pie): 使用 [ECharts](https://echarts.apache.org/) 创建**交互式图表**
-* :(far fa-images): 使用 [lightGallery](https://github.com/sachinchoolur/lightgallery) 展示**图片画廊**
+* :(far fa-images): 使用 [PhotoSwipe](https://photoswipe.com/) 实现**图片灯箱**
 * :(far fa-list-alt): 随阅读进度自动展开的**目录**
 * :(fas fa-search): **站内搜索**支持 [Fuse.js](https://fusejs.io/)、[Algolia](https://www.algolia.com/) 或 [Pagefind](https://pagefind.app/)
 
@@ -141,7 +141,7 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [lightGallery](https://github.com/sachinchoolur/lightgallery)
+* [PhotoSwipe](https://photoswipe.com/)
 * [$\KaTeX$](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)

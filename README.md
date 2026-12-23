@@ -77,7 +77,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * **Math formulas** with [KaTeX](https://katex.org/)
 * **Flowcharts and sequence diagrams** rendered by [Pele](https://github.com/obsidianmd/pele) or [Mermaid](https://github.com/mermaid-js/mermaid)
 * **Interactive charts** with [ECharts](https://echarts.apache.org/)
-* **Image galleries** with [lightGallery](https://github.com/sachinchoolur/lightgallery)
+* **Image lightbox** with [PhotoSwipe](https://photoswipe.com/)
 * A **table of contents** that expands as you scroll
 * **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/)
 
@@ -210,9 +210,8 @@ Before opening a pull request, read the [contributing guide](CONTRIBUTING.md). R
 
 LoveIt is licensed under the **MIT** license. Check the [LICENSE file](https://github.com/dillonzq/LoveIt/blob/master/LICENSE) for details.
 
-The MIT license covers the theme's own code only. Bundled third-party libraries keep their own licenses, listed in [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md). Some of them are not permissive:
+The MIT license covers the theme's own code only. Bundled third-party libraries keep their own licenses, listed in [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md). One of them is not permissive:
 
-* [lightGallery](https://github.com/sachinchoolur/lightgallery) is dual-licensed under GPL-3.0 or a paid commercial license. It is off by default. A commercial site that cannot meet GPL-3.0 should buy a commercial license or leave it off. Turning it off only keeps the library out of the generated site; the theme source still contains it, and redistributing that source must follow the library's license.
 * [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) is proprietary and follows the Mapbox Terms of Service.
 
 ## Star History
@@ -237,7 +236,7 @@ We also thank the authors of the following projects used in LoveIt:
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [lightGallery](https://github.com/sachinchoolur/lightgallery)
+* [PhotoSwipe](https://photoswipe.com/)
 * [KaTeX](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)

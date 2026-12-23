@@ -167,6 +167,24 @@ other = "Neka"
 [cookieconsentSettings]
 other = "Cookie-inställningar"
 
+[imageViewer]
+other = "Bildvisare"
+
+[close]
+other = "Stäng"
+
+[zoomImage]
+other = "Zooma"
+
+[previousImage]
+other = "Föregående bild"
+
+[nextImage]
+other = "Nästa bild"
+
+[imageError]
+other = "Bilden kunde inte läsas in."
+
 [zoomIn]
 other = "Zooma in"
 

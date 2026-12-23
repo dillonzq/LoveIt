@@ -1,3 +1,17 @@
 {{- /* Page params over the site page defaults. Content templates call this directly: */ -}}
 {{- /* the content may be rendered before init.html runs for the current output. */ -}}
-{{- return merge .Site.Params.page .Params -}}
+{{- $site := (partialCached "function/config.html" .Site .Site.Language.Lang).page -}}
+{{- /* Deprecated (until 0.5.0): "lightgallery" of the front matter is "lightbox" without one there. The site */ -}}
+{{- /* configuration maps and warns in function/config.html (assets/data/deprecations.yml). */ -}}
+{{- if isset .Params "lightgallery" -}}
+    {{- if not (isset .Params "lightbox") -}}
+        {{- $site = merge $site (dict "lightbox" .Params.lightgallery) -}}
+    {{- end -}}
+    {{- with index (where (resources.Get "data/deprecations.yml" | transform.Unmarshal) "key" "params.page.lightgallery") 0 -}}
+        {{- warnidf "loveit-deprecated-front-matter-lightgallery"
+            "LoveIt: \"lightgallery\" in the front matter is deprecated since v%v and will be removed in v%v. Rename it to \"lightbox\".\nLoveIt: 前置参数中的 \"lightgallery\" 已于 v%v 弃用, 将在 v%v 移除. 请将其改名为 \"lightbox\".\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#deprecated-options\n"
+            .since .removal .since .removal
+        -}}
+    {{- end -}}
+{{- end -}}
+{{- return merge $site .Params -}}

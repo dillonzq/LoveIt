@@ -46,12 +46,11 @@
     {{- $open := le $lines $maxShownLines -}}
     {{- $id := "" -}}
     {{- with .Id -}}{{- $id = strings.TrimSpace (string .) -}}{{- end -}}
-    {{- $classes := slice "code-block" -}}
+    {{- $classes := slice "details" "code-block" -}}
     {{- if $lineNos -}}{{- $classes = $classes | append "code-line-numbers" -}}{{- end -}}
     {{- if $wrap -}}{{- $classes = $classes | append "code-wrap" -}}{{- end -}}
-    {{- if $open -}}{{- $classes = $classes | append "open" -}}{{- end -}}
-    {{- /* Keep author classes from contradicting the theme's own state classes and ARIA attributes. */ -}}
-    {{- $reservedClasses := slice "code-block" "open" "code-wrap" "code-line-numbers" "copied" "copy-failed" -}}
+    {{- /* Keep author classes from contradicting the theme's own state classes. */ -}}
+    {{- $reservedClasses := slice "details" "code-block" "code-wrap" "code-line-numbers" "copied" "copy-failed" -}}
     {{- with .Class -}}
         {{- range split (replaceRE `\s+` " " (strings.TrimSpace (string .))) " " -}}
             {{- if and . (not (in $reservedClasses .)) -}}
@@ -61,12 +60,12 @@
     {{- end -}}
     {{- /* CSS resets code-block to 0 by default; only a custom lineNoStart emits an inline style */ -}}
     {{- /* (which falls back to starting at 1 under a strict style-src-attr 'none' CSP). */ -}}
-<div{{ with $id }} id="{{ . }}"{{ end }} class="{{ delimit $classes " " }}"{{ if ne $lineNoStart 1 }} style="counter-reset: code-block {{ sub $lineNoStart 1 }}"{{ end }}>
-    <div class="code-header{{ with $langClass }} language-{{ . }}{{ end }}">
-        {{- /* A disclosure button whose label is drawn from aria-label via CSS attr(), so the */}}
-        {{- /* visible and accessible names match (WCAG 2.5.3) without leaking into page text. */}}
-        <button type="button" class="code-title link-like" aria-expanded="{{ $open }}" aria-label="{{ $langLabel }}">{{ dict "Class" "arrow fas fa-angle-right" | partial "plugin/icon.html" }}</button>
-        <span class="ellipses">{{ dict "Class" "fas fa-ellipsis-h" | partial "plugin/icon.html" }}</span>
+<details{{ with $id }} id="{{ . }}"{{ end }} class="{{ delimit $classes " " }}"{{ if ne $lineNoStart 1 }} style="counter-reset: code-block {{ sub $lineNoStart 1 }}"{{ end }}{{ if $open }} open{{ end }}>
+    {{- /* The label is drawn from aria-label via CSS attr(), so the visible and accessible */}}
+    {{- /* names match (WCAG 2.5.3) without leaking into page text. */}}
+    <summary class="code-header{{ with $langClass }} language-{{ . }}{{ end }}" aria-label="{{ $langLabel }}"></summary>
+    {{- if or $copy (not $inline) }}
+    <div class="code-tools">
         {{- /* Toggle buttons: aria-pressed (highlighted in CSS) tells whether the feature is on. */}}
         {{- if not $inline }}
         <button type="button" class="line-numbers-toggle link-like" title="{{ T "codeLineNumbers" }}" aria-label="{{ T "codeLineNumbers" }}" aria-pressed="{{ $lineNos }}">{{ dict "Class" "fas fa-list-ol" | partial "plugin/icon.html" }}</button>
@@ -74,10 +73,11 @@
         {{- end }}
         {{ if $copy }}<button type="button" class="copy link-like" title="{{ T "copyToClipboard" }}" aria-label="{{ T "copyToClipboard" }}" data-copied="{{ T "success" }}" data-copy-failed="{{ T "failure" }}">{{ dict "Class" "far fa-copy" | partial "plugin/icon.html" }}</button><span class="copy-status" role="status"></span>{{ end }}
     </div>
+    {{- end }}
     {{- if $inline -}}
     <div class="highlight"><pre tabindex="0">{{- $result -}}</pre></div>
     {{- else -}}
     {{- $result -}}
     {{- end -}}
-</div>
+</details>
 {{- end -}}

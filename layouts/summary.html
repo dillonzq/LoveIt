@@ -52,6 +52,8 @@
         {{- with .Summary -}}
             {{- /* Clipped code previews in a summary do not scroll, so strip Chroma's tabindex="0" from <pre>. */ -}}
             {{- $summary := replaceRE `(?i)(<pre(?:\s+(?:[^>"']|"[^"]*"|'[^']*')*?)?)\s+tabindex\s*=\s*(?:"0"|'0'|0)([\s/>])` "$1$2" . -}}
+            {{- /* Their header is hidden, so folded code blocks are open: CSS alone cannot show them in older browsers. */ -}}
+            {{- $summary = $summary | replaceRE `(<details [^>]*class="details code-block[^>]*?)(?: open)?>` "$1 open>" -}}
             {{- dict "Content" $summary "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | safeHTML -}}
         {{- else -}}
             {{- .Description | safeHTML -}}

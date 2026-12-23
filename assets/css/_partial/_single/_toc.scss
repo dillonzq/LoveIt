@@ -114,33 +114,14 @@
 
 #toc-static {
   display: none;
-  margin: .8rem 0;
 
   &[data-kept=true] {
     display: block;
   }
 
-  .toc-title {
-    display: flex;
-    justify-content: space-between;
-    line-height: 2em;
-    padding: 0 .75rem;
-    background: var(--toc-title-background-color);
-  }
-
-  .toc-content {
-    background-color: var(--code-background-color);
-
-    > nav > ul {
-      margin: 0;
-      padding-block: .4rem;
-      padding-inline: 1.8rem 1rem;
-    }
-  }
-
-  &.open {
-    .toc-title {
-      background: var(--toc-title-open-background-color);
-    }
+  .toc-content > nav > ul {
+    margin: 0;
+    padding-block: .4rem;
+    padding-inline: 1.8rem 1rem;
   }
 }

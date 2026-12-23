@@ -168,6 +168,24 @@ other = "প্রত্যাখ্যান করুন"
 [cookieconsentSettings]
 other = "কুকি সেটিংস"
 
+[imageViewer]
+other = "ছবি প্রদর্শক"
+
+[close]
+other = "বন্ধ করুন"
+
+[zoomImage]
+other = "জুম"
+
+[previousImage]
+other = "পূর্ববর্তী ছবি"
+
+[nextImage]
+other = "পরবর্তী ছবি"
+
+[imageError]
+other = "ছবিটি লোড করা যায়নি।"
+
 [zoomIn]
 other = "বড় করুন"
 

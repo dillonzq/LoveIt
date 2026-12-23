@@ -1,5 +1,5 @@
 {{- $type := .Type | default "note" -}}
-{{- $open := .Open | ne false -}}
+{{- $open := partial "function/bool.html" .Open | ne false -}}
 {{- $inner := .Inner -}}
 
 {{- $type = partial "function/admonition-type.html" $type -}}
@@ -19,13 +19,11 @@
 {{- $iconMap  = dict "example" "fas fa-list-ol" | merge $iconMap -}}
 {{- $iconMap  = dict "quote" "fas fa-quote-right" | merge $iconMap -}}
 
-<div class="details admonition {{ $type }}{{ if $open }} open{{ end }}">
-    <div class="details-summary admonition-title">
-        {{ dict "Class" (index $iconMap $type | printf "admonition-icon %v") | partial "plugin/icon.html" }}{{ $title }}{{ dict "Class" "details-icon fas fa-angle-right" | partial "plugin/icon.html" }}
+<details class="details admonition {{ $type }}"{{ if $open }} open{{ end }}>
+    <summary class="admonition-title">
+        {{- dict "Class" (index $iconMap $type | printf "admonition-icon %v") | partial "plugin/icon.html" }}{{ $title -}}
+    </summary>
+    <div class="admonition-content">
+        {{- $inner -}}
     </div>
-    <div class="details-content">
-        <div class="admonition-content">
-            {{- $inner -}}
-        </div>
-    </div>
-</div>
+</details>

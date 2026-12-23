@@ -14,7 +14,7 @@ resources:
 tags: ["emoji"]
 categories: ["Markdown"]
 
-lightgallery: true
+lightbox: true
 ---
 
 Emoji 可以通过多种方式在 Hugo 项目中启用.

@@ -146,6 +146,24 @@ other = "Numery wierszy"
 [codeWrap]
 other = "Zawijanie wierszy"
 
+[imageViewer]
+other = "Przeglądarka obrazów"
+
+[close]
+other = "Zamknij"
+
+[zoomImage]
+other = "Powiększenie"
+
+[previousImage]
+other = "Poprzedni obraz"
+
+[nextImage]
+other = "Następny obraz"
+
+[imageError]
+other = "Nie udało się wczytać obrazu."
+
 [zoomIn]
 other = "Powiększ"
 

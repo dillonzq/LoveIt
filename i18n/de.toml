@@ -167,6 +167,24 @@ other = "Ablehnen"
 [cookieconsentSettings]
 other = "Cookie-Einstellungen"
 
+[imageViewer]
+other = "Bildbetrachter"
+
+[close]
+other = "Schließen"
+
+[zoomImage]
+other = "Zoom"
+
+[previousImage]
+other = "Vorheriges Bild"
+
+[nextImage]
+other = "Nächstes Bild"
+
+[imageError]
+other = "Das Bild konnte nicht geladen werden."
+
 [zoomIn]
 other = "Vergrößern"
 

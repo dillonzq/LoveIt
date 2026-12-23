@@ -167,6 +167,24 @@ other = "Отклонить"
 [cookieconsentSettings]
 other = "Настройки cookie"
 
+[imageViewer]
+other = "Просмотр изображений"
+
+[close]
+other = "Закрыть"
+
+[zoomImage]
+other = "Масштаб"
+
+[previousImage]
+other = "Предыдущее изображение"
+
+[nextImage]
+other = "Следующее изображение"
+
+[imageError]
+other = "Не удалось загрузить изображение."
+
 [zoomIn]
 other = "Увеличить"
 

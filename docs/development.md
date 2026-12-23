@@ -137,7 +137,7 @@ The core features that most pages use (search, code blocks, the TOC) are
 imported statically and bundled into `js/theme.js`. Every other module under
 `assets/js/features/` is an optional feature:
 `layouts/_partials/function/theme-modules.html` builds each with `js.Build` into
-a file of its own (`js/features/gallery.js`, `js/features/comment/giscus.js`,
+a file of its own (`js/features/lightbox.js`, `js/features/comment/giscus.js`,
 ...) and passes their URLs to the entry as the `LOVEIT_MODULES` define. The
 entry imports an optional feature with `import(LOVEIT_MODULES[name])` only when
 the page uses it, so other pages never download it; `assets.html` preloads the
@@ -153,7 +153,7 @@ until `comments.js` inserts its content, and their modules have no
 to the scripts of the page with `scratch/script.html`.
 
 To make a feature core, import it in `theme.js`, change its `load` to return the
-import as the default export (`load: () => ({ default: initGallery })`, as for
+import as the default export (`load: () => ({ default: initLightbox })`, as for
 `search`), and add its name to the list in `theme-modules.html`.
 
 Features start in the order of the list in `theme.js`, and each waits for the
@@ -169,16 +169,19 @@ theme script was classic.
 Optional libraries load only where a page asks for them. A template that
 renders content for a library sets a flag in the page store, as
 `layouts/_markup/render-image.html` and the `image` shortcode do for
-lightGallery:
+the lightbox:
 
 ```go-html-template
-{{- .Page.Store.SetInMap "contentAssets" "lightgallery" true -}}
+{{- .Page.Store.SetInMap "contentAssets" "lightbox" true -}}
 ```
 
-`layouts/_partials/assets.html` reads these flags (`lightgallery`, `mermaid`,
+`layouts/_partials/assets.html` reads these flags (`lightbox`, `mermaid`,
 `echarts`, `mapbox`, `music`). A site's own render hook or template that writes
-`<a class="lightgallery">` must set the flag too, else the page loads neither
-lightGallery nor the gallery feature and the links stay plain image links.
+`<a class="lightbox-link" href="...">` must set the flag too, else the page does
+not load the lightbox and the links stay plain image links. The lightbox shows
+the `<figcaption>` of the figure around the link and, below it, the link's
+`data-title`. With `data-width` and `data-height`, the size of the full-size
+image, it opens with the thumbnail while that image loads.
 
 ## Theme version
 

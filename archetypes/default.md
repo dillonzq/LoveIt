@@ -19,7 +19,7 @@ featuredImagePreview: ""
 
 hiddenFromHomePage: false
 hiddenFromSearch: false
-lightgallery: true
+lightbox: true
 ruby: true
 fraction: true
 fontawesome: true

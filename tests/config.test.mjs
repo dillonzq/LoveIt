@@ -177,6 +177,39 @@ test('a deprecated value warns only when the key is set to it', () => {
   }
 });
 
+test('the deprecated "lightgallery" still turns the lightbox on, after the front matter and "lightbox"', () => {
+  const image = '\n![Logo](/logo.png "The logo")\n';
+  // Front matter: whether the lightbox is on with it when the site turns the lightbox off and on.
+  const posts = { none: ['', false, true], on: ['lightbox: true\n', true, true], off: ['lightbox: false\n', false, false] };
+  const old = { 'old-on': ['lightgallery: true\n', true, true], 'old-off': ['lightgallery: false\n', false, false], both: ['lightbox: true\nlightgallery: false\n', true, true] };
+  const files = entries => Object.fromEntries(Object.entries(entries).map(([name, [matter]]) => [`content/posts/${name}.en.md`, `---\ntitle: ${name}\n${matter}---\n${image}`]));
+  for (const [name, params, on, keys, entries] of [
+    ['lightbox-unset', '', false, [], posts],
+    ['lightbox-new', 'lightbox = true', true, [], posts],
+    ['lightbox-old', 'lightgallery = true', true, ['params-page-lightgallery', 'front-matter-lightgallery'], { ...posts, ...old }],
+    ['lightbox-both', 'lightbox = false\nlightgallery = true', false, ['params-page-lightgallery', 'front-matter-lightgallery'], { ...posts, ...old }],
+  ]) {
+    const directory = site(name, `[params.page]\n${params}`, files(entries));
+    const { status, output } = build(directory);
+    assert.equal(status, 0, output);
+    assert.equal(count(output, 'loveit-deprecated-'), keys.length, `${name}\n${output}`);
+    for (const key of keys) assert.equal(count(output, `'loveit-deprecated-${key}'`), 1, `${name}\n${output}`);
+    for (const [post, [, whenOff, whenOn]] of Object.entries(entries)) {
+      assert.equal(/"lightbox":{/.test(page(directory, `posts/${post}/index.html`)), on ? whenOn : whenOff, `${name}: ${post}`);
+    }
+  }
+
+  // Links that a site's own templates and content write for lightGallery.
+  const link = '<a class="lightgallery" href="/logo.png" data-sub-html="<h2>Logo</h2>">Logo</a>';
+  const legacy = site('lightbox-legacy', '[params.page]\nlightbox = true', {
+    'layouts/_shortcodes/logo.html': `{{ .Page.Store.SetInMap "contentAssets" "lightgallery" true }}${link}`,
+    'content/posts/logo.en.md': '---\ntitle: Logo\n---\n{{< logo >}}\n',
+  });
+  const { status, output } = build(legacy);
+  assert.equal(status, 0, output);
+  assert.match(page(legacy, 'posts/logo/index.html'), /"lightbox":{/);
+});
+
 test('language params follow Hugo merging and warn once', () => {
   const directory = site('language', '[languages.zh-cn.params.compatibility]\npolyfill = true');
   const { status, output } = build(directory);
