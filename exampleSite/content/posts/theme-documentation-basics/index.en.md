@@ -14,7 +14,7 @@ resources:
 tags: ["installation", "configuration"]
 categories: ["documentation"]
 
-lightgallery: true
+lightbox: true
 
 toc:
   auto: false
@@ -618,8 +618,8 @@ enableEmoji = true
     hiddenFromSearch = false
     # {{< version 0.4.3 >}} whether to ask search engines not to index a page, see "Search Engines and robots.txt" below
     hiddenFromSearchEngines = false
-    # whether to enable lightgallery
-    lightgallery = false
+    # {{< version 0.4.5 >}} whether to open the linked images of the content (such as those with a caption) in a lightbox
+    lightbox = false
     # {{< version 0.2.0 >}} whether to enable the ruby extended syntax
     ruby = true
     # {{< version 0.2.0 >}} whether to enable the fraction extended syntax
@@ -1900,6 +1900,7 @@ and `params.page.share` only when it is a table, whatever its switches are set t
 | `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | Remove it, also from front matter. It has no effect: the post meta no longer shows the comment count of Waline, which would load Waline on every visit. The comments still show it. |
 | `[params.page.share]` table (`enable` and a switch per button), also as `share` in front matter | 0.4.5 | 0.5.0 | Replace it with a list of the buttons to show, in order: `share = ["X", "Weibo"]` in `[params.page]`, or `share = []` for none. In front matter, use a list such as `share: [X, Weibo]`, `share: true` instead of `share.enable: true`, or `share: false` instead of `share.enable: false`. |
 | `params.page.twemoji` | 0.4.5 | 0.5.0 | Remove it, also from front matter, where it does not warn. It has no effect: the theme no longer includes Twemoji, and emoji show in the font of the reader's system. Windows has no flag emoji: most browsers there show the letters of the country code instead. |
+| `params.page.lightgallery`, `lightgallery` in front matter | 0.4.5 | 0.5.0 | Rename it to `lightbox`. The images open in PhotoSwipe instead of lightGallery, without the thumbnail strip and the download button. In your own templates, rename the class `lightgallery` to `lightbox-link` and the `contentAssets` flag `lightgallery` to `lightbox`, and replace `data-sub-html` with a `<figure>` around each link, with the caption in its `<figcaption>`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it. The theme no longer shows the link: both services shut down. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |

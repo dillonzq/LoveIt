@@ -155,6 +155,24 @@ other = "حسنًا"
 [cookieconsentLink]
 other = "معرفة المزيد"
 
+[imageViewer]
+other = "عارض الصور"
+
+[close]
+other = "إغلاق"
+
+[zoomImage]
+other = "تكبير أو تصغير"
+
+[previousImage]
+other = "الصورة السابقة"
+
+[nextImage]
+other = "الصورة التالية"
+
+[imageError]
+other = "تعذر تحميل الصورة."
+
 [zoomIn]
 other = "تكبير"
 

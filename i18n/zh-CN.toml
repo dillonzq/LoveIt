@@ -155,6 +155,24 @@ other = "同意"
 [cookieconsentLink]
 other = "了解更多"
 
+[imageViewer]
+other = "图片查看器"
+
+[close]
+other = "关闭"
+
+[zoomImage]
+other = "缩放"
+
+[previousImage]
+other = "上一张图片"
+
+[nextImage]
+other = "下一张图片"
+
+[imageError]
+other = "图片加载失败."
+
 [zoomIn]
 other = "放大"
 

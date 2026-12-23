@@ -155,6 +155,24 @@ other = "Anladım!"
 [cookieconsentLink]
 other = "Daha fazla öğren"
 
+[imageViewer]
+other = "Resim görüntüleyici"
+
+[close]
+other = "Kapat"
+
+[zoomImage]
+other = "Yakınlaştır"
+
+[previousImage]
+other = "Önceki resim"
+
+[nextImage]
+other = "Sonraki resim"
+
+[imageError]
+other = "Resim yüklenemedi."
+
 [zoomIn]
 other = "Yakınlaştır"
 

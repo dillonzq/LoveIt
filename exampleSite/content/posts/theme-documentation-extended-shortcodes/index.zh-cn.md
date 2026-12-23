@@ -16,7 +16,7 @@ resources:
 tags: ["shortcodes"]
 categories: ["documentation"]
 
-lightgallery: true
+lightbox: true
 
 math:
   enable: true
@@ -131,7 +131,7 @@ This is a **right-aligned** paragraph.
 
 {{< version 0.4.2 changed >}}
 
-`image` shortcode 是 [`figure` shortcode](../theme-documentation-built-in-shortcodes#figure) 的替代. `image` shortcode 使用 Hugo 的[图片处理](../theme-documentation-content#contents-organization)和浏览器原生懒加载, 并且可以充分利用 [lightGallery](https://github.com/sachinchoolur/lightgallery).
+`image` shortcode 是 [`figure` shortcode](../theme-documentation-built-in-shortcodes#figure) 的替代. `image` shortcode 使用 Hugo 的[图片处理](../theme-documentation-content#contents-organization)和浏览器原生懒加载, 并且可以在[灯箱](../theme-documentation-content#front-matter)中打开.
 
 {{< admonition tip >}}
 {{< version 0.2.10 >}} 支持[本地资源引用](../theme-documentation-content#contents-organization)的完整用法.
@@ -165,11 +165,11 @@ This is a **right-aligned** paragraph.
 
 * **src_s** *[可选]*
 
-    图片缩略图的 URL, 用在画廊模式中, 默认值是处理后图片最小的 WebP 副本, 否则是 **src** 参数的值.
+    用于低像素密度屏幕的较小图片的 URL. {{< version 0.4.5 changed >}} 对 Hugo 处理过的图片无效, 它们有自己的较小副本.
 
 * **src_l** *[可选]*
 
-    高清图片的 URL, 用在画廊模式中, 默认值是 **src** 参数的值.
+    点击图片后在灯箱中或通过链接打开的高清图片的 URL, 默认值是 **src** 参数的值.
 
 * **height** *[可选]*
 

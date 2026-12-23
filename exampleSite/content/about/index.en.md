@@ -4,7 +4,7 @@ date: 2019-08-02T11:04:49+08:00
 draft: false
 description: "Write it. Read it. Love it. LoveIt is a clean, elegant and powerful Hugo theme."
 
-lightgallery: true
+lightbox: true
 
 math:
   enable: true
@@ -57,7 +57,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(fas fa-square-root-alt): **Math formulas** with [$\KaTeX$](https://katex.org/)
 * :(fas fa-project-diagram): **Flowcharts and sequence diagrams** rendered by [Pele](https://github.com/obsidianmd/pele) or [Mermaid](https://github.com/mermaid-js/mermaid)
 * :(fas fa-chart-pie): **Interactive charts** with [ECharts](https://echarts.apache.org/)
-* :(far fa-images): **Image galleries** with [lightGallery](https://github.com/sachinchoolur/lightgallery)
+* :(far fa-images): **Image lightbox** with [PhotoSwipe](https://photoswipe.com/)
 * :(far fa-list-alt): A **table of contents** that expands as you scroll
 * :(fas fa-search): **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/)
 
@@ -141,7 +141,7 @@ We also thank the authors of the following projects used in LoveIt:
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [lightGallery](https://github.com/sachinchoolur/lightgallery)
+* [PhotoSwipe](https://photoswipe.com/)
 * [$\KaTeX$](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)

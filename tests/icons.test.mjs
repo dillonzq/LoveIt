@@ -160,13 +160,12 @@ test('icons inside scripts, comments and attributes are kept as they are', () =>
   assert.equal(html.split('loveit-icons').length, 2);
 });
 
-test('icons in image captions are inline SVG and the gallery gets the webfont for its own', () => {
+test('icons in image captions are inline SVG, also in the lightbox, which gets the webfont for data-sub-html', () => {
   const credit = icon => `By <i class='fas fa-${icon}'></i> Alice`;
   const featured = icon => `featuredImage: /photo.jpg\nfeaturedImageCaption: "${credit(icon)}"\n`;
-  const off = 'lightgallery: false\n';
-  const image = `![Photo](/photo.jpg "${credit('camera')}")`;
+    const image = `![Photo](/photo.jpg "${credit('camera')}")`;
   const title = `{{< image src="/photo.jpg" title="${credit('camera')}" caption="Downtown" >}}`;
-  const read = build('lightgallery = true', {
+  const read = build('lightbox = true', {
     featured: [featured('camera'), ':(fas fa-rocket):'],
     'featured-spin': [featured('camera fa-spin'), 'Text.'],
     // The caption inserts its icon after load, and the content has only an inline one.
@@ -174,18 +173,16 @@ test('icons in image captions are inline SVG and the gallery gets the webfont fo
     anchor: `<a href="/photo.jpg" class="my-photo lightgallery" data-sub-html="${credit('camera')}">Photo</a>`,
     // Without a featured image, its caption is not shown.
     orphan: [featured('camera fa-spin').replace(/.*\n/, ''), 'Text.'],
-    gallery: image,
-    'gallery-off': [off, image],
+    lightbox: image,
     title: `${title}\n\n:(fas fa-rocket):`,
-    'title-off': [off, title],
     plain: '![Photo](/photo.jpg "By Alice")',
   });
   const camera = shape('solid', 'camera');
   const figcaption = html => html.match(/<figcaption class="[\w-]+">(.*?)<\/figcaption>/s)[1];
-  for (const name of ['featured', 'gallery', 'gallery-off']) assert.ok(figcaption(read(`posts/${name}`)).includes(camera), name);
-  // lightGallery inserts the title and the caption of an image link as HTML after load.
-  for (const name of ['featured-spin', 'featured-raw', 'gallery', 'title', 'anchor']) assert.ok(loadsFont(read(`posts/${name}`)), name);
-  for (const name of ['featured', 'orphan', 'gallery-off', 'title-off', 'plain']) assert.ok(!loadsFont(read(`posts/${name}`)), name);
+  for (const name of ['featured', 'lightbox']) assert.ok(figcaption(read(`posts/${name}`)).includes(camera), name);
+  // The lightbox copies the figcaption; it inserts the data-sub-html of a link written for lightGallery after load.
+  for (const name of ['featured-spin', 'featured-raw', 'anchor']) assert.ok(loadsFont(read(`posts/${name}`)), name);
+  for (const name of ['featured', 'orphan', 'lightbox', 'title', 'plain']) assert.ok(!loadsFont(read(`posts/${name}`)), name);
 });
 
 test('icons in configured HTML are inline SVG', () => {

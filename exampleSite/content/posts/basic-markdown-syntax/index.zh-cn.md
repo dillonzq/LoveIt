@@ -14,7 +14,7 @@ resources:
 tags: ["Markdown", "HTML"]
 categories: ["Markdown"]
 
-lightgallery: true
+lightbox: true
 ---
 
 这篇文章提供了可以在 Hugo 页面中使用的基本 Markdown 语法示例.

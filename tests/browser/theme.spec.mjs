@@ -2064,46 +2064,105 @@ test('on phones the fixed buttons hide while scrolling down and come back when s
   await context.close();
 });
 
-test('lightGallery opens linked images with thumbnails, zoom and SVG icons', async ({ page }) => {
-  const { encodesWebP } = await hugoImageFeatures();
+test('the lightbox opens linked images with their caption, zooms and gives the focus back', async ({ page }) => {
   const errors = [];
   const missing = [];
+  const requested = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) missing.push(response.url()); });
+  page.on('request', request => requested.push(request.url()));
+  // Hugo does not know the size of the file under static/, and the browser gets it late.
+  await page.route('**/android-chrome-192x192.png', async route => {
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    await route.continue();
+  });
   await page.goto('/fuse/blog/gallery/');
-  // The image shortcode without alt uses the URL of its original file, which the gallery opens.
-  const avatar = page.locator('#content img').nth(1);
-  await expect(avatar).toHaveAttribute('alt', /\/images\/avatar\.png$/);
-  // lightGallery ignores navigation while a slide transition, including the
-  // opening one, is running, so each step waits for its lgAfterSlide.
-  const slideAfter = async action => {
-    await page.evaluate(() => {
-      window.lgSlid = new Promise(resolve => document.getElementById('content').addEventListener('lgAfterSlide', resolve, { once: true }));
-    });
-    await action();
-    await page.evaluate(() => window.lgSlid);
-  };
-  await slideAfter(() => page.locator('a.lightgallery').first().click());
-  const outer = page.locator('.lg-outer');
-  await expect(outer).toHaveClass(/\blg-visible\b/);
-  await expect(page.locator('.lg-current .lg-image')).toHaveAttribute('src', /Wavelength\.jpg$/);
-  await expect(page.locator('.lg-sub-html h2')).toHaveText('Wavelength');
-  await expect(page.locator('.lg-thumb-item')).toHaveCount(2);
-  // The first thumbnail uses the smallest available copy. The second sets its own (src_s).
-  const firstThumbnail = encodesWebP ? /Wavelength_hu_\w+\.webp$/ : /Wavelength\.jpg$/;
-  await expect(page.locator('.lg-thumb-item img').first()).toHaveAttribute('src', firstThumbnail);
-  await expect(page.locator('.lg-thumb-item img').nth(1)).toHaveAttribute('src', /Wavelength\.jpg$/);
-  for (const button of ['.lg-close', '.lg-download', '.lg-toggle-thumb', '.lg-zoom-in', '.lg-zoom-out']) {
-    await expect(page.locator(`.lg-toolbar ${button} svg`)).toBeVisible();
-  }
-  await slideAfter(() => page.locator('.lg-next').click());
-  await expect(page.locator('.lg-counter')).toContainText('2 / 2');
-  await page.locator('.lg-zoom-in').click();
-  await expect(outer).toHaveClass(/\blg-zoomed\b/);
-  await page.locator('.lg-close').click();
-  await expect(outer).not.toHaveClass(/\blg-visible\b/);
+  // The image shortcode without alt uses the URL of its original file, which the lightbox opens.
+  await expect(page.locator('#content img').nth(1)).toHaveAttribute('alt', /\/images\/avatar\.png$/);
+  const links = page.locator('a.lightbox-link');
+  await expect(links).toHaveCount(3);
+  await expect.poll(() => requested.some(url => url.includes('photoswipe-lightbox.esm.min.js'))).toBe(true);
+  await page.waitForLoadState('load');
+  // The core loads when an image opens.
+  expect(requested.filter(url => url.includes('/photoswipe.esm.min'))).toEqual([]);
+
+  await links.first().focus();
+  await expect(async () => {
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.pswp')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const dialog = page.getByRole('dialog', { name: 'Image viewer' });
+  const caption = dialog.locator('.lightbox-caption');
+  const image = dialog.locator('.pswp__item[aria-hidden="false"] img:not(.pswp__img--placeholder)');
+  await expect(dialog).toHaveAttribute('aria-modal', 'true');
+  await expect(image).toHaveAttribute('src', /Wavelength\.jpg$/);
+  await expect(dialog.locator('.pswp__counter')).toHaveText('1 / 3');
+  // The caption, without repeating the same title below it.
+  await expect(caption).toHaveText('Wavelength');
+  const width = () => image.evaluate(element => Math.round(element.getBoundingClientRect().width));
+  await expect.poll(width).toBe(600);
+  // Smaller than the window, the image still zooms.
+  await dialog.getByRole('button', { name: 'Zoom' }).click();
+  await expect.poll(width).toBe(1200);
+
+  await dialog.getByRole('button', { name: 'Next image' }).click();
+  await expect(dialog.locator('.pswp__counter')).toHaveText('2 / 3');
+  await expect(caption).toHaveText('Avatar');
+  await dialog.getByRole('button', { name: 'Next image' }).click();
+  await expect(caption.locator('em')).toHaveText('static');
+  await expect(caption.locator('p')).toHaveText('Icon');
+  await expect(image).toHaveAttribute('src', /android-chrome-192x192\.png$/);
+  await expect.poll(() => image.evaluate(element => { const { width, height } = element.getBoundingClientRect(); return [width, height].map(Math.round); })).toEqual([192, 192]);
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(links.first()).toBeFocused();
+
+  // An image of unknown size also opens first, here from a link without a thumbnail that tells it,
+  // also when the browser knows the size before PhotoSwipe is open.
+  await page.unrouteAll();
+  await page.reload();
+  await links.nth(2).evaluate(link => link.replaceChildren('Icon'));
+  // A click on an arrow while PhotoSwipe opens does nothing: the next slide is not there yet.
+  await page.evaluate(() => {
+    const click = () => {
+      const next = document.querySelector('.pswp--ui-visible .pswp__button--arrow--next');
+      if (next) next.click();
+      else requestAnimationFrame(click);
+    };
+    click();
+  });
+  await expect(async () => {
+    await links.nth(2).press('Enter');
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect.poll(() => image.evaluate(element => Math.round(element.getBoundingClientRect().width))).toBe(192);
+  await expect(dialog.getByRole('button', { name: 'Zoom' })).toBeVisible();
+  await expect(dialog.locator('.pswp__counter')).toHaveText('3 / 3');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
   expect(errors).toEqual([]);
   expect(missing).toEqual([]);
+});
+
+test('the lightbox tries a failed image again, and without its core the image opens as a link', async ({ page }) => {
+  const link = page.locator('a.lightbox-link').last();
+  await page.route('**/android-chrome-192x192.png', route => route.abort());
+  await page.goto('/fuse/blog/gallery/', { waitUntil: 'networkidle' });
+  await link.press('Enter');
+  await expect(page.locator('.pswp__error-msg')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pswp')).toHaveCount(0);
+  await page.unrouteAll();
+  await link.press('Enter');
+  await expect(page.getByRole('button', { name: 'Zoom' })).toBeVisible();
+
+  await page.route('**/photoswipe.esm.min*.js', route => route.abort());
+  await page.goto('/fuse/blog/gallery/', { waitUntil: 'networkidle' });
+  const failed = page.waitForEvent('requestfailed', request => request.url().includes('/photoswipe.esm.min'));
+  await link.press('Enter');
+  await failed;
+  await expect(page).toHaveURL(/android-chrome-192x192\.png$/);
 });
 
 test('local images get their size, WebP srcset and native lazy loading; others are left alone', async ({ page }) => {
@@ -2196,15 +2255,18 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(styled).toHaveAttribute('title', 'A styled alt & text');
   const captioned = page.locator('#content figure').filter({ hasText: 'The caption' });
   await expect(captioned.locator('img')).toHaveAttribute('alt', 'Captioned alt');
-  await expect(captioned.locator('a.lightgallery')).toHaveAttribute('title', 'Captioned alt');
+  await expect(captioned.locator('a.lightbox-link')).toHaveAttribute('title', 'Captioned alt');
+  // The link has the size of the original as it is shown, for the lightbox.
+  await expect(captioned.locator('a.lightbox-link')).toHaveAttribute('data-width', '400');
+  await expect(captioned.locator('a.lightbox-link')).toHaveAttribute('data-height', '600');
   const escaped = page.locator('#content figure').filter({ hasText: 'Escaped' });
   await expect(escaped.locator('img')).toHaveAttribute('alt', 'Cost *extra* & fees');
-  await expect(escaped.locator('a.lightgallery')).toHaveAttribute('title', 'Cost *extra* & fees');
+  await expect(escaped.locator('a.lightbox-link')).toHaveAttribute('title', 'Cost *extra* & fees');
   const decorative = page.locator('#content p > img[alt=""]');
   await expect(decorative).toHaveCount(1);
   await expect(decorative).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
   await expect(decorative).not.toHaveAttribute('title');
-  // A decorative image with a caption keeps its empty alt; the caption names the link to the gallery.
+  // A decorative image with a caption keeps its empty alt; the caption names the link to the lightbox.
   const decorativeLink = page.getByRole('link', { name: 'Decorative caption', exact: true });
   await expect(decorativeLink.locator('img')).toHaveAttribute('alt', '');
   // A nested image gives its own alt text, as CommonMark does.
@@ -2226,23 +2288,6 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   } else {
     await expect(featured).not.toHaveAttribute('srcset');
   }
-});
-
-test('lightGallery keeps the zoom buttons and mobile defaults on phones', async ({ browser }) => {
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-  });
-  const page = await context.newPage();
-  await page.goto('/fuse/blog/gallery/');
-  await page.locator('a.lightgallery').first().click();
-  await expect(page.locator('.lg-outer')).toHaveClass(/\blg-visible\b/);
-  await expect(page.locator('.lg-toolbar .lg-zoom-in')).toBeVisible();
-  await expect(page.locator('.lg-toolbar .lg-zoom-out')).toBeVisible();
-  for (const hidden of ['.lg-close', '.lg-download', '.lg-next', '.lg-prev']) {
-    await expect(page.locator(hidden)).toHaveCount(0);
-  }
-  await context.close();
 });
 
 test('skip link is the first tab stop and moves focus to the main content', async ({ page }) => {

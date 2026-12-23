@@ -170,7 +170,7 @@
       @include overflow-wrap(break-word);
 
       // Underline links so they stand apart from body text by more than color.
-      &:not(.lightgallery, .header-mark) {
+      &:not(.lightbox-link, .lightgallery, .header-mark) {
         text-decoration: underline;
         text-underline-offset: .2em;
 
@@ -419,10 +419,6 @@
   50% {
     opacity: 0;
   }
-}
-
-.lg-toolbar .lg-icon::after {
-  color: #999;
 }
 
 // Draw the eye once to the footnote target; skipped when reduced motion is preferred.

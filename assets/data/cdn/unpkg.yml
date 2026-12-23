@@ -9,11 +9,10 @@ libFiles:
   algoliasearchJS: algoliasearch@5.65.0/dist/lite/builds/browser.umd.js
   # fuse.js@7.5.0 https://fusejs.io/
   fuseJS: fuse.js@7.5.0/dist/fuse.min.mjs
-  # lightgallery@3.0.0 https://github.com/sachinchoolur/lightgallery
-  lightgalleryCSS: lightgallery@3.0.0/css/lightgallery-bundle.min.css
-  lightgalleryJS: lightgallery@3.0.0/lightgallery.min.js
-  lightgalleryThumbnailJS: lightgallery@3.0.0/plugins/thumbnail/lg-thumbnail.min.js
-  lightgalleryZoomJS: lightgallery@3.0.0/plugins/zoom/lg-zoom.min.js
+  # photoswipe@5.4.4 https://photoswipe.com/
+  photoswipeCSS: photoswipe@5.4.4/dist/photoswipe.css
+  photoswipeLightboxJS: photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js
+  photoswipeJS: photoswipe@5.4.4/dist/photoswipe.esm.min.js
   # katex@0.19.1 https://katex.org/
   katexCSS: katex@0.19.1/dist/katex.min.css
   katexJS: katex@0.19.1/dist/katex.min.js

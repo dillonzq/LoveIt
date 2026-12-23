@@ -156,6 +156,24 @@ other = "Begrepen!"
 [cookieconsentLink]
 other = "Meer informatie"
 
+[imageViewer]
+other = "Afbeeldingsweergave"
+
+[close]
+other = "Sluiten"
+
+[zoomImage]
+other = "Zoomen"
+
+[previousImage]
+other = "Vorige afbeelding"
+
+[nextImage]
+other = "Volgende afbeelding"
+
+[imageError]
+other = "De afbeelding kon niet worden geladen."
+
 [zoomIn]
 other = "Inzoomen"
 

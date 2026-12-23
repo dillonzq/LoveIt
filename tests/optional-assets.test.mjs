@@ -9,7 +9,7 @@ import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 const image = path.join(root, 'exampleSite/assets/images/lighthouse-small.jpg');
 
 // Each post: its content. Only an image with a title (Markdown) or a caption (shortcode)
-// links to the gallery.
+// links to the lightbox.
 const posts = {
   captioned: '![Lighthouse](lighthouse.jpg "The lighthouse")',
   shortcode: '{{< image src="lighthouse.jpg" caption="The lighthouse" >}}',
@@ -32,7 +32,7 @@ function build(binary, site, config = []) {
     '[params]',
     ...config,
     '[params.page]',
-    'lightgallery = true',
+    'lightbox = true',
   ].join('\n'));
   return spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
 }
@@ -40,7 +40,7 @@ function build(binary, site, config = []) {
 const read = (site, page) => readFileSync(path.join(site, 'public', page, 'index.html'), 'utf8');
 const themeScript = html => html.match(/<script src="([^"]*\/js\/theme\.[^"]*)"[^>]*>/);
 
-test('lightGallery loads only on the pages that use it', async t => {
+test('the lightbox loads only on the pages that use it', async t => {
   const { binary } = await getHugo();
   const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-optional-'));
   t.after(() => rmSync(site, { recursive: true, force: true }));
@@ -49,28 +49,27 @@ test('lightGallery loads only on the pages that use it', async t => {
 
   for (const name of Object.keys(posts)) {
     const html = read(site, `posts/${name}`);
-    const gallery = ['captioned', 'shortcode'].includes(name);
-    assert.equal(html.includes('class="lightgallery"'), gallery, `${name}: gallery link`);
-    assert.equal(html.includes('lightgallery.min.js'), gallery, `${name}: lightGallery script`);
-    assert.equal(html.includes('lightgallery-bundle.min.css'), gallery, `${name}: lightGallery style`);
-    assert.equal(/"lightgallery":true/.test(html), gallery, `${name}: lightGallery config`);
-    // The module of the gallery feature downloads beside the theme script on these pages only.
-    assert.equal(/<link rel="modulepreload" href="[^"]*\/js\/features\/gallery\.js">/.test(html), gallery, `${name}: gallery module preload`);
+    const lightbox = ['captioned', 'shortcode'].includes(name);
+    assert.equal(html.includes('class="lightbox-link"'), lightbox, `${name}: lightbox link`);
+    assert.equal(html.includes('photoswipe.min.css'), lightbox, `${name}: PhotoSwipe style`);
+    assert.equal(/"lightbox":{"coreURL":"[^"]*photoswipe\.esm\.min\.js",.*"lightboxURL":"[^"]*photoswipe-lightbox\.esm\.min\.js"/.test(html), lightbox, `${name}: lightbox config`);
+    // The module of the lightbox feature downloads beside the theme script on these pages only.
+    assert.equal(/<link rel="modulepreload" href="[^"]*\/js\/features\/lightbox\.js">/.test(html), lightbox, `${name}: lightbox module preload`);
   }
-  // The home page shows the summaries with their gallery links, but the gallery binds to the
-  // content of a page only (#content): neither lightGallery nor its module.
+  // The home page shows the summaries with their lightbox links, but the lightbox binds to the
+  // content of a page only (#content): neither PhotoSwipe nor the module.
   const home = read(site, '');
-  assert.match(home, /class="lightgallery"/);
-  assert.doesNotMatch(home, /lightgallery\.min\.js|lightgallery-bundle|"lightgallery":true|features\/gallery/);
-  // The list of the section shows no content: neither, although the site enables lightGallery.
-  assert.doesNotMatch(read(site, 'posts'), /lightgallery|modulepreload/);
+  assert.match(home, /class="lightbox-link"/);
+  assert.doesNotMatch(home, /photoswipe|"lightbox":|features\/lightbox/);
+  // The list of the section shows no content: neither, although the site enables the lightbox.
+  assert.doesNotMatch(read(site, 'posts'), /photoswipe|lightbox|modulepreload/);
 });
 
 test('the theme script imports the module of an optional feature only by its URL', async t => {
   const { binary } = await getHugo();
   for (const [label, config, name] of [
-    ['without fingerprint', [], /^gallery\.js$/],
-    ['with fingerprint', ['fingerprint = "sha384"'], /^gallery\.[0-9a-f]{32}\.js$/],
+    ['without fingerprint', [], /^lightbox\.js$/],
+    ['with fingerprint', ['fingerprint = "sha384"'], /^lightbox\.[0-9a-f]{32}\.js$/],
   ]) {
     const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-modules-'));
     t.after(() => rmSync(site, { recursive: true, force: true }));
@@ -81,19 +80,19 @@ test('the theme script imports the module of an optional feature only by its URL
     assert.ok(src, `${label}: theme script`);
     const theme = readFileSync(path.join(site, 'public', new URL(src, 'https://example.org/').pathname.replace(/^\/blog\//, '')), 'utf8');
     // The core holds no code of the optional features, only the URLs of their modules.
-    assert.doesNotMatch(theme, /lightGallery\(|cookieconsent\.initialise|renderMathInElement/, label);
+    assert.doesNotMatch(theme, /secondaryZoomLevel|cookieconsent\.initialise|renderMathInElement/, label);
     const modules = path.join(site, 'public/js/features');
-    const gallery = readdirSync(modules).find(file => file.startsWith('gallery.'));
-    assert.match(gallery ?? '', name, label);
-    assert.ok(theme.includes(`"/blog/js/features/${gallery}"`), `${label}: URL of the gallery module`);
-    assert.match(readFileSync(path.join(modules, gallery), 'utf8'), /lightGallery\(/, label);
+    const lightbox = readdirSync(modules).find(file => file.startsWith('lightbox.'));
+    assert.match(lightbox ?? '', name, label);
+    assert.ok(theme.includes(`"/blog/js/features/${lightbox}"`), `${label}: URL of the lightbox module`);
+    assert.match(readFileSync(path.join(modules, lightbox), 'utf8'), /secondaryZoomLevel/, label);
     assert.ok(existsSync(path.join(modules, 'comment')), `${label}: comment modules`);
     // The core features are part of the theme script, not modules of their own.
     for (const core of ['search', 'code', 'toc']) {
       assert.ok(!readdirSync(modules).some(file => file.startsWith(`${core}.`)), `${label}: ${core}`);
     }
     // The preload names the same file as the URL in the theme script.
-    assert.ok(html.includes(`<link rel="modulepreload" href="/blog/js/features/${gallery}">`), `${label}: gallery module preload`);
+    assert.ok(html.includes(`<link rel="modulepreload" href="/blog/js/features/${lightbox}">`), `${label}: lightbox module preload`);
     if (config.length) assert.match(html, /<script src="[^"]*\/js\/theme\.[0-9a-f]{96}\.js" type="module" integrity="sha384-/, label);
   }
 });

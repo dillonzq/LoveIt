@@ -14,7 +14,7 @@ resources:
 tags: ["content", "Markdown"]
 categories: ["documentation"]
 
-lightgallery: true
+lightbox: true
 
 toc:
   auto: false
@@ -61,7 +61,7 @@ This applies to Markdown images, the `image` shortcode, featured images and the 
   {{< version 0.4.3 changed >}} Markdown images, the `image` shortcode and featured images get copies
   480, 768, 1024, 1440 and 1920 pixels wide (800 before): only those narrower than the image plus one at its own width,
   and 1920 pixels at most. Their `src` is the widest copy of at most 1024 pixels, or the narrowest copy when every copy is wider;
-  lightGallery opens the original file.
+  the lightbox opens the original file.
   {{< version 0.4.3 >}} `widths` and `sizes` under `params.image` in the
   [site configuration](../theme-documentation-basics#site-configuration) set the widths of these copies and the `sizes` attribute,
   for example `widths = [800]` for a single copy as in earlier versions.
@@ -121,7 +121,7 @@ featuredImagePreview: ""
 hiddenFromHomePage: false
 hiddenFromSearch: false
 hiddenFromSearchEngines: false
-lightgallery: true
+lightbox: true
 ruby: true
 fraction: true
 fontawesome: true
@@ -203,7 +203,7 @@ seo:
 * **hiddenFromHomePage**: if `true`, the post will not be shown on the home page.
 * **hiddenFromSearch**: {{< version 0.2.0 >}} if `true`, the content will not be shown in the search results.
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} if `true`, the content asks search engines not to index it and is left out of the sitemap (see [Search Engines and robots.txt](../theme-documentation-basics#robots)).
-* **lightgallery**: if `true`, images in the content will be shown as the gallery. {{< version 0.4.3 changed >}} lightGallery is loaded only on pages whose content links an image to the gallery (an image with a title or a caption), so enabling it for the whole site costs nothing on other pages.
+* **lightbox**: {{< version 0.4.5 >}} if `true`, the linked images of the content open in a lightbox: Markdown images with a title, and images of the [`image` shortcode](../theme-documentation-extended-shortcodes#image) that are linked (see its **linked** parameter). It loads only on pages with such images, so enabling it for the whole site costs nothing on other pages. It replaces the [deprecated](../theme-documentation-basics#deprecated-options) **lightgallery**.
 * **ruby**: {{< version 0.2.0 >}} if `true`, the content will enable the [ruby extended syntax](#ruby).
 * **fraction**: {{< version 0.2.0 >}} if `true`, the content will enable the [fraction extended syntax](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} if `true`, the content will enable the [Font Awesome extended syntax](#fontawesome).

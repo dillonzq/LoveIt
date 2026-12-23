@@ -14,7 +14,7 @@ resources:
 tags: ["content", "Markdown"]
 categories: ["documentation"]
 
-lightgallery: true
+lightbox: true
 
 toc:
   auto: false
@@ -59,7 +59,7 @@ Markdown 图片, `image` shortcode, 文章特色图片和首页头像都会这�
   并带上包含 WebP 副本的 `srcset`, 浏览器会下载适合屏幕的尺寸.
   {{< version 0.4.3 changed >}} Markdown 图片, `image` shortcode 和特色图片的副本宽度为 480, 768, 1024, 1440 和 1920 像素 (之前为 800),
   只生成比图片窄的副本, 再加上一个原始宽度的副本, 最宽不超过 1920 像素.
-  它们的 `src` 是不超过 1024 像素的最宽副本, 所有副本都更宽时使用最窄的副本; lightGallery 打开原图.
+  它们的 `src` 是不超过 1024 像素的最宽副本, 所有副本都更宽时使用最窄的副本; 灯箱打开原图.
   {{< version 0.4.3 >}} [网站配置](../theme-documentation-basics#site-configuration)中 `params.image` 下的
   `widths` 和 `sizes` 用来设置这些副本的宽度和 `sizes` 属性,
   例如 `widths = [800]` 会像之前版本一样只生成一个副本.
@@ -117,7 +117,7 @@ featuredImagePreview: ""
 hiddenFromHomePage: false
 hiddenFromSearch: false
 hiddenFromSearchEngines: false
-lightgallery: true
+lightbox: true
 ruby: true
 fraction: true
 fontawesome: true
@@ -199,7 +199,7 @@ seo:
 * **hiddenFromHomePage**: 如果设为 `true`, 这篇文章将不会显示在首页上.
 * **hiddenFromSearch**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面将不会显示在搜索结果中.
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} 如果设为 `true`, 这个页面会要求搜索引擎不要收录它, 并且不会出现在站点地图中 (参考 [搜索引擎和 robots.txt](../theme-documentation-basics#robots)).
-* **lightgallery**: 如果设为 `true`, 页面中的图片将可以按照画廊形式呈现. {{< version 0.4.3 changed >}} 只有内容中有链接到画廊的图片 (带有标题或说明的图片) 的页面才会加载 lightGallery, 因此为整个网站启用它不会增加其他页面的负担.
+* **lightbox**: {{< version 0.4.5 >}} 如果设为 `true`, 内容中带链接的图片会在灯箱中打开: 有标题的 Markdown 图片, 以及 [`image` shortcode](../theme-documentation-extended-shortcodes#image) 中带链接的图片 (参考它的 **linked** 参数). 只有包含这类图片的页面才会加载灯箱, 因此为整个网站启用它不会增加其他页面的负担. 它取代了[已弃用](../theme-documentation-basics#deprecated-options)的 **lightgallery**.
 * **ruby**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [上标注释扩展语法](#ruby).
 * **fraction**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [分数扩展语法](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [Font Awesome 扩展语法](#fontawesome).

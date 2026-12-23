@@ -154,6 +154,24 @@ other = "OK"
 [cookieconsentLink]
 other = "もっと詳しく"
 
+[imageViewer]
+other = "画像ビューアー"
+
+[close]
+other = "閉じる"
+
+[zoomImage]
+other = "ズーム"
+
+[previousImage]
+other = "前の画像"
+
+[nextImage]
+other = "次の画像"
+
+[imageError]
+other = "画像を読み込めませんでした。"
+
 [zoomIn]
 other = "拡大"
 
