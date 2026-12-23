@@ -3,8 +3,8 @@
 // analytics scripts run from their template only once the reader allows them.
 const storageKey = 'loveit-consent';
 
-// The cookies that Google Analytics, Yandex Metrica and a self-hosted Fathom set on the site.
-const analyticsCookie = /^_(ga|gid|gat|ga_.*|gat_.*|ym_.*|fathom)$/;
+// The cookies that the services set on the site (Fathom: only a self-hosted one).
+const analyticsCookies = { google: /^_(gid|(ga|gat)(_.*)?)$/, fathom: /^_fathom$/, yandexMetrica: /^_ym_/ };
 
 // The cookie of the Cookie Consent library that earlier versions used for the notice.
 const legacyCookie = /^cookieconsent_status$/;
@@ -109,7 +109,10 @@ function optIn(dialog, config) {
         if (choice === 'granted') {
             load();
         } else {
-            if (choice === 'denied') deleteCookies(analyticsCookie);
+            // Only those of the services in the dialog: a site on the same domain may use others.
+            for (const service of choice === 'denied' ? config.services : []) {
+                if (analyticsCookies[service]) deleteCookies(analyticsCookies[service]);
+            }
             if (loaded) unload();
         }
     };

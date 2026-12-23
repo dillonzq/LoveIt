@@ -86,11 +86,12 @@ test('opt-in: analytics load only after Allow, and Deny withdraws the consent', 
   await page.keyboard.press('Escape');
   await expect(settings(page)).toBeHidden();
 
-  // Deny stops Google Analytics, deletes the cookies and reloads without analytics. A cookie
-  // that a script still wrote while the page was left is deleted by the next one.
+  // Deny stops Google Analytics, deletes the cookies of the services in the dialog (not Yandex
+  // Metrica here) and reloads without analytics. A cookie that a script still wrote while the page
+  // was left is deleted by the next one.
   await page.evaluate(() => {
     document.cookie = '_ga=GA1.1.1; path=/';
-    document.cookie = 'other=1; path=/';
+    document.cookie = '_ym_uid=1; path=/';
     window.addEventListener('pagehide', () => {
       sessionStorage.setItem('disabled', window['ga-disable-G-TEST123']);
       document.cookie = '_ga_TEST123=GS1; path=/';
@@ -99,7 +100,7 @@ test('opt-in: analytics load only after Allow, and Deny withdraws the consent', 
   await openSettings(page);
   await expect(settings(page).getByRole('button', { name: 'Deny' })).toBeFocused();
   await Promise.all([page.waitForEvent('load'), settings(page).getByRole('button', { name: 'Deny' }).click()]);
-  await expect.poll(() => page.evaluate(() => document.cookie)).toBe('other=1');
+  await expect.poll(() => page.evaluate(() => document.cookie)).toBe('_ym_uid=1');
   expect(await page.evaluate(() => [window.loaded, localStorage.getItem('loveit-consent').split(' ')[0], sessionStorage.getItem('disabled')])).toEqual([undefined, 'denied', 'true']);
   await expect(card(page)).toBeHidden();
 });
