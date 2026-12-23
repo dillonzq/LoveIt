@@ -167,6 +167,24 @@ other = "Отклонить"
 [cookieconsentSettings]
 other = "Настройки cookie"
 
+[cookieconsentTitle]
+other = "Статистика посещений"
+
+[cookieconsentDetails]
+other = "Сервисы и файлы cookie"
+
+[cookieconsentPrivacy]
+other = "Политика конфиденциальности"
+
+[cookieconsentNoCookies]
+other = "Без файлов cookie"
+
+[cookieconsentAllowed]
+other = "Статистика сейчас разрешена"
+
+[cookieconsentDenied]
+other = "Статистика сейчас отключена"
+
 [imageViewer]
 other = "Просмотр изображений"
 

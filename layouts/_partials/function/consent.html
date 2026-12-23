@@ -1,9 +1,14 @@
 {{- /*
-    The analytics services of a page that wait for the consent of the reader:
-    their names, in the order of plugin/analytics.html, when
-    params.cookieconsent is enabled with mode = "opt-in" and the page loads
-    analytics (only in production). Otherwise an empty slice, and the
-    analytics scripts load as before.
+    The analytics services of a page that wait for the consent of the reader,
+    in the order of plugin/analytics.html, when params.cookieconsent is enabled
+    with mode = "opt-in" and the page loads analytics (only in production).
+    Otherwise an empty slice, and the analytics scripts load as before.
+    Each service is a dict:
+      - id: its key in params.analytics, part of the stored choice.
+      - name: shown to the reader.
+      - privacy: the URL of its privacy policy, if another company runs it.
+      - cookies: the cookies that it sets on the site, if any.
+      - unit, value: the longest time that they are kept, such as "year" 2.
 */ -}}
 {{- $services := slice -}}
 {{- $consent := .Site.Params.cookieconsent | default dict -}}
@@ -11,20 +16,27 @@
     {{- $analytics := .Scratch.Get "analytics" | default dict -}}
     {{- with $analytics.google.id | default site.Config.Services.GoogleAnalytics.ID -}}
         {{- if not (strings.HasPrefix (lower .) "ua-") -}}
-            {{- $services = $services | append "Google Analytics" -}}
+            {{- /* https://support.google.com/analytics/answer/11397207 */ -}}
+            {{- $services = $services | append (dict "id" "google" "name" "Google Analytics" "privacy" "https://policies.google.com/privacy" "cookies" "_ga, _ga_*" "unit" "year" "value" 2) -}}
         {{- end -}}
     {{- end -}}
-    {{- with $analytics.fathom.id -}}
-        {{- $services = $services | append "Fathom Analytics" -}}
+    {{- with $analytics.fathom -}}
+        {{- if and .id .server -}}
+            {{- /* The self-hosted version keeps a cookie until midnight. */ -}}
+            {{- $services = $services | append (dict "id" "fathom" "name" "Fathom Analytics" "cookies" "_fathom" "unit" "day" "value" 1) -}}
+        {{- else if .id -}}
+            {{- $services = $services | append (dict "id" "fathom" "name" "Fathom Analytics" "privacy" "https://usefathom.com/privacy") -}}
+        {{- end -}}
     {{- end -}}
     {{- with $analytics.plausible.dataDomain -}}
-        {{- $services = $services | append "Plausible Analytics" -}}
+        {{- $services = $services | append (dict "id" "plausible" "name" "Plausible Analytics" "privacy" "https://plausible.io/privacy") -}}
     {{- end -}}
     {{- with $analytics.yandexMetrica.id -}}
-        {{- $services = $services | append "Yandex Metrica" -}}
+        {{- /* https://yandex.com/support/metrica/en/general/cookie-usage */ -}}
+        {{- $services = $services | append (dict "id" "yandexMetrica" "name" "Yandex Metrica" "privacy" "https://yandex.com/legal/confidential/en/" "cookies" "_ym_*" "unit" "year" "value" 1) -}}
     {{- end -}}
     {{- with $analytics.goatCounter.code -}}
-        {{- $services = $services | append "GoatCounter" -}}
+        {{- $services = $services | append (dict "id" "goatCounter" "name" "GoatCounter" "privacy" "https://www.goatcounter.com/help/privacy") -}}
     {{- end -}}
 {{- end -}}
 {{- return $services -}}

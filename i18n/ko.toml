@@ -167,6 +167,24 @@ other = "거부"
 [cookieconsentSettings]
 other = "쿠키 설정"
 
+[cookieconsentTitle]
+other = "방문 통계"
+
+[cookieconsentDetails]
+other = "서비스 및 쿠키"
+
+[cookieconsentPrivacy]
+other = "개인정보처리방침"
+
+[cookieconsentNoCookies]
+other = "쿠키 없음"
+
+[cookieconsentAllowed]
+other = "현재 방문 통계가 허용되어 있습니다"
+
+[cookieconsentDenied]
+other = "현재 방문 통계가 꺼져 있습니다"
+
 [imageViewer]
 other = "이미지 뷰어"
 

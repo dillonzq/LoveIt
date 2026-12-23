@@ -167,6 +167,24 @@ other = "Reddet"
 [cookieconsentSettings]
 other = "Çerez ayarları"
 
+[cookieconsentTitle]
+other = "Ziyaret istatistikleri"
+
+[cookieconsentDetails]
+other = "Hizmetler ve çerezler"
+
+[cookieconsentPrivacy]
+other = "Gizlilik politikası"
+
+[cookieconsentNoCookies]
+other = "Çerez yok"
+
+[cookieconsentAllowed]
+other = "İstatistiklere şu anda izin veriliyor"
+
+[cookieconsentDenied]
+other = "İstatistikler şu anda kapalı"
+
 [imageViewer]
 other = "Resim görüntüleyici"
 

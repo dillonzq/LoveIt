@@ -167,6 +167,24 @@ other = "拒绝"
 [cookieconsentSettings]
 other = "Cookie 设置"
 
+[cookieconsentTitle]
+other = "访问统计"
+
+[cookieconsentDetails]
+other = "使用的服务和 Cookies"
+
+[cookieconsentPrivacy]
+other = "隐私政策"
+
+[cookieconsentNoCookies]
+other = "不使用 Cookies"
+
+[cookieconsentAllowed]
+other = "当前已允许统计"
+
+[cookieconsentDenied]
+other = "当前未允许统计"
+
 [imageViewer]
 other = "图片查看器"
 

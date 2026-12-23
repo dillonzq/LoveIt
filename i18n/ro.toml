@@ -167,6 +167,24 @@ other = "Refuză"
 [cookieconsentSettings]
 other = "Setări cookie"
 
+[cookieconsentTitle]
+other = "Statistici de vizitare"
+
+[cookieconsentDetails]
+other = "Servicii și cookie-uri"
+
+[cookieconsentPrivacy]
+other = "Politica de confidențialitate"
+
+[cookieconsentNoCookies]
+other = "Fără cookie-uri"
+
+[cookieconsentAllowed]
+other = "Statisticile sunt permise în prezent"
+
+[cookieconsentDenied]
+other = "Statisticile sunt dezactivate în prezent"
+
 [imageViewer]
 other = "Vizualizator de imagini"
 

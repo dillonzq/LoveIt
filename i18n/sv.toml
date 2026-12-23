@@ -167,6 +167,24 @@ other = "Neka"
 [cookieconsentSettings]
 other = "Cookie-inställningar"
 
+[cookieconsentTitle]
+other = "Besöksstatistik"
+
+[cookieconsentDetails]
+other = "Tjänster och cookies"
+
+[cookieconsentPrivacy]
+other = "Integritetspolicy"
+
+[cookieconsentNoCookies]
+other = "Inga cookies"
+
+[cookieconsentAllowed]
+other = "Statistik är tillåten just nu"
+
+[cookieconsentDenied]
+other = "Statistik är avstängd just nu"
+
 [imageViewer]
 other = "Bildvisare"
 

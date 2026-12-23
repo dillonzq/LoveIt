@@ -9,7 +9,7 @@
         {{- $respectDoNotTrack := $analytics.google.respectDoNotTrack | default site.Config.Privacy.GoogleAnalytics.RespectDoNotTrack -}}
         {{- /* In the opt-in mode of params.cookieconsent, these scripts run once the reader allows analytics */ -}}
         {{- /* (plugin/consent.html): Consent Mode v2 in basic mode, with analytics only, no ad features. */ -}}
-        {{- $optIn := in (partial "function/consent.html" $) "Google Analytics" -}}
+        {{- $optIn := partial "function/consent.html" $ -}}
         <script>
             var doNotTrack = false;
             if ({{ $respectDoNotTrack }}) {

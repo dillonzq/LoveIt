@@ -167,6 +167,24 @@ other = "Відхилити"
 [cookieconsentSettings]
 other = "Налаштування cookie"
 
+[cookieconsentTitle]
+other = "Статистика відвідувань"
+
+[cookieconsentDetails]
+other = "Сервіси та файли cookie"
+
+[cookieconsentPrivacy]
+other = "Політика конфіденційності"
+
+[cookieconsentNoCookies]
+other = "Без файлів cookie"
+
+[cookieconsentAllowed]
+other = "Статистику зараз дозволено"
+
+[cookieconsentDenied]
+other = "Статистику зараз вимкнено"
+
 [imageViewer]
 other = "Перегляд зображень"
 

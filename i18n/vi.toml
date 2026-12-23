@@ -167,6 +167,24 @@ other = "Từ chối"
 [cookieconsentSettings]
 other = "Cài đặt cookie"
 
+[cookieconsentTitle]
+other = "Thống kê lượt truy cập"
+
+[cookieconsentDetails]
+other = "Dịch vụ và cookie"
+
+[cookieconsentPrivacy]
+other = "Chính sách quyền riêng tư"
+
+[cookieconsentNoCookies]
+other = "Không có cookie"
+
+[cookieconsentAllowed]
+other = "Hiện đang cho phép thống kê"
+
+[cookieconsentDenied]
+other = "Hiện đang tắt thống kê"
+
 [imageViewer]
 other = "Trình xem ảnh"
 

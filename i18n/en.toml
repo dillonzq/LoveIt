@@ -166,6 +166,24 @@ other = "Deny"
 [cookieconsentSettings]
 other = "Cookie settings"
 
+[cookieconsentTitle]
+other = "Visit statistics"
+
+[cookieconsentDetails]
+other = "Services and cookies"
+
+[cookieconsentPrivacy]
+other = "Privacy policy"
+
+[cookieconsentNoCookies]
+other = "No cookies"
+
+[cookieconsentAllowed]
+other = "Statistics are currently allowed"
+
+[cookieconsentDenied]
+other = "Statistics are currently off"
+
 [imageViewer]
 other = "Image viewer"
 

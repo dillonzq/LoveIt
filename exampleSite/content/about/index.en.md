@@ -120,7 +120,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(fab fa-css3): **Custom style** shortcode
 * :(fab fa-js-square): **Custom script** shortcode
 * :(fas fa-i-cursor): **Animated typing** shortcode
-* :(fas fa-cookie-bite): **Cookie consent banner** supported by [cookieconsent](https://github.com/osano/cookieconsent)
+* :(fas fa-cookie-bite): **Cookie consent** dialog that can keep analytics off until the reader allows them
 * :(far fa-user-circle): **Person** shortcode
 * ...
 
@@ -153,7 +153,6 @@ We also thank the authors of the following projects used in LoveIt:
 * [Waline](https://waline.js.org/)
 * [Twikoo](https://twikoo.js.org/)
 * [DOMPurify](https://github.com/cure53/DOMPurify)
-* [cookieconsent](https://github.com/osano/cookieconsent)
 
 ## Author
 

@@ -167,6 +167,24 @@ other = "Ablehnen"
 [cookieconsentSettings]
 other = "Cookie-Einstellungen"
 
+[cookieconsentTitle]
+other = "Besuchsstatistik"
+
+[cookieconsentDetails]
+other = "Dienste und Cookies"
+
+[cookieconsentPrivacy]
+other = "Datenschutzerklärung"
+
+[cookieconsentNoCookies]
+other = "Keine Cookies"
+
+[cookieconsentAllowed]
+other = "Statistik ist derzeit erlaubt"
+
+[cookieconsentDenied]
+other = "Statistik ist derzeit deaktiviert"
+
 [imageViewer]
 other = "Bildbetrachter"
 

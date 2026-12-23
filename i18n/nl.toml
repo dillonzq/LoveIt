@@ -168,6 +168,24 @@ other = "Weigeren"
 [cookieconsentSettings]
 other = "Cookie-instellingen"
 
+[cookieconsentTitle]
+other = "Bezoekstatistieken"
+
+[cookieconsentDetails]
+other = "Diensten en cookies"
+
+[cookieconsentPrivacy]
+other = "Privacybeleid"
+
+[cookieconsentNoCookies]
+other = "Geen cookies"
+
+[cookieconsentAllowed]
+other = "Statistieken zijn nu toegestaan"
+
+[cookieconsentDenied]
+other = "Statistieken staan nu uit"
+
 [imageViewer]
 other = "Afbeeldingsweergave"
 

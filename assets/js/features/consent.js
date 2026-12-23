@@ -1,25 +1,41 @@
-// Cookie Consent. In the "notice" mode, the Cookie Consent library (a classic script) shows a
-// notice. In the "opt-in" mode, the theme shows its own banner (layouts/_partials/plugin/consent.html)
-// and runs the analytics scripts of its template only once the reader allows them.
+// Cookie consent: the dialog of layouts/_partials/plugin/consent.html. In the "notice" mode, it
+// only tells the reader about cookies. In the "opt-in" mode, it asks for the consent, and the
+// analytics scripts run from their template only once the reader allows them.
 const storageKey = 'loveit-consent';
 
-// The cookies that Google Analytics and Yandex Metrica set on the site.
-const analyticsCookie = /^_(ga|gid|gat|ym)/;
+// The cookies that Google Analytics, Yandex Metrica and a self-hosted Fathom set on the site.
+const analyticsCookie = /^_(ga|gid|gat|ga_.*|gat_.*|ym_.*|fathom)$/;
 
-// The choice and when it was made, as "granted 1734567890123". A choice older than `expires` days
-// (0: never) counts as none, and the banner asks again.
-const readChoice = expires => {
+// The cookie of the Cookie Consent library that earlier versions used for the notice.
+const legacyCookie = /^cookieconsent_status$/;
+
+// The choice, when it was made and for which services: "granted 1734567890123 google,plausible".
+// A choice older than `expires` days (0: never) counts as none, and so does a consent that does
+// not cover a service the site added later.
+const readChoice = ({ expires, services }) => {
     let value;
     try {
         value = localStorage.getItem(storageKey);
     } catch {
         return null;
     }
-    const [choice, time] = (value || '').split(' ');
-    if (choice !== 'granted' && choice !== 'denied') return null;
+    const [choice, time, covered = ''] = (value || '').split(' ');
+    if (!(services ? ['granted', 'denied'] : ['dismissed']).includes(choice)) return null;
     if (expires > 0 && !(Date.now() - Number(time) < expires * 86400000)) return null;
+    if (choice === 'granted' && !services.every(service => covered.split(',').includes(service))) return null;
     return choice;
 };
+
+const storeChoice = (choice, { services = [] }) => {
+    try {
+        localStorage.setItem(storageKey, `${choice} ${Date.now()} ${services.join(',')}`);
+    } catch {
+        // The choice holds for this page. An earlier consent must not outlive it.
+        try { localStorage.removeItem(storageKey); } catch {}
+    }
+};
+
+const cookieNames = test => document.cookie.split(';').map(cookie => cookie.split('=')[0].trim()).filter(name => test.test(name));
 
 // A cookie may be set for the host or any of its parent domains, such as .example.co.uk for
 // blog.example.co.uk: try them all (the browser ignores a public suffix).
@@ -30,19 +46,38 @@ const deleteCookies = test => {
         const domain = labels.slice(i).join('.');
         domains.push(domain, `.${domain}`);
     }
-    for (const cookie of document.cookie.split(';')) {
-        const name = cookie.split('=')[0].trim();
-        if (!test(name)) continue;
+    for (const name of cookieNames(test)) {
         for (const domain of domains) {
             document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ''}`;
         }
     }
 };
 
-function optIn(expires) {
-    const banner = document.getElementById('consent');
+// Opens the dialog beside the page. Setting the attribute instead of calling show() leaves the
+// focus where it is; after the skip link, the keyboard reaches the dialog first.
+const showBeside = dialog => {
+    document.querySelector('.skip-link')?.after(dialog);
+    for (const button of dialog.querySelectorAll('[aria-pressed]')) button.removeAttribute('aria-pressed');
+    dialog.open = true;
+};
+
+const onChoice = (dialog, choose) => dialog.addEventListener('click', event => {
+    const choice = event.target.closest('[data-consent]')?.dataset.consent;
+    if (choice) choose(choice);
+});
+
+function notice(dialog, config) {
+    if (readChoice(config) === 'dismissed' || cookieNames(legacyCookie).length) return;
+    onChoice(dialog, choice => {
+        storeChoice(choice, config);
+        dialog.close();
+    });
+    showBeside(dialog);
+}
+
+function optIn(dialog, config) {
     const template = document.getElementById('consent-scripts');
-    if (!banner || !template) return;
+    if (!template) return;
     let loaded = false;
 
     // A script of a template does not run, and neither does a copy of it: each one is made anew,
@@ -58,71 +93,100 @@ function optIn(expires) {
         }
     };
 
-    const choose = value => {
-        try {
-            localStorage.setItem(storageKey, `${value} ${Date.now()}`);
-        } catch {
-            // Without storage, the choice holds for this page.
+    // Scripts that run already cannot be stopped: the page loads again without them. Until then,
+    // Google Analytics must not send a last hit or write its cookies again.
+    const unload = () => {
+        for (const entry of window.dataLayer || []) {
+            if (entry[0] === 'config') window[`ga-disable-${entry[1]}`] = true;
         }
-        banner.hidden = true;
-        if (value === 'granted') {
-            load();
-            return;
-        }
-        deleteCookies(name => analyticsCookie.test(name));
-        // Scripts that run already cannot be stopped: the page loads again without them.
-        if (loaded) location.reload();
+        location.reload();
     };
 
-    const show = () => {
-        banner.hidden = false;
-        banner.querySelector('button').focus();
-    };
-
-    banner.addEventListener('click', event => {
-        const value = event.target.closest('[data-consent]')?.dataset.consent;
-        if (value) choose(value);
-    });
-
-    // Any link to "#cookie-settings", such as the one in the footer, opens the banner again.
-    document.addEventListener('click', event => {
-        if (!event.target.closest?.('a[href$="#cookie-settings"]')) return;
-        event.preventDefault();
-        show();
-    });
-
-    // A choice made in another tab: a tab that runs the scripts loads again without them.
-    window.addEventListener('storage', event => {
-        if (event.key !== storageKey && event.key !== null) return;
-        const choice = readChoice(expires);
+    const apply = choice => {
         if (choice === 'granted') {
-            banner.hidden = true;
             load();
-        } else if (loaded) {
-            location.reload();
         } else {
-            // Denied: nothing to ask anymore. Cleared: ask again.
-            banner.hidden = choice === 'denied';
+            if (choice === 'denied') deleteCookies(analyticsCookie);
+            if (loaded) unload();
         }
+    };
+
+    const close = () => { if (dialog.open) dialog.close(); };
+
+    // The reader opens the dialog to see or change the choice: a modal one, which Esc, the close
+    // button and a click beside it close without a change.
+    const showSettings = () => {
+        close();
+        // What runs on this page counts, also when the browser could not store the choice.
+        const choice = loaded ? 'granted' : readChoice(config);
+        dialog.dataset.choice = choice || '';
+        for (const button of dialog.querySelectorAll('[data-consent]')) {
+            button.setAttribute('aria-pressed', String(button.dataset.consent === choice));
+        }
+        dialog.showModal();
+        dialog.querySelector('[data-consent]').focus();
+    };
+
+    onChoice(dialog, choice => {
+        storeChoice(choice, config);
+        dialog.close();
+        apply(choice);
     });
+    // A press on the backdrop lands on the dialog itself, but so does one on its own scrollbar.
+    let pressedBackdrop = false;
+    dialog.addEventListener('pointerdown', ({ target, clientX: x, clientY: y }) => {
+        const box = dialog.getBoundingClientRect();
+        pressedBackdrop = target === dialog && (x < box.left || x > box.right || y < box.top || y > box.bottom);
+    });
+    dialog.addEventListener('click', event => {
+        if ((pressedBackdrop && event.target === dialog) || event.target.closest('.consent-close')) dialog.close();
+    });
+
+    // How long the cookies are kept, such as "2 years".
+    let locale = document.documentElement.lang.replace(/_/g, '-') || undefined;
+    try { new Intl.NumberFormat(locale); } catch { locale = undefined; }
+    for (const span of dialog.querySelectorAll('[data-unit]')) {
+        span.textContent = new Intl.NumberFormat(locale, { style: 'unit', unit: span.dataset.unit, unitDisplay: 'long' }).format(span.dataset.value);
+    }
+
+    // Any link to "#cookie-settings", such as the one in the footer, opens the dialog.
+    document.addEventListener('click', event => {
+        const link = event.target.closest?.('a[href$="#cookie-settings"]');
+        if (link?.origin !== location.origin || link.target === '_blank') return;
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        showSettings();
+    });
+
+    // A choice made in another tab, also while this page waited in the back/forward cache.
+    const follow = () => {
+        const choice = readChoice(config);
+        if (choice) close();
+        apply(choice);
+        // Cleared: ask again. A page with analytics does so once it has loaded again.
+        if (!choice && !loaded && !dialog.open) showBeside(dialog);
+    };
+    window.addEventListener('storage', event => { if (event.key === storageKey || event.key === null) follow(); });
+    window.addEventListener('pageshow', event => { if (event.persisted) follow(); });
 
     // The choice of the notice mode means nothing here.
-    deleteCookies(name => name === 'cookieconsent_status');
+    deleteCookies(legacyCookie);
 
-    const choice = readChoice(expires);
-    if (choice === 'granted') load();
+    const choice = readChoice(config);
+    apply(choice);
     if (location.hash === '#cookie-settings') {
-        show();
-    } else if (choice !== 'granted' && choice !== 'denied') {
-        banner.hidden = false;
+        // Without the hash, the dialog does not open again when the page reloads.
+        history.replaceState(history.state, '', location.pathname + location.search);
+        showSettings();
+    } else if (!choice) {
+        showBeside(dialog);
     }
 }
 
 export default function initConsent(theme) {
     const config = theme.config.cookieconsent;
-    if (config.mode === 'opt-in') {
-        optIn(config.expires);
-    } else {
-        cookieconsent.initialise(config);
-    }
+    const dialog = document.getElementById('consent');
+    if (!dialog) return;
+    if (config.services) optIn(dialog, config);
+    else notice(dialog, config);
 }

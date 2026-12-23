@@ -166,6 +166,24 @@ other = "拒否する"
 [cookieconsentSettings]
 other = "Cookie 設定"
 
+[cookieconsentTitle]
+other = "アクセス統計"
+
+[cookieconsentDetails]
+other = "サービスと Cookie"
+
+[cookieconsentPrivacy]
+other = "プライバシーポリシー"
+
+[cookieconsentNoCookies]
+other = "Cookie なし"
+
+[cookieconsentAllowed]
+other = "現在、アクセス統計は許可されています"
+
+[cookieconsentDenied]
+other = "現在、アクセス統計はオフです"
+
 [imageViewer]
 other = "画像ビューアー"
 

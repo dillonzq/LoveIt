@@ -167,6 +167,24 @@ other = "ปฏิเสธ"
 [cookieconsentSettings]
 other = "การตั้งค่าคุกกี้"
 
+[cookieconsentTitle]
+other = "สถิติการเข้าชม"
+
+[cookieconsentDetails]
+other = "บริการและคุกกี้"
+
+[cookieconsentPrivacy]
+other = "นโยบายความเป็นส่วนตัว"
+
+[cookieconsentNoCookies]
+other = "ไม่ใช้คุกกี้"
+
+[cookieconsentAllowed]
+other = "ขณะนี้อนุญาตให้เก็บสถิติ"
+
+[cookieconsentDenied]
+other = "ขณะนี้ปิดการเก็บสถิติ"
+
 [imageViewer]
 other = "ตัวดูรูปภาพ"
 

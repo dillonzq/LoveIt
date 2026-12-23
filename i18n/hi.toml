@@ -167,6 +167,24 @@ other = "अस्वीकार करें"
 [cookieconsentSettings]
 other = "कुकी सेटिंग्स"
 
+[cookieconsentTitle]
+other = "विज़िट के आँकड़े"
+
+[cookieconsentDetails]
+other = "सेवाएँ और कुकी"
+
+[cookieconsentPrivacy]
+other = "गोपनीयता नीति"
+
+[cookieconsentNoCookies]
+other = "कोई कुकी नहीं"
+
+[cookieconsentAllowed]
+other = "आँकड़ों की अभी अनुमति है"
+
+[cookieconsentDenied]
+other = "आँकड़े अभी बंद हैं"
+
 [imageViewer]
 other = "छवि दर्शक"
 

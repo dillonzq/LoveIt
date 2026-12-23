@@ -167,6 +167,24 @@ other = "Recusar"
 [cookieconsentSettings]
 other = "Configurações de cookies"
 
+[cookieconsentTitle]
+other = "Estatísticas de visitas"
+
+[cookieconsentDetails]
+other = "Serviços e cookies"
+
+[cookieconsentPrivacy]
+other = "Política de privacidade"
+
+[cookieconsentNoCookies]
+other = "Sem cookies"
+
+[cookieconsentAllowed]
+other = "As estatísticas estão permitidas"
+
+[cookieconsentDenied]
+other = "As estatísticas estão desativadas"
+
 [imageViewer]
 other = "Visualizador de imagens"
 

@@ -167,6 +167,24 @@ other = "Rebutjar"
 [cookieconsentSettings]
 other = "Configuració de galetes"
 
+[cookieconsentTitle]
+other = "Estadístiques de visites"
+
+[cookieconsentDetails]
+other = "Serveis i galetes"
+
+[cookieconsentPrivacy]
+other = "Política de privadesa"
+
+[cookieconsentNoCookies]
+other = "Sense galetes"
+
+[cookieconsentAllowed]
+other = "Ara les estadístiques estan permeses"
+
+[cookieconsentDenied]
+other = "Ara les estadístiques estan desactivades"
+
 [imageViewer]
 other = "Visor d'imatges"
 

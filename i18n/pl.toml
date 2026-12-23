@@ -254,6 +254,24 @@ other = "Odrzuć"
 [cookieconsentSettings]
 other = "Ustawienia plików cookie"
 
+[cookieconsentTitle]
+other = "Statystyki odwiedzin"
+
+[cookieconsentDetails]
+other = "Usługi i pliki cookie"
+
+[cookieconsentPrivacy]
+other = "Polityka prywatności"
+
+[cookieconsentNoCookies]
+other = "Bez plików cookie"
+
+[cookieconsentAllowed]
+other = "Statystyki są obecnie dozwolone"
+
+[cookieconsentDenied]
+other = "Statystyki są obecnie wyłączone"
+
 # === posts/single.html ===
 
 # === 404.html ===

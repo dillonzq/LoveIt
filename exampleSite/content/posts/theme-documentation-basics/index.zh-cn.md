@@ -906,19 +906,22 @@ enableEmoji = true
   # {{< version 0.2.7 >}} Cookie 许可配置
   [params.cookieconsent]
     enable = false
-    # {{< version 0.4.5 >}} "notice" 或 "opt-in", 参见 [Cookie 许可](#cookie-consent)
+    # {{< version 0.4.5 >}} "notice" 或 "opt-in", 参见 {{< link "#cookie-consent" "Cookie 许可" >}}
     mode = "notice"
-    # {{< version 0.4.5 >}} opt-in 模式: 多少天后横幅再次询问, 0 表示永不
+    # {{< version 0.4.5 >}} 多少天后弹窗再次出现, 0 表示永不
     expires = 365
-    # 用于 Cookie 许可横幅的文本字符串
+    # 弹窗的文本, 默认文本已翻译
     [params.cookieconsent.content]
+      # 对于 "opt-in", 请像默认文本一样写成问题并列出服务名称
       message = ""
-      dismiss = ""
+      # {{< version 0.4.5 changed >}} 文本后的链接文字及其 URL (例如隐私页面), 未设置 URL 时不显示
       link = ""
-      # {{< version 0.4.5 >}} opt-in 模式: 两个按钮的文本, 以及链接的 URL (例如隐私页面)
+      href = ""
+      # "notice" 的按钮
+      dismiss = ""
+      # {{< version 0.4.5 >}} "opt-in" 的按钮
       allow = ""
       deny = ""
-      href = ""
 
   # {{< version 0.4.3 changed >}} 第三方库文件的 CDN 设置
   [params.cdn]
@@ -1190,29 +1193,29 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 {{< admonition tip "在统计脚本加载前征求同意" >}}
 {{< version 0.4.5 >}}
 
-默认情况下 (`mode = "notice"`), Cookie 许可横幅只提示读者网站使用 Cookies, 统计脚本会立即加载.
-使用 `mode = "opt-in"` 时, `[params.analytics]` 下的统计脚本在读者点击 "允许" 之前都不会运行:
+默认情况下 (`mode = "notice"`), 小弹窗只提示读者网站使用 Cookies, 统计脚本会立即加载.
+使用 `mode = "opt-in"` 时, 在读者点击 "允许" 之前, `[params.analytics]` 下的统计脚本都不会运行:
 
 ```toml
 [params.cookieconsent]
   enable = true
   mode = "opt-in"
   [params.cookieconsent.content]
-    # 默认文本会列出服务名称, 例如 "本网站可以使用 Google Analytics 统计访问量吗? ..."
+    # 自定义文本也应写成问题: 默认文本会列出服务名称, 例如 "本网站可以使用 Google Analytics 统计访问量吗? ..."
     message = ""
     # 文本后的链接, 设置 href 后显示
     href = "/privacy/"
 ```
 
-横幅有两个外观相同的按钮 "拒绝" 和 "允许", 只在加载统计脚本的页面 (production 环境) 显示.
-页面把统计脚本放在浏览器不会执行的 `<template>` 中, 读者点击 "允许" 后由主题执行.
-Google Analytics 随后以 [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) 启动, 只用于统计: 广告存储, 广告用户数据和广告个性化保持拒绝.
-选择保存在浏览器的 `localStorage` 中, 横幅会在 `expires` 天后再次询问 (默认 365, 0 表示永不).
-页脚的 "Cookie 设置" 链接以及其他指向 `#cookie-settings` 的链接可以再次打开横幅.
-不使用主题的页脚 (`params.footer.enable = false`) 时, 请在页面中添加这样的链接: 构建时会给出警告.
-在一个标签页中做出的选择对所有打开的标签页生效.
-"拒绝" 会删除 Google Analytics 和 Yandex Metrica 的 Cookies, 如果脚本已经在运行, 页面会重新加载.
-请在隐私页面中说明这些服务, 它们收集的数据以及数据的去向: 主题无法知道这些.
+* 弹窗只在加载统计脚本的页面 (production 环境) 显示. "拒绝" 和 "允许" 按钮外观相同, 弹窗还会列出每个服务的 Cookies, 保存时长和隐私政策.
+* 在此之前, 统计脚本放在浏览器不会执行的 `<template>` 中.
+* Google Analytics 以 [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) 启动, 只用于统计: 广告存储, 广告用户数据和广告个性化保持拒绝.
+* 页脚的 "Cookie 设置" 链接以及其他指向 `#cookie-settings` 的链接会再次打开弹窗, 供读者更改选择. 不使用主题的页脚 (`params.footer.enable = false`) 时, 请在页面中添加这样的链接: 构建时会给出警告.
+* "拒绝" 会删除统计 Cookies, 如果脚本已经在运行, 页面会重新加载. 选择对所有打开的标签页生效.
+* 选择保存在浏览器的 `localStorage` 中. `expires` 天后, 或者你添加了其他统计服务时, 弹窗会再次询问.
+
+请在隐私页面中说明这些服务收集的数据以及数据的去向: 主题无法知道这些.
+弹窗不涉及评论, 嵌入的视频, 地图和你自己的脚本.
 {{< /admonition >}}
 
 #### CDN 和社交链接 {#cdn-and-social}
@@ -1929,6 +1932,7 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `[params.page.share]` 表 (`enable` 和每个按钮的开关), 包括前置参数中的 `share` | 0.4.5 | 0.5.0 | 改为要按顺序显示的按钮列表: 在 `[params.page]` 中设置 `share = ["X", "Weibo"]`, 不显示按钮时设置 `share = []`. 在前置参数中使用 `share: [X, Weibo]` 这样的列表, 将 `share.enable: true` 改为 `share: true`, 将 `share.enable: false` 改为 `share: false`. |
 | `params.page.twemoji` | 0.4.5 | 0.5.0 | 删除该配置, 包括前置参数中的 (前置参数中的不会产生警告). 它已不起作用: 主题不再包含 Twemoji, emoji 使用读者系统的字体显示. Windows 没有国旗 emoji, 大多数浏览器会显示国家代码的字母. |
 | `params.page.lightgallery`, 前置参数中的 `lightgallery` | 0.4.5 | 0.5.0 | 改名为 `lightbox`. 图片改用 PhotoSwipe 打开, 不再使用 lightGallery, 也不再有缩略图条和下载按钮. 在你自己的模板中, 请将类名 `lightgallery` 改为 `lightbox-link`, 将 `contentAssets` 标记 `lightgallery` 改为 `lightbox`, 并去掉 `data-sub-html`, 将每个链接单独放在一个 `<figure>` 中, 标题写在其中的 `<figcaption>` 里. |
+| `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 0.5.0 | 删除该配置. 它已不起作用: 主题改用自带的弹窗, 使用主题的颜色, 不再使用 Cookie Consent 库. 可以在 `assets/css/_custom.scss` 中通过类名 `consent` 设置样式. `type = "opt-in"` 请改为 `mode = "opt-in"`, 参见 [Cookie 许可](#cookie-consent). |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | 删除该配置. 主题不再显示该链接: 这两个服务都已停止. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |
@@ -2001,7 +2005,7 @@ Hello, LoveIt!
 ```
 
 运行 `hugo`，在生成的文章 HTML 中搜索 `gtag/js?id=G-`，核对后面的 ID。
-使用 Cookie 许可的 [opt-in 模式](#cookie-consent) 时，在横幅中点击 "允许" 之前不会发送任何数据。
+使用 Cookie 许可的 [opt-in 模式](#cookie-consent) 时，在弹窗中点击 "允许" 之前不会发送任何数据。
 GA4 的流量数据在 Google Analytics 中查看。`params.analytics.enable` 另有用途，它在设置了 `params.analytics.goatCounter.code` 时控制文章底部的计数器。
 
 ### 分享图或 Bluesky 按钮缺失、PDF 打不开 {#sharing-and-files}

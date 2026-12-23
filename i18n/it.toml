@@ -167,6 +167,24 @@ other = "Rifiuta"
 [cookieconsentSettings]
 other = "Impostazioni cookie"
 
+[cookieconsentTitle]
+other = "Statistiche delle visite"
+
+[cookieconsentDetails]
+other = "Servizi e cookie"
+
+[cookieconsentPrivacy]
+other = "Informativa sulla privacy"
+
+[cookieconsentNoCookies]
+other = "Nessun cookie"
+
+[cookieconsentAllowed]
+other = "Le statistiche sono consentite"
+
+[cookieconsentDenied]
+other = "Le statistiche sono disattivate"
+
 [imageViewer]
 other = "Visualizzatore di immagini"
 

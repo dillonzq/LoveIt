@@ -18,12 +18,9 @@ This file starts at 0.4.0. Older releases are described on the
 ### Added
 
 - Cookie consent: `params.cookieconsent.mode = "opt-in"` runs the analytics
-  scripts only after the reader clicks "Allow" in the theme's own banner, with
-  Google Analytics in Consent Mode v2 (analytics only). The choice can be
-  changed with the "Cookie settings" link in the footer, expires after
-  `params.cookieconsent.expires` days (365 by default), and "Deny" deletes the
-  analytics cookies. The default mode `notice` is unchanged.
-
+  scripts only after the reader allows them, with Google Analytics in Consent
+  Mode v2 (analytics only). A "Cookie settings" link in the footer changes the
+  choice, and `expires` sets how many days it lasts (365 by default).
 - An optional `llms-full.txt` (`llmsfull` output format of the home page) with
   the Markdown version of every page of `llms.txt`. Your shortcodes need a
   `<name>.llmsfull.txt` template to render as Markdown there.
@@ -133,6 +130,11 @@ This file starts at 0.4.0. Older releases are described on the
 - The Sass `$code-type-list` variable; language labels are now mapped in
   `layouts/_partials/function/code-lang.html`. Override that partial if you
   added custom labels in `assets/css/_override.scss`.
+- The Cookie Consent library, with its `cookieconsent*` CDN keys: the theme has
+  its own dialog, also for the default `notice` mode. The "Learn more" link now
+  shows only with `params.cookieconsent.content.href`. `palette`, `position`,
+  `theme` and `type` have no effect and warn until 0.5.0. Update your copies of
+  `_partials/assets.html`.
 - Sharer.js and its `sharerJS` CDN key. Share buttons are now links that open in
   a new tab and work without JavaScript: update your copies of
   `_partials/assets.html` and `_partials/plugin/share.html`.

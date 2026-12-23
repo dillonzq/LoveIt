@@ -909,19 +909,22 @@ enableEmoji = true
   # {{< version 0.2.7 >}} Cookie consent config
   [params.cookieconsent]
     enable = false
-    # {{< version 0.4.5 >}} "notice" or "opt-in", see [Cookie consent](#cookie-consent)
+    # {{< version 0.4.5 >}} "notice" or "opt-in", see {{< link "#cookie-consent" "Cookie consent" >}}
     mode = "notice"
-    # {{< version 0.4.5 >}} opt-in mode: days until the banner asks again, 0 for never
+    # {{< version 0.4.5 >}} days until the dialog opens again, 0 for never
     expires = 365
-    # text strings used for Cookie consent banner
+    # texts of the dialog, the default ones are translated
     [params.cookieconsent.content]
+      # for "opt-in", write a question that names the services, as the default one does
       message = ""
-      dismiss = ""
+      # {{< version 0.4.5 changed >}} the text of the link after the message, and its URL (such as the privacy page), without which it does not show
       link = ""
-      # {{< version 0.4.5 >}} opt-in mode: the two buttons, and the URL of the link (such as the privacy page)
+      href = ""
+      # the button of "notice"
+      dismiss = ""
+      # {{< version 0.4.5 >}} the buttons of "opt-in"
       allow = ""
       deny = ""
-      href = ""
 
   # {{< version 0.4.3 changed >}} CDN config for third-party library files
   [params.cdn]
@@ -1195,7 +1198,7 @@ A URL that is not the http(s) URL of a server (with no user, query or fragment) 
 {{< admonition tip "Ask before analytics load" >}}
 {{< version 0.4.5 >}}
 
-By default (`mode = "notice"`), the cookie consent banner only tells the reader that the site uses cookies, and the analytics scripts load at once.
+By default (`mode = "notice"`), a small dialog only tells the reader that the site uses cookies, and the analytics scripts load at once.
 With `mode = "opt-in"`, no analytics script under `[params.analytics]` runs before the reader clicks "Allow":
 
 ```toml
@@ -1203,21 +1206,21 @@ With `mode = "opt-in"`, no analytics script under `[params.analytics]` runs befo
   enable = true
   mode = "opt-in"
   [params.cookieconsent.content]
-    # the default text names the services, such as "May this site use Google Analytics to count visits? ..."
+    # your own text must be a question too: the default one names the services, such as "May this site use Google Analytics to count visits? ..."
     message = ""
     # the link after the text, shown when href is set
     href = "/privacy/"
 ```
 
-The banner has two buttons that look the same, "Deny" and "Allow", and shows only on pages that load analytics (in production).
-The page renders the analytics scripts into a `<template>`, which the browser does not run, and the theme runs them after "Allow".
-Google Analytics then starts in [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) with analytics only: ad storage, ad user data and ad personalization stay denied.
-The choice is kept in the `localStorage` of the browser, and the banner asks again after `expires` days (365 by default, 0 for never).
-A "Cookie settings" link in the footer, and any other link to `#cookie-settings`, opens the banner again.
-Without the footer of the theme (`params.footer.enable = false`), add such a link to your pages: the build warns about it.
-A choice made in another tab applies to all open tabs.
-"Deny" deletes the cookies of Google Analytics and Yandex Metrica and reloads the page when the scripts were already running.
-Name the services, what they collect and where the data goes in your privacy page: the theme cannot know that.
+* The dialog shows only on pages that load analytics (in production). Its buttons "Deny" and "Allow" look the same, and it lists each service with its cookies, how long they are kept, and its privacy policy.
+* Until then, the analytics scripts wait in a `<template>`, which the browser does not run.
+* Google Analytics starts in [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) with analytics only: ad storage, ad user data and ad personalization stay denied.
+* The "Cookie settings" link in the footer, and any other link to `#cookie-settings`, opens the dialog again to change the choice. Without the footer of the theme (`params.footer.enable = false`), add such a link to your pages: the build warns about it.
+* "Deny" deletes the analytics cookies, and reloads the page when the scripts were already running. A choice applies to all open tabs.
+* The choice is kept in the `localStorage` of the browser. The dialog asks again after `expires` days, or when you add another analytics service.
+
+Say in your privacy page what the services collect and where the data goes: the theme cannot know that.
+The dialog does not cover comments, embedded videos, maps or your own scripts.
 {{< /admonition >}}
 
 #### CDN and social links {#cdn-and-social}
@@ -1939,6 +1942,7 @@ and `params.page.share` only when it is a table, whatever its switches are set t
 | `[params.page.share]` table (`enable` and a switch per button), also as `share` in front matter | 0.4.5 | 0.5.0 | Replace it with a list of the buttons to show, in order: `share = ["X", "Weibo"]` in `[params.page]`, or `share = []` for none. In front matter, use a list such as `share: [X, Weibo]`, `share: true` instead of `share.enable: true`, or `share: false` instead of `share.enable: false`. |
 | `params.page.twemoji` | 0.4.5 | 0.5.0 | Remove it, also from front matter, where it does not warn. It has no effect: the theme no longer includes Twemoji, and emoji show in the font of the reader's system. Windows has no flag emoji: most browsers there show the letters of the country code instead. |
 | `params.page.lightgallery`, `lightgallery` in front matter | 0.4.5 | 0.5.0 | Rename it to `lightbox`. The images open in PhotoSwipe instead of lightGallery, without the thumbnail strip and the download button. In your own templates, rename the class `lightgallery` to `lightbox-link` and the `contentAssets` flag `lightgallery` to `lightbox`, and replace `data-sub-html` with a `<figure>` around each link, with the caption in its `<figcaption>`. |
+| `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 0.5.0 | Remove it. It has no effect: the theme has its own dialog instead of the Cookie Consent library, in the colors of the theme. Style it in `assets/css/_custom.scss` with the class `consent`. For `type = "opt-in"`, set `mode = "opt-in"` instead, see [Cookie consent](#cookie-consent). |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it. The theme no longer shows the link: both services shut down. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |
@@ -2013,7 +2017,7 @@ For Google Analytics 4 (GA4), use your measurement ID in `hugo.toml`:
 ```
 
 Run `hugo` and search the generated post HTML for `gtag/js?id=G-` followed by your ID.
-With the [opt-in mode](#cookie-consent) of the cookie consent, nothing is sent before you click "Allow" in the banner.
+With the [opt-in mode](#cookie-consent) of the cookie consent, nothing is sent before you click "Allow" in the dialog.
 GA4 reports traffic in Google Analytics. The separate `params.analytics.enable` switch controls the post footer counter when `params.analytics.goatCounter.code` is set.
 
 ### Missing share image, Bluesky button or PDF {#sharing-and-files}

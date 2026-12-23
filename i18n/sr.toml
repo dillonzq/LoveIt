@@ -167,6 +167,24 @@ other = "Одбиј"
 [cookieconsentSettings]
 other = "Подешавања колачића"
 
+[cookieconsentTitle]
+other = "Статистика посета"
+
+[cookieconsentDetails]
+other = "Услуге и колачићи"
+
+[cookieconsentPrivacy]
+other = "Политика приватности"
+
+[cookieconsentNoCookies]
+other = "Без колачића"
+
+[cookieconsentAllowed]
+other = "Статистика је тренутно дозвољена"
+
+[cookieconsentDenied]
+other = "Статистика је тренутно искључена"
+
 [imageViewer]
 other = "Преглед слика"
 

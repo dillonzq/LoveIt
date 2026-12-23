@@ -167,6 +167,24 @@ other = "الرفض"
 [cookieconsentSettings]
 other = "إعدادات ملفات تعريف الارتباط"
 
+[cookieconsentTitle]
+other = "إحصاءات الزيارات"
+
+[cookieconsentDetails]
+other = "الخدمات وملفات تعريف الارتباط"
+
+[cookieconsentPrivacy]
+other = "سياسة الخصوصية"
+
+[cookieconsentNoCookies]
+other = "بلا ملفات تعريف ارتباط"
+
+[cookieconsentAllowed]
+other = "إحصاءات الزيارات مسموح بها حاليًا"
+
+[cookieconsentDenied]
+other = "إحصاءات الزيارات متوقفة حاليًا"
+
 [imageViewer]
 other = "عارض الصور"
 

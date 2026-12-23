@@ -168,6 +168,24 @@ other = "প্রত্যাখ্যান করুন"
 [cookieconsentSettings]
 other = "কুকি সেটিংস"
 
+[cookieconsentTitle]
+other = "ভিজিটের পরিসংখ্যান"
+
+[cookieconsentDetails]
+other = "পরিষেবা ও কুকি"
+
+[cookieconsentPrivacy]
+other = "গোপনীয়তা নীতি"
+
+[cookieconsentNoCookies]
+other = "কুকি নেই"
+
+[cookieconsentAllowed]
+other = "ভিজিটের পরিসংখ্যান এখন অনুমোদিত"
+
+[cookieconsentDenied]
+other = "ভিজিটের পরিসংখ্যান এখন বন্ধ"
+
 [imageViewer]
 other = "ছবি প্রদর্শক"
 
