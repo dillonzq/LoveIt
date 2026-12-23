@@ -8,6 +8,8 @@ const LINKS = 'a.lightbox-link, a.lightgallery';
 // PhotoSwipe lays a slide out by the size of its image. The build writes it on the link for the
 // images Hugo can read; the browser finds out the others (remote, static/ and SVG images).
 const sizes = new WeakMap();
+// Links whose image failed to load: the next click tries them again.
+const broken = new Set();
 
 function knownSize(link) {
     if (!sizes.has(link)) {
@@ -39,6 +41,7 @@ function loadSize(link) {
         // Without a size, the error message takes the whole window.
         image.onerror = () => {
             sizes.set(link, { width: 0, height: 0 });
+            broken.add(link);
             resolve();
         };
         image.src = link.href;
@@ -73,7 +76,11 @@ export default function initLightbox({ config }) {
         const lightbox = new PhotoSwipeLightbox({
             gallery: '#content',
             children: LINKS,
-            pswpModule: () => import(coreURL),
+            // PhotoSwipe has canceled the click by now: without its core, open the image as the link does.
+            pswpModule: () => import(coreURL).catch(err => {
+                location.assign(document.querySelectorAll(`#content :is(${LINKS})`)[lightbox.options.index].href);
+                throw err;
+            }),
             // Opaque: the page would show through transparent images.
             bgOpacity: 1,
             // PhotoSwipe updates the zoom button only when the zoom level changes: a slide without
@@ -95,6 +102,14 @@ export default function initLightbox({ config }) {
         const refresh = (element, index) => {
             if (opened && knownSize(element) && pending.delete(element)) lightbox.pswp.refreshSlideContent(index);
         };
+        lightbox.addFilter('clickedIndex', index => {
+            broken.forEach(link => {
+                sizes.delete(link);
+                pending.delete(link);
+            });
+            broken.clear();
+            return index;
+        });
         lightbox.addFilter('itemData', (data, index) => {
             const { element } = data;
             const size = !pending.has(element) && knownSize(element);

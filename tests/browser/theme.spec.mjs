@@ -2145,6 +2145,26 @@ test('the lightbox opens linked images with their caption, zooms and gives the f
   expect(missing).toEqual([]);
 });
 
+test('the lightbox tries a failed image again, and without its core the image opens as a link', async ({ page }) => {
+  const link = page.locator('a.lightbox-link').last();
+  await page.route('**/android-chrome-192x192.png', route => route.abort());
+  await page.goto('/fuse/blog/gallery/', { waitUntil: 'networkidle' });
+  await link.press('Enter');
+  await expect(page.locator('.pswp__error-msg')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pswp')).toHaveCount(0);
+  await page.unrouteAll();
+  await link.press('Enter');
+  await expect(page.getByRole('button', { name: 'Zoom' })).toBeVisible();
+
+  await page.route('**/photoswipe.esm.min*.js', route => route.abort());
+  await page.goto('/fuse/blog/gallery/', { waitUntil: 'networkidle' });
+  const failed = page.waitForEvent('requestfailed', request => request.url().includes('/photoswipe.esm.min'));
+  await link.press('Enter');
+  await failed;
+  await expect(page).toHaveURL(/android-chrome-192x192\.png$/);
+});
+
 test('local images get their size, WebP srcset and native lazy loading; others are left alone', async ({ page }) => {
   const { encodesWebP, readsPngOrientation } = await hugoImageFeatures();
   await page.goto('/fuse/blog/image-processing/');

@@ -1890,7 +1890,7 @@ ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
 | `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | 删除该配置, 包括前置参数中的. 它已不起作用: 文章元信息不再显示 Waline 的评论数, 因为显示它需要在每次访问时加载 Waline. 评论区仍会显示评论数. |
 | `[params.page.share]` 表 (`enable` 和每个按钮的开关), 包括前置参数中的 `share` | 0.4.5 | 0.5.0 | 改为要按顺序显示的按钮列表: 在 `[params.page]` 中设置 `share = ["X", "Weibo"]`, 不显示按钮时设置 `share = []`. 在前置参数中使用 `share: [X, Weibo]` 这样的列表, 将 `share.enable: true` 改为 `share: true`, 将 `share.enable: false` 改为 `share: false`. |
 | `params.page.twemoji` | 0.4.5 | 0.5.0 | 删除该配置, 包括前置参数中的 (前置参数中的不会产生警告). 它已不起作用: 主题不再包含 Twemoji, emoji 使用读者系统的字体显示. Windows 没有国旗 emoji, 大多数浏览器会显示国家代码的字母. |
-| `params.page.lightgallery`, 前置参数中的 `lightgallery` | 0.4.5 | 0.5.0 | 改名为 `lightbox`. 图片改用 PhotoSwipe 打开, 不再使用 lightGallery, 也不再有缩略图条和下载按钮. 在你自己的模板中, 请将类名 `lightgallery` 改为 `lightbox-link`, 将 `contentAssets` 标记 `lightgallery` 改为 `lightbox`, 并用 `<figcaption>` 代替 `data-sub-html`. |
+| `params.page.lightgallery`, 前置参数中的 `lightgallery` | 0.4.5 | 0.5.0 | 改名为 `lightbox`. 图片改用 PhotoSwipe 打开, 不再使用 lightGallery, 也不再有缩略图条和下载按钮. 在你自己的模板中, 请将类名 `lightgallery` 改为 `lightbox-link`, 将 `contentAssets` 标记 `lightgallery` 改为 `lightbox`, 并用与链接在同一个 `<figure>` 中的 `<figcaption>` 代替 `data-sub-html`. |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | 删除该配置. 主题不再显示该链接: 这两个服务都已停止. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |
