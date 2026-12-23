@@ -165,6 +165,8 @@ export default function initSearch(theme) {
     const $anchorMobile = document.getElementById('search-toggle-mobile')?.parentElement;
     const place = () => {
         const mobile = isMobile();
+        // The menu is gone: the bar fades out where it is.
+        if (mobile && closing) return;
         const box = $dialog.getBoundingClientRect();
         const anchor = (mobile ? $anchorMobile : $anchorDesktop)?.getBoundingClientRect();
         // A control partly out of view (a static header scrolled away, a zoomed-in page)
@@ -200,11 +202,15 @@ export default function initSearch(theme) {
     // The header grows the desktop slot or slides the mobile search row up (see _header.scss).
     const setHeaderOpen = isOpen => {
         const $header = isMobile() ? $headerMobile : $headerDesktop;
+        if (!isOpen) {
+            // The menu goes at once, while its search row still fills the header (_header.scss).
+            theme.setMenuMobileOpen(false);
+            void $header.offsetHeight;
+        }
         $headerDesktop.classList.toggle('open', isOpen && $header === $headerDesktop);
         $headerMobile.classList.toggle('open', isOpen && $header === $headerMobile);
         if (isOpen) $header.classList.remove('is-hidden');
         document.body.classList.toggle('blur', isOpen);
-        if (!isOpen) theme.setMenuMobileOpen(false);
     };
     const open = $opener => {
         closing = undefined;
@@ -229,7 +235,8 @@ export default function initSearch(theme) {
     // The desktop bar shrinks back into the header before the dialog closes.
     const dismiss = () => {
         if (!$dialog.open || closing) return;
-        const animate = !isMobile() && $headerDesktop.classList.contains('open')
+        const mobile = isMobile();
+        const animate = (mobile ? $headerMobile : $headerDesktop).classList.contains('open')
             && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
         // Like the old field, the query goes at once: a pending search or Enter is dropped.
         resetSearch();
@@ -243,7 +250,7 @@ export default function initSearch(theme) {
         const done = () => {
             if (closing === token) $dialog.close();
         };
-        const shrinking = transitions($anchorDesktop);
+        const shrinking = transitions(mobile ? $dialog : $anchorDesktop);
         Promise.all(shrinking.map(animation => animation.finished)).then(done, done);
         closeTimer = setTimeout(done, shrinking.length ? 1000 : 300);
         follow();

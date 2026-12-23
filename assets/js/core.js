@@ -8,7 +8,6 @@ export default class Theme {
         this.data = this.config.data || {};
         this.isDark = document.body.getAttribute('theme') === 'dark';
         this.newScrollTop = getScrollTop();
-        this.oldScrollTop = this.newScrollTop;
         this.scrollEventSet = new Set();
         this.resizeEventSet = new Set();
         this.switchThemeEventSet = new Set();
@@ -25,7 +24,10 @@ export default class Theme {
         const $menuToggleMobile = document.getElementById('menu-toggle-mobile');
         $menuToggleMobile.classList.toggle('active', open);
         $menuToggleMobile.setAttribute('aria-expanded', String(open));
-        document.getElementById('menu-mobile').classList.toggle('active', open);
+        const $menuMobile = document.getElementById('menu-mobile');
+        $menuMobile.classList.toggle('active', open);
+        // The keyboard skips the links of a menu that is folding back.
+        $menuMobile.inert = !open;
     }
 
     initMenuMobile() {
@@ -87,7 +89,7 @@ export default class Theme {
             const $summary = event.target.closest?.('summary');
             const $details = $summary?.parentElement;
             // A link in the title is followed instead, and the browser folds the others of a named group at once.
-            if (event.defaultPrevented || event.target.closest?.('a, button, input, label, select, textarea') || !$details?.matches('.details, .content details')
+            if (event.defaultPrevented || event.target.closest?.('a, button, input, label, select, textarea') || !$details?.matches('.details, .content details, .consent-details')
                 || $details.name || prefersReducedMotion()) return;
             event.preventDefault();
             // A click during the animation turns it back from the current height.
@@ -116,26 +118,34 @@ export default class Theme {
         const $fixedButtons = document.getElementById('fixed-buttons');
         const ACCURACY = 20, MINIMUM = 100;
         let scrollFrame;
+        // How far the page scrolled since it last turned, without the bounce past its ends.
+        const position = () => Math.max(0, Math.min(this.newScrollTop, document.documentElement.scrollHeight - window.innerHeight));
+        let last = position(), turn = last, down = true;
         window.addEventListener('scroll', () => {
             if (scrollFrame) return;
             scrollFrame = requestAnimationFrame(() => {
                 scrollFrame = null;
                 this.newScrollTop = getScrollTop();
-                const scroll = this.newScrollTop - this.oldScrollTop;
+                const top = position();
+                if (top !== last && (top > last) !== down) {
+                    down = !down;
+                    turn = last;
+                }
+                last = top;
+                const scroll = top - turn;
                 const mobile = isMobile();
                 // The open search bar sits over the header.
                 if (!document.getElementById('search-dialog')?.open) forEach($headers, $header => {
-                    if (scroll > ACCURACY) $header.classList.add('is-hidden');
-                    else if (scroll < - ACCURACY) $header.classList.remove('is-hidden');
+                    if (scroll > ACCURACY && top > MINIMUM) $header.classList.add('is-hidden');
+                    else if (scroll < - ACCURACY || !top) $header.classList.remove('is-hidden');
                 });
-                if (this.newScrollTop > MINIMUM) {
+                if (top > MINIMUM) {
                     if (mobile && scroll > ACCURACY) $fixedButtons.classList.remove('is-visible');
                     else if (!mobile || scroll < - ACCURACY) $fixedButtons.classList.add('is-visible');
                 } else {
                     $fixedButtons.classList.remove('is-visible');
                 }
                 this.dispatch(this.scrollEventSet);
-                this.oldScrollTop = this.newScrollTop;
             });
         }, { passive: true });
     }

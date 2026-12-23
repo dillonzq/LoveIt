@@ -58,7 +58,7 @@ const read = file => {
 
 test('list pages show the front matter title, or else the translated name', () => {
   // The heading and the HTML title of a page, and the title and description of an RSS feed.
-  const html = file => [read(file).match(/<h2 class="?single-title[^>]*>([^<]*)</)[1], read(file).match(/<title>([^<]*)</)[1]];
+  const html = file => [read(file).match(/<h1 class="?single-title[^>]*>([^<]*)</)[1], read(file).match(/<title>([^<]*)</)[1]];
   const rss = file => [read(file).match(/<title>([^<]*)</)[1], read(file).match(/<description>([^<]*)</)[1]];
   assert.deepEqual(html('posts/index.html'), ['所有文章', '所有文章 - Site']);
   assert.deepEqual(html('notes/index.html'), ['所有notes', '所有notes - Site']);

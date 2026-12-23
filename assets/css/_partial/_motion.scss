@@ -6,7 +6,7 @@ header.is-hidden {
   opacity: 0;
   @include transform(translateY(-100%));
 
-  &:focus-within {
+  &:has(:focus-visible) {
     opacity: 1;
     @include transform(none);
   }
@@ -19,7 +19,7 @@ header.is-hidden {
   }
 
   .title-flip-in {
-    animation: title-flip-in 0.8s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+    animation: title-flip-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
   }
 }
 
