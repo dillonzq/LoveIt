@@ -33,7 +33,7 @@ test('code blocks hide line numbers by default, and a page or a block shows them
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   const classes = name => readFileSync(path.join(directory, 'public/posts', name, 'index.html'), 'utf8')
-    .match(/class="?(code-block[^">]*)/)[1].split(' ');
+    .match(/class="(details code-block[^"]*)/)[1].split(' ');
   assert.ok(!classes('default').includes('code-line-numbers'));
   assert.ok(classes('page-on').includes('code-line-numbers'));
   assert.ok(classes('block-on').includes('code-line-numbers'));

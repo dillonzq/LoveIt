@@ -1,78 +1,61 @@
 @use "sass:color";
 
 .admonition {
-  position: relative;
-  margin: 1rem 0;
-  padding: 0 .75rem;
-  border-left: .25rem solid;
-  overflow: auto;
+  border-inline-start: .25rem solid;
 
-  .admonition-title {
-    font-weight: bold;
-    margin: 0 -0.75rem;
-    padding: .25rem 1.8rem;
+  > .admonition-title {
+    padding-inline-start: 1.8rem;
   }
 
   .admonition-content {
-    padding: .5rem 0;
+    padding: .5rem .75rem;
+    overflow: auto;
   }
 
   .admonition-icon {
     font-size: 0.85rem;
     position: absolute;
     top: .6rem;
-    left: .4rem;
-  }
-
-  .details-icon {
-    position: absolute;
-    top: .6rem;
-    right: .3rem;
+    inset-inline-start: .4rem;
   }
 
   @each $type, $color, $background-color in $admonition-color-list {
     @if $type == "note" {
       background-color: $background-color;
-      border-left-color: $color;
+      border-inline-start-color: $color;
 
-      .admonition-title {
+      > .admonition-title {
         color: var(--admonition-#{$type}-title-color);
-        border-bottom-color: $background-color;
         background-color: color.adjust($background-color, $alpha: 0.15);
       }
 
-      &.open .admonition-title {
+      &[open] > .admonition-title {
         background-color: $background-color;
       }
 
-      .admonition-icon {
+      > .admonition-title > .admonition-icon {
         color: $color;
         vertical-align: -0.125em;
       }
     } @else {
       &.#{$type} {
         background-color: $background-color;
-        border-left-color: $color;
+        border-inline-start-color: $color;
 
-        .admonition-title {
+        > .admonition-title {
           color: var(--admonition-#{$type}-title-color);
-          border-bottom-color: $background-color;
           background-color: color.adjust($background-color, $alpha: 0.15);
         }
 
-        &.open .admonition-title {
+        &[open] > .admonition-title {
           background-color: $background-color;
         }
 
-        .admonition-icon {
+        > .admonition-title > .admonition-icon {
           color: $color;
           vertical-align: -0.125em;
         }
       }
     }
-  }
-
-  &:last-child {
-    margin-bottom: .75rem;
   }
 }

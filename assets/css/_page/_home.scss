@@ -156,7 +156,8 @@
       }
 
       // Code block toolbars belong on the post page, not inside a 3-line summary.
-      .code-header {
+      .code-header,
+      .code-tools {
         display: none;
       }
 
@@ -167,10 +168,13 @@
       .code-block {
         margin: .25rem 0;
 
+        // Without its header, a folded block shows its preview.
+        &::details-content {
+          content-visibility: visible;
+        }
+
         // line-clamp does not constrain nested blocks or scroll containers, so cap previews to 3 lines.
-        > :not(.code-header) {
-          height: auto;
-          visibility: visible;
+        > :not(.code-header, .code-tools) {
           max-height: calc(3 * 1.25rem + 8px);
           overflow: hidden;
         }

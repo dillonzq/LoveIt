@@ -109,6 +109,8 @@ export default function initToc(theme) {
     };
     place();
     theme.resizeEventSet.add(place);
+    // Folding a block moves the end of the article, where the TOC stops, without a scroll.
+    new ResizeObserver(() => onScroll?.()).observe(document.getElementsByClassName('page')[0]);
     // The theme starts before the DOMContentLoaded handlers of later scripts, which can change
     // the header, and before images and web fonts have loaded: place the TOC again then.
     if (document.readyState !== 'complete') window.addEventListener('load', place, { once: true });
