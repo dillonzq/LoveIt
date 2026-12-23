@@ -1217,7 +1217,7 @@ With `mode = "opt-in"`, no analytics script under `[params.analytics]` runs befo
 * Google Analytics starts in [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) with analytics only: ad storage, ad user data and ad personalization stay denied.
 * The "Cookie settings" link in the footer, and any other link to `#cookie-settings`, opens the dialog again to change the choice. Without the footer of the theme (`params.footer.enable = false`), add such a link to your pages: the build warns about it.
 * "Deny" deletes the analytics cookies, and reloads the page when the scripts were already running. A choice applies to all open tabs.
-* The choice is kept in the `localStorage` of the browser. The dialog asks again after `expires` days, or when you add another analytics service.
+* The choice is kept in the `localStorage` of the browser. The dialog asks again after `expires` days. When you add another analytics service, it also asks the readers who allowed the earlier ones.
 
 Say in your privacy page what the services collect and where the data goes: the theme cannot know that.
 The dialog does not cover comments, embedded videos, maps or your own scripts.

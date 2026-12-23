@@ -1212,7 +1212,7 @@ Remark42 按页面的永久链接保存评论, 因此同一页面的不同语言
 * Google Analytics 以 [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) 启动, 只用于统计: 广告存储, 广告用户数据和广告个性化保持拒绝.
 * 页脚的 "Cookie 设置" 链接以及其他指向 `#cookie-settings` 的链接会再次打开弹窗, 供读者更改选择. 不使用主题的页脚 (`params.footer.enable = false`) 时, 请在页面中添加这样的链接: 构建时会给出警告.
 * "拒绝" 会删除统计 Cookies, 如果脚本已经在运行, 页面会重新加载. 选择对所有打开的标签页生效.
-* 选择保存在浏览器的 `localStorage` 中. `expires` 天后, 或者你添加了其他统计服务时, 弹窗会再次询问.
+* 选择保存在浏览器的 `localStorage` 中. `expires` 天后, 弹窗会再次询问. 你添加了其他统计服务时, 弹窗也会再次询问之前已允许的读者.
 
 请在隐私页面中说明这些服务收集的数据以及数据的去向: 主题无法知道这些.
 弹窗不涉及评论, 嵌入的视频, 地图和你自己的脚本.

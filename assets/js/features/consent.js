@@ -79,6 +79,8 @@ function optIn(dialog, config) {
     const template = document.getElementById('consent-scripts');
     if (!template) return;
     let loaded = false;
+    // The choice that holds on this page, also when the browser could not store it.
+    let current = null;
 
     // A script of a template does not run, and neither does a copy of it: each one is made anew,
     // in order, so that the inline setup of a service runs before its library loads.
@@ -103,6 +105,7 @@ function optIn(dialog, config) {
     };
 
     const apply = choice => {
+        current = choice;
         if (choice === 'granted') {
             load();
         } else {
@@ -117,11 +120,9 @@ function optIn(dialog, config) {
     // button and a click beside it close without a change.
     const showSettings = () => {
         close();
-        // What runs on this page counts, also when the browser could not store the choice.
-        const choice = loaded ? 'granted' : readChoice(config);
-        dialog.dataset.choice = choice || '';
+        dialog.dataset.choice = current || '';
         for (const button of dialog.querySelectorAll('[data-consent]')) {
-            button.setAttribute('aria-pressed', String(button.dataset.consent === choice));
+            button.setAttribute('aria-pressed', String(button.dataset.consent === current));
         }
         dialog.showModal();
         dialog.querySelector('[data-consent]').focus();

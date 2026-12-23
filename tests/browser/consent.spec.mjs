@@ -150,6 +150,18 @@ test('opt-in: asks again after expires (365 days) and for a service that the con
   await expect(card(page)).toBeHidden();
 });
 
+test('opt-in: the settings show the choice on this page when the browser cannot store it', async ({ page }) => {
+  await serve(page);
+  await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('', 'QuotaExceededError'); }; });
+  await page.goto(url);
+  await card(page).getByRole('button', { name: 'Deny' }).click();
+  await openSettings(page);
+  await expect(settings(page).getByText('Statistics are currently off')).toBeVisible();
+  await settings(page).getByRole('button', { name: 'Allow' }).click();
+  await openSettings(page);
+  await expect(settings(page).getByText('Statistics are currently allowed')).toBeVisible();
+});
+
 test('opt-in: a choice in another tab applies to this one', async ({ page, context }) => {
   await serve(page);
   await page.goto(url);
