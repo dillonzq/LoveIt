@@ -396,7 +396,7 @@ The [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlig
 
 #### Missing copy button {#copy-code}
 
-By default, an expanded code block shows a copy button. If you see an ellipsis, select the arrow or language name in the header to expand the block.
+By default, an expanded code block shows a copy button. A collapsed block shows none: select its header to expand it.
 When a block exceeds `maxShownLines` (50 by default), it starts collapsed. All lines are still available.
 
 To try both states, set these options in your site's `hugo.toml`:

@@ -76,51 +76,36 @@ code, pre {
 .code-block {
   position: relative;
   line-height: 1.25rem;
-  margin: .5rem 0;
   counter-reset: code-block 0;
 
   .code-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-sizing: border-box;
-    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-family: var(--global-font-family);
-    font-weight: bold;
     color: var(--code-info-color);
     background: var(--code-header-background-color);
 
-    .code-title {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      padding: .4rem;
-      color: inherit;
-      font-weight: inherit;
-      text-align: start;
-    }
-
-    .code-title::after {
-      padding-inline-start: .2rem;
+    &::before {
       content: attr(aria-label);
     }
+  }
 
-    .arrow {
-      padding: 0 .2rem;
-      @include transition(transform 0.2s ease);
+  &[open] > .code-header {
+    // Room for the buttons.
+    padding-inline-end: 8.5rem;
+    background: var(--code-header-open-background-color);
+  }
 
-      [dir=rtl] & {
-        @include transform(rotate(180deg));
-      }
-    }
-
-    .ellipses {
-      flex-shrink: 0;
-      padding: .4rem;
-      cursor: pointer;
-    }
+  // The buttons sit on the header but outside of it: a <summary> is a button itself.
+  .code-tools {
+    display: flex;
+    position: absolute;
+    top: 0;
+    inset-inline-end: 1.75rem;
+    font-family: var(--global-font-family);
+    line-height: 1.5rem;
+    color: var(--code-info-color);
 
     // Announces the result of the copy button to screen readers only.
     .copy-status {
@@ -133,13 +118,10 @@ code, pre {
     }
 
     .line-numbers-toggle, .wrap-toggle, .copy {
-      display: none;
-      flex-shrink: 0;
-      padding: .4rem;
+      padding: .25rem .4rem;
       color: inherit;
 
       &:hover {
-        cursor: pointer;
         color: var(--global-link-hover-color);
       }
     }
@@ -159,40 +141,14 @@ code, pre {
     }
   }
 
-  > :not(.code-header) {
-    position: relative;
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
-    background: var(--code-background-color);
+  // Not while the block folds, nor on the paper that shows a folded one.
+  &:not([open]) > .code-tools {
+    display: none;
   }
 
   pre code span.line {
     display: block;
     min-width: 100%;
-  }
-
-  &.open {
-    .code-header {
-      background: var(--code-header-open-background-color);
-
-      .arrow {
-        @include transform(rotate(90deg));
-      }
-
-      .ellipses {
-        display: none;
-      }
-
-      .line-numbers-toggle, .wrap-toggle, .copy {
-        display: inline-block;
-      }
-    }
-
-    > :not(.code-header) {
-      height: auto;
-      visibility: visible;
-    }
   }
 
   &.code-line-numbers {
@@ -233,13 +189,13 @@ code, pre {
 
   // Feedback after the copy button is clicked: the button turns green and the
   // code flashes, or the button turns red and the code is left selected.
-  &.copied .code-header .copy {
+  &.copied .code-tools .copy {
     &, &:hover {
       color: var(--code-copied-color);
     }
   }
 
-  &.copy-failed .code-header .copy {
+  &.copy-failed .code-tools .copy {
     &, &:hover {
       color: var(--code-copy-failed-color);
     }

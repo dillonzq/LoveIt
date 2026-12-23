@@ -162,7 +162,7 @@ function renderReply(status, authorId, i18n) {
     // A content warning hides the reply behind its text, as Mastodon does;
     // sensitive media without one is hidden on its own.
     if (status.spoiler_text) {
-        const $details = element('details', 'mastodon-spoiler');
+        const $details = element('details', 'details mastodon-spoiler');
         const $summary = element('summary', '', status.spoiler_text);
         addEmojis($summary, status.emojis);
         $details.append($summary, $body);
@@ -171,7 +171,7 @@ function renderReply(status, authorId, i18n) {
     } else {
         $article.appendChild($body);
         if ($attachments && status.sensitive) {
-            const $details = element('details', 'mastodon-spoiler');
+            const $details = element('details', 'details mastodon-spoiler');
             $details.append(element('summary', '', i18n.sensitive), $attachments);
             $article.appendChild($details);
         } else if ($attachments) {

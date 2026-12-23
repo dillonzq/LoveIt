@@ -28,8 +28,7 @@ console.log('code');
 // A handler added by the script shortcode runs after the theme has started.
 document.addEventListener('DOMContentLoaded', () => {
   const block = document.querySelector('.code-block');
-  const open = block.classList.contains('open');
-  block.querySelector('.code-title').click();
-  window.shortcodeSawTheme = block.classList.contains('open') !== open;
+  block.querySelector('.line-numbers-toggle').click();
+  window.shortcodeSawTheme = block.classList.contains('code-line-numbers');
 });
 {{< /script >}}

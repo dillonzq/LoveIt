@@ -72,6 +72,11 @@ This file starts at 0.4.0. Older releases are described on the
   `[theme=dark]` rules do not apply there; the CSS variables do.
 - `params.page.share` is a list by default: update your copy of
   `_partials/plugin/share.html`.
+- Admonitions, code blocks and the static table of contents are `<details>`
+  elements with one style and animation, as are those in content. Update your
+  copies of `posts/single.html`, `_partials/plugin/admonition.html` and
+  `_partials/plugin/code-block.html`, and use `[open]` instead of `.open` and
+  `summary` instead of `.details-summary` and `.code-title` in your CSS.
 
 ### Deprecated
 
@@ -104,6 +109,8 @@ This file starts at 0.4.0. Older releases are described on the
   plain-text colors, green diff insertions, RTL line numbers, smooth folding
   without a height cap, inline `hl_inline=true` and `typeit` code highlighting,
   capped home-page code previews, and CSP-friendly default line counters.
+- Folding blocks: keyboard access, nesting, long content, links into them,
+  printing, use without JavaScript, right-to-left layout and `open="false"`.
 - `code.maxShownLines` now defaults to `50` in templates to match `hugo.toml`
   and accepts `0` to collapse every block by default; fenced code blocks also
   forward `id` and non-reserved `class` attributes.

@@ -1,4 +1,4 @@
-import { forEach, getScrollTop, isMobile } from './util.js';
+import { forEach, getScrollTop, isMobile, prefersReducedMotion } from './util.js';
 
 // State and behavior every page has: the header, the mobile menu, the theme switch,
 // scrolling and resizing. Feature modules get this object and subscribe to its events.
@@ -80,13 +80,27 @@ export default class Theme {
         });
     }
 
+    // <details> fold without scripts: this animates them (assets/css/_partial/_details.scss).
     initDetails() {
-        forEach(document.getElementsByClassName('details'), $details => {
-            const $summary = $details.getElementsByClassName('details-summary')[0];
-            $summary.addEventListener('click', () => {
-                $details.classList.toggle('open');
-            }, false);
-        });
+        const animations = new WeakMap();
+        document.addEventListener('click', event => {
+            const $summary = event.target.closest?.('summary');
+            const $details = $summary?.parentElement;
+            // A link in the title is followed instead, and the browser folds the others of a named group at once.
+            if (event.defaultPrevented || event.target.closest?.('a, button, input, label') || !$details?.matches('.details, .content details')
+                || $details.name || prefersReducedMotion()) return;
+            event.preventDefault();
+            // A click during the animation turns it back from the current height.
+            const from = $details.offsetHeight;
+            animations.get($details)?.cancel();
+            $details.removeAttribute('data-folding');
+            $details.open = !$details.open;
+            const to = $details.offsetHeight;
+            $details.setAttribute('data-folding', '');
+            const animation = $details.animate({ height: [`${from}px`, `${to}px`] }, { duration: 250, easing: 'ease' });
+            animations.set($details, animation);
+            animation.onfinish = () => $details.removeAttribute('data-folding');
+        }, false);
     }
 
     onScroll() {
