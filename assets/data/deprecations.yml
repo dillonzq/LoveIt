@@ -251,6 +251,34 @@
     en: Remove it. It has no effect, because the theme no longer includes Twemoji. Emoji show in the font of the system.
     zh: 删除该配置. 主题不再包含 Twemoji, 该配置已不起作用. Emoji 使用系统字体显示.
 
+- key: params.cookieconsent.palette
+  since: 0.4.5
+  removal: 0.5.0
+  hint:
+    en: Remove it. It has no effect, because the theme has its own dialog instead of the Cookie Consent library.
+    zh: 删除该配置. 主题改用自带的弹窗, 不再使用 Cookie Consent 库, 该配置已不起作用.
+
+- key: params.cookieconsent.position
+  since: 0.4.5
+  removal: 0.5.0
+  hint:
+    en: Remove it. It has no effect, because the theme has its own dialog instead of the Cookie Consent library.
+    zh: 删除该配置. 主题改用自带的弹窗, 不再使用 Cookie Consent 库, 该配置已不起作用.
+
+- key: params.cookieconsent.theme
+  since: 0.4.5
+  removal: 0.5.0
+  hint:
+    en: Remove it. It has no effect, because the theme has its own dialog instead of the Cookie Consent library.
+    zh: 删除该配置. 主题改用自带的弹窗, 不再使用 Cookie Consent 库, 该配置已不起作用.
+
+- key: params.cookieconsent.type
+  since: 0.4.5
+  removal: 0.5.0
+  hint:
+    en: 'For "opt-in", set params.cookieconsent.mode to "opt-in" instead. Remove any other value. It has no effect, because the theme has its own dialog instead of the Cookie Consent library.'
+    zh: '如果值为 "opt-in", 请改为将 params.cookieconsent.mode 设为 "opt-in". 其他值请直接删除. 主题改用自带的弹窗, 不再使用 Cookie Consent 库, 该配置已不起作用.'
+
 - key: params.social.skype
   since: 0.4.3
   removal: 0.5.0

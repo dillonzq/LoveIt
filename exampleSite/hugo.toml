@@ -810,12 +810,31 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   # Cookie 许可配置
   [params.cookieconsent]
     enable = false
-    # text strings used for Cookie consent banner
-    # 用于 Cookie 许可横幅的文本字符串
+    # "notice": tell the reader that the site uses cookies, analytics load at once
+    # "opt-in": analytics load only after the reader allows them
+    # "notice": 提示网站使用 Cookies, 统计脚本立即加载
+    # "opt-in": 统计脚本只在读者允许后加载
+    mode = "notice"
+    # days until the dialog opens again, 0 for never
+    # 多少天后弹窗再次出现, 0 表示永不
+    expires = 365
+    # texts of the dialog, the default ones are translated
+    # 弹窗的文本, 默认文本已翻译
     [params.cookieconsent.content]
+      # for "opt-in", write a question that names the services, as the default one does
+      # 对于 "opt-in", 请像默认文本一样写成问题并列出服务名称
       message = ""
-      dismiss = ""
+      # the text of the link after the message, and its URL (such as the privacy page), without which it does not show
+      # 文本后的链接文字及其 URL (例如隐私页面), 未设置 URL 时不显示
       link = ""
+      href = ""
+      # the button of "notice"
+      # "notice" 的按钮
+      dismiss = ""
+      # the buttons of "opt-in"
+      # "opt-in" 的按钮
+      allow = ""
+      deny = ""
 
   # CDN config for third-party library files
   # 第三方库文件的 CDN 设置

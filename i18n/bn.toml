@@ -156,6 +156,36 @@ other = "বুঝেছি!"
 [cookieconsentLink]
 other = "আরো জানুন"
 
+[cookieconsentOptIn]
+other = "এই সাইট কি ভিজিট গণনা করতে {{ .Services }} ব্যবহার করতে পারে? আপনি অনুমতি না দিলে কিছুই লোড হবে না, এবং পৃষ্ঠার নিচে “কুকি সেটিংস”-এ যেকোনো সময় আপনার পছন্দ পরিবর্তন করতে পারেন।"
+
+[cookieconsentAllow]
+other = "অনুমতি দিন"
+
+[cookieconsentDeny]
+other = "প্রত্যাখ্যান করুন"
+
+[cookieconsentSettings]
+other = "কুকি সেটিংস"
+
+[cookieconsentTitle]
+other = "ভিজিটের পরিসংখ্যান"
+
+[cookieconsentDetails]
+other = "পরিষেবা ও কুকি"
+
+[cookieconsentPrivacy]
+other = "গোপনীয়তা নীতি"
+
+[cookieconsentNoCookies]
+other = "কুকি নেই"
+
+[cookieconsentAllowed]
+other = "ভিজিটের পরিসংখ্যান এখন অনুমোদিত"
+
+[cookieconsentDenied]
+other = "ভিজিটের পরিসংখ্যান এখন বন্ধ"
+
 [imageViewer]
 other = "ছবি প্রদর্শক"
 

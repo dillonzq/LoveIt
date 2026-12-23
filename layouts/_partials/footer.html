@@ -40,6 +40,11 @@
                     &nbsp;|&nbsp;<span class="license">{{ partialCached "function/icons.html" (string .) (string .) | safeHTML }}</span>
                 {{- end -}}
 
+                {{- /* Where the reader allowed or denied analytics, the link to change the choice (plugin/consent.html) */ -}}
+                {{- if partial "function/consent.html" . -}}
+                    &nbsp;|&nbsp;<a href="#cookie-settings" class="cookie-settings">{{ T "cookieconsentSettings" }}</a>
+                {{- end -}}
+
                 {{- /* ICP */ -}}
                 {{- with .Site.Params.footer.icp -}}
                     <span class="icp-splitter">&nbsp;|&nbsp;</span><br class="icp-br"/>

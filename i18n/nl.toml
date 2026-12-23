@@ -156,6 +156,36 @@ other = "Begrepen!"
 [cookieconsentLink]
 other = "Meer informatie"
 
+[cookieconsentOptIn]
+other = "Mag deze site {{ .Services }} gebruiken om bezoeken te tellen? Er wordt niets geladen zonder je toestemming, en je kunt je keuze altijd wijzigen via ‘Cookie-instellingen’ onderaan de pagina."
+
+[cookieconsentAllow]
+other = "Toestaan"
+
+[cookieconsentDeny]
+other = "Weigeren"
+
+[cookieconsentSettings]
+other = "Cookie-instellingen"
+
+[cookieconsentTitle]
+other = "Bezoekstatistieken"
+
+[cookieconsentDetails]
+other = "Diensten en cookies"
+
+[cookieconsentPrivacy]
+other = "Privacybeleid"
+
+[cookieconsentNoCookies]
+other = "Geen cookies"
+
+[cookieconsentAllowed]
+other = "Statistieken zijn nu toegestaan"
+
+[cookieconsentDenied]
+other = "Statistieken staan nu uit"
+
 [imageViewer]
 other = "Afbeeldingsweergave"
 

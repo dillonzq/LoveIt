@@ -155,6 +155,36 @@ other = "Jag förstår!"
 [cookieconsentLink]
 other = "Läs mer"
 
+[cookieconsentOptIn]
+other = "Får den här webbplatsen använda {{ .Services }} för att räkna besök? Inget laddas utan ditt tillstånd, och du kan när som helst ändra ditt val under ”Cookie-inställningar” längst ned på sidan."
+
+[cookieconsentAllow]
+other = "Tillåt"
+
+[cookieconsentDeny]
+other = "Neka"
+
+[cookieconsentSettings]
+other = "Cookie-inställningar"
+
+[cookieconsentTitle]
+other = "Besöksstatistik"
+
+[cookieconsentDetails]
+other = "Tjänster och cookies"
+
+[cookieconsentPrivacy]
+other = "Integritetspolicy"
+
+[cookieconsentNoCookies]
+other = "Inga cookies"
+
+[cookieconsentAllowed]
+other = "Statistik är tillåten just nu"
+
+[cookieconsentDenied]
+other = "Statistik är avstängd just nu"
+
 [imageViewer]
 other = "Bildvisare"
 

@@ -140,7 +140,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * **Custom style** shortcode
 * **Custom script** shortcode
 * **Animated typing** shortcode
-* **Cookie consent banner** supported by [cookieconsent](https://github.com/osano/cookieconsent)
+* **Cookie consent** dialog that can keep analytics off until the reader allows them
 * **Person** shortcode
 * ...
 
@@ -248,7 +248,6 @@ We also thank the authors of the following projects used in LoveIt:
 * [Waline](https://waline.js.org/)
 * [Twikoo](https://twikoo.js.org/)
 * [DOMPurify](https://github.com/cure53/DOMPurify)
-* [cookieconsent](https://github.com/osano/cookieconsent)
 
 ## Author
 

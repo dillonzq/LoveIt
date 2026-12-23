@@ -155,6 +155,36 @@ other = "同意"
 [cookieconsentLink]
 other = "了解更多"
 
+[cookieconsentOptIn]
+other = "本網站可以使用 {{ .Services }} 統計造訪次數嗎? 只有在您允許後才會載入, 您可以隨時在頁面底部的 「Cookie 設定」 中變更您的選擇."
+
+[cookieconsentAllow]
+other = "允許"
+
+[cookieconsentDeny]
+other = "拒絕"
+
+[cookieconsentSettings]
+other = "Cookie 設定"
+
+[cookieconsentTitle]
+other = "造訪統計"
+
+[cookieconsentDetails]
+other = "使用的服務和 Cookies"
+
+[cookieconsentPrivacy]
+other = "隱私權政策"
+
+[cookieconsentNoCookies]
+other = "不使用 Cookies"
+
+[cookieconsentAllowed]
+other = "目前已允許統計"
+
+[cookieconsentDenied]
+other = "目前未允許統計"
+
 [imageViewer]
 other = "圖片檢視器"
 

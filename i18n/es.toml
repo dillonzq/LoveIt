@@ -155,6 +155,36 @@ other = "De acuerdo"
 [cookieconsentLink]
 other = "Aprende más"
 
+[cookieconsentOptIn]
+other = "¿Puede este sitio usar {{ .Services }} para contar las visitas? No se carga nada a menos que lo permitas, y puedes cambiar tu elección en cualquier momento en «Configuración de cookies», al pie de la página."
+
+[cookieconsentAllow]
+other = "Permitir"
+
+[cookieconsentDeny]
+other = "Rechazar"
+
+[cookieconsentSettings]
+other = "Configuración de cookies"
+
+[cookieconsentTitle]
+other = "Estadísticas de visitas"
+
+[cookieconsentDetails]
+other = "Servicios y cookies"
+
+[cookieconsentPrivacy]
+other = "Política de privacidad"
+
+[cookieconsentNoCookies]
+other = "Sin cookies"
+
+[cookieconsentAllowed]
+other = "Las estadísticas están permitidas"
+
+[cookieconsentDenied]
+other = "Las estadísticas están desactivadas"
+
 [imageViewer]
 other = "Visor de imágenes"
 

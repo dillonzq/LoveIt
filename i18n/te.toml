@@ -155,6 +155,36 @@ other = "అర్థమైంది"
 [cookieconsentLink]
 other = "మరింత తెలుసుకోండి"
 
+[cookieconsentOptIn]
+other = "సందర్శనలను లెక్కించడానికి ఈ సైట్ {{ .Services }}ను ఉపయోగించవచ్చా? మీరు అనుమతించకపోతే ఏదీ లోడ్ కాదు, మరియు పేజీ దిగువన ఉన్న “కుకీ సెట్టింగ్‌లు”లో ఎప్పుడైనా మీ ఎంపికను మార్చుకోవచ్చు."
+
+[cookieconsentAllow]
+other = "అనుమతించు"
+
+[cookieconsentDeny]
+other = "తిరస్కరించు"
+
+[cookieconsentSettings]
+other = "కుకీ సెట్టింగ్‌లు"
+
+[cookieconsentTitle]
+other = "సందర్శనల గణాంకాలు"
+
+[cookieconsentDetails]
+other = "సేవలు మరియు కుకీలు"
+
+[cookieconsentPrivacy]
+other = "గోప్యతా విధానం"
+
+[cookieconsentNoCookies]
+other = "కుకీలు లేవు"
+
+[cookieconsentAllowed]
+other = "గణాంకాలు ప్రస్తుతం అనుమతించబడ్డాయి"
+
+[cookieconsentDenied]
+other = "గణాంకాలు ప్రస్తుతం ఆపివేయబడ్డాయి"
+
 [imageViewer]
 other = "చిత్ర వీక్షకం"
 

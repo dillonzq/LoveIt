@@ -155,6 +155,36 @@ other = "同意"
 [cookieconsentLink]
 other = "了解更多"
 
+[cookieconsentOptIn]
+other = "本网站可以使用 {{ .Services }} 统计访问量吗? 只有在您允许后才会加载, 您可以随时在页面底部的 “Cookie 设置” 中更改您的选择."
+
+[cookieconsentAllow]
+other = "允许"
+
+[cookieconsentDeny]
+other = "拒绝"
+
+[cookieconsentSettings]
+other = "Cookie 设置"
+
+[cookieconsentTitle]
+other = "访问统计"
+
+[cookieconsentDetails]
+other = "使用的服务和 Cookies"
+
+[cookieconsentPrivacy]
+other = "隐私政策"
+
+[cookieconsentNoCookies]
+other = "不使用 Cookies"
+
+[cookieconsentAllowed]
+other = "当前已允许统计"
+
+[cookieconsentDenied]
+other = "当前未允许统计"
+
 [imageViewer]
 other = "图片查看器"
 

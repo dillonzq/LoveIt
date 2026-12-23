@@ -155,6 +155,36 @@ other = "Mengerti!"
 [cookieconsentLink]
 other = "Pelajari lebih lanjut"
 
+[cookieconsentOptIn]
+other = "Bolehkah situs ini menggunakan {{ .Services }} untuk menghitung kunjungan? Tidak ada yang dimuat kecuali Anda mengizinkannya, dan Anda dapat mengubah pilihan kapan saja melalui “Pengaturan cookie” di bagian bawah halaman."
+
+[cookieconsentAllow]
+other = "Izinkan"
+
+[cookieconsentDeny]
+other = "Tolak"
+
+[cookieconsentSettings]
+other = "Pengaturan cookie"
+
+[cookieconsentTitle]
+other = "Statistik kunjungan"
+
+[cookieconsentDetails]
+other = "Layanan dan cookie"
+
+[cookieconsentPrivacy]
+other = "Kebijakan privasi"
+
+[cookieconsentNoCookies]
+other = "Tanpa cookie"
+
+[cookieconsentAllowed]
+other = "Statistik saat ini diizinkan"
+
+[cookieconsentDenied]
+other = "Statistik saat ini nonaktif"
+
 [imageViewer]
 other = "Penampil gambar"
 

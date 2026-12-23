@@ -245,16 +245,25 @@
     {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
 {{- end -}}
 
-{{- /* Cookie Consent */ -}}
-{{- if .Site.Params.cookieconsent | and .Site.Params.cookieconsent.enable -}}
-    {{- $source := $cdn.cookieconsentCSS | default "lib/cookieconsent/cookieconsent.min.css" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
-    {{- $source := $cdn.cookieconsentJS | default "lib/cookieconsent/cookieconsent.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-    {{- $cookieconsentConfig := dict "popup" (dict "background" "#1aa3ff") "button" (dict "background" "#f0f0f0") | dict "theme" "edgeless" "palette" -}}
-    {{- $cookieconsentConfig = .Site.Params.cookieconsent | merge $cookieconsentConfig -}}
-    {{- $cookieconsentConfig = dict "message" ($cookieconsentConfig.content.message | default (T "cookieconsentMessage")) "dismiss" ($cookieconsentConfig.content.dismiss | default (T "cookieconsentDismiss")) "link" ($cookieconsentConfig.content.link | default (T "cookieconsentLink")) | dict "content" | merge $cookieconsentConfig -}}
-    {{- $config = $cookieconsentConfig | dict "cookieconsent" | merge $config -}}
+{{- /* Cookie consent (plugin/consent.html) */ -}}
+{{- $cookieconsent := .Site.Params.cookieconsent | default dict -}}
+{{- if $cookieconsent.enable -}}
+    {{- /* Days until the dialog opens again; 0 keeps the choice for good. */ -}}
+    {{- $expires := 365 -}}
+    {{- if isset $cookieconsent "expires" -}}
+        {{- $expires = $cookieconsent.expires -}}
+    {{- end -}}
+    {{- if ne $cookieconsent.mode "opt-in" -}}
+        {{- $config = dict "expires" $expires | dict "cookieconsent" | merge $config -}}
+    {{- else -}}
+        {{- $services := slice -}}
+        {{- range partial "function/consent.html" . -}}
+            {{- $services = $services | append .id -}}
+        {{- end -}}
+        {{- with $services -}}
+            {{- $config = dict "expires" $expires "services" . | dict "cookieconsent" | merge $config -}}
+        {{- end -}}
+    {{- end -}}
 {{- end -}}
 
 {{- range $params.library.css -}}
@@ -304,4 +313,4 @@
     {{- partial "plugin/script.html" . -}}
 {{- end -}}
 
-{{- partial "plugin/analytics.html" . -}}
+{{- dict "Page" . "Scripts" (partial "plugin/analytics.html" .) | partial "plugin/consent.html" -}}

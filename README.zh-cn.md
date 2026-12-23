@@ -140,7 +140,7 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 * 支持**自定义样式**的 shortcode
 * 支持**自定义脚本**的 shortcode
 * 支持**打字动画** shortcode
-* 支持基于 [cookieconsent](https://github.com/osano/cookieconsent) 的 **Cookie 许可横幅**
+* 支持 **Cookie 许可**弹窗, 可在读者允许后才加载统计脚本
 * 支持**人物标签**的 shortcode
 * ...
 
@@ -248,7 +248,6 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [Waline](https://waline.js.org/)
 * [Twikoo](https://twikoo.js.org/)
 * [DOMPurify](https://github.com/cure53/DOMPurify)
-* [cookieconsent](https://github.com/osano/cookieconsent)
 
 ## 作者
 

@@ -155,6 +155,36 @@ other = "Договорити се"
 [cookieconsentLink]
 other = "Сазнајте више"
 
+[cookieconsentOptIn]
+other = "Да ли овај сајт сме да користи {{ .Services }} за бројање посета? Ништа се не учитава без ваше дозволе, а свој избор можете променити у било ком тренутку у „Подешавањима колачића” на дну странице."
+
+[cookieconsentAllow]
+other = "Дозволи"
+
+[cookieconsentDeny]
+other = "Одбиј"
+
+[cookieconsentSettings]
+other = "Подешавања колачића"
+
+[cookieconsentTitle]
+other = "Статистика посета"
+
+[cookieconsentDetails]
+other = "Услуге и колачићи"
+
+[cookieconsentPrivacy]
+other = "Политика приватности"
+
+[cookieconsentNoCookies]
+other = "Без колачића"
+
+[cookieconsentAllowed]
+other = "Статистика је тренутно дозвољена"
+
+[cookieconsentDenied]
+other = "Статистика је тренутно искључена"
+
 [imageViewer]
 other = "Преглед слика"
 

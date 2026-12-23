@@ -1,0 +1,87 @@
+{{- /*
+    The analytics scripts of a page (plugin/analytics.html) and the dialog of
+    params.cookieconsent. In the "notice" mode the scripts are printed as they
+    are, and the dialog only tells the reader about cookies. In the "opt-in"
+    mode the scripts wait in a template, which the browser does not run, until
+    the reader allows them. assets/js/features/consent.js opens the dialog.
+    Input: dict "Page" the page, "Scripts" the output of plugin/analytics.html.
+*/ -}}
+{{- $consent := site.Params.cookieconsent | default dict -}}
+{{- $services := partial "function/consent.html" .Page -}}
+{{- $notice := and $consent.enable (ne $consent.mode "opt-in") -}}
+{{- if $services -}}
+    <template id="consent-scripts">{{ .Scripts }}</template>
+{{- else -}}
+    {{- .Scripts -}}
+{{- end -}}
+{{- if or $services $notice -}}
+    {{- $_ := partialCached "function/consent-check.html" site site.Language.Lang -}}
+    {{- $content := $consent.content | default dict -}}
+    {{- $icon := dict "Class" "fas fa-cookie-bite" | partial "plugin/icon.html" -}}
+    <dialog id="consent" class="consent{{ if $notice }} consent-notice{{ end }}" aria-labelledby="{{ if $notice }}consent-text{{ else }}consent-title{{ end }}"{{ if $services }} aria-describedby="consent-text"{{ end }}>
+        <div class="consent-body">
+            <div class="consent-header">
+                <span class="consent-icon">{{ $icon }}</span>
+                {{- if $services -}}
+                    {{- /* One of the two titles shows: the second one once the reader opened the dialog. */ -}}
+                    <div id="consent-title" class="consent-title">
+                        <span class="consent-first">{{ T "cookieconsentTitle" }}</span>
+                        <span class="consent-later">{{ T "cookieconsentSettings" }}</span>
+                    </div>
+                {{- end -}}
+                {{- if $notice -}}
+                    {{- partial "inline/consent-text.html" (dict "Content" $content "Text" (T "cookieconsentMessage")) -}}
+                {{- end -}}
+            </div>
+            {{- if $services -}}
+                <p class="consent-status" data-choice="granted">{{ T "cookieconsentAllowed" }}</p>
+                <p class="consent-status" data-choice="denied">{{ T "cookieconsentDenied" }}</p>
+                {{- $names := slice -}}
+                {{- range $services -}}
+                    {{- $names = $names | append .name -}}
+                {{- end -}}
+                {{- partial "inline/consent-text.html" (dict "Content" $content "Text" (T "cookieconsentOptIn" (dict "Services" (delimit $names ", ")))) -}}
+                <details class="consent-details">
+                    <summary>{{ T "cookieconsentDetails" }}</summary>
+                    <ul>
+                        {{- range $service := $services -}}
+                            <li>
+                                <strong>{{ .name }}</strong>
+                                {{- with .privacy -}}
+                                    <a href="{{ . }}" target="_blank" rel="external nofollow noopener noreferrer">{{ T "cookieconsentPrivacy" }}</a>
+                                {{- end -}}
+                                {{- /* consent.js writes how long the cookies are kept, in the language of the page. */ -}}
+                                {{- with .cookies -}}
+                                    <small><bdi dir="ltr">{{ . }}</bdi> · <span data-unit="{{ $service.unit }}" data-value="{{ $service.value }}"></span></small>
+                                {{- else -}}
+                                    <small>{{ T "cookieconsentNoCookies" }}</small>
+                                {{- end -}}
+                            </li>
+                        {{- end }}
+                    </ul>
+                </details>
+            {{- end -}}
+            <div class="consent-buttons">
+                {{- if $notice -}}
+                    <button type="button" class="consent-button" data-consent="dismissed">{{ $content.dismiss | default (T "cookieconsentDismiss") }}</button>
+                {{- else -}}
+                    {{- /* Both choices look the same: rejecting must be as easy as accepting. */ -}}
+                    <button type="button" class="consent-button" data-consent="denied">{{ $content.deny | default (T "cookieconsentDeny") }}</button>
+                    <button type="button" class="consent-button" data-consent="granted">{{ $content.allow | default (T "cookieconsentAllow") }}</button>
+                {{- end -}}
+            </div>
+            {{- if $services -}}
+                <button type="button" class="consent-close" aria-label="{{ T "close" }}">{{ dict "Class" "fas fa-xmark" | partial "plugin/icon.html" }}</button>
+            {{- end -}}
+        </div>
+    </dialog>
+{{- end -}}
+
+{{- define "_partials/inline/consent-text.html" -}}
+    <p id="consent-text">
+        {{- .Content.message | default .Text | safeHTML -}}
+        {{- with .Content.href -}}
+            {{- " " -}}<a href="{{ partial "function/rel-url.html" . }}">{{ $.Content.link | default (T "cookieconsentLink") }}</a>
+        {{- end -}}
+    </p>
+{{- end -}}

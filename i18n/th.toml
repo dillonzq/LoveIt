@@ -155,6 +155,36 @@ other = "เข้าใจแล้ว!"
 [cookieconsentLink]
 other = "เรียนรู้เพิ่มเติม"
 
+[cookieconsentOptIn]
+other = "เว็บไซต์นี้ขอใช้ {{ .Services }} เพื่อนับจำนวนการเข้าชมได้หรือไม่ จะไม่มีการโหลดสิ่งใดหากคุณไม่อนุญาต และคุณเปลี่ยนตัวเลือกได้ทุกเมื่อที่ “การตั้งค่าคุกกี้” ด้านล่างของหน้า"
+
+[cookieconsentAllow]
+other = "อนุญาต"
+
+[cookieconsentDeny]
+other = "ปฏิเสธ"
+
+[cookieconsentSettings]
+other = "การตั้งค่าคุกกี้"
+
+[cookieconsentTitle]
+other = "สถิติการเข้าชม"
+
+[cookieconsentDetails]
+other = "บริการและคุกกี้"
+
+[cookieconsentPrivacy]
+other = "นโยบายความเป็นส่วนตัว"
+
+[cookieconsentNoCookies]
+other = "ไม่ใช้คุกกี้"
+
+[cookieconsentAllowed]
+other = "ขณะนี้อนุญาตให้เก็บสถิติ"
+
+[cookieconsentDenied]
+other = "ขณะนี้ปิดการเก็บสถิติ"
+
 [imageViewer]
 other = "ตัวดูรูปภาพ"
 

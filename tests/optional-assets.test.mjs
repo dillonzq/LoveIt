@@ -80,7 +80,7 @@ test('the theme script imports the module of an optional feature only by its URL
     assert.ok(src, `${label}: theme script`);
     const theme = readFileSync(path.join(site, 'public', new URL(src, 'https://example.org/').pathname.replace(/^\/blog\//, '')), 'utf8');
     // The core holds no code of the optional features, only the URLs of their modules.
-    assert.doesNotMatch(theme, /secondaryZoomLevel|cookieconsent\.initialise|renderMathInElement/, label);
+    assert.doesNotMatch(theme, /secondaryZoomLevel|loveit-consent|renderMathInElement/, label);
     const modules = path.join(site, 'public/js/features');
     const lightbox = readdirSync(modules).find(file => file.startsWith('lightbox.'));
     assert.match(lightbox ?? '', name, label);

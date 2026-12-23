@@ -154,6 +154,36 @@ other = "OK"
 [cookieconsentLink]
 other = "もっと詳しく"
 
+[cookieconsentOptIn]
+other = "このサイトでは、訪問数を数えるために {{ .Services }} を使用してもよろしいですか？許可しない限り何も読み込まれません。選択はページ下部の「Cookie 設定」からいつでも変更できます。"
+
+[cookieconsentAllow]
+other = "許可する"
+
+[cookieconsentDeny]
+other = "拒否する"
+
+[cookieconsentSettings]
+other = "Cookie 設定"
+
+[cookieconsentTitle]
+other = "アクセス統計"
+
+[cookieconsentDetails]
+other = "サービスと Cookie"
+
+[cookieconsentPrivacy]
+other = "プライバシーポリシー"
+
+[cookieconsentNoCookies]
+other = "Cookie なし"
+
+[cookieconsentAllowed]
+other = "現在、アクセス統計は許可されています"
+
+[cookieconsentDenied]
+other = "現在、アクセス統計はオフです"
+
 [imageViewer]
 other = "画像ビューアー"
 

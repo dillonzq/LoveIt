@@ -241,6 +241,37 @@ other = "Zgodzić się"
 
 [cookieconsentLink]
 other = "Ucz się więcej"
+
+[cookieconsentOptIn]
+other = "Czy ta strona może używać {{ .Services }} do liczenia odwiedzin? Nic nie zostanie wczytane bez Twojej zgody, a swój wybór możesz w każdej chwili zmienić w „Ustawieniach plików cookie” na dole strony."
+
+[cookieconsentAllow]
+other = "Zezwól"
+
+[cookieconsentDeny]
+other = "Odrzuć"
+
+[cookieconsentSettings]
+other = "Ustawienia plików cookie"
+
+[cookieconsentTitle]
+other = "Statystyki odwiedzin"
+
+[cookieconsentDetails]
+other = "Usługi i pliki cookie"
+
+[cookieconsentPrivacy]
+other = "Polityka prywatności"
+
+[cookieconsentNoCookies]
+other = "Bez plików cookie"
+
+[cookieconsentAllowed]
+other = "Statystyki są obecnie dozwolone"
+
+[cookieconsentDenied]
+other = "Statystyki są obecnie wyłączone"
+
 # === posts/single.html ===
 
 # === 404.html ===

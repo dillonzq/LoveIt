@@ -1,0 +1,20 @@
+{{- /*
+    Checks params.cookieconsent once per site and language. Call it with partialCached:
+      partialCached "function/consent-check.html" .Site .Site.Language.Lang
+*/ -}}
+{{- with .Params.cookieconsent.mode -}}
+    {{- /* A typo in "opt-in" must not load the analytics without consent unnoticed. */ -}}
+    {{- if not (in (slice "notice" "opt-in") .) -}}
+        {{- warnidf "loveit-consent-mode" "params.cookieconsent.mode is %q, not \"notice\" or \"opt-in\": analytics load without consent.\nparams.cookieconsent.mode 为 %q, 不是 \"notice\" 或 \"opt-in\": 统计脚本不会等待读者同意.\n" . . -}}
+    {{- end -}}
+{{- end -}}
+{{- /* Without a link to #cookie-settings, a reader who allowed analytics cannot withdraw the consent. */ -}}
+{{- if and (eq .Params.cookieconsent.mode "opt-in") (eq .Params.footer.enable false) -}}
+    {{- warnidf "loveit-consent-settings" "params.cookieconsent.mode is \"opt-in\" and params.footer.enable is false: add a link to \"#cookie-settings\" to your pages, so that readers can withdraw their consent.\nparams.cookieconsent.mode 为 \"opt-in\" 且 params.footer.enable 为 false: 请在页面中添加指向 \"#cookie-settings\" 的链接, 以便读者撤回同意.\n" -}}
+{{- end -}}
+{{- /* The library linked to its own page about cookies without href. */ -}}
+{{- with .Params.cookieconsent.content -}}
+    {{- if and .link (not .href) -}}
+        {{- warnidf "loveit-consent-link" "params.cookieconsent.content.link is the text of the link after the message, and shows only with its URL in params.cookieconsent.content.href.\nparams.cookieconsent.content.link 是文本后的链接文字, 只有在 params.cookieconsent.content.href 中设置 URL 后才显示.\n" -}}
+    {{- end -}}
+{{- end -}}

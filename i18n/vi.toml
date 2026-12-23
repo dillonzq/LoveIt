@@ -155,6 +155,36 @@ other = "Đã hiểu!"
 [cookieconsentLink]
 other = "Tìm hiểu thêm"
 
+[cookieconsentOptIn]
+other = "Trang web này có thể dùng {{ .Services }} để đếm lượt truy cập không? Không có gì được tải nếu bạn không cho phép, và bạn có thể thay đổi lựa chọn bất cứ lúc nào tại “Cài đặt cookie” ở cuối trang."
+
+[cookieconsentAllow]
+other = "Cho phép"
+
+[cookieconsentDeny]
+other = "Từ chối"
+
+[cookieconsentSettings]
+other = "Cài đặt cookie"
+
+[cookieconsentTitle]
+other = "Thống kê lượt truy cập"
+
+[cookieconsentDetails]
+other = "Dịch vụ và cookie"
+
+[cookieconsentPrivacy]
+other = "Chính sách quyền riêng tư"
+
+[cookieconsentNoCookies]
+other = "Không có cookie"
+
+[cookieconsentAllowed]
+other = "Hiện đang cho phép thống kê"
+
+[cookieconsentDenied]
+other = "Hiện đang tắt thống kê"
+
 [imageViewer]
 other = "Trình xem ảnh"
 
