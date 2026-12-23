@@ -10,14 +10,14 @@
 {{- define "content" -}}
     <div class="page archive">
         {{- /* Title */ -}}
-        <h2 class="single-title title-pulse">
+        <h1 class="single-title title-pulse">
             {{- and .File .Title | default (T .Section) | default .Section | dict "Some" | T "allSome" -}}
-        </h2>
+        </h1>
 
         {{- /* Paginate */ -}}
         {{- with or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
             {{- range .PageGroups -}}
-                <h3 class="group-title">{{ .Key }}</h3>
+                <h2 class="group-title">{{ .Key }}</h2>
                 {{- range .Pages -}}
                     <article class="archive-item">
                         <a href="{{ .RelPermalink }}" class="archive-item-link">

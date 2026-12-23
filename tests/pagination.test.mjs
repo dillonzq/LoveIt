@@ -81,7 +81,7 @@ test('each list page has its own URL and only the first pages link translations'
   assert.deepEqual(titles('p/3/index.html'), ['2']);
   assert.deepEqual(titles('posts/index.html'), ['6', '5', '4']);
   assert.deepEqual(titles('tags/hugo/p/2/index.html'), ['4', '3']);
-  assert.match(read('posts/p/2/index.html'), /<h3 class="group-title">2022<\/h3>/);
+  assert.match(read('posts/p/2/index.html'), /<h2 class="group-title">2022<\/h2>/);
   assert.doesNotMatch(read('en/sitemap.xml'), /\/p\/\d+\//);
 });
 
@@ -186,6 +186,6 @@ test('a site base template without a paginate block still renders the theme list
     'layouts/baseof.html': '{{ partial "init.html" . }}<main>{{ block "content" . }}{{ end }}</main>',
   });
   assert.match(read('p/3/index.html'), />Post 2<\/a>/);
-  assert.match(read('posts/p/2/index.html'), /<h3 class="group-title">2022<\/h3>/);
+  assert.match(read('posts/p/2/index.html'), /<h2 class="group-title">2022<\/h2>/);
   assert.match(read('tags/hugo/p/3/index.html'), />Post 1<\/a>/);
 });

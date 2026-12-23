@@ -10,9 +10,9 @@
 
     <div class="page archive">
         {{- /* Title */ -}}
-        <h2 class="single-title title-pulse">
+        <h1 class="single-title title-pulse">
             {{- and .File .Title | default (T $taxonomies) | default $taxonomies | dict "Some" | T "allSome" -}}
-        </h2>
+        </h1>
 
         {{- /* Tag Cloud Page */ -}}
         <div class="tag-cloud-tags">

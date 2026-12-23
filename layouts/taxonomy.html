@@ -10,9 +10,9 @@
 
     <div class="page archive">
         {{- /* Title */ -}}
-        <h2 class="single-title title-pulse">
+        <h1 class="single-title title-pulse">
             {{- and .File .Title | default (T $taxonomies) | default $taxonomies | dict "Some" | T "allSome" -}}
-        </h2>
+        </h1>
 
         {{- /* Default Categories Page */ -}}
         <div class="categories-card">
@@ -22,11 +22,11 @@
                 {{- with $.Site.GetPage "taxonomy" (printf "%v/%v" $type $term) -}}
                 <div class="card-item">
                     <div class="card-item-wrapper">
-                        <h3 class="card-item-title">
+                        <h2 class="card-item-title">
                             <a href="{{ .RelPermalink }}">
                                 {{ dict "Class" "far fa-folder" | partial "plugin/icon.html" }}&nbsp;{{ .Page.Title }}
                             </a>
-                        </h3>
+                        </h2>
                         {{- range first 5 $pages -}}
                             <article class="archive-item">
                                 <a href="{{ .RelPermalink }}" class="archive-item-link">

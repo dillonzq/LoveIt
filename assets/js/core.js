@@ -24,7 +24,10 @@ export default class Theme {
         const $menuToggleMobile = document.getElementById('menu-toggle-mobile');
         $menuToggleMobile.classList.toggle('active', open);
         $menuToggleMobile.setAttribute('aria-expanded', String(open));
-        document.getElementById('menu-mobile').classList.toggle('active', open);
+        const $menuMobile = document.getElementById('menu-mobile');
+        $menuMobile.classList.toggle('active', open);
+        // The keyboard skips the links of a menu that is folding back.
+        $menuMobile.inert = !open;
     }
 
     initMenuMobile() {
