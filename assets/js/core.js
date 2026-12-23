@@ -139,7 +139,7 @@ export default class Theme {
                     if (scroll > ACCURACY && top > MINIMUM) $header.classList.add('is-hidden');
                     else if (scroll < - ACCURACY || !top) $header.classList.remove('is-hidden');
                 });
-                if (this.newScrollTop > MINIMUM) {
+                if (top > MINIMUM) {
                     if (mobile && scroll > ACCURACY) $fixedButtons.classList.remove('is-visible');
                     else if (!mobile || scroll < - ACCURACY) $fixedButtons.classList.add('is-visible');
                 } else {

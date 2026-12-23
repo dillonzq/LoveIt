@@ -165,6 +165,8 @@ export default function initSearch(theme) {
     const $anchorMobile = document.getElementById('search-toggle-mobile')?.parentElement;
     const place = () => {
         const mobile = isMobile();
+        // The menu is gone: the bar fades out where it is.
+        if (mobile && closing) return;
         const box = $dialog.getBoundingClientRect();
         const anchor = (mobile ? $anchorMobile : $anchorDesktop)?.getBoundingClientRect();
         // A control partly out of view (a static header scrolled away, a zoomed-in page)
