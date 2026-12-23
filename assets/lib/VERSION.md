@@ -11,11 +11,11 @@
 | [Fuse.js](https://github.com/krisk/Fuse)                                            | fuse              |   7.5.0 | Apache-2.0                              |
 | [Gitalk](https://github.com/gitalk/gitalk)                                          | gitalk            |   1.8.0 | MIT                                     |
 | [KaTeX](https://github.com/KaTeX/KaTeX)                                             | katex             |  0.19.1 | MIT                                     |
-| [lightGallery](https://github.com/sachinchoolur/lightgallery)                       | lightgallery      |   3.0.0 | **GPL-3.0-only OR Commercial**          |
 | [Mapbox GL JS](https://github.com/mapbox/mapbox-gl-js)                              | mapbox-gl         |  3.37.1 | **Proprietary (Mapbox ToS)**            |
 | [Mermaid](https://github.com/mermaid-js/mermaid)                                    | mermaid           |  12.3.0 | MIT                                     |
 | [MetingJS](https://github.com/metowolf/MetingJS)                                    | meting            |   2.0.2 | MIT                                     |
 | [Pele](https://github.com/obsidianmd/pele)                                          | pele              |  1.13.0 | MIT                                     |
+| [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)                              | photoswipe        |   5.4.4 | MIT                                     |
 | [Simple Icons](https://github.com/simple-icons/simple-icons)                        | simple-icons      | 16.38.0 | CC0-1.0                                 |
 | [Twikoo](https://github.com/twikoojs/twikoo)                                        | twikoo            |  2.0.20 | MIT                                     |
 | [Waline](https://github.com/walinejs/waline)                                        | waline            |  3.16.3 | MIT                                     |
@@ -26,18 +26,6 @@ library keeps its own license. Rows in **bold** are not permissive; check them
 before you enable the feature that loads them.
 
 ## Licenses to check
-
-### lightGallery
-
-lightGallery is dual-licensed: GPL-3.0 or a paid commercial license. Terms are in
-`lightgallery/LICENSE` and `lightgallery/LICENSE-COMMERCIAL.md`. It loads only
-when `params.page.lightgallery` (or the page's `lightgallery` front matter) is
-`true`. The default is `false`.
-
-A site that cannot meet GPL-3.0 should buy a commercial license or leave the
-gallery off. Turning it off only keeps the library out of the generated site.
-The theme source still contains the library, so anyone who redistributes that
-source must still follow the library's license.
 
 ### Mapbox GL JS
 

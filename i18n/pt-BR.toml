@@ -155,6 +155,24 @@ other = "Aceita"
 [cookieconsentLink]
 other = "Saber mais"
 
+[imageViewer]
+other = "Visualizador de imagens"
+
+[close]
+other = "Fechar"
+
+[zoomImage]
+other = "Zoom"
+
+[previousImage]
+other = "Imagem anterior"
+
+[nextImage]
+other = "Próxima imagem"
+
+[imageError]
+other = "Não foi possível carregar a imagem."
+
 [zoomIn]
 other = "Aumentar zoom"
 

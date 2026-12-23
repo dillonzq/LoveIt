@@ -67,21 +67,27 @@
     {{- end -}}
 {{- end -}}
 
-{{- /* lightgallery, only on pages whose content links images to the gallery. It binds to #content */ -}}
-{{- /* (assets/js/features/gallery.js), so the summaries of the home page, outside it, need none. */ -}}
-{{- if $params.lightgallery | and (or $contentAssets.lightgallery $this.lightgallery) -}}
-    {{- $source := $cdn.lightgalleryCSS | default "lib/lightgallery/css/lightgallery-bundle.min.css" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
-    {{- if not $cdn.lightgalleryCSS -}}
-        {{- (resources.Get "lib/lightgallery/images/loading.gif").Publish -}}
+{{- /* Lightbox, only on pages whose content links images to it. It binds to #content */ -}}
+{{- /* (assets/js/features/lightbox.js), so the summaries of the home page, outside it, need none. */ -}}
+{{- /* The "lightgallery" flags of a site's own templates are read until 0.5.0. */ -}}
+{{- if $params.lightbox | and (or $contentAssets.lightbox $this.lightbox $contentAssets.lightgallery $this.lightgallery) -}}
+    {{- $source := $cdn.photoswipeCSS | default "lib/photoswipe/photoswipe.css" -}}
+    {{- dict "Source" $source "Minify" true "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
+    {{- /* PhotoSwipe is ES modules, which the feature module imports by URL: the core only when an image opens. */ -}}
+    {{- $urls := slice -}}
+    {{- range slice (slice "photoswipeLightboxJS" "photoswipe-lightbox.esm.min.js") (slice "photoswipeJS" "photoswipe.esm.min.js") -}}
+        {{- $url := index $cdn (index . 0) -}}
+        {{- if not $url -}}
+            {{- $resource := printf "lib/photoswipe/%s" (index . 1) | resources.Get -}}
+            {{- with $fingerprint -}}
+                {{- $resource = $resource | fingerprint . -}}
+            {{- end -}}
+            {{- $url = $resource.RelPermalink -}}
+        {{- end -}}
+        {{- $urls = $urls | append $url -}}
     {{- end -}}
-    {{- $source := $cdn.lightgalleryJS | default "lib/lightgallery/lightgallery.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-    {{- $source := $cdn.lightgalleryThumbnailJS | default "lib/lightgallery/plugins/thumbnail/lg-thumbnail.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-    {{- $source := $cdn.lightgalleryZoomJS | default "lib/lightgallery/plugins/zoom/lg-zoom.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-    {{- $config = dict "lightgallery" true | merge $config -}}
+    {{- $labels := dict "dialog" (T "imageViewer") "close" (T "close") "zoom" (T "zoomImage") "previous" (T "previousImage") "next" (T "nextImage") "error" (T "imageError") -}}
+    {{- $config = dict "lightboxURL" (index $urls 0) "coreURL" (index $urls 1) "labels" $labels | dict "lightbox" | merge $config -}}
 {{- end -}}
 
 {{- /* Typing animation */ -}}
@@ -283,7 +289,7 @@
 
 {{- /* Preload the modules of the optional features this page starts (the "when" of each in */ -}}
 {{- /* assets/js/theme.js), so that they download beside the theme script and not after it runs. */ -}}
-{{- $used := dict "gallery" $config.lightgallery "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "mapbox" $config.mapbox "consent" $config.cookieconsent -}}
+{{- $used := dict "lightbox" $config.lightbox "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "mapbox" $config.mapbox "consent" $config.cookieconsent -}}
 {{- range $name, $value := $used -}}
     {{- with and $value (index $modules $name) -}}
         <link rel="modulepreload" href="{{ . }}">

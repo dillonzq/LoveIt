@@ -155,6 +155,24 @@ other = "Entenc!"
 [cookieconsentLink]
 other = "Més informació"
 
+[imageViewer]
+other = "Visor d'imatges"
+
+[close]
+other = "Tanca"
+
+[zoomImage]
+other = "Zoom"
+
+[previousImage]
+other = "Imatge anterior"
+
+[nextImage]
+other = "Imatge següent"
+
+[imageError]
+other = "No s'ha pogut carregar la imatge."
+
 [zoomIn]
 other = "Amplia"
 

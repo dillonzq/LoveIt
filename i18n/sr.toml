@@ -155,6 +155,24 @@ other = "Договорити се"
 [cookieconsentLink]
 other = "Сазнајте више"
 
+[imageViewer]
+other = "Преглед слика"
+
+[close]
+other = "Затвори"
+
+[zoomImage]
+other = "Зум"
+
+[previousImage]
+other = "Претходна слика"
+
+[nextImage]
+other = "Следећа слика"
+
+[imageError]
+other = "Слика није могла да се учита."
+
 [zoomIn]
 other = "Увећај"
 

@@ -155,6 +155,24 @@ other = "Đã hiểu!"
 [cookieconsentLink]
 other = "Tìm hiểu thêm"
 
+[imageViewer]
+other = "Trình xem ảnh"
+
+[close]
+other = "Đóng"
+
+[zoomImage]
+other = "Thu phóng"
+
+[previousImage]
+other = "Ảnh trước"
+
+[nextImage]
+other = "Ảnh tiếp theo"
+
+[imageError]
+other = "Không thể tải ảnh."
+
 [zoomIn]
 other = "Phóng to"
 

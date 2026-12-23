@@ -155,6 +155,24 @@ other = "Jag förstår!"
 [cookieconsentLink]
 other = "Läs mer"
 
+[imageViewer]
+other = "Bildvisare"
+
+[close]
+other = "Stäng"
+
+[zoomImage]
+other = "Zooma"
+
+[previousImage]
+other = "Föregående bild"
+
+[nextImage]
+other = "Nästa bild"
+
+[imageError]
+other = "Bilden kunde inte läsas in."
+
 [zoomIn]
 other = "Zooma in"
 

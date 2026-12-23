@@ -78,6 +78,12 @@
       删除该配置. 主题不再添加 msapplication-TileColor meta 标签, 该配置已不起作用:
       只有 Internet Explorer 和旧版 Edge 会读取它.
 
+# The front matter warns in layouts/_partials/function/params.html.
+- key: params.page.lightgallery
+  replacement: params.page.lightbox
+  since: 0.4.5
+  removal: 0.5.0
+
 # A page shows one comment system, the one params.page.comment.type names. Until the removal, a page
 # without a type shows the first comment system with enable on (see layouts/_partials/function/comment.html).
 

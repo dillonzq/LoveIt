@@ -154,6 +154,24 @@ other = "Got it!"
 [cookieconsentLink]
 other = "Learn more"
 
+[imageViewer]
+other = "Image viewer"
+
+[close]
+other = "Close"
+
+[zoomImage]
+other = "Zoom"
+
+[previousImage]
+other = "Previous image"
+
+[nextImage]
+other = "Next image"
+
+[imageError]
+other = "The image could not be loaded."
+
 [zoomIn]
 other = "Zoom in"
 

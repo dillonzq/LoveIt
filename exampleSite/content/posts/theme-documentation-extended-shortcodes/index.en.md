@@ -16,7 +16,7 @@ resources:
 tags: ["shortcodes"]
 categories: ["documentation"]
 
-lightgallery: true
+lightbox: true
 
 math:
   enable: true
@@ -131,7 +131,7 @@ The rendered output looks like this (hover over the link, there should be a tool
 
 {{< version 0.4.2 changed >}}
 
-`image` shortcode is an alternative to [`figure` shortcode](../theme-documentation-built-in-shortcodes#figure). `image` shortcode uses Hugo's [image processing](../theme-documentation-content#contents-organization) and native lazy loading, and can take full advantage of [lightGallery](https://github.com/sachinchoolur/lightgallery).
+`image` shortcode is an alternative to [`figure` shortcode](../theme-documentation-built-in-shortcodes#figure). `image` shortcode uses Hugo's [image processing](../theme-documentation-content#contents-organization) and native lazy loading, and can open in the [lightbox](../theme-documentation-content#front-matter).
 
 {{< admonition tip >}}
 {{< version 0.2.10 >}} The complete usage of [local resource references](../theme-documentation-content#contents-organization) is supported.
@@ -165,11 +165,11 @@ The `image` shortcode has the following named parameters:
 
 * **src_s** *[optional]*
 
-    URL of the image thumbnail, used for lightgallery, default value is the smallest WebP copy of a processed image, otherwise the value of **src** parameter.
+    URL of a smaller image for low-density screens. {{< version 0.4.5 changed >}} It has no effect on an image Hugo processes, which has its own smaller copies.
 
 * **src_l** *[optional]*
 
-    URL of the HD image, used for lightgallery, default value is the value of **src** parameter.
+    URL of the HD image that the link and the lightbox open, default value is the value of **src** parameter.
 
 * **height** *[optional]*
 

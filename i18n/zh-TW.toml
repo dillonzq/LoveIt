@@ -155,6 +155,24 @@ other = "同意"
 [cookieconsentLink]
 other = "了解更多"
 
+[imageViewer]
+other = "圖片檢視器"
+
+[close]
+other = "關閉"
+
+[zoomImage]
+other = "縮放"
+
+[previousImage]
+other = "上一張圖片"
+
+[nextImage]
+other = "下一張圖片"
+
+[imageError]
+other = "圖片載入失敗."
+
 [zoomIn]
 other = "放大"
 

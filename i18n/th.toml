@@ -155,6 +155,24 @@ other = "เข้าใจแล้ว!"
 [cookieconsentLink]
 other = "เรียนรู้เพิ่มเติม"
 
+[imageViewer]
+other = "ตัวดูรูปภาพ"
+
+[close]
+other = "ปิด"
+
+[zoomImage]
+other = "ซูม"
+
+[previousImage]
+other = "รูปภาพก่อนหน้า"
+
+[nextImage]
+other = "รูปภาพถัดไป"
+
+[imageError]
+other = "ไม่สามารถโหลดรูปภาพได้"
+
 [zoomIn]
 other = "ขยาย"
 

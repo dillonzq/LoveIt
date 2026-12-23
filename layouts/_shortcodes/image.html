@@ -19,9 +19,9 @@
 {{- end -}}
 
 {{- $options = dict "Resources" .Page.Resources | merge $options -}}
-{{- /* The image links to the gallery: load lightGallery on this page (layouts/_partials/assets.html). */ -}}
+{{- /* The image links to the lightbox: load it on this page (layouts/_partials/assets.html). */ -}}
 {{- if $options.Linked -}}
-    {{- .Page.Store.SetInMap "contentAssets" "lightgallery" true -}}
+    {{- .Page.Store.SetInMap "contentAssets" "lightbox" true -}}
 {{- end -}}
 
 {{- with $caption -}}

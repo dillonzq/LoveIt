@@ -16,8 +16,8 @@
         {{- if or .IsHome .IsPage -}}
             {{- $content := dict "Content" .Content "Params" $params | partial "function/content-cached.html" | string -}}
             {{- $html = $html | append $content -}}
-            {{- /* lightGallery shows the title and data-sub-html attributes of the image links as HTML, as it is. */ -}}
-            {{- if $params.lightgallery -}}
+            {{- /* Until 0.5.0, the lightbox shows the data-sub-html of links written for lightGallery as HTML, as it is. */ -}}
+            {{- if $params.lightbox -}}
                 {{- range findRE `<a\s(?:[^">]|"[^"]*")*?class="[^"]*\blightgallery\b[^"]*"(?:[^">]|"[^"]*")*>` $content -}}
                     {{- $html = $html | append (strings.TrimPrefix "<a" . | htmlUnescape) -}}
                 {{- end -}}

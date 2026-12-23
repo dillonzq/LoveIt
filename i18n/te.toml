@@ -155,6 +155,24 @@ other = "అర్థమైంది"
 [cookieconsentLink]
 other = "మరింత తెలుసుకోండి"
 
+[imageViewer]
+other = "చిత్ర వీక్షకం"
+
+[close]
+other = "మూసివేయండి"
+
+[zoomImage]
+other = "జూమ్"
+
+[previousImage]
+other = "మునుపటి చిత్రం"
+
+[nextImage]
+other = "తదుపరి చిత్రం"
+
+[imageError]
+other = "చిత్రాన్ని లోడ్ చేయడం సాధ్యపడలేదు."
+
 [zoomIn]
 other = "జూమ్ ఇన్ చేయండి"
 

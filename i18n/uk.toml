@@ -155,6 +155,24 @@ other = "Зрозуміло!"
 [cookieconsentLink]
 other = "Дізнатися більше"
 
+[imageViewer]
+other = "Перегляд зображень"
+
+[close]
+other = "Закрити"
+
+[zoomImage]
+other = "Масштаб"
+
+[previousImage]
+other = "Попереднє зображення"
+
+[nextImage]
+other = "Наступне зображення"
+
+[imageError]
+other = "Не вдалося завантажити зображення."
+
 [zoomIn]
 other = "Збільшити"
 

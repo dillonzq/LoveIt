@@ -77,7 +77,7 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 * 使用 [KaTeX](https://katex.org/) 排版**数学公式**
 * 使用 [Pele](https://github.com/obsidianmd/pele) 或 [Mermaid](https://github.com/mermaid-js/mermaid) 绘制**流程图和时序图**
 * 使用 [ECharts](https://echarts.apache.org/) 创建**交互式图表**
-* 使用 [lightGallery](https://github.com/sachinchoolur/lightgallery) 展示**图片画廊**
+* 使用 [PhotoSwipe](https://photoswipe.com/) 实现**图片灯箱**
 * 随阅读进度自动展开的**目录**
 * **站内搜索**支持 [Fuse.js](https://fusejs.io/)、[Algolia](https://www.algolia.com/) 或 [Pagefind](https://pagefind.app/)
 
@@ -210,9 +210,8 @@ LoveIt 支持下列语言:
 
 LoveIt 根据 **MIT** 许可协议授权。 更多信息请查看 [LICENSE 文件](https://github.com/dillonzq/LoveIt/blob/master/LICENSE)。
 
-MIT 许可协议只适用于主题自身的代码。主题打包的第三方库各自保留原有的许可证，详见 [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md)。其中部分库不是宽松许可证：
+MIT 许可协议只适用于主题自身的代码。主题打包的第三方库各自保留原有的许可证，详见 [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md)。其中有一个库不是宽松许可证：
 
-* [lightGallery](https://github.com/sachinchoolur/lightgallery) 采用 GPL-3.0 与付费商业许可证的双许可，默认关闭。无法满足 GPL-3.0 要求的商业站点，应购买商业许可证或保持关闭。关闭该功能只会让生成的站点不包含该库，主题源码中仍然有它，再分发主题源码时仍须遵守该库的许可证。
 * [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 不是开源软件，使用时须遵守 Mapbox 服务条款。
 
 ## 星标趋势
@@ -237,7 +236,7 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
-* [lightGallery](https://github.com/sachinchoolur/lightgallery)
+* [PhotoSwipe](https://photoswipe.com/)
 * [KaTeX](https://katex.org/)
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)

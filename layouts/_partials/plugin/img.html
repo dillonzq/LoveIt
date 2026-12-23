@@ -1,5 +1,5 @@
 {{- /*
-    Render an image, optionally linked for lightGallery.
+    Render an image, optionally linked for the lightbox (assets/js/features/lightbox.js).
 
     Options:
     - Src: page resource name, path under assets/ or static/, or URL.
@@ -9,7 +9,7 @@
     - Title, Caption, Class, Rel, Linked: as before.
     - Width, Height: override the intrinsic size. When only one is a number,
       the other follows the image's aspect ratio.
-    - SrcSmall, SrcLarge: lightGallery thumbnail and full-size image.
+    - SrcSmall, SrcLarge: the small variant in srcset and the full-size image of the link.
     - Eager: an image in the first screen that may be the largest one
       (loading="eager" and fetchpriority="high").
     - Lazy: false loads the image at once without raising its priority.
@@ -23,7 +23,7 @@
     Page resources and global resources (assets/) in JPEG, PNG or WebP get
     width, height and a srcset of WebP copies made with Hugo's image
     processing, no wider than the largest width. The src is the widest copy
-    of at most 1024 pixels, else the narrowest; lightGallery links the
+    of at most 1024 pixels, else the narrowest; the link opens the
     original file. GIF, BMP, TIFF and animated PNG or WebP only get their size.
     Before Hugo 0.155.0, PNG and WebP are kept as originals to preserve orientation.
     SVG, other formats, files under static/ and remote URLs are linked as
@@ -67,46 +67,19 @@
 {{- end -}}
 {{- $widths = $pixels -}}
 {{- $candidates := slice -}}
-{{- $thumbnail := "" -}}
+{{- $size := dict -}}
 {{- $imgSrc := "" -}}
 
 {{- with dict "Path" $src "Resources" .Resources | partial "function/resource.html" -}}
     {{- $src = .RelPermalink -}}
     {{- $type := .MediaType.SubType -}}
-    {{- $dimensions := dict -}}
-    {{- if eq .ResourceType "image" | and (in (slice "jpeg" "png" "webp" "gif" "bmp" "tiff") $type) -}}
-        {{- with (try (dict "Width" .Width "Height" .Height)).Value -}}
-            {{- $dimensions = . -}}
-        {{- end -}}
-    {{- end -}}
+    {{- $size = partial "function/image-size.html" . -}}
     {{- /* An unreadable header leaves the original URL and caller-supplied dimensions. */ -}}
-    {{- if and $dimensions.Width $dimensions.Height -}}
-        {{- /* The browser applies the Exif orientation to the original; Hugo does not when it resizes. */ -}}
-        {{- /* Unreadable metadata counts as no orientation. */ -}}
+    {{- if $size -}}
         {{- $modernMetadata := ge hugo.Version "0.155.0" -}}
-        {{- $orientation := 1 -}}
-        {{- if $modernMetadata -}}
-            {{- if in (slice "jpeg" "png" "webp" "tiff") $type -}}
-                {{- with try .Meta -}}
-                    {{- with .Value -}}
-                        {{- $orientation = .Orientation | default 1 -}}
-                    {{- end -}}
-                {{- end -}}
-            {{- end -}}
-        {{- else if in (slice "jpeg" "tiff") $type -}}
-            {{- with try .Exif -}}
-                {{- with .Value -}}
-                    {{- $orientation = index .Tags "Orientation" | default 1 -}}
-                {{- end -}}
-            {{- end -}}
-        {{- end -}}
-        {{- $orientation = int $orientation -}}
-        {{- $imageWidth := $dimensions.Width -}}
-        {{- $imageHeight := $dimensions.Height -}}
-        {{- if ge $orientation 5 -}}
-            {{- $imageWidth = $dimensions.Height -}}
-            {{- $imageHeight = $dimensions.Width -}}
-        {{- end -}}
+        {{- $orientation := $size.Orientation -}}
+        {{- $imageWidth := $size.Width -}}
+        {{- $imageHeight := $size.Height -}}
 
         {{- /* Fill in a missing dimension from the aspect ratio when the other one is a number of pixels; 0 counts as missing. */ -}}
         {{- $w := string $width -}}
@@ -204,8 +177,7 @@
             {{- if $failed -}}
                 {{- $candidates = slice -}}
             {{- else if $candidates -}}
-                {{- $thumbnail = (index $candidates 0).URL -}}
-                {{- $imgSrc = $thumbnail -}}
+                {{- $imgSrc = (index $candidates 0).URL -}}
                 {{- range $candidates -}}
                     {{- if le .Width 1024 -}}
                         {{- $imgSrc = .URL -}}
@@ -216,31 +188,39 @@
     {{- end -}}
 {{- end -}}
 
-{{- /* Explicit thumbnail and full-size images for lightGallery; without them, unprocessed images keep using Src. */ -}}
+{{- /* Explicit small and full-size images; the link opens the full-size one, or else Src. */ -}}
 {{- $small := .SrcSmall -}}
 {{- with dict "Path" .SrcSmall "Resources" .Resources | partial "function/resource.html" -}}
     {{- $small = .RelPermalink -}}
 {{- end -}}
 {{- $large := .SrcLarge | default $src -}}
-{{- with dict "Path" .SrcLarge "Resources" .Resources | partial "function/resource.html" -}}
-    {{- $large = .RelPermalink -}}
+{{- if .SrcLarge -}}
+    {{- $size = dict -}}
+    {{- with dict "Path" .SrcLarge "Resources" .Resources | partial "function/resource.html" -}}
+        {{- $large = .RelPermalink -}}
+        {{- $size = partial "function/image-size.html" . -}}
+    {{- end -}}
 {{- end -}}
 {{- /* Unprocessed images keep the former density srcset when a small or large variant is given. */ -}}
 {{- $srcset := $candidates -}}
 {{- if not $candidates | and (or .SrcSmall .SrcLarge) -}}
     {{- $srcset = slice (dict "URL" ($small | default $src)) (dict "URL" $src "Descriptor" "1.5x") (dict "URL" $large "Descriptor" "2x") -}}
 {{- end -}}
-{{- $thumbnail = $small | default $thumbnail | default $src -}}
 
 {{- $alt := cond (isset . "Alt") .Alt $src -}}
 
 {{- if .Linked -}}
-    {{- /* The link to the gallery needs a name, even when the image is decorative. */ -}}
+    {{- /* The link to the lightbox needs a name, even when the image is decorative. */ -}}
     {{- $label := .Title | default $alt -}}
     {{- if not $label | and .Caption -}}
         {{- $label = .Caption | plainify | htmlUnescape -}}
     {{- end -}}
-    <a class="lightgallery" href="{{ $large | safeURL }}"{{ with $label }} title="{{ . }}"{{ end }} data-thumbnail="{{ $thumbnail | safeURL }}"{{ with .Caption }} data-sub-html="<h2>{{ . }}</h2>{{ with $.Title }}<p>{{ . }}</p>{{ end }}"{{ end }}{{ with .Rel }} rel="{{ . }}"{{ end }}>
+    {{- /* The lightbox shows this title below the caption, or the alternative text without a caption. */ -}}
+    {{- $title := .Title | default "" -}}
+    {{- if not (or $title .Caption) | and (isset . "Alt") -}}
+        {{- $title = $alt -}}
+    {{- end -}}
+    <a class="lightbox-link" href="{{ $large | safeURL }}"{{ with $label }} title="{{ . }}"{{ end }} data-title="{{ $title }}"{{ with $size }} data-width="{{ .Width }}" data-height="{{ .Height }}"{{ end }}{{ with .Rel }} rel="{{ . }}"{{ end }}>
 {{- end -}}
 <img
     {{- with .Class }} class="{{ . }}"{{ end }} src="{{ $imgSrc | default $src | safeURL }}"
