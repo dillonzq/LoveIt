@@ -100,6 +100,9 @@ function optIn(expires) {
             load();
         } else if (loaded) {
             location.reload();
+        } else {
+            // Denied: nothing to ask anymore. Cleared: ask again.
+            banner.hidden = choice === 'denied';
         }
     });
 

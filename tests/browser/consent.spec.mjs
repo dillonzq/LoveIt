@@ -111,3 +111,17 @@ test('opt-in: a choice in another tab applies to this one', async ({ page, conte
   await Promise.all([page.waitForEvent('load'), other.getByRole('button', { name: 'Deny' }).click()]);
   expect(await page.evaluate(() => window.loaded)).toBeUndefined();
 });
+
+test('opt-in: Deny in another tab hides the banner here, and a cleared choice shows it again', async ({ page, context }) => {
+  const loaded = await serve(page);
+  await page.goto('https://consent.test/posts/post/');
+  const banner = page.getByRole('dialog', { name: 'Cookie settings' });
+  await expect(banner).toBeVisible();
+  const other = await context.newPage();
+  await other.goto('https://consent.test/posts/post/');
+  await other.getByRole('button', { name: 'Deny' }).click();
+  await expect(banner).toBeHidden();
+  await other.evaluate(() => localStorage.removeItem('loveit-consent'));
+  await expect(banner).toBeVisible();
+  expect(loaded).toEqual([]);
+});
