@@ -111,6 +111,7 @@ This file starts at 0.4.0. Older releases are described on the
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in
   `width` and `height`.
 - "Syntax error in text" in place of valid diagrams with the Mermaid renderer.
+- `bilibili` videos playing by themselves; `autoplay=true` restores it.
 - Empty boxes of maps and charts in the summaries on the home page.
 - Ruby and fractions swallowing earlier brackets on the line, breaking HTML tags
   or cutting nested parentheses.

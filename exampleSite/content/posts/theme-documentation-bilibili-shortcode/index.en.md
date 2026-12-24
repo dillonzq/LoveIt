@@ -62,3 +62,13 @@ Or
 The rendered output looks like this:
 
 {{< bilibili id=BV1TJ411C7An p=3 >}}
+
+{{< version 0.4.5 changed >}} The video does not play until the reader starts it.
+To play it automatically, set `autoplay` to `true` (default value is `false`).
+Browsers may mute or block it:
+
+```markdown
+{{</* bilibili BV1TJ411C7An 3 true */>}}
+Or
+{{</* bilibili id=BV1TJ411C7An p=3 autoplay=true */>}}
+```
