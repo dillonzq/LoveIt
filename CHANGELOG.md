@@ -53,7 +53,8 @@ This file starts at 0.4.0. Older releases are described on the
   default. Maps load near the viewport, use the language of the page, and need
   Ctrl or ⌘ to zoom by scrolling. `mapbox-gl-language.js` is removed: update
   your copy of `_partials/assets.html`.
-- Upgrade Mermaid to 12.4.1.
+- Upgrade Mermaid to 12.4.1, Twikoo to 2.0.22, Waline to 3.18.0, DOMPurify to
+  3.5.2, algoliasearch to 5.68.0 and Simple Icons to 16.41.0.
 - ECharts and its charts load near the viewport. On pages with `library.js` files
   or `script` shortcodes, the library still loads before them; other scripts that
   use the global `echarts`, such as those in your own templates, must load it.
@@ -164,6 +165,7 @@ This file starts at 0.4.0. Older releases are described on the
 - modern-normalize: the few rules the theme needs are now in
   `assets/css/_core/_base.scss`. A copy of `modern-normalize.css` in your site
   has no effect.
+- The unused WOFF and TTF fonts of KaTeX.
 
 ## [0.4.4] - 2026-12-16
 
