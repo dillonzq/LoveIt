@@ -35,6 +35,14 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Changed
 
+- The `music` shortcode has a player of its own instead of APlayer and MetingJS,
+  which are removed. It works with the keyboard and screen readers, skips songs
+  that do not play and links to the platform when none does. The shortcode's
+  parameters stay the same, and `lrc` adds lyrics to local music. Its color
+  defaults to that of the links, and Xiami links, whose service has closed, show
+  as plain links. The `aplayer*` and `metingJS` keys of the CDN data files are
+  gone, copies of `_partials/assets.html` need an update, and pages that use
+  `APlayer` or `<meting-js>` themselves must load those libraries.
 - Images open in a lightbox made with [PhotoSwipe](https://photoswipe.com/)
   (MIT) instead of lightGallery (GPL-3.0 or commercial), which is removed. The
   thumbnail strip and the download button are gone; a click zooms the image. The

@@ -217,6 +217,54 @@ other = "Haritayı yakınlaştırmak veya uzaklaştırmak için {{ .Key }} + kay
 
 [mapMoveHint]
 other = "Haritayı taşımak için iki parmağınızı kullanın"
+
+[musicPlayer]
+other = "Müzik çalar"
+
+[musicPlay]
+other = "Oynat"
+
+[musicPause]
+other = "Duraklat"
+
+[musicPrevious]
+other = "Önceki şarkı"
+
+[musicNext]
+other = "Sonraki şarkı"
+
+[musicSeek]
+other = "Oynatma konumu"
+
+[musicVolume]
+other = "Ses düzeyi"
+
+[musicMute]
+other = "Sesi kapat"
+
+[musicPlaylist]
+other = "Çalma listesi"
+
+[musicLyrics]
+other = "Şarkı sözleri"
+
+[musicShuffle]
+other = "Karışık çal"
+
+[musicRepeatAll]
+other = "Tümünü tekrarla"
+
+[musicRepeatOne]
+other = "Birini tekrarla"
+
+[musicRepeatOff]
+other = "Tekrarlama"
+
+[musicError]
+other = "Müzik çalınamadı."
+
+[musicOpen]
+other = "Müzik platformunda aç"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

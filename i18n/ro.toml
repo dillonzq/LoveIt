@@ -217,6 +217,54 @@ other = "Folosiți {{ .Key }} + derulare pentru a mări sau micșora harta"
 
 [mapMoveHint]
 other = "Folosiți două degete pentru a deplasa harta"
+
+[musicPlayer]
+other = "Player de muzică"
+
+[musicPlay]
+other = "Redă"
+
+[musicPause]
+other = "Pauză"
+
+[musicPrevious]
+other = "Melodia anterioară"
+
+[musicNext]
+other = "Melodia următoare"
+
+[musicSeek]
+other = "Poziția redării"
+
+[musicVolume]
+other = "Volum"
+
+[musicMute]
+other = "Fără sunet"
+
+[musicPlaylist]
+other = "Listă de redare"
+
+[musicLyrics]
+other = "Versuri"
+
+[musicShuffle]
+other = "Redare aleatorie"
+
+[musicRepeatAll]
+other = "Repetă tot"
+
+[musicRepeatOne]
+other = "Repetă una"
+
+[musicRepeatOff]
+other = "Fără repetare"
+
+[musicError]
+other = "Muzica nu a putut fi redată."
+
+[musicOpen]
+other = "Deschide pe platforma muzicală"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

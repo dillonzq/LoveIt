@@ -114,7 +114,7 @@ math:
 * :(fas fa-superscript): 支持**上标注释**的扩展 Markdown 语法
 * :(fas fa-percentage): 支持**分数**的扩展 Markdown 语法
 * :(fas fa-map-marked-alt): 支持基于 [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 的 **Mapbox** shortcode
-* :(fas fa-music): 支持基于 [APlayer](https://github.com/MoePlayer/APlayer) 和 [MetingJS](https://github.com/metowolf/MetingJS) 的**音乐播放器** shortcode
+* :(fas fa-music): 支持**音乐播放器** shortcode, 可以播放本地音乐, 也可以通过 [Meting](https://github.com/metowolf/Meting) API 播放网易云音乐等平台的歌曲
 * :(fab fa-bilibili): 支持 **Bilibili 视频** shortcode
 * :(fas fa-note-sticky): 支持多种**注释**的 shortcode
 * :(fab fa-css3): 支持**自定义样式**的 shortcode
@@ -147,8 +147,7 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [Pele](https://github.com/obsidianmd/pele)
 * [ECharts](https://echarts.apache.org/)
 * [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
-* [APlayer](https://github.com/MoePlayer/APlayer)
-* [MetingJS](https://github.com/metowolf/MetingJS)
+* [Meting](https://github.com/metowolf/Meting)
 * [Gitalk](https://github.com/gitalk/gitalk)
 * [Waline](https://waline.js.org/)
 * [Twikoo](https://twikoo.js.org/)

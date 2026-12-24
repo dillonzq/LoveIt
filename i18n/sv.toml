@@ -217,6 +217,54 @@ other = "Använd {{ .Key }} + rullning för att zooma kartan"
 
 [mapMoveHint]
 other = "Använd två fingrar för att flytta kartan"
+
+[musicPlayer]
+other = "Musikspelare"
+
+[musicPlay]
+other = "Spela"
+
+[musicPause]
+other = "Pausa"
+
+[musicPrevious]
+other = "Föregående låt"
+
+[musicNext]
+other = "Nästa låt"
+
+[musicSeek]
+other = "Uppspelningsposition"
+
+[musicVolume]
+other = "Volym"
+
+[musicMute]
+other = "Stäng av ljudet"
+
+[musicPlaylist]
+other = "Spellista"
+
+[musicLyrics]
+other = "Låttext"
+
+[musicShuffle]
+other = "Blanda"
+
+[musicRepeatAll]
+other = "Upprepa alla"
+
+[musicRepeatOne]
+other = "Upprepa en"
+
+[musicRepeatOff]
+other = "Upprepa inte"
+
+[musicError]
+other = "Musiken kunde inte spelas upp."
+
+[musicOpen]
+other = "Öppna på musikplattformen"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

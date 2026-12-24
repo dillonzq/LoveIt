@@ -217,6 +217,54 @@ other = "Користите {{ .Key }} + померање точкића да б
 
 [mapMoveHint]
 other = "Померајте мапу помоћу два прста"
+
+[musicPlayer]
+other = "Музички плејер"
+
+[musicPlay]
+other = "Пусти"
+
+[musicPause]
+other = "Паузирај"
+
+[musicPrevious]
+other = "Претходна песма"
+
+[musicNext]
+other = "Следећа песма"
+
+[musicSeek]
+other = "Позиција репродукције"
+
+[musicVolume]
+other = "Јачина звука"
+
+[musicMute]
+other = "Искључи звук"
+
+[musicPlaylist]
+other = "Листа песама"
+
+[musicLyrics]
+other = "Текст песме"
+
+[musicShuffle]
+other = "Насумично пуштање"
+
+[musicRepeatAll]
+other = "Понављај све"
+
+[musicRepeatOne]
+other = "Понављај једну"
+
+[musicRepeatOff]
+other = "Без понављања"
+
+[musicError]
+other = "Музика није могла да се пусти."
+
+[musicOpen]
+other = "Отвори на музичкој платформи"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

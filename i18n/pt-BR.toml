@@ -217,6 +217,54 @@ other = "Use {{ .Key }} + rolagem para aplicar zoom ao mapa"
 
 [mapMoveHint]
 other = "Use dois dedos para mover o mapa"
+
+[musicPlayer]
+other = "Player de música"
+
+[musicPlay]
+other = "Reproduzir"
+
+[musicPause]
+other = "Pausar"
+
+[musicPrevious]
+other = "Música anterior"
+
+[musicNext]
+other = "Próxima música"
+
+[musicSeek]
+other = "Posição da reprodução"
+
+[musicVolume]
+other = "Volume"
+
+[musicMute]
+other = "Silenciar"
+
+[musicPlaylist]
+other = "Lista de reprodução"
+
+[musicLyrics]
+other = "Letra"
+
+[musicShuffle]
+other = "Ordem aleatória"
+
+[musicRepeatAll]
+other = "Repetir tudo"
+
+[musicRepeatOne]
+other = "Repetir uma"
+
+[musicRepeatOff]
+other = "Não repetir"
+
+[musicError]
+other = "Não foi possível reproduzir a música."
+
+[musicOpen]
+other = "Abrir na plataforma de música"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

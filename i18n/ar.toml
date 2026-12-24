@@ -217,6 +217,54 @@ other = "استخدم {{ .Key }} + التمرير لتكبير الخريطة أ
 
 [mapMoveHint]
 other = "استخدم إصبعين لتحريك الخريطة"
+
+[musicPlayer]
+other = "مشغل الموسيقى"
+
+[musicPlay]
+other = "تشغيل"
+
+[musicPause]
+other = "إيقاف مؤقت"
+
+[musicPrevious]
+other = "الأغنية السابقة"
+
+[musicNext]
+other = "الأغنية التالية"
+
+[musicSeek]
+other = "موضع التشغيل"
+
+[musicVolume]
+other = "مستوى الصوت"
+
+[musicMute]
+other = "كتم الصوت"
+
+[musicPlaylist]
+other = "قائمة التشغيل"
+
+[musicLyrics]
+other = "كلمات الأغنية"
+
+[musicShuffle]
+other = "تشغيل عشوائي"
+
+[musicRepeatAll]
+other = "تكرار الكل"
+
+[musicRepeatOne]
+other = "تكرار أغنية واحدة"
+
+[musicRepeatOff]
+other = "بدون تكرار"
+
+[musicError]
+other = "تعذر تشغيل الموسيقى."
+
+[musicOpen]
+other = "فتح في منصة الموسيقى"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

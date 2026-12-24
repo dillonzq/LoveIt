@@ -1,0 +1,52 @@
+{{- /* Music platform, type and ID that the music shortcode (the context) names, and the link to them on */ -}}
+{{- /* the platform. A platform URL that is not recognized returns only its link. */ -}}
+{{- $server := "" -}}
+{{- $type := "" -}}
+{{- $id := "" -}}
+{{- $link := "" -}}
+{{- $auto := "" -}}
+{{- if .IsNamedParams -}}
+    {{- $auto = .Get "auto" -}}
+    {{- $server = .Get "server" -}}
+    {{- $type = .Get "type" -}}
+    {{- $id = .Get "id" -}}
+{{- else if (.Get 0 | urls.Parse).Host -}}
+    {{- $auto = .Get 0 -}}
+{{- else -}}
+    {{- $server = .Get 0 -}}
+    {{- $type = .Get 1 -}}
+    {{- $id = .Get 2 -}}
+{{- end -}}
+{{- with $auto -}}
+    {{- $link = . -}}
+    {{- $server = "" -}}
+    {{- $types := dict "toplist" "playlist" "playsquare" "playlist" "singer" "artist" "songDetail" "song" "albumDetail" "album" -}}
+    {{- $match := findRESubmatch `music\.163\.com.*\b(song|album|artist|playlist|toplist)\b.*[?&]id=(\d+)` . 1 -}}
+    {{- with $match -}}
+        {{- $server = "netease" -}}
+    {{- else -}}
+        {{- $match = findRESubmatch `y\.qq\.com.*/(song|songDetail|album|albumDetail|singer|playsquare|playlist)/(\w+)` . 1 -}}
+        {{- with $match -}}
+            {{- $server = "tencent" -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with index $match 0 -}}
+        {{- $type = index $types (index . 1) | default (index . 1) -}}
+        {{- $id = index . 2 -}}
+    {{- end -}}
+{{- else -}}
+    {{- $paths := dict "song" "songDetail" "album" "albumDetail" "artist" "singer" "playlist" "playlist" -}}
+    {{- if and $id (eq $server "netease") (in (slice "song" "playlist" "album" "artist") $type) -}}
+        {{- $link = printf "https://music.163.com/#/%v?id=%v" $type $id -}}
+    {{- else if and $id (eq $type "search") -}}
+        {{- $searches := dict "netease" "https://music.163.com/#/search/m/?s=" "tencent" "https://y.qq.com/n/ryqq/search?w=" -}}
+        {{- with index $searches (string $server) -}}
+            {{- $link = replace (urlquery $id) "+" "%20" | printf "%v%v" . -}}
+        {{- end -}}
+    {{- else if and $id (eq $server "tencent") -}}
+        {{- with index $paths (string $type) -}}
+            {{- $link = printf "https://y.qq.com/n/ryqq/%v/%v" . $id -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return dict "auto" $auto "server" $server "type" $type "id" $id "link" $link -}}

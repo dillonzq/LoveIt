@@ -5,7 +5,7 @@ date: 2020-03-03T12:29:59+08:00
 lastmod: 2020-03-03T12:29:59+08:00
 draft: false
 author: "Dillon"
-description: "music shortcode 基于 APlayer 和 MetingJS 库提供了一个内嵌的响应式音乐播放器."
+description: "music shortcode 提供了一个响应式音乐播放器, 可以播放本地音乐, 也可以播放网易云音乐, QQ 音乐等平台的歌曲."
 images: []
 resources:
 - name: "featured-image"
@@ -17,11 +17,14 @@ categories: ["documentation"]
 hiddenFromHomePage: true
 ---
 
-`music` shortcode 基于 [APlayer](https://github.com/MoePlayer/APlayer) 和 [MetingJS](https://github.com/metowolf/MetingJS) 库提供了一个内嵌的响应式音乐播放器.
+`music` shortcode 提供了一个响应式音乐播放器, 可以播放本地音乐, 也可以播放网易云音乐, QQ 音乐等平台的歌曲.
 
 <!--more-->
 
-有三种方式使用 `music` shortcode.
+{{< version 0.4.5 changed >}} 播放器由主题自己实现, 不再使用 APlayer 和 MetingJS.
+
+有三种方式使用 `music` shortcode. 第一种播放本地音乐, 后两种通过 [Meting](https://github.com/metowolf/Meting) API 播放平台上的歌曲, 并显示封面和歌词.
+无法播放的歌曲会自动跳过; 如果全都无法播放, 播放器会显示前往网易云音乐或 QQ 音乐的链接.
 
 ## 1 自定义音乐 URL {#custom-music-url}
 
@@ -45,6 +48,10 @@ hiddenFromHomePage: true
 
     音乐的封面链接.
 
+* **lrc** *[可选]*
+
+    {{< version 0.4.5 >}} 音乐的歌词链接, 即 UTF-8 编码的 LRC 文件. 如果它在其它网站上, 该网站必须允许跨域请求 (CORS).
+
 一个使用自定义音乐 URL 的 `music` 示例:
 
 ```markdown
@@ -61,7 +68,7 @@ hiddenFromHomePage: true
 
 * **auto** *[必需]* (**第一个**位置参数)
 
-    用来自动识别的音乐平台 URL, 支持 `netease`, `tencent` 和 `xiami` 平台.
+    用来自动识别的音乐平台 URL, 支持 `netease` 和 `tencent` 平台. 其它 URL 会显示为链接.
 
 一个使用音乐平台 URL 的自动识别的 `music` 示例:
 
@@ -81,9 +88,9 @@ hiddenFromHomePage: true
 
 * **server** *[必需]* (**第一个**位置参数)
 
-    [`netease`, `tencent`, `kugou`, `xiami`, `baidu`]
+    [`netease`, `tencent`...]
 
-    音乐平台.
+    音乐平台. 可用的平台取决于 Meting API, 默认的 API 支持 `netease` 和 `tencent`.
 
 * **type** *[必需]* (**第二个**位置参数)
 
@@ -117,19 +124,38 @@ hiddenFromHomePage: true
 
 * **theme** *[可选]*
 
-    {{< version 0.2.0 changed >}} 音乐播放器的主题色, 默认值是 `#448aff`.
+    {{< version 0.4.5 changed >}} 音乐播放器的主题色, 默认值是链接的颜色.
 
 * **fixed** *[可选]*
 
     是否开启固定模式, 默认值是 `false`.
+    播放器会固定在窗口角落, 起初只显示封面和展开按钮.
+
+    ```markdown
+    {{</* music fixed=true url="/music/Wavelength.mp3" name=Wavelength artist=oldmanyoung cover="/images/Wavelength.jpg" */>}}
+    ```
 
 * **mini** *[可选]*
 
-    是否开启迷你模式, 默认值是 `false`.
+    是否开启只显示封面的迷你模式, 默认值是 `false`.
+
+    ```markdown
+    {{</* music mini=true url="/music/Wavelength.mp3" name=Wavelength artist=oldmanyoung cover="/images/Wavelength.jpg" */>}}
+    ```
+
+    呈现的输出效果如下:
+
+    {{< music mini=true url="/music/Wavelength.mp3" name=Wavelength artist=oldmanyoung cover="/images/Wavelength.jpg" >}}
 
 * **autoplay** *[可选]*
 
     是否自动播放音乐, 默认值是 `false`.
+
+* **loop** *[可选]*
+
+    [`all`, `one`, `none`]
+
+    {{< version 0.4.5 changed >}} 音乐的循环模式, 默认值是 `all`.
 
 * **volume** *[可选]*
 
@@ -141,12 +167,6 @@ hiddenFromHomePage: true
 
 `music` shortcode 还有一些只适用于音乐平台 URL 自动识别和自定义音乐平台 (不适用于自定义音乐 URL) 的其它命名参数:
 
-* **loop** *[可选]*
-
-    [`all`, `one`, `none`]
-
-    音乐列表的循环模式, 默认值是 `none`.
-
 * **order** *[可选]*
 
     [`list`, `random`]
@@ -155,8 +175,8 @@ hiddenFromHomePage: true
 
 * **list-folded** *[可选]*
 
-    初次打开的时候音乐列表是否折叠, 默认值是 `false`.
+    初次打开的时候音乐列表是否折叠, 默认值是 `false`, 在固定模式下是 `true`.
 
 * **list-max-height** *[可选]*
 
-    音乐列表的最大高度, 默认值是 `340px`.
+    音乐列表的最大高度, 默认值是 `250px`.

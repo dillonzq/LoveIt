@@ -1155,18 +1155,56 @@ test('content shortcodes survive cached content and nesting; grouped typing anim
   expect(errors).toEqual([]);
 });
 
-test('music shortcode uses the configured Meting API and its api override', async ({ page }) => {
+// Two seconds of silence.
+const silence = () => {
+  const wav = Buffer.alloc(44 + 16_000, 128);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + 16_000, 4);
+  wav.write('WAVEfmt ', 8);
+  [16, 0x00010001, 8000, 8000, 0x00080001].forEach((value, index) => wav.writeUInt32LE(value, 16 + index * 4));
+  wav.write('data', 36);
+  wav.writeUInt32LE(16_000, 40);
+  return wav;
+};
+
+test('music shortcode plays the songs of the Meting API, skips those that fail and links to the platform', async ({ page }) => {
+  const errors = [];
   const requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const song = (name, file) => ({ name, artist: 'Artist', url: `https://meting.test/${file}`, pic: '', lrc: 'https://meting.test/lyric' });
   await page.route(/^https:\/\/(api\.injahow\.cn|meting\.test)\//, route => {
-    requests.push(route.request().url());
-    route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ name: 'Mocked song', artist: 'Mocked artist', url: '', pic: '', lrc: '' }]) });
+    const url = route.request().url();
+    if (url.includes('/ok')) return route.fulfill({ contentType: 'audio/wav', body: silence() });
+    if (url.includes('/broken')) return route.fulfill({ contentType: 'text/html', body: '' });
+    if (url.includes('/lyric')) return route.fulfill({ contentType: 'text/plain', body: '[ti:Song]\n[00:01.00]Second line[00:00.00]First line', headers: { 'Access-Control-Allow-Origin': '*' } });
+    requests.push(url.replace(/&r=[\d.]+$/, ''));
+    const songs = url.includes('type=playlist') ? [song('One', 'ok1'), song('Two', 'broken'), song('Three', 'ok3')] : [song('Alone', 'broken')];
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(songs), headers: { 'Access-Control-Allow-Origin': '*' } });
   });
   await page.goto('/fuse/blog/music/');
-  await expect(page.locator('meting-js .aplayer-title')).toHaveText(['Mocked song', 'Mocked song']);
-  expect(requests.map(url => url.replace(/&r=[\d.]+$/, '')).sort()).toEqual([
+  const [single, playlist, local] = [0, 1, 2].map(index => page.getByRole('group', { name: 'Music player' }).nth(index));
+  await expect(playlist.getByRole('listitem')).toHaveCount(3);
+  expect(requests.sort()).toEqual([
     'https://api.injahow.cn/meting/?server=netease&type=song&id=1868553',
     'https://meting.test/api?server=netease&type=playlist&id=60198',
   ]);
+
+  // The song after the first one fails: the player goes on with the next.
+  await playlist.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(playlist.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(playlist.locator('.music-lines .is-current')).toHaveText('Second line');
+  await expect(playlist.locator('.music-name')).toHaveText('Three', { timeout: 10_000 });
+  await expect(playlist.locator('.music-list .is-broken')).toContainText('Two');
+  await expect(playlist.locator('[aria-current]')).toContainText('Three');
+
+  await single.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(single.getByRole('status')).toContainText('The music could not be played.');
+  await expect(single.getByRole('link')).toHaveAttribute('href', 'https://music.163.com/#/song?id=1868553');
+  // A file of the site, with lyrics of the site.
+  await expect(local.locator('.music-lines .is-current')).toHaveText('Local line');
+  // Starting a player pauses the others.
+  await expect(playlist.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test('passthrough math renders on the server and loads only the KaTeX stylesheet', async ({ page }) => {

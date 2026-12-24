@@ -217,6 +217,54 @@ other = "Fes servir {{ .Key }} + desplaçament per fer zoom al mapa"
 
 [mapMoveHint]
 other = "Fes servir dos dits per moure el mapa"
+
+[musicPlayer]
+other = "Reproductor de música"
+
+[musicPlay]
+other = "Reprodueix"
+
+[musicPause]
+other = "Pausa"
+
+[musicPrevious]
+other = "Cançó anterior"
+
+[musicNext]
+other = "Cançó següent"
+
+[musicSeek]
+other = "Posició de reproducció"
+
+[musicVolume]
+other = "Volum"
+
+[musicMute]
+other = "Silencia"
+
+[musicPlaylist]
+other = "Llista de reproducció"
+
+[musicLyrics]
+other = "Lletra"
+
+[musicShuffle]
+other = "Reproducció aleatòria"
+
+[musicRepeatAll]
+other = "Repeteix-ho tot"
+
+[musicRepeatOne]
+other = "Repeteix-ne una"
+
+[musicRepeatOff]
+other = "Sense repetició"
+
+[musicError]
+other = "No s'ha pogut reproduir la música."
+
+[musicOpen]
+other = "Obre a la plataforma de música"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

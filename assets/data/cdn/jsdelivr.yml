@@ -28,11 +28,6 @@ libFiles:
   # mapbox-gl@3.37.1 https://docs.mapbox.com/mapbox-gl-js
   mapboxGLCSS: mapbox-gl@3.37.1/dist/mapbox-gl.css
   mapboxGLJS: mapbox-gl@3.37.1/dist/mapbox-gl.js
-  # aplayer@1.10.1 https://github.com/MoePlayer/APlayer
-  aplayerCSS: aplayer@1.10.1/dist/APlayer.min.css
-  #aplayerJS: aplayer@1.10.1/dist/APlayer.min.js
-  # meting@2.0.2 https://github.com/metowolf/MetingJS
-  metingJS: meting@2.0.2/dist/Meting.min.js
   # gitalk@1.8.0 https://github.com/gitalk/gitalk
   gitalkCSS: gitalk@1.8.0/dist/gitalk.min.css
   gitalkJS: gitalk@1.8.0/dist/gitalk.min.js

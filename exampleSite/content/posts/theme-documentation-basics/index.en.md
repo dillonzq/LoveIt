@@ -702,7 +702,7 @@ enableEmoji = true
       scale = true
       # whether to add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#fullscreencontrol" FullscreenControl >}}
       fullscreen = true
-    # {{< version 0.4.0 >}} {{< link "https://github.com/metowolf/MetingJS" "MetingJS" >}} config for the music shortcode
+    # {{< version 0.4.0 >}} config of the music shortcode, which gets platform songs through a {{< link "https://github.com/metowolf/Meting" "Meting" >}} API
     [params.page.music]
       # Meting API URL, supports :server, :type, :id, :auth and :r placeholders
       api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r"

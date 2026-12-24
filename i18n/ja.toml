@@ -216,6 +216,54 @@ other = "地図を拡大・縮小するには {{ .Key }} キーを押しなが�
 
 [mapMoveHint]
 other = "地図を移動するには 2 本の指で操作してください"
+
+[musicPlayer]
+other = "音楽プレーヤー"
+
+[musicPlay]
+other = "再生"
+
+[musicPause]
+other = "一時停止"
+
+[musicPrevious]
+other = "前の曲"
+
+[musicNext]
+other = "次の曲"
+
+[musicSeek]
+other = "再生位置"
+
+[musicVolume]
+other = "音量"
+
+[musicMute]
+other = "ミュート"
+
+[musicPlaylist]
+other = "プレイリスト"
+
+[musicLyrics]
+other = "歌詞"
+
+[musicShuffle]
+other = "シャッフル"
+
+[musicRepeatAll]
+other = "全曲リピート"
+
+[musicRepeatOne]
+other = "1曲リピート"
+
+[musicRepeatOff]
+other = "リピートなし"
+
+[musicError]
+other = "音楽を再生できませんでした。"
+
+[musicOpen]
+other = "音楽サービスで開く"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

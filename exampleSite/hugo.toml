@@ -571,8 +571,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       # whether to add FullscreenControl (https://docs.mapbox.com/mapbox-gl-js/api/#fullscreencontrol)
       # 是否添加 FullscreenControl (https://docs.mapbox.com/mapbox-gl-js/api/#fullscreencontrol)
       fullscreen = true
-    # MetingJS config for the music shortcode (MetingJS https://github.com/metowolf/MetingJS)
-    # music shortcode 的 MetingJS 配置 (MetingJS https://github.com/metowolf/MetingJS)
+    # Config of the music shortcode, which gets platform songs through a Meting API (https://github.com/metowolf/Meting)
+    # music shortcode 的配置, 平台歌曲通过 Meting API 获取 (https://github.com/metowolf/Meting)
     [params.page.music]
       # Meting API URL, supports :server, :type, :id, :auth and :r placeholders
       # Meting API 地址, 支持 :server, :type, :id, :auth 和 :r 占位符

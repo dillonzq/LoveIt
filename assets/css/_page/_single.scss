@@ -334,7 +334,6 @@
     @import "../_partial/_single/admonition";
     @import "../_partial/_single/echarts";
     @import "../_partial/_single/mapbox";
-    @import "../_partial/_single/music";
     @import "../_partial/_single/bilibili";
 
     hr {
@@ -433,3 +432,6 @@
     outline-width: 2px;
   }
 }
+
+// Not only in .single: the summaries of the home page can have music too.
+@import "../_partial/_single/music";

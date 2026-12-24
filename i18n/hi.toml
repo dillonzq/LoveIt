@@ -217,6 +217,54 @@ other = "मैप को ज़ूम करने के लिए {{ .Key }} 
 
 [mapMoveHint]
 other = "मैप को खिसकाने के लिए दो उंगलियों का इस्तेमाल करें"
+
+[musicPlayer]
+other = "म्यूज़िक प्लेयर"
+
+[musicPlay]
+other = "चलाएँ"
+
+[musicPause]
+other = "रोकें"
+
+[musicPrevious]
+other = "पिछला गाना"
+
+[musicNext]
+other = "अगला गाना"
+
+[musicSeek]
+other = "प्लेबैक की स्थिति"
+
+[musicVolume]
+other = "वॉल्यूम"
+
+[musicMute]
+other = "म्यूट करें"
+
+[musicPlaylist]
+other = "प्लेलिस्ट"
+
+[musicLyrics]
+other = "गीत के बोल"
+
+[musicShuffle]
+other = "शफ़ल"
+
+[musicRepeatAll]
+other = "सभी दोहराएँ"
+
+[musicRepeatOne]
+other = "एक दोहराएँ"
+
+[musicRepeatOff]
+other = "न दोहराएँ"
+
+[musicError]
+other = "संगीत नहीं चलाया जा सका।"
+
+[musicOpen]
+other = "म्यूज़िक प्लेटफ़ॉर्म पर खोलें"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

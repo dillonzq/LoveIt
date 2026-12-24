@@ -216,6 +216,54 @@ other = "Use {{ .Key }} + scroll to zoom the map"
 
 [mapMoveHint]
 other = "Use two fingers to move the map"
+
+[musicPlayer]
+other = "Music player"
+
+[musicPlay]
+other = "Play"
+
+[musicPause]
+other = "Pause"
+
+[musicPrevious]
+other = "Previous song"
+
+[musicNext]
+other = "Next song"
+
+[musicSeek]
+other = "Playback position"
+
+[musicVolume]
+other = "Volume"
+
+[musicMute]
+other = "Mute"
+
+[musicPlaylist]
+other = "Playlist"
+
+[musicLyrics]
+other = "Lyrics"
+
+[musicShuffle]
+other = "Shuffle"
+
+[musicRepeatAll]
+other = "Repeat all"
+
+[musicRepeatOne]
+other = "Repeat one"
+
+[musicRepeatOff]
+other = "Repeat off"
+
+[musicError]
+other = "The music could not be played."
+
+[musicOpen]
+other = "Open on the music platform"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===
