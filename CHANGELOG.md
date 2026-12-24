@@ -45,6 +45,7 @@ This file starts at 0.4.0. Older releases are described on the
   default. Maps load near the viewport, use the language of the page, and need
   Ctrl or ⌘ to zoom by scrolling. `mapbox-gl-language.js` is removed: update
   your copy of `_partials/assets.html`.
+- Upgrade Mermaid to 12.4.1.
 - The `mapbox` shortcode warns without an access token, `lng` or `lat`, which
   fails builds with `--panicOnWarning`.
 - The Markdown version of a page renders the theme's shortcodes as Markdown
@@ -108,6 +109,7 @@ This file starts at 0.4.0. Older releases are described on the
 - Custom `icon`s of social links are shown again, and can replace any default icon.
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in
   `width` and `height`.
+- "Syntax error in text" in place of valid diagrams with the Mermaid renderer.
 - Empty boxes of maps and charts in the summaries on the home page.
 - Ruby and fractions swallowing earlier brackets on the line, breaking HTML tags
   or cutting nested parentheses.
