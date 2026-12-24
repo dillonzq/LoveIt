@@ -23,7 +23,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 
 <p align="center">
   <a href="https://hugoloveit.com/">
-    <img src="images/Apple-Devices-Preview.png" alt="LoveIt on desktop, tablet and mobile" width="800">
+    <img src="images/Apple-Devices-Preview.png" alt="LoveIt on desktop and mobile" width="800">
   </a>
 </p>
 

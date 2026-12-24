@@ -27,7 +27,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 [GitHub](https://github.com/dillonzq/LoveIt) · [Highlights](#why-loveit) · **[Quick start](../theme-documentation-basics/#2-installation)** · [Docs](../categories/documentation/)
 {{< /style >}}
 
-![LoveIt on desktop, tablet and mobile](/images/Apple-Devices-Preview.png "LoveIt theme preview")
+![LoveIt on desktop and mobile](/images/Apple-Devices-Preview.png "LoveIt theme preview")
 
 ## Why LoveIt?
 

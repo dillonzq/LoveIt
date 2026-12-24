@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 280" width="900" height="280" role="img" aria-labelledby="title">
   <title id="title">LoveIt — Write it. Read it. Love it.</title>
   <style>
-    svg { color: #1c1c1e; --rose: #d42d62; --ink: #9a3d68 }
+    svg { color: #1c1c1e; --rose: #d42d62; --ink: #8f2a58 }
     @media (prefers-color-scheme: dark) {
       svg { color: #f4f5f8; --rose: #ff7299; --ink: #ffc3db }
     }
@@ -73,7 +73,7 @@
   </defs>
 
   <g class="message">
-    <g class="letters" transform="translate(91 51) scale(5.3)" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray=".01 .99" stroke-linecap="round">
+    <g class="letters" transform="translate(91 51) scale(5.3)" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray=".01 .99" stroke-linecap="round">
       <use xlink:href="#W" x="0" style="animation-delay:0.000s"/>
       <use xlink:href="#r" x="19" style="animation-delay:0.056s"/>
       <use xlink:href="#i" x="29" style="animation-delay:0.112s"/>
@@ -83,7 +83,7 @@
       <use xlink:href="#t" x="65" style="animation-delay:0.336s"/>
       <use xlink:href="#period" x="75" style="animation-delay:0.392s"/>
     </g>
-    <g class="letters" transform="translate(91 153) scale(5.3)" fill="none" stroke="var(--ink)" stroke-width=".8" stroke-dasharray=".01 .99" stroke-linecap="round">
+    <g class="letters" transform="translate(91 153) scale(5.3)" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray=".01 .99" stroke-linecap="round">
       <use xlink:href="#R" x="0" style="animation-delay:0.448s"/>
       <use xlink:href="#e" x="15" style="animation-delay:0.504s"/>
       <use xlink:href="#a" x="28" style="animation-delay:0.560s"/>

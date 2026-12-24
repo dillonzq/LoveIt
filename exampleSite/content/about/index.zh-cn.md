@@ -27,7 +27,7 @@ math:
 [GitHub](https://github.com/dillonzq/LoveIt) · [亮点](#为什么选择-loveit) · **[快速开始](../theme-documentation-basics/#2-安装)** · [文档](../categories/documentation/)
 {{< /style >}}
 
-![LoveIt 在桌面、平板和手机上的显示效果](/images/Apple-Devices-Preview.png "LoveIt 主题预览")
+![LoveIt 在桌面和手机上的显示效果](/images/Apple-Devices-Preview.png "LoveIt 主题预览")
 
 ## 为什么选择 LoveIt
 
