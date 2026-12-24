@@ -95,6 +95,8 @@ This file starts at 0.4.0. Older releases are described on the
   `_partials/plugin/admonition.html` and `_partials/plugin/code-block.html`, and
   use `[open]` instead of `.open` and `summary` instead of `.details-summary`
   and `.code-title` in your CSS.
+- The repository locks Hugo 0.173.1 (standard edition) for development and CI;
+  the minimum supported version is unchanged.
 
 ### Deprecated
 
