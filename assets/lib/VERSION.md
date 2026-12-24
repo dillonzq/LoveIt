@@ -11,7 +11,7 @@
 | [Gitalk](https://github.com/gitalk/gitalk)                                          | gitalk            |   1.8.0 | MIT                                     |
 | [KaTeX](https://github.com/KaTeX/KaTeX)                                             | katex             |  0.19.1 | MIT                                     |
 | [Mapbox GL JS](https://github.com/mapbox/mapbox-gl-js)                              | mapbox-gl         |  3.37.1 | **Proprietary (Mapbox ToS)**            |
-| [Mermaid](https://github.com/mermaid-js/mermaid)                                    | mermaid           |  12.3.0 | MIT                                     |
+| [Mermaid](https://github.com/mermaid-js/mermaid)                                    | mermaid           |  12.4.1 | MIT                                     |
 | [MetingJS](https://github.com/metowolf/MetingJS)                                    | meting            |   2.0.2 | MIT                                     |
 | [Pele](https://github.com/obsidianmd/pele)                                          | pele              |  1.13.0 | MIT                                     |
 | [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)                              | photoswipe        |   5.4.4 | MIT                                     |

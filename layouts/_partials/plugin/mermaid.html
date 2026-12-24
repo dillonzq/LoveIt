@@ -1,3 +1,4 @@
 {{- $id := dict "Content" .Content "Page" .Page "Key" .Key | partial "function/id.html" -}}
-<div class="mermaid" id="{{ $id }}">{{ .Content }}</div>
+{{- /* data-processed keeps Mermaid's own start on load off the diagrams, which the theme script draws. */ -}}
+<div class="mermaid" data-processed="true" id="{{ $id }}">{{ .Content }}</div>
 {{- .Page.Store.SetInMap "contentAssets" "mermaid" true -}}
