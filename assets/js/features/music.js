@@ -56,7 +56,11 @@ function createPlayer(root, audio, tracks, options, labels) {
     link?.remove();
     root.append(document.getElementById('music-template').content.cloneNode(true));
     const $ = name => root.querySelector(`.music-${name}`);
-    const [seek, list, lines, cover, volume] = [$('seek'), $('list'), $('lines'), $('cover'), $('volume input')];
+    const [seek, list, lines, volume] = [$('seek'), $('list'), $('lines'), $('volume input')];
+    const cover = new Image();
+    cover.className = 'music-cover';
+    cover.alt = '';
+    $('play').prepend(cover);
     const several = tracks.length > 1;
     const fixed = flag(options.fixed, false);
     const natural = tracks.map((_, index) => index);

@@ -4,7 +4,7 @@
     {{- $icons = dict . (dict "Class" (printf "fas fa-%s" .) | partial "plugin/icon.html") | merge $icons -}}
 {{- end -}}
 <template id="music-template">
-    <button type="button" class="music-play"><img class="music-cover" alt="" hidden><span class="music-state">{{ index $icons "play" }}{{ index $icons "pause" }}</span></button>
+    <button type="button" class="music-play"><span class="music-state">{{ index $icons "play" }}{{ index $icons "pause" }}</span></button>
     <div class="music-head">
         <div class="music-title"><span class="music-name"></span> <span class="music-artist"></span></div>
         <button type="button" class="music-previous" title="{{ T "musicPrevious" }}" aria-label="{{ T "musicPrevious" }}">{{ index $icons "backward-step" }}</button>
