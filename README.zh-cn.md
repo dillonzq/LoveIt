@@ -23,7 +23,7 @@
 
 <p align="center">
   <a href="https://hugoloveit.com/zh-cn/">
-    <img src="images/Apple-Devices-Preview.png" alt="LoveIt 在桌面、平板和手机上的显示效果" width="800">
+    <img src="images/Apple-Devices-Preview.png" alt="LoveIt 在桌面和手机上的显示效果" width="800">
   </a>
 </p>
 

@@ -8,10 +8,11 @@ demosite = "https://hugoloveit.com"
 
 tags = [
   "blog",
-  "clean",
-  "responsive",
+  "personal",
+  "minimal",
+  "light",
   "dark",
-  "theme"
+  "multilingual"
 ]
 features = [
   "cover-image",
