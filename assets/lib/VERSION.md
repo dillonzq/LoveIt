@@ -3,7 +3,6 @@
 | Dependency Library                                                                  | Directory         | Version | License                                 |
 |:------------------------------------------------------------------------------------|:------------------|--------:|:----------------------------------------|
 | [Algolia Search Client](https://github.com/algolia/algoliasearch-client-javascript) | algoliasearch     |  5.65.0 | MIT                                     |
-| [APlayer](https://github.com/MoePlayer/APlayer)                                     | aplayer           |  1.10.1 | MIT                                     |
 | [Apache ECharts](https://github.com/apache/echarts)                                 | echarts           |   6.1.0 | Apache-2.0                              |
 | [DOMPurify](https://github.com/cure53/DOMPurify)                                    | dompurify         |   3.5.1 | MPL-2.0 OR Apache-2.0                   |
 | [Font Awesome Free](https://github.com/FortAwesome/Font-Awesome)                    | fontawesome-free  |   7.3.1 | CC-BY-4.0 AND OFL-1.1 AND MIT           |
@@ -12,7 +11,6 @@
 | [KaTeX](https://github.com/KaTeX/KaTeX)                                             | katex             |  0.19.1 | MIT                                     |
 | [Mapbox GL JS](https://github.com/mapbox/mapbox-gl-js)                              | mapbox-gl         |  3.37.1 | **Proprietary (Mapbox ToS)**            |
 | [Mermaid](https://github.com/mermaid-js/mermaid)                                    | mermaid           |  12.4.1 | MIT                                     |
-| [MetingJS](https://github.com/metowolf/MetingJS)                                    | meting            |   2.0.2 | MIT                                     |
 | [Pele](https://github.com/obsidianmd/pele)                                          | pele              |  1.13.0 | MIT                                     |
 | [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)                              | photoswipe        |   5.4.4 | MIT                                     |
 | [Simple Icons](https://github.com/simple-icons/simple-icons)                        | simple-icons      | 16.38.0 | CC0-1.0                                 |

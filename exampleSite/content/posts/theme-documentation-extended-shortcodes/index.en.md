@@ -330,7 +330,7 @@ The full documentation is provided in [Theme Documentation - mapbox Shortcode](.
 
 ## 8 music
 
-The `music` shortcode embeds a responsive music player based on [APlayer](https://github.com/MoePlayer/APlayer) and [MetingJS](https://github.com/metowolf/MetingJS) library.
+The `music` shortcode embeds a responsive music player for local music and songs from platforms such as NetEase Cloud Music and QQ Music.
 
 The full documentation is provided in [Theme Documentation - music Shortcode](../theme-documentation-music-shortcode).
 

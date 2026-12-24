@@ -217,6 +217,54 @@ other = "กด {{ .Key }} ค้างไว้แล้วเลื่อน�
 
 [mapMoveHint]
 other = "ใช้ 2 นิ้วเพื่อเลื่อนแผนที่"
+
+[musicPlayer]
+other = "เครื่องเล่นเพลง"
+
+[musicPlay]
+other = "เล่น"
+
+[musicPause]
+other = "หยุดชั่วคราว"
+
+[musicPrevious]
+other = "เพลงก่อนหน้า"
+
+[musicNext]
+other = "เพลงถัดไป"
+
+[musicSeek]
+other = "ตำแหน่งการเล่น"
+
+[musicVolume]
+other = "ระดับเสียง"
+
+[musicMute]
+other = "ปิดเสียง"
+
+[musicPlaylist]
+other = "เพลย์ลิสต์"
+
+[musicLyrics]
+other = "เนื้อเพลง"
+
+[musicShuffle]
+other = "สุ่มเล่น"
+
+[musicRepeatAll]
+other = "เล่นซ้ำทั้งหมด"
+
+[musicRepeatOne]
+other = "เล่นซ้ำเพลงเดียว"
+
+[musicRepeatOff]
+other = "ไม่เล่นซ้ำ"
+
+[musicError]
+other = "ไม่สามารถเล่นเพลงได้"
+
+[musicOpen]
+other = "เปิดในแพลตฟอร์มเพลง"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

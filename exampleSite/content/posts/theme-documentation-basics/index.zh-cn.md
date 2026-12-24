@@ -703,7 +703,7 @@ enableEmoji = true
       scale = true
       # 是否添加 {{< link "https://docs.mapbox.com/mapbox-gl-js/api#fullscreencontrol" FullscreenControl >}}
       fullscreen = true
-    # {{< version 0.4.0 >}} music shortcode 的 {{< link "https://github.com/metowolf/MetingJS" "MetingJS" >}} 配置
+    # {{< version 0.4.0 >}} music shortcode 的配置, 平台歌曲通过 {{< link "https://github.com/metowolf/Meting" "Meting" >}} API 获取
     [params.page.music]
       # Meting API 地址, 支持 :server, :type, :id, :auth 和 :r 占位符
       api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r"

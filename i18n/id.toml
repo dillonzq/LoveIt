@@ -217,6 +217,54 @@ other = "Gunakan {{ .Key }} + gulir untuk memperbesar atau memperkecil peta"
 
 [mapMoveHint]
 other = "Gunakan dua jari untuk menggerakkan peta"
+
+[musicPlayer]
+other = "Pemutar musik"
+
+[musicPlay]
+other = "Putar"
+
+[musicPause]
+other = "Jeda"
+
+[musicPrevious]
+other = "Lagu sebelumnya"
+
+[musicNext]
+other = "Lagu berikutnya"
+
+[musicSeek]
+other = "Posisi pemutaran"
+
+[musicVolume]
+other = "Volume"
+
+[musicMute]
+other = "Bisukan"
+
+[musicPlaylist]
+other = "Daftar putar"
+
+[musicLyrics]
+other = "Lirik"
+
+[musicShuffle]
+other = "Acak"
+
+[musicRepeatAll]
+other = "Ulangi semua"
+
+[musicRepeatOne]
+other = "Ulangi satu"
+
+[musicRepeatOff]
+other = "Tanpa pengulangan"
+
+[musicError]
+other = "Musik tidak dapat diputar."
+
+[musicOpen]
+other = "Buka di platform musik"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

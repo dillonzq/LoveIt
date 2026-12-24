@@ -1,0 +1,26 @@
+{{- /* The controls of the music player, once per page: assets/js/features/music.js copies them into each player. */ -}}
+{{- $icons := dict -}}
+{{- range slice "play" "pause" "backward-step" "forward-step" "closed-captioning" "list" "volume-high" "volume-xmark" "shuffle" "repeat" "chevron-right" -}}
+    {{- $icons = dict . (dict "Class" (printf "fas fa-%s" .) | partial "plugin/icon.html") | merge $icons -}}
+{{- end -}}
+<template id="music-template">
+    <button type="button" class="music-play"><img class="music-cover" alt="" hidden><span class="music-state">{{ index $icons "play" }}{{ index $icons "pause" }}</span></button>
+    <div class="music-head">
+        <div class="music-title"><span class="music-name"></span> <span class="music-artist"></span></div>
+        <button type="button" class="music-previous" title="{{ T "musicPrevious" }}" aria-label="{{ T "musicPrevious" }}">{{ index $icons "backward-step" }}</button>
+        <button type="button" class="music-next" title="{{ T "musicNext" }}" aria-label="{{ T "musicNext" }}">{{ index $icons "forward-step" }}</button>
+        <button type="button" class="music-lyric-toggle" title="{{ T "musicLyrics" }}" aria-label="{{ T "musicLyrics" }}" aria-pressed="true">{{ index $icons "closed-captioning" }}</button>
+        <button type="button" class="music-list-toggle" title="{{ T "musicPlaylist" }}" aria-label="{{ T "musicPlaylist" }}">{{ index $icons "list" }}</button>
+    </div>
+    <div class="music-lyric"><div class="music-lines"></div></div>
+    <div class="music-bar">
+        <input type="range" class="music-seek" min="0" max="0" value="0" aria-label="{{ T "musicSeek" }}">
+        <span class="music-time"></span>
+        <span class="music-volume"><button type="button" class="music-mute" title="{{ T "musicMute" }}" aria-label="{{ T "musicMute" }}">{{ index $icons "volume-high" }}{{ index $icons "volume-xmark" }}</button><input type="range" min="0" max="1" step="0.05" aria-label="{{ T "musicVolume" }}"></span>
+        <button type="button" class="music-shuffle" title="{{ T "musicShuffle" }}" aria-label="{{ T "musicShuffle" }}">{{ index $icons "shuffle" }}</button>
+        <button type="button" class="music-repeat">{{ index $icons "repeat" }}</button>
+    </div>
+    <button type="button" class="music-expand" title="{{ T "musicPlayer" }}" aria-label="{{ T "musicPlayer" }}">{{ index $icons "chevron-right" }}</button>
+    <div class="music-notice" role="status"></div>
+    <ol class="music-list"></ol>
+</template>

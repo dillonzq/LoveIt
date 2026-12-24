@@ -217,6 +217,54 @@ other = "Dùng {{ .Key }} + cuộn để thu phóng bản đồ"
 
 [mapMoveHint]
 other = "Dùng hai ngón tay để di chuyển bản đồ"
+
+[musicPlayer]
+other = "Trình phát nhạc"
+
+[musicPlay]
+other = "Phát"
+
+[musicPause]
+other = "Tạm dừng"
+
+[musicPrevious]
+other = "Bài trước"
+
+[musicNext]
+other = "Bài tiếp theo"
+
+[musicSeek]
+other = "Vị trí phát"
+
+[musicVolume]
+other = "Âm lượng"
+
+[musicMute]
+other = "Tắt tiếng"
+
+[musicPlaylist]
+other = "Danh sách phát"
+
+[musicLyrics]
+other = "Lời bài hát"
+
+[musicShuffle]
+other = "Phát ngẫu nhiên"
+
+[musicRepeatAll]
+other = "Lặp lại tất cả"
+
+[musicRepeatOne]
+other = "Lặp lại một bài"
+
+[musicRepeatOff]
+other = "Không lặp lại"
+
+[musicError]
+other = "Không thể phát nhạc."
+
+[musicOpen]
+other = "Mở trên nền tảng âm nhạc"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

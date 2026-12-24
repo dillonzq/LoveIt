@@ -218,6 +218,54 @@ other = "মানচিত্র জুম করতে {{ .Key }} + স্ক�
 
 [mapMoveHint]
 other = "মানচিত্রটি সরাতে দুটি আঙুল ব্যবহার করুন"
+
+[musicPlayer]
+other = "মিউজিক প্লেয়ার"
+
+[musicPlay]
+other = "চালান"
+
+[musicPause]
+other = "বিরতি"
+
+[musicPrevious]
+other = "পূর্ববর্তী গান"
+
+[musicNext]
+other = "পরবর্তী গান"
+
+[musicSeek]
+other = "প্লেব্যাকের অবস্থান"
+
+[musicVolume]
+other = "ভলিউম"
+
+[musicMute]
+other = "নিঃশব্দ"
+
+[musicPlaylist]
+other = "প্লেলিস্ট"
+
+[musicLyrics]
+other = "গানের কথা"
+
+[musicShuffle]
+other = "এলোমেলোভাবে চালান"
+
+[musicRepeatAll]
+other = "সব পুনরাবৃত্তি"
+
+[musicRepeatOne]
+other = "একটি পুনরাবৃত্তি"
+
+[musicRepeatOff]
+other = "পুনরাবৃত্তি বন্ধ"
+
+[musicError]
+other = "সঙ্গীতটি চালানো যায়নি।"
+
+[musicOpen]
+other = "মিউজিক প্ল্যাটফর্মে খুলুন"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

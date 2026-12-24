@@ -5,7 +5,7 @@ date: 2020-03-03T12:29:41+08:00
 lastmod: 2020-03-03T12:29:41+08:00
 draft: false
 author: "Dillon"
-description: "The music shortcode embeds a responsive music player based on APlayer and MetingJS library."
+description: "The music shortcode embeds a responsive music player for local music and songs from platforms such as NetEase Cloud Music and QQ Music."
 images: []
 resources:
 - name: "featured-image"
@@ -17,11 +17,15 @@ categories: ["documentation"]
 hiddenFromHomePage: true
 ---
 
-The `music` shortcode embeds a responsive music player based on [APlayer](https://github.com/MoePlayer/APlayer) and [MetingJS](https://github.com/metowolf/MetingJS).
+The `music` shortcode embeds a responsive music player for local music and songs from platforms such as NetEase Cloud Music and QQ Music.
 
 <!--more-->
 
-There are three ways to use the `music` shortcode.
+{{< version 0.4.5 changed >}} The player is part of the theme, which no longer uses APlayer and MetingJS.
+
+There are three ways to use the `music` shortcode. The first one plays local music.
+The other two play songs from a platform through a [Meting](https://github.com/metowolf/Meting) API, with their covers and lyrics.
+The player skips songs it cannot play, and links to the platform when it can play none of them.
 
 ## 1 Custom Music URL {#custom-music-url}
 
@@ -45,6 +49,10 @@ The `music` shortcode has the following named parameters by custom music URL:
 
     URL of the custom music cover.
 
+* **lrc** *[optional]*
+
+    {{< version 0.4.5 >}} URL of the lyrics of the custom music, an LRC file in UTF-8. Another website must allow cross-origin requests (CORS) to it.
+
 Example `music` input by custom music URL:
 
 ```markdown
@@ -62,7 +70,8 @@ The `music` shortcode has one named parameter by music platform URL automatic id
 * **auto** *[required]* (**first** positional parameter)
 
     URL of the music platform URL for automatic identification,
-    which supports `netease`, `tencent` and `xiami` music platform.
+    which supports `netease` and `tencent` music platform.
+    Any other URL shows as a link.
 
 Example `music` input by music platform URL automatic identification:
 
@@ -82,9 +91,9 @@ The `music` shortcode has the following named parameters by custom music platfor
 
 * **server** *[required]* (**first** positional parameter)
 
-    [`netease`, `tencent`, `kugou`, `xiami`, `baidu`]
+    [`netease`, `tencent`...]
 
-    Music platform.
+    Music platform. The Meting API decides which ones work; the default one supports `netease` and `tencent`.
 
 * **type** *[required]* (**second** positional parameter)
 
@@ -118,19 +127,38 @@ The `music` shortcode has other named parameters. They can only be used as named
 
 * **theme** *[optional]*
 
-    {{< version 0.2.0 changed >}} Main color of the music player, default value is `#448aff`.
+    {{< version 0.4.5 changed >}} Main color of the music player, default value is the color of the links.
 
 * **fixed** *[optional]*
 
     Whether to enable fixed mode, default value is `false`.
+    The player stays in the corner of the window, and starts as its cover with a button to expand it.
+
+    ```markdown
+    {{</* music fixed=true url="/music/Wavelength.mp3" name=Wavelength artist=oldmanyoung cover="/images/Wavelength.jpg" */>}}
+    ```
 
 * **mini** *[optional]*
 
-    Whether to enable mini mode, default value is `false`.
+    Whether to enable mini mode, which only shows the cover, default value is `false`.
+
+    ```markdown
+    {{</* music mini=true url="/music/Wavelength.mp3" name=Wavelength artist=oldmanyoung cover="/images/Wavelength.jpg" */>}}
+    ```
+
+    The rendered output looks like this:
+
+    {{< music mini=true url="/music/Wavelength.mp3" name=Wavelength artist=oldmanyoung cover="/images/Wavelength.jpg" >}}
 
 * **autoplay** *[optional]*
 
     Whether to autoplay music, default value is `false`.
+
+* **loop** *[optional]*
+
+    [`all`, `one`, `none`]
+
+    {{< version 0.4.5 changed >}} Loop mode of the music, default value is `all`.
 
 * **volume** *[optional]*
 
@@ -142,12 +170,6 @@ The `music` shortcode has other named parameters. They can only be used as named
 
 The `music` shortcode has the following named parameters only applying to the music platform URL automatic identification and the custom music platform (not to the custom music URL):
 
-* **loop** *[optional]*
-
-    [`all`, `one`, `none`]
-
-    Loop mode of the music list, default value is `none`.
-
 * **order** *[optional]*
 
     [`list`, `random`]
@@ -156,8 +178,8 @@ The `music` shortcode has the following named parameters only applying to the mu
 
 * **list-folded** *[optional]*
 
-    Whether the music list should be folded at first, default value is `false`.
+    Whether the music list should be folded at first, default value is `false`, or `true` in fixed mode.
 
 * **list-max-height** *[optional]*
 
-    Max height of the music list, default value is `340px`.
+    Max height of the music list, default value is `250px`.

@@ -231,18 +231,10 @@
 
 {{- /* Music */ -}}
 {{- if or $contentAssets.music $this.music -}}
-    {{- /* APlayer */ -}}
-    {{- $source := $cdn.aplayerCSS | default "lib/aplayer/APlayer.min.css" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
-    {{- dict "Source" "lib/aplayer/dark.css" "Minify" true "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
-    {{- /* To fix https://github.com/dillonzq/LoveIt/issues/869 */ -}}
-    {{- /* Local file from https://github.com/DIYgod/APlayer/pull/777, no CDN */ -}}
-    {{- $source := "lib/aplayer/APlayer.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-
-    {{- /* MetingJS */ -}}
-    {{- $source := $cdn.metingJS | default "lib/meting/Meting.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
+    {{- partial "plugin/music.html" . -}}
+    {{- $labels := dict "play" (T "musicPlay") "pause" (T "musicPause") "error" (T "musicError") -}}
+    {{- $labels = dict "all" (T "musicRepeatAll") "one" (T "musicRepeatOne") "none" (T "musicRepeatOff") | merge $labels -}}
+    {{- $config = dict "labels" $labels | dict "music" | merge $config -}}
 {{- end -}}
 
 {{- /* Cookie consent (plugin/consent.html) */ -}}
@@ -298,7 +290,7 @@
 
 {{- /* Preload the modules of the optional features this page starts (the "when" of each in */ -}}
 {{- /* assets/js/theme.js), so that they download beside the theme script and not after it runs. */ -}}
-{{- $used := dict "lightbox" $config.lightbox "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "mapbox" $config.mapbox "consent" $config.cookieconsent -}}
+{{- $used := dict "lightbox" $config.lightbox "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "mapbox" $config.mapbox "music" $config.music "consent" $config.cookieconsent -}}
 {{- range $name, $value := $used -}}
     {{- with and $value (index $modules $name) -}}
         <link rel="modulepreload" href="{{ . }}">

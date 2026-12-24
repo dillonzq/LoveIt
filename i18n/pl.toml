@@ -178,6 +178,54 @@ other = "Użyj {{ .Key }} + przewijania, aby powiększyć lub pomniejszyć mapę
 
 [mapMoveHint]
 other = "Użyj dwóch palców, aby przesunąć mapę"
+
+[musicPlayer]
+other = "Odtwarzacz muzyki"
+
+[musicPlay]
+other = "Odtwórz"
+
+[musicPause]
+other = "Wstrzymaj"
+
+[musicPrevious]
+other = "Poprzedni utwór"
+
+[musicNext]
+other = "Następny utwór"
+
+[musicSeek]
+other = "Pozycja odtwarzania"
+
+[musicVolume]
+other = "Głośność"
+
+[musicMute]
+other = "Wycisz"
+
+[musicPlaylist]
+other = "Lista odtwarzania"
+
+[musicLyrics]
+other = "Tekst utworu"
+
+[musicShuffle]
+other = "Odtwarzanie losowe"
+
+[musicRepeatAll]
+other = "Powtarzaj wszystko"
+
+[musicRepeatOne]
+other = "Powtarzaj jeden"
+
+[musicRepeatOff]
+other = "Bez powtarzania"
+
+[musicError]
+other = "Nie udało się odtworzyć muzyki."
+
+[musicOpen]
+other = "Otwórz na platformie muzycznej"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

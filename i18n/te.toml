@@ -217,6 +217,54 @@ other = "మ్యాప్‌ను జూమ్ చేయడానికి {{
 
 [mapMoveHint]
 other = "మ్యాప్‌ను తరలించడానికి రెండు వేళ్లను ఉపయోగించండి"
+
+[musicPlayer]
+other = "మ్యూజిక్ ప్లేయర్"
+
+[musicPlay]
+other = "ప్లే చేయండి"
+
+[musicPause]
+other = "పాజ్ చేయండి"
+
+[musicPrevious]
+other = "మునుపటి పాట"
+
+[musicNext]
+other = "తదుపరి పాట"
+
+[musicSeek]
+other = "ప్లేబ్యాక్ స్థానం"
+
+[musicVolume]
+other = "వాల్యూమ్"
+
+[musicMute]
+other = "మ్యూట్ చేయండి"
+
+[musicPlaylist]
+other = "ప్లేలిస్ట్"
+
+[musicLyrics]
+other = "సాహిత్యం"
+
+[musicShuffle]
+other = "షఫుల్"
+
+[musicRepeatAll]
+other = "అన్నీ పునరావృతం"
+
+[musicRepeatOne]
+other = "ఒకటి పునరావృతం"
+
+[musicRepeatOff]
+other = "పునరావృతం వద్దు"
+
+[musicError]
+other = "సంగీతాన్ని ప్లే చేయడం సాధ్యపడలేదు."
+
+[musicOpen]
+other = "మ్యూజిక్ ప్లాట్‌ఫారమ్‌లో తెరవండి"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

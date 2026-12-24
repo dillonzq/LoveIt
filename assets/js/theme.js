@@ -38,6 +38,7 @@ const features = [
     { name: 'echarts', when: theme => theme.config.echarts, load: () => optional('echarts') },
     { name: 'typeit', when: theme => theme.config.typeit, load: () => optional('typeit') },
     { name: 'mapbox', when: theme => theme.config.mapbox, load: () => optional('mapbox') },
+    { name: 'music', when: theme => theme.config.music, load: () => optional('music') },
     { name: 'toc', when: () => document.getElementById('TableOfContents'), load: () => ({ default: initToc }) },
     // The consent banner changes no layout: it starts after the TOC, which then waits for no module of it.
     { name: 'consent', when: theme => theme.config.cookieconsent, load: () => optional('consent') },

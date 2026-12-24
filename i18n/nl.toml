@@ -218,6 +218,54 @@ other = "Gebruik {{ .Key }} + scrollen om in of uit te zoomen op de kaart"
 
 [mapMoveHint]
 other = "Gebruik twee vingers om de kaart te verplaatsen"
+
+[musicPlayer]
+other = "Muziekspeler"
+
+[musicPlay]
+other = "Afspelen"
+
+[musicPause]
+other = "Pauzeren"
+
+[musicPrevious]
+other = "Vorig nummer"
+
+[musicNext]
+other = "Volgend nummer"
+
+[musicSeek]
+other = "Afspeelpositie"
+
+[musicVolume]
+other = "Volume"
+
+[musicMute]
+other = "Dempen"
+
+[musicPlaylist]
+other = "Afspeellijst"
+
+[musicLyrics]
+other = "Songtekst"
+
+[musicShuffle]
+other = "Willekeurig afspelen"
+
+[musicRepeatAll]
+other = "Alles herhalen"
+
+[musicRepeatOne]
+other = "Eén herhalen"
+
+[musicRepeatOff]
+other = "Niet herhalen"
+
+[musicError]
+other = "De muziek kon niet worden afgespeeld."
+
+[musicOpen]
+other = "Openen op het muziekplatform"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

@@ -217,6 +217,54 @@ other = "Чтобы изменить масштаб карты, прокручи
 
 [mapMoveHint]
 other = "Чтобы переместить карту, используйте два пальца"
+
+[musicPlayer]
+other = "Музыкальный плеер"
+
+[musicPlay]
+other = "Воспроизвести"
+
+[musicPause]
+other = "Пауза"
+
+[musicPrevious]
+other = "Предыдущий трек"
+
+[musicNext]
+other = "Следующий трек"
+
+[musicSeek]
+other = "Позиция воспроизведения"
+
+[musicVolume]
+other = "Громкость"
+
+[musicMute]
+other = "Выключить звук"
+
+[musicPlaylist]
+other = "Плейлист"
+
+[musicLyrics]
+other = "Текст песни"
+
+[musicShuffle]
+other = "Случайный порядок"
+
+[musicRepeatAll]
+other = "Повторять все"
+
+[musicRepeatOne]
+other = "Повторять один"
+
+[musicRepeatOff]
+other = "Не повторять"
+
+[musicError]
+other = "Не удалось воспроизвести музыку."
+
+[musicOpen]
+other = "Открыть на музыкальной платформе"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

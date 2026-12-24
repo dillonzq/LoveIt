@@ -1,55 +1,49 @@
-{{- $theme := "#448aff" -}}
-{{- $music := (partial "function/params.html" .Page).music | default dict -}}
-{{- $api := $music.api -}}
+{{- /* Without scripts: the audio element of the browser, or a link to the music platform. */ -}}
+{{- /* assets/js/features/music.js turns both into the player. */ -}}
+{{- $options := dict -}}
+{{- $url := "" -}}
 {{- if .IsNamedParams -}}
-    {{- $theme = .Get "theme" | default $theme -}}
-    {{- $api = .Get "api" | default $api -}}
-    {{- if .Get "url" -}}
-        {{- $url := .Get "url" -}}
-        {{- with dict "Path" $url "Resources" .Page.Resources | partial "function/resource.html" -}}
-            {{- $url = .RelPermalink -}}
+    {{- $url = .Get "url" -}}
+    {{- range slice "theme" "fixed" "mini" "autoplay" "loop" "order" "volume" "mutex" "list-folded" "list-max-height" -}}
+        {{- if isset $.Params . -}}
+            {{- $options = dict . ($.Get .) | merge $options -}}
         {{- end -}}
-        {{- $cover := .Get "cover" -}}
-        {{- with dict "Path" $cover "Resources" .Page.Resources | partial "function/resource.html" -}}
+    {{- end -}}
+{{- end -}}
+{{- with $url -}}
+    {{- $name := $.Get "name" | default (path.BaseName (urls.Parse .).Path) -}}
+    {{- $artist := $.Get "artist" | default "" -}}
+    {{- $cover := $.Get "cover" | default "" -}}
+    {{- with dict "Path" . "Resources" $.Page.Resources | partial "function/resource.html" -}}
+        {{- $url = .RelPermalink -}}
+    {{- end -}}
+    {{- with $cover -}}
+        {{- with dict "Path" . "Resources" $.Page.Resources | partial "function/resource.html" -}}
             {{- $cover = .RelPermalink -}}
         {{- end -}}
-        <meting-js url="{{ $url }}" name="{{ .Get `name` }}" artist="{{ .Get `artist` }}" cover="{{ $cover }}" theme="{{ $theme }}"
-        {{- with .Get "fixed" }} fixed="{{ . }}"{{ end -}}
-        {{- with .Get "mini" }} mini="{{ . }}"{{ end -}}
-        {{- with .Get "autoplay" }} autoplay="{{ . }}"{{ end -}}
-        {{- with .Get "volume" }} volume="{{ . }}"{{ end -}}
-        {{- with .Get "mutex" }} mutex="{{ . }}"{{ end -}}
-        ></meting-js>
-    {{- else if .Get "auto" -}}
-        <meting-js auto="{{ .Get `auto` }}" theme="{{ $theme }}"
-        {{- with $api }} api="{{ . }}"{{ end -}}
-        {{- with .Get "fixed" }} fixed="{{ . }}"{{ end -}}
-        {{- with .Get "mini" }} mini="{{ . }}"{{ end -}}
-        {{- with .Get "autoplay" }} autoplay="{{ . }}"{{ end -}}
-        {{- with .Get "loop" }} loop="{{ . }}"{{ end -}}
-        {{- with .Get "order" }} order="{{ . }}"{{ end -}}
-        {{- with .Get "volume" }} volume="{{ . }}"{{ end -}}
-        {{- with .Get "mutex" }} mutex="{{ . }}"{{ end -}}
-        {{- with .Get "list-folded" }} list-folded="{{ . }}"{{ end -}}
-        {{- with .Get "list-max-height" }} list-max-height="{{ . }}"{{ end -}}
-        ></meting-js>
-    {{- else -}}
-        <meting-js server="{{ .Get `server` }}" type="{{ .Get `type` }}" id="{{ .Get `id` }}" theme="{{ $theme }}"
-        {{- with $api }} api="{{ . }}"{{ end -}}
-        {{- with .Get "fixed" }} fixed="{{ . }}"{{ end -}}
-        {{- with .Get "mini" }} mini="{{ . }}"{{ end -}}
-        {{- with .Get "autoplay" }} autoplay="{{ . }}"{{ end -}}
-        {{- with .Get "loop" }} loop="{{ . }}"{{ end -}}
-        {{- with .Get "order" }} order="{{ . }}"{{ end -}}
-        {{- with .Get "volume" }} volume="{{ . }}"{{ end -}}
-        {{- with .Get "mutex" }} mutex="{{ . }}"{{ end -}}
-        {{- with .Get "list-folded" }} list-folded="{{ . }}"{{ end -}}
-        {{- with .Get "list-max-height" }} list-max-height="{{ . }}"{{ end -}}
-        ></meting-js>
     {{- end -}}
-{{- else if (.Get 0 | urls.Parse).Host -}}
-    <meting-js auto="{{ .Get 0 }}" theme="{{ $theme }}"{{ with $api }} api="{{ . }}"{{ end }}></meting-js>
+    {{- $lyric := $.Get "lrc" | default "" -}}
+    {{- with $lyric -}}
+        {{- with dict "Path" . "Resources" $.Page.Resources | partial "function/resource.html" -}}
+            {{- $lyric = .RelPermalink -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $options = dict "name" $name "artist" $artist "cover" $cover "lyric" $lyric | merge $options -}}
+    <div class="music" data-options="{{ $options | jsonify }}"><div class="music-caption">{{ $name }}{{ with $artist }} - {{ . }}{{ end }}</div><audio controls preload="metadata" src="{{ $url }}"></audio></div>
 {{- else -}}
-    <meting-js server="{{ .Get 0 }}" type="{{ .Get 1 }}" id="{{ .Get 2 }}" theme="{{ $theme }}"{{ with $api }} api="{{ . }}"{{ end }}></meting-js>
+    {{- $music := (partial "function/params.html" .Page).music | default dict -}}
+    {{- $api := $music.api -}}
+    {{- if .IsNamedParams -}}
+        {{- $api = .Get "api" | default $api -}}
+    {{- end -}}
+    {{- $source := partial "function/music-source.html" . -}}
+    {{- $options = dict "api" $api "server" $source.server "type" $source.type "id" (string $source.id) | merge $options -}}
+    <div class="music"{{ if $source.server }} data-options="{{ $options | jsonify }}"{{ end }}>
+        {{- with $source.link -}}
+            <a class="music-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ T "musicOpen" }}</a>
+        {{- else -}}
+            <span class="music-link">{{ $source.server }} {{ $source.type }} {{ $source.id }}</span>
+        {{- end -}}
+    </div>
 {{- end -}}
 {{- .Page.Store.SetInMap "contentAssets" "music" true -}}

@@ -1,3 +1,560 @@
-meting-js {
-  margin: .5rem 0;
+@mixin music-track {
+  height: .25rem;
+  background: linear-gradient(to right, var(--music-color) var(--done, 0%), rgba(128, 128, 128, .35) var(--done, 0%));
+  @include border-radius(1rem);
+}
+
+@mixin music-thumb {
+  width: .75rem;
+  height: .75rem;
+  background: var(--music-color);
+  border: 0;
+  @include border-radius(50%);
+  @include transition(transform .2s ease);
+}
+
+// The player of the music shortcode (assets/js/features/music.js, layouts/_partials/plugin/music.html).
+.music {
+  --music-color: var(--single-link-color);
+  --music-size: 4rem;
+  box-sizing: border-box;
+  margin: .75rem 0;
+  padding: .75rem;
+  font-size: .875rem;
+  line-height: 1.25rem;
+  background: var(--code-background-color);
+  @include border-radius(.5rem);
+
+  [hidden] {
+    display: none;
+  }
+
+  audio {
+    display: block;
+    width: 100%;
+  }
+
+  .music-caption {
+    margin-bottom: .5rem;
+  }
+
+  &.is-ready {
+    display: grid;
+    grid-template: "play head" 1fr "play lyric" auto "play bar" auto "notice notice" auto "list list" auto / auto minmax(0, 1fr);
+    column-gap: .75rem;
+    color: var(--global-font-color);
+
+    // Beside the cover, the time and the buttons would leave no room for the progress on phones.
+    @media only screen and (max-width: 680px) {
+      grid-template: "play head" auto "lyric lyric" auto "bar bar" auto "notice notice" auto "list list" auto / auto minmax(0, 1fr);
+    }
+
+    audio {
+      display: none;
+    }
+  }
+
+  &.has-lyric:not(.is-fixed, .is-mini) {
+    @media only screen and (min-width: 681px) {
+      --music-size: 7rem;
+    }
+  }
+
+  button {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--single-link-color);
+    outline-offset: 1px;
+    @include border-radius(.25rem);
+  }
+
+  .music-play {
+    grid-area: play;
+    position: relative;
+    width: var(--music-size);
+    height: var(--music-size);
+    overflow: hidden;
+    background: var(--music-color);
+    @include border-radius(.375rem);
+
+    &:focus-visible {
+      outline-offset: 2px;
+      @include border-radius(.375rem);
+    }
+
+    &:hover .music-state {
+      background: rgba(0, 0, 0, .75);
+      @include transform(scale(1.08));
+    }
+  }
+
+  // "img" outweighs the images of the content.
+  img.music-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .music-state {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: auto;
+    color: #fff;
+    background: rgba(0, 0, 0, .55);
+    @include border-radius(50%);
+    @include transition(background .2s ease, transform .2s ease);
+  }
+
+  // Play and pause, sound and mute: one icon of the two shows.
+  &:not(.is-playing) .music-state > :last-child,
+  &.is-playing .music-state > :first-child,
+  .music-mute[aria-pressed=false] > :last-child,
+  .music-mute[aria-pressed=true] > :first-child {
+    display: none;
+  }
+
+  &.is-loading .music-state {
+    animation: music-loading 1s ease-in-out infinite alternate;
+  }
+
+  .music-head,
+  .music-bar {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+
+    button {
+      flex: none;
+      position: relative;
+      min-width: 1.5rem;
+      height: 1.5rem;
+      color: var(--global-font-secondary-color);
+      @include transition(color .2s ease);
+
+      &:hover {
+        color: var(--global-font-color);
+      }
+    }
+  }
+
+  .music-head {
+    grid-area: head;
+  }
+
+  .music-bar {
+    grid-area: bar;
+  }
+
+  .music-title {
+    flex: 1;
+    min-width: 0;
+
+    > span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .music-name {
+    font-size: 1rem;
+    font-weight: bold;
+  }
+
+  .music-artist,
+  .music-time {
+    font-size: .8125rem;
+    color: var(--global-font-secondary-color);
+  }
+
+  .music-time {
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    // Time and volume grow to the right in every language, as in the controls of the browsers.
+    direction: ltr;
+    min-width: 0;
+    height: 1.5rem;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+
+    // Browsers drop a rule with a selector they do not know, so each one has its own.
+    &::-webkit-slider-runnable-track {
+      @include music-track;
+    }
+
+    &::-moz-range-track {
+      @include music-track;
+    }
+
+    &::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -.25rem;
+      @include music-thumb;
+    }
+
+    &::-moz-range-thumb {
+      @include music-thumb;
+    }
+
+    // With a mouse, the thumb shows only while it is of use.
+    @media (hover: hover) {
+      &:not(:hover, :active, :focus-visible)::-webkit-slider-thumb {
+        @include transform(scale(0));
+      }
+
+      &:not(:hover, :active, :focus-visible)::-moz-range-thumb {
+        @include transform(scale(0));
+      }
+    }
+  }
+
+  .music-seek {
+    flex: 1;
+    margin-inline-end: .5rem;
+  }
+
+  // The volume opens beside its button for the mouse and the keyboard; phones have buttons for it.
+  .music-volume {
+    display: flex;
+    align-items: center;
+
+    input {
+      width: 0;
+      opacity: 0;
+      // The thumb is wider than the closed slider and would cover a part of the button.
+      pointer-events: none;
+      @include transition(width .2s ease);
+    }
+
+    &:has(:focus-visible, input:active) input {
+      width: 3.5rem;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (hover: hover) {
+      &:hover input {
+        width: 3.5rem;
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  .music-shuffle[aria-pressed=true],
+  .music-lyric-toggle[aria-pressed=true],
+  .music-repeat:not([data-mode=none]) {
+    color: var(--music-color);
+  }
+
+  .music-repeat[data-mode=one]::after {
+    content: "1";
+    content: "1" / "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    font-size: .625rem;
+    font-weight: bold;
+    line-height: 1;
+  }
+
+  .music-lyric {
+    grid-area: lyric;
+    display: none;
+    height: 2.5rem;
+    margin: .25rem 0;
+    overflow: hidden;
+    font-size: .8125rem;
+    color: var(--global-font-secondary-color);
+  }
+
+  &.has-lyric .music-lyric {
+    display: block;
+  }
+
+  .music-lines {
+    @include transform(translateY(calc(var(--line, 0) * -1.25rem)));
+    @include transition(transform .4s ease);
+
+    div {
+      height: 1.25rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      @include transition(color .4s ease);
+    }
+
+    .is-current {
+      color: var(--global-font-color);
+    }
+  }
+
+  .music-notice {
+    grid-area: notice;
+
+    &:not(:empty) {
+      padding-top: .5rem;
+    }
+  }
+
+  ol.music-list {
+    grid-area: list;
+    position: relative;
+    max-height: 250px;
+    margin: .5rem -.25rem -.25rem;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    counter-reset: music;
+
+    li {
+      counter-increment: music;
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      width: 100%;
+      padding: .375rem .5rem;
+      text-align: start;
+      @include border-radius(.25rem);
+
+      &::before {
+        content: counter(music);
+        content: counter(music) / "";
+        flex: none;
+        width: 1.25rem;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        color: var(--global-font-secondary-color);
+      }
+
+      &:hover {
+        background: var(--code-header-background-color);
+      }
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+
+      &[aria-current] {
+        font-weight: bold;
+
+        &::before {
+          color: var(--music-color);
+        }
+      }
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &:first-of-type {
+        flex: 1;
+      }
+
+      &:last-child {
+        max-width: 40%;
+        font-size: .8125rem;
+        font-weight: normal;
+        color: var(--global-font-secondary-color);
+      }
+    }
+
+    .is-broken span {
+      text-decoration: line-through;
+    }
+  }
+
+  // Three moving bars take the place of the number of the song that plays.
+  &.is-playing ol.music-list [aria-current]::before {
+    $bar: linear-gradient(var(--music-color) 0 0) no-repeat;
+    content: "";
+    width: .75rem;
+    height: .75rem;
+    margin: 0 .25rem;
+    background: $bar left bottom, $bar center bottom, $bar right bottom;
+    background-size: 3px 40%, 3px 100%, 3px 60%;
+    animation: music-playing 1s ease-in-out infinite alternate;
+  }
+
+  &.is-single {
+    .music-previous,
+    .music-next,
+    .music-list-toggle,
+    .music-shuffle {
+      display: none;
+    }
+  }
+
+  .music-expand,
+  .music-lyric-toggle {
+    display: none;
+  }
+
+  // Only the cover, which plays and pauses.
+  &.is-mini {
+    --music-size: 4rem;
+    display: inline-grid;
+    grid-template: "play notice expand" / auto auto auto;
+    column-gap: 0;
+    max-width: 100%;
+    padding: 0;
+
+    .music-head,
+    .music-lyric,
+    .music-bar,
+    .music-list {
+      display: none;
+    }
+
+    .music-notice {
+      align-self: center;
+
+      &:not(:empty) {
+        padding: 0 .75rem;
+      }
+    }
+  }
+
+  // In the corner of the window. It starts as the cover, with a button that opens the rest.
+  &.is-fixed {
+    display: grid;
+    grid-template: "list list list" auto "notice notice notice" auto "play head expand" auto "lyric lyric expand" auto "bar bar expand" auto / auto minmax(0, 1fr) auto;
+    position: fixed;
+    inset-block-end: .75rem;
+    inset-inline-start: .75rem;
+    z-index: 99;
+    width: 26rem;
+    max-width: calc(100% - 1.5rem);
+    margin: 0;
+    padding-inline-end: 0;
+    @include box-shadow(0 .125rem 1rem rgba(0, 0, 0, .2));
+
+    ol.music-list {
+      margin-block: 0 .5rem;
+      margin-inline: -.25rem .5rem;
+    }
+
+    .music-notice:not(:empty) {
+      padding-block: 0 .5rem;
+      padding-inline: 0 .75rem;
+    }
+
+    .music-expand {
+      grid-area: expand;
+      display: block;
+      width: 1.5rem;
+      color: var(--global-font-secondary-color);
+
+      &:hover {
+        color: var(--global-font-color);
+      }
+
+      .icon {
+        @include transform(rotate(180deg));
+      }
+    }
+
+    &.is-mini {
+      grid-template: "play notice expand" / auto auto auto;
+      width: auto;
+      padding: 0;
+
+      .music-notice:not(:empty) {
+        padding: 0 .75rem;
+      }
+
+      .music-expand .icon {
+        @include transform(none);
+      }
+    }
+
+    &.has-lyric .music-lyric-toggle {
+      display: block;
+    }
+
+    &.is-lyric-hidden .music-lyric {
+      display: none;
+    }
+
+    // While only the cover shows, the lyrics run along the bottom of the window.
+    &.is-mini.is-playing.has-lyric:not(.is-lyric-hidden) .music-lyric {
+      display: block;
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: .75rem;
+      width: fit-content;
+      max-width: calc(100% - 14rem);
+      margin: 0 auto;
+      padding: 0 .75rem;
+      text-align: center;
+      background: var(--code-background-color);
+      @include border-radius(.5rem);
+      pointer-events: none;
+    }
+
+    .music-lyric:has(.music-lines:empty) {
+      visibility: hidden;
+    }
+
+    @media print {
+      display: none;
+    }
+  }
+}
+
+[dir=rtl] .music .music-expand .icon {
+  scale: -1 1;
+}
+
+@keyframes music-loading {
+  to {
+    opacity: .3;
+  }
+}
+
+@keyframes music-playing {
+  33% {
+    background-size: 3px 100%, 3px 50%, 3px 80%;
+  }
+
+  66% {
+    background-size: 3px 60%, 3px 80%, 3px 30%;
+  }
+
+  to {
+    background-size: 3px 80%, 3px 40%, 3px 100%;
+  }
 }

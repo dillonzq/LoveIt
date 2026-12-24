@@ -217,6 +217,54 @@ other = "Usa {{ .Key }} + scorrimento per eseguire lo zoom della mappa"
 
 [mapMoveHint]
 other = "Usa due dita per spostare la mappa"
+
+[musicPlayer]
+other = "Lettore musicale"
+
+[musicPlay]
+other = "Riproduci"
+
+[musicPause]
+other = "Pausa"
+
+[musicPrevious]
+other = "Brano precedente"
+
+[musicNext]
+other = "Brano successivo"
+
+[musicSeek]
+other = "Posizione di riproduzione"
+
+[musicVolume]
+other = "Volume"
+
+[musicMute]
+other = "Disattiva audio"
+
+[musicPlaylist]
+other = "Playlist"
+
+[musicLyrics]
+other = "Testo"
+
+[musicShuffle]
+other = "Riproduzione casuale"
+
+[musicRepeatAll]
+other = "Ripeti tutto"
+
+[musicRepeatOne]
+other = "Ripeti un brano"
+
+[musicRepeatOff]
+other = "Non ripetere"
+
+[musicError]
+other = "Impossibile riprodurre la musica."
+
+[musicOpen]
+other = "Apri sulla piattaforma musicale"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

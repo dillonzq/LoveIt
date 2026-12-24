@@ -217,6 +217,54 @@ other = "지도를 확대하거나 축소하려면 {{ .Key }} 키를 누른 채 
 
 [mapMoveHint]
 other = "지도를 움직이려면 두 손가락을 사용하세요"
+
+[musicPlayer]
+other = "음악 플레이어"
+
+[musicPlay]
+other = "재생"
+
+[musicPause]
+other = "일시정지"
+
+[musicPrevious]
+other = "이전 곡"
+
+[musicNext]
+other = "다음 곡"
+
+[musicSeek]
+other = "재생 위치"
+
+[musicVolume]
+other = "음량"
+
+[musicMute]
+other = "음소거"
+
+[musicPlaylist]
+other = "재생목록"
+
+[musicLyrics]
+other = "가사"
+
+[musicShuffle]
+other = "무작위 재생"
+
+[musicRepeatAll]
+other = "전체 반복"
+
+[musicRepeatOne]
+other = "한 곡 반복"
+
+[musicRepeatOff]
+other = "반복 안 함"
+
+[musicError]
+other = "음악을 재생할 수 없습니다."
+
+[musicOpen]
+other = "음악 플랫폼에서 열기"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===

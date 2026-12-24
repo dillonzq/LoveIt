@@ -330,7 +330,7 @@ This is a **right-aligned** paragraph.
 
 ## 8 music
 
-`music` shortcode 基于 [APlayer](https://github.com/MoePlayer/APlayer) 和 [MetingJS](https://github.com/metowolf/MetingJS) 库提供了一个内嵌的响应式音乐播放器.
+`music` shortcode 提供了一个响应式音乐播放器, 可以播放本地音乐, 也可以播放网易云音乐, QQ 音乐等平台的歌曲.
 
 完整文档请查看页面 [主题文档 - music Shortcode](../theme-documentation-music-shortcode).
 

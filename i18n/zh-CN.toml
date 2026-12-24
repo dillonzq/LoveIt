@@ -217,6 +217,54 @@ other = "按住 {{ .Key }} 并滚动可缩放地图"
 
 [mapMoveHint]
 other = "使用双指移动地图"
+
+[musicPlayer]
+other = "音乐播放器"
+
+[musicPlay]
+other = "播放"
+
+[musicPause]
+other = "暂停"
+
+[musicPrevious]
+other = "上一首"
+
+[musicNext]
+other = "下一首"
+
+[musicSeek]
+other = "播放进度"
+
+[musicVolume]
+other = "音量"
+
+[musicMute]
+other = "静音"
+
+[musicPlaylist]
+other = "播放列表"
+
+[musicLyrics]
+other = "歌词"
+
+[musicShuffle]
+other = "随机播放"
+
+[musicRepeatAll]
+other = "列表循环"
+
+[musicRepeatOne]
+other = "单曲循环"
+
+[musicRepeatOff]
+other = "不循环"
+
+[musicError]
+other = "音乐无法播放."
+
+[musicOpen]
+other = "在音乐平台打开"
 # === partials/assets.html ===
 
 # === partials/plugin/share.html ===
