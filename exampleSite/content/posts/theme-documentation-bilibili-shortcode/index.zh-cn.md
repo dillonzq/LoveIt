@@ -61,3 +61,12 @@ https://www.bilibili.com/video/BV1TJ411C7An?p=3
 呈现的输出效果如下:
 
 {{< bilibili id=BV1TJ411C7An p=3 >}}
+
+{{< version 0.4.5 changed >}} 视频在读者点击播放之前不会播放.
+如果需要自动播放, 请将 `autoplay` 设为 `true` (默认值为 `false`). 浏览器可能会将其静音或阻止播放:
+
+```markdown
+{{</* bilibili BV1TJ411C7An 3 true */>}}
+或者
+{{</* bilibili id=BV1TJ411C7An p=3 autoplay=true */>}}
+```
