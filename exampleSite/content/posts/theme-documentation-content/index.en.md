@@ -32,6 +32,7 @@ A few suggestions to help you get a good looking site quickly:
 
 * Keep posts in the `content/posts` directory, for example: `content/posts/my-first-post.md`
 * Keep other pages in the `content` directory, for example: `content/about.md`
+* {{< version 0.4.5 >}} Link to another content file by its relative path, for example: `[About](../about.md)`
 * Local resources organization
 
 {{< admonition note "Local Resource Reference" >}}

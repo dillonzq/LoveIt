@@ -104,6 +104,7 @@ This file starts at 0.4.0. Older releases are described on the
   JavaScript.
 - Animations: the header follows slow scrolling, and the mobile menu, search and
   cookie dialog open and close smoothly.
+- Relative links to `.md` content files open their pages.
 - New sites show their own title instead of "My cool site".
 - List, category and tag pages have an `h1` title.
 - Social links with a `weight` of `0` or below are sorted correctly.
