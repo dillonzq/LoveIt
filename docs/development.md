@@ -166,6 +166,11 @@ the others still start. The theme starts on
 handlers of classic scripts that come after the theme script, as it did when the
 theme script was classic.
 
+ECharts waits in a `<template class="echarts-assets">` in the same way, until the
+reader gets near a chart. On a page with `library.js` files or `script`
+shortcodes, which may extend ECharts, it loads before them as a script of the
+page, and only the charts wait.
+
 Optional libraries load only where a page asks for them. A template that
 renders content for a library sets a flag in the page store, as
 `layouts/_markup/render-image.html` and the `image` shortcode do for

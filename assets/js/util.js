@@ -21,6 +21,22 @@ export function prefersReducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// Puts scripts and styles in the page, in place of the <template> that kept them from loading.
+// Resolves once each has loaded or failed: a feature without its library reports the error.
+export function insertAssets(template) {
+    if (!template) return Promise.resolve();
+    const content = document.importNode(template.content, true);
+    const assets = [...content.querySelectorAll('script[src]:not([nomodule]), link[rel~="stylesheet"]')];
+    const loaded = assets.map(element => new Promise(resolve => {
+        // Inserted scripts are async by default; these run in order, as in the page.
+        if (element.localName === 'script') element.async = false;
+        element.addEventListener('load', resolve);
+        element.addEventListener('error', resolve);
+    }));
+    template.replaceWith(content);
+    return Promise.all(loaded);
+}
+
 // Copies text with the Clipboard API. Where it is missing or refused (pages
 // served over plain HTTP, denied permission), falls back to execCommand on a
 // hidden textarea, as clipboard.js did. Resolves to whether the text was copied.

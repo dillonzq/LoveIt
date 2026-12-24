@@ -210,8 +210,15 @@
 
 {{- /* ECharts */ -}}
 {{- if or $contentAssets.echarts $this.echarts -}}
-    {{- $source := $cdn.echartsJS | default "lib/echarts/echarts.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
+    {{- $script := dict "Source" ($cdn.echartsJS | default "lib/echarts/echarts.min.js") "Fingerprint" $fingerprint -}}
+    {{- /* Scripts of the page may extend ECharts, as with maps or echarts-gl: it then loads before them. */ -}}
+    {{- /* Otherwise it is in a <template>, which loads nothing until assets/js/features/echarts.js puts */ -}}
+    {{- /* it in the page, when the reader gets near a chart. */ -}}
+    {{- if or $params.library.js $scriptArr -}}
+        {{- dict "Scratch" .Scratch "Data" $script | partial "scratch/script.html" -}}
+    {{- else -}}
+        <template class="echarts-assets">{{- partial "plugin/script.html" $script -}}</template>
+    {{- end -}}
     {{- $lightTheme := resources.Get "lib/echarts/theme/light.yml" | transform.Unmarshal -}}
     {{- $darkTheme := resources.Get "lib/echarts/theme/dark.yml" | transform.Unmarshal -}}
     {{- $config = dict "lightTheme" $lightTheme "darkTheme" $darkTheme | dict "echarts" | merge $config -}}

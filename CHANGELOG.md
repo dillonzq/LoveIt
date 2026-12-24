@@ -54,6 +54,9 @@ This file starts at 0.4.0. Older releases are described on the
   Ctrl or ⌘ to zoom by scrolling. `mapbox-gl-language.js` is removed: update
   your copy of `_partials/assets.html`.
 - Upgrade Mermaid to 12.4.1.
+- ECharts and its charts load near the viewport. On pages with `library.js` files
+  or `script` shortcodes, the library still loads before them; other scripts that
+  use the global `echarts`, such as those in your own templates, must load it.
 - The `mapbox` shortcode warns without an access token, `lng` or `lat`, which
   fails builds with `--panicOnWarning`.
 - The Markdown version of a page renders the theme's shortcodes as Markdown

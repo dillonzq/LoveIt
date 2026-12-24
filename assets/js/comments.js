@@ -2,6 +2,8 @@
 // visit that does not reach them loads none of it. Until then, its scripts and styles are in
 // a <template> (layouts/_partials/comment.html), whose content the browser does not load.
 
+import { insertAssets } from './util.js';
+
 // Gitalk, giscus and utterances send the reader back with one of these after signing in.
 const SIGN_IN_PARAMS = ['code', 'giscus', 'utterances'];
 
@@ -20,25 +22,6 @@ const isRequested = root => {
     }
     const target = document.getElementById(hash) || document.getElementById(id);
     return !target || root.contains(target);
-};
-
-// Puts the scripts and styles of the comment system in the page, in place of the template.
-// Resolves once each has loaded or failed: a feature without its library reports the error.
-const insertAssets = (root, isDark) => {
-    const template = root.querySelector('template.comment-assets');
-    if (!template) return Promise.resolve();
-    const content = document.importNode(template.content, true);
-    // The Telegram widget reads its options from its script, once.
-    if (isDark) content.querySelector('script[data-comments-app-website]')?.setAttribute('data-dark', '1');
-    const assets = [...content.querySelectorAll('script[src]:not([nomodule]), link[rel~="stylesheet"]')];
-    const loaded = assets.map(element => new Promise(resolve => {
-        // Inserted scripts are async by default; these run in order, as in the page.
-        if (element.localName === 'script') element.async = false;
-        element.addEventListener('load', resolve);
-        element.addEventListener('error', resolve);
-    }));
-    template.replaceWith(content);
-    return Promise.all(loaded);
 };
 
 // assets/css/_partial/_single/_comment.scss keeps a screen of room for the comments, so that a
@@ -80,7 +63,10 @@ export default function initComments(theme, systems) {
         started = true;
         observer.disconnect();
         window.removeEventListener('hashchange', onHashChange);
-        const assets = insertAssets(root, theme.isDark);
+        const template = root.querySelector('template.comment-assets');
+        // The Telegram widget reads its options from its script, once.
+        if (theme.isDark) template?.content.querySelector('script[data-comments-app-website]')?.setAttribute('data-dark', '1');
+        const assets = insertAssets(template);
         // The module of the comment system downloads beside its library, and starts after it.
         theme.start(systems.map(system => ({
             ...system,
