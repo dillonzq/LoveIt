@@ -636,14 +636,11 @@ The rendered output looks like this:
 ### Basic Link
 
 ```markdown
-<https://assemble.io>
 <contact@revolunet.com>
 [Assemble](https://assemble.io)
 ```
 
 The rendered output looks like this (hover over the link, there is no tooltip):
-
-<https://assemble.io>
 
 <contact@revolunet.com>
 
@@ -652,10 +649,12 @@ The rendered output looks like this (hover over the link, there is no tooltip):
 The HTML looks like this:
 
 ```html
-<a href="https://assemble.io">https://assemble.io</a>
 <a href="mailto:contact@revolunet.com">contact@revolunet.com</a>
 <a href="https://assemble.io">Assemble</a>
 ```
+
+A URL in angle brackets, such as `<https://assemble.io>`, is also a link, with the URL as its text.
+Prefer descriptive link text, which tells readers and search engines where the link goes.
 
 ### Add a Title
 

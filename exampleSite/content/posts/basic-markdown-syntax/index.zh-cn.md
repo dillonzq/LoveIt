@@ -638,14 +638,11 @@ grunt.initConfig({
 ### 基本链接
 
 ```markdown
-<https://assemble.io>
 <contact@revolunet.com>
 [Assemble](https://assemble.io)
 ```
 
 呈现的输出效果如下 (将鼠标悬停在链接上，没有提示):
-
-<https://assemble.io>
 
 <contact@revolunet.com>
 
@@ -654,10 +651,12 @@ grunt.initConfig({
 输出的 HTML 看起来像这样:
 
 ```html
-<a href="https://assemble.io">https://assemble.io</a>
 <a href="mailto:contact@revolunet.com">contact@revolunet.com</a>
 <a href="https://assemble.io">Assemble</a>
 ```
+
+尖括号中的网址 (例如 `<https://assemble.io>`) 也是链接, 链接文字就是网址本身.
+建议使用描述性的链接文字, 让读者和搜索引擎知道链接指向哪里.
 
 ### 添加一个标题
 
