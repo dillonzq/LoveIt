@@ -349,8 +349,8 @@ enableEmoji = true
   fingerprint = ""
   # {{< version 0.2.0 >}} 日期格式
   dateFormat = "2006-01-02"
-  # 网站标题, 用于 Open Graph 和 Twitter Cards
-  title = "我的网站"
+  # 网站标题, 用于 Open Graph 和 Twitter Cards, 仅在网站没有标题时使用
+  title = ""
   # 网站描述, 用于 RSS, SEO, Open Graph 和 Twitter Cards
   description = "这是我的全新 Hugo 网站"
   # 页面没有图片时用于 Open Graph 和 Twitter Cards 的默认图片 (位于 "static/" 或 "assets/" 下的路径, 或者 URL)
@@ -389,8 +389,8 @@ enableEmoji = true
     [params.header.title]
       # LOGO 的 URL
       logo = ""
-      # 标题名称
-      name = "My cool site"
+      # {{< version 0.4.5 changed >}} 标题名称, 未设置时使用网站标题; 设为空字符串则不显示
+      # name = "我的全新 Hugo 网站"
       # 你可以在名称 (允许 HTML 格式) 之前添加其他信息, 例如图标
       pre = ""
       # 你可以在名称 (允许 HTML 格式) 之后添加其他信息, 例如图标
@@ -436,8 +436,8 @@ enableEmoji = true
 
   # {{< version 0.2.0 >}} 应用图标配置
   [params.app]
-    # 当添加到 iOS 主屏幕或者 Android 启动器时的标题, 覆盖默认标题
-    title = "我的网站"
+    # 当添加到 iOS 主屏幕或者 Android 启动器时的标题, 覆盖默认标题, 为空时使用网站标题
+    title = ""
     # 是否隐藏网站图标资源链接
     noFavicon = false
     # 更现代的 SVG 网站图标, 可替代旧的 .png 和 .ico 文件

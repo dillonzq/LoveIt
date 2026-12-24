@@ -1,7 +1,8 @@
+{{- $id := cond .IsNamedParams (.Get "id") (.Get 0) -}}
+{{- $part := cond .IsNamedParams (.Get "p") (.Get 1) | default 1 -}}
+{{- $autoplay := cond .IsNamedParams (.Get "autoplay") (.Get 2) -}}
+{{- /* The player starts by itself unless autoplay is 0. */ -}}
+{{- $autoplay = cond (eq (string $autoplay) "true") 1 0 -}}
 <div class="bilibili">
-    {{- if .IsNamedParams -}}
-        <iframe src="//player.bilibili.com/player.html?bvid={{ .Get `id` }}&page={{ .Get `p` | default 1 }}" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
-    {{- else -}}
-        <iframe src="//player.bilibili.com/player.html?bvid={{ .Get 0 }}&page={{ .Get 1 | default 1 }}" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
-    {{- end -}}
+    <iframe src="//player.bilibili.com/player.html?bvid={{ $id }}&page={{ $part }}&autoplay={{ $autoplay }}" title="Bilibili {{ $id }}{{ if ne (string $part) `1` }} P{{ $part }}{{ end }}" loading="lazy" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
 </div>

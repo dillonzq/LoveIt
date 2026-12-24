@@ -105,8 +105,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   # date format
   # 日期格式
   dateFormat = "2006-01-02"
-  # website title for Open Graph and Twitter Cards
-  # 网站标题, 用于 Open Graph 和 Twitter Cards
+  # website title for Open Graph and Twitter Cards, used when the site has no title
+  # 网站标题, 用于 Open Graph 和 Twitter Cards, 仅在网站没有标题时使用
   title = "LoveIt"
   # website description for RSS, SEO, Open Graph and Twitter Cards
   # 网站描述, 用于 RSS, SEO, Open Graph 和 Twitter Cards
@@ -156,8 +156,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       # URL of the LOGO
       # LOGO 的 URL
       logo = ""
-      # title name
-      # 标题名称
+      # title name, the site title when not set; an empty string shows no name
+      # 标题名称, 未设置时使用网站标题; 设为空字符串则不显示
       name = "LoveIt"
       # you can add extra information before the name (HTML format is supported), such as icons
       # 你可以在名称 (允许 HTML 格式) 之前添加其他信息, 例如图标
@@ -224,8 +224,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   # App icon config
   # 应用图标配置
   [params.app]
-    # optional site title override for the app when added to an iOS home screen or Android launcher
-    # 当添加到 iOS 主屏幕或者 Android 启动器时的标题, 覆盖默认标题
+    # optional site title override for the app when added to an iOS home screen or Android launcher, the site title when empty
+    # 当添加到 iOS 主屏幕或者 Android 启动器时的标题, 覆盖默认标题, 为空时使用网站标题
     title = "LoveIt"
     # whether to omit favicon resource links
     # 是否隐藏网站图标资源链接

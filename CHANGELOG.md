@@ -105,12 +105,14 @@ This file starts at 0.4.0. Older releases are described on the
 - Animations: the header follows slow scrolling, and the mobile menu, search and
   cookie dialog open and close smoothly.
 - Relative links to `.md` content files open their pages.
+- New sites show their own title instead of "My cool site".
 - List, category and tag pages have an `h1` title.
 - Social links with a `weight` of `0` or below are sorted correctly.
 - Custom `icon`s of social links are shown again, and can replace any default icon.
 - Map attribution, theme switching, printing, `zoom=0` and CSS functions in
   `width` and `height`.
 - "Syntax error in text" in place of valid diagrams with the Mermaid renderer.
+- `bilibili` videos playing by themselves; `autoplay=true` restores it.
 - Empty boxes of maps and charts in the summaries on the home page.
 - Ruby and fractions swallowing earlier brackets on the line, breaking HTML tags
   or cutting nested parentheses.
