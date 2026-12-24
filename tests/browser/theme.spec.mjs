@@ -1243,6 +1243,31 @@ test('ECharts renders with the site themes and re-renders on theme switch', asyn
   expect(errors).toEqual([]);
 });
 
+test('ECharts loads near the viewport, and printing draws the charts further down', async ({ page }) => {
+  const errors = [];
+  const requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => { if (request.url().includes('echarts.min')) requests.push(request.url()); });
+  await page.goto('/fuse/blog/echarts-lazy/');
+  // The TOC starts after ECharts.
+  await expect(page.locator('#toc-auto a.active')).toHaveCount(1);
+  await page.waitForTimeout(300);
+  expect(requests).toEqual([]);
+  const charts = page.locator('.echarts');
+  const drawn = page.locator('.echarts:has(svg)');
+  await charts.first().scrollIntoViewIfNeeded();
+  await expect(charts.first().locator('svg')).toContainText('First chart');
+  await expect(drawn).toHaveCount(1);
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(drawn).toHaveCount(2);
+  await expect(charts.last().locator('svg')).toContainText('Second chart');
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await charts.last().scrollIntoViewIfNeeded();
+  await expect(drawn).toHaveCount(2);
+  expect(requests).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
 test('Waline loads its UMD build, renders comments and the page views, and follows the dark theme', async ({ page }) => {
   const errors = [];
   const requests = [];
