@@ -25,7 +25,7 @@ The `music` shortcode embeds a responsive music player for local music and songs
 
 There are three ways to use the `music` shortcode. The first one plays local music.
 The other two play songs from a platform through a [Meting](https://github.com/metowolf/Meting) API, with their covers and lyrics.
-The player skips songs it cannot play, and links to the platform when it can play none of them.
+The player skips songs it cannot play, and links to NetEase Cloud Music or QQ Music when it can play none of them.
 
 ## 1 Custom Music URL {#custom-music-url}
 

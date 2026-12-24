@@ -1176,7 +1176,7 @@ test('music shortcode plays the songs of the Meting API, skips those that fail a
     const url = route.request().url();
     if (url.includes('/ok')) return route.fulfill({ contentType: 'audio/wav', body: silence() });
     if (url.includes('/broken')) return route.fulfill({ contentType: 'text/html', body: '' });
-    if (url.includes('/lyric')) return route.fulfill({ contentType: 'text/plain', body: '[ti:Song]\n[00:01.00]Second line\n[00:00.00]First line', headers: { 'Access-Control-Allow-Origin': '*' } });
+    if (url.includes('/lyric')) return route.fulfill({ contentType: 'text/plain', body: '[ti:Song]\n[00:01.00]Second line[00:00.00]First line', headers: { 'Access-Control-Allow-Origin': '*' } });
     requests.push(url.replace(/&r=[\d.]+$/, ''));
     const songs = url.includes('type=playlist') ? [song('One', 'ok1'), song('Two', 'broken'), song('Three', 'ok3')] : [song('Alone', 'broken')];
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(songs), headers: { 'Access-Control-Allow-Origin': '*' } });

@@ -30,8 +30,9 @@ function initialVolume(value) {
 
 // Lines such as "[00:12.34][01:02.03]words" in the order they are sung.
 function parseLyric(text) {
-    return text.split('\n').flatMap(line => {
-        const words = line.replace(/\[[^\]]*\]|<\d+:[^>]*>/g, '').trim();
+    // A time after words starts a line of its own.
+    return text.replace(/([^\]\s])\s*\[(?=\d+:)/g, '$1\n[').split('\n').flatMap(line => {
+        const words = line.replace(/\[[^[\]]*\]|<\d+:[^<>]*>/g, '').trim();
         const times = words ? [...line.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)] : [];
         return times.map(([, minutes, seconds]) => ({ at: minutes * 60 + parseFloat(seconds.replace(':', '.')), words }));
     }).sort((a, b) => a.at - b.at);

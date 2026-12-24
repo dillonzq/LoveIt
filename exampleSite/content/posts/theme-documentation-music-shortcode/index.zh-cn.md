@@ -24,7 +24,7 @@ hiddenFromHomePage: true
 {{< version 0.4.5 changed >}} 播放器由主题自己实现, 不再使用 APlayer 和 MetingJS.
 
 有三种方式使用 `music` shortcode. 第一种播放本地音乐, 后两种通过 [Meting](https://github.com/metowolf/Meting) API 播放平台上的歌曲, 并显示封面和歌词.
-无法播放的歌曲会自动跳过; 如果全都无法播放, 播放器会显示前往原平台的链接.
+无法播放的歌曲会自动跳过; 如果全都无法播放, 播放器会显示前往网易云音乐或 QQ 音乐的链接.
 
 ## 1 自定义音乐 URL {#custom-music-url}
 
