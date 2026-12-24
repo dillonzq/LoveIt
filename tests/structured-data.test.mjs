@@ -76,7 +76,7 @@ test('one linked JSON-LD graph: Person, WebSite, BreadcrumbList, the page, a Blo
     const home = read('index.html');
     assert.deepEqual(graph(home).slice(0, 2), [
       { '@type': 'Person', ...person, name: 'Site Author', alternateName: 'SA', image: 'https://cdn.example.com/me.jpg' },
-      { '@type': 'WebSite', ...website, url: base, name: 'Site', inLanguage: 'en', description: 'This is my cool site', author: person, publisher: person },
+      { '@type': 'WebSite', ...website, url: base, name: 'Site', inLanguage: 'en', author: person, publisher: person },
     ]);
     assert.deepEqual(graph(read('about/index.html')).slice(0, 2), graph(home).slice(0, 2));
 

@@ -345,10 +345,10 @@ enableEmoji = true
   fingerprint = ""
   # {{< version 0.2.0 >}} date format
   dateFormat = "2006-01-02"
-  # website title for Open Graph and Twitter Cards
-  title = "My cool site"
+  # website title for Open Graph and Twitter Cards, used when the site has no title
+  title = ""
   # website description for RSS, SEO, Open Graph and Twitter Cards
-  description = "This is my cool site"
+  description = "This is my new Hugo site"
   # default images for Open Graph and Twitter Cards when a page has none (path under "static/" or "assets/", or a URL)
   images = []
 
@@ -385,8 +385,8 @@ enableEmoji = true
     [params.header.title]
       # URL of the LOGO
       logo = ""
-      # title name
-      name = "My cool site"
+      # {{< version 0.4.5 changed >}} title name, the site title when not set; an empty string shows no name
+      # name = "My New Hugo Site"
       # you can add extra information before the name (HTML format is supported), such as icons
       pre = ""
       # you can add extra information after the name (HTML format is supported), such as icons
@@ -432,8 +432,8 @@ enableEmoji = true
 
   # {{< version 0.2.0 >}} App icon config
   [params.app]
-    # optional site title override for the app when added to an iOS home screen or Android launcher
-    title = "My cool site"
+    # optional site title override for the app when added to an iOS home screen or Android launcher, the site title when empty
+    title = ""
     # whether to omit favicon resource links
     noFavicon = false
     # modern SVG favicon to use in place of older style .png and .ico files
@@ -492,7 +492,7 @@ enableEmoji = true
       # {{< version 0.2.7 changed >}} title shown in home page (HTML format is supported)
       title = ""
       # subtitle shown in home page (HTML format is supported)
-      subtitle = "This is my cool site"
+      subtitle = "This is my new Hugo site"
       # whether to use typeit animation for subtitle
       typeit = true
       # {{< version 0.4.0 >}} extra text shown below the subtitle, such as a quote or a short summary (HTML format is supported)

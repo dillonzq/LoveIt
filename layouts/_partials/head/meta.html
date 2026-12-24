@@ -1,4 +1,6 @@
-<meta name="Description" content="{{ .Description | default .Site.Params.description }}">
+{{- with .Description | default .Site.Params.description -}}
+    <meta name="Description" content="{{ . }}">
+{{- end -}}
 
 {{- partial "opengraph.html" . -}}
 {{- partial "twitter_cards.html" . -}}
