@@ -10,7 +10,7 @@ export default function initEcharts(theme) {
     let ready = false;
     let loading;
 
-    const load = () => loading ??= insertAssets(document.querySelector('template.echarts-assets')).then(() => {
+    const setup = () => {
         const { lightTheme, darkTheme } = theme.config.echarts;
         echarts.registerTheme('light', lightTheme);
         echarts.registerTheme('dark', darkTheme);
@@ -21,7 +21,15 @@ export default function initEcharts(theme) {
             for (const target of [option, ...[].concat(option.series ?? [])]) if (target) target.animation = false;
         });
         ready = true;
-    }).catch(err => console.error('LoveIt: the echarts feature failed to start.', err));
+    };
+    const template = document.querySelector('template.echarts-assets');
+    const load = () => loading ??= insertAssets(template).then(setup)
+        .catch(err => console.error('LoveIt: the echarts feature failed to start.', err));
+    // The page has loaded it already. A heading with the id "echarts" is a global too, without init().
+    if (!template || window.echarts?.init) {
+        setup();
+        loading = Promise.resolve();
+    }
 
     // A chart that fails, as with an invalid option, does not stop the others.
     const draw = $charts => theme.run([...$charts].map($echarts => () => {

@@ -152,6 +152,12 @@ until `comments.js` inserts its content, and their modules have no
 `modulepreload`. Add the assets of a new comment system to `$assets` there, not
 to the scripts of the page with `scratch/script.html`.
 
+The ECharts library also waits in a template (`<template
+class="echarts-assets">`), which `features/echarts.js` inserts when the reader
+gets near a chart; the module itself starts with the other features. On a page
+with `library.js` files or `script` shortcodes, which may extend ECharts, the
+library loads before them as a script of the page, and only the charts wait.
+
 To make a feature core, import it in `theme.js`, change its `load` to return the
 import as the default export (`load: () => ({ default: initLightbox })`, as for
 `search`), and add its name to the list in `theme-modules.html`.
@@ -165,11 +171,6 @@ the others still start. The theme starts on
 (`window.loveitStart`) while the document is loading, so it runs before the
 handlers of classic scripts that come after the theme script, as it did when the
 theme script was classic.
-
-ECharts waits in a `<template class="echarts-assets">` in the same way, until the
-reader gets near a chart. On a page with `library.js` files or `script`
-shortcodes, which may extend ECharts, it loads before them as a script of the
-page, and only the charts wait.
 
 Optional libraries load only where a page asks for them. A template that
 renders content for a library sets a flag in the page store, as
