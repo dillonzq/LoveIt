@@ -15,6 +15,53 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-25
+
+0.4.5 replaces lightGallery with PhotoSwipe, and the libraries behind the music
+player, typing animation, share buttons and cookie dialog with code of its own,
+so the theme no longer bundles GPL-licensed libraries. It also adds opt-in cookie
+consent, linked structured data and an optional `llms-full.txt`.
+**Hugo 0.146.0** or later is still required.
+
+### Before You Upgrade
+
+- **Renamed and removed options** warn until 0.5.0, which fails builds with
+  `--panicOnWarning`. Rename `lightgallery` to `lightbox`, replace the
+  `[params.page.share]` table with a list, such as `share = ["X", "Email"]`, and
+  remove `twemoji` and the `palette`, `position`, `theme` and `type` of
+  `params.cookieconsent`. See
+  [deprecated options](https://hugoloveit.com/theme-documentation-basics/#deprecated-options).
+- **Template overrides.** Compare your copies of `baseof.html`,
+  `posts/single.html`, `summary.html`, `_partials/assets.html`,
+  `_partials/head/seo.html`, `_partials/rss/item.html` and
+  `_partials/plugin/{admonition,code-block,img,share}.html` with the new ones.
+- **Custom CSS.** Folding blocks are `<details>` elements: use `[open]` and
+  `summary` instead of `.open`, `.details-summary` and `.code-title`. The links
+  of the lightbox have the class `lightbox-link`. Colors in `_custom.scss` may
+  now apply to the dark theme too; add a `[theme=dark]` rule where needed.
+- **Your own scripts** that use `APlayer`, `<meting-js>`, `TypeIt` or the global
+  `echarts` need to load these libraries themselves. Custom CDN data files need
+  the new `photoswipe*` keys.
+- **Your own shortcodes** render as HTML in the Markdown version of a page. Add a
+  `layouts/_shortcodes/<name>.md` template to change that.
+- **The "Learn more" link** of the cookie dialog shows only with
+  `params.cookieconsent.content.href`.
+
+### Highlights
+
+- Images open in PhotoSwipe (MIT) instead of lightGallery (GPL-3.0 or commercial)
+- A music player and a typing animation of the theme's own, in place of APlayer,
+  MetingJS and TypeIt, with the same shortcodes
+- Cookie consent with an opt-in mode that loads analytics only after the reader
+  allows them (thanks @jkroepke)
+- One linked JSON-LD `@graph` per page, which front matter can extend
+  (thanks @jkroepke)
+- Shortcodes rendered as Markdown in the Markdown version of pages, and an
+  optional `llms-full.txt` (thanks @jkroepke)
+- Social links and share buttons chosen and ordered with a list
+- Better code blocks, native folding blocks, and colors as CSS variables
+- Maps and charts that load near the viewport
+
 ### Added
 
 - Cookie consent: `params.cookieconsent.mode = "opt-in"` runs the analytics
@@ -24,7 +71,6 @@ This file starts at 0.4.0. Older releases are described on the
 - An optional `llms-full.txt` (`llmsfull` output format of the home page) with
   the Markdown version of every page of `llms.txt`. Your shortcodes need a
   `<name>.llmsfull.txt` template to render as Markdown there.
-
 - Structured data: `seo.schemaType` in front matter sets a non-post page's
   schema.org type (such as `ProfilePage`), `seo.schema` adds custom nodes to
   any page's `@graph`, and `params.author.alternateName` (and
@@ -1085,7 +1131,8 @@ for the full upgrade guide.
 - The Discord server invite social link ([#1037]).
 - Nested shortcodes, TypeIt, utterances and cached page content.
 
-[Unreleased]: https://github.com/dillonzq/LoveIt/compare/v0.4.4...HEAD
+[Unreleased]: https://github.com/dillonzq/LoveIt/compare/v0.4.5...HEAD
+[0.4.5]: https://github.com/dillonzq/LoveIt/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/dillonzq/LoveIt/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/dillonzq/LoveIt/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/dillonzq/LoveIt/compare/v0.4.1...v0.4.2
