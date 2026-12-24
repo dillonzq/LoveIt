@@ -7,11 +7,18 @@
     {{- $path := $url.Path | lower | path.Clean -}}
     {{- if strings.HasSuffix $path ".md" | and (strings.HasPrefix $path "/" | not) | and (ne $path "index.md") -}}
         {{- $page := false -}}
-        {{- if strings.HasPrefix $path "index." | not -}}
-            {{- $page = .PageInner.GetPage $url.Path -}}
-        {{- else if eq .PageInner.BundleType "leaf" -}}
-            {{- /* GetPage would return the parent of the bundle */ -}}
-            {{- $page = .PageInner -}}
+        {{- if strings.HasPrefix $path "index." | and (strings.Contains $path "/" | not) -}}
+            {{- /* A translation of this bundle, for which GetPage would return the parent */ -}}
+            {{- if eq .PageInner.BundleType "leaf" -}}
+                {{- range .PageInner.AllTranslations -}}
+                    {{- if eq $path (printf "index.%s.md" .Language.Lang) -}}
+                        {{- $page = . -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- else -}}
+            {{- /* GetPage resolves "./../" against another directory than "../" */ -}}
+            {{- $page = $url.Path | replaceRE `^(\./)+\.\./` "../" | .PageInner.GetPage -}}
         {{- end -}}
         {{- with $page -}}
             {{- range .Translations -}}
