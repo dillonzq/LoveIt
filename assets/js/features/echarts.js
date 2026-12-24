@@ -31,6 +31,8 @@ export default function initEcharts(theme) {
         loading = Promise.resolve();
     }
 
+    // A hidden chart has no size to be drawn in: it waits until it shows.
+    const isDrawable = $echarts => pending.has($echarts) && $echarts.clientWidth;
     // A chart that fails, as with an invalid option, does not stop the others.
     const draw = $charts => theme.run([...$charts].map($echarts => () => {
         observer.unobserve($echarts);
@@ -50,7 +52,7 @@ export default function initEcharts(theme) {
         if (!$charts.length) return;
         await load();
         // Printing may have drawn them while the library loaded.
-        if (ready) draw($charts.filter($echarts => pending.has($echarts)));
+        if (ready) draw($charts.filter(isDrawable));
     }, { rootMargin: '400px 0px' });
     for (const $echarts of pending) observer.observe($echarts);
 
@@ -59,9 +61,9 @@ export default function initEcharts(theme) {
         for (const chart of charts.values()) chart.resize();
     });
     // Paper shows the whole page. The browser does not wait for the library: without it, the charts
-    // are missing until the page is printed again. A hidden chart has no size to be drawn in.
+    // are missing until the page is printed again.
     window.addEventListener('beforeprint', () => {
-        if (ready) drawStill([...pending].filter($echarts => $echarts.clientWidth));
+        if (ready) drawStill([...pending].filter(isDrawable));
         else if (pending.size) load();
     });
 }

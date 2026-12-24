@@ -212,9 +212,10 @@
 {{- if or $contentAssets.echarts $this.echarts -}}
     {{- $script := dict "Source" ($cdn.echartsJS | default "lib/echarts/echarts.min.js") "Fingerprint" $fingerprint -}}
     {{- /* Scripts of the page may extend ECharts, as with maps or echarts-gl: it then loads before them. */ -}}
+    {{- /* A <script> element from the CDN settings, which can be an inline module, also loads at once. */ -}}
     {{- /* Otherwise it is in a <template>, which loads nothing until assets/js/features/echarts.js puts */ -}}
     {{- /* it in the page, when the reader gets near a chart. */ -}}
-    {{- if or $params.library.js $scriptArr -}}
+    {{- if or $params.library.js $scriptArr (strings.HasPrefix $script.Source "<script") -}}
         {{- dict "Scratch" .Scratch "Data" $script | partial "scratch/script.html" -}}
     {{- else -}}
         <template class="echarts-assets">{{- partial "plugin/script.html" $script -}}</template>
