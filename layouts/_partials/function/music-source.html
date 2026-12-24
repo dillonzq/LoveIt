@@ -38,6 +38,11 @@
     {{- $paths := dict "song" "songDetail" "album" "albumDetail" "artist" "singer" "playlist" "playlist" -}}
     {{- if and $id (eq $server "netease") (in (slice "song" "playlist" "album" "artist") $type) -}}
         {{- $link = printf "https://music.163.com/#/%v?id=%v" $type $id -}}
+    {{- else if and $id (eq $type "search") -}}
+        {{- $searches := dict "netease" "https://music.163.com/#/search/m/?s=" "tencent" "https://y.qq.com/n/ryqq/search?w=" -}}
+        {{- with index $searches (string $server) -}}
+            {{- $link = replace (urlquery $id) "+" "%20" | printf "%v%v" . -}}
+        {{- end -}}
     {{- else if and $id (eq $server "tencent") -}}
         {{- with index $paths (string $type) -}}
             {{- $link = printf "https://y.qq.com/n/ryqq/%v/%v" . $id -}}

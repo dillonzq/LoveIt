@@ -20,7 +20,10 @@ function shuffle(items) {
 
 function initialVolume(value) {
     let stored = null;
-    try { stored = window.localStorage.getItem(VOLUME); } catch {}
+    try {
+        // MetingJS, the player before this one, kept the volume of the reader in "metingjs".
+        stored = window.localStorage.getItem(VOLUME) ?? JSON.parse(window.localStorage.getItem('metingjs'))?.volume;
+    } catch {}
     const volume = parseFloat(stored ?? value);
     return volume >= 0 && volume <= 1 ? volume : .7;
 }
