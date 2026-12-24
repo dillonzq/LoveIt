@@ -10,12 +10,17 @@
                     {{- with .pre -}}
                         <span class="header-title-pre">{{ partialCached "function/icons.html" (string .) (string .) | safeHTML }}</span>
                     {{- end -}}
+                    {{- /* An empty name shows no text, such as next to a logo. */ -}}
+                    {{- $name := .name -}}
+                    {{- if eq $name nil -}}
+                        {{- $name = cond .typeit ($.Site.Title | htmlEscape) $.Site.Title -}}
+                    {{- end -}}
                     {{- if .typeit -}}
-                        {{- $id := dict "Content" .name "Scratch" $.Scratch | partial "function/id.html" -}}
+                        {{- $id := dict "Content" $name "Scratch" $.Scratch | partial "function/id.html" -}}
                         <span id="{{ $id }}" class="typeit"></span>
                         {{- dict $id (slice $id) | dict "typeitMap" | merge ($.Scratch.Get "this") | $.Scratch.Set "this" -}}
                     {{- else -}}
-                        {{- .name -}}
+                        {{- $name -}}
                     {{- end -}}
                     {{- with .post -}}
                         <span class="header-title-post">{{ partialCached "function/icons.html" (string .) (string .) | safeHTML }}</span>
@@ -86,12 +91,17 @@
                         {{- with .pre -}}
                             <span class="header-title-pre">{{ partialCached "function/icons.html" (string .) (string .) | safeHTML }}</span>
                         {{- end -}}
+                        {{- /* An empty name shows no text, such as next to a logo. */ -}}
+                        {{- $name := .name -}}
+                        {{- if eq $name nil -}}
+                            {{- $name = cond .typeit ($.Site.Title | htmlEscape) $.Site.Title -}}
+                        {{- end -}}
                         {{- if .typeit -}}
-                            {{- $id := dict "Content" .name "Scratch" $.Scratch | partial "function/id.html" -}}
+                            {{- $id := dict "Content" $name "Scratch" $.Scratch | partial "function/id.html" -}}
                             <span id="{{ $id }}" class="typeit"></span>
                             {{- dict $id (slice $id) | dict "typeitMap" | merge ($.Scratch.Get "this") | $.Scratch.Set "this" -}}
                         {{- else -}}
-                            {{- .name -}}
+                            {{- $name -}}
                         {{- end -}}
                         {{- with .post -}}
                             <span class="header-title-post">{{ partialCached "function/icons.html" (string .) (string .) | safeHTML }}</span>
