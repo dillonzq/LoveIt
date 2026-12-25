@@ -1,0 +1,16 @@
+.archive {
+  .simple-item {
+    margin: 1rem 0;
+    overflow-wrap: break-word;
+  }
+
+  .simple-item-link {
+    font-size: 1.125rem;
+  }
+
+  .simple-item-description {
+    margin: .25rem 0 0;
+    font-size: .875rem;
+    color: var(--global-font-secondary-color);
+  }
+}

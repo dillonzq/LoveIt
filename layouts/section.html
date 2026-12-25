@@ -1,6 +1,5 @@
-{{- /* A page without a content file gets a title Hugo generates: translate the name instead. */ -}}
 {{- define "title" }}
-    {{- and .File .Title | default (T .Section) | default .Section | dict "Some" | T "allSome" }} - {{ .Site.Title -}}
+    {{- partial "function/section-title.html" . }} - {{ .Site.Title -}}
 {{- end -}}
 
 {{- define "paginate" -}}
@@ -8,27 +7,29 @@
 {{- end -}}
 
 {{- define "content" -}}
+    {{- $style := partial "function/list-style.html" . -}}
     <div class="page archive">
         {{- /* Title */ -}}
         <h1 class="single-title title-pulse">
-            {{- and .File .Title | default (T .Section) | default .Section | dict "Some" | T "allSome" -}}
+            {{- partial "function/section-title.html" . -}}
         </h1>
 
-        {{- /* Paginate */ -}}
-        {{- with or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
-            {{- range .PageGroups -}}
-                <h2 class="group-title">{{ .Key }}</h2>
-                {{- range .Pages -}}
-                    <article class="archive-item">
-                        <a href="{{ .RelPermalink }}" class="archive-item-link">
-                            {{- .Title | emojify -}}
-                        </a>
-                        <span class="archive-item-date">
-                            {{- $.Site.Params.section.dateFormat | default "01-02" | .Date.Format -}}
-                        </span>
-                    </article>
-                {{- end -}}
-            {{- end -}}
+        {{- $pager := or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
+
+        {{- /* Content, only on the first page: its relative links are wrong at the URL of another page. */ -}}
+        {{- $first := or (not $pager) (eq $pager.PageNumber 1) -}}
+        {{- .Scratch.Set "loveit.contentHidden" (not $first) -}}
+        {{- if and $first .Content -}}
+            <div class="single">
+                <div class="content" id="content">
+                    {{- dict "Content" .Content "Params" (.Scratch.Get "params") | partial "function/content-cached.html" | safeHTML -}}
+                </div>
+            </div>
+        {{- end -}}
+
+        {{- /* Pages, none with the list style "none" */ -}}
+        {{- with $pager -}}
+            {{- dict "Page" $ "Pager" . "DateFormat" $.Site.Params.section.dateFormat | partial (printf "list/%s.html" $style) -}}
             {{- partial "paginator.html" $ -}}
         {{- end -}}
     </div>

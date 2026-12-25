@@ -1,0 +1,29 @@
+{{- /*
+    The pages of a pager grouped by year, each with its title and date.
+
+    Options:
+    - Pager: the pager, of pages grouped by year.
+    - DateFormat: the format of the dates (month and day).
+*/ -}}
+{{- $dateFormat := .DateFormat | default "01-02" -}}
+{{- range $index, $group := .Pager.PageGroups -}}
+    {{- /* Pages without a date are the last group. */ -}}
+    {{- $dated := not (index .Pages 0).Date.IsZero -}}
+    {{- if $dated -}}
+        <h2 class="group-title">{{ .Key }}</h2>
+    {{- else if $index -}}
+        <hr class="group-divider">
+    {{- end -}}
+    {{- range .Pages -}}
+        <article class="archive-item">
+            <a href="{{ .RelPermalink }}" class="archive-item-link">
+                {{- .Title | emojify -}}
+            </a>
+            {{- if $dated -}}
+                <span class="archive-item-date">
+                    {{- .Date.Format $dateFormat -}}
+                </span>
+            {{- end -}}
+        </article>
+    {{- end -}}
+{{- end -}}

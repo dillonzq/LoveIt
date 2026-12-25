@@ -4,6 +4,13 @@
 {{- if .IsHome -}}
     {{- $pages = and (ne .Site.Params.home.posts.enable false) .Site.RegularPages -}}
 {{- end -}}
+{{- $style := "archive" -}}
+{{- if .IsSection -}}
+    {{- $style = partial "function/list-style.html" . -}}
+    {{- if eq $style "none" -}}
+        {{- $pages = false -}}
+    {{- end -}}
+{{- end -}}
 {{- if $pages -}}
     {{- $size := .Site.Params.paginate -}}
     {{- if .IsHome -}}
@@ -16,7 +23,13 @@
         {{- end -}}
         {{- $size = .Site.Params.home.posts.paginate | default $size -}}
     {{- else -}}
-        {{- $pages = $pages.GroupByDate "2006" -}}
+        {{- /* The other list styles keep the default order of Hugo: weight, then date, then title. */ -}}
+        {{- if eq $style "archive" -}}
+            {{- $pages = $pages.GroupByDate "2006" -}}
+        {{- else -}}
+            {{- /* A page that is not rendered (build.render: never) has no URL to link. */ -}}
+            {{- $pages = where $pages "RelPermalink" "ne" "" -}}
+        {{- end -}}
         {{- $size = cond .IsSection .Site.Params.section.paginate .Site.Params.list.paginate | default $size -}}
     {{- end -}}
     {{- if $size -}}
