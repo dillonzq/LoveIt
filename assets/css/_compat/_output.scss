@@ -1,0 +1,148 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "sass:string";
+@use "_defaults" as defaults;
+
+// The CSS that the overridden Sass variables change in assets/css/style.css, which comes before it.
+
+// The entries of $map that are not the same in $defaults. One without a value any more is "initial",
+// so that a color which uses it is inherited.
+@function loveit-changed($map, $defaults) {
+  $changed: ();
+
+  @each $name, $value in $map {
+    @if meta.inspect($value) != meta.inspect(map.get($defaults, $name)) {
+      @if $value == null {
+        $value: initial;
+      }
+
+      $changed: map.set($changed, $name, $value);
+    }
+  }
+
+  @return $changed;
+}
+
+// Font families keep the quotes of their names.
+@mixin loveit-variables($map) {
+  @each $name, $value in $map {
+    @if string.index($name, "font-family") {
+      --#{$name}: #{meta.inspect($value)};
+    } @else if $value {
+      --#{$name}: #{$value};
+    }
+  }
+}
+
+// $theme is 1 for the light theme and 2 for the dark one.
+@function loveit-theme($map, $theme) {
+  $colors: ();
+
+  @each $name, $values in $map {
+    $colors: map.set($colors, $name, list.nth($values, $theme));
+  }
+
+  @return $colors;
+}
+
+@mixin loveit-changed-colors($map, $defaults, $theme) {
+  @include loveit-variables(loveit-changed(loveit-theme($map, $theme), loveit-theme($defaults, $theme)));
+}
+
+:root {
+  @include loveit-variables(loveit-changed($theme-variables, defaults.$theme-variables));
+  @include loveit-changed-colors($theme-colors, defaults.$theme-colors, 1);
+  @include loveit-changed-colors($scrollbar-colors, defaults.$scrollbar-colors, 1);
+}
+
+:root:has(> body[theme=dark]) {
+  @include loveit-changed-colors($scrollbar-colors, defaults.$scrollbar-colors, 2);
+}
+
+[theme=dark] {
+  @include loveit-changed-colors($theme-colors, defaults.$theme-colors, 2);
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:has(> body:not([theme])) {
+    @include loveit-changed-colors($scrollbar-colors, defaults.$scrollbar-colors, 2);
+  }
+
+  body:not([theme]) {
+    @include loveit-changed-colors($theme-colors, defaults.$theme-colors, 2);
+  }
+}
+
+// Classes that share their colors form other groups, or have none of their own any more.
+@if meta.inspect($code-highlight-groups) != meta.inspect(defaults.$code-highlight-groups) {
+  .single .content :is(.highlight, .chroma, .code-inline) {
+    @each $class in map.keys(map.merge(defaults.$code-highlight-color-map, defaults.$code-highlight-color-map-dark)) {
+      @if not map.has-key($code-highlight-color-map, $class) and not map.has-key($code-highlight-color-map-dark, $class) {
+        :is(.#{$class}) { color: inherit; }
+      }
+    }
+
+    @each $name, $selectors in $code-highlight-groups {
+      :is(#{$selectors}) { color: var(--code-highlight-#{$name}); }
+    }
+  }
+}
+
+// The types of admonition that the site adds have their own variables, and those that it removes the
+// ones of a "note".
+@function loveit-admonition-types($list) {
+  $types: ();
+
+  @each $type, $color, $background-color in $list {
+    $types: list.append($types, $type);
+  }
+
+  @return $types;
+}
+
+$loveit-admonition-types: loveit-admonition-types($admonition-color-list);
+$loveit-default-admonition-types: loveit-admonition-types(defaults.$admonition-color-list);
+
+@mixin loveit-admonition($type) {
+  @each $name in ("color", "background-color", "title-color", "title-background-color") {
+    --admonition-#{$name}: var(--admonition-#{$type}-#{$name});
+  }
+}
+
+.single .content .admonition {
+  @each $type in $loveit-default-admonition-types {
+    @if not list.index($loveit-admonition-types, $type) {
+      &.#{$type} { @include loveit-admonition("note"); }
+    }
+  }
+
+  @each $type in $loveit-admonition-types {
+    @if not list.index($loveit-default-admonition-types, $type) {
+      &.#{$type} { @include loveit-admonition($type); }
+    }
+  }
+}
+
+#waline {
+  @include loveit-variables(loveit-changed($waline-colors, defaults.$waline-colors));
+
+  // The panel sits on the page, and Waline fills it with the page background,
+  // which a translucent one would tint twice. An opaque one, or one a site sets
+  // in --waline-bg-color, still fills it, in each theme. :where() keeps these as
+  // specific as #waline .wl-panel, so a fill set there in _custom.scss wins.
+  @if waline-translucent($global-background-color) {
+    :where(body:not([theme=dark])) & .wl-panel {
+      background: transparent;
+    }
+  }
+  @if waline-translucent($global-background-color-dark) {
+    :where([theme=dark]) & .wl-panel {
+      background: transparent;
+    }
+  }
+
+  [theme=dark] & {
+    @include loveit-variables(loveit-changed($waline-colors-dark, defaults.$waline-colors-dark));
+  }
+}

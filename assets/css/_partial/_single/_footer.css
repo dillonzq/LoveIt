@@ -1,0 +1,128 @@
+.single {
+  .post-footer {
+    margin-top: 3rem;
+
+    .post-info {
+      border-bottom: 1px solid var(--global-border-color);
+      padding: 1rem 0 0.3rem;
+
+      .post-info-line {
+        display: flex;
+        justify-content: space-between;
+
+        .post-info-mod {
+          font-size: 0.8em;
+          color: var(--global-font-secondary-color);
+
+          a, a::before, a::after, .link-like {
+            text-decoration: none;
+            color: var(--single-link-color);
+          }
+
+          a:active,
+          a:hover,
+          .link-like:active,
+          .link-like:hover {
+            color: var(--single-link-hover-color);
+          }
+        }
+
+        .post-info-license {
+          font-size: 0.8em;
+          color: var(--global-font-secondary-color);
+
+          a, a::before, a::after, .link-like {
+            text-decoration: none;
+            color: var(--single-link-color);
+          }
+
+          a:active,
+          a:hover,
+          .link-like:active,
+          .link-like:hover {
+            color: var(--single-link-hover-color);
+          }
+        }
+
+        .post-info-md {
+          font-size: 0.8rem;
+          width: 8rem;
+
+          a, a::before, a::after, .link-like {
+            text-decoration: none;
+            color: var(--single-link-color);
+          }
+
+          a:active,
+          a:hover,
+          .link-like:active,
+          .link-like:hover {
+            color: var(--single-link-hover-color);
+          }
+        }
+
+        .post-info-share {
+          /* Each share icon is a target of at least 24×24 CSS px (WCAG 2.2 SC 2.5.8). */
+          a {
+            display: inline-block;
+            min-inline-size: 24px;
+            min-block-size: 24px;
+            text-align: center;
+          }
+
+          a * {
+            vertical-align: text-bottom;
+          }
+        }
+      }
+    }
+
+    .post-info-more {
+      padding: 0.3rem 0 1rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+    }
+
+    .post-tags {
+      max-width: 65%;
+
+      * {
+        display: inline;
+      }
+    }
+
+    .post-nav {
+      &::before,
+      &::after {
+        content: " ";
+        display: table;
+      }
+
+      & a.prev,
+      & a.next {
+        font-size: 1rem;
+        font-weight: 600;
+        transition: all 0.3s ease-out;
+      }
+
+      & a.prev {
+        float: left;
+      }
+
+      @media (hover: hover) {
+        & a.prev:hover {
+          transform: translateX(-4px);
+        }
+
+        & a.next:hover {
+          transform: translateX(4px);
+        }
+      }
+
+      & a.next {
+        float: right;
+      }
+    }
+  }
+}

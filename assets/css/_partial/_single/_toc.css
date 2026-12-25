@@ -1,0 +1,129 @@
+.toc {
+  .toc-title {
+    font-size: var(--toc-title-font-size);
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+
+  .toc-content {
+    font-size: var(--toc-content-font-size);
+
+    /* A block link fills its whole line, so each entry, in a bulleted or a numbered
+       TOC, is a target at least 24 CSS px high (WCAG 2.2 SC 2.5.8). In a bulleted
+       TOC it inherits the list's hanging indent. */
+    li > a {
+      display: block;
+      min-block-size: 24px;
+    }
+
+    /* A numbered TOC indents each level less than the browser's 40 px, so deep
+       levels keep room for their links in the narrow auto TOC. */
+    ol {
+      padding-inline-start: 1.5rem;
+    }
+
+    ul {
+      text-indent: -0.85rem;
+      padding-inline-start: .8rem;
+      list-style: none;
+
+      a:first-child::before {
+        content: "|";
+        font-weight: bolder;
+        margin-inline-end: .5rem;
+        color: var(--single-link-color);
+      }
+
+      ul {
+        padding-inline-start: 1.5rem;
+      }
+    }
+  }
+
+  ruby {
+    background: var(--code-background-color);
+
+    rt {
+      color: var(--global-font-secondary-color);
+    }
+  }
+}
+
+#toc-auto {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  width: 10000px;
+  max-width: 0;
+  padding: 0 .8rem;
+  border-inline-start: 4px solid var(--global-border-color);
+  overflow-wrap: break-word;
+  box-sizing: border-box;
+  top: 10rem;
+  left: 0;
+  visibility: hidden;
+
+  [data-header-desktop=normal] & {
+    top: 5rem;
+  }
+
+  .blur & {
+    filter: blur(1.5px);
+  }
+
+  .toc-title {
+    flex: none;
+    margin: .8rem 0;
+  }
+
+  /* A long TOC scrolls inside its own box instead of running past the viewport;
+     assets/js/features/toc.js caps the height of #toc-auto to the space below the header. */
+  .toc-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    &.always-active ul {
+      display: block;
+    }
+
+    > nav > ul {
+      margin: .625rem 0;
+    }
+
+    ul {
+      ul {
+        display: none;
+      }
+
+      .has-active > ul {
+        display: block;
+      }
+    }
+
+    a.active {
+      font-weight: bold;
+      color: var(--single-link-color);
+
+      &::before {
+        color: var(--single-link-hover-color);
+      }
+    }
+  }
+}
+
+#toc-static {
+  display: none;
+
+  &[data-kept=true] {
+    display: block;
+  }
+
+  .toc-content > nav > ul {
+    margin: 0;
+    padding-block: .4rem;
+    padding-inline: 1.8rem 1rem;
+  }
+}

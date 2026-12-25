@@ -1,0 +1,66 @@
+{{- /* The compatibility layer for sites that customize the theme styles in Sass, deprecated since 0.5.0: the */ -}}
+{{- /* Sass files of the site, and the Sass that compiles them into the CSS that follows assets/css/style.css, */ -}}
+{{- /* (files: slice, content: string). Only these files need Dart Sass, and the theme has none of them: */ -}}
+{{- /*   css/_variables.scss  a copy of the variables of an earlier version, with other values */ -}}
+{{- /*   css/_override.scss   other values for the variables of css/_compat/_variables.scss */ -}}
+{{- /*   css/_custom.scss     styles of the site, which can use the variables and mixins of the theme */ -}}
+{{- $files := slice -}}
+{{- range slice "_variables" "_override" "_custom" -}}
+    {{- $file := printf "css/%s.scss" . -}}
+    {{- with resources.Get $file -}}
+        {{- /* A file with only comments and blank lines changes nothing, but a loud comment, one that starts */ -}}
+        {{- /* with "/*!", does: Sass keeps it. One left-to-right pass removes the other comments, so a "/*" */ -}}
+        {{- /* or "/*!" in a line comment starts no block comment. */ -}}
+        {{- if .Content | strings.TrimPrefix "\ufeff" | replaceRE `(?s)(/\*!.*?\*/)|/\*.*?\*/|//[^\n\r\f]*` "$1" | strings.TrimSpace -}}
+            {{- $files = $files | append $file -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* The theme styles were Sass before 0.5.0. A file that replaced one of them has no effect any more. */ -}}
+{{- $unused := slice -}}
+{{- range resources.Match "css/{style,_core/**,_page/**,_partial/**}.css" -}}
+    {{- $file := .Name | strings.TrimPrefix "/" | strings.TrimSuffix ".css" | printf "%s.scss" -}}
+    {{- if resources.Get $file -}}
+        {{- $unused = $unused | append $file -}}
+    {{- end -}}
+{{- end -}}
+{{- range resources.Match "css/_compat/_mixin/*.scss" -}}
+    {{- $file := path.Base .Name | printf "css/_mixin/%s" -}}
+    {{- if resources.Get $file -}}
+        {{- $unused = $unused | append $file -}}
+    {{- end -}}
+{{- end -}}
+{{- with $unused -}}
+    {{- $list := delimit . ", " -}}
+    {{- warnidf "loveit-unused-scss"
+        "LoveIt: the theme styles are CSS since v0.5.0, so these files no longer have an effect: %v. Move your changes to assets/css/custom.css.\nLoveIt: 主题样式自 v0.5.0 起改为 CSS, 这些文件不再有效: %v. 请把你的修改移到 assets/css/custom.css.\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#migrate-from-sass\n"
+        $list $list
+    -}}
+{{- end -}}
+
+{{- $content := "" -}}
+{{- with $files -}}
+    {{- $list := delimit . ", " -}}
+    {{- warnidf "loveit-deprecated-scss"
+        "LoveIt: %v is deprecated since v0.5.0 and will be removed in v0.6.0. Use assets/css/custom.css instead.\nLoveIt: %v 已于 v0.5.0 弃用, 将在 v0.6.0 移除. 请改用 assets/css/custom.css.\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#migrate-from-sass\n"
+        $list $list
+    -}}
+    {{- $lines := slice -}}
+    {{- /* Before the defaults, which only set the variables that the copy does not. */ -}}
+    {{- if in . "css/_variables.scss" -}}
+        {{- $lines = $lines | append "_variables" -}}
+    {{- end -}}
+    {{- $lines = $lines | append "_compat/_variables" -}}
+    {{- if in . "css/_override.scss" -}}
+        {{- $lines = $lines | append "_override" -}}
+    {{- end -}}
+    {{- $lines = $lines | append "_compat/_mixin/_index" "_compat/_theme" "_compat/_output" -}}
+    {{- if in . "css/_custom.scss" -}}
+        {{- $lines = $lines | append "_custom" -}}
+    {{- end -}}
+    {{- range $lines -}}
+        {{- $content = printf "%s@import %q;\n" $content . -}}
+    {{- end -}}
+{{- end -}}
+{{- return dict "files" $files "content" $content -}}

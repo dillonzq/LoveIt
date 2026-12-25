@@ -1,0 +1,82 @@
+/* Everything that folds is a <details>: admonitions, code blocks, the static TOC, the content
+   warnings of Mastodon comments (class "details"), and those that authors write in the content.
+   These rules have no specificity, so each kind and the CSS of a site override them. */
+:where(.details, .single .content details) {
+  margin: .75rem 0;
+  background: var(--code-background-color);
+
+  > :where(summary) {
+    display: block;
+    position: relative;
+    padding-block: .25rem;
+    padding-inline: .75rem 2rem;
+    font-weight: bold;
+    line-height: 1.5rem;
+    background: var(--toc-title-background-color);
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    /* The arrow points to the inline end, and down when the block is open. */
+    &::after {
+      content: "";
+      position: absolute;
+      top: .75rem;
+      inset-inline-end: .75rem;
+      width: .5rem;
+      height: .5rem;
+      border: solid var(--global-font-secondary-color);
+      border-width: 2px 2px 0 0;
+      transform: rotate(45deg);
+      transition: transform 0.25s ease;
+    }
+
+    &:where([dir=rtl] *)::after {
+      transform: rotate(225deg);
+    }
+
+    &:hover::after {
+      border-color: var(--global-link-hover-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--single-link-color);
+      outline-offset: -2px;
+    }
+  }
+
+  &:where([open]) > :where(summary) {
+    background: var(--toc-title-open-background-color);
+
+    &::after {
+      transform: rotate(135deg);
+    }
+  }
+}
+
+/* assets/js/core.js animates the height, and folds the block at once: its content shows until then. */
+:where([data-folding]) {
+  overflow: clip;
+
+  &::details-content {
+    content-visibility: visible;
+  }
+}
+
+/* The other kinds have an element for their content. */
+:where(.mastodon-spoiler, .single .content details:not(.details)):where([open], [data-folding])::details-content {
+  padding: .5rem .75rem;
+}
+
+/* Paper cannot unfold. Content warnings stay folded, as the reader left them. */
+@media print {
+  :where(.toc, .single .content details)::details-content {
+    content-visibility: visible;
+  }
+
+  :where(.single .content details:not(.details))::details-content {
+    padding: .5rem .75rem;
+  }
+}

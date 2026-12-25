@@ -32,8 +32,7 @@ Install [:(far fa-file-archive): Hugo](https://gohugo.io/installation/) **0.163.
 
 [Hugo Modules](#hugo-module), the recommended way to install the theme, use [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads). The [release .zip file](#release-zip) needs neither.
 
-Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) only if you [customize the styles](#style-customization)
-or use the [`style` shortcode](../theme-documentation-extended-shortcodes#1-style). The extended edition of Hugo does not replace it.
+Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) only if you still have [custom styles in Sass](#migrate-from-sass), which are deprecated. The extended edition of Hugo does not replace it.
 
 If you are upgrading from LoveIt 0.3.X, read [Upgrade from 0.3.X](#upgrade-from-0-3) first.
 
@@ -1292,35 +1291,28 @@ The `theme-color` meta tag comes from `themeColor` (`themeColorDark` in the dark
 
 ### 3.3 Style Customization {#style-customization}
 
-{{< version 0.2.8 changed >}}
+{{< version 0.5.0 changed >}}
 
-{{< admonition note "Customized styles need Dart Sass" >}}
-{{< version 0.4.3 changed >}} The theme ships its :(fab fa-sass): SCSS compiled to :(fab fa-css3): CSS.
-When your site changes the theme styles, Hugo compiles them again with [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass), which you then need to install.
+Put your styles in `assets/css/custom.css` of **your project root directory**. They follow the styles of the theme and need no other tool than Hugo.
 
-Your site changes the theme styles when `assets/css/_override.scss` or `assets/css/_custom.scss` has more than comments
-(a `/*! ... */` comment counts, as Sass keeps it in the CSS),
-or when it has other `.scss` or `.sass` files under `assets/css`, even ones that the styles do not import.
-If Dart Sass is missing, the build fails with an error that lists these files.
-{{< /admonition >}}
+The colors, fonts and some sizes of the theme are CSS variables, which `assets/css/_core/_variables.css` of the theme lists. Set the ones to change, with the colors of the dark theme in `[theme=dark]`:
 
-**LoveIt** theme has been built to be as configurable as possible by defining custom `.scss` style files.
+```css
+@import url("https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&display=swap");
 
-The directory including the custom `.scss` style files is `assets/css` relative to **your project root directory**.
+:root {
+  --code-font-family: "Fira Mono", "Source Code Pro", Menlo, Consolas, Monaco, monospace;
+  --single-link-color: #a3425b;
+}
 
-In `assets/css/_override.scss`, you can override the variables in `assets/css/_variables.scss` of the theme to customize the style.
-
-Here is an example:
-
-```scss
-@import url('https://fonts.googleapis.com/css?family=Fira+Mono:400,700&display=swap&subset=latin-ext');
-$code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospace;
+[theme=dark] {
+  --single-link-color: #ff9fb5;
+}
 ```
 
-{{< version 0.4.5 >}} The colors that the theme uses are also CSS variables, such as `--global-font-color` for `$global-font-color` and `$global-font-color-dark`. `assets/css/_core/_variables.scss` of the theme lists them.
-They change with the theme, so your styles in `assets/css/_custom.scss` need no separate rule for the dark theme when they use them:
+{{< version 0.4.5 >}} These variables change with the theme, so your own styles need no separate rule for the dark theme when they use them:
 
-```scss
+```css
 .my-note {
   color: var(--global-font-secondary-color);
   border: 1px solid var(--global-border-color);
@@ -1329,7 +1321,7 @@ They change with the theme, so your styles in `assets/css/_custom.scss` need no 
 
 A fixed color applies to both themes. Add a `[theme=dark]` rule to give the dark theme another one:
 
-```scss
+```css
 .my-note {
   border-inline-start: 4px solid #c62f6c;
 
@@ -1339,9 +1331,16 @@ A fixed color applies to both themes. Add a `[theme=dark]` rule to give the dark
 }
 ```
 
-In the `auto` mode without JavaScript, the page follows the system but `[theme=dark]` rules do not apply, so prefer the CSS variables for text and backgrounds.
+* Check the contrast of the colors you set. Shades such as `--code-header-background-color` do not follow `--code-background-color`: set both.
+* In the `auto` mode without JavaScript, the page follows the system but `[theme=dark]` rules do not apply. To cover it, repeat the variables in `@media screen and (prefers-color-scheme: dark) { body:not([theme]) { ... } }`.
+* Hugo turns nested rules into flat ones and adds vendor prefixes, so older browsers understand your styles too.
+* `url()` takes a path relative to the file for images and fonts in `assets/`, such as `url("../images/background.png")`. For those in `static/`, it takes the path from the root of the domain, such as `url("/images/background.png")`, or `url("/blog/images/background.png")` for a site in `/blog/`.
+* To replace a part of the theme styles instead, copy its `.css` file to the same path in your site.
 
-To change a color of the theme, set its Sass variables in `assets/css/_override.scss`: the shades derived from it, such as those of code block headers and Waline comments, then follow.
+{{< admonition warning "Deprecated: _override.scss and _custom.scss" >}}
+{{< version 0.5.0 deprecated >}} `assets/css/_override.scss` and `assets/css/_custom.scss` still work, with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 0.6.0 removes them.
+See [Migrate Styles from Sass to CSS](#migrate-from-sass).
+{{< /admonition >}}
 
 #### Home page avatar and post width {#avatar-and-width}
 
@@ -1355,10 +1354,10 @@ Leave `gravatarEmail` empty because it takes precedence over the local photo.
   avatarURL = "avatar.jpg"
 ```
 
-Install Dart Sass locally and on the build service, then add these rules to **your site's** `assets/css/_custom.scss`.
+Then add these rules to **your site's** `assets/css/custom.css`.
 The avatar defaults to `6rem` with the post list and `8rem` without it. This selector covers both layouts.
 
-```scss
+```css
 .home .home-profile .home-avatar img {
   width: 7rem;
   height: 7rem;
@@ -1366,16 +1365,15 @@ The avatar defaults to `6rem` with the post list and `8rem` without it. This sel
   border-radius: 1rem;
 }
 
-@media (min-width: 961px) {
-  article.page.single {
-    width: 70%;
-    max-width: 1200px;
-  }
+.page.single {
+  --page-width: 70%;
+  --page-max-width: 1200px;
 }
 ```
 
 Use `border-radius: 0` for square corners or `50%` for a circle.
-Only posts on wide screens get the new width. At 960px and below, the theme's responsive widths still apply.
+{{< version 0.5.0 >}} `--page-width` and `--page-max-width` set the width of the pages. Here only posts and other single pages get the new width; set the variables on `:root` for all pages.
+`--page-width` applies to screens wider than 960px, where the table of contents needs the room beside the page. Smaller screens keep the responsive widths of the theme.
 
 ### 3.4 Markdown Output and llms.txt {#llms-txt}
 
@@ -1881,7 +1879,7 @@ Check the following when you upgrade from **LoveIt 0.3.X** to **0.4.X**.
 * **Upgrade Hugo to 0.146.0 or later.** LoveIt 0.3.X supported Hugo 0.128.0 - 0.145.0.
 * **Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) if your site needs it.**
   The theme no longer compiles with LibSass, so the extended edition of Hugo alone is not enough to compile its styles.
-  Since 0.4.3, Dart Sass is needed only for [customized styles](#style-customization) and the `style` shortcode;
+  Since 0.4.3, Dart Sass is needed only for custom styles and the `style` shortcode, and since 0.5.0 only for [Sass syntax in them](#migrate-from-sass);
   install it on your build service (Netlify, Vercel, GitHub Actions...) as well.
 * **Check your custom styles.** `assets/css/_override.scss` and `assets/css/_custom.scss` work as before,
   but they are now compiled by Dart Sass, which may warn about or reject syntax that LibSass accepted.
@@ -1903,7 +1901,38 @@ Check the following when you upgrade from **LoveIt 0.3.X** to **0.4.X**.
 * Server-side rendering of mathematical formulas, Markdown table and blockquote alert render hooks
 * Extra text below the subtitle of the home page profile (`extra` in `[params.home.profile]`)
 
-### 6.3 Deprecated Options {#deprecated-options}
+### 6.3 Migrate Styles from Sass to CSS {#migrate-from-sass}
+
+{{< version 0.5.0 >}}
+
+The theme styles are CSS since LoveIt 0.5.0. `assets/css/_override.scss`, `assets/css/_custom.scss` and a copy of `assets/css/_variables.scss` in your site still work, but they need Dart Sass and stop working in 0.6.0.
+
+**The quick way.** The theme already compiles these files to CSS:
+
+1. Build your site with LoveIt 0.5.X and Dart Sass by running `hugo -e production`.
+2. Copy `public/css/style.sass.min.css` to `assets/css/custom.css`, before anything already in that file. With `params.fingerprint`, the name also has a hash. It holds the CSS variables that your Sass variables change, with the shades derived from them, and then your styles.
+3. Move all `@import` rules to the top of `custom.css`, as browsers ignore them after other rules. Move the files of relative `url()` paths from `static/` to `assets/`, such as `static/images/` to `assets/images/`.
+4. Delete `_override.scss`, `_custom.scss` and `_variables.scss`, and Dart Sass if no [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) has Sass syntax.
+
+**By hand.** Write the styles of `_custom.scss` as CSS, which supports nested rules too. Replace the mixins of the theme with the properties they set, without vendor prefixes, and the Sass variables with CSS variables of the same name:
+`$single-link-color` becomes `--single-link-color` on `:root`, and `$single-link-color-dark` the same variable on `[theme=dark]`. These are different:
+
+| Sass variable | CSS variables |
+|:--------------|:--------------|
+| `$global-background-color` | Also set `--admonition-<type>-title-color`, in both themes, if the titles of the admonitions are hard to read |
+| `$code-background-color` | Also set `--code-header-background-color`, `--code-header-open-background-color`, `--code-hl-background-color`, `--toc-title-background-color`, `--toc-title-open-background-color`, `--search-active-background-color` and `--gist-meta-background-color` |
+| `$table-thead-color` | Also set `--table-border-color` |
+| `$blockquote-color` | Also set `--blockquote-background-color` |
+| `$selection-color-dark` | Also set `--footnote-target-background-color` on `[theme=dark]` |
+| `$scrollbar-color-dark`, `$scrollbar-hover-color-dark` | `--scrollbar-color` and `--scrollbar-hover-color` on `:root:has(> body[theme=dark])` |
+| `$code-highlight-color-map` | `--code-highlight-*`, such as `--code-highlight-k` for all keywords |
+| `$admonition-color-list` | `--admonition-<type>-color`, `--admonition-<type>-background-color`, `--admonition-<type>-title-background-color` and `--admonition-<type>-title-color`, the last one on `[theme=dark]` too |
+| Colors of the background, text, links and borders, with Waline | Also set the `--waline-*` variables on `#waline` and `[theme=dark] #waline` |
+| `$pagination-link-color` | None, as it had no effect |
+
+The same goes for their `-dark` variables, on `[theme=dark]`. Copies of other `.scss` files of the theme no longer have an effect, and the build warns about them.
+
+### 6.4 Deprecated Options {#deprecated-options}
 
 {{< version 0.4.2 >}}
 
@@ -1921,7 +1950,7 @@ ignoreLogs = ['loveit-deprecated-params-old-option']
 An option counts as used when it is set to a value other than `false` or an empty string,
 so the `false` defaults copied from the theme configuration do not warn.
 
-No option is deprecated at present. {{< version 0.5.0 deleted >}} The options below were removed, so they no longer work or warn.
+No option is deprecated at present, only [the Sass files for custom styles](#migrate-from-sass) and Sass syntax in the [`style` shortcode](../theme-documentation-extended-shortcodes#1-style). {{< version 0.5.0 deleted >}} The options below were removed, so they no longer work or warn.
 Before you upgrade from 0.4.X, build your site with 0.4.5, which still warns about them, or look for them in your configuration and front matter.
 
 | Option | Deprecated in | Removed in | What to do |
@@ -1934,7 +1963,7 @@ Before you upgrade from 0.4.X, build your site with 0.4.5, which still warns abo
 | `[params.page.share]` table (`enable` and a switch per button), also as `share` in front matter | 0.4.5 | 0.5.0 | Replace it with a list of the buttons to show, in order: `share = ["X", "Weibo"]` in `[params.page]`, or `share = []` for none. In front matter, use a list such as `share: [X, Weibo]`, `share: true` instead of `share.enable: true`, or `share: false` instead of `share.enable: false`. |
 | `params.page.twemoji` | 0.4.5 | 0.5.0 | Remove it, also from front matter, where 0.4.5 does not warn about it. The theme no longer includes Twemoji, and emoji show in the font of the reader's system. Windows has no flag emoji: most browsers there show the letters of the country code instead. |
 | `params.page.lightgallery`, `lightgallery` in front matter | 0.4.5 | 0.5.0 | Rename it to `lightbox`. The images open in PhotoSwipe instead of lightGallery, without the thumbnail strip and the download button. In your own templates, rename the class `lightgallery` to `lightbox-link` and the `contentAssets` flag `lightgallery` to `lightbox`, and replace `data-sub-html` with a `<figure>` around each link, with the caption in its `<figcaption>`. |
-| `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 0.5.0 | Remove it. It has no effect: the theme has its own dialog instead of the Cookie Consent library, in the colors of the theme. Style it in `assets/css/_custom.scss` with the class `consent`. For `type = "opt-in"`, set `mode = "opt-in"` instead, see [Cookie consent](#cookie-consent). |
+| `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 0.5.0 | Remove it. It has no effect: the theme has its own dialog instead of the Cookie Consent library, in the colors of the theme. Style it in `assets/css/custom.css` with the class `consent`. For `type = "opt-in"`, set `mode = "opt-in"` instead, see [Cookie consent](#cookie-consent). |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, and Fuse.js searches the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it: both services shut down, and the key now shows a link without an icon. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |

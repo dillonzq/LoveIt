@@ -1,39 +1,19 @@
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import test from 'node:test';
-import * as sass from 'sass-embedded';
-import { root } from '../scripts/tools.mjs';
+import { compileCompat, normalize, properties } from './style-compat.mjs';
 
-// Compiles the theme stylesheet with the given variable overrides, as a site's _override.scss would.
-// Fails on a warning, as a site build with --panicOnWarning does.
+// The Waline colors that the compatibility layer computes with the given variable overrides, all of
+// them and not only those that change, and the CSS that it adds to the theme styles.
 async function compile(overrides = '') {
-  const source = `${overrides}\n@import "style";\n`;
-  const warnings = [];
-  const { css } = await sass.compileStringAsync(source, {
-    loadPaths: [path.join(root, 'assets/css')],
-    // The theme's stylesheets are written with @import.
-    silenceDeprecations: ['import'],
-    logger: { warn: message => warnings.push(message), debug() {} },
-  });
-  assert.deepEqual(warnings, []);
-  return css;
-}
-
-// The --waline-* custom properties of the first rule with exactly this selector.
-function palette(css, selector) {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const block = css.match(new RegExp(`(?:^|})\\s*${escaped}\\s*\\{([^}]*)\\}`))?.[1];
-  assert.ok(block, `no rule for ${selector}`);
-  return Object.fromEntries([...block.matchAll(/(--waline-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
+  const css = await compileCompat(overrides, [
+    '.light { @include loveit-variables($waline-colors); }',
+    '.dark { @include loveit-variables($waline-colors-dark); }',
+  ].join('\n'));
+  return { css, light: properties(css, '.light'), dark: properties(css, '.dark') };
 }
 
 const rgb = value => {
-  const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1];
-  if (hex) {
-    const full = hex.length === 3 ? [...hex].map(c => c + c).join('') : hex;
-    return [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16));
-  }
-  const channels = value.match(/^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/);
+  const channels = normalize(value).match(/^rgb\((\d+), (\d+), (\d+)\)$/);
   assert.ok(channels, `not an opaque color: ${value}`);
   return channels.slice(1).map(Number);
 };
@@ -68,54 +48,50 @@ function assertReadable(colors, label) {
 }
 
 test('Waline text keeps 4.5:1 contrast in both themes with the default colors', async () => {
-  const css = await compile();
+  const { css, light, dark } = await compile();
   // The panel keeps Waline's fill, so a site can set it with --waline-bg-color.
   assert.doesNotMatch(css, /\.wl-panel\s*\{\s*background:\s*transparent/);
-  assertReadable(palette(css, '#waline'), 'light');
-  assertReadable(palette(css, '[theme=dark] #waline'), 'dark');
+  assertReadable(light, 'light');
+  assertReadable(dark, 'dark');
 });
 
 test('Waline text keeps 4.5:1 contrast on a mid-gray background', async () => {
   // No text color keeps 4.5:1 on both #777 and a darker shade of it, so the
   // input and label backgrounds are lighter instead.
-  const css = await compile('$global-background-color: #777;');
-  const colors = palette(css, '#waline');
+  const { light: colors } = await compile('$global-background-color: #777;');
   assert.ok(luminance(colors['--waline-bg-color-light']) > luminance('#777'));
   assertReadable(colors, 'light');
 });
 
 test('Waline colors build from runtime values and keep text on the page background', async () => {
-  const css = await compile([
+  const { light, dark } = await compile([
     '$global-background-color: var(--site-background, #fff);',
     '$global-background-color-dark: var(--site-background-dark, #292a2d);',
     '$global-border-color: var(--site-border, #ddd);',
     '$global-border-color-dark: var(--site-border-dark, #333);',
   ].join('\n'));
-  for (const selector of ['#waline', '[theme=dark] #waline']) {
-    const colors = palette(css, selector);
+  for (const [theme, colors] of Object.entries({ light, dark })) {
     // Sass cannot check contrast on a runtime background, so every background that Waline
     // draws text on is the page background, where the text colors of the site read.
     for (const name of ['--waline-bg-color-light', '--waline-info-bg-color', '--waline-warning-bg-color']) {
-      assert.equal(colors[name], colors['--waline-bg-color'], `${selector} ${name}`);
+      assert.equal(colors[name], colors['--waline-bg-color'], `${theme} ${name}`);
     }
     assert.equal(colors['--waline-warning-color'], colors['--waline-color']);
-    // Borders and hover states, which carry no text, are still shaded in CSS, and quotes keep their bar.
+    // Borders and hover states, which carry no text, are still shaded in CSS.
     assert.match(colors['--waline-border-color'], /^color-mix\(in srgb, var\(--site-border/);
-    assert.equal(colors['--waline-bq-color'], 'var(--waline-border-color)');
     assert.match(colors['--waline-bg-color-hover'], /^color-mix\(in srgb, var\(--site-background/);
   }
 });
 
 test('Waline keeps text on the page background when a text color is a runtime value', async () => {
   // Sass cannot check a runtime text color on a shaded background, even a fixed one.
-  const css = await compile([
+  const { light, dark } = await compile([
     '$global-font-secondary-color: var(--site-secondary, #757575);',
     '$global-font-secondary-color-dark: var(--site-secondary-dark, #92929a);',
   ].join('\n'));
-  for (const selector of ['#waline', '[theme=dark] #waline']) {
-    const colors = palette(css, selector);
+  for (const [theme, colors] of Object.entries({ light, dark })) {
     for (const name of ['--waline-bg-color-light', '--waline-info-bg-color']) {
-      assert.equal(colors[name], colors['--waline-bg-color'], `${selector} ${name}`);
+      assert.equal(colors[name], colors['--waline-bg-color'], `${theme} ${name}`);
     }
   }
 });
@@ -123,8 +99,7 @@ test('Waline keeps text on the page background when a text color is a runtime va
 test('Waline keeps the colors of the site on a translucent background', async () => {
   // How a translucent background looks depends on what is under it, so Sass cannot compute
   // contrast on it: the text keeps the colors of the site, on the page background.
-  const css = await compile('$global-background-color: rgba(0, 0, 0, .1);');
-  const colors = palette(css, '#waline');
+  const { css, light: colors } = await compile('$global-background-color: rgba(0, 0, 0, .1);');
   assert.equal(colors['--waline-color'], '#161209');
   assert.equal(colors['--waline-info-color'], '#666670');
   assert.equal(colors['--waline-theme-color'], '#1d6f94');

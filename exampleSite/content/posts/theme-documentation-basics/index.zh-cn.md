@@ -32,7 +32,7 @@ toc:
 
 推荐使用 [Hugo 模块](#hugo-module) 安装主题, 它会用到 [Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads). [发布版本 .zip 文件](#release-zip) 则不需要它们.
 
-只有 [自定义样式](#style-customization) 或使用 [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) 时,
+只有仍在使用已弃用的 [Sass 自定义样式](#migrate-from-sass) 时,
 才需要安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass). Hugo extended 版本不能代替它.
 
 如果你从 LoveIt 0.3.X 升级, 请先阅读 [从 0.3.X 升级](#upgrade-from-0-3).
@@ -1287,35 +1287,28 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 
 ### 3.3 自定义样式 {#style-customization}
 
-{{< version 0.2.8 changed >}}
+{{< version 0.5.0 changed >}}
 
-{{< admonition note "自定义样式需要 Dart Sass" >}}
-{{< version 0.4.3 changed >}} 主题附带由 :(fab fa-sass): SCSS 编译好的 :(fab fa-css3): CSS.
-当你的网站修改了主题样式时, Hugo 会使用 [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass) 重新编译, 这时需要安装它.
+把你的样式写在 **你的项目根目录** 的 `assets/css/custom.css` 中. 它们位于主题样式之后, 除了 Hugo 不需要其他工具.
 
-以下情况算作修改了主题样式: `assets/css/_override.scss` 或 `assets/css/_custom.scss` 中除了注释还有其他内容
-(`/*! ... */` 注释也算, 因为 Sass 会把它保留在 CSS 中),
-或者 `assets/css` 下有其他 `.scss` 或 `.sass` 文件, 即使样式没有导入它们.
-如果没有安装 Dart Sass, 构建会失败, 错误信息中会列出这些文件.
-{{< /admonition >}}
+主题的颜色, 字体和部分尺寸都是 CSS 变量, 完整列表见主题的 `assets/css/_core/_variables.css`. 只需设置要修改的变量, 深色主题的颜色写在 `[theme=dark]` 中:
 
-通过定义自定义 `.scss` 样式文件, **LoveIt** 主题支持可配置的样式.
+```css
+@import url("https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&display=swap");
 
-包含自定义 `.scss` 样式文件的目录相对于 **你的项目根目录** 的路径为 `assets/css`.
+:root {
+  --code-font-family: "Fira Mono", "Source Code Pro", Menlo, Consolas, Monaco, monospace;
+  --single-link-color: #a3425b;
+}
 
-在 `assets/css/_override.scss` 中, 你可以覆盖主题的 `assets/css/_variables.scss` 中的变量以自定义样式.
-
-这是一个例子:
-
-```scss
-@import url('https://fonts.googleapis.com/css?family=Fira+Mono:400,700&display=swap&subset=latin-ext');
-$code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospace;
+[theme=dark] {
+  --single-link-color: #ff9fb5;
+}
 ```
 
-{{< version 0.4.5 >}} 主题使用的颜色同时也是 CSS 变量, 例如 `$global-font-color` 和 `$global-font-color-dark` 对应 `--global-font-color`. 完整列表见主题的 `assets/css/_core/_variables.scss`.
-它们会随主题切换, 所以在 `assets/css/_custom.scss` 中使用它们时, 不需要再为深色主题单独写规则:
+{{< version 0.4.5 >}} 这些变量会随主题切换, 所以在你自己的样式中使用它们时, 不需要再为深色主题单独写规则:
 
-```scss
+```css
 .my-note {
   color: var(--global-font-secondary-color);
   border: 1px solid var(--global-border-color);
@@ -1324,7 +1317,7 @@ $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospac
 
 固定的颜色会同时用于两种主题. 如果深色主题需要另一种颜色, 请添加 `[theme=dark]` 规则:
 
-```scss
+```css
 .my-note {
   border-inline-start: 4px solid #c62f6c;
 
@@ -1334,9 +1327,16 @@ $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospac
 }
 ```
 
-在禁用 JavaScript 的 `auto` 模式下, 页面会跟随系统, 但 `[theme=dark]` 规则不会生效, 所以文字和背景的颜色建议优先使用 CSS 变量.
+* 请检查你设置的颜色的对比度. `--code-header-background-color` 这样的派生颜色不会跟随 `--code-background-color` 改变, 需要一起设置.
+* 在禁用 JavaScript 的 `auto` 模式下, 页面会跟随系统, 但 `[theme=dark]` 规则不会生效. 如果要覆盖这种情况, 请在 `@media screen and (prefers-color-scheme: dark) { body:not([theme]) { ... } }` 中重复这些变量.
+* Hugo 会展开嵌套规则并添加浏览器前缀, 所以旧浏览器也能识别你的样式.
+* 对于 `assets/` 中的图片和字体, `url()` 使用相对于该文件的路径, 例如 `url("../images/background.png")`; 对于 `static/` 中的, 使用从域名根目录开始的路径, 例如 `url("/images/background.png")`; 如果网站位于 `/blog/`, 则是 `url("/blog/images/background.png")`.
+* 如果要替换主题的某一部分样式, 请把对应的 `.css` 文件复制到网站的相同路径.
 
-要修改主题的颜色, 请在 `assets/css/_override.scss` 中设置对应的 Sass 变量, 这样由它派生的颜色 (例如代码块标题栏和 Waline 评论的颜色) 也会一起改变.
+{{< admonition warning "已弃用: _override.scss 和 _custom.scss" >}}
+{{< version 0.5.0 deprecated >}} `assets/css/_override.scss` 和 `assets/css/_custom.scss` 仍然有效, 但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告, 0.6.0 将移除它们.
+参见 [把样式从 Sass 迁移到 CSS](#migrate-from-sass).
+{{< /admonition >}}
 
 #### 首页头像和文章宽度 {#avatar-and-width}
 
@@ -1349,10 +1349,10 @@ $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospac
   avatarURL = "avatar.jpg"
 ```
 
-在本地和构建服务上安装 Dart Sass，再把下面的样式写入**网站**的 `assets/css/_custom.scss`。
+再把下面的样式写入**网站**的 `assets/css/custom.css`。
 首页显示文章列表时，头像默认宽 `6rem`，关闭列表时为 `8rem`。下面的规则同时覆盖这两种布局。
 
-```scss
+```css
 .home .home-profile .home-avatar img {
   width: 7rem;
   height: 7rem;
@@ -1360,16 +1360,15 @@ $code-font-family: Fira Mono, Source Code Pro, Menlo, Consolas, Monaco, monospac
   border-radius: 1rem;
 }
 
-@media (min-width: 961px) {
-  article.page.single {
-    width: 70%;
-    max-width: 1200px;
-  }
+.page.single {
+  --page-width: 70%;
+  --page-max-width: 1200px;
 }
 ```
 
 把 `border-radius` 改为 `0` 可显示方形头像，改为 `50%` 则显示圆形头像。
-文章宽度只在宽屏上改变。将窗口缩到 960px 或更窄，文章会恢复主题的响应式宽度。
+{{< version 0.5.0 >}} `--page-width` 和 `--page-max-width` 设置页面的宽度。上面的例子只改变文章和其他单页的宽度，要改变所有页面，请在 `:root` 上设置。
+`--page-width` 只用于宽度超过 960px 的屏幕，页面旁边需要给目录留出位置。更窄的屏幕仍使用主题的响应式宽度。
 
 ### 3.4 Markdown 输出和 llms.txt {#llms-txt}
 
@@ -1872,7 +1871,7 @@ npx pagefind --site public --output-subdir _pagefind --serve
 * **将 Hugo 升级到 0.146.0 或更新版本.** LoveIt 0.3.X 支持的是 Hugo 0.128.0 - 0.145.0.
 * **如果网站需要, 安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).**
   主题不再使用 LibSass 编译, 所以只安装 Hugo extended 版本不足以编译主题样式.
-  从 0.4.3 起, 只有 [自定义样式](#style-customization) 和 `style` shortcode 需要 Dart Sass;
+  从 0.4.3 起, 只有自定义样式和 `style` shortcode 需要 Dart Sass; 从 0.5.0 起, 只有 [其中的 Sass 语法](#migrate-from-sass) 需要;
   你的构建服务 (Netlify, Vercel, GitHub Actions...) 上同样需要安装它.
 * **检查自定义样式.** `assets/css/_override.scss` 和 `assets/css/_custom.scss` 的用法不变,
   但它们现在由 Dart Sass 编译, 一些 LibSass 能接受的写法可能会产生警告或被拒绝.
@@ -1894,7 +1893,38 @@ npx pagefind --site public --output-subdir _pagefind --serve
 * 数学公式的服务端渲染, Markdown 表格和引用块提示 (alert) 的渲染钩子
 * 首页个人信息副标题下方的额外文本 (`[params.home.profile]` 中的 `extra`)
 
-### 6.3 弃用的配置 {#deprecated-options}
+### 6.3 把样式从 Sass 迁移到 CSS {#migrate-from-sass}
+
+{{< version 0.5.0 >}}
+
+从 LoveIt 0.5.0 起, 主题的样式是 CSS. 网站的 `assets/css/_override.scss`, `assets/css/_custom.scss` 以及复制到网站的 `assets/css/_variables.scss` 仍然有效, 但需要 Dart Sass, 并将在 0.6.0 失效.
+
+**快捷方法.** 主题已经把这些文件编译成了 CSS:
+
+1. 使用 LoveIt 0.5.X 和 Dart Sass 运行 `hugo -e production` 构建网站.
+2. 把 `public/css/style.sass.min.css` 的内容复制到 `assets/css/custom.css`, 放在该文件已有的内容之前. 设置了 `params.fingerprint` 时, 文件名中还有一段哈希. 它包含你的 Sass 变量所改变的 CSS 变量 (包括派生的颜色), 然后是你的样式.
+3. 把所有 `@import` 规则移到 `custom.css` 的开头, 因为浏览器会忽略其他规则之后的 `@import`. 把 `url()` 相对路径所指的文件从 `static/` 移到 `assets/`, 例如从 `static/images/` 移到 `assets/images/`.
+4. 删除 `_override.scss`, `_custom.scss` 和 `_variables.scss`. 如果 [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) 中没有 Sass 语法, 也可以卸载 Dart Sass.
+
+**手动迁移.** 把 `_custom.scss` 中的样式改写成 CSS, 它同样支持嵌套规则. 把主题的 mixin 换成它们设置的属性, 不需要写浏览器前缀. 把 Sass 变量换成同名的 CSS 变量:
+`$single-link-color` 对应 `:root` 上的 `--single-link-color`, `$single-link-color-dark` 对应 `[theme=dark]` 上的同一个变量. 以下变量有所不同:
+
+| Sass 变量 | CSS 变量 |
+|:----------|:---------|
+| `$global-background-color` | 如果 admonition 的标题不易阅读, 还要为两种主题设置 `--admonition-<类型>-title-color` |
+| `$code-background-color` | 还要设置 `--code-header-background-color`, `--code-header-open-background-color`, `--code-hl-background-color`, `--toc-title-background-color`, `--toc-title-open-background-color`, `--search-active-background-color` 和 `--gist-meta-background-color` |
+| `$table-thead-color` | 还要设置 `--table-border-color` |
+| `$blockquote-color` | 还要设置 `--blockquote-background-color` |
+| `$selection-color-dark` | 还要在 `[theme=dark]` 上设置 `--footnote-target-background-color` |
+| `$scrollbar-color-dark`, `$scrollbar-hover-color-dark` | `:root:has(> body[theme=dark])` 上的 `--scrollbar-color` 和 `--scrollbar-hover-color` |
+| `$code-highlight-color-map` | `--code-highlight-*`, 例如所有关键字共用 `--code-highlight-k` |
+| `$admonition-color-list` | `--admonition-<类型>-color`, `--admonition-<类型>-background-color`, `--admonition-<类型>-title-background-color` 和 `--admonition-<类型>-title-color`, 最后一个还要在 `[theme=dark]` 上设置 |
+| 使用 Waline 时的背景, 文字, 链接和边框颜色 | 还要在 `#waline` 和 `[theme=dark] #waline` 上设置 `--waline-*` 变量 |
+| `$pagination-link-color` | 无, 它原本就不起作用 |
+
+对应的 `-dark` 变量也是如此, 在 `[theme=dark]` 上设置. 复制到网站中的其他主题 `.scss` 文件不再有效, 构建时会发出警告.
+
+### 6.4 弃用的配置 {#deprecated-options}
 
 {{< version 0.4.2 >}}
 
@@ -1911,7 +1941,7 @@ ignoreLogs = ['loveit-deprecated-params-old-option']
 
 配置项的值不是 `false` 或空字符串时才算使用, 因此从主题配置中复制的 `false` 默认值不会产生警告.
 
-目前没有弃用的配置项. {{< version 0.5.0 deleted >}} 下表中的配置项已移除, 不再有效, 也不再产生警告.
+目前没有弃用的配置项, 只有 [自定义样式的 Sass 文件](#migrate-from-sass) 和 [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) 中的 Sass 语法已弃用. {{< version 0.5.0 deleted >}} 下表中的配置项已移除, 不再有效, 也不再产生警告.
 从 0.4.X 升级之前, 请先用仍会对它们发出警告的 0.4.5 构建网站, 或者在配置和前置参数中查找它们.
 
 | 配置项 | 弃用于 | 移除于 | 处理方式 |
@@ -1924,7 +1954,7 @@ ignoreLogs = ['loveit-deprecated-params-old-option']
 | `[params.page.share]` 表 (`enable` 和每个按钮的开关), 包括前置参数中的 `share` | 0.4.5 | 0.5.0 | 改为要按顺序显示的按钮列表: 在 `[params.page]` 中设置 `share = ["X", "Weibo"]`, 不显示按钮时设置 `share = []`. 在前置参数中使用 `share: [X, Weibo]` 这样的列表, 将 `share.enable: true` 改为 `share: true`, 将 `share.enable: false` 改为 `share: false`. |
 | `params.page.twemoji` | 0.4.5 | 0.5.0 | 删除该配置, 包括前置参数中的 (0.4.5 不会对前置参数中的发出警告). 主题不再包含 Twemoji, emoji 使用读者系统的字体显示. Windows 没有国旗 emoji, 大多数浏览器会显示国家代码的字母. |
 | `params.page.lightgallery`, 前置参数中的 `lightgallery` | 0.4.5 | 0.5.0 | 改名为 `lightbox`. 图片改用 PhotoSwipe 打开, 不再使用 lightGallery, 也不再有缩略图条和下载按钮. 在你自己的模板中, 请将类名 `lightgallery` 改为 `lightbox-link`, 将 `contentAssets` 标记 `lightgallery` 改为 `lightbox`, 并去掉 `data-sub-html`, 将每个链接单独放在一个 `<figure>` 中, 标题写在其中的 `<figcaption>` 里. |
-| `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 0.5.0 | 删除该配置. 它已不起作用: 主题改用自带的弹窗, 使用主题的颜色, 不再使用 Cookie Consent 库. 可以在 `assets/css/_custom.scss` 中通过类名 `consent` 设置样式. `type = "opt-in"` 请改为 `mode = "opt-in"`, 参见 [Cookie 许可](#cookie-consent). |
+| `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 0.5.0 | 删除该配置. 它已不起作用: 主题改用自带的弹窗, 使用主题的颜色, 不再使用 Cookie Consent 库. 可以在 `assets/css/custom.css` 中通过类名 `consent` 设置样式. `type = "opt-in"` 请改为 `mode = "opt-in"`, 参见 [Cookie 许可](#cookie-consent). |
 | `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
 | `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | 删除该配置: 这两个服务都已停止, 保留它会显示一个没有图标的链接. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |

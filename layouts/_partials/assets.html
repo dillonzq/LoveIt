@@ -272,8 +272,28 @@
 {{- with $styleArr -}}
     {{- $content := delimit . "" -}}
     {{- $path := substr (md5 $content) 0 6 | printf "css/%v" -}}
-    {{- $options := printf "%v.min.css" $path | dict "targetPath" | merge (dict "outputStyle" "compressed") -}}
-    {{- dict "Content" $content "Path" (printf "%v.scss" $path) "ToCSS" $options "Why" "the page uses the style shortcode" | dict "Scratch" $.Scratch "Data" | partial "scratch/style.html" -}}
+    {{- $target := printf "%v.min.css" $path -}}
+    {{- /* Sass before 0.5.0. What CSS has not, or not in nested rules, still needs it until 0.6.0: variables, */ -}}
+    {{- /* interpolation, "&-suffix", "//" comments, nested properties, some rules and the color functions. CSS */ -}}
+    {{- /* has some of these functions too, such as saturate(), but they take no color there. */ -}}
+    {{- /* Comments, URLs and strings do not count, except for interpolation, which works in them too. */ -}}
+    {{- $code := $content | replaceRE `(?s)/\*.*?\*/|(?i:url)\([^)"']*\)|"([^"\\]|\\.)*"|'([^'\\]|\\.)*'` " " -}}
+    {{- $sass := `\$[^=]|&[\w\-\x{80}-\x{10FFFF}]|//|[\w-]:\s*\{|@(at-root|include|mixin|extend|function|if|each|for|while|(-\w+-)?keyframes|font-face)\b|[\s:,(](darken|lighten|desaturate|adjust-hue|transparentize|opacify|fade-in|fade-out|mix|complement|percentage|ceil|floor|unquote|(adjust|change|scale)-color)\(|\b(rgba?|saturate|grayscale|invert)\(\s*(#|[a-zA-Z]+\s*[,)])` -}}
+    {{- if or (in $content "#{") (findRE $sass $code 1) -}}
+        {{- $file := $.RelPermalink -}}
+        {{- with $.File -}}
+            {{- $file = .Path -}}
+        {{- end -}}
+        {{- warnidf "loveit-deprecated-style-sass"
+            "LoveIt: Sass syntax in the style shortcode is deprecated since v0.5.0 and will be removed in v0.6.0. Use CSS instead in %v.\nLoveIt: style shortcode 中的 Sass 语法已于 v0.5.0 弃用, 将在 v0.6.0 移除. 请在 %v 中改用 CSS.\nSee / 参见 https://hugoloveit.com/theme-documentation-extended-shortcodes/#1-style\n"
+            $file $file
+        -}}
+        {{- $options := dict "targetPath" $target "outputStyle" "compressed" -}}
+        {{- dict "Content" $content "Path" (printf "%v.scss" $path) "ToCSS" $options "Why" "the page uses Sass syntax in the style shortcode" | dict "Scratch" $.Scratch "Data" | partial "scratch/style.html" -}}
+    {{- else -}}
+        {{- /* URLs stay as written: the content is in no file, so relative ones have no other meaning. */ -}}
+        {{- dict "Content" $content "Path" (printf "%v.css" $path) "CSSBuild" true "TargetPath" $target "Externals" (slice "*") | dict "Scratch" $.Scratch "Data" | partial "scratch/style.html" -}}
+    {{- end -}}
 {{- end -}}
 
 {{- /* Config script. It also registers the DOMContentLoaded handler of the theme script here, */ -}}

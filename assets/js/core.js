@@ -82,7 +82,7 @@ export default class Theme {
         });
     }
 
-    // <details> fold without scripts: this animates them (assets/css/_partial/_details.scss).
+    // <details> fold without scripts: this animates them (assets/css/_partial/_details.css).
     initDetails() {
         const animations = new WeakMap();
         document.addEventListener('click', event => {

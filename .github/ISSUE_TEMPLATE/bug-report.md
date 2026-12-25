@@ -28,8 +28,8 @@ If applicable, add screenshots to help explain your problem.
 - Hugo version and edition, the output of `hugo version` [e.g. hugo v0.173.1 ... linux/amd64]
 - Dart Sass version, if installed, the output of `sass --version` [e.g. 1.108.2]
 
-LoveIt requires Hugo 0.163.0 or later, and Dart Sass for customized styles. Please check both before opening the issue.
-LoveIt 需要 Hugo 0.163.0 及以上版本, 自定义样式时还需要 Dart Sass, 请在创建 issue 之前先确认.
+LoveIt requires Hugo 0.163.0 or later, and Dart Sass for styles in Sass, which are deprecated. Please check both before opening the issue.
+LoveIt 需要 Hugo 0.163.0 及以上版本, 使用已弃用的 Sass 样式时还需要 Dart Sass, 请在创建 issue 之前先确认.
 
 ### Preview Environment 预览环境
 

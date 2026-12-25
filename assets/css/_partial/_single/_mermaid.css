@@ -1,0 +1,14 @@
+/* Colors of diagrams drawn by Pele; Mermaid ignores them.
+   Pele SVGs use these CSS variables, so switching the theme recolors diagrams without redrawing them.
+   :where() keeps the specificity at zero, so `.mermaid` and `[theme=dark] .mermaid` in custom.css override them. */
+:where(.mermaid) {
+  --pele-bg: var(--global-background-color);
+  --pele-fg: var(--global-font-color);
+  --pele-muted: var(--global-font-secondary-color);
+  --pele-line: var(--global-font-secondary-color);
+  --pele-surface: var(--diagram-surface-color);
+  --pele-surface-alt: var(--header-background-color);
+  --pele-border: var(--scrollbar-hover-color);
+  --pele-accent: var(--single-link-color);
+  --pele-font-mono: var(--code-font-family);
+}

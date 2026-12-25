@@ -1,0 +1,231 @@
+.single .content {
+  code {
+    display: inline-block;
+    max-width: 100%;
+    padding: 0 .4rem;
+    overflow-wrap: break-word;
+    line-break: anywhere;
+    font-size: var(--code-font-size);
+    font-family: var(--code-font-family);
+    color: var(--code-color);
+  }
+
+  pre {
+    margin: 0;
+    padding: 8px;
+    overflow-x: auto;
+    font-size: var(--code-font-size);
+    color: var(--code-block-color);
+    tab-size: 4;
+
+    code {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      max-width: none;
+      padding: 0;
+      color: inherit;
+      overflow-wrap: normal;
+      line-break: auto;
+    }
+
+    img {
+      min-height: 1em;
+      max-height: 1.2em;
+      vertical-align: text-bottom;
+    }
+  }
+
+  code.chroma,
+  code.code-inline {
+    color: var(--code-block-color);
+  }
+
+  code, pre {
+    background: var(--code-background-color);
+  }
+
+  :is(.highlight, .chroma, .code-inline) {
+    .hl {
+      background-color: var(--code-hl-background-color);
+    }
+
+    .c, /* Comment */
+    .ch, /* CommentHashbang */
+    .cm, /* CommentMultiline */
+    .c1, /* CommentSingle */
+    .cs, /* CommentSpecial */
+    .cp, /* CommentPreproc */
+    .cpf, /* CommentPreprocFile */
+    .ge /* GenericEmph */ {
+      font-style: italic;
+    }
+
+    .gs /* GenericStrong */ {
+      font-weight: bold;
+    }
+
+    .gl /* GenericUnderline */ {
+      text-decoration: underline;
+    }
+
+    :is(.p) { color: var(--code-highlight-p); }
+    :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow) { color: var(--code-highlight-k); }
+    :is(.n) { color: var(--code-highlight-n); }
+    :is(.na, .no, .ni, .ne, .nf, .nl, .nn, .py, .nt, .nv, .vc, .vg, .vi, .vm) { color: var(--code-highlight-na); }
+    :is(.nb) { color: var(--code-highlight-nb); }
+    :is(.bp) { color: var(--code-highlight-bp); }
+    :is(.nc) { color: var(--code-highlight-nc); }
+    :is(.nd) { color: var(--code-highlight-nd); }
+    :is(.fm) { color: var(--code-highlight-fm); }
+    :is(.nx) { color: var(--code-highlight-nx); }
+    :is(.l, .ld) { color: var(--code-highlight-l); }
+    :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss) { color: var(--code-highlight-s); }
+    :is(.m, .mb, .mf, .mh, .mi, .il, .mo) { color: var(--code-highlight-m); }
+    :is(.o) { color: var(--code-highlight-o); }
+    :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf) { color: var(--code-highlight-c); }
+    :is(.g, .gd, .ge, .gr, .gh, .go, .gp, .gs, .gu, .gt) { color: var(--code-highlight-g); }
+    :is(.gi) { color: var(--code-highlight-gi); }
+    :is(.w) { color: var(--code-highlight-w); }
+  }
+
+  .code-block {
+    position: relative;
+    line-height: 1.25rem;
+    counter-reset: code-block 0;
+
+    .code-header {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--global-font-family);
+      color: var(--code-info-color);
+      background: var(--code-header-background-color);
+
+      &::before {
+        content: attr(aria-label);
+      }
+    }
+
+    &[open] > .code-header {
+      /* Room for the buttons. */
+      padding-inline-end: 8.5rem;
+      background: var(--code-header-open-background-color);
+    }
+
+    /* The buttons sit on the header but outside of it: a <summary> is a button itself. */
+    .code-tools {
+      display: flex;
+      position: absolute;
+      top: 0;
+      inset-inline-end: 1.75rem;
+      font-family: var(--global-font-family);
+      line-height: 1.5rem;
+      color: var(--code-info-color);
+
+      /* Announces the result of the copy button to screen readers only. */
+      .copy-status {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .line-numbers-toggle, .wrap-toggle, .copy {
+        padding: .25rem .4rem;
+        color: inherit;
+
+        &:hover {
+          color: var(--global-link-hover-color);
+        }
+      }
+
+      /* The icon of a toggle that is on is highlighted. Hovering a toggle that is
+         off only darkens its icon, so it does not look on. */
+      .line-numbers-toggle, .wrap-toggle {
+        &:hover {
+          color: var(--code-toggle-hover-color);
+        }
+
+        &[aria-pressed=true] {
+          &, &:hover {
+            color: var(--single-link-color);
+          }
+        }
+      }
+    }
+
+    /* Not while the block folds, nor on the paper that shows a folded one. */
+    &:not([open]) > .code-tools {
+      display: none;
+    }
+
+    pre code span.line {
+      display: block;
+      min-width: 100%;
+    }
+
+    &.code-line-numbers {
+      span.line::before {
+        display: inline-block;
+        flex-shrink: 0;
+        counter-increment: code-block;
+        content: counter(code-block);
+        min-width: 4ch;
+        text-align: end;
+        text-wrap: nowrap;
+        box-sizing: border-box;
+        margin-inline-end: 1rem;
+        color: var(--code-line-number-color);
+      }
+    }
+
+    /* Long lines wrap within the block, between words where they can. A line is
+       a flex row, so its wrapped part stays to the right of the line number. */
+    &.code-wrap {
+      pre code {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      span.line {
+        display: flex;
+
+        > .cl {
+          flex: 1;
+          min-width: 0;
+          white-space: pre-wrap;
+          line-break: auto;
+          overflow-wrap: anywhere;
+        }
+      }
+    }
+
+    /* Feedback after the copy button is clicked: the button turns green and the
+       code flashes, or the button turns red and the code is left selected. */
+    &.copied .code-tools .copy {
+      &, &:hover {
+        color: var(--code-copied-color);
+      }
+    }
+
+    &.copy-failed .code-tools .copy {
+      &, &:hover {
+        color: var(--code-copy-failed-color);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      /* Animate only the line content (and inline-highlight code without .cl) so
+         line numbers rendered on span.line::before stay steady while copying. */
+      &.copied {
+        span.cl,
+        code.code-inline {
+          animation: code-copied-flash 1s both;
+        }
+      }
+    }
+  }
+}

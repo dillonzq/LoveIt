@@ -3,5 +3,7 @@
 {{- $tag := .Get 1 | default "div" -}}
 {{- printf `<%v id="%v">%v</%v>` $tag $id $content $tag | safeHTML -}}
 
-{{- $style := .Get 0 | printf "#%v{%v}" $id -}}
-{{- .Page.Store.SetInMap "contentStyle" $id $style -}}
+{{- with .Get 0 | strings.TrimSpace -}}
+    {{- /* The line break ends a "//" comment of Sass. */ -}}
+    {{- $.Page.Store.SetInMap "contentStyle" $id (printf "#%v{%v\n}" $id .) -}}
+{{- end -}}

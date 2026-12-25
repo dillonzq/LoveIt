@@ -1,0 +1,179 @@
+/* Scrollbars, form controls and other parts that the browser draws follow the theme too. */
+:root {
+  color-scheme: light;
+  --scrollbar-color: #87878d;
+  --scrollbar-hover-color: #6b6b73;
+
+  &:has(> body[theme=dark]) {
+    color-scheme: dark;
+    --scrollbar-color: #75757d;
+    --scrollbar-hover-color: #9a9aa3;
+  }
+
+  /* Without scripts, as in _variables.css. */
+  @media screen and (prefers-color-scheme: dark) {
+    &:has(> body:not([theme])) {
+      color-scheme: dark;
+      --scrollbar-color: #75757d;
+      --scrollbar-hover-color: #9a9aa3;
+    }
+  }
+}
+
+/* An embedded page that declares no color scheme, such as a comment widget, gets an opaque
+   white background when the iframe has a dark one. */
+iframe {
+  color-scheme: normal;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--global-font-family);
+  font-weight: var(--global-font-weight);
+  font-display: swap;
+  font-size: var(--global-font-size);
+  line-height: var(--global-line-height);
+  width:100%;
+  /* iOS enlarges the text in landscape otherwise. */
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
+  main [id] {
+    scroll-margin-top: calc(var(--header-height) + .5rem);
+  }
+
+  h1 {
+    line-height: 125%;
+  }
+}
+
+/* Chromium and Safari. Setting scrollbar-color or scrollbar-width there would turn these rules off. */
+::-webkit-scrollbar {
+  width: .5rem;
+  height: .5rem;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-color);
+  border-radius: .25rem;
+}
+
+/* Not nested: "&" cannot stand for a pseudo-element. */
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-hover-color);
+}
+
+/* White by default, in the dark theme too. */
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--scrollbar-color) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+::selection {
+  background-color: var(--selection-color);
+}
+
+body {
+  margin: 0;
+  background-color: var(--global-background-color);
+  color: var(--global-font-color);
+  overflow-wrap: break-word;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--code-font-family);
+  font-size: 1em;
+}
+
+/* Keep superscripts and subscripts from making their line taller. */
+sub,
+sup {
+  position: relative;
+  font-size: 75%;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -.25em;
+}
+
+sup {
+  top: -.5em;
+}
+
+/* Browsers give form controls their own font. */
+button,
+input,
+optgroup,
+select,
+textarea {
+  margin: 0;
+  font-family: inherit;
+  font-size: 100%;
+  line-height: 1.15;
+}
+
+/* Buttons that look like the surrounding links or icons */
+button.link-like,
+.menu-toggle {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.menu-toggle {
+  color: inherit;
+}
+
+/* Hidden on screen but kept in the accessibility tree and the element's text. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+a, a::before, a::after, .link-like {
+  text-decoration: none;
+  color: var(--global-link-color);
+}
+
+a:active,
+a:hover,
+.link-like:active,
+.link-like:hover {
+  color: var(--global-link-hover-color);
+}

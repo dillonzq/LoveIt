@@ -40,7 +40,7 @@ export default function initMapbox(theme) {
         markDark();
         theme.switchThemeEventSet.add(() => {
             // Printing switches to the light theme (layouts/baseof.html), but a style loads too late
-            // for it: the map keeps its style, and _mapbox.scss inverts a dark one.
+            // for it: the map keeps its style, and _mapbox.css inverts a dark one.
             if (document.body.hasAttribute('data-printing')) return;
             const newStyle = theme.isDark ? darkStyle : lightStyle;
             if (newStyle === style) return;

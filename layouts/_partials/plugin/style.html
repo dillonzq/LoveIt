@@ -14,8 +14,12 @@
         {{- with .Template -}}
             {{- $resource = $resource | resources.ExecuteAsTemplate . $.Context -}}
         {{- end -}}
-        {{- with .TargetPath -}}
-            {{- $resource = $resource | resources.Copy . -}}
+        {{- if .CSSBuild -}}
+            {{- /* The first versions with :is(), :where() and inset. For them, nested rules become flat ones, and */ -}}
+            {{- /* properties get the prefixes that they need. */ -}}
+            {{- $targets := slice "chrome88" "edge88" "firefox78" "ios14.5" "safari14.1" -}}
+            {{- /* A root-relative URL that is no file in assets/, such as one in static/, stays as it is. */ -}}
+            {{- $resource = $resource | css.Build (dict "targetPath" .TargetPath "minify" true "target" $targets "externals" (.Externals | default (slice "/*"))) -}}
         {{- end -}}
         {{- with .ToCSS -}}
             {{- /* Keep @import-based user overrides until the public Sass API can migrate. */ -}}

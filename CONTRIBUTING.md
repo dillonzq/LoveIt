@@ -82,8 +82,10 @@ site. Use it to try your change.
   removing or renaming one, deprecate it: keep it working, list it in
   `assets/data/deprecations.yml` so that it logs a warning, and remove it in
   the next minor version.
-- Keep `assets/css/_override.scss` and `assets/css/_custom.scss` working; sites
-  use them to customize the theme.
+- Sites customize the theme with `assets/css/custom.css` and the CSS variables in
+  `assets/css/_core/_variables.css`, so these are part of the public API too.
+  `assets/css/_override.scss` and `assets/css/_custom.scss` are deprecated and
+  must keep working until 0.6.0.
 
 ## Translations
 

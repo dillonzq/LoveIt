@@ -1,0 +1,40 @@
+.archive {
+  .tag-cloud-tags {
+    margin: 10px 0;
+
+    a, a::before, a::after, .link-like {
+      text-decoration: none;
+      color: var(--global-link-color);
+    }
+
+    a:active,
+    a:hover,
+    .link-like:active,
+    .link-like:hover {
+      color: var(--global-link-hover-color);
+    }
+
+    a {
+      display: inline-block;
+      position: relative;
+      margin: 5px 10px;
+      overflow-wrap: break-word;
+      transition: all ease-out 0.3s;
+
+      &:active,
+      &:focus-visible {
+        transform: scale(1.1);
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          transform: scale(1.1);
+        }
+      }
+
+      sup {
+        color: var(--global-font-secondary-color);
+      }
+    }
+  }
+}
