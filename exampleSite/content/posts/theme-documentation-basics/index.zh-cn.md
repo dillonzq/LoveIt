@@ -417,6 +417,8 @@ enableEmoji = true
 
   # {{< version 0.2.0 >}} Section 页面配置
   [params.section]
+    # {{< version 0.5.0 >}} section 页面列出页面的样式 ("archive", "summary", "simple" 或 "none")
+    listStyle = "archive"
     # section 页面每页列出的页面数量
     paginate = 20
     # 日期格式 (月和日)
@@ -1571,7 +1573,7 @@ Hugo 会缓存首次调用 `.Paginate` 的结果. 如果你覆盖了列表模板
 假设集合名为 `$pages`, 用 `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` 保存分页器, 在 `content` 块中用 `.Scratch.Get "loveit.pager"` 取出并复用.
 其中 `20` 是每页篇数. 如果省略, Hugo 会使用 `pagination.pagerSize`, 而不是上述主题设置.
 自定义首页时, 如需沿用主题的显示规则, 请保留 `layouts/_partials/function/paginate.html` 中对 `params.home.posts.enable` 和 `hiddenFromHomePage` 的检查.
-栏目、标签和分类详情页的模板遍历的是 `.PageGroups`, 因此请在分页前用 `.GroupByDate "2006"` 将集合按年分组. 如果使用未分组的集合, 请在 `content` 块中改为遍历 `.Pages`.
+标签和分类详情页, 以及使用 `archive` [列表样式](../theme-documentation-content#section-pages) 的栏目, 遍历的是 `.PageGroups`, 因此请在分页前用 `.GroupByDate "2006"` 将集合按年分组. 如果使用未分组的集合, 请在 `content` 块中改为遍历 `.Pages`.
 
 如果你覆盖了 `layouts/baseof.html`, 请保留 `paginate` 块、紧随其后的网址计算逻辑, 以及模板开头和结尾清理分页状态的代码.
 

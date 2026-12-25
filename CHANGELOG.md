@@ -23,6 +23,10 @@ This file starts at 0.4.0. Older releases are described on the
 - `--page-width` and `--page-max-width`, the CSS variables of the page width.
 - [Submenus](https://hugoloveit.com/theme-documentation-basics/#submenus) in the
   header, up to three levels, from menu entries with a `parent`.
+- `params.section.listStyle`, or `listStyle` in the front matter of a section, to
+  list its pages as an `archive`, `summary` or `simple` list, or not at all
+  (`none`). See
+  [Section Pages](https://hugoloveit.com/theme-documentation-content/#section-pages).
 
 ### Changed
 
@@ -34,6 +38,9 @@ This file starts at 0.4.0. Older releases are described on the
   whose entries are no longer centered. Those with only an icon show their `title`.
 - `@extend` in `_custom.scss` no longer finds the selectors of the theme, nor do
   `@use` and `@import` find its Sass files. Its variables and mixins need neither.
+- Section pages show the content of their `_index.md` file.
+- Pages without a date no longer show the year 0001 in the lists of the home
+  page, sections, tags and categories.
 - `{?X}` no longer applies in code: write `X`. To show a shortcode, write
   `{{</* name */>}}` instead of `{?{}{< name >}}`, outside shortcodes that render
   their body again, such as `admonition`.

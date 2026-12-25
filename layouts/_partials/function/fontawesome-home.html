@@ -25,22 +25,6 @@
     {{- else -}}
         {{- $pages = where $pages "Params.hiddenfromhomepage" "!=" true -}}
     {{- end -}}
-    {{- range $pages -}}
-        {{- $params := partial "function/params.html" . -}}
-        {{- /* summary.html shows the summary (or the description, as it is) and the authors as HTML */ -}}
-        {{- $html := slice -}}
-        {{- with .Summary -}}
-            {{- $html = $html | append (dict "Content" . "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | string) -}}
-        {{- else -}}
-            {{- $html = $html | append (string .Description) -}}
-        {{- end -}}
-        {{- range dict "Page" . "Params" $params | partial "function/authors.html" -}}
-            {{- $html = $html | append (partial "function/icons.html" .name) -}}
-        {{- end -}}
-        {{- if delimit $html "\n" | partial "function/fontawesome-markup.html" -}}
-            {{- $need = true -}}
-            {{- break -}}
-        {{- end -}}
-    {{- end -}}
+    {{- $need = partial "function/fontawesome-summaries.html" $pages -}}
 {{- end -}}
 {{- return $need -}}

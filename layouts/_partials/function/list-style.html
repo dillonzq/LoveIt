@@ -1,0 +1,15 @@
+{{- /* How a section page lists its pages: "archive" (default), "summary", "simple" or "none", */ -}}
+{{- /* from listStyle in the front matter of the section, else params.section.listStyle. */ -}}
+{{- $style := "archive" -}}
+{{- range slice .Site.Params.section.listStyle .Params.liststyle -}}
+    {{- $value := printf "%v" . -}}
+    {{- if and (ne . nil) (ne $value "") -}}
+        {{- $style = $value -}}
+    {{- end -}}
+{{- end -}}
+{{- if not (in (slice "archive" "summary" "simple" "none") $style) -}}
+    {{- warnf "Unknown listStyle \"%v\" for %q. \"archive\" will be used instead.\n" $style .Path -}}
+    {{- warnf "未知的 listStyle \"%v\" (%q). 将使用 \"archive\".\n" $style .Path -}}
+    {{- $style = "archive" -}}
+{{- end -}}
+{{- return $style -}}

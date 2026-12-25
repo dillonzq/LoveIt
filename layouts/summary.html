@@ -12,8 +12,9 @@
     {{- with $image -}}
         <div class="featured-image-preview">
             <a href="{{ $.RelPermalink }}">
-                {{- /* home.html marks the first featured image of each page. */ -}}
-                {{- dict "Src" . "Alt" ($.Title | emojify | string) "Title" $.Description "Resources" $.Resources "Eager" ($.Store.Get "loveit.summaryEager") | partial "plugin/img.html" -}}
+                {{- /* list/summary.html marks the first featured image of each list page, which "page" is here. */ -}}
+                {{- $eager := cond page.IsHome "loveit.summaryEager" (printf "loveit.summaryEager %s" page.Path) | $.Store.Get -}}
+                {{- dict "Src" . "Alt" ($.Title | emojify | string) "Title" $.Description "Resources" $.Resources "Eager" $eager | partial "plugin/img.html" -}}
             </a>
         </div>
     {{- end -}}
@@ -29,16 +30,17 @@
             {{- dict "Page" . "Params" $params | partial "plugin/author.html" -}}
         </span>
 
-        {{- with .Site.Params.dateFormat | default "2006-01-02" | .PublishDate.Format -}}
-            &nbsp;<span class="post-publish">
-                {{- printf `<time datetime="%v">%v</time>` . . | dict "Date" | T "publishedOnDate" | safeHTML -}}
-            </span>
+        {{- if not .PublishDate.IsZero -}}
+            {{- with .Site.Params.dateFormat | default "2006-01-02" | .PublishDate.Format -}}
+                &nbsp;<span class="post-publish">
+                    {{- printf `<time datetime="%v">%v</time>` . . | dict "Date" | T "publishedOnDate" | safeHTML -}}
+                </span>
+            {{- end -}}
         {{- end -}}
 
         {{- $categories := slice -}}
-        {{- range .Params.categories -}}
-            {{- $category := partialCached "function/path.html" . . | printf "/categories/%v" | $.Site.GetPage -}}
-            {{- $categories = $categories | append (printf `<a href="%v">%v%v</a>` $category.RelPermalink (dict "Class" "far fa-folder" | partial "plugin/icon.html") $category.Title) -}}
+        {{- range .GetTerms "categories" -}}
+            {{- $categories = $categories | append (printf `<a href="%v">%v%v</a>` .RelPermalink (dict "Class" "far fa-folder" | partial "plugin/icon.html") .Title) -}}
         {{- end -}}
         {{- with delimit $categories "&nbsp;" -}}
             &nbsp;<span class="post-category">
@@ -66,12 +68,11 @@
         {{- $title := .Title | emojify | string -}}
         {{- $readMore := T "readMore" -}}
         <a href="{{ .RelPermalink }}" aria-label="{{ dict `ReadMore` $readMore `Title` $title | T `readMoreTitle` }}">{{ $readMore }}<span class="visually-hidden"> {{ $title }}</span></a>
-        {{- with .Params.tags -}}
+        {{- with .GetTerms "tags" -}}
             <div class="post-tags">
                 {{ dict "Class" "fas fa-tags" | partial "plugin/icon.html" }}&nbsp;
-                {{- range $index, $value := . -}}
+                {{- range $index, $tag := . -}}
                     {{- if gt $index 0 }},&nbsp;{{ end -}}
-                    {{- $tag := partialCached "function/path.html" $value $value | printf "/tags/%v" | $.Site.GetPage -}}
                     <a href="{{ $tag.RelPermalink }}">{{ $tag.Title }}</a>
                 {{- end -}}
             </div>
