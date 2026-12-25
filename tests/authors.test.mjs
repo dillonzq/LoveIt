@@ -231,37 +231,11 @@ test('"authors" of params.page does not replace "author" of the front matter', (
   assert.deepEqual(schema(page('list')).author, carolPerson);
 });
 
-test('deprecated author front matter warns once per build', () => {
-  const directory = site('', {
-    'link-1.md': 'author: Guest\nauthorLink: https://guest.example/\n',
-    'link-2.md': 'author: Guest\nauthorLink: https://guest.example/\n',
-    'avatar.md': 'author: Guest\nauthorAvatar: images/alice.svg\n',
-    // Ignored with "authors", but still warned about.
-    'ignored.md': 'authors: [bob]\nauthorLink: https://ignored.example/\n',
-    'list.md': 'author: [Ann, Ben]\n',
-  });
+test('a list in "author" warns once per build and is shown as one author', () => {
+  const directory = site('', { 'list-1.md': 'author: [Ann, Ben]\n', 'list-2.md': 'author: [Ann, Ben]\n' });
   const { status, output } = build(directory);
   assert.equal(status, 0, output);
-  const warnings = text => output.split(text).length - 1;
-  assert.equal(warnings('"authorLink" in the front matter is deprecated since v0.4.3 and will be removed in v0.5.0.'), 1, output);
-  assert.equal(warnings('"authorAvatar" in the front matter is deprecated since v0.4.3 and will be removed in v0.5.0.'), 1, output);
-  assert.equal(warnings('"author" in the front matter is one author.'), 1, output);
-  for (const id of ['loveit-deprecated-front-matter-authorlink', 'loveit-deprecated-front-matter-authoravatar', 'loveit-author-list']) {
-    assert.match(output, new RegExp(id), id);
-  }
-  // Until the removal, they are still the link and the avatar of the one author.
-  const link = read(directory, 'posts/link-1/index.html');
-  assert.deepEqual(bylineAuthors(link), [{ tag: 'a', link: 'https://guest.example/', avatar: undefined, icon: true, name: 'Guest' }]);
-  assert.deepEqual(schema(link).author, { '@type': 'Person', name: 'Guest', url: 'https://guest.example/' });
-  assert.equal(bylineAuthors(read(directory, 'posts/avatar/index.html'))[0].avatar, '/blog/images/alice.svg');
-  assert.deepEqual(schema(read(directory, 'posts/ignored/index.html')).author, bobPerson);
-  // A list in "author" is shown as before, as one author.
-  assert.deepEqual(bylineAuthors(read(directory, 'posts/list/index.html')).map(author => author.name), ['[Ann Ben]']);
-
-  // The site configuration warns about params.page.authorLink and params.page.authorAvatar.
-  const config = site('[params.page]\nauthorLink = "staff/"\nauthorAvatar = "images/site.svg"', { 'post.md': '' });
-  const result = build(config);
-  assert.equal(result.status, 0, result.output);
-  assert.match(result.output, /loveit-deprecated-params-page-authorlink/);
-  assert.match(result.output, /loveit-deprecated-params-page-authoravatar/);
+  assert.equal(output.split('"author" in the front matter is one author.').length - 1, 1, output);
+  assert.match(output, /loveit-author-list/);
+  assert.deepEqual(bylineAuthors(read(directory, 'posts/list-1/index.html')).map(author => author.name), ['[Ann Ben]']);
 });

@@ -30,11 +30,7 @@
 {{- if .Site.Params.search | and .Site.Params.search.enable -}}
     {{- $search := .Site.Params.search -}}
     {{- $config = dict "maxResultLength" $search.maxResultLength "snippetLength" $search.snippetLength "highlightTag" $search.highlightTag "noResultsFound" (T "noResultsFound") | dict "search" | merge $config -}}
-    {{- /* "lunr" is deprecated: Lunr.js was removed, so it searches with Fuse.js. */ -}}
     {{- $type := $search.type | default "fuse" -}}
-    {{- if eq $type "lunr" -}}
-        {{- $type = "fuse" -}}
-    {{- end -}}
     {{- if eq $type "algolia" -}}
         {{- $source := $cdn.algoliasearchJS | default "lib/algoliasearch/lite/browser.umd.js" -}}
         {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
@@ -69,8 +65,7 @@
 
 {{- /* Lightbox, only on pages whose content links images to it. It binds to #content */ -}}
 {{- /* (assets/js/features/lightbox.js), so the summaries of the home page, outside it, need none. */ -}}
-{{- /* The "lightgallery" flags of a site's own templates are read until 0.5.0. */ -}}
-{{- if $params.lightbox | and (or $contentAssets.lightbox $this.lightbox $contentAssets.lightgallery $this.lightgallery) -}}
+{{- if $params.lightbox | and (or $contentAssets.lightbox $this.lightbox) -}}
     {{- $source := $cdn.photoswipeCSS | default "lib/photoswipe/photoswipe.css" -}}
     {{- dict "Source" $source "Minify" true "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
     {{- /* PhotoSwipe is ES modules, which the feature module imports by URL: the core only when an image opens. */ -}}

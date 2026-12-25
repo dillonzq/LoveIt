@@ -160,7 +160,7 @@ test('icons inside scripts, comments and attributes are kept as they are', () =>
   assert.equal(html.split('loveit-icons').length, 2);
 });
 
-test('icons in image captions are inline SVG, also in the lightbox, which gets the webfont for data-sub-html', () => {
+test('icons in image captions are inline SVG', () => {
   const credit = icon => `By <i class='fas fa-${icon}'></i> Alice`;
   const featured = icon => `featuredImage: /photo.jpg\nfeaturedImageCaption: "${credit(icon)}"\n`;
     const image = `![Photo](/photo.jpg "${credit('camera')}")`;
@@ -170,7 +170,6 @@ test('icons in image captions are inline SVG, also in the lightbox, which gets t
     'featured-spin': [featured('camera fa-spin'), 'Text.'],
     // The caption inserts its icon after load, and the content has only an inline one.
     'featured-raw': ["featuredImage: /photo.jpg\nfeaturedImageCaption: '{{< raw >}}<i class=\"fas fa-camera\"></i>{{< /raw >}}'\n", rocket],
-    anchor: `<a href="/photo.jpg" class="my-photo lightgallery" data-sub-html="${credit('camera')}">Photo</a>`,
     // Without a featured image, its caption is not shown.
     orphan: [featured('camera fa-spin').replace(/.*\n/, ''), 'Text.'],
     lightbox: image,
@@ -180,8 +179,7 @@ test('icons in image captions are inline SVG, also in the lightbox, which gets t
   const camera = shape('solid', 'camera');
   const figcaption = html => html.match(/<figcaption class="[\w-]+">(.*?)<\/figcaption>/s)[1];
   for (const name of ['featured', 'lightbox']) assert.ok(figcaption(read(`posts/${name}`)).includes(camera), name);
-  // The lightbox copies the figcaption; it inserts the data-sub-html of a link written for lightGallery after load.
-  for (const name of ['featured-spin', 'featured-raw', 'anchor']) assert.ok(loadsFont(read(`posts/${name}`)), name);
+  for (const name of ['featured-spin', 'featured-raw']) assert.ok(loadsFont(read(`posts/${name}`)), name);
   for (const name of ['featured', 'orphan', 'lightbox', 'title', 'plain']) assert.ok(!loadsFont(read(`posts/${name}`)), name);
 });
 

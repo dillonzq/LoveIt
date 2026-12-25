@@ -17,13 +17,6 @@ const posts = {
   'named.md': 'author: Site Author\n',
   // Another author is a Person of its own, without the profiles of the site author.
   'guest.md': 'author: Guest\n',
-  'linked-guest.md': 'author: Guest\nauthorLink: https://guest.example.com/\n',
-  // A relative authorLink resolves against the page, as in the byline.
-  'relative-guest.md': 'author: Guest\nauthorLink: profile/\n',
-  // The name of the site author with a link of another person is not the Person of the site.
-  'namesake.md': 'author: Site Author\nauthorLink: https://namesake.example/\n',
-  // An authorLink to the link of the site author keeps the Person of the site.
-  'same-link.md': 'author: Site Author\nauthorLink: /blog/about/\n',
 };
 
 function build(site, author) {
@@ -38,8 +31,6 @@ function build(site, author) {
   }
   writeFileSync(path.join(site, 'hugo.toml'), [
     'baseURL = "https://example.org/blog/"',
-    // authorLink is deprecated, but still works until it is removed.
-    'ignoreLogs = ["loveit-deprecated-front-matter-authorlink", "loveit-deprecated-params-page-authorlink"]',
     `theme = ${JSON.stringify(path.basename(root))}`,
     `themesDir = ${JSON.stringify(path.dirname(root))}`,
     'defaultContentLanguage = "en"',
@@ -115,7 +106,7 @@ const variants = {
   },
   // The author of params.page is the author of the posts, not of the site: the home page keeps the site author.
   staff: {
-    config: 'name = "Site Author"\nlink = "about/"\n[params.page]\nauthor = "Staff"\nauthorLink = "staff/"\n',
+    config: 'name = "Site Author"\nlink = "about/"\n[params.page]\nauthor = "Staff"\n',
     person: { '@type': 'Person', '@id': 'https://example.org/blog/#person', name: 'Site Author', url: 'https://example.org/blog/about/' },
     link: 'https://example.org/blog/about/',
     href: () => '/blog/about/',
@@ -157,33 +148,13 @@ test('the site author is one Person in the structured data and the author link',
         }
       }
 
-      // The posts below take the author and the authorLink of params.page in this variant.
+      // The posts below take the author of params.page in this variant.
       if (variant === 'staff') continue;
 
-      // Another author gets neither the Person nor the link of the site author, but a link of its own.
+      // Another author gets neither the Person nor the link of the site author.
       const guest = read('posts/guest/index.html');
       assert.deepEqual(schema(guest).author, { '@type': 'Person', name: 'Guest' }, label('guest'));
       assert.deepEqual(authorLinks(guest), [], label('guest'));
-      const linkedGuest = read('posts/linked-guest/index.html');
-      const guestPerson = { '@type': 'Person', name: 'Guest', url: 'https://guest.example.com/' };
-      assert.deepEqual(schema(linkedGuest).author, guestPerson, label('linked-guest'));
-      assert.deepEqual(authorLinks(linkedGuest), [guestPerson.url], label('linked-guest'));
-      // The byline keeps a relative authorLink as written, so the browser resolves it against the page.
-      for (const prefix of ['', 'de/']) {
-        const relativeGuest = read(`${prefix}posts/relative-guest/index.html`);
-        const url = `https://example.org/blog/${prefix}posts/relative-guest/profile/`;
-        assert.deepEqual(schema(relativeGuest).author, { '@type': 'Person', name: 'Guest', url }, label(`${prefix}relative-guest`));
-        assert.deepEqual(authorLinks(relativeGuest), [url], label(`${prefix}relative-guest`));
-        assert.equal(bylineLink(relativeGuest), 'profile/', label(`${prefix}relative-guest byline`));
-      }
-      if (variant === 'full') {
-        const sameLink = read('posts/same-link/index.html');
-        assert.deepEqual(schema(sameLink).author, person, label('same-link'));
-        assert.deepEqual(authorLinks(sameLink), [link], label('same-link'));
-      }
-      const namesake = read('posts/namesake/index.html');
-      assert.deepEqual(schema(namesake).author, { '@type': 'Person', name: 'Site Author', url: 'https://namesake.example/' }, label('namesake'));
-      assert.deepEqual(authorLinks(namesake), ['https://namesake.example/'], label('namesake'));
     }
   } finally {
     rmSync(temporary, { recursive: true, force: true });

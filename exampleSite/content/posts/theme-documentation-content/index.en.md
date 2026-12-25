@@ -176,8 +176,8 @@ seo:
   A value is looked up as the key of an author in `params.authors`, then as the name of the site author `params.author.name`, then as the name of an author in `params.authors`.
   An author found in the [site configuration](../theme-documentation-basics#site-configuration) shows its link and avatar, and its `jobTitle`, `sameAs` and `alternateName` in the structured data.
   Another author shows only the name and the user icon, without a link; if the site has an `authors` [taxonomy](https://gohugo.io/content-management/taxonomies/), an author without a link links to its term page.
-* **authorLink**: {{< version 0.4.3 deprecated >}} the link of the author. It is [deprecated](../theme-documentation-basics#deprecated-options): add the author to `params.authors` with its `link` and set `author` to its key. Until 0.5.0, it is still the link of the one author of the content, resolved against the page.
-* **authorAvatar**: {{< version 0.4.2 >}} {{< version 0.4.3 deprecated >}} the avatar of the author, shown in the post meta instead of the user icon: the name of a page resource, a path under `static/` or `assets/`, or a URL. It is [deprecated](../theme-documentation-basics#deprecated-options): add the author to `params.authors` with its `avatar` and set `author` to its key. Until 0.5.0, it is still the avatar of the one author of the content.
+* **authorLink**: {{< version 0.5.0 deleted >}} add the author to `params.authors` with its `link` and set `author` to its key (see [Deprecated Options](../theme-documentation-basics#deprecated-options)).
+* **authorAvatar**: {{< version 0.5.0 deleted >}} add the author to `params.authors` with its `avatar` and set `author` to its key (see [Deprecated Options](../theme-documentation-basics#deprecated-options)).
 * **description**: the description for the content.
 * **license**: the special license for this post.
 * **images**: page images for Open Graph and Twitter Cards.
@@ -200,7 +200,7 @@ seo:
 * **hiddenFromHomePage**: if `true`, the post will not be shown on the home page.
 * **hiddenFromSearch**: {{< version 0.2.0 >}} if `true`, the content will not be shown in the search results.
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} if `true`, the content asks search engines not to index it and is left out of the sitemap (see [Search Engines and robots.txt](../theme-documentation-basics#robots)).
-* **lightbox**: {{< version 0.4.5 >}} if `true`, the linked images of the content open in a lightbox: Markdown images with a title, and images of the [`image` shortcode](../theme-documentation-extended-shortcodes#image) that are linked (see its **linked** parameter). It loads only on pages with such images, so enabling it for the whole site costs nothing on other pages. It replaces the [deprecated](../theme-documentation-basics#deprecated-options) **lightgallery**.
+* **lightbox**: {{< version 0.4.5 >}} if `true`, the linked images of the content open in a lightbox: Markdown images with a title, and images of the [`image` shortcode](../theme-documentation-extended-shortcodes#image) that are linked (see its **linked** parameter). It loads only on pages with such images, so enabling it for the whole site costs nothing on other pages. It replaces [**lightgallery**](../theme-documentation-basics#deprecated-options) {{< version 0.5.0 deleted >}}.
 * **ruby**: {{< version 0.2.0 >}} if `true`, the content will enable the [ruby extended syntax](#ruby).
 * **fraction**: {{< version 0.2.0 >}} if `true`, the content will enable the [fraction extended syntax](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} if `true`, the content will enable the [Font Awesome extended syntax](#fontawesome).
@@ -518,6 +518,7 @@ therefore, additional escape character expressions are required for these places
 * `\[` -> `\\[`
 * `\]` -> `\\]`
 * `\\` -> `\\\\`
+{{< /admonition >}}
 
 **LoveIt** theme supports [`raw` shortcode](../theme-documentation-extended-shortcodes#12-raw) to avoid these escape characters,
 which helps you write raw mathematical formula content.
@@ -525,13 +526,13 @@ which helps you write raw mathematical formula content.
 Example `raw` input:
 
 ```markdown
-Inline Formula: {?{}{< raw >}}\(\mathbf{E}=\sum_{i} \mathbf{E}_{i}=\mathbf{E}_{1}+\mathbf{E}_{2}+\mathbf{E}_{3}+\cdots\){?{}{< /raw >}}
+Inline Formula: {{</* raw */>}}\(\mathbf{E}=\sum_{i} \mathbf{E}_{i}=\mathbf{E}_{1}+\mathbf{E}_{2}+\mathbf{E}_{3}+\cdots\){{</* /raw */>}}
 
 Block Formula:
 
-{?{}{< raw >}}
+{{</* raw */>}}
 \[ a=b+c \\ d+e=f \]
-{?{}{< /raw >}}
+{{</* /raw */>}}
 ```
 
 The rendered output looks like this:
@@ -543,7 +544,6 @@ Block Formula:
 {{< raw >}}
 \[ a=b+c \\ d+e=f \]
 {{< /raw >}}
-{{< /admonition >}}
 
 #### Inline Formula
 
@@ -767,13 +767,13 @@ your content will conflict with basic or extended Markdown syntax, and it is ine
 The escape character syntax can help you build the content you wanted:
 
 ```markdown
-{{??}X} -> X
+{?X} -> X
 ```
 
 For example, two `:` will enable emoji syntax, which is not the behavior you want. The escape character syntax is like this:
 
 ```markdown
-{{??}:}joy:
+{?:}joy:
 ```
 
 The rendered output looks like this:
@@ -785,14 +785,14 @@ This is related to **[an issue for Hugo](https://github.com/gohugoio/hugo/issues
 {{< /admonition >}}
 
 {{< admonition note >}}
-Ruby annotation, fraction, and Font Awesome extended syntaxes no longer run inside code blocks, inline code, HTML attributes, `<script>`, `<style>`, `<svg>`, or math markup.
-For backward compatibility, the escape syntax `{{??}X}` still applies inside code blocks until 0.5.0 and will skip code blocks starting in 0.5.0; in ordinary Markdown code blocks, use Hugo's native `{{</*/* name */*/>}}` comment syntax to show shortcodes (note that single-layer shortcode comments do not prevent execution inside shortcodes such as `admonition` that re-render their body).
+The escape syntax, ruby annotation, fraction, and Font Awesome extended syntaxes do not run inside code blocks, inline code, HTML attributes, `<script>`, `<style>`, `<svg>`, or math markup.
+{{< version 0.5.0 changed >}} The escape syntax `{?X}` no longer applies in code: write the characters as they are. In ordinary Markdown code blocks, use Hugo's native `{{</*/* name */*/>}}` comment syntax to show shortcodes (place such examples outside shortcodes that render their body again, such as `admonition`, which would run them).
 {{< /admonition >}}
 
 Another example is:
 
 ```markdown
-[link{{??}]}(#escape-character)
+[link{?]}(#escape-character)
 ```
 
 The rendered output looks like this:

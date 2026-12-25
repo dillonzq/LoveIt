@@ -162,17 +162,12 @@ test('params.page.share chooses the share buttons and their order', async () => 
     empty: ['share: []', []],
     on: ['share: true', ['weibo', 'x', 'email']],
     off: ['share: false', []],
-    // The deprecated switches change the list of the site.
-    enabled: ['share: { enable: true }', ['weibo', 'x', 'email']],
-    disabled: ['share: { enable: false }', []],
-    switches: ['share: { X: false, Reddit: true, Weibo: true }', ['weibo', 'email', 'reddit']],
   };
   try {
     mkdirSync(path.join(temporary, 'content/posts'), { recursive: true });
     for (const [name, [front]] of Object.entries(pages)) {
       writeFileSync(path.join(temporary, 'content/posts', `${name}.md`), `---\ntitle: C++ ${name}\n${front}\n---\n\nText.\n`);
     }
-    const deprecated = output => [...output.matchAll(/'loveit-deprecated-([a-z-]+)'/g)].map(([, id]) => id).sort();
     const run = share => {
       writeFileSync(path.join(temporary, 'hugo.toml'), [
         'baseURL = "https://example.org/"',
@@ -186,8 +181,7 @@ test('params.page.share chooses the share buttons and their order', async () => 
       return `${result.stdout}\n${result.stderr}`;
     };
     const output = run('share = ["Weibo", "twitter", "Email", "X"]');
-    assert.deepEqual(deprecated(output), ['front-matter-share'], output);
-    assert.doesNotMatch(output, /is not a share button/);
+    assert.doesNotMatch(output, /WARN/);
     for (const [name, [, expected]] of Object.entries(pages)) {
       const html = readFileSync(path.join(temporary, 'public/posts', name, 'index.html'), 'utf8');
       assert.deepEqual(Object.keys(buttons(html)), expected, name);
@@ -196,20 +190,9 @@ test('params.page.share chooses the share buttons and their order', async () => 
     }
     assert.match(run('share = ["Wiebo", "X"]'), /"Wiebo" in params\.page\.share/);
 
-    // On a site that sets no buttons, the switches keep the default order.
-    assert.deepEqual(deprecated(run('')), ['front-matter-share']);
-    const shown = name => Object.keys(buttons(readFileSync(path.join(temporary, 'public/posts', name, 'index.html'), 'utf8')));
-    assert.deepEqual(shown('switches'), ['threads', 'facebook', 'hackernews', 'reddit', 'line', 'weibo', 'diaspora', 'telegram']);
-
-    // Without buttons on the site, the switches of a page add to none.
+    // Without buttons on the site, "share: true" shows none.
     run('share = false');
-    assert.deepEqual(['enabled', 'switches', 'inherited', 'on'].map(shown), [[], ['reddit', 'weibo'], [], []]);
-
-    // The deprecated table warns, and keeps the default order and the default switches it does not set.
-    assert.deepEqual(deprecated(run('[params.page.share]\nReddit = true\nX = false')), ['front-matter-share', 'params-page-share']);
-    assert.deepEqual(shown('inherited'), ['threads', 'facebook', 'hackernews', 'reddit', 'line', 'weibo', 'diaspora', 'telegram']);
-    assert.deepEqual(deprecated(run('[params.page.share]\nenable = false')), ['front-matter-share', 'params-page-share']);
-    assert.deepEqual(shown('on'), []);
+    assert.deepEqual(Object.keys(buttons(readFileSync(path.join(temporary, 'public/posts/on/index.html'), 'utf8'))), []);
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

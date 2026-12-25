@@ -173,8 +173,8 @@ seo:
   每一项依次按 `params.authors` 中作者的键名, 网站作者的名字 `params.author.name`, `params.authors` 中作者的名字查找.
   在 [网站配置](../theme-documentation-basics#site-configuration) 中找到的作者会显示其链接和头像, 并在结构化数据中包含其 `jobTitle`, `sameAs` 和 `alternateName`.
   其他作者只显示名字和用户图标, 没有链接; 如果网站有 `authors` [分类](https://gohugo.io/content-management/taxonomies/), 没有链接的作者会链接到其分类页面.
-* **authorLink**: {{< version 0.4.3 deprecated >}} 作者的链接. 该配置已[弃用](../theme-documentation-basics#deprecated-options): 请在 `params.authors` 中添加该作者及其 `link`, 并将 `author` 设为其键名. 在 0.5.0 之前, 它仍是页面内容唯一作者的链接, 相对于页面解析.
-* **authorAvatar**: {{< version 0.4.2 >}} {{< version 0.4.3 deprecated >}} 作者的头像, 在文章元信息中代替用户图标显示: 页面资源的名称, 位于 `static/` 或 `assets/` 下的路径, 或者 URL. 该配置已[弃用](../theme-documentation-basics#deprecated-options): 请在 `params.authors` 中添加该作者及其 `avatar`, 并将 `author` 设为其键名. 在 0.5.0 之前, 它仍是文章唯一作者的头像.
+* **authorLink**: {{< version 0.5.0 deleted >}} 请在 `params.authors` 中添加该作者及其 `link`, 并将 `author` 设为其键名 (参见 [弃用的配置](../theme-documentation-basics#deprecated-options)).
+* **authorAvatar**: {{< version 0.5.0 deleted >}} 请在 `params.authors` 中添加该作者及其 `avatar`, 并将 `author` 设为其键名 (参见 [弃用的配置](../theme-documentation-basics#deprecated-options)).
 * **description**: 页面内容的描述.
 * **license**: 这篇文章特殊的许可.
 * **images**: 页面图片, 用于 Open Graph 和 Twitter Cards.
@@ -197,7 +197,7 @@ seo:
 * **hiddenFromHomePage**: 如果设为 `true`, 这篇文章将不会显示在首页上.
 * **hiddenFromSearch**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面将不会显示在搜索结果中.
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} 如果设为 `true`, 这个页面会要求搜索引擎不要收录它, 并且不会出现在站点地图中 (参考 [搜索引擎和 robots.txt](../theme-documentation-basics#robots)).
-* **lightbox**: {{< version 0.4.5 >}} 如果设为 `true`, 内容中带链接的图片会在灯箱中打开: 有标题的 Markdown 图片, 以及 [`image` shortcode](../theme-documentation-extended-shortcodes#image) 中带链接的图片 (参考它的 **linked** 参数). 只有包含这类图片的页面才会加载灯箱, 因此为整个网站启用它不会增加其他页面的负担. 它取代了[已弃用](../theme-documentation-basics#deprecated-options)的 **lightgallery**.
+* **lightbox**: {{< version 0.4.5 >}} 如果设为 `true`, 内容中带链接的图片会在灯箱中打开: 有标题的 Markdown 图片, 以及 [`image` shortcode](../theme-documentation-extended-shortcodes#image) 中带链接的图片 (参考它的 **linked** 参数). 只有包含这类图片的页面才会加载灯箱, 因此为整个网站启用它不会增加其他页面的负担. 它取代了 [**lightgallery**](../theme-documentation-basics#deprecated-options) {{< version 0.5.0 deleted >}}.
 * **ruby**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [上标注释扩展语法](#ruby).
 * **fraction**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [分数扩展语法](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [Font Awesome 扩展语法](#fontawesome).
@@ -511,6 +511,7 @@ graph TD
 * `\[` -> `\\[`
 * `\]` -> `\\]`
 * `\\` -> `\\\\`
+{{< /admonition >}}
 
 **LoveIt** 主题支持 [`raw` shortcode](../theme-documentation-extended-shortcodes#12-raw) 以避免这些转义字符,
 它可以帮助您编写原始数学公式内容.
@@ -518,13 +519,13 @@ graph TD
 一个 `raw` 示例:
 
 ```markdown
-行内公式: {?{}{< raw >}}\(\mathbf{E}=\sum_{i} \mathbf{E}_{i}=\mathbf{E}_{1}+\mathbf{E}_{2}+\mathbf{E}_{3}+\cdots\){?{}{< /raw >}}
+行内公式: {{</* raw */>}}\(\mathbf{E}=\sum_{i} \mathbf{E}_{i}=\mathbf{E}_{1}+\mathbf{E}_{2}+\mathbf{E}_{3}+\cdots\){{</* /raw */>}}
 
 公式块:
 
-{?{}{< raw >}}
+{{</* raw */>}}
 \[ a=b+c \\ d+e=f \]
-{?{}{< /raw >}}
+{{</* /raw */>}}
 ```
 
 呈现的输出效果如下:
@@ -536,7 +537,6 @@ graph TD
 {{< raw >}}
 \[ a=b+c \\ d+e=f \]
 {{< /raw >}}
-{{< /admonition >}}
 
 #### 行内公式
 
@@ -760,13 +760,13 @@ Hugo 不会读取主题中的 `markup` 配置, 所以需要在你自己的 [网�
 转义字符语法可以帮助你渲染出想要的内容:
 
 ```markdown
-{{??}X} -> X
+{?X} -> X
 ```
 
 例如, 两个 `:` 会启用 emoji 语法. 但有时候这不是你想要的结果. 可以像这样使用转义字符语法:
 
 ```markdown
-{{??}:}joy:
+{?:}joy:
 ```
 
 呈现的输出效果如下:
@@ -778,14 +778,14 @@ Hugo 不会读取主题中的 `markup` 配置, 所以需要在你自己的 [网�
 {{< /admonition >}}
 
 {{< admonition note >}}
-上标注释、分数与 Font Awesome 扩展语法不再作用于代码块、行内代码、HTML 属性、`<script>`、`<style>`、`<svg>` 和数学公式内部.
-为了兼容已有文章, 转义字符语法 `{{??}X}` 在 0.5.0 之前仍会处理代码块中的内容, 并将从 0.5.0 开始跳过代码块; 在普通 Markdown 代码块中展示 shortcode 示例请使用 Hugo 原生的 `{{</*/* name */*/>}}` 写法 (注意: 在 `admonition` 等会二次渲染正文的 shortcode 内部嵌套展示 shortcode 时不适用单层注释写法).
+转义字符语法、上标注释、分数与 Font Awesome 扩展语法不会作用于代码块、行内代码、HTML 属性、`<script>`、`<style>`、`<svg>` 和数学公式内部.
+{{< version 0.5.0 changed >}} 转义字符语法 `{?X}` 不再作用于代码, 请直接书写原字符. 在普通 Markdown 代码块中展示 shortcode 示例请使用 Hugo 原生的 `{{</*/* name */*/>}}` 写法 (请将这类示例放在 `admonition` 等会二次渲染正文的 shortcode 之外, 否则其中的 shortcode 会被执行).
 {{< /admonition >}}
 
 另一个例子是:
 
 ```markdown
-[link{{??}]}(#escape-character)
+[link{?]}(#escape-character)
 ```
 
 呈现的输出效果如下:

@@ -181,8 +181,8 @@
   # 搜索配置
   [params.search]
     enable = false
-    # type of search engine ["fuse", "algolia", "pagefind"] ("lunr" is deprecated)
-    # 搜索引擎的类型 ["fuse", "algolia", "pagefind"] ("lunr" 已弃用)
+    # type of search engine ["fuse", "algolia", "pagefind"]
+    # 搜索引擎的类型 ["fuse", "algolia", "pagefind"]
     type = "fuse"
     # max index length of the chunked content
     # 页面内容最长索引长度
@@ -382,9 +382,7 @@
     hiddenFromSearchEngines = false
     # whether to open the linked images of the content (such as those with a caption) in a lightbox
     # 是否在灯箱中打开内容中带链接的图片 (例如有标题的图片)
-    # (no default here until 0.5.0, so that the deprecated lightgallery still works)
-    # (在 0.5.0 之前此处没有默认值, 以便已弃用的 lightgallery 仍然有效)
-    # lightbox = false
+    lightbox = false
     # whether to enable the ruby extended syntax
     # 是否使用 ruby 扩展语法
     ruby = true
@@ -509,10 +507,8 @@
       enable = false
       # the comment system of the pages, one of "disqus", "gitalk", "telegram", "utterances",
       # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; none when empty
-      # (until 0.5.0, the first comment system with the deprecated enable on)
       # 页面使用的评论系统, 可选 "disqus", "gitalk", "telegram", "utterances",
       # "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
-      # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = ""
       # Disqus comment config (https://disqus.com/)
       # Disqus 评论系统设置 (https://disqus.com/)

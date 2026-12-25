@@ -170,7 +170,7 @@
       @include overflow-wrap(break-word);
 
       // Underline links so they stand apart from body text by more than color.
-      &:not(.lightbox-link, .lightgallery, .header-mark) {
+      &:not(.lightbox-link, .header-mark) {
         text-decoration: underline;
         text-underline-offset: .2em;
 

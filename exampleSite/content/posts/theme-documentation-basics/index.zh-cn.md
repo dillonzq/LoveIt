@@ -449,7 +449,7 @@ enableEmoji = true
   # {{< version 0.2.0 >}} 搜索配置
   [params.search]
     enable = false
-    # {{< version 0.4.3 changed >}} 搜索引擎的类型 ["fuse", "algolia", "pagefind"] ("lunr" 已弃用)
+    # {{< version 0.4.3 changed >}} 搜索引擎的类型 ["fuse", "algolia", "pagefind"]
     type = "fuse"
     # 页面内容最长索引长度
     contentLength = 4000
@@ -712,7 +712,6 @@ enableEmoji = true
       # {{< version 0.4.3 >}} 页面使用的评论系统, 见下文 "每个页面一个评论系统"
       # 可选 "disqus", "gitalk", "telegram", "utterances",
       # "giscus", "waline", "twikoo", "mastodon", "comentario" 和 "remark42"; 为空时不显示评论
-      # (0.5.0 之前, 显示第一个开启了已弃用的 enable 的评论系统)
       type = ""
       # {{< link "https://disqus.com/" Disqus >}} 评论系统设置
       [params.page.comment.disqus]
@@ -1041,12 +1040,7 @@ enableEmoji = true
 打开指向某条评论的链接, 或者从 Gitalk, giscus 或 utterances 登录后返回时, 会立即加载.
 如果你自己的脚本使用评论系统的库, 例如 `twikoo` 或 `Waline`, 需要自行加载它.
 
-此前每个评论系统都有自己的 `enable`, 一个页面可以同时显示多个评论系统.
-这个 `enable` 已[弃用](#deprecated-options): 在 0.5.0 之前, 没有设置 `type` 的页面
-按上面配置中的顺序显示第一个 `enable = true` 的评论系统 (前置参数中开启的优先),
-开启了多个时构建会输出警告.
-前置参数中某个评论系统下的 `enable: false` 仍会在页面上隐藏该评论系统.
-请删除它: 页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`.
+{{< version 0.5.0 deleted >}} 此前每个评论系统各自的 `enable` [不再有效](#deprecated-options): 请改为设置 `type`.
 {{< /admonition >}}
 
 {{< admonition warning "关于评论系统" >}}
@@ -1715,7 +1709,7 @@ defaultContentLanguage = "zh-cn"
 {{< version 0.2.0 >}}
 
 基于 [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/) 或 [Pagefind](https://pagefind.app/), **LoveIt** 主题支持搜索功能.
-{{< version 0.4.3 changed >}} Lunr.js 已移除; 在 0.5.0 之前, [弃用的](#deprecated-options) `type = "lunr"` 会改用 Fuse.js 搜索.
+{{< version 0.4.3 changed >}} Lunr.js 已移除; {{< version 0.5.0 deleted >}} `type = "lunr"` 不再有效.
 
 ### 5.1 输出配置
 
@@ -1737,7 +1731,7 @@ defaultContentLanguage = "zh-cn"
 ```toml
 [params.search]
   enable = true
-  # {{< version 0.4.3 changed >}} 搜索引擎的类型 ["fuse", "algolia", "pagefind"] ("lunr" 已弃用)
+  # {{< version 0.4.3 changed >}} 搜索引擎的类型 ["fuse", "algolia", "pagefind"]
   type = "fuse"
   # 页面内容最长索引长度
   contentLength = 4000
@@ -1905,39 +1899,38 @@ npx pagefind --site public --output-subdir _pagefind --serve
 {{< version 0.4.2 >}}
 
 当网站配置使用了弃用的配置项时, `hugo` 每次构建会打印一次如下警告.
-警告会一直打印到「移除于」一列的版本.
 弃用的配置项会在下一个次版本 (0.x.0) 中移除，LoveIt 只在提高支持的 Hugo 最低版本时发布次版本。
-部分配置项已经不再起作用, 处理方式见下表.
 除非使用 `--panicOnWarning` 构建, 否则构建不会失败.
 迁移期间如需让这类构建通过, 可将警告中的 ID 加入 `ignoreLogs`.
 
 ```plain
-WARN  LoveIt: "params.compatibility.polyfill" 已于 v0.4.2 弃用, 将在 v0.5.0 移除. ...
+WARN  LoveIt: "params.old.option" 已于 vX.Y.Z 弃用, 将在 vX.Y.Z 移除. ...
 You can suppress this warning by adding the following to your site configuration:
-ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
+ignoreLogs = ['loveit-deprecated-params-old-option']
 ```
 
 配置项的值不是 `false` 或空字符串时才算使用, 因此从主题配置中复制的 `false` 默认值不会产生警告.
-弃用的取值 (例如 `params.search.type = "lunr"`) 只在配置项设为该值时产生警告.
-`params.page.share` 只在它是一个表时产生警告, 无论其中的开关是什么值.
+
+目前没有弃用的配置项. {{< version 0.5.0 deleted >}} 下表中的配置项已移除, 不再有效, 也不再产生警告.
+从 0.4.X 升级之前, 请先用仍会对它们发出警告的 0.4.5 构建网站, 或者在配置和前置参数中查找它们.
 
 | 配置项 | 弃用于 | 移除于 | 处理方式 |
 |:-------|:------:|:------:|:---------|
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 Polyfill 服务, 主题支持的浏览器也不需要它. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
-| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统. 在此之前, 没有设置 `type` 的页面显示第一个开启了 `enable` 的评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-comment-<name>-enable` 警告. |
+| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). |
 | `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | 删除该配置, 包括前置参数中的. 它已不起作用: 文章元信息不再显示 Waline 的评论数, 因为显示它需要在每次访问时加载 Waline. 评论区仍会显示评论数. |
 | `[params.page.share]` 表 (`enable` 和每个按钮的开关), 包括前置参数中的 `share` | 0.4.5 | 0.5.0 | 改为要按顺序显示的按钮列表: 在 `[params.page]` 中设置 `share = ["X", "Weibo"]`, 不显示按钮时设置 `share = []`. 在前置参数中使用 `share: [X, Weibo]` 这样的列表, 将 `share.enable: true` 改为 `share: true`, 将 `share.enable: false` 改为 `share: false`. |
-| `params.page.twemoji` | 0.4.5 | 0.5.0 | 删除该配置, 包括前置参数中的 (前置参数中的不会产生警告). 它已不起作用: 主题不再包含 Twemoji, emoji 使用读者系统的字体显示. Windows 没有国旗 emoji, 大多数浏览器会显示国家代码的字母. |
+| `params.page.twemoji` | 0.4.5 | 0.5.0 | 删除该配置, 包括前置参数中的 (0.4.5 不会对前置参数中的发出警告). 主题不再包含 Twemoji, emoji 使用读者系统的字体显示. Windows 没有国旗 emoji, 大多数浏览器会显示国家代码的字母. |
 | `params.page.lightgallery`, 前置参数中的 `lightgallery` | 0.4.5 | 0.5.0 | 改名为 `lightbox`. 图片改用 PhotoSwipe 打开, 不再使用 lightGallery, 也不再有缩略图条和下载按钮. 在你自己的模板中, 请将类名 `lightgallery` 改为 `lightbox-link`, 将 `contentAssets` 标记 `lightgallery` 改为 `lightbox`, 并去掉 `data-sub-html`, 将每个链接单独放在一个 `<figure>` 中, 标题写在其中的 `<figcaption>` 里. |
 | `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 0.5.0 | 删除该配置. 它已不起作用: 主题改用自带的弹窗, 使用主题的颜色, 不再使用 Cookie Consent 库. 可以在 `assets/css/_custom.scss` 中通过类名 `consent` 设置样式. `type = "opt-in"` 请改为 `mode = "opt-in"`, 参见 [Cookie 许可](#cookie-consent). |
-| `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, 该配置已改用 Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
-| `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | 删除该配置. 主题不再显示该链接: 这两个服务都已停止. |
+| `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
+| `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | 删除该配置: 这两个服务都已停止, 保留它会显示一个没有图标的链接. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |
 | `params.app.tileColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `browserconfig.xml` 和 `mstile-*.png`. 它已不起作用: 主题不再添加 `msapplication-TileColor` meta 标签, 因为只有 Internet Explorer 和旧版 Edge 会读取它来显示 Windows 磁贴. |
-| `params.page.authorLink`, 前置参数中的 `authorLink` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `link`, 例如 `params.authors.alice.link`, 并在前置参数中设置 `author: alice`. 该 `link` 相对于 `baseURL` 而不是页面解析: 相对于页面的 `authorLink` (例如 `profile/`) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 `posts/example/profile/`), 以保留 `baseURL` 的路径, 或者 URL. 在此之前, `authorLink` 仍是页面唯一作者的链接, 相对于页面解析; 设置了 `authors` 的页面会忽略它. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authorlink` 警告. |
-| `params.page.authorAvatar`, 前置参数中的 `authorAvatar` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `avatar`, 例如 `params.authors.alice.avatar`, 并在前置参数中设置 `author: alice`. 该 `avatar` 不会在页面资源中查找: 请将页面包中的头像移到 `assets/` 或 `static/` 下并写其路径, 或者使用 URL. 在此之前, 前置参数中的 `authorAvatar` 仍是页面唯一作者的头像; 设置了 `authors` 的页面会忽略它, 它在网站配置中不起作用. 前置参数中的配置项使用 ID `loveit-deprecated-front-matter-authoravatar` 警告. |
+| `params.page.authorLink`, 前置参数中的 `authorLink` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `link`, 例如 `params.authors.alice.link`, 并在前置参数中设置 `author: alice`. 该 `link` 相对于 `baseURL` 而不是页面解析: 相对于页面的 `authorLink` (例如 `profile/`) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 `posts/example/profile/`), 以保留 `baseURL` 的路径, 或者 URL. |
+| `params.page.authorAvatar`, 前置参数中的 `authorAvatar` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `avatar`, 例如 `params.authors.alice.avatar`, 并在前置参数中设置 `author: alice`. 该 `avatar` 不会在页面资源中查找: 请将页面包中的头像移到 `assets/` 或 `static/` 下并写其路径, 或者使用 URL. |
 
 ## 7 常见问题排查 {#troubleshooting}
 
@@ -2022,7 +2015,7 @@ GA4 的流量数据在 Google Analytics 中查看。`params.analytics.enable` �
     share = ["X", "Bluesky"]
   ```
 
-  {{< version 0.4.5 changed >}} 按钮按列表的顺序显示。旧版本的 `[params.page.share]` 表[已弃用](#deprecated-options)。
+  {{< version 0.4.5 changed >}} 按钮按列表的顺序显示。{{< version 0.5.0 deleted >}} 旧版本的 `[params.page.share]` 表[不再有效](#deprecated-options)。
 
 * 部署后，用无痕窗口分别打开图片地址和 PDF 链接，确认无需登录即可获取文件，且返回的内容不是 HTML 错误页。
   如果打不开，请检查文件名大小写和部署路径。求助时请附上公开地址、HTTP 状态码和报错信息。

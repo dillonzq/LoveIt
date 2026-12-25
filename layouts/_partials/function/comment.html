@@ -41,72 +41,8 @@
 {{- /* Matched as written, like params.search.type. */ -}}
 {{- $type := $comment.type | default "" | printf "%v" -}}
 
-{{- /* Deprecated: each comment system had an "enable" of its own. The site configuration warns about it in */ -}}
-{{- /* function/config.html (assets/data/deprecations.yml); the front matter warns here, once per comment system. */ -}}
-{{- /* Until the removal, "enable: false" in the front matter still hides that comment system on the page. */ -}}
-{{- $enabled := slice -}}
-{{- $disabled := slice -}}
-{{- if reflect.IsMap $front -}}
-    {{- $deprecations := resources.Get "data/deprecations.yml" | transform.Unmarshal -}}
-    {{- $known := $names -}}
-    {{- range $name, $_ := $removed -}}
-        {{- $known = $known | append $name -}}
-    {{- end -}}
-    {{- range $name := $known -}}
-        {{- $system := index $front $name -}}
-        {{- if and (reflect.IsMap $system) (isset $system "enable") -}}
-            {{- $instead := printf `Set "comment.type" to %q instead.` $name -}}
-            {{- $insteadZH := printf `请改为将 "comment.type" 设为 %q.` $name -}}
-            {{- $gone := index $removed $name -}}
-            {{- if and $system.enable $gone -}}
-                {{- $instead = printf `Remove it and set "comment.type" to another comment system, because the theme no longer includes %v.` $gone.name -}}
-                {{- $insteadZH = printf `主题不再包含 %v, 请删除该配置并将 "comment.type" 设为其他评论系统.` $gone.nameZH -}}
-            {{- else if $system.enable -}}
-                {{- $enabled = $enabled | append $name -}}
-            {{- else if eq $system.enable false -}}
-                {{- $disabled = $disabled | append $name -}}
-                {{- $instead = `Remove it. To hide all the comments of the page, set "comment: false"; to show another comment system, set "comment.type" to it.` -}}
-                {{- $insteadZH = `请删除该配置. 要隐藏页面的所有评论, 请设置 "comment: false"; 要显示其他评论系统, 请将 "comment.type" 设为该评论系统.` -}}
-            {{- end -}}
-            {{- $key := printf "params.page.comment.%v.enable" $name -}}
-            {{- with and (or $system.enable (eq $system.enable false)) (index (where $deprecations "key" $key) 0) -}}
-                {{- $label := printf "comment.%v.enable" $name -}}
-                {{- warnidf (printf "loveit-deprecated-front-matter-comment-%v-enable" $name)
-                    "LoveIt: %q in the front matter is deprecated since v%v and will be removed in v%v. %v\nLoveIt: 前置参数中的 %q 已于 v%v 弃用, 将在 v%v 移除. %v\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#deprecated-options\n"
-                    $label .since .removal $instead $label .since .removal $insteadZH
-                -}}
-            {{- end -}}
-        {{- end -}}
-    {{- end -}}
-    {{- /* Deprecated without effect: the comment count of Waline in the post meta. */ -}}
-    {{- $waline := index $front "waline" -}}
-    {{- with and (reflect.IsMap $waline) $waline.comment (index (where $deprecations "key" "params.page.comment.waline.comment") 0) -}}
-        {{- warnidf "loveit-deprecated-front-matter-comment-waline-comment"
-            "LoveIt: %q in the front matter is deprecated since v%v and will be removed in v%v. %v\nLoveIt: 前置参数中的 %q 已于 v%v 弃用, 将在 v%v 移除. %v\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#deprecated-options\n"
-            "comment.waline.comment" .since .removal .hint.en "comment.waline.comment" .since .removal .hint.zh
-        -}}
-    {{- end -}}
-{{- end -}}
-{{- /* Without a type, the page shows the first comment system with "enable" on: those of the front matter */ -}}
-{{- /* come before those of the site configuration. */ -}}
 {{- if not $comment.enable -}}
     {{- $type = "" -}}
-{{- else if not $type -}}
-    {{- range $names -}}
-        {{- $system := index $comment . -}}
-        {{- if and (reflect.IsMap $system) $system.enable (not (in $enabled .)) -}}
-            {{- $enabled = $enabled | append . -}}
-        {{- end -}}
-    {{- end -}}
-    {{- with $enabled -}}
-        {{- $type = index . 0 -}}
-        {{- if gt (len .) 1 -}}
-            {{- warnidf "loveit-comment-several"
-                "LoveIt: the comments of a page use one comment system, but several have \"enable\" on (%v), so only %q is shown. Set params.page.comment.type (or \"comment.type\" in the front matter) to choose one.\nLoveIt: 每个页面只使用一个评论系统, 但开启了多个 (%v), 只显示 %q. 请设置 params.page.comment.type (或前置参数中的 \"comment.type\") 选择一个.\n"
-                (delimit . ", ") $type (delimit . ", ") $type
-            -}}
-        {{- end -}}
-    {{- end -}}
 {{- end -}}
 
 {{- with index $removed $type -}}
@@ -123,9 +59,6 @@
         "LoveIt: %q is not a comment system of the theme, so no comments are shown where params.page.comment.type (or \"comment.type\" in the front matter) is set to it. Use one of: %v.\nLoveIt: %q 不是主题支持的评论系统, 设置了该 params.page.comment.type (或前置参数中的 \"comment.type\") 的页面不显示评论. 可选值: %v.\n"
         $type (delimit $names ", ") $type (delimit $names ", ")
     -}}
-    {{- $type = "" -}}
-{{- end -}}
-{{- if in $disabled $type -}}
     {{- $type = "" -}}
 {{- end -}}
 {{- /* A comment system without the setting it cannot work without shows nothing, so the page has no comments */ -}}

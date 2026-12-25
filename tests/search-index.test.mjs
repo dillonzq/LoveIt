@@ -26,8 +26,6 @@ function build(name, config) {
     `themesDir = ${JSON.stringify(path.dirname(path.resolve(root)))}`,
     `theme = ${JSON.stringify(path.basename(path.resolve(root)))}`,
     'defaultContentLanguage = "en"',
-    // The deprecated "lunr" warns, and --panicOnWarning turns any other warning into an error.
-    "ignoreLogs = ['loveit-deprecated-params-search-type-lunr']",
     'disableKinds = ["taxonomy", "term"]',
     '[outputs]\nhome = ["HTML", "JSON"]',
     config,
@@ -48,8 +46,8 @@ test('index.json holds no content while search is off, which is the theme defaul
   }
 });
 
-test('index.json indexes the pages for Fuse.js, the deprecated "lunr" and Algolia', () => {
-  for (const type of ['fuse', 'lunr', 'algolia']) {
+test('index.json indexes the pages for Fuse.js and Algolia', () => {
+  for (const type of ['fuse', 'algolia']) {
     const { en, zh } = build(type, `[params.search]\nenable = true\ntype = "${type}"\n${languages}`);
     assert.deepEqual(en.map(item => item.content), ['Secret body text. '], type);
     assert.deepEqual(zh.map(item => item.title), ['文章'], type);

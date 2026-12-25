@@ -445,7 +445,7 @@ enableEmoji = true
   # {{< version 0.2.0 >}} Search config
   [params.search]
     enable = false
-    # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind"] ("lunr" is deprecated)
+    # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind"]
     type = "fuse"
     # max index length of the chunked content
     contentLength = 4000
@@ -711,7 +711,6 @@ enableEmoji = true
       # {{< version 0.4.3 >}} the comment system of the pages, see "One comment system per page" below
       # one of "disqus", "gitalk", "telegram", "utterances",
       # "giscus", "waline", "twikoo", "mastodon", "comentario" and "remark42"; no comments are shown when empty
-      # (until 0.5.0, the first comment system with the deprecated enable on is shown)
       type = ""
       # {{< link "https://disqus.com/" Disqus >}} comment config
       [params.page.comment.disqus]
@@ -1045,12 +1044,7 @@ downloads none of it. It loads at once for a link to one comment, and when the r
 to Gitalk, giscus or utterances. A script of your own that uses the library of a comment system, such as `twikoo` or `Waline`,
 needs to load it itself.
 
-Each comment system used to have an `enable` of its own, and several could be shown on a page.
-That `enable` is [deprecated](#deprecated-options): until 0.5.0, a page without a `type`
-shows the first comment system with `enable = true`, those in its front matter first,
-in the order of the configuration above, and the build warns when more than one is on.
-`enable: false` under a comment system in the front matter still hides that comment system on the page.
-Remove it, and set `comment: false` if the page should have no comments, or `comment.type` to show another comment system.
+{{< version 0.5.0 deleted >}} The `enable` that each comment system used to have [no longer works](#deprecated-options): set `type` instead.
 {{< /admonition >}}
 
 {{< admonition warning "Notes about comment systems" >}}
@@ -1720,7 +1714,7 @@ By the way, as these translations could be used by other people, please take the
 {{< version 0.2.0 >}}
 
 Based on [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/), searching is supported in **LoveIt** theme.
-{{< version 0.4.3 changed >}} Lunr.js was removed; the [deprecated](#deprecated-options) `type = "lunr"` searches with Fuse.js until 0.5.0.
+{{< version 0.4.3 changed >}} Lunr.js was removed; {{< version 0.5.0 deleted >}} `type = "lunr"` no longer works.
 
 ### 5.1 Output Configuration
 
@@ -1742,7 +1736,7 @@ Here is the search configuration in your [site configuration](#site-configuratio
 ```toml
 [params.search]
   enable = true
-  # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind"] ("lunr" is deprecated)
+  # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind"]
   type = "fuse"
   # max index length of the chunked content
   contentLength = 4000
@@ -1914,40 +1908,39 @@ Check the following when you upgrade from **LoveIt 0.3.X** to **0.4.X**.
 {{< version 0.4.2 >}}
 
 When your site configuration uses a deprecated option, `hugo` prints a warning once per build like the one below.
-The warning is printed until the version in the "Removed in" column.
 Deprecated options are removed in the next minor version (0.x.0), which LoveIt releases only when it raises the minimum supported Hugo version.
-Some options no longer have any effect; the table says what to do with each one.
 The build does not fail unless you build with `--panicOnWarning`.
 To keep such a build passing while you migrate, add the ID from the warning to `ignoreLogs`.
 
 ```plain
-WARN  LoveIt: "params.compatibility.polyfill" is deprecated since v0.4.2 and will be removed in v0.5.0. ...
+WARN  LoveIt: "params.old.option" is deprecated since vX.Y.Z and will be removed in vX.Y.Z. ...
 You can suppress this warning by adding the following to your site configuration:
-ignoreLogs = ['loveit-deprecated-params-compatibility-polyfill']
+ignoreLogs = ['loveit-deprecated-params-old-option']
 ```
 
 An option counts as used when it is set to a value other than `false` or an empty string,
 so the `false` defaults copied from the theme configuration do not warn.
-A deprecated value, such as `params.search.type = "lunr"`, warns only when the option is set to that value,
-and `params.page.share` only when it is a table, whatever its switches are set to.
+
+No option is deprecated at present. {{< version 0.5.0 deleted >}} The options below were removed, so they no longer work or warn.
+Before you upgrade from 0.4.X, build your site with 0.4.5, which still warns about them, or look for them in your configuration and front matter.
 
 | Option | Deprecated in | Removed in | What to do |
 |:-------|:-------------:|:----------:|:-----------|
 | `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
 | `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
-| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system. Until then, a page without a `type` shows the first comment system with `enable` on (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). The front matter key warns with the ID `loveit-deprecated-front-matter-comment-<name>-enable`. |
+| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). |
 | `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | Remove it, also from front matter. It has no effect: the post meta no longer shows the comment count of Waline, which would load Waline on every visit. The comments still show it. |
 | `[params.page.share]` table (`enable` and a switch per button), also as `share` in front matter | 0.4.5 | 0.5.0 | Replace it with a list of the buttons to show, in order: `share = ["X", "Weibo"]` in `[params.page]`, or `share = []` for none. In front matter, use a list such as `share: [X, Weibo]`, `share: true` instead of `share.enable: true`, or `share: false` instead of `share.enable: false`. |
-| `params.page.twemoji` | 0.4.5 | 0.5.0 | Remove it, also from front matter, where it does not warn. It has no effect: the theme no longer includes Twemoji, and emoji show in the font of the reader's system. Windows has no flag emoji: most browsers there show the letters of the country code instead. |
+| `params.page.twemoji` | 0.4.5 | 0.5.0 | Remove it, also from front matter, where 0.4.5 does not warn about it. The theme no longer includes Twemoji, and emoji show in the font of the reader's system. Windows has no flag emoji: most browsers there show the letters of the country code instead. |
 | `params.page.lightgallery`, `lightgallery` in front matter | 0.4.5 | 0.5.0 | Rename it to `lightbox`. The images open in PhotoSwipe instead of lightGallery, without the thumbnail strip and the download button. In your own templates, rename the class `lightgallery` to `lightbox-link` and the `contentAssets` flag `lightgallery` to `lightbox`, and replace `data-sub-html` with a `<figure>` around each link, with the caption in its `<figcaption>`. |
 | `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 0.5.0 | Remove it. It has no effect: the theme has its own dialog instead of the Cookie Consent library, in the colors of the theme. Style it in `assets/css/_custom.scss` with the class `consent`. For `type = "opt-in"`, set `mode = "opt-in"` instead, see [Cookie consent](#cookie-consent). |
-| `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
-| `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it. The theme no longer shows the link: both services shut down. |
+| `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, and Fuse.js searches the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
+| `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it: both services shut down, and the key now shows a link without an icon. |
 | `params.app.iconColor` | 0.4.3 | 0.5.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |
 | `params.app.tileColor` | 0.4.3 | 0.5.0 | Remove it, and `browserconfig.xml` and `mstile-*.png` from `static/`. It has no effect: the theme no longer adds the `msapplication-TileColor` meta tag, because only Internet Explorer and the legacy Edge read it for the tiles of Windows. |
-| `params.page.authorLink`, `authorLink` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `link`, such as `params.authors.alice.link`, and set `author: alice` in the front matter. That `link` resolves against `baseURL`, not the page: write a page-relative `authorLink`, such as `profile/`, as a path relative to the site root without a leading slash, such as `posts/example/profile/`, so that it keeps the path of `baseURL`, or as a URL. Until then, `authorLink` is still the link of the one author of the page, resolved against the page; it is ignored on a page with `authors`. The front matter key warns with the ID `loveit-deprecated-front-matter-authorlink`. |
-| `params.page.authorAvatar`, `authorAvatar` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `avatar`, such as `params.authors.alice.avatar`, and set `author: alice` in the front matter. That `avatar` is not looked up in the page resources: move an avatar of a page bundle under `assets/` or `static/` and write its path there, or use a URL. Until then, `authorAvatar` in the front matter is still the avatar of the one author of the page; it is ignored on a page with `authors`, and in the site configuration it has no effect. The front matter key warns with the ID `loveit-deprecated-front-matter-authoravatar`. |
+| `params.page.authorLink`, `authorLink` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `link`, such as `params.authors.alice.link`, and set `author: alice` in the front matter. That `link` resolves against `baseURL`, not the page: write a page-relative `authorLink`, such as `profile/`, as a path relative to the site root without a leading slash, such as `posts/example/profile/`, so that it keeps the path of `baseURL`, or as a URL. |
+| `params.page.authorAvatar`, `authorAvatar` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `avatar`, such as `params.authors.alice.avatar`, and set `author: alice` in the front matter. That `avatar` is not looked up in the page resources: move an avatar of a page bundle under `assets/` or `static/` and write its path there, or use a URL. |
 
 ## 7 Troubleshooting {#troubleshooting}
 
@@ -2034,7 +2027,7 @@ Add `images: ["card.jpg"]` to the YAML front matter and `[Download the PDF](guid
     share = ["X", "Bluesky"]
   ```
 
-  {{< version 0.4.5 changed >}} The buttons are shown in the order of the list. The `[params.page.share]` table of earlier versions is [deprecated](#deprecated-options).
+  {{< version 0.4.5 changed >}} The buttons are shown in the order of the list. {{< version 0.5.0 deleted >}} The `[params.page.share]` table of earlier versions [no longer works](#deprecated-options).
 
 * Open the image URL and the PDF link in a private window after deployment. Check that each serves the file without a login or an HTML error page.
   If either fails, check filename case and the deployment path. Include the public URL, HTTP status and error message when asking for help.

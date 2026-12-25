@@ -15,11 +15,11 @@
   background-color: rgba(0, 0, 0, .6);
   @include overflow-wrap(break-word);
 
-  h2, p {
+  p {
     margin: 0;
   }
 
-  h2, .lightbox-caption-text {
+  .lightbox-caption-text {
     font-size: 1rem;
     font-weight: bold;
   }

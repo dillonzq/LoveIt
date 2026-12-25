@@ -15,8 +15,8 @@
 
     Returns a list of dict:
     - name: the name to show, as written (it may contain HTML).
-    - link: the link of the byline: the link of the author as written,
-      resolved by the browser, or "".
+    - link: the link of the byline: the link of the author, its term page or
+      the home page (see below), or "".
     - url: the absolute URL of the author, for <link rel="author"> and the
       JSON-LD, or "".
     - avatar: as function/author-avatar.html returns it.
@@ -26,12 +26,6 @@
     baseURL. An author without a link has the term page of the "authors"
     taxonomy, when the site has one with that author; else the site author
     has the home page in the byline, and another author no link.
-
-    Deprecated (until 0.5.0): with one author, authorLink (also from
-    params.page) and authorAvatar of the front matter are the link and the
-    avatar of that author. authorLink resolves against the page. A link that
-    is not the URL of the configured author makes the Person another person
-    of the same name.
 */ -}}
 {{- $page := .Page -}}
 {{- $params := .Params -}}
@@ -46,19 +40,6 @@
 {{- $siteName := printf "%v" ($site.name | default "") -}}
 {{- $base := "" | absURL -}}
 
-{{- /* Deprecated front matter: the site configuration warns in function/config.html (assets/data/deprecations.yml). */ -}}
-{{- $deprecations := resources.Get "data/deprecations.yml" | transform.Unmarshal -}}
-{{- range $label := slice "authorLink" "authorAvatar" -}}
-    {{- if index $page.Params (lower $label) -}}
-        {{- with index (where $deprecations "key" (printf "params.page.%s" $label)) 0 -}}
-            {{- warnidf (printf "loveit-deprecated-front-matter-%s" (lower $label))
-                "LoveIt: %q in the front matter is deprecated since v%v and will be removed in v%v. %v\nLoveIt: 前置参数中的 %q 已于 v%v 弃用, 将在 v%v 移除. %v\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#deprecated-options\n"
-                $label .since .removal .hint.en $label .since .removal .hint.zh
-            -}}
-        {{- end -}}
-    {{- end -}}
-{{- end -}}
-
 {{- /* The values: "authors", or else "author". "authors" of params.page does not replace "author" of the front matter. */ -}}
 {{- $values := slice -}}
 {{- $list := $params.authors -}}
@@ -72,8 +53,7 @@
         {{- end -}}
     {{- end -}}
 {{- end -}}
-{{- $single := not $values -}}
-{{- if $single -}}
+{{- if not $values -}}
     {{- with $params.author -}}
         {{- if reflect.IsSlice . -}}
             {{- warnidf "loveit-author-list"
@@ -134,26 +114,10 @@
             {{- $link = partial "function/rel-url.html" . -}}
             {{- $url = dict "Link" . "Base" $base | partial "function/resolve-url.html" -}}
         {{- end -}}
-        {{- $avatar = dict "Page" $page "Avatar" $config.avatar "Resources" "" | partial "function/author-avatar.html" -}}
+        {{- $avatar = dict "Page" $page "Avatar" $config.avatar | partial "function/author-avatar.html" -}}
         {{- with partialCached "function/author-person.html" (dict "Site" $page.Site "Key" $key) $page.Site.Language.Lang $key -}}
             {{- /* The name as shown: an author without a name of its own is named as the page names it. */ -}}
             {{- $person = merge . (dict "name" $name) -}}
-        {{- end -}}
-    {{- end -}}
-
-    {{- /* Deprecated: authorLink and authorAvatar of one author. */ -}}
-    {{- if $single -}}
-        {{- with $params.authorlink -}}
-            {{- $own := dict "Link" . "Base" $page.Permalink | partial "function/resolve-url.html" -}}
-            {{- /* The same URL keeps the Person of the configured author. */ -}}
-            {{- if ne $own $url -}}
-                {{- $person = "" -}}
-            {{- end -}}
-            {{- $link = printf "%v" . -}}
-            {{- $url = $own -}}
-        {{- end -}}
-        {{- with $page.Params.authoravatar -}}
-            {{- $avatar = dict "Page" $page "Avatar" . "Resources" $page.Resources | partial "function/author-avatar.html" -}}
         {{- end -}}
     {{- end -}}
 
