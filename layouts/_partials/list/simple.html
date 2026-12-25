@@ -1,0 +1,16 @@
+{{- /*
+    The titles of the pages of a pager, each with its description.
+
+    Options:
+    - Pager: the pager.
+*/ -}}
+{{- range .Pager.Pages -}}
+    <article class="simple-item">
+        <a href="{{ .RelPermalink }}" class="simple-item-link">
+            {{- .Title | emojify -}}
+        </a>
+        {{- with .Description -}}
+            <p class="simple-item-description">{{ . }}</p>
+        {{- end -}}
+    </article>
+{{- end -}}

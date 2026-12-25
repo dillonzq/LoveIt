@@ -1,0 +1,20 @@
+{{- /*
+    The summaries of the pages of a pager.
+
+    Options:
+    - Page: the list page.
+    - Pager: the pager.
+*/ -}}
+{{- /* summary.html loads the first featured image of each page eagerly, as it is often the largest element of the first screen. */ -}}
+{{- /* A key for each section, as lists that share a post render at the same time; the home page keeps the key of earlier versions. */ -}}
+{{- $key := cond .Page.IsHome "loveit.summaryEager" (printf "loveit.summaryEager %s" .Page.Path) -}}
+{{- $eager := true -}}
+{{- range .Pager.Pages -}}
+    {{- $params := .Params | merge .Site.Params.page -}}
+    {{- $image := or $params.featuredimagepreview $params.featuredimage (.Resources.GetMatch "featured-image") (.Resources.GetMatch "featured-image-preview") -}}
+    {{- .Store.Set $key (and $eager (ne $image nil)) -}}
+    {{- if $image -}}
+        {{- $eager = false -}}
+    {{- end -}}
+    {{- .Render "summary" -}}
+{{- end -}}

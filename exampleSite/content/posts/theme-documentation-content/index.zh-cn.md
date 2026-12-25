@@ -80,6 +80,35 @@ Markdown 图片, `image` shortcode, 文章特色图片和首页头像都会这�
 其他图片使用浏览器原生的懒加载 (`loading="lazy"`).
 {{< /admonition >}}
 
+### 栏目页 {#section-pages}
+
+{{< version 0.5.0 >}}
+
+`content` 下的每个顶层目录 (例如 `content/docs`) 都是一个栏目, 有自己的页面 `/docs/`, 除非其中有 `index.md`. 更深层的目录需要有 `_index.md` 才是栏目.
+栏目页会先显示 `_index.md` 的正文 (如果有), 再列出栏目中的页面. 列表有多页时, 只有第一页显示正文.
+在 `_index.md` 的前置参数中用 `listStyle` 选择列表样式:
+
+```yaml
+---
+title: "文档"
+listStyle: "simple"
+---
+
+新用户请先看 "安装".
+```
+
+| `listStyle` | 显示内容 | 适合 |
+|:------------|:------|:------|
+| `archive` (默认) | 标题和日期, 按年份分组 | 博客 |
+| `summary` | 与主页相同的特色图片, 摘要和标签 | 新闻, 博客 |
+| `simple` | 标题, 以及页面的 `description` (如果有) | 文档, 项目 |
+| `none` | 只有 `_index.md` 的正文 | 自己排版的页面 |
+
+`archive` 按日期排序, 没有日期的页面排在末尾.
+`summary` 和 `simple` 先列出前置参数中设置了 `weight` 的页面, 数字越小越靠前, 再从新到旧列出其他页面.
+
+如果要修改所有栏目的默认样式, 请在[网站配置](../theme-documentation-basics#site-configuration)中设置 `params.section.listStyle`.
+
 ## 2 前置参数 {#front-matter}
 
 **Hugo** 允许你在内容文件开头添加 `yaml`, `toml` 或者 `json` 格式的前置参数.

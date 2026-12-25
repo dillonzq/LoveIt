@@ -35,7 +35,9 @@
 @import "_page/_archive.css";
 @import "_partial/_archive/_terms.css";
 @import "_partial/_archive/_tags.css";
+@import "_partial/_archive/_simple.css";
 @import "_page/_home.css";
+@import "_partial/_archive/_summary.css";
 @import "_page/_404.css";
 
 @import "_core/_header.css";

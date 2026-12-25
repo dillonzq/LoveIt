@@ -412,6 +412,8 @@ enableEmoji = true
 
   # {{< version 0.2.0 >}} Section page config
   [params.section]
+    # {{< version 0.5.0 >}} how a section page lists its pages ("archive", "summary", "simple" or "none")
+    listStyle = "archive"
     # number of pages listed on each section page
     paginate = 20
     # date format (month and day)
@@ -1543,7 +1545,7 @@ Hugo caches the first call to `.Paginate`. If you override a list layout, pagina
 For a collection named `$pages`, use `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` and read the pager in the `content` block with `.Scratch.Get "loveit.pager"`.
 Here `20` is the page size. Without it, Hugo uses `pagination.pagerSize` and ignores the theme settings above.
 For a custom home page, preserve the `params.home.posts.enable` and `hiddenFromHomePage` checks in `layouts/_partials/function/paginate.html` to keep the same visibility rules.
-The section and term layouts iterate `.PageGroups`, so group your collection by year with `.GroupByDate "2006"` before pagination. If you use an ungrouped collection, iterate `.Pages` in the content block instead.
+The term layout and sections with the `archive` [list style](../theme-documentation-content#section-pages) iterate `.PageGroups`, so group your collection by year with `.GroupByDate "2006"` before pagination. If you use an ungrouped collection, iterate `.Pages` in the content block instead.
 
 If you override `layouts/baseof.html`, keep the `paginate` block, the URL calculation that follows it and the cleanup at both ends of the template.
 

@@ -83,6 +83,35 @@ because they are usually the largest element in the first screen.
 Other images use the browser's native lazy loading (`loading="lazy"`).
 {{< /admonition >}}
 
+### Section Pages {#section-pages}
+
+{{< version 0.5.0 >}}
+
+Each top-level directory in `content`, such as `content/docs`, is a section with its own page, `/docs/`, unless it has an `index.md` file. A directory inside it is a section when it has an `_index.md` file.
+The section page shows the content of its `_index.md` file, if any, and then lists the pages of the section. When the list has several pages, only the first one shows the content.
+`listStyle` in the front matter of `_index.md` chooses how:
+
+```yaml
+---
+title: "Documentation"
+listStyle: "simple"
+---
+
+New here? Start with the installation.
+```
+
+| `listStyle` | Shows | Suits |
+|:------------|:------|:------|
+| `archive` (default) | titles and dates, grouped by year | blogs |
+| `summary` | featured images, summaries and tags, as on the home page | news, blogs |
+| `simple` | titles, each with the `description` of the page, if any | documentation, projects |
+| `none` | only the content of `_index.md` | pages that you lay out yourself |
+
+`archive` sorts pages by date and puts those without a date at the end.
+`summary` and `simple` put pages with a `weight` in their front matter first, the lowest weight at the top, and then the others, the newest first.
+
+To change the default of all sections, set `params.section.listStyle` in the [site configuration](../theme-documentation-basics#site-configuration).
+
 ## 2 Front Matter {#front-matter}
 
 **Hugo** allows you to add front matter in `yaml`, `toml` or `json` to your content files.

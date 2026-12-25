@@ -29,17 +29,7 @@
 
         {{- /* Posts */ -}}
         {{- with or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
-            {{- /* summary.html loads the first featured image of each page eagerly, as it is often the largest element of the first screen. */ -}}
-            {{- $eager := true -}}
-            {{- range .Pages -}}
-                {{- $params := .Params | merge $.Site.Params.page -}}
-                {{- $image := or $params.featuredimagepreview $params.featuredimage (.Resources.GetMatch "featured-image") (.Resources.GetMatch "featured-image-preview") -}}
-                {{- .Store.Set "loveit.summaryEager" (and $eager (ne $image nil)) -}}
-                {{- if $image -}}
-                    {{- $eager = false -}}
-                {{- end -}}
-                {{- .Render "summary" -}}
-            {{- end -}}
+            {{- dict "Page" $ "Pager" . | partial "list/summary.html" -}}
             {{- partial "paginator.html" $ -}}
         {{- end -}}
     </div>

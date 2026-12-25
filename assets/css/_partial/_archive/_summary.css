@@ -1,0 +1,157 @@
+/* The posts of the home page and of the sections with the list style "summary". */
+:is(.home[data-home=posts], .archive) .summary {
+  padding-top: 1rem;
+  padding-bottom: .8rem;
+  color: var(--global-font-color);
+  border-bottom: 1px dashed var(--global-border-color);
+
+  .featured-image-preview {
+    width: 100%;
+    padding: 30% 0 0;
+    position: relative;
+    margin: 0.6rem auto;
+    transition: transform 0.4s ease;
+
+    img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      left: 0;
+      top: 0;
+      object-fit: cover;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        transform: scale(1.01);
+      }
+    }
+  }
+
+  .single-title {
+    font-size: 1.25rem;
+    line-height: 140%;
+    margin: 0.4rem 0;
+  }
+
+  .content {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    margin-top: .3rem;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: break-word;
+    color: var(--global-font-secondary-color);
+
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p {
+      font-size: 1rem;
+      line-height: 1.5;
+      display: inline;
+
+      &::after {
+        content: "\A";
+        white-space: pre;
+      }
+    }
+
+    h2 {
+      font-size: 1.125rem;
+    }
+
+    /* Their libraries load only on the page of the post. */
+    .echarts,
+    .mapbox {
+      display: none;
+    }
+
+    /* Code block toolbars belong on the post page, not inside a 3-line summary. */
+    .code-header,
+    .code-tools {
+      display: none;
+    }
+
+    pre {
+      overflow: hidden;
+    }
+
+    .code-block {
+      margin: .25rem 0;
+
+      /* Without its header, a folded block shows its preview. */
+      &::details-content {
+        content-visibility: visible;
+      }
+
+      /* line-clamp does not constrain nested blocks or scroll containers, so cap previews to 3 lines. */
+      > :not(.code-header, .code-tools) {
+        max-height: calc(3 * 1.25rem + 8px);
+        overflow: hidden;
+      }
+    }
+
+    a, a::before, a::after, .link-like {
+      text-decoration: none;
+      color: var(--secondary-link-color);
+    }
+
+    a:active,
+    a:hover,
+    .link-like:active,
+    .link-like:hover {
+      color: var(--secondary-link-hover-color);
+    }
+
+    /* Underline links so they stand apart from the summary text by more than color. */
+    a:not(.lightbox-link, .header-mark) {
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+
+    b, strong {
+      color: var(--global-font-secondary-color);
+    }
+  }
+
+  .post-footer {
+    margin-top: .4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .875rem;
+
+    a, a::before, a::after, .link-like {
+      text-decoration: none;
+      color: var(--single-link-color);
+    }
+
+    a:active,
+    a:hover,
+    .link-like:active,
+    .link-like:hover {
+      color: var(--single-link-hover-color);
+    }
+
+    .post-tags {
+      padding: 0;
+
+      a, a::before, a::after, .link-like {
+        text-decoration: none;
+        color: var(--global-link-color);
+      }
+
+      a:active,
+      a:hover,
+      .link-like:active,
+      .link-like:hover {
+        color: var(--global-link-hover-color);
+      }
+    }
+  }
+}

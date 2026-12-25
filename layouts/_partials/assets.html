@@ -6,20 +6,23 @@
 
 {{- /* State written while rendering content; see function/id.html. */ -}}
 {{- /* The "this" keys are still read for site overrides of the shortcodes. */ -}}
-{{- $contentAssets := .Store.Get "contentAssets" | default dict -}}
-{{- with .Store.Get "contentData" -}}
+{{- /* Left out where section.html does not show the content: its scripts may need elements of it. */ -}}
+{{- $store := cond (.Scratch.Get "loveit.contentHidden" | default false) newScratch .Store -}}
+{{- .Scratch.Delete "loveit.contentHidden" -}}
+{{- $contentAssets := $store.Get "contentAssets" | default dict -}}
+{{- with $store.Get "contentData" -}}
     {{- $config = dict "data" . | merge $config -}}
 {{- end -}}
-{{- $typeitMap := merge (.Store.Get "contentTypeit" | default dict) ($this.typeitMap | default dict) -}}
+{{- $typeitMap := merge ($store.Get "contentTypeit" | default dict) ($this.typeitMap | default dict) -}}
 {{- $styleArr := slice -}}
-{{- range .Store.Get "contentStyle" | default dict -}}
+{{- range $store.Get "contentStyle" | default dict -}}
     {{- $styleArr = $styleArr | append . -}}
 {{- end -}}
 {{- with $this.styleArr -}}
     {{- $styleArr = $styleArr | append . -}}
 {{- end -}}
 {{- $scriptArr := slice -}}
-{{- range .Store.Get "contentScript" | default dict -}}
+{{- range $store.Get "contentScript" | default dict -}}
     {{- $scriptArr = $scriptArr | append . -}}
 {{- end -}}
 {{- with $this.scriptArr -}}
@@ -135,7 +138,7 @@
         {{- $delimiters = $delimiters | append (dict "left" $math.inlineLeftDelimiter "right" $math.inlineRightDelimiter "display" false) -}}
     {{- end -}}
     {{- $config = dict "strict" false "delimiters" $delimiters | dict "math" | merge $config -}}
-{{- else if .Store.Get "hasMath" -}}
+{{- else if $store.Get "hasMath" -}}
     {{- $source := $cdn.katexCSS | default "lib/katex/katex.min.css" -}}
     {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
     {{- if not $cdn.katexCSS -}}
