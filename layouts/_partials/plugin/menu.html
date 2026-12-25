@@ -14,7 +14,8 @@
                 {{- if $menu.URL -}}
                     <summary class="link-like" aria-label="{{ .Name | default .Title | default .Identifier | plainify | htmlUnescape }}"></summary>
                 {{- else -}}
-                    <summary class="link-like{{ if $menu.Active }} active{{ end }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ partial "inline/menu-label.html" (dict "Entry" . "Mobile" $mobile) }}</summary>
+                    {{- /* An icon alone needs a name for screen readers. */ -}}
+                    <summary class="link-like{{ if $menu.Active }} active{{ end }}"{{ with .Title | default (cond (eq .Name "") .Identifier "") }} title="{{ . }}"{{ end }}>{{ partial "inline/menu-label.html" (dict "Entry" . "Mobile" $mobile) }}</summary>
                 {{- end -}}
                 <div class="sub-menu">
                     {{- range $child := $menu.Children -}}
