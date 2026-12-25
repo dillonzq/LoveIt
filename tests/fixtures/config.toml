@@ -24,11 +24,10 @@ enable = true
 block = [["\\[", "\\]"], ["$$", "$$"]]
 inline = [["\\(", "\\)"]]
 
-# Right-to-left fixture. Hugo < 0.158 ignores `direction`; the theme then infers RTL from the language code.
+# Right-to-left fixture. Without `direction`, the theme infers RTL from the language code.
 [languages.ar]
 weight = 3
 title = "LoveIt RTL"
-direction = "rtl"
 
 # Site code options opposite to the defaults, for the code block toggle tests.
 [languages.ar.params.page.code]

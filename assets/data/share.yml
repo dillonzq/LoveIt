@@ -6,7 +6,7 @@
 # Icon:    see layouts/_partials/function/icon.html.
 # Url:     the share page of the service.
 # Query:   its query parameters, with the names of their values in layouts/_partials/plugin/share.html.
-#          An empty name adds the value alone. Quote "n" and "y", which older Hugo versions read as booleans.
+#          An empty name adds the value alone.
 
 # X
 - Key: x

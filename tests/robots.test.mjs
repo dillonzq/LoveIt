@@ -225,8 +225,8 @@ for (const environment of ['development', 'staging']) {
     // Alias redirects, including the one to the default language.
     assert.equal(refresh(read('index.html')), 'https://example.org/en/');
     assert.deepEqual(robots(read('index.html')), ['noindex, nofollow']);
-    assert.equal(refresh(read('en/old-visible/index.html') ?? read('old-visible/index.html')), 'https://example.org/en/posts/visible/');
-    assert.deepEqual(robots(read('en/old-visible/index.html') ?? read('old-visible/index.html')), ['noindex, nofollow']);
+    assert.equal(refresh(read('en/old-visible/index.html')), 'https://example.org/en/posts/visible/');
+    assert.deepEqual(robots(read('en/old-visible/index.html')), ['noindex, nofollow']);
     // Crawlers may crawl the pages to read the tags; the sitemap is not linked.
     assert.equal(read('robots.txt'), 'User-agent: *\nDisallow:\n');
   });

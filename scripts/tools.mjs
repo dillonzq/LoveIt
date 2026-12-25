@@ -134,7 +134,7 @@ export async function getHugo() {
   const reference = requested === 'minimum'
     ? readFileSync(path.join(root, 'hugo.toml'), 'utf8').match(/\bmin\s*=\s*"([\d.]+)"/)[1]
     : (!requested || requested === 'locked' ? readFileSync(path.join(root, '.hvm'), 'utf8').trim() : requested);
-  let spec = reference.includes('/') ? reference : `${reference}/extended`;
+  let spec = reference.includes('/') ? reference : `${reference}/standard`;
   if (/^\d/.test(spec)) spec = `v${spec}`;
   if (!/^(?:v?\d+\.\d+\.\d+|latest)\/(?:standard|extended|extended\/deploy)$/.test(spec)) {
     throw new Error(`Invalid Hugo version/edition: ${spec}`);

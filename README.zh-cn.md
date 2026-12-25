@@ -47,7 +47,7 @@ hugo mod init github.com/username/my_website
 hugo mod get github.com/dillonzq/LoveIt
 ```
 
-在 `hugo.toml` 顶层设置 `theme = "github.com/dillonzq/LoveIt"` 和 `defaultContentLanguage = "zh-cn"`，并将 `locale`改为 `"zh-CN"`。然后创建第一篇文章并预览：
+在 `hugo.toml` 顶层设置 `theme = "github.com/dillonzq/LoveIt"` 和 `defaultContentLanguage = "zh-cn"`，并将 `locale` 改为 `"zh-CN"`。然后创建第一篇文章并预览：
 
 ```bash
 hugo new posts/hello.md
