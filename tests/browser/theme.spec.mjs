@@ -662,7 +662,7 @@ test('search: focus after closing follows the visible controls and stays on an o
   await menuToggle.click();
   await page.locator('#search-toggle-mobile').click();
   await input.fill('section');
-  await expect(page.getByRole('option')).toHaveCount(1);
+  await expect(page.locator('#search-results').getByRole('option')).toHaveCount(1);
   await input.press('Enter');
   await expect(page).toHaveURL(/\/guide\/#final-section$/);
   await expect(page.locator('#search-dialog')).toBeHidden();
@@ -929,6 +929,122 @@ test('icon prose does not load webfonts and local SVGs retain their fills', asyn
   const icon = page.getByRole('img', { name: 'Custom SVG' });
   await expect(icon.locator('path').first()).toHaveCSS('fill', 'rgb(255, 0, 0)');
   await expect(icon.locator('path').last()).toHaveCSS('fill', 'none');
+});
+
+test('desktop: submenus unfold beside or on their parent and fold again', async ({ page }) => {
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.body.setAttribute('data-header-desktop', 'auto')));
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto('/fuse/blog/zh-cn/guide/');
+  const header = page.locator('#header-desktop');
+  const parents = header.locator('.menu-parent');
+  const [posts, more] = [parents.nth(0), parents.nth(1)];
+  await expect(posts.locator('.menu-link')).toHaveClass(/active/);
+
+  await posts.locator('summary').click();
+  await expect(posts.locator('.sub-menu')).toBeVisible();
+  // The parents fill the height of the header, and the submenu starts below it.
+  const { height } = await header.boundingBox();
+  for (const part of [posts.locator('.menu-link'), posts.locator('summary'), more.locator('summary'), page.locator('#search-toggle-desktop')]) {
+    const box = await part.boundingBox();
+    expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(2);
+  }
+  expect((await posts.locator('.sub-menu').boundingBox()).y).toBeGreaterThan(height);
+  // The submenu is not cut off, in either direction.
+  for (const dir of ['ltr', 'rtl']) {
+    await page.evaluate(dir => { document.documentElement.dir = dir; }, dir);
+    for (const link of await posts.locator('.sub-menu-item').all()) {
+      await expect.poll(() => link.evaluate(element => {
+        const { left, right, top, height } = element.getBoundingClientRect();
+        return [left + 1, right - 1].every(x => document.elementFromPoint(x, top + height / 2) === element);
+      })).toBe(true);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
+  const { violations } = await new AxeBuilder({ page }).include('#header-desktop').analyze();
+  expect(violations).toEqual([]);
+
+  // The name of a parent without a link unfolds it, and the other one folds.
+  await more.getByText('更多').click();
+  await expect(more.locator('.sub-menu')).toBeVisible();
+  await expect(posts.locator('.sub-menu')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(more.locator('.sub-menu')).toBeHidden();
+  await expect(more.locator('summary')).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(more.locator('.sub-menu-item').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(more.locator('.sub-menu')).toBeHidden();
+
+  await more.locator('summary').click();
+  await page.mouse.click(400, 500);
+  await expect(more.locator('.sub-menu')).toBeHidden();
+  await more.locator('summary').click();
+  await page.keyboard.press('/');
+  await expect(page.locator('#search-input')).toBeFocused();
+  await expect(more.locator('.sub-menu')).toBeHidden();
+  // The open search bar takes its room from the links, not from the title, and only if they do not fit.
+  await page.setViewportSize({ width: 700, height: 600 });
+  await expect(posts).toBeHidden();
+  const cut = () => header.locator('.header-title').evaluate(title => title.scrollWidth - title.clientWidth);
+  await expect.poll(cut).toBe(0);
+  await page.setViewportSize({ width: 1200, height: 600 });
+  await expect(posts).toBeVisible();
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.keyboard.press('Escape');
+  await expect(posts).toBeVisible();
+
+  // An auto-hiding header takes its submenu along.
+  await page.evaluate(() => { document.body.style.minHeight = '3000px'; });
+  await more.locator('summary').click();
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
+  await expect(header).toHaveClass(/is-hidden/);
+  await expect(more.locator('.sub-menu')).toBeHidden();
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await posts.locator('.menu-link').click();
+  await expect(page).toHaveURL(/\/zh-cn\/posts\/$/);
+});
+
+test('mobile: submenus fold in place, with the one around the page open', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 300 });
+  await page.goto('/fuse/blog/zh-cn/guide/');
+  await page.locator('#menu-toggle-mobile').click();
+  const menu = page.locator('#menu-mobile');
+  const parents = menu.locator('.menu-parent');
+  const [posts, more] = [parents.nth(0), parents.nth(1)];
+  await expect(posts.locator('.sub-menu')).toBeVisible();
+  await expect(more.locator('.sub-menu')).toBeHidden();
+  await more.locator('summary').click();
+  await expect(more.locator('.sub-menu')).toBeVisible();
+  await expect(posts.locator('.sub-menu')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include('#menu-mobile').analyze();
+  expect(violations).toEqual([]);
+
+  // An entry with only an icon shows its title here, but not in the desktop header.
+  await expect(menu.locator('> a.menu-item')).toHaveText('RSS');
+  await expect(page.locator('#header-desktop a.menu-item')).toHaveText('');
+
+  // The theme and language buttons stay in the header, whose title gives way on a small phone.
+  await page.setViewportSize({ width: 320, height: 300 });
+  await page.locator('#header-mobile .header-title a').evaluate(element => { element.textContent = 'A title that is much too long for a phone'; });
+  const boxes = [];
+  for (const selector of ['.header-title', '.theme-switch', '.language', '.menu-toggle']) boxes.push(await page.locator('#header-mobile ' + selector).boundingBox());
+  for (let i = 1; i < boxes.length; i++) expect(boxes[i].x).toBeGreaterThanOrEqual(boxes[i - 1].x + boxes[i - 1].width);
+  expect(boxes.at(-1).x + boxes.at(-1).width).toBeLessThanOrEqual(320);
+
+  // The menu scrolls to entries below the screen.
+  const last = menu.locator('> a.menu-item');
+  await expect(last).not.toBeInViewport();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 0.9 });
+
+  await posts.locator('summary').click();
+  await expect(posts.locator('.sub-menu')).toBeHidden();
+  await posts.locator('.menu-link').click();
+  await expect(page).toHaveURL(/\/zh-cn\/posts\/$/);
 });
 
 for (const { language, dir } of [{ language: '', dir: 'ltr' }, { language: 'ar/', dir: 'rtl' }]) {

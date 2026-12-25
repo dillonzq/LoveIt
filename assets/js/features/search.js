@@ -200,6 +200,17 @@ export default function initSearch(theme) {
         if (!followFrame) frame();
     };
     // The header grows the desktop slot or slides the mobile search row up (see _header.css).
+    // Whether the links of the desktop menu fit beside the title and the open bar, which takes
+    // 26rem with the margins. If not, they fade out (_header.css).
+    const isCrowded = () => {
+        const $wrapper = $headerDesktop.querySelector('.header-wrapper');
+        const { fontSize } = getComputedStyle(document.documentElement);
+        const { paddingLeft, paddingRight } = getComputedStyle($wrapper);
+        const width = $wrapper.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        const title = $headerDesktop.querySelector('.header-title a').getBoundingClientRect().width;
+        const menu = $headerDesktop.querySelector('.menu-inner').offsetWidth - $anchorDesktop.offsetWidth;
+        return title + menu + 26 * parseFloat(fontSize) > width;
+    };
     const setHeaderOpen = isOpen => {
         const $header = isMobile() ? $headerMobile : $headerDesktop;
         if (!isOpen) {
@@ -207,6 +218,7 @@ export default function initSearch(theme) {
             theme.setMenuMobileOpen(false);
             void $header.offsetHeight;
         }
+        if (isOpen && $header === $headerDesktop) $headerDesktop.classList.toggle('is-crowded', isCrowded());
         $headerDesktop.classList.toggle('open', isOpen && $header === $headerDesktop);
         $headerMobile.classList.toggle('open', isOpen && $header === $headerMobile);
         if (isOpen) $header.classList.remove('is-hidden');

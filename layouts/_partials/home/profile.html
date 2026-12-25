@@ -11,13 +11,18 @@
         {{- $alt := $profile.title | plainify | htmlUnescape | strings.TrimSpace | default .Site.Title -}}
         {{- $image := dict "Src" $avatar "Alt" $alt "Resources" .Resources "Eager" true "Sizes" $sizes "Widths" $widths -}}
         <div class="home-avatar">
-            {{- $menus := $.Site.Menus.main | default slice -}}
-            {{- with index $menus 0 -}}
-                {{- $url := .URL | relLangURL -}}
-                {{- with .Page -}}
-                    {{- $url = .RelPermalink -}}
+            {{- /* The first link of the menu: a parent can have none of its own. */ -}}
+            {{- $menu := dict -}}
+            {{- range first 1 ($.Site.Menus.main | default slice) -}}
+                {{- $menu = partial "function/menu-entry.html" (dict "Page" $ "Entry" .) -}}
+            {{- end -}}
+            {{- range seq 2 -}}
+                {{- if and (not $menu.URL) $menu.Children -}}
+                    {{- $menu = index $menu.Children 0 -}}
                 {{- end -}}
-                <a href="{{ $url }}"{{ with .Title | default .Name }} title="{{ . }}"{{ end }}{{ if (urls.Parse $url).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
+            {{- end -}}
+            {{- with $menu.URL -}}
+                <a href="{{ . }}"{{ with $menu.Entry.Title | default $menu.Entry.Name }} title="{{ . }}"{{ end }}{{ if (urls.Parse .).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
                     {{- partial "plugin/img.html" $image -}}
                 </a>
             {{- else -}}

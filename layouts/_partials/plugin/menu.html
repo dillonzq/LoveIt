@@ -1,0 +1,63 @@
+{{- /* The entries of the main menu, for the desktop or, with Mobile, the mobile header. */ -}}
+{{- $page := .Page -}}
+{{- $mobile := .Mobile | default false -}}
+{{- range $page.Site.Menus.main -}}
+    {{- $menu := partial "function/menu-entry.html" (dict "Page" $page "Entry" .) -}}
+    {{- if $menu.Children -}}
+        <div class="menu-item menu-parent">
+            {{- /* The arrow beside a link unfolds its entries; without a link, the name does. */ -}}
+            {{- if $menu.URL -}}
+                {{- partial "inline/menu-link.html" (dict "Menu" $menu "Mobile" $mobile "Class" "menu-link") -}}
+            {{- end -}}
+            {{- /* The mobile menu starts with the entries around the page unfolded. */ -}}
+            <details{{ if and $mobile $menu.Active }} open{{ end }}>
+                {{- if $menu.URL -}}
+                    <summary class="link-like" aria-label="{{ .Name | default .Title | plainify | htmlUnescape }}"></summary>
+                {{- else -}}
+                    <summary class="link-like{{ if $menu.Active }} active{{ end }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ partial "inline/menu-label.html" (dict "Entry" . "Mobile" $mobile) }}</summary>
+                {{- end -}}
+                <div class="sub-menu">
+                    {{- range $child := $menu.Children -}}
+                        {{- partial "inline/menu-link.html" (dict "Menu" . "Mobile" $mobile "Class" "sub-menu-item") -}}
+                        {{- /* The third level is a group below its parent, always unfolded. */ -}}
+                        {{- with .Children -}}
+                            <div class="sub-menu-group" role="group" aria-label="{{ $child.Entry.Name | default $child.Entry.Title | plainify | htmlUnescape }}">
+                                {{- range . -}}
+                                    {{- partial "inline/menu-link.html" (dict "Menu" . "Mobile" $mobile "Class" "sub-menu-item") -}}
+                                {{- end -}}
+                            </div>
+                        {{- end -}}
+                    {{- end -}}
+                </div>
+            </details>
+        </div>
+    {{- else -}}
+        {{- partial "inline/menu-link.html" (dict "Menu" $menu "Mobile" $mobile "Class" "menu-item") -}}
+    {{- end -}}
+{{- end -}}
+
+{{- define "_partials/inline/menu-link.html" -}}
+    {{- $label := partial "inline/menu-label.html" (dict "Entry" .Menu.Entry "Mobile" .Mobile) -}}
+    {{- $class := .Class -}}
+    {{- with .Menu -}}
+        {{- if .URL -}}
+            <a class="{{ $class }}{{ if .Active }} active{{ end }}" href="{{ .URL }}"{{ with .Entry.Title }} title="{{ . }}"{{ end }}{{ if (urls.Parse .URL).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>{{ $label }}</a>
+        {{- else -}}
+            <span class="{{ $class }}{{ if .Active }} active{{ end }}">{{ $label }}</span>
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- define "_partials/inline/menu-label.html" -}}
+    {{- $space := cond .Mobile "" " " -}}
+    {{- $name := .Entry.Name -}}
+    {{- /* An icon alone in a row of the mobile menu says little: its title goes beside it. */ -}}
+    {{- if and .Mobile (not $name) -}}
+        {{- with .Entry.Title -}}
+            {{- $name = printf " %s " . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with .Entry -}}
+        {{- partialCached "function/icons.html" (string .Pre) (string .Pre) | safeHTML }}{{ $space }}{{ $name }}{{ $space }}{{ partialCached "function/icons.html" (string .Post) (string .Post) | safeHTML -}}
+    {{- end -}}
+{{- end -}}

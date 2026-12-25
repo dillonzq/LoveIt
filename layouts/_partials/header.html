@@ -32,15 +32,7 @@
         </div>
         <div class="menu">
             <div class="menu-inner">
-                {{- range .Site.Menus.main -}}
-                    {{- $url := .URL | relLangURL -}}
-                    {{- with .Page -}}
-                        {{- $url = .RelPermalink -}}
-                    {{- end -}}
-                    <a class="menu-item{{ if $.IsMenuCurrent `main` . | or ($.HasMenuCurrent `main` .) | or (eq $.RelPermalink $url) }} active{{ end }}" href="{{ $url }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if (urls.Parse $url).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
-                        {{- partialCached "function/icons.html" (string .Pre) (string .Pre) | safeHTML }} {{ .Name }} {{ partialCached "function/icons.html" (string .Post) (string .Post) | safeHTML -}}
-                    </a>
-                {{- end -}}
+                {{- partial "plugin/menu.html" (dict "Page" .) -}}
                 {{- if .Site.Menus.main -}}
                     <span class="menu-item delimiter"></span>
                 {{- end -}}
@@ -111,7 +103,33 @@
                     {{- end -}}
                 </a>
             </div>
-            <button type="button" class="menu-toggle" id="menu-toggle-mobile" title="{{ T "menu" }}" aria-label="{{ T "menu" }}" aria-controls="menu-mobile" aria-expanded="false">
+            <div class="header-tools">
+                {{- partial "plugin/theme-switch.html" . -}}
+                {{- if hugo.IsMultilingual -}}
+                    <span class="menu-item language link-like" title="{{ T "selectLanguage" }}">
+                        {{ dict "Class" "fa fa-globe" | partial "plugin/icon.html" }}
+                        <select class="language-select" id="language-select-mobile" aria-label="{{ T "selectLanguage" }}" onchange="location = this.value;">
+                            {{- if eq .Kind "404" -}}
+                                {{- /* https://github.com/dillonzq/LoveIt/issues/378 */ -}}
+                                {{- range hugo.Sites -}}
+                                    {{- $link := printf "%v/404.html" .LanguagePrefix -}}
+                                    <option value="{{ $link }}"{{ if eq . $.Site }} selected{{ end }}>
+                                        {{- (partialCached "function/language.html" . .Language.Lang).label -}}
+                                    </option>
+                                {{- end -}}
+                            {{- else -}}
+                                {{- range .AllTranslations -}}
+                                    <option value="{{ .RelPermalink }}"{{ if eq .Lang $.Lang }} selected{{ end }}>
+                                        {{- (partialCached "function/language.html" . .Language.Lang).label -}}
+                                    </option>
+                                {{- end -}}
+                            {{- end -}}
+                        </select>
+                    </span>
+                {{- end -}}
+            </div>
+            {{- /* Without search and entries, the menu is empty. */ -}}
+            <button type="button" class="menu-toggle" id="menu-toggle-mobile" title="{{ T "menu" }}" aria-label="{{ T "menu" }}" aria-controls="menu-mobile" aria-expanded="false"{{ if not (or .Site.Params.search.enable .Site.Menus.main) }} hidden{{ end }}>
                 <span></span><span></span><span></span>
             </button>
         </div>
@@ -125,39 +143,7 @@
                     </button>
                 </div>
             {{- end -}}
-            {{- $currentPage := . -}}
-            {{- range .Site.Menus.main -}}
-                {{- $url := .URL | relLangURL -}}
-                {{- with .Page -}}
-                    {{- $url = .RelPermalink -}}
-                {{- end -}}
-                <a class="menu-item" href="{{ $url }}" title="{{ .Title }}"{{ if (urls.Parse $url).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
-                    {{- partialCached "function/icons.html" (string .Pre) (string .Pre) | safeHTML }}{{ .Name }}{{ partialCached "function/icons.html" (string .Post) (string .Post) | safeHTML -}}
-                </a>
-            {{- end -}}
-            {{- partial "plugin/theme-switch.html" . -}}
-            {{- if hugo.IsMultilingual -}}
-                <span class="menu-item language link-like" title="{{ T "selectLanguage" }}">
-                    {{ dict "Class" "fa fa-globe" | partial "plugin/icon.html" }}
-                    <select class="language-select" id="language-select-mobile" aria-label="{{ T "selectLanguage" }}" onchange="location = this.value;">
-                        {{- if eq .Kind "404" -}}
-                            {{- /* https://github.com/dillonzq/LoveIt/issues/378 */ -}}
-                            {{- range hugo.Sites -}}
-                                {{- $link := printf "%v/404.html" .LanguagePrefix -}}
-                                <option value="{{ $link }}"{{ if eq . $.Site }} selected{{ end }}>
-                                    {{- (partialCached "function/language.html" . .Language.Lang).label -}}
-                                </option>
-                            {{- end -}}
-                        {{- else -}}
-                            {{- range .AllTranslations -}}
-                                <option value="{{ .RelPermalink }}"{{ if eq .Lang $.Lang }} selected{{ end }}>
-                                    {{- (partialCached "function/language.html" . .Language.Lang).label -}}
-                                </option>
-                            {{- end -}}
-                        {{- end -}}
-                    </select>
-                </span>
-            {{- end -}}
+            {{- partial "plugin/menu.html" (dict "Page" . "Mobile" true) -}}
         </div>
     </div>
 </header>

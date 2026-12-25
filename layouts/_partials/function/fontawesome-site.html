@@ -9,7 +9,13 @@
     {{- end -}}
 {{- end -}}
 {{- range .Menus.main -}}
-    {{- $html = $html | append (partialCached "function/icons.html" (string .Pre) (string .Pre)) (partialCached "function/icons.html" (string .Post) (string .Post)) -}}
+    {{- $entries := slice . | append .Children -}}
+    {{- range .Children -}}
+        {{- $entries = $entries | append .Children -}}
+    {{- end -}}
+    {{- range $entries -}}
+        {{- $html = $html | append (partialCached "function/icons.html" (string .Pre) (string .Pre)) (partialCached "function/icons.html" (string .Post) (string .Post)) -}}
+    {{- end -}}
 {{- end -}}
 {{- with .Params.footer -}}
     {{- if ne .enable false -}}

@@ -37,3 +37,51 @@ wrap = true
 # A remote thumbnail exercises the string branch of the home JSON-LD image helper.
 [languages.ar.params.seo]
 thumbnailUrl = "https://cdn.example.com/thumbnail.png"
+
+# Submenus: a parent with a link and one without, and a third level.
+[[languages.zh-cn.menu.main]]
+weight = 1
+identifier = "posts"
+name = "文章"
+pageRef = "/posts"
+[[languages.zh-cn.menu.main]]
+weight = 1
+parent = "posts"
+name = "指南"
+pageRef = "/posts/guide"
+[[languages.zh-cn.menu.main]]
+weight = 2
+parent = "posts"
+name = "标签"
+url = "/tags/"
+[[languages.zh-cn.menu.main]]
+weight = 3
+parent = "posts"
+identifier = "series"
+name = "系列"
+[[languages.zh-cn.menu.main]]
+parent = "series"
+name = "第三级"
+url = "/tags/"
+[[languages.zh-cn.menu.main]]
+weight = 2
+identifier = "more"
+name = "更多"
+[[languages.zh-cn.menu.main]]
+weight = 1
+parent = "more"
+name = "分类"
+url = "/categories/"
+[[languages.zh-cn.menu.main]]
+weight = 2
+parent = "more"
+identifier = "github"
+pre = "<i class='fab fa-github'></i>"
+title = "GitHub"
+url = "https://github.com/dillonzq/LoveIt"
+[[languages.zh-cn.menu.main]]
+weight = 3
+identifier = "rss"
+pre = "<i class='fas fa-rss'></i>"
+title = "RSS"
+url = "/index.xml"
