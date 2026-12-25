@@ -11,18 +11,10 @@
     {{- /* The browser applies the Exif orientation to the original; Hugo does not when it resizes. */ -}}
     {{- /* Unreadable metadata counts as no orientation. */ -}}
     {{- $orientation := 1 -}}
-    {{- if ge hugo.Version "0.155.0" -}}
-        {{- if in (slice "jpeg" "png" "webp" "tiff") $type -}}
-            {{- with try .Meta -}}
-                {{- with .Value -}}
-                    {{- $orientation = .Orientation | default 1 -}}
-                {{- end -}}
-            {{- end -}}
-        {{- end -}}
-    {{- else if in (slice "jpeg" "tiff") $type -}}
-        {{- with try .Exif -}}
+    {{- if in (slice "jpeg" "png" "webp" "tiff") $type -}}
+        {{- with try .Meta -}}
             {{- with .Value -}}
-                {{- $orientation = index .Tags "Orientation" | default 1 -}}
+                {{- $orientation = .Orientation | default 1 -}}
             {{- end -}}
         {{- end -}}
     {{- end -}}

@@ -10,7 +10,7 @@
 一个简洁、优雅且高效的 [Hugo](https://gohugo.io/) 主题
 
 [![Release](https://img.shields.io/github/v/release/dillonzq/LoveIt?style=flat&logo=github&logoColor=white&labelColor=334155&label=Release&color=2563eb)](https://github.com/dillonzq/LoveIt/releases)
-[![Hugo](https://img.shields.io/badge/Hugo-0.146.0%2B-db2777?style=flat&logo=hugo&logoColor=white&labelColor=334155)](https://gohugo.io/)
+[![Hugo](https://img.shields.io/badge/Hugo-0.163.0%2B-db2777?style=flat&logo=hugo&logoColor=white&labelColor=334155)](https://gohugo.io/)
 [![License](https://img.shields.io/github/license/dillonzq/LoveIt?style=flat&logo=opensourceinitiative&logoColor=white&labelColor=334155&label=License&color=7c3aed)](https://github.com/dillonzq/LoveIt/blob/master/LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/dillonzq/LoveIt/ci.yml?style=flat&logo=githubactions&logoColor=white&labelColor=334155&label=CI&branch=master&event=push)](https://github.com/dillonzq/LoveIt/actions/workflows/ci.yml)
 [![Nightly](https://img.shields.io/github/actions/workflow/status/dillonzq/LoveIt/nightly.yml?style=flat&logo=githubactions&logoColor=white&labelColor=334155&label=Nightly&branch=master&event=schedule)](https://github.com/dillonzq/LoveIt/actions/workflows/nightly.yml)
@@ -38,7 +38,7 @@
 
 ## 快速开始
 
-安装 [Hugo](https://gohugo.io/installation/) 0.146.0 或更新版本，然后创建网站，并以 [Hugo 模块](https://gohugo.io/hugo-modules/)方式安装 LoveIt：
+安装 [Hugo](https://gohugo.io/installation/) 0.163.0 或更新版本，然后创建网站，并以 [Hugo 模块](https://gohugo.io/hugo-modules/)方式安装 LoveIt：
 
 ```bash
 hugo new site my_website
@@ -47,7 +47,7 @@ hugo mod init github.com/username/my_website
 hugo mod get github.com/dillonzq/LoveIt
 ```
 
-在 `hugo.toml` 顶层设置 `theme = "github.com/dillonzq/LoveIt"` 和 `defaultContentLanguage = "zh-cn"`，并将 `locale`（Hugo 0.158.0 之前为 `languageCode`）改为 `"zh-CN"`。然后创建第一篇文章并预览：
+在 `hugo.toml` 顶层设置 `theme = "github.com/dillonzq/LoveIt"` 和 `defaultContentLanguage = "zh-cn"`，并将 `locale`改为 `"zh-CN"`。然后创建第一篇文章并预览：
 
 ```bash
 hugo new posts/hello.md
@@ -161,7 +161,7 @@ npm run dev
 
 | LoveIt 分支或版本 | 支持的 Hugo 版本  |
 |:------------------|:-----------------:|
-| master(不稳定)    |    >= 0.146.0     |
+| master(不稳定)    |    >= 0.163.0     |
 | **0.4.X(推荐)**   |    >= 0.146.0     |
 | 0.3.X(过时)       | 0.128.0 - 0.145.0 |
 | 0.2.X(过时)       | 0.68.0 - 0.127.0  |

@@ -6,10 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
-const { binary, version } = await getHugo();
-const [major, minor, patch] = version.match(/v(\d+)\.(\d+)\.(\d+)/).slice(1).map(Number);
-// Since Hugo 0.154.4, an alias knows the canonical output format of its page.
-const canonicalAliases = major > 0 || minor > 154 || (minor === 154 && patch >= 4);
+const { binary } = await getHugo();
 const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-robots-'));
 test.after(() => rmSync(temporary, { recursive: true, force: true }));
 
@@ -64,17 +61,16 @@ const hreflangs = html => [...html.split('</head>')[0].matchAll(/<link rel="alte
   .map(([, lang, href]) => [lang, href]).sort();
 
 test('each translated HTML page links itself, its translations and the default language', () => {
-  const locale = major > 0 || minor >= 158 ? 'locale' : 'languageCode';
   const read = site('hreflang', 'production', {
     baseURL: 'https://example.org/blog/',
     config: 'defaultContentLanguageInSubdir = true',
     // The default language is not the first in weight order.
     languages: `[languages.en]
 weight = 2
-${locale} = "en-GB"
+locale = "en-GB"
 [languages.zh-cn]
 weight = 1
-${locale} = "zh-CN"
+locale = "zh-CN"
 [languages.fr]
 weight = 3`,
     files: {
@@ -216,8 +212,7 @@ test('an alias of another output format links the canonical URL as Hugo does', (
   });
   const alias = read('amp/old-visible/index.html');
   assert.equal(refresh(alias), 'https://example.org/amp/posts/visible/');
-  const canonical = canonicalAliases ? 'https://example.org/posts/visible/' : 'https://example.org/amp/posts/visible/';
-  assert.match(alias, new RegExp(`<link rel="?canonical"? href="?${canonical.replaceAll('.', '\\.')}"?>`));
+  assert.match(alias, /<link rel="?canonical"? href="?https:\/\/example\.org\/posts\/visible\/"?>/);
 });
 
 

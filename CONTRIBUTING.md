@@ -75,7 +75,7 @@ site. Use it to try your change.
 ### Compatibility
 
 - The theme supports every Hugo version from `module.hugoVersion.min` in
-  `hugo.toml` (currently 0.146.0) to the latest release. Test template changes
+  `hugo.toml` (currently 0.163.0) to the latest release. Test template changes
   with `LOVEIT_HUGO_VERSION=minimum npm run build` as well as the locked
   version.
 - Configuration options and template paths are part of the public API. Before

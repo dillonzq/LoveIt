@@ -76,10 +76,7 @@ function build(site, config, top = '') {
 }
 
 test('author avatar in the byline and the structured data', async () => {
-  const { binary, version } = await getHugo();
-  const [, minor] = version.match(/v0\.(\d+)\./);
-  // plugin/img.html keeps PNG files as they are before Hugo 0.155.0.
-  const resizesPng = Number(minor) >= 155;
+  const { binary } = await getHugo();
   const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-avatar-'));
   try {
     for (const [variant, config] of Object.entries(variants)) {
@@ -116,9 +113,9 @@ test('author avatar in the byline and the structured data', async () => {
         }
         // An image under assets/ is published below the base path, with resized copies.
         const img = avatar(html);
-        // The src is the widest copy (60w); without copies, the original.
-        assert.equal(attribute(img, 'src'), resizesPng ? attribute(img, 'srcset').split(', ').at(-1).split(' ')[0] : '/blog/images/avatar.png', label(name));
-        if (resizesPng) assert.match(attribute(img, 'srcset'), /^\/blog\/images\/avatar_[^ ]+\.webp 20w, .+ 40w, .+ 60w$/, label(name));
+        // The src is the widest copy (60w).
+        assert.equal(attribute(img, 'src'), attribute(img, 'srcset').split(', ').at(-1).split(' ')[0], label(name));
+        assert.match(attribute(img, 'srcset'), /^\/blog\/images\/avatar_[^ ]+\.webp 20w, .+ 40w, .+ 60w$/, label(name));
         assert.equal(attribute(img, 'alt'), '', label(name));
         assert.equal(attribute(img, 'width'), '20', label(name));
         assert.equal(attribute(img, 'height'), '20', label(name));

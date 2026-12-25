@@ -28,7 +28,7 @@ Install the **LoveIt** theme, configure and customize your site, and upgrade the
 
 ## 1 Requirements
 
-Install [:(far fa-file-archive): Hugo](https://gohugo.io/installation/) **0.146.0 or later**.
+Install [:(far fa-file-archive): Hugo](https://gohugo.io/installation/) **0.163.0 or later**.
 
 [Hugo Modules](#hugo-module), the recommended way to install the theme, use [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads). The [release .zip file](#release-zip) needs neither.
 
@@ -135,7 +135,7 @@ to one this theme supports: older Hugo versions report the same `found no layout
 
 | LoveIt branch or version | Supported Hugo versions |
 |:-------------------------|:-----------------------:|
-| master(Unstable)         |        ≥ 0.146.0        |
+| master(Unstable)         |        ≥ 0.163.0        |
 | **0.4.X(Recommended)**   |        ≥ 0.146.0        |
 | 0.3.X(Outdated)          |    0.128.0 - 0.145.0    |
 | 0.2.X(Outdated)          |    0.68.0 - 0.127.0     |
@@ -144,8 +144,7 @@ to one this theme supports: older Hugo versions report the same `found no layout
 
 ### 2.3 Basic Configuration {#basic-configuration}
 
-Edit `hugo.toml` in the root of your site. The examples use the language settings of Hugo 0.158.0 and later.
-On earlier versions, replace `locale` and `label` in the language settings with `languageCode` and `languageName`, respectively.
+Edit `hugo.toml` in the root of your site.
 
 ```toml
 baseURL = "http://example.org/"

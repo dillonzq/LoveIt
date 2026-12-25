@@ -28,7 +28,7 @@ toc:
 
 ## 1 准备
 
-安装 [:(far fa-file-archive): Hugo](https://gohugo.io/installation/) **0.146.0 或更新版本**.
+安装 [:(far fa-file-archive): Hugo](https://gohugo.io/installation/) **0.163.0 或更新版本**.
 
 推荐使用 [Hugo 模块](#hugo-module) 安装主题, 它会用到 [Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads). [发布版本 .zip 文件](#release-zip) 则不需要它们.
 
@@ -135,7 +135,7 @@ git commit -m "Add LoveIt as a submodule"
 
 | LoveIt 分支或版本  |    支持的 Hugo 版本    |
 |:--------------|:-----------------:|
-| master(不稳定)   |     ≥ 0.146.0     |
+| master(不稳定)   |     ≥ 0.163.0     |
 | **0.4.X(推荐)** |     ≥ 0.146.0     |
 | 0.3.X(过时)     | 0.128.0 - 0.145.0 |
 | 0.2.X(过时)     | 0.68.0 - 0.127.0  |
@@ -144,8 +144,7 @@ git commit -m "Add LoveIt as a submodule"
 
 ### 2.3 基础配置 {#basic-configuration}
 
-在网站根目录编辑 `hugo.toml`。下面的示例适用于 Hugo 0.158.0 及以上版本。
-使用更早的版本时，请把语言设置中的 `locale` 和 `label` 分别换成 `languageCode` 和 `languageName`。
+在网站根目录编辑 `hugo.toml`。
 
 ```toml
 baseURL = "http://example.org/"

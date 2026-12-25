@@ -15,6 +15,15 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+### Changed
+
+- **Hugo 0.163.0** or later is required.
+
+### Removed
+
+- The `function/sites.html` partial: use `hugo.Sites` in your copies of
+  `_partials/header.html`, `_partials/init.html` and `_partials/head/hreflang.html`.
+
 ## [0.4.5] - 2026-12-25
 
 0.4.5 replaces lightGallery with PhotoSwipe, and the libraries behind the music

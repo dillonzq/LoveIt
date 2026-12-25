@@ -2,16 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { exampleSiteOverlays, pagefindSearches, takeOption } from '../scripts/tools.mjs';
-
-test('the example site switches language and image settings at separate Hugo versions', () => {
-  const overlays = version => exampleSiteOverlays(`hugo v${version}+extended`).map(file => path.basename(file));
-  assert.deepEqual(overlays('0.157.0'), ['config-legacy.toml', 'config-imaging-legacy.toml']);
-  assert.deepEqual(overlays('0.158.0'), ['config-imaging-legacy.toml']);
-  assert.deepEqual(overlays('0.162.1'), ['config-imaging-legacy.toml']);
-  assert.deepEqual(overlays('0.163.0'), []);
-  assert.deepEqual(overlays('1.0.0'), []);
-});
+import { pagefindSearches, takeOption } from '../scripts/tools.mjs';
 
 test('Netlify builds master like production, hidden from search engines, and other previews in staging', () => {
   const netlify = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
