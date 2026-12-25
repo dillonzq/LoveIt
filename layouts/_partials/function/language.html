@@ -1,18 +1,5 @@
-{{- /* Access only methods supported by this Hugo version. */ -}}
-{{- $locale := "" -}}
-{{- $label := "" -}}
-{{- $direction := "" -}}
-{{- if ge hugo.Version "0.158.0" -}}
-    {{- $locale = .Language.Locale -}}
-    {{- $label = .Language.Label -}}
-    {{- $direction = .Language.Direction -}}
-{{- else -}}
-    {{- $locale = .Language.LanguageCode -}}
-    {{- $label = .Language.LanguageName -}}
-    {{- $direction = .Language.LanguageDirection -}}
-{{- end -}}
-{{- $locale = $locale | default .Language.Lang -}}
-{{- $direction = lower $direction -}}
+{{- $locale := .Language.Locale | default .Language.Lang -}}
+{{- $direction := lower .Language.Direction -}}
 {{- if not (in (slice "ltr" "rtl") $direction) -}}
     {{- /* Fall back to the script direction of the primary language subtag. */ -}}
     {{- $primary := index (split (lower (replace $locale "_" "-")) "-") 0 -}}
@@ -22,4 +9,4 @@
         {{- $direction = "rtl" -}}
     {{- end -}}
 {{- end -}}
-{{- return (dict "locale" $locale "label" ($label | default .Language.Lang) "direction" $direction) -}}
+{{- return (dict "locale" $locale "label" (.Language.Label | default .Language.Lang) "direction" $direction) -}}

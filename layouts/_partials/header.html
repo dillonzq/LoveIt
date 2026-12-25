@@ -57,7 +57,7 @@
                     <select class="language-select" id="language-select-desktop" aria-label="{{ T "selectLanguage" }}" onchange="location = this.value;">
                         {{- if eq .Kind "404" -}}
                             {{- /* https://github.com/dillonzq/LoveIt/issues/378 */ -}}
-                            {{- range partial "function/sites.html" . -}}
+                            {{- range hugo.Sites -}}
                                 {{- $link := printf "%v/404.html" .LanguagePrefix -}}
                                 <option value="{{ $link }}"{{ if eq . $.Site }} selected{{ end }}>
                                     {{- (partialCached "function/language.html" . .Language.Lang).label -}}
@@ -142,7 +142,7 @@
                     <select class="language-select" id="language-select-mobile" aria-label="{{ T "selectLanguage" }}" onchange="location = this.value;">
                         {{- if eq .Kind "404" -}}
                             {{- /* https://github.com/dillonzq/LoveIt/issues/378 */ -}}
-                            {{- range partial "function/sites.html" . -}}
+                            {{- range hugo.Sites -}}
                                 {{- $link := printf "%v/404.html" .LanguagePrefix -}}
                                 <option value="{{ $link }}"{{ if eq . $.Site }} selected{{ end }}>
                                     {{- (partialCached "function/language.html" . .Language.Lang).label -}}

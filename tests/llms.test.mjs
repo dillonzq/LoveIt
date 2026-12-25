@@ -50,7 +50,7 @@ const content = {
   'content/archive/old.en.md': '---\ntitle: Old\ndate: 2020-01-01\n---\nText.\n',
 };
 
-function site(name, config, files = {}, { check = true } = {}) {
+function site(name, config, files = {}) {
   const directory = path.join(temporary, name);
   for (const [file, text] of Object.entries({ ...content, ...files })) {
     mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
@@ -71,12 +71,12 @@ function site(name, config, files = {}, { check = true } = {}) {
   const result = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], {
     cwd: directory, env: toolEnv, encoding: 'utf8',
   });
-  if (check) assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   const read = file => {
     const target = path.join(directory, 'public', file);
     return existsSync(target) ? readFileSync(target, 'utf8') : undefined;
   };
-  return check ? read : { status: result.status, output: `${result.stdout}\n${result.stderr}`, read };
+  return read;
 }
 
 const links = html => html.match(/<link rel="?(?:alternate|describedby)"?[^>]*>/g) || [];
@@ -190,33 +190,4 @@ test('the Markdown output of earlier example configurations keeps working', () =
   assert.ok(html.includes('<link rel="alternate" href="https://example.org/blog/posts/first/index.md" type="text/markdown" title="First [draft] post">'), html.join('\n'));
   assert.ok(!html.some(link => link.includes('describedby')), html.join('\n'));
   assert.equal(page('llms.txt'), undefined);
-});
-
-test('Hugo versions that still read "_build" leave out the pages it only links', t => {
-  const { status, output, read } = site('legacy-build', `${llms}\n[outputs]\nhome = ["html", "llms"]`, {
-    'content/notes/linked.en.md': '---\ntitle: Linked\n_build:\n  render: link\n---\nText.\n',
-    // With both, Hugo follows "_build", here cascaded from the section.
-    'content/mixed/_index.en.md': '---\ntitle: Mixed\ncascade:\n  _build:\n    render: link\n---\n',
-    'content/mixed/kept-out.en.md': '---\ntitle: Kept out\nbuild:\n  render: always\n---\nText.\n',
-    'content/reversed/_index.en.md': '---\ntitle: Reversed\ncascade:\n  build:\n    render: link\n---\n',
-    'content/reversed/published.en.md': '---\ntitle: Published\n_build:\n  render: always\n---\nText.\n',
-    // "_build" replaces all of "build", including the options that it does not set.
-    'content/whole/_index.en.md': '---\ntitle: Whole\ncascade:\n  _build:\n    publishResources: false\n---\n',
-    'content/whole/listed.en.md': '---\ntitle: Listed\nbuild:\n  render: link\n---\nText.\n',
-    // An empty "_build" too.
-    'content/notes/empty.en.md': '---\ntitle: Empty\n_build: {}\nbuild:\n  render: link\n---\nText.\n',
-  }, { check: false });
-  // Later versions refuse "_build" and fail the build.
-  if (status !== 0 && /"_build" front matter key was deprecated/.test(output)) return t.skip('this Hugo version no longer reads "_build"');
-  assert.equal(status, 0, output);
-  assert.equal(read('notes/linked/index.html'), undefined);
-  assert.equal(read('mixed/kept-out/index.html'), undefined);
-  assert.notEqual(read('reversed/published/index.html'), undefined);
-  assert.notEqual(read('whole/listed/index.html'), undefined);
-  assert.notEqual(read('notes/empty/index.html'), undefined);
-  const list = read('llms.txt');
-  assert.doesNotMatch(list, /Linked|Kept out/);
-  assert.match(list, /- \[Published\]\(https:\/\/example\.org\/blog\/reversed\/published\/\)/);
-  assert.match(list, /- \[Empty\]\(https:\/\/example\.org\/blog\/notes\/empty\/\)/);
-  assert.match(list, /- \[Listed\]\(https:\/\/example\.org\/blog\/whole\/listed\/\)/);
 });

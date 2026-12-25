@@ -20,7 +20,7 @@ For compatibility checks, temporarily override the version without editing the l
 
 ```sh
 LOVEIT_HUGO_VERSION=minimum npm run build
-LOVEIT_HUGO_VERSION=0.157.0 npm run build
+LOVEIT_HUGO_VERSION=0.170.0 npm run build
 LOVEIT_HUGO_VERSION=latest npm run build
 ```
 
@@ -49,23 +49,10 @@ same variable to a token locally if you hit the limit.
 
 ## Hugo and Sass compatibility
 
-The master branch supports Hugo 0.146.0 and later. `npm ci` supplies a pinned
+The master branch supports Hugo 0.163.0 and later. `npm ci` supplies a pinned
 `sass-embedded` executable to the wrapper, which the example site needs for the
 `style` shortcode; sites using the theme directly may install standalone Dart
 Sass instead. LibSass, in extended Hugo before 0.170.0, is never used.
-
-The wrapper selects compatibility files for the example site and browser tests.
-If you run Hugo directly from `exampleSite/`, use the matching `--config` value.
-
-| Hugo version | Configuration files |
-| --- | --- |
-| 0.146–0.157 | `hugo.toml,config-legacy.toml,config-imaging-legacy.toml` |
-| 0.158–0.162 | `hugo.toml,config-imaging-legacy.toml` |
-| 0.163 and later | `hugo.toml` |
-
-Hugo 0.158 introduced `locale` and `label`. Hugo 0.163 introduced per-format
-[image quality settings](https://gohugo.io/configuration/imaging/). Earlier
-versions use a single quality setting for all image formats.
 
 ### Prebuilt stylesheet
 

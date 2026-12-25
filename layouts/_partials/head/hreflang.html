@@ -14,7 +14,7 @@
     {{- end -}}
 {{- end -}}
 {{- if and $self (gt (len $translations) 1) -}}
-    {{- $default := (partial "function/sites.html" .).Default -}}
+    {{- $default := hugo.Sites.Default -}}
     {{- range $translations -}}
         {{- $language := partialCached "function/language.html" .Site .Lang -}}
         <link rel="alternate" hreflang="{{ replace $language.locale "_" "-" }}" href="{{ .Permalink }}" />

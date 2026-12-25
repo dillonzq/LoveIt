@@ -1,15 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
-import { getHugo } from '../../scripts/tools.mjs';
-
-async function hugoImageFeatures() {
-  const { version } = await getHugo();
-  const [major, minor] = version.match(/v(\d+)\.(\d+)\./).slice(1).map(Number);
-  return {
-    encodesWebP: version.includes('+extended') || major > 0 || minor >= 153,
-    readsPngOrientation: major > 0 || minor >= 155,
-  };
-}
 
 async function openSearch(page, engine, language = '') {
   await page.goto(`/${engine}/blog/${language}`);
@@ -1053,21 +1043,16 @@ test('the auto TOC is placed again after later DOMContentLoaded handlers change 
 });
 
 test('first-screen avatar loads directly and scroll bursts share a frame', async ({ page }) => {
-  const { readsPngOrientation } = await hugoImageFeatures();
   await page.goto('/fuse/blog/');
   const avatar = page.locator('.home-avatar img');
   await expect(avatar).toHaveAttribute('loading', 'eager');
   await expect(avatar).toHaveAttribute('fetchpriority', 'high');
   await expect(avatar).not.toHaveAttribute('src', /loading\.svg/);
-  if (readsPngOrientation) {
-    await expect(avatar).toHaveAttribute('sizes', '6rem');
-    // The largest width (288, 3x of 6rem) caps the copies, and the src is the widest copy.
-    await expect(avatar).toHaveAttribute('srcset', /\.webp 192w, (\S+\.webp) 288w$/);
-    const srcset = await avatar.getAttribute('srcset');
-    await expect(avatar).toHaveAttribute('src', srcset.split(', ').at(-1).split(' ')[0]);
-  } else {
-    await expect(avatar).not.toHaveAttribute('srcset');
-  }
+  await expect(avatar).toHaveAttribute('sizes', '6rem');
+  // The largest width (288, 3x of 6rem) caps the copies, and the src is the widest copy.
+  await expect(avatar).toHaveAttribute('srcset', /\.webp 192w, (\S+\.webp) 288w$/);
+  const srcset = await avatar.getAttribute('srcset');
+  await expect(avatar).toHaveAttribute('src', srcset.split(', ').at(-1).split(' ')[0]);
   const frames = await page.evaluate(() => {
     let count = 0;
     const original = window.requestAnimationFrame;
@@ -2229,29 +2214,23 @@ test('the lightbox tries a failed image again, and without its core the image op
 });
 
 test('local images get their size, WebP srcset and native lazy loading; others are left alone', async ({ page }) => {
-  const { encodesWebP, readsPngOrientation } = await hugoImageFeatures();
   await page.goto('/fuse/blog/image-processing/');
   await expect(page.locator('script[src*="lazysizes"], img.lazyload, img[data-src]')).toHaveCount(0);
   const images = page.locator('#content img');
   // Exif orientation 6: the 600x400 JPEG is shown 400x600, and its WebP copy is rotated to match.
   const rotated = images.nth(0);
-  // The src is the widest WebP copy of at most 1024 pixels; without copies, the original.
-  await expect(rotated).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
+  // The src is the widest WebP copy of at most 1024 pixels.
+  await expect(rotated).toHaveAttribute('src', /\/image-processing\/rotated_hu_\w+\.webp$/);
   await expect(rotated).toHaveAttribute('width', '400');
   await expect(rotated).toHaveAttribute('height', '600');
-  if (encodesWebP) {
-    await expect(rotated).toHaveAttribute('srcset', /^\S+\.webp 400w$/);
-    await expect(rotated).toHaveAttribute('sizes', /100vw/);
-  } else {
-    await expect(rotated).not.toHaveAttribute('srcset');
-    await expect(rotated).not.toHaveAttribute('sizes');
-  }
+  await expect(rotated).toHaveAttribute('srcset', /^\S+\.webp 400w$/);
+  await expect(rotated).toHaveAttribute('sizes', /100vw/);
   await expect(rotated).toHaveAttribute('loading', 'lazy');
   await expect(rotated).toHaveAttribute('decoding', 'async');
   await rotated.scrollIntoViewIfNeeded();
   // naturalWidth follows the density that sizes gives the candidate, so compare the aspect ratio.
   await expect.poll(() => rotated.evaluate(img => img.complete && [img.currentSrc.endsWith('.webp'), Math.round(img.naturalHeight / img.naturalWidth * 10) / 10]))
-    .toEqual([encodesWebP, 1.5]);
+    .toEqual([true, 1.5]);
   // A width alone gets the height that keeps the aspect ratio.
   const narrow = images.nth(1);
   await expect(narrow).toHaveAttribute('width', '200');
@@ -2264,21 +2243,14 @@ test('local images get their size, WebP srcset and native lazy loading; others a
     await expect(image).not.toHaveAttribute('width');
     await expect(image).toHaveAttribute('loading', 'lazy');
   }
-  // Hugo reads a PNG's Exif orientation from 0.155.0 (.Meta); before that, only JPEG and TIFF orientation.
+  // The Exif orientation of a PNG counts too.
   const png = images.nth(4);
-  const [pngWidth, pngHeight] = readsPngOrientation ? ['40', '60'] : ['60', '40'];
-  await expect(png).toHaveAttribute('width', pngWidth);
-  await expect(png).toHaveAttribute('height', pngHeight);
+  await expect(png).toHaveAttribute('width', '40');
+  await expect(png).toHaveAttribute('height', '60');
   await png.scrollIntoViewIfNeeded();
-  if (encodesWebP && readsPngOrientation) {
-    await expect(png).toHaveAttribute('srcset', new RegExp(`^\\S+\\.webp ${pngWidth}w$`));
-    await expect.poll(() => png.evaluate(img => img.complete && [img.currentSrc.endsWith('.webp'), Math.round(img.naturalHeight / img.naturalWidth * 10) / 10]))
-      .toEqual([true, 1.5]);
-  } else {
-    await expect(png).not.toHaveAttribute('srcset');
-    await expect.poll(() => png.evaluate(img => img.currentSrc.endsWith('/oriented.png') && img.naturalWidth > 0)).toBe(true);
-    await expect.poll(() => png.evaluate(img => img.naturalHeight / img.naturalWidth)).toBeCloseTo(1.5);
-  }
+  await expect(png).toHaveAttribute('srcset', /^\S+\.webp 40w$/);
+  await expect.poll(() => png.evaluate(img => img.complete && [img.currentSrc.endsWith('.webp'), Math.round(img.naturalHeight / img.naturalWidth * 10) / 10]))
+    .toEqual([true, 1.5]);
   // Animated PNG and WebP keep their animation: their size, but no WebP copies.
   // The APNG has a text chunk that mentions IDAT and acTL before its real acTL chunk.
   for (const [index, size] of [[5, ['60', '40']], [6, ['160', '33']]]) {
@@ -2314,7 +2286,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(images.nth(2)).toHaveAttribute('alt', 'Static');
   await expect(images.nth(3)).toHaveAttribute('alt', 'Remote');
   const styled = page.getByAltText('A styled alt & text', { exact: true });
-  await expect(styled).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
+  await expect(styled).toHaveAttribute('src', /\/image-processing\/rotated_hu_\w+\.webp$/);
   await expect(styled).toHaveAttribute('title', 'A styled alt & text');
   const captioned = page.locator('#content figure').filter({ hasText: 'The caption' });
   await expect(captioned.locator('img')).toHaveAttribute('alt', 'Captioned alt');
@@ -2327,7 +2299,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(escaped.locator('a.lightbox-link')).toHaveAttribute('title', 'Cost *extra* & fees');
   const decorative = page.locator('#content p > img[alt=""]');
   await expect(decorative).toHaveCount(1);
-  await expect(decorative).toHaveAttribute('src', encodesWebP ? /\/image-processing\/rotated_hu_\w+\.webp$/ : /\/image-processing\/rotated\.jpg$/);
+  await expect(decorative).toHaveAttribute('src', /\/image-processing\/rotated_hu_\w+\.webp$/);
   await expect(decorative).not.toHaveAttribute('title');
   // A decorative image with a caption keeps its empty alt; the caption names the link to the lightbox.
   const decorativeLink = page.getByRole('link', { name: 'Decorative caption', exact: true });
@@ -2339,18 +2311,14 @@ test('local images get their size, WebP srcset and native lazy loading; others a
 
   // The bundle's featured image is the first-screen image: loaded at once with a high priority.
   const featured = page.locator('.featured-image img');
-  await expect(featured).toHaveAttribute('src', encodesWebP ? /\/image-processing\/featured-image_hu_\w+\.webp$/ : /\/image-processing\/featured-image\.jpg$/);
+  await expect(featured).toHaveAttribute('src', /\/image-processing\/featured-image_hu_\w+\.webp$/);
   await expect(featured).toHaveAttribute('fetchpriority', 'high');
   await expect(featured).toHaveAttribute('loading', 'eager');
   await expect(featured).not.toHaveAttribute('decoding');
   await expect(featured).toHaveAttribute('width', '600');
   await expect(featured).toHaveAttribute('height', '400');
   await expect.poll(() => featured.evaluate(img => img.offsetWidth === img.parentElement.clientWidth)).toBe(true);
-  if (encodesWebP) {
-    await expect(featured).toHaveAttribute('srcset', /^\S+\.webp 480w, \S+\.webp 600w$/);
-  } else {
-    await expect(featured).not.toHaveAttribute('srcset');
-  }
+  await expect(featured).toHaveAttribute('srcset', /^\S+\.webp 480w, \S+\.webp 600w$/);
 });
 
 test('skip link is the first tab stop and moves focus to the main content', async ({ page }) => {
@@ -2483,7 +2451,7 @@ test('copy buttons copy code verbatim and unknown languages keep the code block 
   await page.goto('/fuse/blog/code-blocks/');
   const blocks = page.locator('.code-block');
   await expect(blocks).toHaveCount(4);
-  // Options of an unknown language apply to its plain-text fallback, whichever Hugo version stores them.
+  // Options of an unknown language apply to its plain-text fallback.
   await expect(blocks.nth(1)).toHaveAttribute('style', /counter-reset: ?code-block 4\b/);
   await expect(blocks.nth(1)).toHaveClass(/\bcode-line-numbers\b/);
   await expect(blocks.nth(3)).not.toHaveClass(/\bcode-line-numbers\b/);

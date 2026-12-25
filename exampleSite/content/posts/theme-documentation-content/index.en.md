@@ -72,15 +72,11 @@ This applies to Markdown images, the `image` shortcode, featured images and the 
   later builds reuse the cached copies. `widths = [480, 768, 1024]` builds faster, but images are less sharp on high-density screens.
   The home page avatar keeps its own widths (96, 192 and 288 pixels above the post list, else 128, 256 and 384) and is not affected by these settings,
   but the same rules apply to it: its copies stop at the largest of these widths and its `src` is the widest copy.
-  Images follow their Exif orientation. Before Hugo 0.155.0, PNG and WebP images
-  keep the original file so the browser can apply that orientation.
+  Images follow their Exif orientation.
 * GIF, BMP, TIFF and animated PNG or WebP images get their `width` and `height` only, so animations keep playing.
   So does an image Hugo cannot decode.
 * SVG and other formats, files in the **static** directory and remote URLs are used as they are.
   Put an image in the page bundle or in **assets** to have it processed.
-
-WebP copies need the extended edition of Hugo before 0.153.0; with the standard edition of those versions,
-images only get their size.
 
 The featured image of a post and the home page avatar are loaded at once with `fetchpriority="high"`,
 because they are usually the largest element in the first screen.

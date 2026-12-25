@@ -10,7 +10,7 @@ English | [简体中文](README.zh-cn.md)
 A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 
 [![Release](https://img.shields.io/github/v/release/dillonzq/LoveIt?style=flat&logo=github&logoColor=white&labelColor=334155&label=Release&color=2563eb)](https://github.com/dillonzq/LoveIt/releases)
-[![Hugo](https://img.shields.io/badge/Hugo-0.146.0%2B-db2777?style=flat&logo=hugo&logoColor=white&labelColor=334155)](https://gohugo.io/)
+[![Hugo](https://img.shields.io/badge/Hugo-0.163.0%2B-db2777?style=flat&logo=hugo&logoColor=white&labelColor=334155)](https://gohugo.io/)
 [![License](https://img.shields.io/github/license/dillonzq/LoveIt?style=flat&logo=opensourceinitiative&logoColor=white&labelColor=334155&label=License&color=7c3aed)](https://github.com/dillonzq/LoveIt/blob/master/LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/dillonzq/LoveIt/ci.yml?style=flat&logo=githubactions&logoColor=white&labelColor=334155&label=CI&branch=master&event=push)](https://github.com/dillonzq/LoveIt/actions/workflows/ci.yml)
 [![Nightly](https://img.shields.io/github/actions/workflow/status/dillonzq/LoveIt/nightly.yml?style=flat&logo=githubactions&logoColor=white&labelColor=334155&label=Nightly&branch=master&event=schedule)](https://github.com/dillonzq/LoveIt/actions/workflows/nightly.yml)
@@ -38,7 +38,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 
 ## Quick Start
 
-Install [Hugo](https://gohugo.io/installation/) 0.146.0 or later, then create a site with LoveIt as a [Hugo Module](https://gohugo.io/hugo-modules/):
+Install [Hugo](https://gohugo.io/installation/) 0.163.0 or later, then create a site with LoveIt as a [Hugo Module](https://gohugo.io/hugo-modules/):
 
 ```bash
 hugo new site my_website
@@ -161,7 +161,7 @@ Development uses `.hvm` to pin Hugo and npm to provide Dart Sass. Run `npm run b
 
 | LoveIt branch or version | Supported Hugo versions |
 |:-------------------------|:-----------------------:|
-| master(Unstable)         |       >= 0.146.0        |
+| master(Unstable)         |       >= 0.163.0        |
 | **0.4.X(Recommended)**   |       >= 0.146.0        |
 | 0.3.X(Outdated)          |    0.128.0 - 0.145.0    |
 | 0.2.X(Outdated)          |    0.68.0 - 0.127.0     |

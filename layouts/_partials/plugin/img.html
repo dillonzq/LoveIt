@@ -25,7 +25,6 @@
     processing, no wider than the largest width. The src is the widest copy
     of at most 1024 pixels, else the narrowest; the link opens the
     original file. GIF, BMP, TIFF and animated PNG or WebP only get their size.
-    Before Hugo 0.155.0, PNG and WebP are kept as originals to preserve orientation.
     SVG, other formats, files under static/ and remote URLs are linked as
     they are.
 */ -}}
@@ -76,7 +75,6 @@
     {{- $size = partial "function/image-size.html" . -}}
     {{- /* An unreadable header leaves the original URL and caller-supplied dimensions. */ -}}
     {{- if $size -}}
-        {{- $modernMetadata := ge hugo.Version "0.155.0" -}}
         {{- $orientation := $size.Orientation -}}
         {{- $imageWidth := $size.Width -}}
         {{- $imageHeight := $size.Height -}}
@@ -100,9 +98,7 @@
         {{- $width = $width | default $imageWidth -}}
         {{- $height = $height | default $imageHeight -}}
 
-        {{- /* WebP encoding needs the extended edition before Hugo 0.153.0. */ -}}
-        {{- $canOrient := or (eq $type "jpeg") (and $modernMetadata (in (slice "png" "webp") $type)) -}}
-        {{- $process := and $widths $canOrient (or (ge hugo.Version "0.153.0") hugo.IsExtended) -}}
+        {{- $process := and $widths (in (slice "jpeg" "png" "webp") $type) -}}
 
         {{- /*
             Animated PNG and WebP keep only their size, like GIF: WebP copies would be still or fail

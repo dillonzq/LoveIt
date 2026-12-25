@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { exampleSiteOverlays, getHugo, root } from './tools.mjs';
+import { root } from './tools.mjs';
 
 mkdirSync(path.join(root, 'build'), { recursive: true });
 const source = path.join(root, 'build/fixture-source');
@@ -12,8 +12,6 @@ cpSync(path.join(root, 'tests/fixtures/assets'), path.join(source, 'assets'), { 
 cpSync(path.join(root, 'tests/fixtures/content'), path.join(source, 'content'), { recursive: true });
 cpSync(path.join(root, 'tests/fixtures/layouts'), path.join(source, 'layouts'), { recursive: true });
 const configs = [path.join(root, 'exampleSite/hugo.toml'), path.join(root, 'tests/fixtures/config.toml')];
-const { version } = await getHugo();
-configs.push(...exampleSiteOverlays(version));
 for (const engine of ['fuse', 'pagefind', 'algolia']) {
   rmSync(path.join(root, 'build/resources', engine), { recursive: true, force: true });
   rmSync(path.join(root, 'build/browser', engine), { recursive: true, force: true });

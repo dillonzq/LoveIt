@@ -20,5 +20,5 @@ plain text that is long enough to overflow the block when it does not wrap, plai
 {{< /highlight >}}
 
 ```unknownlang {wrap=false lineNoStart=7}
-an unknown language keeps its wrap option, whichever Hugo version stores it
+an unknown language keeps its wrap option
 ```

@@ -1,7 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { exampleSiteOverlays, getHugo, pagefindSearches, root, takeOption, toolDir, toolEnv } from './tools.mjs';
+import { getHugo, pagefindSearches, root, takeOption, toolDir, toolEnv } from './tools.mjs';
 
 async function main() {
   const args = process.argv.slice(2);
@@ -13,8 +13,6 @@ async function main() {
   }
   const source = path.resolve(takeOption(args, '--source', '-s') || path.join(root, 'exampleSite'));
   const configs = (takeOption(args, '--config') || path.join(source, 'hugo.toml')).split(',').map(p => path.resolve(p));
-  // Downstream sites manage their own compatibility settings.
-  if (source === path.join(root, 'exampleSite')) configs.push(...exampleSiteOverlays(version));
   mkdirSync(toolDir, { recursive: true });
   const temporary = mkdtempSync(path.join(toolDir, 'build-'));
   try {

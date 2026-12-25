@@ -161,8 +161,7 @@ test('a layout for a second HTML output does not inherit the last pager of the f
   const base = 'https://example.org/blog/';
   for (const list of ['', 'posts/']) {
     checkHead(read(list + 'p/2/index.html'), base + list + 'p/2/');
-    // Hugo 0.146 puts the AMP path after the section, newer versions put it before.
-    const amp = read('amp/' + list + 'index.html') ? 'amp/' + list : list + 'amp/';
+    const amp = 'amp/' + list;
     checkHead(read(amp + 'index.html'), base + amp,
       [['en', base + amp], ['x-default', base + amp], ['zh-cn', base + 'zh-cn/' + amp]]);
   }
