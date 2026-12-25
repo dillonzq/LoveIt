@@ -2,8 +2,7 @@
 // imports its small part, which binds the links, and the first click imports the rest.
 // Only this file knows PhotoSwipe; the templates write plain links.
 
-// Until 0.5.0, also the links that a site's own templates and content write for lightGallery.
-const LINKS = 'a.lightbox-link, a.lightgallery';
+const LINKS = 'a.lightbox-link';
 
 // PhotoSwipe lays a slide out by the size of its image. The build writes it on the link for the
 // images Hugo can read; the browser finds out the others (remote, static/ and SVG images).
@@ -52,9 +51,7 @@ function loadSize(link) {
 function renderCaption(element, link) {
     const caption = link.closest('figure')?.querySelector('figcaption');
     const title = document.createElement('p');
-    if (link.dataset.subHtml) {
-        element.innerHTML = link.dataset.subHtml;
-    } else if (caption) {
+    if (caption) {
         const heading = document.createElement('div');
         heading.className = 'lightbox-caption-text';
         heading.append(...caption.cloneNode(true).childNodes);
@@ -79,7 +76,7 @@ export default function initLightbox({ config }) {
             // PhotoSwipe has canceled the click by now: without its core, a copy of the link, which it
             // does not know, opens the image.
             pswpModule: () => import(coreURL).catch(err => {
-                document.querySelectorAll(`#content :is(${LINKS})`)[lightbox.options.index].cloneNode().click();
+                document.querySelectorAll(`#content ${LINKS}`)[lightbox.options.index].cloneNode().click();
                 throw err;
             }),
             // Opaque: the page would show through transparent images.

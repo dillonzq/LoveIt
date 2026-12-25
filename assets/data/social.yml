@@ -329,10 +329,6 @@ strava:
   Icon:
     Class: fab fa-strava
 
-# 042: Skype, whose service shut down: no link is shown, and the build warns (data/deprecations.yml)
-skype:
-  Removed: true
-
 # 043: WhatsApp
 whatsapp:
   Weight: 43
@@ -415,10 +411,6 @@ wordpress:
   Title: WordPress
   Icon:
     Class: fab fa-wordpress
-
-# 053: Vine, whose service shut down: no link is shown, and the build warns (data/deprecations.yml)
-vine:
-  Removed: true
 
 # 054: Google Scholar
 googlescholar:

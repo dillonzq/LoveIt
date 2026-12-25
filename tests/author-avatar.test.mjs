@@ -17,20 +17,26 @@ const posts = {
   // No author of its own: the site author and avatar. The newest post, so it is on the home page.
   'site.md': 'date: 2025-01-02\n',
   // Another author does not get the site author's avatar.
-  'guest.md': 'author: Guest\nauthorLink: https://guest.example.com/\n',
+  'guest.md': 'author: Guest\n',
   // The site author named again keeps the site avatar.
   'named.md': 'author: Site Author\n',
-  'bundle/index.md': 'author: Bundled\nauthorAvatar: face.svg\n',
   // A bundle file named like the site avatar does not replace it.
   'shadow/index.md': '',
-  'remote.md': 'authorAvatar: https://cdn.example.com/face.png\n',
+  'remote.md': 'author: remote\n',
   // A scheme-relative URL is absolute in the JSON-LD.
-  'protocol-relative.md': 'authorAvatar: //cdn.example.com/face.png\n',
+  'protocol-relative.md': 'author: protocol-relative\n',
   // A file under static/ keeps the path of baseURL.
-  'static.md': 'authorAvatar: images/static-face.svg\n',
+  'static.md': 'author: static\n',
   // A name that YAML reads as a number is still shown as written.
-  'numeric.md': 'author: 123\nauthorAvatar: https://cdn.example.com/face.png\n',
+  'numeric.md': 'author: 123\n',
 };
+const authors = [
+  '[params.authors.guest]\nname = "Guest"\nlink = "https://guest.example.com/"',
+  '[params.authors.remote]\navatar = "https://cdn.example.com/face.png"',
+  '[params.authors.protocol-relative]\navatar = "//cdn.example.com/face.png"',
+  '[params.authors.static]\navatar = "images/static-face.svg"',
+  '[params.authors.123]\navatar = "https://cdn.example.com/face.png"',
+].join('\n');
 
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>';
 // The site author is one Person, named by the same @id on every page.
@@ -40,9 +46,8 @@ const assetsAvatar = { '@type': 'ImageObject', url: 'https://example.org/blog/im
 const variants = {
   avatar: 'avatar = "/images/avatar.png"\n',
   plain: '',
-  // An author inherited from params.page is another author than params.author.name,
-  // and authorAvatar is only read from front matter.
-  inherited: 'avatar = "/images/avatar.png"\n[params.page]\nauthor = "Staff"\nauthorAvatar = "images/static-face.svg"\n',
+  // An author inherited from params.page is another author than params.author.name.
+  inherited: 'avatar = "/images/avatar.png"\n[params.page]\nauthor = "Staff"\n',
 };
 
 function build(site, config, top = '') {
@@ -52,7 +57,6 @@ function build(site, config, top = '') {
     const date = frontMatter.startsWith('date:') ? '' : 'date: 2025-01-01\n';
     writeFileSync(target, `---\ntitle: ${file}\n${date}${frontMatter}---\n\nText.\n`);
   }
-  writeFileSync(path.join(site, 'content/posts/bundle/face.svg'), svg);
   mkdirSync(path.join(site, 'content/posts/shadow/images'), { recursive: true });
   writeFileSync(path.join(site, 'content/posts/shadow/images/avatar.png'), svg);
   mkdirSync(path.join(site, 'static/images'), { recursive: true });
@@ -64,14 +68,13 @@ function build(site, config, top = '') {
   copyFileSync(path.join(root, 'exampleSite/assets/images/avatar.png'), path.join(site, 'assets/images/avatar.png'));
   writeFileSync(path.join(site, 'hugo.toml'), [
     'baseURL = "https://example.org/blog/"',
-    // authorLink and authorAvatar are deprecated, but still work until they are removed.
-    'ignoreLogs = ["loveit-deprecated-front-matter-authorlink", "loveit-deprecated-front-matter-authoravatar", "loveit-deprecated-params-page-authoravatar"]',
     top,
     `theme = ${JSON.stringify(path.basename(root))}`,
     `themesDir = ${JSON.stringify(path.dirname(root))}`,
     '[params.author]',
     'name = "Site Author"',
     config,
+    authors,
   ].join('\n'));
 }
 
@@ -97,7 +100,7 @@ test('author avatar in the byline and the structured data', async () => {
       assert.equal(attribute(link, 'target'), '_blank');
       assert.equal(attribute(link, 'rel'), 'noopener noreferrer author');
       assert.equal(attribute(link, 'title'), 'Author');
-      assert.deepEqual(author(guest), { '@type': 'Person', name: 'Guest', url: 'https://guest.example.com/' }, label('guest'));
+      assert.deepEqual(author(guest), { '@type': 'Person', '@id': 'https://example.org/blog/#person-guest', name: 'Guest', url: 'https://guest.example.com/' }, label('guest'));
 
       const siteAuthor = variant === 'inherited' ? 'Staff' : 'Site Author';
       for (const name of ['site', 'named', 'shadow']) {
@@ -140,10 +143,7 @@ test('author avatar in the byline and the structured data', async () => {
         assert.equal(author(home)['@id'], sitePerson['@id'], label('home'));
       }
 
-      // Front matter avatars: a page resource, a remote URL and a file under static/.
-      const bundle = page('bundle');
-      assert.equal(attribute(avatar(bundle), 'src'), '/blog/posts/bundle/face.svg');
-      assert.deepEqual(author(bundle).image, { '@type': 'ImageObject', url: 'https://example.org/blog/posts/bundle/face.svg' });
+      // Avatars of params.authors: a remote URL and a file under static/.
       const remote = page('remote');
       assert.equal(attribute(avatar(remote), 'src'), 'https://cdn.example.com/face.png');
       assert.equal(author(remote).image, 'https://cdn.example.com/face.png');

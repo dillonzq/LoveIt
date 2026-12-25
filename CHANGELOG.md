@@ -18,11 +18,19 @@ This file starts at 0.4.0. Older releases are described on the
 ### Changed
 
 - **Hugo 0.163.0** or later is required.
+- `{?X}` no longer applies in code: write `X`. To show a shortcode, write
+  `{{</* name */>}}` instead of `{?{}{< name >}}`, outside shortcodes that render
+  their body again, such as `admonition`.
 
 ### Removed
 
 - The `function/sites.html` partial: use `hugo.Sites` in your copies of
   `_partials/header.html`, `_partials/init.html` and `_partials/head/hreflang.html`.
+- All options deprecated in 0.4.X, which no longer work or warn. Fix the warnings
+  of 0.4.5 before you upgrade; see
+  [deprecated options](https://hugoloveit.com/theme-documentation-basics/#deprecated-options).
+  This includes the old keys in front matter, and the `lightgallery` class,
+  `data-sub-html` and `contentAssets` flag in your own templates.
 
 ## [0.4.5] - 2026-12-25
 

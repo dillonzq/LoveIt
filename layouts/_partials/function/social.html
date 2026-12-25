@@ -10,8 +10,7 @@
         {{- $name = . -}}
         {{- $social = index $socialMap . | default dict -}}
     {{- end -}}
-    {{- /* "Removed" marks a service that shut down. */ -}}
-    {{- if and $value (not $social.Removed) -}}
+    {{- if $value -}}
         {{- if reflect.IsMap $value -}}
             {{- if ne $value.weight nil -}}
                 {{- $social = dict "Weight" $value.weight | merge $social -}}

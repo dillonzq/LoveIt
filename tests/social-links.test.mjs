@@ -60,17 +60,6 @@ test('the old AngelList key shows the Wellfound link, and a URL is kept', () => 
   ]);
 });
 
-test('Skype and Vine, whose services shut down, warn and show no link', () => {
-  const result = links('removed', ['GitHub = "someone"', 'Skype = "someone"', 'Vine = { id = "someone", weight = 1 }']);
-  assert.deepEqual(result.links, [['GitHub', 'https://github.com/someone']]);
-  for (const key of ['skype', 'vine']) {
-    assert.equal(result.output.split(`'loveit-deprecated-params-social-${key}'`).length - 1, 1, result.output);
-  }
-
-  // Empty values, as in the configurations of earlier versions, do not warn.
-  links('empty', ['GitHub = "someone"', 'Skype = ""', 'Vine = ""'], '--panicOnWarning');
-});
-
 test('links are sorted by weight, whatever its sign', () => {
   const result = links('weights', [
     'GitHub = "someone"', 'Email = "someone"',

@@ -23,7 +23,7 @@
             {{- $loading := cond (eq $.Lazy false) "" ` loading="lazy" decoding="async"` -}}
             {{- $img = printf `<img class="author-avatar" src="%s" alt="" width="20" height="20"%s />` (htmlEscape .) $loading -}}
         {{- else -}}
-            {{- $img = dict "Src" .Path "Resources" .Resources "Alt" "" "Class" "author-avatar" "Width" 20 "Height" 20 "Widths" (slice 20 40 60) "Sizes" "20px" "Lazy" $.Lazy | partial "plugin/img.html" -}}
+            {{- $img = dict "Src" .Path "Alt" "" "Class" "author-avatar" "Width" 20 "Height" 20 "Widths" (slice 20 40 60) "Sizes" "20px" "Lazy" $.Lazy | partial "plugin/img.html" -}}
         {{- end -}}
         {{- $content = printf "%s%v" $img $content -}}
     {{- else -}}

@@ -1,10 +1,9 @@
-{{- /* Escape character */ -}}
+{{- /* Escape character, outside code */ -}}
 {{- /* {?X} -> X */ -}}
 {{- $html := string . -}}
 {{- if strings.Contains $html "{?" -}}
-    {{- /* Deprecated: it still works in code. Add "Skip" (slice "pre" "code") in 0.5.0. */ -}}
     {{- $store := newScratch -}}
-    {{- $html = partial "function/protect.html" (dict "HTML" $html "Match" `\{\?` "Store" $store) | string -}}
+    {{- $html = partial "function/protect.html" (dict "HTML" $html "Match" `\{\?` "Skip" (slice "pre" "code") "Store" $store) | string -}}
     {{- $html = replaceRE `\{\?(&#?\w+;|.)\}` `${1}` $html -}}
     {{- $html = partial "function/restore.html" (dict "HTML" $html "Store" $store) | string -}}
 {{- end -}}

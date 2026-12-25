@@ -6,7 +6,6 @@
     "fuse" (dict "name" "Fuse.js" "href" "https://www.fusejs.io/")
     "pagefind" (dict "name" "Pagefind" "href" "https://pagefind.app/")
 -}}
-{{- /* Fuse.js also stands in for the deprecated "lunr". */ -}}
 {{- $engine := index $engines ($search.type | default "fuse") | default $engines.fuse -}}
 <dialog class="search-dialog" id="search-dialog" aria-label="{{ T `search` }}">
     <div class="search-panel" role="search">
