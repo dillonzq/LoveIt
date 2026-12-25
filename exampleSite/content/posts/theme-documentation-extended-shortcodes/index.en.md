@@ -55,7 +55,7 @@ This is a **right-aligned** paragraph.
 {{< /style >}}
 
 {{< admonition warning "Deprecated: Sass syntax" >}}
-{{< version 0.5.0 deprecated >}} Sass syntax that is not CSS, such as `$variables`, `&-suffix`, `//` comments and `darken()`, still works in most cases, with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 0.6.0 removes it.
+{{< version 0.5.0 deprecated >}} Sass syntax that is not CSS, such as `$variables`, `&-suffix`, `//` comments and `mix()`, still works in most cases, with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 0.6.0 removes it.
 Put `@keyframes` and `@font-face` in [`assets/css/custom.css`](../theme-documentation-basics#style-customization). Sums such as `10px + 5px` need `calc()`.
 {{< /admonition >}}
 

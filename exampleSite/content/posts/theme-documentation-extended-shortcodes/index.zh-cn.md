@@ -54,7 +54,7 @@ This is a **right-aligned** paragraph.
 {{< /style >}}
 
 {{< admonition warning "已弃用: Sass 语法" >}}
-{{< version 0.5.0 deprecated >}} 不属于 CSS 的 Sass 语法, 例如 `$变量`, `&-后缀`, `//` 注释和 `darken()`, 在大多数情况下仍然有效, 但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告, 0.6.0 将移除它.
+{{< version 0.5.0 deprecated >}} 不属于 CSS 的 Sass 语法, 例如 `$变量`, `&-后缀`, `//` 注释和 `mix()`, 在大多数情况下仍然有效, 但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告, 0.6.0 将移除它.
 请把 `@keyframes` 和 `@font-face` 写在 [`assets/css/custom.css`](../theme-documentation-basics#style-customization) 中. `10px + 5px` 这样的运算需要使用 `calc()`.
 {{< /admonition >}}
 

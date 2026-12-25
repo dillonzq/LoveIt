@@ -135,7 +135,7 @@ test('the style shortcode takes CSS, and Sass syntax in it is deprecated but wor
   assert.doesNotMatch(text.output, /WARN/);
 
   for (const style of [
-    '$颜色: red; color: $颜色;', 'color: rgba(Red, .5);', 'color: complement(#0ff);', 'color: saturate(#f00, 10%);', '// note\ncolor: red;', 'color: red; // note\n', '&-x { color: red; }',
+    '$颜色: red; color: $颜色;', 'color: rgba(Red, .5);', 'color: complement(#0ff);', 'color: invert(#0ff);', '// note\ncolor: red;', 'color: red; // note\n', '&-x { color: red; }',
     '@keyframes x { to { color: red; } }', 'border: { color: red; }', '&::before { content: "#{red}"; }',
   ]) {
     const { status, output, shortcode } = build({ files: page(style), sass: true });
