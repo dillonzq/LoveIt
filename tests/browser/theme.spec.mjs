@@ -970,6 +970,10 @@ test('desktop: submenus unfold beside or on their parent and fold again', async 
   await page.keyboard.press('Escape');
   await expect(more.locator('.sub-menu')).toBeHidden();
   await expect(more.locator('summary')).toBeFocused();
+  // The folding entries do not take the focus.
+  await page.keyboard.press('Tab');
+  await expect(header.locator('.menu-inner > a.menu-item')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
 
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');

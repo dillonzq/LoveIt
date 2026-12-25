@@ -12,7 +12,7 @@
             {{- /* The mobile menu starts with the entries around the page unfolded. */ -}}
             <details{{ if and $mobile $menu.Active }} open{{ end }}>
                 {{- if $menu.URL -}}
-                    <summary class="link-like" aria-label="{{ .Name | default .Title | plainify | htmlUnescape }}"></summary>
+                    <summary class="link-like" aria-label="{{ .Name | default .Title | default .Identifier | plainify | htmlUnescape }}"></summary>
                 {{- else -}}
                     <summary class="link-like{{ if $menu.Active }} active{{ end }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ partial "inline/menu-label.html" (dict "Entry" . "Mobile" $mobile) }}</summary>
                 {{- end -}}
@@ -21,7 +21,7 @@
                         {{- partial "inline/menu-link.html" (dict "Menu" . "Mobile" $mobile "Class" "sub-menu-item") -}}
                         {{- /* The third level is a group below its parent, always unfolded. */ -}}
                         {{- with .Children -}}
-                            <div class="sub-menu-group" role="group" aria-label="{{ $child.Entry.Name | default $child.Entry.Title | plainify | htmlUnescape }}">
+                            <div class="sub-menu-group" role="group" aria-label="{{ $child.Entry.Name | default $child.Entry.Title | default $child.Entry.Identifier | plainify | htmlUnescape }}">
                                 {{- range . -}}
                                     {{- partial "inline/menu-link.html" (dict "Menu" . "Mobile" $mobile "Class" "sub-menu-item") -}}
                                 {{- end -}}
@@ -43,7 +43,7 @@
         {{- if .URL -}}
             <a class="{{ $class }}{{ if .Active }} active{{ end }}" href="{{ .URL }}"{{ with .Entry.Title }} title="{{ . }}"{{ end }}{{ if (urls.Parse .URL).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>{{ $label }}</a>
         {{- else -}}
-            <span class="{{ $class }}{{ if .Active }} active{{ end }}">{{ $label }}</span>
+            <span class="{{ $class }}{{ if .Active }} active{{ end }}"{{ with .Entry.Title }} title="{{ . }}"{{ end }}>{{ $label }}</span>
         {{- end -}}
     {{- end -}}
 {{- end -}}

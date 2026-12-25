@@ -55,6 +55,19 @@ export default class Theme {
             this.closeSubMenus();
             $summary.focus();
         });
+        // Unlike the toggle event, this comes before the next key press and the next frame.
+        const observer = new MutationObserver(records => forEach(records, ({ target }) => {
+            const $menu = target.querySelector('.sub-menu');
+            // The keyboard skips the entries at once, not after they have folded.
+            $menu.inert = !target.open;
+            if (!target.open || !target.closest('#header-desktop')) return;
+            // One that is wider than the room beside its parent moves back onto the screen.
+            $menu.style.transform = '';
+            const { left, right } = $menu.getBoundingClientRect();
+            const shift = Math.max(8 - left, 0) || Math.min(document.documentElement.clientWidth - 8 - right, 0);
+            if (shift) $menu.style.transform = `translateX(${shift}px)`;
+        }));
+        forEach(document.querySelectorAll('.menu-parent > details'), $details => observer.observe($details, { attributes: true, attributeFilter: ['open'] }));
     }
 
     updateThemeSwitchLabels() {
@@ -156,7 +169,7 @@ export default class Theme {
                 if (!document.getElementById('search-dialog')?.open) forEach($headers, $header => {
                     if (scroll > ACCURACY && top > MINIMUM) {
                         $header.classList.add('is-hidden');
-                        this.closeSubMenus();
+                        if ($header.id === 'header-desktop') this.closeSubMenus();
                     } else if (scroll < - ACCURACY || !top) $header.classList.remove('is-hidden');
                 });
                 if (top > MINIMUM) {

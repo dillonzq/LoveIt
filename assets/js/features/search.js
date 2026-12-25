@@ -207,7 +207,8 @@ export default function initSearch(theme) {
         const { fontSize } = getComputedStyle(document.documentElement);
         const { paddingLeft, paddingRight } = getComputedStyle($wrapper);
         const width = $wrapper.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-        const title = $headerDesktop.querySelector('.header-title a').getBoundingClientRect().width;
+        // A short title still takes a tenth of the header.
+        const title = Math.max($headerDesktop.querySelector('.header-title a').getBoundingClientRect().width, width / 10);
         const menu = $headerDesktop.querySelector('.menu-inner').offsetWidth - $anchorDesktop.offsetWidth;
         return title + menu + 26 * parseFloat(fontSize) > width;
     };
