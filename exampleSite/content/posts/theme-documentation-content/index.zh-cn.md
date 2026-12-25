@@ -105,7 +105,7 @@ listStyle: "simple"
 | `none` | 只有 `_index.md` 的正文 | 自己排版的页面 |
 
 `archive` 按日期排序, 没有日期的页面排在末尾.
-`summary` 和 `simple` 先列出前置参数中设置了 `weight` 的页面, 数字越小越靠前, 再从新到旧列出其他页面.
+`summary` 和 `simple` 先列出前置参数中设置了非零 `weight` 的页面, 数字越小越靠前, 再从新到旧列出其他页面.
 
 如果要修改所有栏目的默认样式, 请在[网站配置](../theme-documentation-basics#site-configuration)中设置 `params.section.listStyle`.
 

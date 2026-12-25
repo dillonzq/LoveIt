@@ -130,12 +130,14 @@ test('every list style but "none" is paginated', () => {
 test('sections load Font Awesome for their content and summaries only when these need it', () => {
   const icon = '<i class="fas fa-gear fa-spin"></i>';
   const page = `---\ntitle: Old\ndate: 2023-02-01\n---\n${icon} text\n`;
-  const { read } = build({}, {
+  const { read } = build({ section: { paginate: 1 } }, {
     'content/content/_index.md': `---\ntitle: Content\n---\n${icon}\n`,
     'content/summary/_index.md': '---\ntitle: Summary\nlistStyle: summary\n---\n',
+    'content/content/a.md': '---\ntitle: A\n---\n',
+    'content/content/b.md': '---\ntitle: B\n---\n',
     'content/summary/old.md': page,
     'content/archive/old.md': page,
   });
   const loads = file => /fontawesome-free/.test(read(file).html);
-  assert.deepEqual(['content', 'summary', 'archive'].map(loads), [true, true, false]);
+  assert.deepEqual(['content', 'content/p/2', 'summary', 'archive'].map(loads), [true, false, true, false]);
 });

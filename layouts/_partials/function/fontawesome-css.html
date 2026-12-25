@@ -12,8 +12,9 @@
     {{- $need = partialCached "function/fontawesome-site.html" .Site .Site.Language.Lang -}}
     {{- if not $need -}}
         {{- $html := slice -}}
-        {{- /* The home page, regular pages and sections show their content (the other lists show titles). */ -}}
-        {{- if or .IsHome .IsPage .IsSection -}}
+        {{- /* The home page, regular pages and the first page of sections show their content (the other lists show titles). */ -}}
+        {{- $content := or .IsHome .IsPage (and .IsSection (not (.Scratch.Get "loveit.pagerURL"))) -}}
+        {{- if $content -}}
             {{- $html = $html | append (dict "Content" .Content "Params" $params | partial "function/content-cached.html" | string) -}}
         {{- end -}}
         {{- /* posts/single.html shows the caption of the featured image, the authors (as HTML) and the license */ -}}
@@ -27,7 +28,7 @@
             {{- $html = $html | append (partial "function/icons.html" $params.license) -}}
         {{- end -}}
         {{- /* HTML that raw and typeit insert after load, as it is; rendering the content and caption stores it. */ -}}
-        {{- if or .IsHome .IsPage .IsSection -}}
+        {{- if $content -}}
             {{- range .Store.Get "contentData" -}}
                 {{- $html = $html | append (printf "%v" .) -}}
             {{- end -}}

@@ -108,7 +108,7 @@ New here? Start with the installation.
 | `none` | only the content of `_index.md` | pages that you lay out yourself |
 
 `archive` sorts pages by date and puts those without a date at the end.
-`summary` and `simple` put pages with a `weight` in their front matter first, the lowest weight at the top, and then the others, the newest first.
+`summary` and `simple` put pages with a nonzero `weight` in their front matter first, the lowest weight at the top, and then the others, the newest first.
 
 To change the default of all sections, set `params.section.listStyle` in the [site configuration](../theme-documentation-basics#site-configuration).
 
