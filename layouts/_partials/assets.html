@@ -274,10 +274,11 @@
     {{- $path := substr (md5 $content) 0 6 | printf "css/%v" -}}
     {{- $target := printf "%v.min.css" $path -}}
     {{- /* Sass before 0.5.0. What CSS has not, or not in nested rules, still needs it until 0.6.0: variables, */ -}}
-    {{- /* interpolation, "&-suffix", "//" comments, nested properties, some rules and the color functions. */ -}}
+    {{- /* interpolation, "&-suffix", "//" comments, nested properties, some rules and the color functions. CSS */ -}}
+    {{- /* has some of these functions too, such as saturate(), but they take no color there. */ -}}
     {{- /* Comments, URLs and strings do not count, except for interpolation, which works in them too. */ -}}
     {{- $code := $content | replaceRE `(?s)/\*.*?\*/|(?i:url)\([^)"']*\)|"([^"\\]|\\.)*"|'([^'\\]|\\.)*'` " " -}}
-    {{- $sass := `\$[^=]|&[\w\-\x{80}-\x{10FFFF}]|//|[\w-]:\s*\{|@(at-root|include|mixin|extend|function|if|each|for|while|(-\w+-)?keyframes|font-face)\b|[\s:,(](darken|lighten|desaturate|adjust-hue|transparentize|opacify|fade-in|fade-out|mix|percentage|(adjust|change|scale)-color)\(|\brgba?\(\s*(#|[a-zA-Z]+\s*,)` -}}
+    {{- $sass := `\$[^=]|&[\w\-\x{80}-\x{10FFFF}]|//|[\w-]:\s*\{|@(at-root|include|mixin|extend|function|if|each|for|while|(-\w+-)?keyframes|font-face)\b|[\s:,(](darken|lighten|desaturate|adjust-hue|transparentize|opacify|fade-in|fade-out|mix|complement|percentage|ceil|floor|unquote|(adjust|change|scale)-color)\(|\b(rgba?|saturate|grayscale|invert)\(\s*(#|[a-zA-Z]+\s*[,)])` -}}
     {{- if or (in $content "#{") (findRE $sass $code 1) -}}
         {{- $file := $.RelPermalink -}}
         {{- with $.File -}}

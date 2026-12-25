@@ -130,12 +130,12 @@ test('the style shortcode takes CSS, and Sass syntax in it is deprecated but wor
   assert.match(css.shortcode, /^#[\w-]+\{color:red;background:url\(\.\.\/images\/a\.png\?b=1&c=2\)\}#[\w-]+:hover,#[\w-]+ a\[href\$=["']?\.pdf["']?\]\{color:/);
 
   // Strings, comments and URLs may contain anything.
-  const text = build({ files: page(`/* $red // don't */ background: url(https://example.org/?a=1&b=2); &::before { content: "$10 // it's #1"; } h2::before { content: "## "; } a[href^="https://"], a[href*='a=1&b=2'] { color: red; }`) });
+  const text = build({ files: page(`/* $red // don't */ background: url(https://example.org/?a=1&b=2); filter: saturate(2) grayscale() invert(var(--x)); &::before { content: "$10 // it's #1"; } h2::before { content: "## "; } a[href^="https://"], a[href*='a=1&b=2'] { color: red; }`) });
   assert.equal(text.status, 0, text.output);
   assert.doesNotMatch(text.output, /WARN/);
 
   for (const style of [
-    '$颜色: red; color: $颜色;', 'color: rgba(Red, .5);', '// note\ncolor: red;', 'color: red; // note\n', '&-x { color: red; }',
+    '$颜色: red; color: $颜色;', 'color: rgba(Red, .5);', 'color: complement(#0ff);', 'color: saturate(#f00, 10%);', '// note\ncolor: red;', 'color: red; // note\n', '&-x { color: red; }',
     '@keyframes x { to { color: red; } }', 'border: { color: red; }', '&::before { content: "#{red}"; }',
   ]) {
     const { status, output, shortcode } = build({ files: page(style), sass: true });
