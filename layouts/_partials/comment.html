@@ -10,7 +10,7 @@
 {{- $assets := slice -}}
 
 {{- if $type -}}
-    {{- /* data-pending keeps room for the comments until they show (assets/css/_partial/_single/_comment.scss). */ -}}
+    {{- /* data-pending keeps room for the comments until they show (assets/css/_partial/_single/_comment.css). */ -}}
     <div id="comments" data-pending>
         {{- /* Disqus Comment System */ -}}
         {{- $disqus := $comment.disqus | default dict -}}

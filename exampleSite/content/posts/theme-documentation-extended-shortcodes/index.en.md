@@ -28,18 +28,14 @@ math:
 
 ## 1 style
 
-{{< version 0.2.0 changed >}}
-
-{{< admonition >}}
-[**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass) is necessary for `style` shortcode, because the style content is compiled with it. The extended edition of Hugo alone is not enough, see [Theme Documentation - Basics](../theme-documentation-basics).
-{{< /admonition >}}
+{{< version 0.5.0 changed >}}
 
 `style` is a shortcode to insert custom style in your page.
 
 The `style` shortcode has two positional parameters.
 
-The **first** one is the custom style content,
-which supports nesting syntax in [:(fab fa-sass): SASS](https://sass-lang.com/documentation/style-rules/declarations#nesting)
+The **first** one is the custom style content in CSS,
+which supports [nested rules](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_nesting)
 and `&` referring to this parent HTML element.
 
 And the **second** one is the tag name of the HTML element wrapping the content you want to change style, and whose default value is `div`.
@@ -57,6 +53,11 @@ The rendered output looks like this:
 {{< style "text-align:right; strong{color:#00b1ff;}" >}}
 This is a **right-aligned** paragraph.
 {{< /style >}}
+
+{{< admonition warning "Deprecated: Sass syntax" >}}
+{{< version 0.5.0 deprecated >}} Sass syntax that is not CSS, such as `$variables`, `&-suffix`, `//` comments and `darken()`, still works in most cases, with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 0.6.0 removes it.
+Put `@keyframes` and `@font-face` in [`assets/css/custom.css`](../theme-documentation-basics#style-customization). Sums such as `10px + 5px` need `calc()`.
+{{< /admonition >}}
 
 ## 2 link
 

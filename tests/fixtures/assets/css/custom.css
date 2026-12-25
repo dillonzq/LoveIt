@@ -1,0 +1,7 @@
+:root {
+  --global-font-size: 17px;
+}
+
+.single-title {
+  letter-spacing: .125px;
+}

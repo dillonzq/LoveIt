@@ -50,9 +50,9 @@ graph LR;
 
 Each page loads only the library of its renderer. Pele supports the diagram types of Mermaid 12.1, with some [differences](https://pele.run/compatibility):
 
-* Pele has its own layout engine and style, so diagrams do not look exactly like Mermaid's. Mermaid themes do not apply; the theme sets the colors through [CSS variables](https://pele.run/theming), which you can override in `assets/css/_custom.scss`:
+* Pele has its own layout engine and style, so diagrams do not look exactly like Mermaid's. Mermaid themes do not apply; the theme sets the colors through [CSS variables](https://pele.run/theming), which you can override in `assets/css/custom.css`:
 
-  ```scss
+  ```css
   .mermaid {
     --pele-accent: #c62f6c;
   }

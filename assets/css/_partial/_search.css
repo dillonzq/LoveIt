@@ -1,0 +1,322 @@
+/* Search dialog opened from the header buttons, `/` or Ctrl/⌘+K.
+   It is a transparent layer over the page: the search bar sits over the header
+   control that opened it (placed by assets/js/features/search.js through the
+   --search-bar-* properties) and the results drop down below the header. */
+.search-dialog {
+  position: fixed;
+  /* The visual viewport, which the mobile keyboard and pinch zoom can shrink and move. */
+  inset: var(--search-viewport-top, 0px) auto auto var(--search-viewport-left, 0px);
+  box-sizing: border-box;
+  width: var(--search-viewport-width, 100%);
+  max-width: none;
+  height: var(--search-viewport-height, 100%);
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  color: var(--global-font-color);
+  background: transparent;
+
+  /* body.blur dims and blurs the page under the header, as the mobile menu does. */
+  &::backdrop {
+    background: transparent;
+  }
+}
+
+.search-bar {
+  position: absolute;
+  top: calc((var(--header-height) - 2.5rem) / 2);
+  inset-inline-end: 2rem;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 24rem;
+  max-width: calc(100% - 2rem);
+  height: 2.5rem;
+
+  [data-anchored] & {
+    top: var(--search-bar-top);
+    right: auto;
+    left: var(--search-bar-left);
+    width: var(--search-bar-width);
+    max-width: none;
+    height: var(--search-bar-height);
+  }
+}
+
+.search-field {
+  position: relative;
+  flex: auto;
+  min-width: 0;
+  height: 100%;
+  max-height: 2.5rem;
+  color: var(--global-font-secondary-color);
+
+  .search-icon,
+  .search-loading,
+  .search-clear {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    color: inherit;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .search-icon {
+    inset-inline-start: .5rem;
+  }
+
+  .search-loading,
+  .search-clear {
+    inset-inline-end: .75rem;
+  }
+
+  .search-clear:hover {
+    color: var(--search-clear-hover-color);
+  }
+}
+
+.search-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 2rem;
+  border: none;
+  font: inherit;
+  color: var(--global-font-color);
+  background-color: var(--search-background-color);
+  border-radius: .5rem;
+
+  &::placeholder {
+    color: var(--global-font-secondary-color);
+    opacity: 1;
+  }
+
+  /* The only control in its bar, with the caret in it. */
+  &:focus {
+    outline: none;
+  }
+}
+
+/* Only the mobile search bar has a cancel button; Esc or a click outside closes the desktop one.
+   Outranks `button.link-like`, which resets the margin. */
+.search-bar .search-cancel {
+  display: none;
+  flex: none;
+  margin-inline-start: .75rem;
+  white-space: nowrap;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: var(--search-dropdown-top, var(--header-height));
+  inset-inline-end: 2rem;
+  display: flex;
+  flex-direction: column;
+  width: 30rem;
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - var(--search-dropdown-top, var(--header-height)));
+  overflow: hidden;
+  background-color: var(--search-dropdown-background-color);
+  box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .1);
+
+  &[hidden],
+  .is-closing & {
+    display: none;
+  }
+}
+
+.search-results {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &[hidden] {
+    display: none;
+  }
+
+  /* The options belong to the previous query until the new results arrive. */
+  &[aria-busy=true] {
+    opacity: .6;
+  }
+
+  .suggestion {
+    padding: .75rem 1rem;
+    padding-inline-start: calc(1rem - 3px);
+    border-inline-start: 3px solid transparent;
+    cursor: pointer;
+
+    /* Enter opens the first result while none is active. */
+    &:hover,
+    &[aria-selected=true],
+    &:first-child:not(:has(~ [aria-selected=true])) {
+      background: var(--search-active-background-color);
+    }
+
+    &[aria-selected=true] {
+      border-inline-start-color: var(--global-link-hover-color);
+    }
+
+    .suggestion-title {
+      display: inline-block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 1rem;
+      font-weight: bold;
+      max-width: 75%;
+    }
+
+    .suggestion-date {
+      float: right;
+      font-size: .875rem;
+      text-align: end;
+      color: var(--global-font-secondary-color);
+
+      [dir=rtl] & {
+        float: left;
+      }
+    }
+
+    .suggestion-context {
+      line-height: 1.25rem;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      overflow-wrap: break-word;
+      color: var(--global-font-secondary-color);
+    }
+
+    em {
+      font-style: normal;
+      color: var(--global-font-color);
+      background-color: var(--selection-color);
+    }
+  }
+}
+
+.search-empty {
+  padding: 1rem;
+  text-align: center;
+
+  .search-query {
+    font-weight: bold;
+    color: var(--strong-color, inherit);
+  }
+}
+
+/* Announced to screen readers only. */
+.search-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.search-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  padding: .5rem 1rem;
+  font-size: .8rem;
+  color: var(--global-font-secondary-color);
+
+  a, a::before, a::after, .link-like {
+    text-decoration: none;
+    color: var(--single-link-color);
+  }
+
+  a:active,
+  a:hover,
+  .link-like:active,
+  .link-like:hover {
+    color: var(--single-link-hover-color);
+  }
+
+  a {
+    font-size: 1rem;
+  }
+
+  .search-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    cursor: pointer;
+
+    input {
+      margin: 0;
+    }
+  }
+
+  .search-by {
+    margin-inline-start: auto;
+  }
+}
+
+@media only screen and (max-width: 1280px) {
+  .search-bar {
+    inset-inline-end: 1rem;
+  }
+
+  .search-dropdown {
+    inset-inline-end: 1rem;
+  }
+}
+
+@media only screen and (max-width: 680px) {
+  /* The desktop page keeps its scrollbar, so the header does not shift under the bar. */
+  html:has(.search-dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* Covers the header, where the search row of the mobile menu slides up to. */
+  .search-bar {
+    top: 0;
+    inset-inline: 0;
+    width: 100%;
+    max-width: none;
+    height: var(--header-height);
+    padding: calc((var(--header-height) - 2.5rem) / 2) 1rem;
+    line-height: 2.5rem;
+    background-color: var(--header-background-color);
+    transition: opacity .2s;
+
+    /* Fades out while the title row slides back under it. */
+    .is-closing & {
+      opacity: 0;
+    }
+
+    .search-cancel {
+      display: inline;
+    }
+  }
+
+  .search-field {
+    .search-loading,
+    .search-clear {
+      inset-inline-end: 1rem;
+    }
+  }
+
+  .search-dropdown {
+    inset-inline: 0;
+    width: 100%;
+    max-width: none;
+  }
+}

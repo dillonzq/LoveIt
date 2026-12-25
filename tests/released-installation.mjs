@@ -93,7 +93,7 @@ function testInstallation(method, install) {
 
     const home = read('public/index.html');
     assert.equal(home.match(/title="LoveIt ([^"]+)"/)?.[1], version);
-    assert.ok(home.includes('/css/style.min.css'), 'Expected a link to the prebuilt stylesheet');
+    assert.ok(home.includes('/css/style.min.css'), 'Expected a link to the theme stylesheet');
     assert.ok(statSync(path.join(site, 'public/css/style.min.css')).size > 0);
     assert.ok(read('public/posts/first_post/index.html').includes('Hello from LoveIt!'), 'Expected the first post to render');
   });

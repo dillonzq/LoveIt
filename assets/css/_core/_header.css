@@ -1,0 +1,303 @@
+header {
+  width: 100%;
+  z-index: 150;
+  background-color: var(--header-background-color);
+  transition: box-shadow 0.3s ease, transform 0.5s ease, opacity 0.5s ease;
+
+  .logo {
+    min-height: 1.5em;
+    width: auto;
+    height: 1.5em;
+    vertical-align: text-bottom;
+  }
+
+  .logo, .header-title-pre {
+    padding-inline-end: .25rem;
+  }
+
+  .header-title-post {
+    padding-inline-start: .25rem;
+  }
+
+  /* Touch screens keep the hover styles after a tap, here and wherever something moves. */
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 0 1.5rem 0 rgba(0, 0, 0, .1);
+    }
+  }
+}
+
+.header-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.header-title {
+  font-family: var(--header-title-font-family);
+  font-weight: bold;
+  margin-inline-end: .5rem;
+  min-width: 10%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: 10;
+}
+
+.menu .menu-item {
+  position: relative;
+}
+
+.language-select {
+  position: absolute;
+  opacity: 0;
+  inset-inline-start: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+
+  &:hover {
+    cursor: pointer;
+  }
+}
+
+/* Show the icon of the configured mode (plugin/theme-switch.html). */
+.theme-switch .theme-icon-light,
+.theme-switch .theme-icon-dark,
+[cfg-theme=light] .theme-switch .theme-icon-auto,
+[cfg-theme=dark] .theme-switch .theme-icon-auto {
+  display: none;
+}
+
+[cfg-theme=light] .theme-switch .theme-icon-light,
+[cfg-theme=dark] .theme-switch .theme-icon-dark {
+  display: inline-block;
+}
+
+#header-desktop {
+  display: block;
+  position: fixed;
+  height: var(--header-height);
+  line-height: var(--header-height);
+
+  [data-header-desktop=normal] & {
+    position: static;
+  }
+
+  .header-wrapper {
+    padding-block: 0;
+    padding-inline: 10vh 2rem;
+
+    .header-title {
+      font-size: var(--header-title-font-size);
+    }
+
+    .menu {
+      overflow: hidden;
+      white-space: nowrap;
+
+      .menu-inner {
+        float: right;
+
+        [dir=rtl] & {
+          float: left;
+        }
+      }
+
+      .menu-item {
+        margin: 0 .5rem;
+
+        &.delimiter {
+          border-inline-start: 1.5px solid var(--global-font-color);
+        }
+
+        &.language {
+          margin-inline-end: 0;
+        }
+
+        /* The search dialog's bar covers this slot and grows with it (see _search.css). */
+        &.search-toggle {
+          box-sizing: border-box;
+          width: 2.5rem;
+          height: 2.5rem;
+          margin-inline: 0 -.25rem;
+          padding-inline-start: .5rem;
+          line-height: 2.5rem;
+          text-align: start;
+          vertical-align: baseline;
+          border-radius: .5rem;
+
+          @media (prefers-reduced-motion: no-preference) {
+            transition: width 0.3s ease, margin 0.3s ease;
+          }
+        }
+      }
+
+      /* Isolate each link from the bidirectional text around it. Otherwise, in a
+         right-to-left page, Latin labels and the spaces between them merge into one
+         left-to-right run: the links appear in reverse order and a link can split
+         into fragments too small to be a 24 CSS px target (WCAG 2.2 SC 2.5.8). */
+      a.menu-item {
+        unicode-bidi: isolate;
+      }
+
+      a.active {
+        font-weight: 900;
+        color: var(--header-hover-color);
+      }
+    }
+  }
+}
+
+#header-desktop.open .header-wrapper .menu .menu-item.search-toggle {
+  width: 24rem;
+  margin-inline: .5rem;
+}
+
+#header-mobile {
+  display: none;
+  position: fixed;
+  height: var(--header-height);
+  line-height: var(--header-height);
+
+  [data-header-mobile=normal] & {
+    position: static;
+  }
+
+  .header-container {
+    padding: 0;
+    margin: 0;
+
+    .header-wrapper {
+      padding: 0 1rem;
+      font-size: 1.125rem;
+      transition: margin-top 0.3s ease;
+
+      .header-title {
+        font-size: var(--header-title-font-size);
+        max-width: 80%;
+      }
+
+      .menu-toggle {
+        line-height: 4rem;
+        cursor: pointer;
+        span {
+          display: block;
+          background: var(--global-font-color);
+          width: 1.5rem;
+          height: 2px;
+          border-radius: 3px;
+          transition: all 0.3s ease-in-out;
+        }
+
+        span:nth-child(1) {
+          margin-bottom: .5rem;
+        }
+
+        span:nth-child(3) {
+          margin-top: .5rem;
+        }
+
+        &.active {
+          span:nth-child(1) {
+            transform: rotate(45deg) translate(.4rem, .5rem);
+          }
+
+          span:nth-child(2) {
+            opacity: 0
+          }
+
+          span:nth-child(3) {
+            transform: rotate(-45deg) translate(.4rem, -.5rem);
+          }
+        }
+      }
+    }
+
+    .menu {
+      text-align: center;
+      background: var(--header-background-color);
+      border-top: 2px solid var(--global-border-color);
+      display: none;
+      padding-top: .5rem;
+      clip-path: inset(0 0 100%);
+      transition: clip-path .25s ease, display .25s allow-discrete;
+      box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .1);
+
+      /* The search dialog's bar covers this row (see _search.css). */
+      .search-wrapper {
+        box-sizing: border-box;
+        padding: calc((var(--header-height) - 2.5rem) / 2) 1rem;
+        line-height: 2.5rem;
+      }
+
+      .search-toggle {
+        -webkit-appearance: none;
+        appearance: none;
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        width: 100%;
+        height: 2.5rem;
+        margin: 0;
+        padding: 0;
+        padding-inline-end: 1rem;
+        border: 0;
+        font: inherit;
+        line-height: inherit;
+        color: var(--global-font-secondary-color);
+        background-color: var(--search-background-color);
+        cursor: text;
+        border-radius: .5rem;
+
+        .search-icon {
+          flex: none;
+          width: 2rem;
+          padding-inline-start: .5rem;
+          box-sizing: border-box;
+          text-align: start;
+        }
+
+        .search-placeholder {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+
+      .menu-item {
+        display: block;
+        width: 100%;
+        line-height: 2.5rem;
+      }
+
+      &.active {
+        display: block;
+        clip-path: inset(0 0 -1rem);
+
+        @starting-style {
+          clip-path: inset(0 0 100%);
+        }
+      }
+    }
+  }
+
+  /* While searching, the title row slides up and the search row takes its place. */
+  &.open {
+    .header-wrapper {
+      margin-top: calc(0px - var(--header-height));
+    }
+
+    .menu {
+      padding-top: 0;
+      border-top: none;
+      transition: none;
+
+      .menu-item {
+        display: none;
+      }
+    }
+  }
+}

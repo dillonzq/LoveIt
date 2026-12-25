@@ -1324,7 +1324,7 @@ test('Waline loads its UMD build, renders comments and the page views, and follo
     const background = painted(editor);
     const result = {
       background: variable('--waline-bg-color'),
-      link: variable('--waline-theme-color'),
+      link: rgba(variable('--waline-theme-color')).join(),
       border: rgba(variable('--waline-border-color')).join(),
       panelBorder: rgba(getComputedStyle(element.querySelector('.wl-panel')).borderTopColor).join(),
       placeholder: contrast(over([r, g, b, a * Number(style.opacity)], background), background),
@@ -1333,7 +1333,7 @@ test('Waline loads its UMD build, renders comments and the page views, and follo
     return result;
   });
   const editor = page.locator('#waline .wl-editor');
-  for (const [theme, background, link] of [['light', '#fff', 'rgb(29, 111, 148)'], ['dark', '#131417', 'rgb(85, 189, 226)']]) {
+  for (const [theme, background, link] of [['light', '#fff', '29,111,148,1'], ['dark', '#131417', '85,189,226,1']]) {
     await page.evaluate(theme => document.body.setAttribute('theme', theme), theme);
     const { background: actualBackground, link: actualLink, border, panelBorder, placeholder } = await colors();
     expect(actualBackground).toBe(background);

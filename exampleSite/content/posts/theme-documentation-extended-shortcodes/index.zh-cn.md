@@ -28,17 +28,13 @@ math:
 
 ## 1 style
 
-{{< version 0.2.0 changed >}}
-
-{{< admonition >}}
-`style` shortcode 需要 [**Dart Sass**](https://gohugo.io/functions/css/sass/#dart-sass), 样式内容会用它来编译. 仅有 Hugo extended 版本是不够的, 参见 [主题文档 - 基本概念](../theme-documentation-basics).
-{{< /admonition >}}
+{{< version 0.5.0 changed >}}
 
 `style` shortcode 用来在你的页面中插入自定义样式.
 
 `style` shortcode 有两个位置参数.
 
-第一个参数是自定义样式的内容. 它支持 [:(fab fa-sass): SASS](https://sass-lang.com/documentation/style-rules/declarations#nesting) 中的嵌套语法,
+第一个参数是自定义样式的内容, 使用 CSS 编写. 它支持 [嵌套规则](https://developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_nesting),
 并且 `&` 指代这个父元素.
 
 第二个参数是包裹你要更改样式的内容的 HTML 标签, 默认值是 `div`.
@@ -56,6 +52,11 @@ This is a **right-aligned** paragraph.
 {{< style "text-align:right; strong{color:#00b1ff;}" >}}
 This is a **right-aligned** paragraph.
 {{< /style >}}
+
+{{< admonition warning "已弃用: Sass 语法" >}}
+{{< version 0.5.0 deprecated >}} 不属于 CSS 的 Sass 语法, 例如 `$变量`, `&-后缀`, `//` 注释和 `darken()`, 在大多数情况下仍然有效, 但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告, 0.6.0 将移除它.
+请把 `@keyframes` 和 `@font-face` 写在 [`assets/css/custom.css`](../theme-documentation-basics#style-customization) 中. `10px + 5px` 这样的运算需要使用 `calc()`.
+{{< /admonition >}}
 
 ## 2 link
 

@@ -1,0 +1,337 @@
+/* The variables of the theme. A rule names a variable once and needs no [theme=dark] counterpart. */
+
+@font-face {
+  font-family: Emoji;
+  src: local("Apple Color Emoji"), local("Segoe UI Emoji"), local("Segoe UI Symbol"), local("Noto Color Emoji");
+  unicode-range: U+1F000-1F644, U+203C-3299;
+}
+
+/* ========== The same in both themes ========== */
+:root {
+  --global-font-family: system-ui, -apple-system, Segoe UI, Roboto, Emoji, Helvetica, Arial, sans-serif;
+  --global-font-size: 16px;
+  --global-font-weight: 400;
+  --global-line-height: 1.5rem;
+  --header-height: 3.5rem;
+  --header-title-font-family: system-ui, -apple-system, Segoe UI, Roboto, Emoji, Helvetica, Arial, sans-serif;
+  --header-title-font-size: 1.5rem;
+  --toc-title-font-size: 1.2rem;
+  --toc-content-font-size: 0.875rem;
+  --code-font-family: "Source Code Pro", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --code-font-size: 0.875rem;
+
+  /* The width of the pages on screens wider than 960px, where the TOC needs room beside them. Smaller
+     screens have a smaller share or none left (_media.css). */
+  --page-width: 64%;
+  --page-max-width: 1080px;
+
+  /* These keep their light color in the dark theme too, as <body> gets the dark ones: the border of
+     the skip link, and the preview of Gitalk, which has only a light theme. */
+  --skip-link-border-color: var(--global-link-hover-color);
+  --gitalk-preview-color: var(--global-font-color);
+
+  /* The border and icon of each type of admonition, its background, and that of its title when closed.
+     The background is translucent and also shows under the title, so a title has both. */
+  --admonition-note-color: #448aff;
+  --admonition-note-background-color: rgba(68, 138, 255, 0.1);
+  --admonition-note-title-background-color: rgba(68, 138, 255, 0.25);
+  --admonition-abstract-color: #00b0ff;
+  --admonition-abstract-background-color: rgba(0, 176, 255, 0.1);
+  --admonition-abstract-title-background-color: rgba(0, 176, 255, 0.25);
+  --admonition-info-color: #00b8d4;
+  --admonition-info-background-color: rgba(83, 211, 230, 0.1);
+  --admonition-info-title-background-color: rgba(83, 211, 230, 0.25);
+  --admonition-todo-color: #306cd6;
+  --admonition-todo-background-color: rgba(48, 108, 214, 0.1);
+  --admonition-todo-title-background-color: rgba(48, 108, 214, 0.25);
+  --admonition-tip-color: #00bfa5;
+  --admonition-tip-background-color: rgba(0, 191, 165, 0.1);
+  --admonition-tip-title-background-color: rgba(0, 191, 165, 0.25);
+  --admonition-success-color: #00c853;
+  --admonition-success-background-color: rgba(0, 200, 83, 0.1);
+  --admonition-success-title-background-color: rgba(0, 200, 83, 0.25);
+  --admonition-question-color: #64dd17;
+  --admonition-question-background-color: rgba(100, 221, 23, 0.1);
+  --admonition-question-title-background-color: rgba(100, 221, 23, 0.25);
+  --admonition-warning-color: #ff9100;
+  --admonition-warning-background-color: rgba(255, 145, 0, 0.1);
+  --admonition-warning-title-background-color: rgba(255, 145, 0, 0.25);
+  --admonition-failure-color: #ff5252;
+  --admonition-failure-background-color: rgba(255, 82, 82, 0.1);
+  --admonition-failure-title-background-color: rgba(255, 82, 82, 0.25);
+  --admonition-danger-color: #ff1744;
+  --admonition-danger-background-color: rgba(68, 138, 255, 0.1);
+  --admonition-danger-title-background-color: rgba(68, 138, 255, 0.25);
+  --admonition-bug-color: #f50057;
+  --admonition-bug-background-color: rgba(255, 23, 68, 0.1);
+  --admonition-bug-title-background-color: rgba(255, 23, 68, 0.25);
+  --admonition-example-color: #651fff;
+  --admonition-example-background-color: rgba(101, 31, 255, 0.1);
+  --admonition-example-title-background-color: rgba(101, 31, 255, 0.25);
+  --admonition-quote-color: #9e9e9e;
+  --admonition-quote-background-color: rgba(159, 159, 159, 0.1);
+  --admonition-quote-title-background-color: rgba(159, 159, 159, 0.25);
+}
+
+/* ========== Light theme ========== */
+:root {
+  /* Global */
+  --global-background-color: #fff;
+  --global-font-color: #161209;
+  --global-font-secondary-color: #666670;
+  --global-link-color: #161209;
+  --global-link-hover-color: #1d6f94;
+  --global-border-color: #f0f0f0;
+  --selection-color: rgba(53, 166, 247, 0.25);
+
+  /* Header and search */
+  --header-background-color: #f8f8f8;
+  --header-hover-color: #161209;
+  --search-background-color: #e9e9e9;
+  --search-clear-hover-color: #d45959;
+  --search-dropdown-background-color: var(--global-background-color);
+  --search-active-background-color: #e8e8e8;
+
+  /* Content */
+  --single-link-color: #1d6f94;
+  --single-link-hover-color: #c62f6c;
+  /* Links in secondary text, such as the post meta. */
+  --secondary-link-color: var(--single-link-color);
+  --secondary-link-hover-color: var(--single-link-hover-color);
+  --table-background-color: #fff;
+  --table-thead-color: #ededed;
+  --table-border-color: #e8e8e8;
+  --blockquote-color: #6bd6fd;
+  --blockquote-background-color: rgba(107, 214, 253, 0.2);
+  /* The footnote, or the reference back in the text, that a link just jumped to. */
+  --footnote-target-background-color: var(--selection-color);
+  --toc-title-background-color: #e6e6e6;
+  --toc-title-open-background-color: #ededed;
+  --diagram-surface-color: var(--table-thead-color);
+  --pagination-link-hover-color: #000;
+
+  /* Code */
+  --code-color: #c0392b;
+  --code-block-color: #333333;
+  --code-background-color: #f5f5f5;
+  --code-header-background-color: #e1e1e1;
+  --code-header-open-background-color: #ededed;
+  /* A pale yellow tint marks highlighted lines in the light theme; darkening
+     the gray background instead would push the code colors below 4.5:1. */
+  --code-hl-background-color: #faf4d3;
+  --code-info-color: #626262;
+  --code-line-number-color: #656d76;
+  --code-copied-color: #2e7d32;
+  --code-copy-failed-color: #c62828;
+  /* Hovering a code toggle that is off only darkens (light theme) or lightens its icon. */
+  --code-toggle-hover-color: var(--global-link-color);
+  --gist-meta-background-color: #e8e8e8;
+
+  /* Code highlight. Each color is named after the first class that has it (_partial/_single/_code.css). */
+  --code-highlight-p: #6c6c73;
+  --code-highlight-k: #b501a9;
+  --code-highlight-n: #333333;
+  --code-highlight-na: #2568da;
+  --code-highlight-nb: #c63a33;
+  --code-highlight-bp: #c63a33;
+  --code-highlight-nc: #986100;
+  --code-highlight-nd: #0073a6;
+  --code-highlight-fm: #117980;
+  --code-highlight-nx: #333333;
+  --code-highlight-l: #207a74;
+  --code-highlight-s: #1c7e34;
+  --code-highlight-m: #a35200;
+  --code-highlight-o: #986203;
+  --code-highlight-c: #6d6d72;
+  --code-highlight-g: #d0293a;
+  --code-highlight-gi: #1c7e34;
+  --code-highlight-w: #bbbbbb;
+
+  /* Titles of admonitions: their color, darker or lighter where the text needs it for a 4.5:1 contrast. */
+  --admonition-note-title-color: #2d5ba8;
+  --admonition-abstract-title-color: #006694;
+  --admonition-info-title-color: #007283;
+  --admonition-todo-title-color: #2553a5;
+  --admonition-tip-title-color: #006d5e;
+  --admonition-success-title-color: #00702e;
+  --admonition-question-title-color: #35750c;
+  --admonition-warning-title-color: #915300;
+  --admonition-failure-title-color: #a13434;
+  --admonition-danger-title-color: #b81131;
+  --admonition-bug-title-color: #a7003b;
+  --admonition-example-title-color: #561ad9;
+  --admonition-quote-title-color: #626262;
+}
+
+/* ========== Dark theme ========== */
+/* The dark palette follows the common guidance for dark themes: a near-black gray page instead of
+   pure black, surfaces that get lighter the higher they are, and soft white text. On the page and
+   on code blocks, text, secondary text and links keep at least 7:1 contrast (WCAG 2.2 AAA). */
+[theme=dark] {
+  /* Global */
+  --global-background-color: #131417;
+  --global-font-color: #dcdce3;
+  --global-font-secondary-color: #a9a9b4;
+  --global-link-color: #dcdce3;
+  --global-link-hover-color: #fff;
+  --global-border-color: #36383f;
+  --selection-color: rgba(50, 112, 194, 0.4);
+  /* Bold text and the search query. The light theme sets none, so they inherit theirs. */
+  --strong-color: #f2f2f5;
+
+  /* Header and search */
+  --header-background-color: #1b1c20;
+  --header-hover-color: #fff;
+  --search-background-color: #2a2c31;
+  --search-clear-hover-color: #ff6b6b;
+  /* A shadow barely shows on a dark page, so the panel is lighter than it. */
+  --search-dropdown-background-color: var(--header-background-color);
+  --search-active-background-color: #272b32;
+
+  /* Content */
+  --single-link-color: #55bde2;
+  --single-link-hover-color: #bdebfc;
+  --secondary-link-color: var(--global-link-color);
+  --secondary-link-hover-color: var(--global-link-hover-color);
+  --table-background-color: #17191d;
+  --table-thead-color: #22252b;
+  --table-border-color: #343942;
+  --blockquote-color: #59c5ec;
+  /* A lighter tint keeps text in nested quotes readable in the dark theme. */
+  --blockquote-background-color: rgba(89, 197, 236, 0.12);
+  --footnote-target-background-color: rgba(50, 112, 194, 0.2);
+  --toc-title-background-color: #292e35;
+  --toc-title-open-background-color: #25292f;
+  --diagram-surface-color: var(--search-background-color);
+  --pagination-link-hover-color: #fff;
+
+  /* Code */
+  --code-color: #E5BF78;
+  --code-block-color: #b0b9c6;
+  --code-background-color: #1c1f24;
+  --code-header-background-color: #292e35;
+  --code-header-open-background-color: #25292f;
+  --code-hl-background-color: #272b32;
+  --code-info-color: #bcbbc0;
+  --code-line-number-color: #a1abb8;
+  --code-copied-color: #66bb6a;
+  --code-copy-failed-color: #ef5350;
+  --code-toggle-hover-color: var(--global-link-hover-color);
+  --gist-meta-background-color: #272b32;
+
+  --code-highlight-p: #a9a9b3;
+  --code-highlight-k: #d371e3;
+  --code-highlight-n: #a9b2c0;
+  --code-highlight-na: #41b0f5;
+  --code-highlight-nb: #19b9c4;
+  --code-highlight-bp: #ecbf6f;
+  --code-highlight-nc: #ecbf6f;
+  --code-highlight-nd: #ecbf6f;
+  --code-highlight-fm: #19b9c4;
+  --code-highlight-nx: #a9a9b3;
+  --code-highlight-l: #37a79e;
+  --code-highlight-s: #8cc570;
+  --code-highlight-m: #db985c;
+  --code-highlight-o: #ecbf6f;
+  --code-highlight-c: #9398a1;
+  --code-highlight-g: #f26c7a;
+  --code-highlight-gi: #90c974;
+  --code-highlight-w: #bbbbbb;
+
+  --admonition-note-title-color: #73a7ff;
+  --admonition-abstract-title-color: #26bcff;
+  --admonition-info-title-color: #52cfe2;
+  --admonition-todo-title-color: #729be3;
+  --admonition-tip-title-color: #1fc7b0;
+  --admonition-success-title-color: #1ace64;
+  --admonition-question-title-color: #64dd17;
+  --admonition-warning-title-color: #ff9c1a;
+  --admonition-failure-title-color: #ff7d7d;
+  --admonition-danger-title-color: #ff7d96;
+  --admonition-bug-title-color: #f9699c;
+  --admonition-example-title-color: #a176ff;
+  --admonition-quote-title-color: #afafaf;
+}
+
+/* Without scripts, a page in the "auto" mode has no theme attribute and follows the system.
+   Keep these the same as above. */
+@media screen and (prefers-color-scheme: dark) {
+  body:not([theme]) {
+    --global-background-color: #131417;
+    --global-font-color: #dcdce3;
+    --global-font-secondary-color: #a9a9b4;
+    --global-link-color: #dcdce3;
+    --global-link-hover-color: #fff;
+    --global-border-color: #36383f;
+    --selection-color: rgba(50, 112, 194, 0.4);
+    --strong-color: #f2f2f5;
+
+    --header-background-color: #1b1c20;
+    --header-hover-color: #fff;
+    --search-background-color: #2a2c31;
+    --search-clear-hover-color: #ff6b6b;
+    --search-dropdown-background-color: var(--header-background-color);
+    --search-active-background-color: #272b32;
+
+    --single-link-color: #55bde2;
+    --single-link-hover-color: #bdebfc;
+    --secondary-link-color: var(--global-link-color);
+    --secondary-link-hover-color: var(--global-link-hover-color);
+    --table-background-color: #17191d;
+    --table-thead-color: #22252b;
+    --table-border-color: #343942;
+    --blockquote-color: #59c5ec;
+    --blockquote-background-color: rgba(89, 197, 236, 0.12);
+    --footnote-target-background-color: rgba(50, 112, 194, 0.2);
+    --toc-title-background-color: #292e35;
+    --toc-title-open-background-color: #25292f;
+    --diagram-surface-color: var(--search-background-color);
+    --pagination-link-hover-color: #fff;
+
+    --code-color: #E5BF78;
+    --code-block-color: #b0b9c6;
+    --code-background-color: #1c1f24;
+    --code-header-background-color: #292e35;
+    --code-header-open-background-color: #25292f;
+    --code-hl-background-color: #272b32;
+    --code-info-color: #bcbbc0;
+    --code-line-number-color: #a1abb8;
+    --code-copied-color: #66bb6a;
+    --code-copy-failed-color: #ef5350;
+    --code-toggle-hover-color: var(--global-link-hover-color);
+    --gist-meta-background-color: #272b32;
+
+    --code-highlight-p: #a9a9b3;
+    --code-highlight-k: #d371e3;
+    --code-highlight-n: #a9b2c0;
+    --code-highlight-na: #41b0f5;
+    --code-highlight-nb: #19b9c4;
+    --code-highlight-bp: #ecbf6f;
+    --code-highlight-nc: #ecbf6f;
+    --code-highlight-nd: #ecbf6f;
+    --code-highlight-fm: #19b9c4;
+    --code-highlight-nx: #a9a9b3;
+    --code-highlight-l: #37a79e;
+    --code-highlight-s: #8cc570;
+    --code-highlight-m: #db985c;
+    --code-highlight-o: #ecbf6f;
+    --code-highlight-c: #9398a1;
+    --code-highlight-g: #f26c7a;
+    --code-highlight-gi: #90c974;
+    --code-highlight-w: #bbbbbb;
+
+    --admonition-note-title-color: #73a7ff;
+    --admonition-abstract-title-color: #26bcff;
+    --admonition-info-title-color: #52cfe2;
+    --admonition-todo-title-color: #729be3;
+    --admonition-tip-title-color: #1fc7b0;
+    --admonition-success-title-color: #1ace64;
+    --admonition-question-title-color: #64dd17;
+    --admonition-warning-title-color: #ff9c1a;
+    --admonition-failure-title-color: #ff7d7d;
+    --admonition-danger-title-color: #ff7d96;
+    --admonition-bug-title-color: #f9699c;
+    --admonition-example-title-color: #a176ff;
+    --admonition-quote-title-color: #afafaf;
+  }
+}

@@ -15,12 +15,32 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+### Added
+
+- `assets/css/custom.css` for your own styles, which needs no Dart Sass. If your
+  site already loads a file of this name with `params.page.library.css`, remove
+  it there.
+- `--page-width` and `--page-max-width`, the CSS variables of the page width.
+
 ### Changed
 
 - **Hugo 0.163.0** or later is required.
+- The theme styles are plain CSS instead of Sass and look the same. Copies of
+  theme `.scss` files in your site no longer apply, and the build warns about
+  them: move your changes to `assets/css/custom.css`.
+- `@extend` in `_custom.scss` no longer finds the selectors of the theme, nor do
+  `@use` and `@import` find its Sass files. Its variables and mixins need neither.
 - `{?X}` no longer applies in code: write `X`. To show a shortcode, write
   `{{</* name */>}}` instead of `{?{}{< name >}}`, outside shortcodes that render
   their body again, such as `admonition`.
+
+### Deprecated
+
+- Sass syntax in the `style` shortcode, which now takes CSS with nested rules and
+  needs no Dart Sass otherwise.
+- `assets/css/_override.scss`, `assets/css/_custom.scss` and copies of
+  `assets/css/_variables.scss`, which work until 0.6.0: use `assets/css/custom.css`. See
+  [Migrate Styles from Sass to CSS](https://hugoloveit.com/theme-documentation-basics/#migrate-from-sass).
 
 ### Removed
 

@@ -1,0 +1,18 @@
+.page {
+  position: relative;
+  max-width: var(--page-max-width);
+  width: var(--page-width);
+  margin: 0 auto;
+
+  [data-header-desktop] & {
+    padding-top: var(--header-height);
+  }
+
+  [data-header-desktop=normal] & {
+    padding-top: 0;
+  }
+
+  .blur & {
+    filter: blur(1.5px);
+  }
+}

@@ -199,11 +199,11 @@ export default function initSearch(theme) {
         };
         if (!followFrame) frame();
     };
-    // The header grows the desktop slot or slides the mobile search row up (see _header.scss).
+    // The header grows the desktop slot or slides the mobile search row up (see _header.css).
     const setHeaderOpen = isOpen => {
         const $header = isMobile() ? $headerMobile : $headerDesktop;
         if (!isOpen) {
-            // The menu goes at once, while its search row still fills the header (_header.scss).
+            // The menu goes at once, while its search row still fills the header (_header.css).
             theme.setMenuMobileOpen(false);
             void $header.offsetHeight;
         }

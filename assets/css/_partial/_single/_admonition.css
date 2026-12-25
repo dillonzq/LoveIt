@@ -1,0 +1,142 @@
+.single .content {
+  .admonition {
+    /* The colors of a "note", which a type without colors of its own has too. */
+    --admonition-color: var(--admonition-note-color);
+    --admonition-background-color: var(--admonition-note-background-color);
+    --admonition-title-color: var(--admonition-note-title-color);
+    --admonition-title-background-color: var(--admonition-note-title-background-color);
+    border-inline-start: .25rem solid var(--admonition-color);
+    background-color: var(--admonition-background-color);
+
+    > .admonition-title {
+      padding-inline-start: 1.8rem;
+      color: var(--admonition-title-color);
+      background-color: var(--admonition-title-background-color);
+    }
+
+    &[open] > .admonition-title {
+      background-color: var(--admonition-background-color);
+    }
+
+    .admonition-content {
+      padding: .5rem .75rem;
+      overflow: auto;
+    }
+
+    .admonition-icon {
+      font-size: 0.85rem;
+      position: absolute;
+      top: .6rem;
+      inset-inline-start: .4rem;
+    }
+
+    > .admonition-title > .admonition-icon {
+      color: var(--admonition-color);
+      vertical-align: -0.125em;
+    }
+
+    /* The colors once more, so that those of a type keep outweighing a rule of a site for every admonition. */
+    &:is(.abstract, .info, .todo, .tip, .success, .question, .warning, .failure, .danger, .bug, .example, .quote) {
+      border-inline-start-color: var(--admonition-color);
+      background-color: var(--admonition-background-color);
+
+      > .admonition-title {
+        color: var(--admonition-title-color);
+        background-color: var(--admonition-title-background-color);
+      }
+
+      &[open] > .admonition-title {
+        background-color: var(--admonition-background-color);
+      }
+
+      > .admonition-title > .admonition-icon {
+        color: var(--admonition-color);
+        vertical-align: -0.125em;
+      }
+    }
+
+    &.abstract {
+      --admonition-color: var(--admonition-abstract-color);
+      --admonition-background-color: var(--admonition-abstract-background-color);
+      --admonition-title-color: var(--admonition-abstract-title-color);
+      --admonition-title-background-color: var(--admonition-abstract-title-background-color);
+    }
+
+    &.info {
+      --admonition-color: var(--admonition-info-color);
+      --admonition-background-color: var(--admonition-info-background-color);
+      --admonition-title-color: var(--admonition-info-title-color);
+      --admonition-title-background-color: var(--admonition-info-title-background-color);
+    }
+
+    &.todo {
+      --admonition-color: var(--admonition-todo-color);
+      --admonition-background-color: var(--admonition-todo-background-color);
+      --admonition-title-color: var(--admonition-todo-title-color);
+      --admonition-title-background-color: var(--admonition-todo-title-background-color);
+    }
+
+    &.tip {
+      --admonition-color: var(--admonition-tip-color);
+      --admonition-background-color: var(--admonition-tip-background-color);
+      --admonition-title-color: var(--admonition-tip-title-color);
+      --admonition-title-background-color: var(--admonition-tip-title-background-color);
+    }
+
+    &.success {
+      --admonition-color: var(--admonition-success-color);
+      --admonition-background-color: var(--admonition-success-background-color);
+      --admonition-title-color: var(--admonition-success-title-color);
+      --admonition-title-background-color: var(--admonition-success-title-background-color);
+    }
+
+    &.question {
+      --admonition-color: var(--admonition-question-color);
+      --admonition-background-color: var(--admonition-question-background-color);
+      --admonition-title-color: var(--admonition-question-title-color);
+      --admonition-title-background-color: var(--admonition-question-title-background-color);
+    }
+
+    &.warning {
+      --admonition-color: var(--admonition-warning-color);
+      --admonition-background-color: var(--admonition-warning-background-color);
+      --admonition-title-color: var(--admonition-warning-title-color);
+      --admonition-title-background-color: var(--admonition-warning-title-background-color);
+    }
+
+    &.failure {
+      --admonition-color: var(--admonition-failure-color);
+      --admonition-background-color: var(--admonition-failure-background-color);
+      --admonition-title-color: var(--admonition-failure-title-color);
+      --admonition-title-background-color: var(--admonition-failure-title-background-color);
+    }
+
+    &.danger {
+      --admonition-color: var(--admonition-danger-color);
+      --admonition-background-color: var(--admonition-danger-background-color);
+      --admonition-title-color: var(--admonition-danger-title-color);
+      --admonition-title-background-color: var(--admonition-danger-title-background-color);
+    }
+
+    &.bug {
+      --admonition-color: var(--admonition-bug-color);
+      --admonition-background-color: var(--admonition-bug-background-color);
+      --admonition-title-color: var(--admonition-bug-title-color);
+      --admonition-title-background-color: var(--admonition-bug-title-background-color);
+    }
+
+    &.example {
+      --admonition-color: var(--admonition-example-color);
+      --admonition-background-color: var(--admonition-example-background-color);
+      --admonition-title-color: var(--admonition-example-title-color);
+      --admonition-title-background-color: var(--admonition-example-title-background-color);
+    }
+
+    &.quote {
+      --admonition-color: var(--admonition-quote-color);
+      --admonition-background-color: var(--admonition-quote-background-color);
+      --admonition-title-color: var(--admonition-quote-title-color);
+      --admonition-title-background-color: var(--admonition-quote-title-background-color);
+    }
+  }
+}

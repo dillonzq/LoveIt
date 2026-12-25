@@ -24,7 +24,7 @@ const isRequested = root => {
     return !target || root.contains(target);
 };
 
-// assets/css/_partial/_single/_comment.scss keeps a screen of room for the comments, so that a
+// assets/css/_partial/_single/_comment.css keeps a screen of room for the comments, so that a
 // jump to them ends at their top although they are not there yet. Gives the room back once that
 // does not scroll the page: when the page can be scrolled as far as it is without the part of
 // the room that the comments leave empty. Few comments never fill it, so a reader who is at the

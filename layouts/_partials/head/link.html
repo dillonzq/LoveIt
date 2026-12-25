@@ -61,16 +61,23 @@
     <link rel="feed" href="{{ .RelPermalink }}" type="application/rss+xml" title="{{ $.Site.Title }}">
 {{- end -}}
 
-{{- /* The prebuilt stylesheet, or one compiled with Dart Sass when the site changes the theme styles. */ -}}
-{{- /* They have their own paths: Hugo publishes an unchanged resource once, so in a server that */ -}}
-{{- /* switches back to the prebuilt one, a shared path would keep serving the compiled one. */ -}}
-{{- $changed := partialCached "function/style-changed.html" . "style" -}}
-{{- if $changed -}}
-    {{- $toCSS := dict "targetPath" "css/style.custom.min.css" "outputStyle" "compressed" "enableSourceMap" hugo.IsDevelopment -}}
-    {{- $why := delimit $changed ", " | printf "the site changes these files of the theme styles: %s" -}}
-    {{- dict "Source" "css/style.scss" "Path" "css/style.scss" "ToCSS" $toCSS "Why" $why "Fingerprint" $fingerprint | partial "plugin/style.html" -}}
+{{- /* The theme styles and the assets/css/custom.css of the site, in one file. The deprecated Sass files of */ -}}
+{{- /* the site go between the two, in a file of their own: an "@import url()" works only at its top. */ -}}
+{{- $compat := partialCached "function/style-compat.html" . "style" -}}
+{{- $theme := `@import "/css/style.css";` -}}
+{{- $custom := `@import "/css/custom.css";` -}}
+{{- with $compat.content -}}
+    {{- /* Another path than below: older Hugo versions cache the result by it while "hugo server" runs. */ -}}
+    {{- dict "Content" $theme "Path" "css/theme.entry.css" "CSSBuild" true "TargetPath" "css/style.min.css" "Fingerprint" $fingerprint | partial "plugin/style.html" -}}
+    {{- $toCSS := dict "targetPath" "css/style.sass.min.css" "outputStyle" "compressed" "enableSourceMap" hugo.IsDevelopment -}}
+    {{- $why := delimit $compat.files ", " | printf "the site customizes the theme styles in %s" -}}
+    {{- dict "Content" . "Path" "css/style.sass.scss" "ToCSS" $toCSS "Why" $why "Fingerprint" $fingerprint | partial "plugin/style.html" -}}
+    {{- /* Not for a file with only comments, such as the one of the theme. */ -}}
+    {{- if (resources.Get "css/custom.css").Content | replaceRE `(?s)/\*.*?\*/` "" | strings.TrimSpace -}}
+        {{- dict "Content" $custom "Path" "css/custom.entry.css" "CSSBuild" true "TargetPath" "css/custom.min.css" "Fingerprint" $fingerprint | partial "plugin/style.html" -}}
+    {{- end -}}
 {{- else -}}
-    {{- dict "Source" "css/dist/style.min.css" "TargetPath" "css/style.min.css" "Fingerprint" $fingerprint | partial "plugin/style.html" -}}
+    {{- dict "Content" (add $theme $custom) "Path" "css/style.entry.css" "CSSBuild" true "TargetPath" "css/style.min.css" "Fingerprint" $fingerprint | partial "plugin/style.html" -}}
 {{- end -}}
 
 {{- /* Font Awesome, only for content and configured HTML that use its classes */ -}}
