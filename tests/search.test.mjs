@@ -149,12 +149,15 @@ test('Pagefind sections are ordered by score and show the text around the match'
             section('Config', 'low', 2, `<mark>Config.</mark> Configuration ${'x '.repeat(20)}<mark>configure.</mark>`),
             section('Use <img>', 'high', 9, 'Use &lt;img&gt;. &lt;b&gt; <mark>configuring.</mark>'),
         ],
-    }) }, { data: async () => ({ url: '/other/', meta: { title: 'Other' }, content: 'Text.', sub_results: [section('Only', 'only', 1, '<mark>Only.</mark>')] }) }] }) }) });
+    }) }, { data: async () => ({ url: '/other/', meta: { title: 'Other' }, content: 'Text.', sub_results: [section('Only', 'only', 1, '<mark>Only.</mark>')] }) }, { data: async () => ({
+        url: '/title/', meta: { title: 'Configuring it' }, sub_results: [section('Setup', 'setup', 1, 'Setup. <mark>Configuring.</mark>')],
+    }) }] }) }) });
     assert.deepEqual((await client.search('configuring')).map(item => [item.uri, item.heading, item.context]), [
         ['/page/#high', 'Use <img>', '<b> configuring.'],
         ['/page/#low', 'Config', '…x x configure.'],
         ['/page/', '', 'Intro.'],
         ['/other/#only', 'Only', ''],
+        ['/title/', '', '…up. Configuring.'],
     ]);
 });
 

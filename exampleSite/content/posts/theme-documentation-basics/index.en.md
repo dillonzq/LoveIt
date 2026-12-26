@@ -1853,7 +1853,7 @@ The following is a comparison of the search engines:
 {{< version 0.2.3 >}} The content of the page is separated by its headings, from `h2` to `h6` {{< version 0.5.0 changed >}}, to improve query performance and basically implement full-text search.
 `contentLength` is used to limit the max index length of each part.
 
-{{< version 0.5.0 >}} A result opens the page at the section that matches your query, or at the top when the page title matches it.
+{{< version 0.5.0 >}} A result opens the page at the matching section. It opens the top of the page when the page title contains your query and the section heading does not, or when only the tags or categories match.
 A page has up to three results.
 {{< /admonition >}}
 

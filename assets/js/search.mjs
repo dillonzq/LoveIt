@@ -158,7 +158,8 @@ export class SearchClient {
                 if (!sections.length) return [toRow({ ...item, content: page.content }, false)];
                 return sections.map(({ anchor, title, excerpt }) => {
                     const { content, starts } = parseExcerpt(excerpt);
-                    return toRow({ ...item, anchor: anchor?.id, heading: title, content }, Boolean(anchor?.id), starts);
+                    const record = { ...item, anchor: anchor?.id, heading: title, content };
+                    return toRow(record, this.opensSection(record, query, true), starts);
                 });
             });
         } else {
