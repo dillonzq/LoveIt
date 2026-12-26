@@ -232,7 +232,7 @@
                                 {{- if and (eq (mod $k 2) 1) (hasPrefix $cand "`") (eq (len $cand) $openLen) -}}
                                     {{- $end = $k -}}
                                     {{- break -}}
-                                {{- else if and (eq (mod $k 2) 1) (hasPrefix $cand "<figure") (findRE `\n[ \t]*$` (index $tokens (sub $k 1)) 1) -}}
+                                {{- else if and (eq (mod $k 2) 1) (hasPrefix $cand "<figure") (findRE `\n[ ]{0,3}$` (index $tokens (sub $k 1)) 1) -}}
                                     {{- break -}}
                                 {{- else if findRE `\n[ \t]*\n` $cand 1 -}}
                                     {{- break -}}
