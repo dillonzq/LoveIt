@@ -116,6 +116,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(fas fa-map-marked-alt): **Mapbox** shortcode supported by [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
 * :(fas fa-music): **Music player** shortcode for local music and, through a [Meting](https://github.com/metowolf/Meting) API, songs from platforms such as NetEase Cloud Music
 * :(fab fa-bilibili): **Bilibili player** shortcode
+* :(fas fa-film): **Video** shortcode for video files
 * :(fas fa-note-sticky): Kinds of **admonitions** shortcode
 * :(far fa-folder): **Tabs** shortcode
 * :(fas fa-table-cells-large): **Cards** shortcode

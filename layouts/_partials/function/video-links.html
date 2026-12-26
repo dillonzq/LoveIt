@@ -1,0 +1,30 @@
+{{- /*
+    Turns the players of the video shortcode into links to their files.
+
+    Options:
+    - Content: HTML, or Markdown with the HTML of the shortcode in it.
+    - Markdown: true for Markdown links, followed by the caption.
+
+    Each figure is taken up to its first closing tag and stays as it is unless all of it is what the
+    shortcode writes, so other HTML in the content, and the text around it, is never lost.
+*/ -}}
+{{- $content := string .Content -}}
+{{- $markdown := .Markdown -}}
+{{- range findRE `(?s)<figure class="video"[^>]*><video controls playsinline .*?</figure>` $content | uniq -}}
+    {{- $figure := . -}}
+    {{- range findRESubmatch `(?s)^<figure class="video"[^>]*><video controls playsinline preload="metadata" loading="lazy"[^>]*>(<a href="([^"]*)">([^<]*)</a>)</video>(?:<figcaption class="image-caption">(.*)</figcaption>)?</figure>$` $figure -}}
+        {{- $link := index . 1 -}}
+        {{- if $markdown -}}
+            {{- /* Plain text: no emphasis, code, HTML or character references, as for buttons */ -}}
+            {{- $syntax := "[*_~<`]|&#?\\w+;" -}}
+            {{- $text := index . 3 | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+            {{- $caption := index . 4 | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+            {{- $link = printf "[%s](%s)" (partial "function/markdown-text.html" $text | replaceRE $syntax `\$0`) (index . 2 | htmlUnescape) -}}
+            {{- if and $caption (ne $caption $text) -}}
+                {{- $link = printf "%s *%s*" $link (partial "function/markdown-text.html" $caption | replaceRE $syntax `\$0`) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $content = replace $content $figure $link -}}
+    {{- end -}}
+{{- end -}}
+{{- return $content -}}

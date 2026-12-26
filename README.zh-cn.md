@@ -136,6 +136,7 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 * 支持基于 [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 的 **Mapbox** shortcode
 * 支持**音乐播放器** shortcode, 可以播放本地音乐, 也可以通过 [Meting](https://github.com/metowolf/Meting) API 播放网易云音乐等平台的歌曲
 * 支持 **Bilibili 视频** shortcode
+* 支持**视频文件** shortcode
 * 支持多种**注释**的 shortcode
 * 支持**选项卡** shortcode
 * 支持**卡片** shortcode

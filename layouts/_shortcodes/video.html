@@ -1,0 +1,65 @@
+{{- /*
+    A video file in the player of the browser. This is the only template of the shortcode: with one for another
+    output format, Hugo would refuse some shortcodes of the same name in the site itself. For RSS feeds, summaries
+    and Markdown, function/video-links.html turns the <figure> into its link: change both together.
+*/ -}}
+{{- $src := cond .IsNamedParams (.Get "src") (.Get 0) | default "" | string | strings.TrimSpace -}}
+{{- if not $src -}}
+    {{- errorf "The %q shortcode needs a file: %s" .Name .Position -}}
+{{- end -}}
+{{- $title := "" -}}
+{{- $caption := "" -}}
+{{- $poster := "" -}}
+{{- $width := "" -}}
+{{- $height := "" -}}
+{{- if .IsNamedParams -}}
+    {{- $title = .Get "title" | default "" | string | strings.TrimSpace -}}
+    {{- /* Without the <figure> of an image with a caption: function/video-links.html looks for the end of this one. */ -}}
+    {{- $caption = .Get "caption" | .Page.RenderString | replaceRE `</?fig(?:ure|caption)[^>]*>` "" -}}
+    {{- $poster = .Get "poster" -}}
+    {{- /* 0 counts as missing. */ -}}
+    {{- $width = .Get "width" | default "" | string | replaceRE `^0$` "" -}}
+    {{- $height = .Get "height" | default "" | string | replaceRE `^0$` "" -}}
+{{- end -}}
+
+{{- /* The size of a local poster keeps the page from moving when the video loads. */ -}}
+{{- with $poster -}}
+    {{- with dict "Path" . "Resources" $.Page.Resources | partial "function/resource.html" -}}
+        {{- with partial "function/image-size.html" . -}}
+            {{- if and (not $width) (not $height) -}}
+                {{- $width = .Width -}}
+                {{- $height = .Height -}}
+            {{- else if and (not $height) (findRE `^\d+$` $width) -}}
+                {{- $height = div (mul (float $width) .Height) .Width | math.Round | math.Max 1 | int -}}
+            {{- else if and (not $width) (findRE `^\d+$` $height) -}}
+                {{- $width = div (mul (float $height) .Width) .Height | math.Round | math.Max 1 | int -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $poster = dict "Path" . "Page" $.Page | partial "function/link-url.html" -}}
+{{- end -}}
+{{- $portrait := false -}}
+{{- if and (findRE `^\d+$` (string $width)) (findRE `^\d+$` (string $height)) -}}
+    {{- $portrait = gt (float $height) (float $width) -}}
+{{- end -}}
+
+{{- $url := dict "Path" $src "Page" .Page | partial "function/link-url.html" -}}
+{{- $link := dict "Path" $src "Page" .Page "Resource" true | partial "function/markdown-url.html" -}}
+{{- $label := $title | default ($caption | plainify | htmlUnescape | strings.TrimSpace) | default (path.Base (urls.Parse $src).Path) -}}
+{{- /* Character references keep the extended Markdown syntax (function/content.html) out of the link. */ -}}
+{{- $text := htmlEscape $label | strings.ReplacePairs "[" "&#91;" ":(" "&#58;(" "{?" "&#123;?" -}}
+<figure class="video"{{ if not $caption }} data-title="{{ $label }}"{{ end }}>
+    {{- /**/ -}}
+    <video controls playsinline preload="metadata" loading="lazy"{{ if $portrait }} class="portrait"{{ end }} src="{{ $url }}" aria-label="{{ $label }}"
+        {{- with $poster }} poster="{{ . }}"{{ end }}
+        {{- with $width }} width="{{ . }}"{{ end }}
+        {{- with $height }} height="{{ . }}"{{ end }}>
+        {{- /**/ -}}
+        <a href="{{ $link }}">{{ $text | safeHTML }}</a>
+        {{- /**/ -}}
+    </video>
+    {{- with $caption -}}
+        <figcaption class="image-caption">{{ . | safeHTML }}</figcaption>
+    {{- end -}}
+</figure>
+{{- /**/ -}}

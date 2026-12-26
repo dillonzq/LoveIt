@@ -40,7 +40,9 @@
         {{- $content = $content | replaceRE `(<details [^>]*class="details code-block[^>]*?)(?: open)?>` "$1 open>" -}}
         {{- /* For the same reason, the icon of their language would be alone. */ -}}
         {{- $content = $content | replaceRE `(<summary class="code-header(?: language-[^"]+)?" aria-label="[^"]*">)<svg class="icon"[^>]*>(?:[^<]|<[^/])*</svg></summary>` "$1</summary>" -}}
-        {{- $content | replaceRE `<figure[^>]*>.*</figure>` "" | replaceRE `<img[^>]*( /)?>` "" | safeHTML -}}
+        {{- $content = dict "Content" $content | partial "function/video-links.html" -}}
+        {{- /* A figure may hold others, such as the images of a gallery. */ -}}
+        {{- $content | replaceRE `<figure[^>]*>(?:<figure[^>]*>.*?</figure>|.)*?</figure>` "" | replaceRE `<img[^>]*( /)?>` "" | safeHTML -}}
         {{- "]]>" | safeHTML -}}
     </description>
 </item>
