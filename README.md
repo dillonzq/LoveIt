@@ -136,6 +136,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * **Mapbox** shortcode supported by [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
 * **Music player** shortcode for local music and, through a [Meting](https://github.com/metowolf/Meting) API, songs from platforms such as NetEase Cloud Music
 * **Bilibili player** shortcode
+* **Video** shortcode for video files
 * Kinds of **admonitions** shortcode
 * **Tabs** shortcode
 * **Cards** shortcode

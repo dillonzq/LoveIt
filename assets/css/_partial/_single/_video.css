@@ -1,0 +1,37 @@
+/* The player of the video shortcode (layouts/_shortcodes/video.html) */
+.single .content figure.video {
+  video {
+    display: block;
+    max-width: 100%;
+    /* A portrait video fits on the screen. */
+    max-height: 80vh;
+    margin: 0 auto;
+
+    /* The width sets the height, except for portrait videos, which the height of the screen limits. */
+    &:not([height]),
+    &[width]:not(.portrait) {
+      height: auto;
+    }
+
+    &.portrait {
+      width: auto;
+    }
+
+    /* Until the browser knows the size of the video */
+    &:not([width], [height]) {
+      aspect-ratio: auto 16 / 9;
+    }
+  }
+
+  /* On paper a player is an empty box: print its caption, or else its title. */
+  @media print {
+    video {
+      display: none;
+    }
+
+    &[data-title]::after {
+      content: attr(data-title);
+      color: var(--global-font-secondary-color);
+    }
+  }
+}

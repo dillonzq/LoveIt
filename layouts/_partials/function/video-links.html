@@ -1,0 +1,294 @@
+{{- /*
+    Turns the players of the video shortcode into links to their files.
+
+    Options:
+    - Content: HTML, or Markdown with the HTML of the shortcode in it.
+    - Page: page that owns the content; when set, only links written by the theme's video shortcode are converted.
+    - Markdown: true for Markdown links, followed by the caption; fenced/indented code blocks and inline code spans stay untouched.
+    - Summary: true for page summaries, where Hugo 0.163.0 may end inside a multi-paragraph <figcaption>.
+
+    Each figure is taken up to its first closing tag and stays as it is unless all of it is what the
+    shortcode writes, so other HTML in the content, and the text around it, is never lost.
+*/ -}}
+{{- $content := string .Content -}}
+{{- $videos := dict -}}
+{{- $run := strings.Contains $content `<figure class="video"` -}}
+{{- with .Page -}}
+    {{- $videos = .Store.Get "loveit.videos" -}}
+    {{- if not $videos -}}
+        {{- $run = false -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if $run -}}
+    {{- $markdown := .Markdown -}}
+    {{- $summary := .Summary -}}
+    {{- $candidate := `(?s)<figure class="video"[^>]*><video controls playsinline preload="metadata" loading="lazy"[^>]*><a href="[^"]*">[^<]*</a></video>.*?</figure>` -}}
+    {{- $exact := `(?s)^<figure class="video"[^>]*><video controls playsinline preload="metadata" loading="lazy"[^>]*>(<a href="([^"]*)">([^<]*)</a>)</video>(?:<figcaption class="image-caption">(.*)</figcaption>)?</figure>$` -}}
+
+    {{- if $markdown -}}
+        {{- /* Split into code blocks (fenced or indented, untouched) and regular Markdown chunks. */ -}}
+        {{- $chunks := slice -}}
+        {{- $plain := slice -}}
+        {{- $fenceChar := "" -}}
+        {{- $fenceLen := 0 -}}
+        {{- $fenceQuotes := 0 -}}
+        {{- $fenceIndent := 0 -}}
+        {{- $inIndented := false -}}
+        {{- $indentedMin := 0 -}}
+        {{- $indentedQuotes := 0 -}}
+        {{- $listIndent := 0 -}}
+        {{- $listQuotes := 0 -}}
+        {{- $prevBlank := true -}}
+        {{- range split $content "\n" -}}
+            {{- $line := . -}}
+            {{- $exp := $line -}}
+            {{- if strings.Contains $line "\t" -}}
+                {{- $col := 0 -}}
+                {{- $buf := slice -}}
+                {{- range split $line "" -}}
+                    {{- if eq . "\t" -}}
+                        {{- $pad := sub 4 (mod $col 4) -}}
+                        {{- $buf = $buf | append (strings.Repeat $pad " ") -}}
+                        {{- $col = add $col $pad -}}
+                    {{- else -}}
+                        {{- $buf = $buf | append . -}}
+                        {{- $col = add $col 1 -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $exp = delimit $buf "" -}}
+            {{- end -}}
+            {{- $activeIndent := cond (gt $fenceLen 0) $fenceIndent $listIndent -}}
+            {{- $quotePart := "" -}}
+            {{- if gt $activeIndent 0 -}}
+                {{- if gt $listQuotes 0 -}}
+                    {{- $quotePart = index (findRE (printf `^(?:[ ]{0,3}>[ ]?){0,%d}` $listQuotes) $exp) 0 -}}
+                {{- end -}}
+            {{- else -}}
+                {{- $quotePart = index (findRE `^(?:[ ]{0,3}>[ ]?)*` $exp) 0 -}}
+            {{- end -}}
+            {{- $lineQuotes := strings.Count ">" $quotePart -}}
+            {{- $body := strings.TrimPrefix $quotePart $exp -}}
+            {{- $indent := len (index (findRE `^ *` $body) 0) -}}
+            {{- $effectiveIndent := $indent -}}
+            {{- $relIndent := sub $indent $activeIndent -}}
+            {{- if and (gt $activeIndent 0) (ge $lineQuotes $listQuotes) (ge $indent $activeIndent) (lt (sub $indent $activeIndent) 4) -}}
+                {{- $afterListWs := substr $body $activeIndent -}}
+                {{- $innerQuote := index (findRE `^(?:[ ]{0,3}>[ ]?)+` $afterListWs) 0 -}}
+                {{- if $innerQuote -}}
+                    {{- $lineQuotes = add $lineQuotes (strings.Count ">" $innerQuote) -}}
+                    {{- $body = strings.TrimPrefix $innerQuote $afterListWs -}}
+                    {{- $indent = len (index (findRE `^ *` $body) 0) -}}
+                    {{- $relIndent = $indent -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $trimmed := strings.TrimSpace $body -}}
+            {{- $blank := eq $trimmed "" -}}
+            {{- $handled := false -}}
+
+            {{- if gt $fenceLen 0 -}}
+                {{- if or (lt $lineQuotes $fenceQuotes) (and (gt $fenceIndent 0) (not $blank) (lt $effectiveIndent $fenceIndent)) -}}
+                    {{- $fenceLen = 0 -}}
+                    {{- $fenceChar = "" -}}
+                    {{- $fenceQuotes = 0 -}}
+                    {{- $fenceIndent = 0 -}}
+                {{- else -}}
+                    {{- $chunks = $chunks | append (dict "code" true "text" $line) -}}
+                    {{- if and (not $blank) (lt $relIndent 4) (ge (len $trimmed) $fenceLen) (eq (strings.Count $fenceChar $trimmed) (len $trimmed)) -}}
+                        {{- $fenceLen = 0 -}}
+                        {{- $fenceChar = "" -}}
+                        {{- $fenceQuotes = 0 -}}
+                        {{- $fenceIndent = 0 -}}
+                    {{- end -}}
+                    {{- $prevBlank = $blank -}}
+                    {{- $handled = true -}}
+                {{- end -}}
+            {{- else if $inIndented -}}
+                {{- if and (ge $lineQuotes $indentedQuotes) (or $blank (ge $effectiveIndent $indentedMin)) -}}
+                    {{- $chunks = $chunks | append (dict "code" true "text" $line) -}}
+                    {{- $prevBlank = $blank -}}
+                    {{- $handled = true -}}
+                {{- else -}}
+                    {{- $inIndented = false -}}
+                {{- end -}}
+            {{- end -}}
+
+            {{- if not $handled -}}
+                {{- if and (gt $listIndent 0) (or (lt $lineQuotes $listQuotes) (and (not $blank) (lt $effectiveIndent $listIndent))) -}}
+                    {{- $listIndent = 0 -}}
+                    {{- $listQuotes = 0 -}}
+                    {{- $extraQuote := index (findRE `^(?:[ ]{0,3}>[ ]?)+` $body) 0 -}}
+                    {{- if $extraQuote -}}
+                        {{- $lineQuotes = add $lineQuotes (strings.Count ">" $extraQuote) -}}
+                        {{- $body = strings.TrimPrefix $extraQuote $body -}}
+                        {{- $indent = len (index (findRE `^ *` $body) 0) -}}
+                        {{- $effectiveIndent = $indent -}}
+                        {{- $trimmed = strings.TrimSpace $body -}}
+                        {{- $blank = eq $trimmed "" -}}
+                    {{- end -}}
+                    {{- $relIndent = $indent -}}
+                {{- end -}}
+                {{- if and $prevBlank (not $blank) (ge $relIndent 4) -}}
+                    {{- if gt (len $plain) 0 -}}
+                        {{- $chunks = $chunks | append (dict "code" false "text" (delimit $plain "\n")) -}}
+                        {{- $plain = slice -}}
+                    {{- end -}}
+                    {{- $inIndented = true -}}
+                    {{- $indentedMin = add $listIndent 4 -}}
+                    {{- $indentedQuotes = $lineQuotes -}}
+                    {{- $chunks = $chunks | append (dict "code" true "text" $line) -}}
+                    {{- $prevBlank = false -}}
+                {{- else -}}
+                    {{- $listMatch := findRESubmatch `^( *(?:[-+*]|\d{1,9}[.)]))( *)(.*)$` $body -}}
+                    {{- $isList := and $listMatch (lt $relIndent 4) (or (gt (len (index (index $listMatch 0) 2)) 0) (eq (index (index $listMatch 0) 3) "")) (not (findRE `^ *(?:(?:- *){3,}|(?:\* *){3,}|(?:_ *){3,})$` $body 1)) -}}
+                    {{- $fenceCheck := $body -}}
+                    {{- if $isList -}}
+                        {{- $m := index $listMatch 0 -}}
+                        {{- $markerW := len (index $m 1) -}}
+                        {{- $spaceW := len (index $m 2) -}}
+                        {{- $afterList := index $m 3 -}}
+                        {{- $listIndent = add $markerW (cond (or (eq $afterList "") (ge $spaceW 5)) 1 $spaceW) -}}
+                        {{- $listQuotes = $lineQuotes -}}
+                        {{- if ge $spaceW 5 -}}
+                            {{- if gt (len $plain) 0 -}}
+                                {{- $chunks = $chunks | append (dict "code" false "text" (delimit $plain "\n")) -}}
+                                {{- $plain = slice -}}
+                            {{- end -}}
+                            {{- $inIndented = true -}}
+                            {{- $indentedMin = add $listIndent 4 -}}
+                            {{- $indentedQuotes = $lineQuotes -}}
+                            {{- $chunks = $chunks | append (dict "code" true "text" $line) -}}
+                            {{- $prevBlank = false -}}
+                            {{- $handled = true -}}
+                        {{- else -}}
+                            {{- $itemQuote := index (findRE `^(?:[ ]{0,3}>[ ]?)+` $afterList) 0 -}}
+                            {{- if $itemQuote -}}
+                                {{- $lineQuotes = add $lineQuotes (strings.Count ">" $itemQuote) -}}
+                                {{- $fenceCheck = strings.TrimPrefix $itemQuote $afterList -}}
+                            {{- else -}}
+                                {{- $fenceCheck = $afterList -}}
+                            {{- end -}}
+                        {{- end -}}
+                    {{- end -}}
+                    {{- if not $handled -}}
+                        {{- $open := slice -}}
+                        {{- if or $isList (lt $relIndent 4) -}}
+                            {{- $open = findRESubmatch "^ *(`{3,})[^`]*$" $fenceCheck -}}
+                            {{- if not $open -}}
+                                {{- $open = findRESubmatch `^ *(~{3,}).*$` $fenceCheck -}}
+                            {{- end -}}
+                        {{- end -}}
+                        {{- if $open -}}
+                            {{- if gt (len $plain) 0 -}}
+                                {{- $chunks = $chunks | append (dict "code" false "text" (delimit $plain "\n")) -}}
+                                {{- $plain = slice -}}
+                            {{- end -}}
+                            {{- $m := index $open 0 -}}
+                            {{- $fenceChar = substr (index $m 1) 0 1 -}}
+                            {{- $fenceLen = len (index $m 1) -}}
+                            {{- $fenceQuotes = $lineQuotes -}}
+                            {{- $fenceIndent = $listIndent -}}
+                            {{- $chunks = $chunks | append (dict "code" true "text" $line) -}}
+                            {{- $prevBlank = false -}}
+                        {{- else -}}
+                            {{- $plain = $plain | append $line -}}
+                            {{- $prevBlank = $blank -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if gt (len $plain) 0 -}}
+            {{- $chunks = $chunks | append (dict "code" false "text" (delimit $plain "\n")) -}}
+        {{- end -}}
+
+        {{- /* Replace video figures in non-code chunks, skipping inline code spans. */ -}}
+        {{- $marker := md5 $content | printf "<!--loveit-video-%s-->" -}}
+        {{- $tokenRe := printf "%s|`+" $candidate -}}
+        {{- $syntax := "[*_~<`]|&#?\\w+;" -}}
+        {{- $result := slice -}}
+        {{- range $chunks -}}
+            {{- if or .code (not (strings.Contains .text `<figure class="video"`)) -}}
+                {{- $result = $result | append .text -}}
+            {{- else -}}
+                {{- $tokens := split (replaceRE $tokenRe (printf "%[1]s${0}%[1]s" $marker) .text) $marker -}}
+                {{- $out := slice -}}
+                {{- $skipUntil := -1 -}}
+                {{- $count := len $tokens -}}
+                {{- range $i, $tok := $tokens -}}
+                    {{- if or (le $i $skipUntil) (eq (mod $i 2) 0) -}}
+                        {{- $out = $out | append $tok -}}
+                    {{- else if hasPrefix $tok "`" -}}
+                        {{- $openLen := len $tok -}}
+                        {{- with findRE `\\+$` (index $tokens (sub $i 1)) -}}
+                            {{- if eq (mod (len (index . 0)) 2) 1 -}}
+                                {{- $openLen = sub $openLen 1 -}}
+                            {{- end -}}
+                        {{- end -}}
+                        {{- if and (gt $openLen 0) (lt (add $i 1) $count) -}}
+                            {{- $end := -1 -}}
+                            {{- range $k := seq (add $i 1) (sub $count 1) -}}
+                                {{- $cand := index $tokens $k -}}
+                                {{- if and (eq (mod $k 2) 1) (hasPrefix $cand "`") (eq (len $cand) $openLen) -}}
+                                    {{- $end = $k -}}
+                                    {{- break -}}
+                                {{- else if and (eq (mod $k 2) 1) (hasPrefix $cand "<figure") (findRE `\n[ ]{0,3}$` (index $tokens (sub $k 1)) 1) -}}
+                                    {{- break -}}
+                                {{- else if findRE `\n[ \t]*\n` $cand 1 -}}
+                                    {{- break -}}
+                                {{- end -}}
+                            {{- end -}}
+                            {{- if ge $end 0 -}}
+                                {{- $skipUntil = $end -}}
+                            {{- end -}}
+                        {{- end -}}
+                        {{- $out = $out | append $tok -}}
+                    {{- else -}}
+                        {{- $replaced := $tok -}}
+                        {{- range findRESubmatch $exact $tok -}}
+                            {{- $anchor := index . 1 -}}
+                            {{- $href := index . 2 | htmlUnescape -}}
+                            {{- $cap := index . 4 -}}
+                            {{- if and (or (not $videos) (index $videos $anchor)) (not (strings.Contains $cap "</figcaption>")) -}}
+                                {{- /* Plain text: no emphasis, code, HTML or character references, as for buttons */ -}}
+                                {{- $text := index . 3 | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+                                {{- $caption := $cap | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+                                {{- $replaced = printf "[%s](%s)" (partial "function/markdown-text.html" $text | replaceRE $syntax `\$0`) $href -}}
+                                {{- if and $caption (ne $caption $text) -}}
+                                    {{- $replaced = printf "%s *%s*" $replaced (partial "function/markdown-text.html" $caption | replaceRE $syntax `\$0`) -}}
+                                {{- end -}}
+                            {{- end -}}
+                        {{- end -}}
+                        {{- $out = $out | append $replaced -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $result = $result | append (delimit $out "") -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $content = delimit $result "\n" -}}
+    {{- else -}}
+        {{- range findRE $candidate $content | uniq -}}
+            {{- $figure := . -}}
+            {{- range findRESubmatch $exact $figure -}}
+                {{- $anchor := index . 1 -}}
+                {{- if and (or (not $videos) (index $videos $anchor)) (not (strings.Contains (index . 4) "</figcaption>")) -}}
+                    {{- $content = replace $content $figure $anchor -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if and $summary (strings.Contains $content `<figure class="video"`) -}}
+            {{- $tail := index (last 1 (split $content "</figure>")) 0 -}}
+            {{- $parts := split $tail `<figure class="video"` -}}
+            {{- if gt (len $parts) 1 -}}
+                {{- $last := printf `<figure class="video"%s` (index (last 1 $parts) 0) -}}
+                {{- range findRESubmatch `(?s)^<figure class="video"[^>]*><video controls playsinline preload="metadata" loading="lazy"[^>]*>(<a href="[^"]*">[^<]*</a>)</video><figcaption class="image-caption">.*$` $last -}}
+                    {{- $anchor := index . 1 -}}
+                    {{- if or (not $videos) (index $videos $anchor) -}}
+                        {{- $content = printf "%s%s" (strings.TrimSuffix (index . 0) $content) $anchor -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $content -}}

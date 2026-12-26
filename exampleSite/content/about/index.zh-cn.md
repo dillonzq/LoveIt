@@ -116,6 +116,7 @@ math:
 * :(fas fa-map-marked-alt): 支持基于 [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 的 **Mapbox** shortcode
 * :(fas fa-music): 支持**音乐播放器** shortcode, 可以播放本地音乐, 也可以通过 [Meting](https://github.com/metowolf/Meting) API 播放网易云音乐等平台的歌曲
 * :(fab fa-bilibili): 支持 **Bilibili 视频** shortcode
+* :(fas fa-film): 支持**视频文件** shortcode
 * :(fas fa-note-sticky): 支持多种**注释**的 shortcode
 * :(far fa-folder): 支持**选项卡** shortcode
 * :(fas fa-table-cells-large): 支持**卡片** shortcode

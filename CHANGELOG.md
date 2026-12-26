@@ -44,6 +44,7 @@ This file starts at 0.4.0. Older releases are described on the
 - [`steps`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#17-steps) shortcode.
 - [`code`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#18-code) shortcode,
   which shows a file as a code block.
+- [`video`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#19-video) shortcode for video files.
 - `title` option of code blocks, such as `{title="hugo.toml"}`, shown in the header
   instead of the language.
 - `params.page.editURL`, an
@@ -105,6 +106,7 @@ This file starts at 0.4.0. Older releases are described on the
 - Comments load in posts with a `## Comments` heading, or one named after the comment
   system, such as `## Giscus`.
 - The cookie consent dialog opens on pages with a `## Consent` heading.
+- RSS feeds keep the text between two images with captions in the same paragraph.
 
 ## [0.4.5] - 2026-12-25
 
