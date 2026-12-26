@@ -1438,7 +1438,7 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 
 * `<div class="content">` 让你的 HTML 使用正文的样式, 提示框需要它. 按钮等有自己样式的元素不要放在里面.
 * 首页和栏目页没有 `content-begin.html` 和 `content-end.html`: 请直接写在它们的 `_index.md` 中. 只显示正文的栏目可以使用单页的布局: 在它的 `_index.md` 中设置 `layout: single`, 写在 `cascade` 下则对其子栏目和页面同样生效.
-* 除 `head-end.html` 外, `<i class="fas fa-heart"></i>` 这样的 Font Awesome 图标会转为内联 SVG. 带有 `fa-spin` 等修饰的图标需要在 `[params.page]` 中设置 `fontawesomeCSS = true`.
+* 除 `head-end.html` 外, `<i class="fas fa-heart"></i>` 这样的 Font Awesome 图标会转为内联 SVG. 带有 `fa-spin` 等修饰或 `title` 等属性的图标需要在 `[params.page]` 中设置 `fontawesomeCSS = true`.
 * 灯箱只能打开正文中的图片, Mermaid 图表和数学公式等在 `footer-begin.html` 中可能无法显示. 标题的 ID 不要与正文中的重复.
 * 搜索, RSS 和 Markdown 输出不包含这些内容.
 * [Cookie 许可](#cookie-consent) 不会控制你在这里添加的脚本. 如果设置了 [Content-Security-Policy](#csp), 请允许它们的来源.

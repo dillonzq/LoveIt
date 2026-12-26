@@ -1443,7 +1443,7 @@ And this `head-end.html` loads a script, which `defer` runs once the page is par
 
 * `<div class="content">` gives your HTML the styles of the content, which admonitions need. Leave it out for buttons and other elements with styles of their own.
 * The home page and sections have no `content-begin.html` and `content-end.html`: write in their `_index.md` instead. A section that only shows its content can use the layout of single pages, with `layout: single` in its `_index.md`, or under `cascade` for its subsections and pages too.
-* Font Awesome icons such as `<i class="fas fa-heart"></i>` become inline SVG in all files but `head-end.html`. For those with modifiers such as `fa-spin`, set `fontawesomeCSS = true` in `[params.page]`.
+* Font Awesome icons such as `<i class="fas fa-heart"></i>` become inline SVG in all files but `head-end.html`. For those with modifiers such as `fa-spin` or attributes such as `title`, set `fontawesomeCSS = true` in `[params.page]`.
 * The lightbox only opens images of the content, and Mermaid diagrams, formulas and the like may not work in `footer-begin.html`. Give your headings IDs that the content does not use.
 * Search, RSS feeds and Markdown output leave this content out.
 * [Cookie consent](#cookie-consent) does not cover scripts you add here. With a [Content-Security-Policy](#csp), allow their sources.
