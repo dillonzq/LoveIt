@@ -42,24 +42,52 @@
         {{- $prevBlank := true -}}
         {{- range split $content "\n" -}}
             {{- $line := . -}}
-            {{- $quotePart := index (findRE `^(?:[ ]{0,3}>[ ]?)*` $line) 0 -}}
+            {{- $exp := $line -}}
+            {{- if strings.Contains $line "\t" -}}
+                {{- $col := 0 -}}
+                {{- $buf := slice -}}
+                {{- range split $line "" -}}
+                    {{- if eq . "\t" -}}
+                        {{- $pad := sub 4 (mod $col 4) -}}
+                        {{- $buf = $buf | append (strings.Repeat $pad " ") -}}
+                        {{- $col = add $col $pad -}}
+                    {{- else -}}
+                        {{- $buf = $buf | append . -}}
+                        {{- $col = add $col 1 -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $exp = delimit $buf "" -}}
+            {{- end -}}
+            {{- $activeIndent := cond (gt $fenceLen 0) $fenceIndent $listIndent -}}
+            {{- $quotePart := index (findRE `^(?:[ ]{0,3}>[ ]?)*` $exp) 0 -}}
             {{- $lineQuotes := strings.Count ">" $quotePart -}}
-            {{- $body := strings.TrimPrefix $quotePart $line -}}
-            {{- $ws := index (findRE `^[ \t]*` $body) 0 -}}
-            {{- $indent := add (strings.Count " " $ws) (mul 4 (strings.Count "\t" $ws)) -}}
+            {{- $body := strings.TrimPrefix $quotePart $exp -}}
+            {{- $indent := len (index (findRE `^ *` $body) 0) -}}
+            {{- $effectiveIndent := $indent -}}
+            {{- $relIndent := sub $indent $activeIndent -}}
+            {{- if and (gt $activeIndent 0) (ge $lineQuotes $listQuotes) (ge $indent $activeIndent) (lt (sub $indent $activeIndent) 4) -}}
+                {{- $afterListWs := substr $body $activeIndent -}}
+                {{- $innerQuote := index (findRE `^(?:[ ]{0,3}>[ ]?)+` $afterListWs) 0 -}}
+                {{- if $innerQuote -}}
+                    {{- $lineQuotes = add $lineQuotes (strings.Count ">" $innerQuote) -}}
+                    {{- $body = strings.TrimPrefix $innerQuote $afterListWs -}}
+                    {{- $indent = len (index (findRE `^ *` $body) 0) -}}
+                    {{- $relIndent = $indent -}}
+                {{- end -}}
+            {{- end -}}
             {{- $trimmed := strings.TrimSpace $body -}}
             {{- $blank := eq $trimmed "" -}}
             {{- $handled := false -}}
 
             {{- if gt $fenceLen 0 -}}
-                {{- if or (lt $lineQuotes $fenceQuotes) (and (gt $fenceIndent 0) (not $blank) (lt $indent $fenceIndent)) -}}
+                {{- if or (lt $lineQuotes $fenceQuotes) (and (gt $fenceIndent 0) (not $blank) (lt $effectiveIndent $fenceIndent)) -}}
                     {{- $fenceLen = 0 -}}
                     {{- $fenceChar = "" -}}
                     {{- $fenceQuotes = 0 -}}
                     {{- $fenceIndent = 0 -}}
                 {{- else -}}
                     {{- $chunks = $chunks | append (dict "code" true "text" $line) -}}
-                    {{- if and (not $blank) (lt (sub $indent $fenceIndent) 4) (ge (len $trimmed) $fenceLen) (eq (strings.Count $fenceChar $trimmed) (len $trimmed)) -}}
+                    {{- if and (not $blank) (lt $relIndent 4) (ge (len $trimmed) $fenceLen) (eq (strings.Count $fenceChar $trimmed) (len $trimmed)) -}}
                         {{- $fenceLen = 0 -}}
                         {{- $fenceChar = "" -}}
                         {{- $fenceQuotes = 0 -}}
@@ -69,7 +97,7 @@
                     {{- $handled = true -}}
                 {{- end -}}
             {{- else if $inIndented -}}
-                {{- if and (ge $lineQuotes $indentedQuotes) (or $blank (ge $indent $indentedMin)) -}}
+                {{- if and (ge $lineQuotes $indentedQuotes) (or $blank (ge $effectiveIndent $indentedMin)) -}}
                     {{- $chunks = $chunks | append (dict "code" true "text" $line) -}}
                     {{- $prevBlank = $blank -}}
                     {{- $handled = true -}}
@@ -79,11 +107,12 @@
             {{- end -}}
 
             {{- if not $handled -}}
-                {{- if and (gt $listIndent 0) (or (lt $lineQuotes $listQuotes) (and (not $blank) (lt $indent $listIndent))) -}}
+                {{- if and (gt $listIndent 0) (or (lt $lineQuotes $listQuotes) (and (not $blank) (lt $effectiveIndent $listIndent))) -}}
                     {{- $listIndent = 0 -}}
                     {{- $listQuotes = 0 -}}
+                    {{- $relIndent = $indent -}}
                 {{- end -}}
-                {{- if and $prevBlank (not $blank) (ge $indent (add $listIndent 4)) -}}
+                {{- if and $prevBlank (not $blank) (ge $relIndent 4) -}}
                     {{- if gt (len $plain) 0 -}}
                         {{- $chunks = $chunks | append (dict "code" false "text" (delimit $plain "\n")) -}}
                         {{- $plain = slice -}}
@@ -94,16 +123,14 @@
                     {{- $chunks = $chunks | append (dict "code" true "text" $line) -}}
                     {{- $prevBlank = false -}}
                 {{- else -}}
-                    {{- $listMatch := findRESubmatch `^([ \t]*(?:[-+*]|\d{1,9}[.)]))([ \t]*)(.*)$` $body -}}
-                    {{- $isList := and $listMatch (lt $indent (add $listIndent 4)) (or (gt (len (index (index $listMatch 0) 2)) 0) (eq (index (index $listMatch 0) 3) "")) (not (findRE `^[ \t]*(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$` $body 1)) -}}
+                    {{- $listMatch := findRESubmatch `^( *(?:[-+*]|\d{1,9}[.)]))( *)(.*)$` $body -}}
+                    {{- $isList := and $listMatch (lt $relIndent 4) (or (gt (len (index (index $listMatch 0) 2)) 0) (eq (index (index $listMatch 0) 3) "")) (not (findRE `^ *(?:(?:- *){3,}|(?:\* *){3,}|(?:_ *){3,})$` $body 1)) -}}
                     {{- $fenceCheck := $body -}}
                     {{- if $isList -}}
                         {{- $m := index $listMatch 0 -}}
-                        {{- $markerPart := index $m 1 -}}
-                        {{- $spacePart := index $m 2 -}}
+                        {{- $markerW := len (index $m 1) -}}
+                        {{- $spaceW := len (index $m 2) -}}
                         {{- $afterList := index $m 3 -}}
-                        {{- $markerW := add (strings.Count " " $markerPart) (mul 4 (strings.Count "\t" $markerPart)) (len (replaceRE `[ \t]` "" $markerPart)) -}}
-                        {{- $spaceW := add (strings.Count " " $spacePart) (mul 4 (strings.Count "\t" $spacePart)) -}}
                         {{- $listIndent = add $markerW (cond (or (eq $afterList "") (ge $spaceW 5)) 1 $spaceW) -}}
                         {{- $listQuotes = $lineQuotes -}}
                         {{- if ge $spaceW 5 -}}
@@ -118,15 +145,21 @@
                             {{- $prevBlank = false -}}
                             {{- $handled = true -}}
                         {{- else -}}
-                            {{- $fenceCheck = $afterList -}}
+                            {{- $itemQuote := index (findRE `^(?:[ ]{0,3}>[ ]?)+` $afterList) 0 -}}
+                            {{- if $itemQuote -}}
+                                {{- $lineQuotes = add $lineQuotes (strings.Count ">" $itemQuote) -}}
+                                {{- $fenceCheck = strings.TrimPrefix $itemQuote $afterList -}}
+                            {{- else -}}
+                                {{- $fenceCheck = $afterList -}}
+                            {{- end -}}
                         {{- end -}}
                     {{- end -}}
                     {{- if not $handled -}}
                         {{- $open := slice -}}
-                        {{- if or $isList (lt $indent (add $listIndent 4)) -}}
-                            {{- $open = findRESubmatch "^[ \\t]*(`{3,})[^`]*$" $fenceCheck -}}
+                        {{- if or $isList (lt $relIndent 4) -}}
+                            {{- $open = findRESubmatch "^ *(`{3,})[^`]*$" $fenceCheck -}}
                             {{- if not $open -}}
-                                {{- $open = findRESubmatch `^[ \t]*(~{3,}).*$` $fenceCheck -}}
+                                {{- $open = findRESubmatch `^ *(~{3,}).*$` $fenceCheck -}}
                             {{- end -}}
                         {{- end -}}
                         {{- if $open -}}

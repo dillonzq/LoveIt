@@ -869,7 +869,7 @@ hugo new site my-site
 
 * **src** *[必需]* (**第一个**位置参数)
 
-    视频的 URL. 支持[本地资源引用](../theme-documentation-content#contents-organization)的完整用法. 使用 H.264 编码的 MP4 文件可以在所有常见浏览器中播放.
+    视频的 URL. 支持[本地资源引用](../theme-documentation-content#contents-organization)的完整用法 (`static/` 中的文件需以 `/` 开头, 例如 `/media/demo.mp4`). 使用 H.264 编码的 MP4 文件可以在所有常见浏览器中播放.
 
     `demo.mp4#t=10,20` 表示从第 10 秒播放到第 20 秒.
 
@@ -895,7 +895,7 @@ hugo new site my-site
 
     视频的高度, 单位是像素.
 
-请同时设置 **width** 和 **height**, 或使用页面包或 `assets/` 中的 **poster** (缺少的值会取自它的尺寸), 这样视频加载时页面不会跳动. 视频不会比正文更宽.
+请同时设置 **width** 和 **height**, 或使用页面包或 `assets/` 中的位图 **poster** (缺少的值会取自它的尺寸; SVG 无法读取尺寸, 需手动设置宽高), 这样视频加载时页面不会跳动. 视频不会比正文更宽.
 
 一个 `video` 示例:
 

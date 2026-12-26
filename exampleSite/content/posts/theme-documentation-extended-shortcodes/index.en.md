@@ -869,7 +869,7 @@ The `video` shortcode has the following named parameters:
 
 * **src** *[required]* (**first** positional parameter)
 
-    URL of the video. The complete usage of [local resource references](../theme-documentation-content#contents-organization) is supported. MP4 files with H.264 video play in all common browsers.
+    URL of the video. The complete usage of [local resource references](../theme-documentation-content#contents-organization) is supported (use a leading slash, such as `/media/demo.mp4`, for files under `static/`). MP4 files with H.264 video play in all common browsers.
 
     `demo.mp4#t=10,20` plays the video from second 10 to second 20.
 
@@ -895,7 +895,7 @@ The `video` shortcode has the following named parameters:
 
     Height of the video in pixels.
 
-Set both **width** and **height** so that the page does not move when the video loads, or a **poster** in the page bundle or under `assets/`: its size is used for the missing values. A video is never wider than the content.
+Set both **width** and **height** so that the page does not move when the video loads, or use a local raster **poster** (not SVG) in the page bundle or under `assets/`: its size is used for the missing values. A video is never wider than the content.
 
 Example `video` input:
 

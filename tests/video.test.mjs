@@ -81,6 +81,8 @@ test('the content around a video is kept', t => {
     `Inline \`${exact}\` and \`\`${exact}\`\` stay literal.`,
     `    ${exact}`,
     `- ~~~text\n  ${exact}\n\n{{< video "demo.mp4" >}}`,
+    `-\t\`\`\`html\n    ${exact}\n    \`\`\``,
+    `1.  Quoted fence in list\n\n    > \`\`\`html\n    > ${exact}\n    > \`\`\``,
     `- List item\n\n    {{< video src="demo.mp4" title="In list" >}}\n\n      ${exact}`,
     open, 'KEEP-2',
     '<figure>\nKEEP-3\n</figure>',
@@ -103,6 +105,8 @@ test('the content around a video is kept', t => {
   assert.ok(markdown.includes(`Inline \`${exact}\` and \`\`${exact}\`\` stay literal.`), markdown);
   assert.ok(markdown.includes(`\n\n    ${exact}\n\n`), markdown);
   assert.ok(markdown.includes(`- ~~~text\n  ${exact}\n\n[demo.mp4](${file})`), markdown);
+  assert.ok(markdown.includes(`-\t\`\`\`html\n    ${exact}\n    \`\`\``), markdown);
+  assert.ok(markdown.includes(`1.  Quoted fence in list\n\n    > \`\`\`html\n    > ${exact}\n    > \`\`\``), markdown);
   assert.ok(markdown.includes(`- List item\n\n    [In list](${file})\n\n      ${exact}`), markdown);
   assert.ok(markdown.includes(`[Run \\\`hugo\\\`](${file}) *Real Title kept*`), markdown);
   assert.doesNotMatch(html, /">kept/);
