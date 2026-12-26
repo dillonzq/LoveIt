@@ -24,8 +24,8 @@ This file starts at 0.4.0. Older releases are described on the
 - [Submenus](https://hugoloveit.com/theme-documentation-basics/#submenus) in the
   header, up to three levels, from menu entries with a `parent`.
 - `params.section.listStyle`, or `listStyle` in the front matter of a section, to
-  list its pages as an `archive`, `summary` or `simple` list, or not at all
-  (`none`). See
+  list its pages as an `archive`, `summary` or `simple` list, as `cards`, or not
+  at all (`none`). See
   [Section Pages](https://hugoloveit.com/theme-documentation-content/#section-pages).
 - `params.home.posts.sections`, the sections listed on the home page and in its
   RSS feed.

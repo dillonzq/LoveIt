@@ -1,0 +1,71 @@
+/* A grid of cards (layouts/_partials/plugin/card.html): as many columns as fit, up to --card-columns. */
+.cards {
+  --card-columns: 3;
+  --card-gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(14rem, (100% - (var(--card-columns) - 1) * var(--card-gap)) / var(--card-columns))), 1fr));
+  gap: var(--card-gap);
+  margin: 1.5rem 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--table-border-color);
+  border-radius: .5rem;
+  transition: border-color 0.2s ease;
+  break-inside: avoid;
+
+  /* The ratio of images shared on social networks, 1200 by 630. */
+  .card-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 40 / 21;
+    object-fit: cover;
+  }
+
+  .card-body {
+    padding: .875rem 1rem;
+  }
+
+  .card-title {
+    margin: 0;
+    font-weight: bold;
+
+    /* The link covers the card. */
+    a::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  .card-description {
+    margin: .25rem 0 0;
+    font-size: .875rem;
+    color: var(--global-font-secondary-color);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--single-link-color);
+
+      .card-title a {
+        color: var(--global-link-hover-color);
+      }
+    }
+  }
+
+  /* The focus ring goes around the card; browsers without :has() keep theirs on the title. */
+  &:has(a:focus-visible) {
+    outline: 2px solid var(--single-link-color);
+    outline-offset: 2px;
+
+    a {
+      outline: none;
+    }
+  }
+}

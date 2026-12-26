@@ -417,7 +417,7 @@ enableEmoji = true
 
   # {{< version 0.2.0 >}} Section 页面配置
   [params.section]
-    # {{< version 0.5.0 >}} section 页面列出页面的样式 ("archive", "summary", "simple" 或 "none")
+    # {{< version 0.5.0 >}} section 页面列出页面的样式 ("archive", "summary", "simple", "cards" 或 "none")
     listStyle = "archive"
     # section 页面每页列出的页面数量
     paginate = 20

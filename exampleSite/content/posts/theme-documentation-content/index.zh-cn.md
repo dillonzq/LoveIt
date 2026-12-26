@@ -102,10 +102,13 @@ listStyle: "simple"
 | `archive` (默认) | 标题和日期, 按年份分组 | 博客 |
 | `summary` | 与主页相同的特色图片, 摘要和标签 | 新闻, 博客 |
 | `simple` | 标题, 以及页面的 `description` (如果有) | 文档, 项目 |
+| `cards` | 卡片网格, 每张卡片有页面的特色图片, 标题和 `description` | 项目, 作品集 |
 | `none` | 只有 `_index.md` 的正文 | 自己排版的页面 |
 
 `archive` 按日期排序, 没有日期的页面排在末尾.
-`summary` 和 `simple` 先列出前置参数中设置了非零 `weight` 的页面, 数字越小越靠前, 再从新到旧列出其他页面.
+`summary`, `simple` 和 `cards` 先列出前置参数中设置了非零 `weight` 的页面, 数字越小越靠前, 再从新到旧列出其他页面.
+
+`cards` 优先显示 `featuredImage`, 没有时才用 `featuredImagePreview`, 而 `summary` 优先显示后者. 图片会按 1200 × 630 像素的比例裁剪.
 
 如果要修改所有栏目的默认样式, 请在[网站配置](../theme-documentation-basics#site-configuration)中设置 `params.section.listStyle`.
 

@@ -1,0 +1,17 @@
+{{- /*
+    The featured image a page sets itself, else its preview, as the name of a page resource, a path
+    or a URL, or "" when it has none. For images shown at about the ratio of a featured image: the
+    summaries, which show a wide banner, prefer the preview.
+    Input: a page.
+*/ -}}
+{{- $image := "" -}}
+{{- with .Resources.GetMatch "featured-image" -}}
+    {{- $image = "featured-image" -}}
+{{- else with .Params.featuredImage -}}
+    {{- $image = . -}}
+{{- else with .Resources.GetMatch "featured-image-preview" -}}
+    {{- $image = "featured-image-preview" -}}
+{{- else with .Params.featuredImagePreview -}}
+    {{- $image = . -}}
+{{- end -}}
+{{- return $image -}}

@@ -1,0 +1,16 @@
+{{- /*
+    The pages of a pager as a grid of cards, each with its featured image, title and description.
+
+    Options:
+    - Pager: the pager.
+*/ -}}
+<div class="cards">
+    {{- $eager := true -}}
+    {{- range .Pager.Pages -}}
+        {{- $image := partial "function/page-featured-image.html" . -}}
+        {{- dict "Destination" .RelPermalink "Title" (.Title | emojify) "Description" .Description "Image" $image "Resources" .Resources "Eager" (and $eager $image) | partial "plugin/card.html" -}}
+        {{- if $image -}}
+            {{- $eager = false -}}
+        {{- end -}}
+    {{- end -}}
+</div>

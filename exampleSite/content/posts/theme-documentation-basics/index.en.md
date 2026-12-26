@@ -412,7 +412,7 @@ enableEmoji = true
 
   # {{< version 0.2.0 >}} Section page config
   [params.section]
-    # {{< version 0.5.0 >}} how a section page lists its pages ("archive", "summary", "simple" or "none")
+    # {{< version 0.5.0 >}} how a section page lists its pages ("archive", "summary", "simple", "cards" or "none")
     listStyle = "archive"
     # number of pages listed on each section page
     paginate = 20
