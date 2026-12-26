@@ -3,10 +3,14 @@
 // of the site is set there first. When the theme changes afterwards, the comments follow it
 // through window.REMARK42 once it exists, and through remark_config until then.
 export default function initRemark42(theme) {
-    if (!document.getElementById('remark42')) return;
+    const $comments = document.querySelector('div#remark42');
+    if (!$comments) return;
     const config = theme.config.comment.remark42;
     const siteTheme = () => (theme.isDark ? 'dark' : 'light');
     window.remark_config = { ...config, components: ['embed'], theme: siteTheme() };
+    // Remark42 takes the first element with the ID, which can be a heading of the page. Since 1.19.0,
+    // it takes the element from here instead.
+    if (document.getElementById('remark42') !== $comments) window.remark_config.node = $comments;
     const setTheme = () => {
         window.remark_config.theme = siteTheme();
         window.REMARK42?.changeTheme?.(window.remark_config.theme);

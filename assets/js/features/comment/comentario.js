@@ -11,5 +11,5 @@ export default function initComentario(theme) {
     const script = document.createElement('script');
     script.src = theme.config.comment.comentario.source;
     script.defer = true;
-    document.getElementById('comentario').appendChild(script);
+    document.querySelector('div#comentario').appendChild(script);
 }

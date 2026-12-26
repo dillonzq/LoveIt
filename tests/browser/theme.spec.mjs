@@ -2115,6 +2115,32 @@ test('text keeps 4.5:1 contrast in the dark theme, and 7:1 for body text and lin
   expect(passes.flatMap(pass => pass.nodes)).not.toEqual([]);
 });
 
+test('headings that share an ID with the comments leave them and their button working', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.route('https://giscus.app/**', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  await page.route(/\/fuse\/blog\/comment-headings\/$/, async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace('</head>', '<style>.single > .content { min-height: 5000px }</style></head>') });
+  });
+  // A link to the heading opens at the heading and loads no comments.
+  await page.goto('/fuse/blog/comment-headings/#comments');
+  await expect(page.locator('h2#comments')).toBeInViewport();
+  await expect(page.locator('h2#comments')).toHaveCSS('padding-top', '0px');
+  await page.waitForTimeout(300);
+  const script = page.locator('script[src="https://giscus.app/client.js"]');
+  await expect(script).toHaveCount(0);
+  // The button goes to the comments, which load in their own container.
+  await expect(page.locator('h2#view-comments')).toBeVisible();
+  await page.evaluate(() => document.querySelector('#fixed-buttons > a#view-comments').click());
+  await expect(page.locator('div#comments > div#giscus > script[src="https://giscus.app/client.js"]')).toHaveCount(1);
+  await expect(script).toHaveCount(1);
+  const top = await page.locator('div#giscus').evaluate(element => element.getBoundingClientRect().top);
+  expect(top).toBeGreaterThanOrEqual(0);
+  expect(top).toBeLessThan(200);
+  await context.close();
+});
+
 test('giscus follows the theme and keeps its reactions', async ({ page }) => {
   // A stand-in for client.js of giscus: an iframe whose messages are recorded.
   await page.route('https://giscus.app/**', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
@@ -3218,7 +3244,8 @@ for (const missing of [false, true]) {
     const content = page.locator('#toc-content-auto');
     await expect(page.locator('#toc-auto')).toBeVisible();
     if (missing) await expect(content.locator('a[href="#"]')).toHaveCount(2);
-    // A link to a heading finds it, whatever its ID.
+    // A link to a heading finds it, whatever its ID. A smooth scroll would still run during the next ones.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/fuse/blog/headings/#content');
     await expect(page.getByRole('heading', { name: 'Content', exact: true })).toBeInViewport();
     const sections = [['custom-id', 'Custom attributes'], ['content', 'Content'], ['last-section', 'Last section']];

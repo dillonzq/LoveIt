@@ -145,9 +145,19 @@ export default class Theme {
         const $headers = [];
         if (document.body.getAttribute('data-header-desktop') === 'auto') $headers.push(document.getElementById('header-desktop'));
         if (document.body.getAttribute('data-header-mobile') === 'auto') $headers.push(document.getElementById('header-mobile'));
-        if (document.getElementById('comments')) {
-            const $viewComments = document.getElementById('view-comments');
-            $viewComments.href = `#comments`;
+        // The headings of the page can have these IDs too, and come first.
+        const $comments = document.querySelector('div#comments');
+        if ($comments) {
+            const $viewComments = document.querySelector('a#view-comments');
+            let id = 'comments';
+            if (document.getElementById(id) !== $comments) {
+                // The IDs that Hugo gives headings have no colon.
+                id = 'loveit:comments';
+                const $target = document.createElement('div');
+                $target.id = id;
+                $comments.prepend($target);
+            }
+            $viewComments.href = `#${id}`;
             $viewComments.parentElement.removeChild($viewComments);
             document.getElementById('fixed-buttons').appendChild($viewComments);
         }

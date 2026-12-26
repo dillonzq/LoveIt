@@ -16,7 +16,7 @@ export default function initGiscus(theme) {
     giscusScript.setAttribute('data-theme', theme.isDark ? giscusConfig.darkTheme : giscusConfig.lightTheme);
     giscusScript.crossOrigin = 'anonymous';
     giscusScript.async = true;
-    document.getElementById('giscus').appendChild(giscusScript);
+    document.querySelector('div#giscus').appendChild(giscusScript);
     theme.switchThemeEventSet.add(() => {
         const message = {
             setConfig: {

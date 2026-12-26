@@ -116,7 +116,7 @@ test('Twikoo comments load the build for the server and its translations', async
         assert.match(html, /<div id="?tcomment"? class="?comment"?><\/div>/, where);
         assert.doesNotMatch(html, /id="?twikoo"?/, where);
         const localeBaseUrl = options.localeBaseUrl(file);
-        assert.deepEqual(config(html).comment.twikoo, { el: '#tcomment', labels: labels[lang || 'en'], ...(localeBaseUrl && { localeBaseUrl }), ...expected }, where);
+        assert.deepEqual(config(html).comment.twikoo, { el: 'div#tcomment', labels: labels[lang || 'en'], ...(localeBaseUrl && { localeBaseUrl }), ...expected }, where);
         const tags = scripts(html);
         assert.equal(tags.length, 1, where);
         assert.match(tags[0], new RegExp(`src="?${options.src(file)}"?[ >]`), where);
