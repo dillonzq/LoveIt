@@ -1,0 +1,10 @@
+{{- /* The most columns of a cards shortcode, the context: "cols", from 1 to 4, or 3. */ -}}
+{{- $columns := 3 -}}
+{{- with .Get "cols" -}}
+    {{- if in (slice "1" "2" "3" "4") (string .) -}}
+        {{- $columns = int . -}}
+    {{- else -}}
+        {{- warnf "\"cols\" of the cards shortcode is a number from 1 to 4, not %q: %s\ncards shortcode 的 \"cols\" 应为 1 到 4 的数字, 而不是 %[1]q: %[2]s\n" (string .) $.Position -}}
+    {{- end -}}
+{{- end -}}
+{{- return $columns -}}

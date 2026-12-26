@@ -138,6 +138,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * **Bilibili player** shortcode
 * Kinds of **admonitions** shortcode
 * **Tabs** shortcode
+* **Cards** shortcode
 * **Custom style** shortcode
 * **Custom script** shortcode
 * **Animated typing** shortcode

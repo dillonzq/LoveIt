@@ -1,0 +1,21 @@
+/* Cards in the content look like those of the lists, not like text with links. */
+.single .content .card {
+  .card-title {
+    margin: 0;
+  }
+
+  .card-description {
+    margin: .25rem 0 0;
+  }
+
+  .card-title a {
+    color: var(--global-link-color);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    &:hover .card-title a {
+      color: var(--global-link-hover-color);
+    }
+  }
+}

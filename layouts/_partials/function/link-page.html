@@ -1,0 +1,18 @@
+{{- /*
+    The page of the site, in the language of the page with the link, that a link opens, or "".
+
+    Options: as of function/link-url.html.
+*/ -}}
+{{- $target := "" -}}
+{{- $url := partial "function/link-url.html" . | urls.Parse -}}
+{{- if $url.Path | and (not $url.Scheme) | and (not $url.Host) -}}
+    {{- $path := ((urls.Parse .Page.RelPermalink).ResolveReference $url).Path | strings.TrimSuffix "/" -}}
+    {{- /* By URL, as the place in content/ says nothing about a URL set by permalinks or url. */ -}}
+    {{- range .Page.Site.Pages -}}
+        {{- if and .RelPermalink (eq $path ((urls.Parse .RelPermalink).Path | strings.TrimSuffix "/")) -}}
+            {{- $target = . -}}
+            {{- break -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $target -}}

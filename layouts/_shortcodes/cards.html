@@ -1,0 +1,5 @@
+{{- $columns := partial "function/card-columns.html" . -}}
+<div class="cards"{{ if ne $columns 3 }} data-cols="{{ $columns }}"{{ end }}>
+    {{- .Inner -}}
+</div>
+{{- /**/ -}}
