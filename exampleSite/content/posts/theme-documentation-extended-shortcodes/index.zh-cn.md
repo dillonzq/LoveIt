@@ -679,7 +679,7 @@ sudo snap install hugo
 
 * **start** *[可选]*
 
-    第一个步骤的编号, 不超过 `99`, 例如 `4`. 设为 `a` 到 `z` 的字母时使用字母编号. 默认为 `1`.
+    第一个步骤的编号, 从 `0` 到 `99`. 设为 `a` 到 `z` 的字母时使用字母编号. 默认为 `1`.
 
 * **style** *[可选]*
 
@@ -791,5 +791,6 @@ hugo new site my-site
 * 请使用 `{{%/* steps */%}}`, 而不是 `{{</* steps */>}}`, 否则其中的 Markdown 不会被渲染. 在另一个 `steps`, 或者 `tab` 和 `admonition` 中则相反, 请使用 `{{</* steps */>}}`.
 * 请设置 `markup.goldmark.renderer.unsafe = true`, 否则步骤没有编号, 其中其它 shortcode 的内容也会丢失.
 * 请在步骤里的其它 shortcode 之后留一个空行, 否则紧接着的 Markdown 不会被渲染.
+* 选项卡或 admonition 中的步骤与页面上的其它标题相同时, 请为它们设置不同的 ID, 例如 `### 安装 {#install-linux}`.
 * 编号不会出现在目录, RSS 和 Markdown 输出中, 因此请用标题而不是编号来引用步骤.
 * 请将不属于任何步骤的文字放在 `steps` 之外. 如果文章以步骤开头, 请在它之前添加 `<!--more-->`.

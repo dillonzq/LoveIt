@@ -671,7 +671,7 @@ To list the pages of a section as cards, use its [list style](../theme-documenta
 
 The `steps` shortcode numbers the headings in it, for instructions to follow one by one. Each level 3 heading is a step. Headings of other levels have no number.
 
-The `steps` shortcode has the following named parameter:
+The `steps` shortcode has the following named parameters:
 
 * **level** *[optional]* (**first** positional parameter)
 
@@ -679,7 +679,7 @@ The `steps` shortcode has the following named parameter:
 
 * **start** *[optional]*
 
-    Number of the first step, up to `99`, such as `4`. A letter from `a` to `z` numbers the steps with letters. The default value is `1`.
+    Number of the first step, from `0` to `99`. A letter from `a` to `z` numbers the steps with letters. The default value is `1`.
 
 * **style** *[optional]*
 
@@ -791,5 +791,6 @@ Keep in mind:
 * Use `{{%/* steps */%}}`, not `{{</* steps */>}}`, otherwise the Markdown in it is not rendered. It is the other way round in another `steps`, a `tab` or an `admonition`: use `{{</* steps */>}}` there.
 * Set `markup.goldmark.renderer.unsafe = true`, otherwise the steps have no numbers and the content of other shortcodes in them is lost.
 * Leave a blank line after other shortcodes in the steps, otherwise the Markdown right after them is not rendered.
+* When steps in a tab or an admonition have the same heading as others on the page, give each its own ID, such as `### Install {#install-linux}`.
 * The numbers are not in the table of contents, RSS feeds and Markdown output, so refer to a step by its heading, not its number.
 * Place text that belongs to no step outside `steps`. If a post begins with steps, add `<!--more-->` before them.

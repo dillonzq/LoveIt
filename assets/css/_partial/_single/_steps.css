@@ -96,6 +96,7 @@
       font-size: .9375rem;
       line-height: calc(var(--step-size) - 4px);
       text-align: center;
+      white-space: nowrap;
       color: var(--step-color);
       background-color: var(--step-background-color);
       border: 2px solid var(--single-link-color);

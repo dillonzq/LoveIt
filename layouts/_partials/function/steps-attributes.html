@@ -24,7 +24,7 @@
             {{- $before := index (split "abcdefghijklmnopqrstuvwxyz" .) 0 | len -}}
             {{- $attributes = printf `%s style="--step-start: %d; --step-type: lower-alpha"` $attributes $before -}}
         {{- else -}}
-            {{- warnf "\"start\" of the steps shortcode is a number up to 99 or a letter from a to z, not %q: %s\nsteps shortcode 的 \"start\" 应为不超过 99 的数字或 a 到 z 的字母, 而不是 %[1]q: %[2]s\n" . $.Position -}}
+            {{- warnf "\"start\" of the steps shortcode is a number from 0 to 99 or a letter from a to z, not %q: %s\nsteps shortcode 的 \"start\" 应为 0 到 99 的数字或 a 到 z 的字母, 而不是 %[1]q: %[2]s\n" . $.Position -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}
