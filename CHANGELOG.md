@@ -36,9 +36,13 @@ This file starts at 0.4.0. Older releases are described on the
 - `toc: true` in the front matter of pages other than posts shows a table of contents.
 - Search results open the page at the matching section. With Algolia, upload the new
   `index.json`; until then, results open at the top of the page.
+- Search finds the content of section pages, their `_index.md` files, unless
+  `hiddenFromSearch` is `true`. Update your own copies of `home.json` and `section.html`.
 - [`tabs`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#14-tabs) shortcode.
 - [`button`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#15-button) shortcode.
 - [`cards`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#16-cards) shortcode.
+- `title` option of code blocks, such as `{title="hugo.toml"}`, shown in the header
+  instead of the language.
 
 ### Changed
 
@@ -52,7 +56,7 @@ This file starts at 0.4.0. Older releases are described on the
   `@use` and `@import` find its Sass files. Its variables and mixins need neither.
 - Section pages show the content of their `_index.md` file.
 - Pages without a date no longer show the year 0001 in the lists of the home
-  page, sections, tags and categories, nor in RSS feeds.
+  page, sections, tags and categories, nor in RSS feeds and search results.
 - The home page and its RSS feed leave out pages with `build.render: never`.
 - `{?X}` no longer applies in code: write `X`. To show a shortcode, write
   `{{</* name */>}}` instead of `{?{}{< name >}}`, outside shortcodes that render

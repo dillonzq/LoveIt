@@ -37,6 +37,15 @@ for (const engine of ['fuse', 'pagefind']) {
     await expect(page.locator('#final-section')).toBeInViewport();
   });
 
+  test(`${engine}: a result opens the content of a section page`, async ({ page }) => {
+    const input = await openSearch(page, engine);
+    await input.fill('SectionNebula');
+    await expect(page.locator('.suggestion-title')).toHaveText(['Notes']);
+    await expect(page.locator('.suggestion-heading')).toHaveText('Reading order');
+    await input.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/${engine}/blog/notes/#reading-order$`));
+  });
+
   test(`${engine}: Chinese search`, async ({ page }) => {
     const input = await openSearch(page, engine, 'zh-cn/');
     await input.fill('中文');

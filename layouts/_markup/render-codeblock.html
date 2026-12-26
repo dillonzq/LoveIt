@@ -1,8 +1,11 @@
 {{- $options := .Options -}}
-{{- /* wrap is not a highlighting option, so Hugo keeps it in .Attributes. */ -}}
+{{- /* title and wrap are not highlighting options, so Hugo keeps them in .Attributes. */ -}}
 {{- $id := "" -}}
 {{- $class := "" -}}
 {{- with .Attributes -}}
+    {{- if isset . "title" -}}
+        {{- $options = merge $options (dict "title" .title) -}}
+    {{- end -}}
     {{- if isset . "wrap" -}}
         {{- $options = merge $options (dict "wrap" .wrap) -}}
     {{- end -}}

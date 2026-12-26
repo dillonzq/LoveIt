@@ -74,6 +74,30 @@ test('index.json gives each section down to h6 the anchor and text of its headin
   assert.ok(en.every(item => item.uri === '/posts/post/'));
 });
 
+test('the search indexes sections with content', () => {
+  const files = {
+    'content/docs/_index.en.md': '---\ntitle: Docs\n---\nOverview.\n',
+    'content/docs/page.en.md': '---\ntitle: Page\ndate: 2025-01-01\n---\nPage text.\n',
+    'content/docs/hidden/_index.en.md': '---\ntitle: Hidden\nhiddenFromSearch: true\n---\nHidden.\n',
+    'content/docs/empty/_index.en.md': '---\ntitle: Empty\n---\n',
+    'content/docs/unpublished/_index.en.md': '---\ntitle: Unpublished\nbuild:\n  render: never\n---\nUnpublished.\n',
+  };
+  const { en } = build('section-content', `[params.search]\nenable = true\n${languages}`, files);
+  // The section has no date of its own, only that of its page. Neither does the post.
+  assert.deepEqual(en.map(({ title, uri, date, content }) => [title, uri, date, content.trim()]), [
+    ['Page', '/docs/page/', '2025-01-01', 'Page text.'],
+    ['Post', '/posts/post/', undefined, 'Secret body text.'],
+    ['Docs', '/docs/', undefined, 'Overview.'],
+  ]);
+  const { read } = build('section-pagefind', `[params.search]\nenable = true\ntype = "pagefind"\n${languages}`, files);
+  assert.match(read('docs/index.html'), /data-title="?Docs"?>[\s\S]*<div class="single" data-pagefind-body>\s*<div class="content"><p>Overview\./);
+  for (const page of ['posts', 'docs/hidden', 'docs/empty']) {
+    const html = read(`${page}/index.html`);
+    assert.match(html, /<body[^>]* data-pagefind-ignore="?all/, page);
+    assert.doesNotMatch(html, /data-pagefind-body/, page);
+  }
+});
+
 test('index.json holds no content for Pagefind, which builds its own index', () => {
   const { en, zh } = build('pagefind', `[params.search]\nenable = true\ntype = "pagefind"\n${languages}`);
   assert.deepEqual([en, zh], [[], []]);
