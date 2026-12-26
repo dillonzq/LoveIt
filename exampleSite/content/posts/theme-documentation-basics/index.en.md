@@ -1850,8 +1850,11 @@ The following is a comparison of the search engines:
 * `pagefind` {{< version 0.4.0 >}}: a static index split into small chunks, so low bandwidth even on large sites and no service to synchronize,
   but the index must be generated after every build
 
-{{< version 0.2.3 >}} The content of the page is separated by `h2` and `h3` HTML tag to improve query performance and basically implement full-text search.
-`contentLength` is used to limit the max index length of the part starting with `h2` and `h3` HTML tag.
+{{< version 0.2.3 >}} The content of the page is separated by its headings, from `h2` to `h6` {{< version 0.5.0 changed >}}, to improve query performance and basically implement full-text search.
+`contentLength` is used to limit the max index length of each part.
+
+{{< version 0.5.0 >}} A result opens the page at the section that matches your query, or at the top when the page title matches it.
+A page has up to three results.
 {{< /admonition >}}
 
 {{< admonition tip "Tips about algolia" >}}

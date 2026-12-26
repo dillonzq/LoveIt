@@ -27,6 +27,15 @@ for (const engine of ['fuse', 'pagefind']) {
     await expect(page).toHaveURL(new RegExp(`/${engine}/blog/guide/`));
   });
 
+  test(`${engine}: a result opens the page at its section`, async ({ page }) => {
+    const input = await openSearch(page, engine);
+    await input.fill('Beta');
+    await expect(page.locator('.suggestion-heading').first()).toHaveText('Final section');
+    await input.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/${engine}/blog/guide/#final-section$`));
+    await expect(page.locator('#final-section')).toBeInViewport();
+  });
+
   test(`${engine}: Chinese search`, async ({ page }) => {
     const input = await openSearch(page, engine, 'zh-cn/');
     await input.fill('中文');
@@ -182,7 +191,7 @@ test('search: Enter without an active option opens the first result; no results 
   await input.fill('Needle');
   await expect(page.locator('.suggestion-title').first()).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/fuse\/blog\/guide\/$/);
+  await expect(page).toHaveURL(/\/fuse\/blog\/guide\/#first-section$/);
 });
 
 test('search: Enter during a pending query opens the new first result, never a stale or unsafe one', async ({ page }) => {

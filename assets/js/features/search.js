@@ -75,6 +75,7 @@ export default function initSearch(theme) {
             $option.dataset.uri = item.uri;
             $option.innerHTML = `<div><span class="suggestion-title">${highlight(item.title, query, highlightTag)}</span>`
                 + `<span class="suggestion-date">${escapeHTML(item.date || '')}</span></div>`
+                + (item.heading ? `<div class="suggestion-heading">${highlight(item.heading, query, highlightTag)}</div>` : '')
                 + `<div class="suggestion-context">${highlight(item.context, query, highlightTag)}</div>`;
             return $option;
         }));

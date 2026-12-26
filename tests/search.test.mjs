@@ -98,6 +98,64 @@ test('Algolia receives the query and returns plain data for safe rendering', asy
     assert.equal(highlight(result[0].title, 'needle'), '&lt;unsafe&gt;');
 });
 
+test('results open at the section that matches, or at the top of a page whose title matches', async () => {
+    const { default: Fuse } = await import(new URL('../assets/lib/fuse/fuse.min.mjs', import.meta.url).href);
+    const record = (page, heading, content, meta) => ({
+        uri: `/${page}/`, title: page, content: `${heading} ${content}`, ...heading && { anchor: heading.toLowerCase(), heading }, ...meta,
+    });
+    const search = async (query, records, options) => (await new SearchClient({ type: 'fuse', fuseIndexURL: '/index.json', fuseOpts: { ignoreLocation: true }, ...options }, {
+        fetcher: async () => ({ ok: true, json: async () => records }), globals: { Fuse },
+    }).search(query)).map(({ uri, heading, context }) => [uri, heading, context]);
+    // The heading is not repeated in the text, and its characters are encoded in the URL.
+    assert.deepEqual(await search(' 100%设置 ', [record('guide', '100%设置', 'Body.')]), [['/guide/#100%25%E8%AE%BE%E7%BD%AE', '100%设置', 'Body.']]);
+    // A page title found word for word wins over sections that only resemble or mention it, but not over a heading.
+    const sections = ['Node', 'Mode', 'Core'].map(heading => record('Code', heading, 'About code.'));
+    assert.deepEqual((await search('code', sections)).map(([uri]) => uri), ['/Code/']);
+    assert.deepEqual((await search('code', [...sections, record('Code', 'Code', 'Text.')])).map(([uri]) => uri).sort(), ['/Code/', '/Code/#code']);
+    // A tag says nothing about the section; a typo in the text still finds it.
+    assert.deepEqual((await search('docker', [record('page', 'Setup', 'Text.', { tags: ['docker'] })])).map(([uri]) => uri), ['/page/']);
+    assert.deepEqual((await search('transpnder', [record('page', 'Setup', 'The transponder answers.')])).map(([uri]) => uri), ['/page/#setup']);
+});
+
+test('every page gets a row before the sections of a page fill the remaining ones, up to three', async () => {
+    const hit = (page, anchor) => ({ item: { uri: `/${page}/`, title: page, anchor, heading: anchor, content: 'needle' } });
+    const search = max => new SearchClient({ type: 'fuse', maxResultLength: max }, {
+        fetcher: async () => ({ ok: true, json: async () => [] }),
+        globals: { Fuse: class { search() { return [hit('a', '1'), hit('a', '2'), hit('b', '1'), hit('a', '3'), hit('a', '4'), hit('c', '1')]; } } },
+    }).search('needle');
+    const uris = async max => (await search(max)).map(item => item.uri);
+    assert.deepEqual(await uris(2), ['/a/#1', '/b/#1']);
+    assert.deepEqual(await uris(4), ['/a/#1', '/a/#2', '/b/#1', '/c/#1']);
+    assert.deepEqual(await uris(10), ['/a/#1', '/a/#2', '/a/#3', '/b/#1', '/c/#1']);
+});
+
+test('Algolia opens a section on a full match and works with an index without headings', async () => {
+    const hit = (slug, matchLevel, extra = { anchor: 'setup', heading: 'Setup' }) => ({
+        uri: `/${slug}/`, title: slug, content: 'Setup Installing it.', _snippetResult: { content: { matchLevel } }, ...extra,
+    });
+    const client = new SearchClient({ type: 'algolia' }, { globals: { 'algoliasearch/lite': { liteClient: () => ({ search: async () => ({
+        results: [{ hits: [hit('full', 'full'), hit('partial', 'partial'), hit('old', 'full', {})] }],
+    }) }) } } });
+    assert.deepEqual((await client.search('instaled')).map(item => item.uri), ['/full/#setup', '/partial/', '/old/']);
+});
+
+test('Pagefind sections are ordered by score, also without plain_excerpt', async () => {
+    const section = (title, id, score, extra) => ({ title, ...id && { anchor: { id } }, weighted_locations: [{ balanced_score: score }], ...extra });
+    const client = new SearchClient({ type: 'pagefind' }, { importer: async () => ({ options() {}, init() {}, search: async () => ({ results: [{ data: async () => ({
+        url: '/page/', meta: { title: 'Page' }, content: 'Page. Text.', sub_results: [
+            section('Page', undefined, 1, { plain_excerpt: 'Page. Intro needle.' }),
+            section('Low', 'low', 2, { plain_excerpt: 'Low. A needle.' }),
+            section('High', 'high', 9, { excerpt: 'High. &lt;b&gt; &amp;lt; <mark>needle.</mark>' }),
+        ],
+    }) }, { data: async () => ({ url: '/other/', meta: { title: 'Other' }, content: 'A needle.', sub_results: [] }) }] }) }) });
+    assert.deepEqual((await client.search('needle')).map(item => [item.uri, item.heading, item.context]), [
+        ['/page/#high', 'High', '<b> &lt; needle.'],
+        ['/page/#low', 'Low', 'A needle.'],
+        ['/page/', '', 'Intro needle.'],
+        ['/other/', '', 'A needle.'],
+    ]);
+});
+
 test('an unknown engine fails without fetching an index', async () => {
     let fetches = 0;
     const client = new SearchClient({ type: 'lunr', fuseIndexURL: '/index.json' }, {

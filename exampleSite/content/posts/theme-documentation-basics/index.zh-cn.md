@@ -1844,8 +1844,11 @@ defaultContentLanguage = "zh-cn"
 * `algolia`: 高性能并且占用带宽低, 但需要同步 `index.json` 且有 `contentLength` 的限制
 * `pagefind` {{< version 0.4.0 >}}: 静态索引被切分成小块按需加载, 大型网站占用带宽也低, 无需同步到任何服务, 但每次构建后都要重新生成索引
 
-{{< version 0.2.3 >}} 页面内容被 `h2` 和 `h3` HTML 标签切分来提高查询效果并且基本实现全文搜索.
-`contentLength` 用来限制 `h2` 和 `h3` HTML 标签开头的内容部分的最大长度.
+{{< version 0.2.3 >}} 页面内容按 `h2` 到 `h6` {{< version 0.5.0 changed >}} 标题切分来提高查询效果并且基本实现全文搜索.
+`contentLength` 用来限制每个部分的最大长度.
+
+{{< version 0.5.0 >}} 打开搜索结果会定位到与查询匹配的小节; 如果匹配的是文章标题, 则打开页首.
+同一个页面最多有三条结果.
 {{< /admonition >}}
 
 {{< admonition tip "关于 algolia 的使用技巧" >}}

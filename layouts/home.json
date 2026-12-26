@@ -25,23 +25,42 @@
         {{- $content := dict "Content" .Content "Params" $params | partial "function/content-cached.html" -}}
         {{/* Remove line number for code */}}
         {{- $content = $content | replaceRE `<span class="lnt?"> *\d*\n?</span>` "" -}}
-        {{- range $i, $contenti := split $content "<h2 id=" -}}
+        {{- /* One record per section, down to h6. "objectID" counts the h2, the h3 in it and the deeper headings in that one. */ -}}
+        {{- $h2 := 0 -}}
+        {{- $h3 := 0 -}}
+        {{- $deeper := 0 -}}
+        {{- range $i, $section := split ($content | replaceRE `<h([2-6]) id=` "\x00<h$1 id=") "\x00" -}}
+            {{- $record := $meta -}}
             {{- if gt $i 0 -}}
-                {{- $contenti = printf "<h2 id=%v" $contenti -}}
+                {{- $level := substr $section 2 1 -}}
+                {{- if eq $level "2" -}}
+                    {{- $h2 = add $h2 1 -}}
+                    {{- $h3 = 0 -}}
+                    {{- $deeper = 0 -}}
+                {{- else if eq $level "3" -}}
+                    {{- $h3 = add $h3 1 -}}
+                    {{- $deeper = 0 -}}
+                {{- else -}}
+                    {{- $deeper = add $deeper 1 -}}
+                {{- end -}}
+                {{- range findRESubmatch `(?s)^<h[2-6] id="([^"]+)"[^>]*>(.*?)</h[2-6]>` $section 1 -}}
+                    {{- $anchor := index . 1 | htmlUnescape -}}
+                    {{- with index . 2 | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+                        {{- $record = dict "anchor" $anchor "heading" . | merge $record -}}
+                    {{- end -}}
+                {{- end -}}
             {{- end -}}
-            {{- range $j, $contentj := split $contenti "<h3 id=" -}}
-                {{- if gt $j 0 -}}
-                    {{- $contentj = printf "<h3 id=%v" $contentj -}}
+            {{/* Plainify, unescape and remove (\n, \t) */}}
+            {{- $section = $section | plainify | htmlUnescape | replaceRE `[\n\t ]+` " " -}}
+            {{- if gt $search.contentLength 0 -}}
+                {{- $section = substr $section 0 $search.contentLength -}}
+            {{- end -}}
+            {{- if $section | and (ne $section " ") -}}
+                {{- $id := printf "%v:%v:%v" $uri $h2 $h3 -}}
+                {{- if $deeper -}}
+                    {{- $id = printf "%v:%v" $id $deeper -}}
                 {{- end -}}
-                {{/* Plainify, unescape and remove (\n, \t) */}}
-                {{- $contentj = $contentj | plainify | htmlUnescape | replaceRE `[\n\t ]+` " " -}}
-                {{- if gt $search.contentLength 0 -}}
-                    {{- $contentj = substr $contentj 0 $search.contentLength -}}
-                {{- end -}}
-                {{- if $contentj | and (ne $contentj " ") -}}
-                    {{- $one := printf "%v:%v:%v" $uri $i $j | dict "content" $contentj "objectID" | merge $meta -}}
-                    {{- $index = $index | append $one -}}
-                {{- end -}}
+                {{- $index = $index | append (dict "content" $section "objectID" $id | merge $record) -}}
             {{- end -}}
         {{- end -}}
     {{- end -}}
