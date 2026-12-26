@@ -55,6 +55,18 @@ const files = {
     '{{< highlight bash "" >}}',
     'echo empty options',
     '{{< /highlight >}}',
+    '',
+    '```toml {title="a, b & c.toml"}',
+    'a = 1',
+    '```',
+    '',
+    '```ini {title=" "}',
+    'a = 1',
+    '```',
+    '',
+    '{{< highlight toml "title=hugo.toml, lineNos=true" >}}',
+    'a = 1',
+    '{{< /highlight >}}',
   ].join('\n'),
   'content/posts/default-lines.md': [
     '---',
@@ -128,6 +140,11 @@ test('code blocks map labels case-insensitively without leaking into page text, 
 
   // Unspecified language falls back to "Code" and omits an empty language- class.
   assert.match(html, /<summary class="?code-header"? aria-label="?Code"?>/);
+
+  // The title replaces the language label, unless it is blank.
+  assert.match(html, /<summary class="code-header language-toml" aria-label="a, b &(?:amp;)? c\.toml">/);
+  assert.match(html, /<summary class="code-header language-ini" aria-label="?INI"?>/);
+  assert.match(html, /<details class="details code-block code-line-numbers" open><summary class="code-header language-toml" aria-label="?hugo\.toml"?>/);
 
   // Shortcode with hl_inline=true renders inline inside the paragraph with preserved syntax tokens.
   assert.match(html, /<p>Inline <code class="code-inline language-go"><span class="?nx"?>fmt<\/span>.*<\/code> code\.<\/p>/);

@@ -424,7 +424,22 @@ echo "这一行很长, 会自动换行而不是横向滚动"
 echo "这一行很长, 会自动换行而不是横向滚动: 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗"
 ```
 
+{{< version 0.5.0 >}} `title` 选项 (例如文件名) 会代替标题栏中的语言名. 标题应尽量简短, 过长时末尾会被截断.
+
+````markdown
+```toml {title="hugo.toml"}
+theme = "LoveIt"
+```
+````
+
+呈现的输出效果如下:
+
+```toml {title="hugo.toml"}
+theme = "LoveIt"
+```
+
 [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) 在其选项字符串中接受同样的选项, 例如 `"lineNos=true,wrap=true"`.
+在该字符串中, `title` 不要加引号, 也不能包含逗号, 例如 `"title=hugo.toml,lineNos=true"`.
 
 #### 代码块没有复制按钮 {#copy-code}
 
