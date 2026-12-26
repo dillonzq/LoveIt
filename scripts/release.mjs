@@ -126,13 +126,27 @@ export function publication(tag, releases) {
   return { published: existing.length > 0, latest: !newer };
 }
 
+// GitHub copies pull request titles into its generated notes as Markdown. Show HTML tags and
+// @names, such as <details> or @playwright/test, as text instead of rendering or mentioning them.
+// Backslash escapes, code spans, autolinks and URLs stay as they are.
+export function escapeTitles(notes) {
+  const kept = /\\.|(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)|<(?:[a-z][a-z\d+.-]+:|[^\s<>@]+@)[^\s<>]*>|https?:\/\/[^\s<>)]+/;
+  const special = new RegExp(`${kept.source}|<(?=[a-z/!?])|(?<!\\w)@[\\w-]+(?:/[\\w.-]+)?`, 'gi');
+  return notes.replace(/^(\* )(.*)(?= by @\S+ in https:\/\/)/gm, (_, bullet, title) =>
+    bullet + title.replace(special, match => match === '<' ? '\\<' : match.startsWith('@') ? `\`${match}\`` : match));
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const tag = process.argv[2];
-  const { notes, previous } = release(root, tag);
-  if (process.argv[3] === '--check-releases') {
-    const pages = JSON.parse(readFileSync(0, 'utf8'));
-    const { published, latest } = publication(tag, pages.flat());
-    appendFileSync(process.env.GITHUB_OUTPUT, `previous=${previous}\npublished=${published}\nlatest=${latest}\n`);
+  if (tag === '--escape-titles') {
+    process.stdout.write(escapeTitles(readFileSync(0, 'utf8')));
+  } else {
+    const { notes, previous } = release(root, tag);
+    if (process.argv[3] === '--check-releases') {
+      const pages = JSON.parse(readFileSync(0, 'utf8'));
+      const { published, latest } = publication(tag, pages.flat());
+      appendFileSync(process.env.GITHUB_OUTPUT, `previous=${previous}\npublished=${published}\nlatest=${latest}\n`);
+    }
+    console.log(notes);
   }
-  console.log(notes);
 }

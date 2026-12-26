@@ -69,8 +69,13 @@ jobs:
           fi
 
           if [[ "$PUBLISHED" == false ]]; then
+            # Not --generate-notes, which leaves HTML tags and @names in titles unescaped.
+            echo >> "$RUNNER_TEMP/notes.md"
+            gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" --jq .body \
+              -f tag_name="$tag" -f previous_tag_name="$PREVIOUS" |
+              node scripts/release.mjs --escape-titles >> "$RUNNER_TEMP/notes.md"
             gh release create "$tag" --verify-tag --title "$tag" --latest="$latest" \
-              --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --notes-start-tag "$PREVIOUS"
+              --notes-file "$RUNNER_TEMP/notes.md"
           elif [[ "$latest" == true ]]; then
             # Repair the marker on retry without overwriting edited notes.
             marked=$(gh release view --json tagName --jq .tagName)
