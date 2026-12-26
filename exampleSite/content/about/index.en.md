@@ -120,6 +120,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(far fa-folder): **Tabs** shortcode
 * :(fas fa-table-cells-large): **Cards** shortcode
 * :(fas fa-list-ol): **Steps** shortcode
+* :(far fa-file-code): **Code file** shortcode
 * :(fab fa-css3): **Custom style** shortcode
 * :(fab fa-js-square): **Custom script** shortcode
 * :(fas fa-i-cursor): **Animated typing** shortcode

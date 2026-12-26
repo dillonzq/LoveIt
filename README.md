@@ -140,6 +140,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * **Tabs** shortcode
 * **Cards** shortcode
 * **Steps** shortcode
+* **Code file** shortcode
 * **Custom style** shortcode
 * **Custom script** shortcode
 * **Animated typing** shortcode
