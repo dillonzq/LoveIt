@@ -45,10 +45,12 @@
 
 {{- $url := dict "Path" $src "Page" .Page | partial "function/link-url.html" -}}
 {{- $link := dict "Path" $src "Page" .Page "Resource" true | partial "function/markdown-url.html" -}}
-{{- .Page.Store.SetInMap "loveit.videos" $link true -}}
 {{- $label := $title | default ($caption | plainify | htmlUnescape | strings.TrimSpace) | default (path.Base (urls.Parse $src).Path) -}}
 {{- /* Character references keep the extended Markdown syntax (function/content.html) out of the link. */ -}}
 {{- $text := htmlEscape $label | strings.ReplacePairs "[" "&#91;" ":(" "&#58;(" "{?" "&#123;?" -}}
+{{- /* Store the rendered anchor itself so URL normalization in href matches function/video-links.html. */ -}}
+{{- $anchor := dict "Link" $link "Text" $text | partial "function/video-anchor.html" -}}
+{{- .Page.Store.SetInMap "loveit.videos" (string $anchor) true -}}
 <figure class="video"{{ if not $caption }} data-title="{{ $label }}"{{ end }}>
     {{- /**/ -}}
     <video controls playsinline preload="metadata" loading="lazy"{{ if $portrait }} class="portrait"{{ end }} src="{{ $url }}" aria-label="{{ $label }}"
@@ -56,7 +58,7 @@
         {{- with $width }} width="{{ . }}"{{ end }}
         {{- with $height }} height="{{ . }}"{{ end }}>
         {{- /**/ -}}
-        <a href="{{ $link }}">{{ $text | safeHTML }}</a>
+        {{- $anchor -}}
         {{- /**/ -}}
     </video>
     {{- with $caption -}}

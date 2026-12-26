@@ -41,11 +41,12 @@ test('videos play in the browser and are links elsewhere', t => {
     '{{< video src="demo.mp4#t=1,2" poster="poster.jpg?v=1" title="A [1]/[2] :(fas fa-play): *b* <i>" caption="**Bold** [link](https://example.com/) \\*" >}}',
     '{{< video src="demo.mp4" caption="Only a *caption*" >}}',
     '{{< video src="https://example.com/b.mp4?x=1&y=2" title="Remote" >}}',
+    '{{< video src="https://example.com/c.mp4?q=foo\'bar" title="Quoted" >}}',
   ].join('\n\n'));
   assert.equal(status, 0, output);
 
   const figures = players(read('posts/a/index.html'));
-  assert.equal(figures.length, 4);
+  assert.equal(figures.length, 5);
   assert.match(figures[0], /data-title="?demo\.mp4"?>.*src="\/blog\/posts\/a\/demo\.mp4" aria-label="?demo\.mp4"?>/s);
   assert.match(figures[1], /src="\/blog\/posts\/a\/demo\.mp4#t=1,2".* poster="\/blog\/posts\/a\/poster\.jpg\?v=1" width="?1280"? height="?720"?>/s);
   assert.match(figures[1], /<figcaption class="?image-caption"?><strong>Bold<\/strong>/);
@@ -60,22 +61,27 @@ test('videos play in the browser and are links elsewhere', t => {
   assert.deepEqual(players(rss), []);
   assert.ok(rss.includes(`<a href="${file}#t=1,2">A &#91;1]/&#91;2] &#58;(fas fa-play): *b* &lt;i&gt;</a>`), rss);
   assert.ok(rss.includes('<a href="https://example.com/b.mp4?x=1&amp;y=2">Remote</a>'), rss);
+  assert.ok(rss.includes('<a href="https://example.com/c.mp4?q=foo%27bar">Quoted</a>'), rss);
 
   const markdown = read('posts/a/index.md');
   assert.ok(markdown.includes(`Intro [demo.mp4](${file}) text.`), markdown);
   assert.ok(markdown.includes(`[A \\[1\\]/\\[2\\] :(fas fa-play): \\*b\\* \\<i>](${file}#t=1,2) *Bold link \\**`), markdown);
   assert.ok(markdown.includes(`[Only a caption](${file})\n`), markdown);
   assert.ok(markdown.includes('[Remote](https://example.com/b.mp4?x=1&y=2)'), markdown);
+  assert.ok(markdown.includes('[Quoted](https://example.com/c.mp4?q=foo%27bar)'), markdown);
 });
 
 test('the content around a video is kept', t => {
   const similar = '<figure class="video"><video controls><a href="old.mp4">Old</a></video></figure>';
-  const exact = `<figure class="video" data-title="Demo"><video controls playsinline preload="metadata" loading="lazy" src="/blog/posts/a/demo.mp4" aria-label="Demo"><a href="${file}">Demo</a></video></figure>`;
+  const exact = `<figure class="video" data-title="demo.mp4"><video controls playsinline preload="metadata" loading="lazy" src="/blog/posts/a/demo.mp4" aria-label="demo.mp4"><a href="${file}">demo.mp4</a></video></figure>`;
   const open = '<figure class="video"><video controls playsinline preload="metadata" loading="lazy"><a href="old.mp4">Old</a></video><figcaption class="image-caption">Old</figcaption>\n</figure>';
   const { status, output, read } = build(t, [
     `\`\`\`html\n${similar}\n${exact}\n\`\`\``, 'KEEP-1',
     `> ~~~html\n> ${exact}\n> ~~~`,
     `Inline \`${exact}\` and \`\`${exact}\`\` stay literal.`,
+    `    ${exact}`,
+    `- ~~~text\n  ${exact}\n\n{{< video "demo.mp4" >}}`,
+    `- List item\n\n    {{< video src="demo.mp4" title="In list" >}}\n\n      ${exact}`,
     open, 'KEEP-2',
     '<figure>\nKEEP-3\n</figure>',
     '<figure><figure>one</figure><figure>two</figure><figcaption>GALLERY</figcaption></figure>',
@@ -95,6 +101,9 @@ test('the content around a video is kept', t => {
   assert.ok(markdown.includes(`\`\`\`html\n${similar}\n${exact}\n\`\`\``), markdown);
   assert.ok(markdown.includes(`> ~~~html\n> ${exact}\n> ~~~`), markdown);
   assert.ok(markdown.includes(`Inline \`${exact}\` and \`\`${exact}\`\` stay literal.`), markdown);
+  assert.ok(markdown.includes(`\n\n    ${exact}\n\n`), markdown);
+  assert.ok(markdown.includes(`- ~~~text\n  ${exact}\n\n[demo.mp4](${file})`), markdown);
+  assert.ok(markdown.includes(`- List item\n\n    [In list](${file})\n\n      ${exact}`), markdown);
   assert.ok(markdown.includes(`[Run \\\`hugo\\\`](${file}) *Real Title kept*`), markdown);
   assert.doesNotMatch(html, /">kept/);
   assert.match(html, /Real .*kept<\/figcaption>/s);
