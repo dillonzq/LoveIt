@@ -109,7 +109,7 @@
             {{- $assets = $assets | append (dict "partial" "plugin/style.html" "data" (dict "Source" $source "Fingerprint" $fingerprint)) -}}
             {{- $source := $cdn.walineJS | default "lib/waline/waline.umd.js" -}}
             {{- $assets = $assets | append (dict "partial" "plugin/script.html" "data" (dict "Source" $source "Fingerprint" $fingerprint)) -}}
-            {{- $commentConfig = dict "el" "#waline" "serverURL" $waline.serverURL "lang" ($waline.lang | default (T "walineLang")) "dark" "body[theme=dark]" "pageview" (eq $waline.pageview true) | dict "waline" | merge $commentConfig -}}
+            {{- $commentConfig = dict "el" "div#waline" "serverURL" $waline.serverURL "lang" ($waline.lang | default (T "walineLang")) "dark" "body[theme=dark]" "pageview" (eq $waline.pageview true) | dict "waline" | merge $commentConfig -}}
             {{- with $waline.emoji -}}
                 {{- $commentConfig = dict "emoji" . | dict "waline" | merge $commentConfig -}}
             {{- end -}}
@@ -132,7 +132,7 @@
                     {{- $source = $cdn.twikooAllJS | default "lib/twikoo/twikoo.all.min.js" -}}
                 {{- end -}}
                 {{- $assets = $assets | append (dict "partial" "plugin/script.html" "data" (dict "Source" $source "Fingerprint" $fingerprint)) -}}
-                {{- $config := dict "el" "#tcomment" "envId" $envId "lang" ($twikoo.lang | default (T "twikooLang")) -}}
+                {{- $config := dict "el" "div#tcomment" "envId" $envId "lang" ($twikoo.lang | default (T "twikooLang")) -}}
                 {{- /* The names that assets/js/features/comment/twikoo.js gives the controls of Twikoo. */ -}}
                 {{- $config = dict "comment" (T "twikooComment") "like" (T "twikooLike") "dislike" (T "twikooDislike") "reply" (T "twikooReply") "delete" (T "twikooDelete") "markdown" (T "twikooMarkdown") | dict "labels" | merge $config -}}
                 {{- /* Twikoo imports the translations other than English and Simplified Chinese from "<localeBaseUrl>/locales/<lang>.js". */ -}}

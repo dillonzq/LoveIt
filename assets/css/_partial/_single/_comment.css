@@ -77,7 +77,8 @@
 }
 
 .single {
-  #comments {
+  /* Not a heading with the same ID. */
+  :where(div)#comments {
     padding: 8rem 0 2rem;
 
     /* Room for comments that are not there yet, which a jump to them needs to end at their

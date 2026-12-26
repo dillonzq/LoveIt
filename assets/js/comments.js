@@ -49,7 +49,8 @@ const releaseRoom = root => {
 };
 
 export default function initComments(theme, systems) {
-    const root = document.getElementById('comments');
+    // A heading "Comments" of the page has the same ID and comes first, as do those named after a comment system.
+    const root = document.querySelector('div#comments');
     // A site's own layout without the section.
     if (!root) {
         theme.start(systems);

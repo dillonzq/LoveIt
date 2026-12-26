@@ -9,7 +9,7 @@ export default function initUtterances(theme) {
     script.setAttribute('theme', theme.isDark ? utterancesConfig.darkTheme : utterancesConfig.lightTheme);
     script.crossOrigin = 'anonymous';
     script.async = true;
-    document.getElementById('utterances').appendChild(script);
+    document.querySelector('div#utterances').appendChild(script);
     theme.switchThemeEventSet.add(() => {
         const message = {
             type: 'set-theme',

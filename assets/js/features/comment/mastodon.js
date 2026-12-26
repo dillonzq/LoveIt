@@ -217,7 +217,7 @@ async function getJSON(url, signal) {
 
 export default function initMastodon(theme) {
     const { host, id, i18n } = theme.config.comment.mastodon;
-    const $root = document.getElementById('mastodon');
+    const $root = document.querySelector('div#mastodon');
     if (!$root) return;
     const $status = $root.querySelector('.mastodon-status');
     const $list = $root.querySelector('.mastodon-replies');
