@@ -909,23 +909,23 @@ test('icons are inline SVG and only content with other Font Awesome markup loads
 
   await page.goto('/fuse/blog/font-awesome/');
   await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
-  await expect(page.locator('#content > p > svg.icon').last()).toBeVisible();
-  const gear = page.locator('#content i.fas.fa-gear');
+  await expect(page.locator('.single > .content > p > svg.icon').last()).toBeVisible();
+  const gear = page.locator('.single > .content i.fas.fa-gear');
   await expect(gear).toBeVisible();
-  await expect(page.locator('#content i[class*="fa-"]')).toHaveCount(1);
+  await expect(page.locator('.single > .content i[class*="fa-"]')).toHaveCount(1);
   await expect.poll(() => gear.evaluate(icon => getComputedStyle(icon, '::before').fontFamily)).toContain('Font Awesome');
-  await expect(page.locator('#content .admonition svg.icon')).toHaveCount(2);
+  await expect(page.locator('.single > .content .admonition svg.icon')).toHaveCount(2);
   // Only the title icon is positioned; icons in the admonition body stay in the text flow.
-  await expect(page.locator('#content .admonition .admonition-content svg.icon')).toHaveCSS('position', 'static');
-  await expect(page.locator('#content').getByRole('img', { name: 'Checked', exact: true })).toHaveCount(2);
-  await expect(page.locator('#content').getByRole('img', { name: 'Unchecked', exact: true })).toHaveCount(1);
-  const { violations } = await new AxeBuilder({ page }).include('#content').withRules(['svg-img-alt', 'label']).analyze();
+  await expect(page.locator('.single > .content .admonition .admonition-content svg.icon')).toHaveCSS('position', 'static');
+  await expect(page.locator('.single > .content').getByRole('img', { name: 'Checked', exact: true })).toHaveCount(2);
+  await expect(page.locator('.single > .content').getByRole('img', { name: 'Unchecked', exact: true })).toHaveCount(1);
+  const { violations } = await new AxeBuilder({ page }).include('.single > .content').withRules(['svg-img-alt', 'label']).analyze();
   expect(violations).toEqual([]);
 
   // HTML that the raw shortcode inserts after load still gets the webfont.
   await page.goto('/fuse/blog/raw-icon/');
   await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
-  await expect(page.locator('#content i.fas.fa-anchor')).toBeVisible();
+  await expect(page.locator('.single > .content i.fas.fa-anchor')).toBeVisible();
 
   // The icon in the author name of a byline is inline too.
   await page.goto('/fuse/blog/author-icon/');
@@ -1164,7 +1164,7 @@ test('the auto TOC of a page that is not a post follows the content and stops at
   // One jump to the end opens the entries of the last section, which make the TOC taller.
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await expect(toc.locator('a.active')).toHaveText('Last');
-  const [tocBox, contentBox] = await Promise.all([toc.boundingBox(), page.locator('#content').boundingBox()]);
+  const [tocBox, contentBox] = await Promise.all([toc.boundingBox(), page.locator('.single > .content').boundingBox()]);
   expect(Math.abs(tocBox.y + tocBox.height - contentBox.y - contentBox.height)).toBeLessThanOrEqual(1);
 });
 
@@ -1694,7 +1694,7 @@ async function longTwikooPost(page, count = 20) {
   });
   await page.route(/\/fuse\/blog\/twikoo\/(?:$|\?)/, async route => {
     const response = await route.fetch();
-    await route.fulfill({ response, body: (await response.text()).replace('</head>', '<style>#content { min-height: 5000px }</style></head>') });
+    await route.fulfill({ response, body: (await response.text()).replace('</head>', '<style>.single > .content { min-height: 5000px }</style></head>') });
   });
   await page.route(/^https:\/\/twikoo\.test\//, async route => {
     const comment = index => ({ id: `comment${index}`, nick: 'Visitor', comment: `<p>Comment ${index}</p>`, created: Date.UTC(2025, 0, 5), avatar: '', link: '', replies: [] });
@@ -1730,9 +1730,9 @@ test('a comment system loads nothing until the reader gets near the comments', a
   expect(errors).toEqual([]);
 });
 
-test('a link to a comment and the way back from signing in load the comments at once, a link to a heading does not', async ({ page }) => {
+test('a link to a comment and the way back from signing in load the comments at once, a link to the page does not', async ({ page }) => {
   const requests = await longTwikooPost(page);
-  await page.goto('/fuse/blog/twikoo/#content');
+  await page.goto('/fuse/blog/twikoo/#main-content');
   await page.waitForTimeout(300);
   expect(requests).toEqual([]);
   // Twikoo scrolls to the comment that the hash names.
@@ -2273,7 +2273,7 @@ test('the lightbox opens linked images with their caption, zooms and gives the f
   });
   await page.goto('/fuse/blog/gallery/');
   // The image shortcode without alt uses the URL of its original file, which the lightbox opens.
-  await expect(page.locator('#content img').nth(1)).toHaveAttribute('alt', /\/images\/avatar\.png$/);
+  await expect(page.locator('.single > .content img').nth(1)).toHaveAttribute('alt', /\/images\/avatar\.png$/);
   const links = page.locator('a.lightbox-link');
   await expect(links).toHaveCount(3);
   await expect.poll(() => requested.some(url => url.includes('photoswipe-lightbox.esm.min.js'))).toBe(true);
@@ -2363,7 +2363,7 @@ test('the lightbox tries a failed image again, and without its core the image op
 test('local images get their size, WebP srcset and native lazy loading; others are left alone', async ({ page }) => {
   await page.goto('/fuse/blog/image-processing/');
   await expect(page.locator('script[src*="lazysizes"], img.lazyload, img[data-src]')).toHaveCount(0);
-  const images = page.locator('#content img');
+  const images = page.locator('.single > .content img');
   // Exif orientation 6: the 600x400 JPEG is shown 400x600, and its WebP copy is rotated to match.
   const rotated = images.nth(0);
   // The src is the widest WebP copy of at most 1024 pixels.
@@ -2423,7 +2423,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   await expect(truncated).not.toHaveAttribute('height');
   await expect(truncated).not.toHaveAttribute('srcset');
 
-  const paddedApng = page.locator('#content img[title="APNG with metadata"]');
+  const paddedApng = page.locator('.single > .content img[title="APNG with metadata"]');
   await expect(paddedApng).toHaveAttribute('src', /\/image-processing\/animated-metadata\.png$/);
   await expect(paddedApng).toHaveAttribute('width', '60');
   await expect(paddedApng).toHaveAttribute('height', '40');
@@ -2435,16 +2435,16 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   const styled = page.getByAltText('A styled alt & text', { exact: true });
   await expect(styled).toHaveAttribute('src', /\/image-processing\/rotated_hu_\w+\.webp$/);
   await expect(styled).toHaveAttribute('title', 'A styled alt & text');
-  const captioned = page.locator('#content figure').filter({ hasText: 'The caption' });
+  const captioned = page.locator('.single > .content figure').filter({ hasText: 'The caption' });
   await expect(captioned.locator('img')).toHaveAttribute('alt', 'Captioned alt');
   await expect(captioned.locator('a.lightbox-link')).toHaveAttribute('title', 'Captioned alt');
   // The link has the size of the original as it is shown, for the lightbox.
   await expect(captioned.locator('a.lightbox-link')).toHaveAttribute('data-width', '400');
   await expect(captioned.locator('a.lightbox-link')).toHaveAttribute('data-height', '600');
-  const escaped = page.locator('#content figure').filter({ hasText: 'Escaped' });
+  const escaped = page.locator('.single > .content figure').filter({ hasText: 'Escaped' });
   await expect(escaped.locator('img')).toHaveAttribute('alt', 'Cost *extra* & fees');
   await expect(escaped.locator('a.lightbox-link')).toHaveAttribute('title', 'Cost *extra* & fees');
-  const decorative = page.locator('#content p > img[alt=""]');
+  const decorative = page.locator('.single > .content p > img[alt=""]');
   await expect(decorative).toHaveCount(1);
   await expect(decorative).toHaveAttribute('src', /\/image-processing\/rotated_hu_\w+\.webp$/);
   await expect(decorative).not.toHaveAttribute('title');
@@ -2454,7 +2454,7 @@ test('local images get their size, WebP srcset and native lazy loading; others a
   // A nested image gives its own alt text, as CommonMark does.
   await expect(page.getByAltText('Outer inner label', { exact: true })).toHaveAttribute('title', 'Outer inner label');
   await expect(page.getByAltText('See logo.', { exact: true })).toHaveAttribute('title', 'See logo.');
-  await expect(page.locator('#content img[alt$=".jpg"], #content img[alt$=".png"], #content img[alt$=".webp"]')).toHaveCount(0);
+  await expect(page.locator('.single > .content img[alt$=".jpg"], .single > .content img[alt$=".png"], .single > .content img[alt$=".webp"]')).toHaveCount(0);
 
   // The bundle's featured image is the first-screen image: loaded at once with a high priority.
   const featured = page.locator('.featured-image img');
@@ -2855,7 +2855,7 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   await inlineFence.locator('> summary').click();
   await expect(inlineCode).toBeVisible();
 
-  const inlineShortcode = page.locator('#content p > code.code-inline');
+  const inlineShortcode = page.locator('.single > .content p > code.code-inline');
   await expect(inlineShortcode).toHaveCount(1);
   await expect(inlineShortcode.locator('.kr')).toHaveCSS('color', 'rgb(181, 1, 169)');
   await expect(inlineShortcode).toHaveCSS('color', 'rgb(51, 51, 51)');
@@ -2999,7 +2999,7 @@ test('blocks fold on their own, turn back during the animation and print their c
     return [between > summary.offsetHeight && between < full, element.open, element.offsetHeight === full];
   })).toEqual([true, true, true]);
 
-  const folded = page.locator('.admonition.tip, #content details:not(.details)');
+  const folded = page.locator('.admonition.tip, .single > .content details:not(.details)');
   const heights = () => folded.evaluateAll(elements => elements.map(element => element.offsetHeight > element.querySelector('summary').offsetHeight + 20));
   expect(await heights()).toEqual([false, false]);
   await page.emulateMedia({ media: 'print' });
@@ -3025,7 +3025,7 @@ test.describe('heading anchors without JavaScript', () => {
 
   test('are built into article headings, named by them and keep their formatting', async ({ page }) => {
     await page.goto('/fuse/blog/headings/');
-    const content = page.locator('.content#content');
+    const content = page.locator('.single > .content');
     const anchors = content.locator('> :is(h2, h3, h4, h5, h6) > a.header-mark');
     await expect(anchors).toHaveCount(5);
     for (const [id, name] of [
@@ -3159,6 +3159,9 @@ for (const missing of [false, true]) {
     const content = page.locator('#toc-content-auto');
     await expect(page.locator('#toc-auto')).toBeVisible();
     if (missing) await expect(content.locator('a[href="#"]')).toHaveCount(2);
+    // A link to a heading finds it, whatever its ID.
+    await page.goto('/fuse/blog/headings/#content');
+    await expect(page.getByRole('heading', { name: 'Content', exact: true })).toBeInViewport();
     const sections = [['custom-id', 'Custom attributes'], ['content', 'Content'], ['last-section', 'Last section']];
     if (!missing) sections.unshift(['plain-section', 'Plain section']);
     for (const [id, name] of sections) {
@@ -3247,7 +3250,7 @@ test('tables: inline code breaks cleanly, prose columns stay readable and wrappe
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/fuse/blog/tables/');
 
-  const wrappers = page.locator('#content .table-wrapper');
+  const wrappers = page.locator('.single > .content .table-wrapper');
   await expect(wrappers).toHaveCount(7);
 
   // Page itself must not overflow horizontally on phones.
@@ -3312,7 +3315,7 @@ test('tables: inline code breaks cleanly, prose columns stay readable and wrappe
   // Accessibility: scrollable wrappers pass scrollable-region-focusable and landmark-unique.
   await page.setViewportSize({ width: 390, height: 844 });
   const axeMobile = await new AxeBuilder({ page })
-    .include('#content')
+    .include('.single > .content')
     .withRules(['scrollable-region-focusable', 'landmark-unique'])
     .analyze();
   expect(axeMobile.violations).toEqual([]);
@@ -3325,7 +3328,7 @@ test('tables: inline code breaks cleanly, prose columns stay readable and wrappe
     expect(await multi.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
   const axeDesktop = await new AxeBuilder({ page })
-    .include('#content')
+    .include('.single > .content')
     .withRules(['scrollable-region-focusable', 'landmark-unique'])
     .analyze();
   expect(axeDesktop.violations).toEqual([]);

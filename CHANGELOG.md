@@ -56,6 +56,8 @@ This file starts at 0.4.0. Older releases are described on the
   their body again, such as `admonition`.
 - Pages other than posts with `toc.enable: true`, which the archetype of the theme
   used to add, show a table of contents.
+- The content of a page no longer has the ID `content`. In your own styles and scripts,
+  use `.single:not(.summary) > .content`.
 
 ### Deprecated
 
@@ -84,6 +86,7 @@ This file starts at 0.4.0. Older releases are described on the
 - Links such as `/docs/`, in Markdown or the `link` shortcode, open the page on a
   site in a subdirectory too, and in the language of the page they are on.
 - Links to local resources keep their query and fragment.
+- Links to a `## Content` heading open at the heading instead of the top of the content.
 
 ## [0.4.5] - 2026-12-25
 

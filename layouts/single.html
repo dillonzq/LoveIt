@@ -30,7 +30,7 @@
         {{- end -}}
 
         {{- /* Content */ -}}
-        <div class="content" id="content">
+        <div class="content">
             {{- dict "Content" .Content "Params" $params | partial "function/content-cached.html" | safeHTML -}}
         </div>
 

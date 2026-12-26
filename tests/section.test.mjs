@@ -20,7 +20,7 @@ const pages = section => ({
 const unrendered = '---\ntitle: Unrendered\nbuild:\n  render: never\n---\n';
 const index = (section, title, style) => ({
   ...pages(section),
-  [`content/${section}/_index.md`]: `---\ntitle: ${title}\nlistStyle: ${style}\n---\nAbout **${section}**.\n\n{{< script >}}document.querySelector('#content strong').id = 'about';{{< /script >}}\n`,
+  [`content/${section}/_index.md`]: `---\ntitle: ${title}\nlistStyle: ${style}\n---\nAbout **${section}**.\n\n{{< script >}}document.querySelector('.content strong').id = 'about';{{< /script >}}\n`,
 });
 
 function build(params, files) {
@@ -70,7 +70,7 @@ test('a section shows its content and lists its pages in its list style', () => 
   });
 
   for (const section of ['archive', 'summary', 'cards', 'none', 'unknown']) {
-    assert.match(read(section).main, new RegExp(`<div class="content" id="content"><p>About <strong>${section}</strong>.</p>`), section);
+    assert.match(read(section).main, new RegExp(`<div class="content"><p>About <strong>${section}</strong>.</p>`), section);
   }
 
   // By year, then the pages without a date, which show none.
@@ -95,7 +95,7 @@ test('a section shows its content and lists its pages in its list style', () => 
   const simple = read('docs').main;
   assert.deepEqual(titles(simple), order);
   assert.deepEqual([...simple.matchAll(/<p [^>]*>([^<]*)<\/p>/g)].map(match => match[1]), ['What is &lt;new&gt;']);
-  assert.doesNotMatch(simple, /id="content"/);
+  assert.doesNotMatch(simple, /class="content"/);
 
   // The featured image, else the preview; the cards without one have only text.
   const cards = read('cards').main;
@@ -147,7 +147,7 @@ test('every list style but "none" is paginated', () => {
   }
   assert.equal(read('none/p/2'), undefined);
   // The content, whose links may be relative, and its scripts are only on the first page.
-  for (const text of [/id="content"/, /#content strong/]) {
+  for (const text of [/class="content"/, /\.content strong/]) {
     assert.match(read('simple').html, text);
     assert.doesNotMatch(read('simple/p/2').html, text);
   }

@@ -2,6 +2,8 @@
 // imports its small part, which binds the links, and the first click imports the rest.
 // Only this file knows PhotoSwipe; the templates write plain links.
 
+import { PAGE_CONTENT } from '../util.js';
+
 const LINKS = 'a.lightbox-link';
 
 // PhotoSwipe lays a slide out by the size of its image. The build writes it on the link for the
@@ -71,12 +73,12 @@ export default function initLightbox({ config }) {
     const { lightboxURL, coreURL, labels } = config.lightbox;
     import(lightboxURL).then(({ default: PhotoSwipeLightbox }) => {
         const lightbox = new PhotoSwipeLightbox({
-            gallery: '#content',
+            gallery: PAGE_CONTENT,
             children: LINKS,
             // PhotoSwipe has canceled the click by now: without its core, a copy of the link, which it
             // does not know, opens the image.
             pswpModule: () => import(coreURL).catch(err => {
-                document.querySelectorAll(`#content ${LINKS}`)[lightbox.options.index].cloneNode().click();
+                document.querySelectorAll(`${PAGE_CONTENT} ${LINKS}`)[lightbox.options.index].cloneNode().click();
                 throw err;
             }),
             // Opaque: the page would show through transparent images.
