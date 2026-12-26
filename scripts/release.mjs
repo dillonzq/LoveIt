@@ -127,10 +127,12 @@ export function publication(tag, releases) {
 }
 
 // GitHub copies pull request titles into its generated notes as Markdown. Show HTML tags and
-// @names, such as <details> or @playwright/test, as code instead of rendering or mentioning them.
+// @names, such as <details> or @playwright/test, as text instead of rendering or mentioning them.
+// Code spans, autolinks and URLs stay as they are.
 export function escapeTitles(notes) {
+  const special = /(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)|(?<!\\)<(?=[a-z/!?])(?![a-z][a-z\d+.-]+:|[^\s<>@]+@[^\s<>]+>)|(?<![\w/])@[\w-]+(?:\/[\w.-]+)?/gi;
   return notes.replace(/^(\* )(.*)(?= by @\S+ in https:\/\/)/gm, (_, bullet, title) =>
-    bullet + title.replace(/(`+).*?\1|<[^<>\s][^<>]*>|(?<!\w)@[\w-]+(?:\/[\w.-]+)?/g, (match, code) => code ? match : `\`${match}\``));
+    bullet + title.replace(special, (match, code) => code ? match : match === '<' ? '\\<' : `\`${match}\``));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
