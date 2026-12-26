@@ -68,4 +68,6 @@ test('canonifyURLs adds the base path of files under static/ once', t => {
   // Hugo does not rewrite the options of the player and the Markdown version.
   assert.match(html, /&#34;cover&#34;:&#34;\/blog\/images\/cover\.png&#34;/);
   assert.match(read('posts/a/index.md'), /\[shortcode\]\(https:\/\/example\.org\/blog\/file\.pdf\)/);
+  const escaped = build(t, { canonifyURLs: true, baseURL: 'https://example.org/caf%C3%A9/' })('posts/a/index.html');
+  assert.equal(images(escaped)[1], 'https://example.org/caf%C3%A9/images/cover.png');
 });

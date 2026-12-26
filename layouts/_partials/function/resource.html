@@ -33,6 +33,10 @@
                 {{- $path := strings.TrimLeft "/" $url.EscapedPath | printf "/%s" -}}
                 {{- $relPermalink := printf "%s%s" (strings.TrimSuffix "/" $base.EscapedPath) $path -}}
                 {{- $permalink := printf "%s%s" (strings.TrimSuffix "/" site.BaseURL) $path -}}
+                {{- /* canonifyURLs only recognizes a base path without escaped characters, and would add it again. */ -}}
+                {{- if eq (relURL "") "/" | and (ne $base.EscapedPath $base.Path) -}}
+                    {{- $relPermalink = $permalink -}}
+                {{- end -}}
                 {{- $resource = dict "RelPermalink" $relPermalink "Permalink" $permalink "ResourceType" "" "MediaType" (dict "SubType" "") -}}
             {{- end -}}
         {{- end -}}
