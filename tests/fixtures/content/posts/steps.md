@@ -8,7 +8,7 @@ hiddenFromHomePage: true
 ## Install
 
 {{< steps >}}
-### Install
+### Download
 
 #### Detail
 
