@@ -1,3 +1,16 @@
+{{- /*
+    The file of a local path, looked up in the page resources, under assets/ and under static/.
+
+    Options:
+    - Path: the path, as written.
+    - Resources: the page resources, optional.
+
+    Returns a resource, or 0 without one. Files under static/ are no resources and their path is
+    also their URL, except in a site with a base path, such as https://example.org/blog/, when the
+    path starts with "/" but not with the base path. Then this returns a dict with the "RelPermalink"
+    and "Permalink" of the file and an empty "ResourceType" and "MediaType". It only finds files in
+    the static directory of the site itself: a path to anything else may belong to another site of the host.
+*/ -}}
 {{- $resource := 0 -}}
 {{- $url := urls.Parse .Path -}}
 {{- if not $url.Host | and $url.Path | and (strings.HasSuffix $url.Path "/" | not) -}}
@@ -9,6 +22,17 @@
     {{- if not $resource -}}
         {{- with resources.Get $url.Path -}}
             {{- $resource = . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not $resource | and (not $url.Scheme) | and (hasPrefix $url.Path "/") -}}
+        {{- $base := (urls.Parse site.BaseURL).Path | strings.TrimSuffix "/" | printf "%s/" -}}
+        {{- $file := printf "static%s" $url.Path -}}
+        {{- if not (hasPrefix $url.Path $base) | and (fileExists $file) -}}
+            {{- if not (os.Stat $file).IsDir -}}
+                {{- /* Joined escaped: absURL would decode an escaped "/" (%2F) in baseURL. */ -}}
+                {{- $path := strings.TrimLeft "/" $url.EscapedPath -}}
+                {{- $resource = dict "RelPermalink" (partial "function/rel-url.html" $path) "Permalink" (printf "%s/%s" (strings.TrimSuffix "/" site.BaseURL) $path) "ResourceType" "" "MediaType" (dict "SubType" "") -}}
+            {{- end -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}
