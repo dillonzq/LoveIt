@@ -955,23 +955,27 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         url = "/posts/"
         title = ""
       [[languages.en.menu.main]]
-        weight = 2
+        weight = 1
         identifier = "tags"
+        # identifier of the menu item that this one is under
+        # 上级菜单项的 identifier
+        parent = "posts"
         pre = ""
         post = ""
         name = "Tags"
         url = "/tags/"
         title = ""
       [[languages.en.menu.main]]
-        weight = 3
+        weight = 2
         identifier = "categories"
+        parent = "posts"
         pre = ""
         post = ""
         name = "Categories"
         url = "/categories/"
         title = ""
       [[languages.en.menu.main]]
-        weight = 4
+        weight = 2
         identifier = "documentation"
         pre = ""
         post = ""
@@ -979,7 +983,31 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         url = "/categories/documentation/"
         title = ""
       [[languages.en.menu.main]]
-        weight = 5
+        weight = 1
+        identifier = "basics"
+        parent = "documentation"
+        name = "Basics"
+        pageRef = "/posts/theme-documentation-basics"
+      [[languages.en.menu.main]]
+        weight = 2
+        identifier = "content"
+        parent = "documentation"
+        name = "Content"
+        pageRef = "/posts/theme-documentation-content"
+      [[languages.en.menu.main]]
+        weight = 3
+        identifier = "built-in-shortcodes"
+        parent = "documentation"
+        name = "Built-in Shortcodes"
+        pageRef = "/posts/theme-documentation-built-in-shortcodes"
+      [[languages.en.menu.main]]
+        weight = 4
+        identifier = "extended-shortcodes"
+        parent = "documentation"
+        name = "Extended Shortcodes"
+        pageRef = "/posts/theme-documentation-extended-shortcodes"
+      [[languages.en.menu.main]]
+        weight = 3
         identifier = "about"
         pre = ""
         post = ""
@@ -987,7 +1015,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         url = "/about/"
         title = ""
       [[languages.en.menu.main]]
-        weight = 6
+        weight = 4
         identifier = "github"
         pre = "<i class='fab fa-github' aria-hidden='true'></i>"
         post = ""
@@ -1050,30 +1078,56 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         url = "/posts/"
         title = ""
       [[languages.zh-cn.menu.main]]
-        weight = 2
+        weight = 1
         identifier = "tags"
+        parent = "posts"
         pre = ""
         post = ""
         name = "标签"
         url = "/tags/"
         title = ""
       [[languages.zh-cn.menu.main]]
-        weight = 3
+        weight = 2
         identifier = "categories"
+        parent = "posts"
         pre = ""
         post = ""
         name = "分类"
         url = "/categories/"
         title = ""
       [[languages.zh-cn.menu.main]]
-        weight = 4
+        weight = 2
         identifier = "documentation"
         pre = ""
         name = "文档"
         url = "/categories/documentation/"
         title = ""
       [[languages.zh-cn.menu.main]]
-        weight = 5
+        weight = 1
+        identifier = "basics"
+        parent = "documentation"
+        name = "基本概念"
+        pageRef = "/posts/theme-documentation-basics"
+      [[languages.zh-cn.menu.main]]
+        weight = 2
+        identifier = "content"
+        parent = "documentation"
+        name = "内容"
+        pageRef = "/posts/theme-documentation-content"
+      [[languages.zh-cn.menu.main]]
+        weight = 3
+        identifier = "built-in-shortcodes"
+        parent = "documentation"
+        name = "内置 Shortcodes"
+        pageRef = "/posts/theme-documentation-built-in-shortcodes"
+      [[languages.zh-cn.menu.main]]
+        weight = 4
+        identifier = "extended-shortcodes"
+        parent = "documentation"
+        name = "扩展 Shortcodes"
+        pageRef = "/posts/theme-documentation-extended-shortcodes"
+      [[languages.zh-cn.menu.main]]
+        weight = 3
         identifier = "about"
         pre = ""
         post = ""
@@ -1081,7 +1135,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         url = "/about/"
         title = ""
       [[languages.zh-cn.menu.main]]
-        weight = 6
+        weight = 4
         identifier = "github"
         pre = "<i class='fab fa-github' aria-hidden='true'></i>"
         post = ""
