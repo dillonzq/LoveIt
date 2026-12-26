@@ -71,6 +71,11 @@
       display: none;
     }
 
+    /* A grid does not fit in three lines. */
+    .cards {
+      display: none;
+    }
+
     /* Code block toolbars belong on the post page, not inside a 3-line summary. */
     .code-header,
     .code-tools {

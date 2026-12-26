@@ -40,12 +40,14 @@ function build(t, baseURL) {
     writeFileSync(path.join(site, file), content);
   };
   const body = links.map(([link], index) => `[m${index}](${link}) {{< link "${link}" "s${index}" >}}`).join('\n\n');
-  const more = '\n\n[file](../../docs/api.md?a=1#b) [language](/zh-cn/docs/)\n';
+  const more = '\n\n[file](../../docs/api.md?a=1#b) [language](/zh-cn/docs/)\n\n{{< card href="/docs/" >}}\n\n{{< card href="../../docs/api/" >}}\n\n{{< card href="../../docs/new/" >}}\n';
   for (const language of ['en', 'zh-cn']) {
-    const page = (file, params = '', content = '') => write(`content/${file}.${language}.md`, `---\ntitle: ${file}\n${params}---\n${content}`);
-    for (const file of ['docs/_index', 'docs/api', '文档', 'blog/docs', 'zh-cn/docs']) page(file);
+    const page = (file, params = '', content = '') => write(`content/${file}.${language}.md`, `---\n${params.startsWith('title:') ? '' : `title: ${file}\n`}${params}---\n${content}`);
+    for (const file of ['docs/api', '文档', 'blog/docs', 'zh-cn/docs']) page(file);
     page('moved', 'url: /elsewhere/\n');
     page('taken', 'url: /moved/\n');
+    page('docs/_index', `title: Docs ${language}\ndescription: Own *text*\n`);
+    page('docs/old', 'slug: new\n');
     page('never', 'build:\n  render: never\n');
     page('posts/a/index', '', body + more);
   }
@@ -63,6 +65,7 @@ function build(t, baseURL) {
     const [html, markdown] = ['index.html', 'index.md'].map(file => read(`${directory}posts/a/${file}`));
     const href = text => html.match(new RegExp(`<a href="?([^" >]*)[^>]*>${text}</a>`))[1];
     return {
+      html,
       href,
       urls: links.map((_, index) => [href(`m${index}`), href(`s${index}`), markdown.match(new RegExp(`\\[s${index}\\]\\(([^)]*)\\)`))[1]]),
     };
@@ -70,10 +73,15 @@ function build(t, baseURL) {
 }
 
 test('root-relative links to pages get the base path and the language', t => {
-  const { href, urls } = build(t, 'https://example.org/blog/')('zh-cn/');
+  const { html, href, urls } = build(t, 'https://example.org/blog/')('zh-cn/');
   const page = 'https://example.org/blog/zh-cn/posts/a/';
   assert.deepEqual(urls, links.map(([link, url = link]) => [url, url, new URL(url, page).href]));
   assert.equal(href('file'), '/blog/zh-cn/docs/api/?a=1#b');
+  // Cards without a title take that of the page they link to, and its description as plain text.
+  assert.equal(href('Docs zh-cn'), '/blog/zh-cn/docs/');
+  assert.match(html, /<p class="?card-description"?>Own \*text\*<\/p>/);
+  assert.equal(href('docs/api'), '../../docs/api/');
+  assert.equal(href('docs/old'), '../../docs/new/');
 });
 
 test('complete links stay as written on a site at the root', t => {

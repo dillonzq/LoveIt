@@ -40,6 +40,7 @@ This file starts at 0.4.0. Older releases are described on the
   `hiddenFromSearch` is `true`. Update your own copies of `home.json` and `section.html`.
 - [`tabs`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#14-tabs) shortcode.
 - [`button`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#15-button) shortcode.
+- [`cards`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#16-cards) shortcode.
 - `title` option of code blocks, such as `{title="hugo.toml"}`, shown in the header
   instead of the language.
 

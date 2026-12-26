@@ -118,6 +118,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(fab fa-bilibili): **Bilibili player** shortcode
 * :(fas fa-note-sticky): Kinds of **admonitions** shortcode
 * :(far fa-folder): **Tabs** shortcode
+* :(fas fa-table-cells-large): **Cards** shortcode
 * :(fab fa-css3): **Custom style** shortcode
 * :(fab fa-js-square): **Custom script** shortcode
 * :(fas fa-i-cursor): **Animated typing** shortcode

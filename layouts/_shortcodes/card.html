@@ -1,0 +1,33 @@
+{{- $title := .Get "title" | default "" | string | strings.TrimSpace -}}
+{{- $description := "" -}}
+{{- with .Get "description" -}}
+    {{- $description = string . | $.Page.RenderString -}}
+{{- end -}}
+{{- if not $title -}}
+    {{- with .Get "href" -}}
+        {{- with dict "Path" . "Page" $.Page | partial "function/link-page.html" -}}
+            {{- $title = .Title | emojify | strings.TrimSpace -}}
+            {{- $description = $description | default .Description -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $parent := "" -}}
+{{- with .Parent -}}
+    {{- $parent = .Name -}}
+{{- end -}}
+{{- if not $title -}}
+    {{- errorf "The card shortcode needs a title, or the link to a page of the site as its href: %s\ncard shortcode 需要标题, 或者以站内页面的链接作为 href: %[1]s" .Position -}}
+{{- else -}}
+    {{- $options := dict "Title" $title "Description" $description "Icon" (.Get "icon") "Image" (.Get "image") "Alt" (.Get "alt") "Resources" .Page.Resources -}}
+    {{- with .Get "href" -}}
+        {{- $options = dict "Path" . "Page" $.Page | partial "function/link-url.html" | dict "Destination" | merge $options -}}
+    {{- end -}}
+    {{- if eq $parent "cards" -}}
+        {{- dict "Columns" (partial "function/card-columns.html" .Parent) | merge $options | partial "plugin/card.html" -}}
+    {{- else -}}
+        {{- /* A card on its own is as wide as the text. */ -}}
+        <div class="cards" data-cols="1">
+            {{- dict "Columns" 1 | merge $options | partial "plugin/card.html" -}}
+        </div>
+    {{- end -}}
+{{- end -}}

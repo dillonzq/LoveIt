@@ -1526,6 +1526,7 @@ Links in the content stay as written: relative links resolve against the `URL` o
 The shortcodes of the theme are rendered as Markdown:
 `admonition` becomes a quote with its title in bold,
 {{< version 0.5.0 >}} `tabs` the title of each tab in bold with its content after it,
+{{< version 0.5.0 >}} `cards` a list of links with their descriptions,
 `image` a Markdown image with the caption after it,
 `link` and `person` a Markdown link,
 `highlight`, `mermaid` and `typeit` with `code` a fenced code block,

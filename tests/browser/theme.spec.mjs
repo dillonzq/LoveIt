@@ -3100,6 +3100,25 @@ test('tabs are blocks that fold one another without JavaScript', async ({ browse
   await page.close();
 });
 
+test('cards in the content are links as a whole and do not look like links in the text', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.goto('/fuse/blog/cards/');
+  const cards = page.locator('.cards > .card');
+  const [linked, plain] = await cards.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()));
+  expect(linked.y).toBe(plain.y);
+  const link = cards.getByRole('link', { name: 'Tabs <T>', exact: true });
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveCSS('text-decoration-line', 'none');
+  expect((await new AxeBuilder({ page }).include('.cards').analyze()).violations).toEqual([]);
+  await expect(cards.last()).toContainText('Alone');
+  await page.mouse.click(linked.right - 5, linked.bottom - 5);
+  await expect(page).toHaveURL(/\/tabs\/$/);
+  // A link in the description has a target of its own.
+  await page.goBack();
+  await cards.getByRole('link', { name: 'link', exact: true }).click();
+  await expect(page).toHaveURL(/\/typed\/$/);
+});
+
 test('home page and its feed list the posts section and pages typed "posts" or "post"', async ({ page, request }) => {
   await page.goto('/fuse/blog/');
   const titles = page.locator('.home .single-title');
