@@ -59,7 +59,14 @@
                 {{- $exp = delimit $buf "" -}}
             {{- end -}}
             {{- $activeIndent := cond (gt $fenceLen 0) $fenceIndent $listIndent -}}
-            {{- $quotePart := index (findRE `^(?:[ ]{0,3}>[ ]?)*` $exp) 0 -}}
+            {{- $quotePart := "" -}}
+            {{- if gt $activeIndent 0 -}}
+                {{- if gt $listQuotes 0 -}}
+                    {{- $quotePart = index (findRE (printf `^(?:[ ]{0,3}>[ ]?){0,%d}` $listQuotes) $exp) 0 -}}
+                {{- end -}}
+            {{- else -}}
+                {{- $quotePart = index (findRE `^(?:[ ]{0,3}>[ ]?)*` $exp) 0 -}}
+            {{- end -}}
             {{- $lineQuotes := strings.Count ">" $quotePart -}}
             {{- $body := strings.TrimPrefix $quotePart $exp -}}
             {{- $indent := len (index (findRE `^ *` $body) 0) -}}
@@ -110,6 +117,15 @@
                 {{- if and (gt $listIndent 0) (or (lt $lineQuotes $listQuotes) (and (not $blank) (lt $effectiveIndent $listIndent))) -}}
                     {{- $listIndent = 0 -}}
                     {{- $listQuotes = 0 -}}
+                    {{- $extraQuote := index (findRE `^(?:[ ]{0,3}>[ ]?)+` $body) 0 -}}
+                    {{- if $extraQuote -}}
+                        {{- $lineQuotes = add $lineQuotes (strings.Count ">" $extraQuote) -}}
+                        {{- $body = strings.TrimPrefix $extraQuote $body -}}
+                        {{- $indent = len (index (findRE `^ *` $body) 0) -}}
+                        {{- $effectiveIndent = $indent -}}
+                        {{- $trimmed = strings.TrimSpace $body -}}
+                        {{- $blank = eq $trimmed "" -}}
+                    {{- end -}}
                     {{- $relIndent = $indent -}}
                 {{- end -}}
                 {{- if and $prevBlank (not $blank) (ge $relIndent 4) -}}
@@ -211,15 +227,15 @@
                         {{- end -}}
                         {{- if and (gt $openLen 0) (lt (add $i 1) $count) -}}
                             {{- $end := -1 -}}
-                            {{- $stop := false -}}
                             {{- range $k := seq (add $i 1) (sub $count 1) -}}
-                                {{- if and (eq $end -1) (not $stop) -}}
-                                    {{- $cand := index $tokens $k -}}
-                                    {{- if and (eq (mod $k 2) 1) (hasPrefix $cand "`") (eq (len $cand) $openLen) -}}
-                                        {{- $end = $k -}}
-                                    {{- else if findRE `\n[ \t]*\n` $cand 1 -}}
-                                        {{- $stop = true -}}
-                                    {{- end -}}
+                                {{- $cand := index $tokens $k -}}
+                                {{- if and (eq (mod $k 2) 1) (hasPrefix $cand "`") (eq (len $cand) $openLen) -}}
+                                    {{- $end = $k -}}
+                                    {{- break -}}
+                                {{- else if and (eq (mod $k 2) 1) (hasPrefix $cand "<figure") (findRE `\n[ \t]*$` (index $tokens (sub $k 1)) 1) -}}
+                                    {{- break -}}
+                                {{- else if findRE `\n[ \t]*\n` $cand 1 -}}
+                                    {{- break -}}
                                 {{- end -}}
                             {{- end -}}
                             {{- if ge $end 0 -}}
