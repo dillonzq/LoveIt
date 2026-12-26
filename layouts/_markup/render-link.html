@@ -1,8 +1,6 @@
-{{- $destination := .Destination -}}
-{{- $url := urls.Parse $destination -}}
-{{- with dict "Path" $destination "Resources" .Page.Resources | partial "function/resource.html" -}}
-    {{- $destination = .RelPermalink -}}
-{{- else -}}
+{{- $destination := dict "Path" .Destination "Page" .Page | partial "function/link-url.html" -}}
+{{- if eq $destination .Destination -}}
+    {{- $url := urls.Parse $destination -}}
     {{- /* A relative link to a content file opens its page, in the language of the file name if it has one. Without such a page the link stays as written, as does "index.md", the Markdown version of the page itself. */ -}}
     {{- $path := $url.Path | lower | path.Clean -}}
     {{- if strings.HasSuffix $path ".md" | and (strings.HasPrefix $path "/" | not) | and (ne $path "index.md") -}}

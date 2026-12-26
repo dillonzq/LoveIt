@@ -1,0 +1,52 @@
+{{- /*
+    The URL of a link in the content of a page.
+
+    Options:
+    - Path: the destination, as written.
+    - Page: the page with the link.
+
+    A page or site resource gets its URL. A root-relative path of a page, such
+    as /docs/, gets the base path of the site and the language of the page with
+    the link. A page is found by its place in content/, but the path may be the
+    URL of something else, so it only changes when these prefixes are all that
+    it lacks to be the URL of the page. Anything else stays as written.
+*/ -}}
+{{- $destination := .Path | default "" | string | strings.TrimSpace -}}
+{{- $url := urls.Parse $destination -}}
+{{- $target := "" -}}
+{{- with dict "Path" $destination "Resources" .Page.Resources | partial "function/resource.html" -}}
+    {{- $target = .RelPermalink -}}
+{{- else -}}
+    {{- /* .Path is decoded: an encoded slash, only in .RawPath, makes it another path. */ -}}
+    {{- if hasPrefix $url.Path "/" | and (not $url.IsAbs) | and (not $url.Host) | and (not (findRE `(?i)%2f` $url.RawPath 1)) -}}
+        {{- $path := strings.TrimSuffix "/" $url.Path | printf "%s/" -}}
+        {{- $home := relLangURL "" -}}
+        {{- $prefixed := false -}}
+        {{- range slice (urls.Parse .Page.Site.BaseURL).Path $home -}}
+            {{- if ne . "/" | and (hasPrefix $path .) -}}
+                {{- $prefixed = true -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if not $prefixed -}}
+            {{- with .Page.Site.GetPage $url.Path -}}
+                {{- /* Empty for a page that is not published */ -}}
+                {{- with .RelPermalink -}}
+                    {{- $permalink := (urls.Parse .).Path | strings.TrimSuffix "/" | printf "%s/" -}}
+                    {{- if eq $permalink (printf "%s%s" (strings.TrimSuffix "/" $home) $path) -}}
+                        {{- $target = . -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- with $target -}}
+    {{- $destination = . -}}
+    {{- with $url.RawQuery -}}
+        {{- $destination = printf "%s?%s" $destination . -}}
+    {{- end -}}
+    {{- with $url.EscapedFragment -}}
+        {{- $destination = printf "%s#%s" $destination . -}}
+    {{- end -}}
+{{- end -}}
+{{- return $destination -}}
