@@ -1,5 +1,5 @@
 {{- /* The tab shortcodes in .Inner add themselves to the Store */ -}}
-{{- with .Inner -}}{{- end -}}
+{{- $outside := .Inner -}}
 {{- $tabs := .Store.Get "tabs" -}}
 {{- $titles := slice -}}
 {{- $open := slice -}}
@@ -10,8 +10,11 @@
     {{- end -}}
 {{- end -}}
 
-{{- if not $tabs -}}
-    {{- warnf "The tabs shortcode has no tab: %s\ntabs shortcode 中没有 tab: %[1]s\n" .Position -}}
+{{- /* Comments, and the marks of a blockquote around the tabs, may be between the tabs. */ -}}
+{{- if $outside | replaceRE `(?s)<!--.*?-->` "" | replaceRE `(?m)^[\s>]+$` "" | strings.TrimSpace -}}
+    {{- errorf "The content of a tabs shortcode must be in tab shortcodes: %s\ntabs shortcode 的内容必须写在 tab shortcode 中: %[1]s" .Position -}}
+{{- else if not $tabs -}}
+    {{- errorf "The tabs shortcode has no tab: %s\ntabs shortcode 中没有 tab: %[1]s" .Position -}}
 {{- else -}}
     {{- if ne (len $titles) (uniq $titles | len) -}}
         {{- warnf "Tabs of the same tabs shortcode need different titles: %s\n同一个 tabs shortcode 中的选项卡需要不同的标题: %[1]s\n" .Position -}}
