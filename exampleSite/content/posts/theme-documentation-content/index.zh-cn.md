@@ -166,6 +166,7 @@ toc:
   auto: true
 code:
   copy: true
+  icon: true
   maxShownLines: 50
   lineNos: false
   wrap: false
@@ -246,7 +247,7 @@ seo:
 * **toc**: {{< version 0.2.9 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.toc` 部分相同, 包括 `enable`, `keepStatic` (是否保持使用正文前面的静态目录) 和 `auto`.
   `toc: true` 显示目录, 其他选项沿用网站配置; `toc: false` 不显示目录.
   {{< version 0.5.0 >}} 文章以外的页面只有在前置参数中设置 `toc: true` 或 `toc` 的 `enable: true` 才显示目录, 也可以在栏目的 `cascade` 中为其下所有页面设置. `params.page.toc.enable` 只对文章有效.
-* **code**: {{< version 0.2.0 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.code` 部分相同, 包括 `copy`, `maxShownLines`, `lineNos` / `wrap` (见 [代码块](#code-blocks)) 以及 `render.goat` / `render.mermaid` (见 [图表](#diagrams)).
+* **code**: {{< version 0.2.0 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.code` 部分相同, 包括 `copy`, `icon`, `maxShownLines`, `lineNos` / `wrap` (见 [代码块](#code-blocks)) 以及 `render.goat` / `render.mermaid` (见 [图表](#diagrams)).
 * **mermaid**: {{< version 0.4.2 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.mermaid` 部分相同, 包括 `renderer` (见 [图表](#diagrams)).
 * **math**: {{< version 0.2.0 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.math` 部分相同.
 * **mapbox**: {{< version 0.2.0 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.mapbox` 部分相同.
@@ -438,6 +439,8 @@ theme = "LoveIt"
 ```toml {title="hugo.toml"}
 theme = "LoveIt"
 ```
+
+{{< version 0.5.0 >}} 标题栏中还会显示一个图标, 它取决于语言而不是标题. 要隐藏它, 请在 `[params.page.code]` 下或者页面前置参数的 `code` 中将 `icon` 设置为 `false`.
 
 [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) 在其选项字符串中接受同样的选项, 例如 `"lineNos=true,wrap=true"`.
 在该字符串中, `title` 不要加引号, 也不能包含逗号, 例如 `"title=hugo.toml,lineNos=true"`.

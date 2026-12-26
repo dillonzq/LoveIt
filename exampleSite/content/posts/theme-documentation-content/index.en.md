@@ -169,6 +169,7 @@ toc:
   auto: true
 code:
   copy: true
+  icon: true
   maxShownLines: 50
   lineNos: false
   wrap: false
@@ -249,7 +250,7 @@ seo:
 * **toc**: {{< version 0.2.9 changed >}} the same as the `params.page.toc` part in the [site configuration](../theme-documentation-basics#site-configuration), including `enable`, `keepStatic` (whether to keep the static table of contents in front of the content) and `auto`.
   `toc: true` shows it with the other options of the site configuration, and `toc: false` hides it.
   {{< version 0.5.0 >}} Pages other than posts show it only with `toc: true`, or `enable: true` in `toc`, in their front matter, or in the `cascade` of a section for all its pages. `params.page.toc.enable` applies only to posts.
-* **code**: {{< version 0.2.0 >}} the same as the `params.page.code` part in the [site configuration](../theme-documentation-basics#site-configuration), including `copy`, `maxShownLines`, `lineNos` / `wrap` (see [Code Blocks](#code-blocks)) and `render.goat` / `render.mermaid` (see [Diagrams](#diagrams)).
+* **code**: {{< version 0.2.0 >}} the same as the `params.page.code` part in the [site configuration](../theme-documentation-basics#site-configuration), including `copy`, `icon`, `maxShownLines`, `lineNos` / `wrap` (see [Code Blocks](#code-blocks)) and `render.goat` / `render.mermaid` (see [Diagrams](#diagrams)).
 * **mermaid**: {{< version 0.4.2 >}} the same as the `params.page.mermaid` part in the [site configuration](../theme-documentation-basics#site-configuration), including `renderer` (see [Diagrams](#diagrams)).
 * **math**: {{< version 0.2.0 changed >}} the same as the `params.page.math` part in the [site configuration](../theme-documentation-basics#site-configuration).
 * **mapbox**: {{< version 0.2.0 >}} the same as the `params.page.mapbox` part in the [site configuration](../theme-documentation-basics#site-configuration).
@@ -442,6 +443,8 @@ The rendered output looks like this:
 ```toml {title="hugo.toml"}
 theme = "LoveIt"
 ```
+
+{{< version 0.5.0 >}} The header also shows an icon, chosen from the language and not from the title. To hide it, set `icon` to `false` under `[params.page.code]`, or under `code` in the front matter of the page.
 
 The [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) takes the same options in its options string, such as `"lineNos=true,wrap=true"`.
 In that string, write the `title` without quotes or commas, such as `"title=hugo.toml,lineNos=true"`.

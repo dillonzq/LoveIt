@@ -1,6 +1,7 @@
 {{- $content := .Content -}}
 {{- $lang := strings.TrimSpace (string .Lang) -}}
 {{- $langClass := replaceRE `\s+` "-" (lower $lang) -}}
+{{- $langLabel := partialCached "function/code-lang.html" $lang $lang -}}
 {{- $params := partial "function/params.html" .Page -}}
 {{- $maxShownLines := 50 -}}
 {{- with $params.code -}}
@@ -9,6 +10,7 @@
     {{- end -}}
 {{- end -}}
 {{- $copy := $params.code.copy | default true -}}
+{{- $icon := $params.code.icon | default true -}}
 {{- $lines := split $content "\n" | len -}}
 {{- /* lineNos and wrap: the site and page params set the default state of every block, */ -}}
 {{- /* the options of a block override it, and readers switch it with the header buttons. */ -}}
@@ -29,10 +31,7 @@
 {{- $wrap := index $options "wrap" | partial "function/bool.html" | not | not -}}
 {{- /* The header shows the title, such as a file name, or else the language. */ -}}
 {{- $title := index $options "title" -}}
-{{- $label := cond (eq $title nil) "" (printf "%v" $title | strings.TrimSpace) -}}
-{{- if not $label -}}
-    {{- $label = partialCached "function/code-lang.html" $lang $lang -}}
-{{- end -}}
+{{- $label := cond (eq $title nil) "" (printf "%v" $title | strings.TrimSpace) | default $langLabel -}}
 {{- $options = $highlightOptions -}}
 {{- $result := transform.Highlight $content $lang $options -}}
 {{- /* Without a Chroma lexer for the language (or no language), Hugo returns a bare pre:
@@ -68,7 +67,7 @@
 <details{{ with $id }} id="{{ . }}"{{ end }} class="{{ delimit $classes " " }}"{{ if ne $lineNoStart 1 }} style="counter-reset: code-block {{ sub $lineNoStart 1 }}"{{ end }}{{ if $open }} open{{ end }}>
     {{- /* The label is drawn from aria-label via CSS attr(), so the visible and accessible */}}
     {{- /* names match (WCAG 2.5.3) without leaking into page text. */}}
-    <summary class="code-header{{ with $langClass }} language-{{ . }}{{ end }}" aria-label="{{ $label }}"></summary>
+    <summary class="code-header{{ with $langClass }} language-{{ . }}{{ end }}" aria-label="{{ $label }}">{{ if $icon }}{{ partialCached "function/code-icon.html" $langLabel $langLabel | partial "plugin/icon.html" }}{{ end }}</summary>
     {{- if or $copy (not $inline) }}
     <div class="code-tools">
         {{- /* Toggle buttons: aria-pressed (highlighted in CSS) tells whether the feature is on. */}}
