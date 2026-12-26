@@ -14,7 +14,11 @@ function build(t, body) {
   const files = {
     'assets/site.toml': '\ufeff[params]\r\n  a = 1\r\n  b = "<`>"\r\n',
     'assets/data.bin': 'a\0b\n',
+    'assets/invalid.bin': Buffer.from([0xff, 0xfe]),
+    'assets/utf8.txt': 'ok \ufffd\n',
+    'assets/blank.txt': '\r\n',
     'assets/empty.txt': '',
+    'assets/a`b': 'x\n',
     'content/a/Dockerfile': 'FROM alpine\n',
     'content/a/page.md': '---\ntitle: Page\n---\nText\n',
     'content/a/index.md': `---\ntitle: A\n---\n${body.join('\n\n')}\n`,
@@ -36,12 +40,16 @@ test('code shows a file or some of its lines', t => {
     '{{< code file="site.toml" title="" >}}',
     '- item\n\n  {{< code file="site.toml" Lines="2-3" lineNos=true hl_lines="2" >}}',
     '{{< code file="Dockerfile" title="`x`" >}}',
+    '{{< code file="a`b" >}}',
+    '{{< code file="a`b" title="demo" >}}',
+    '{{< code file="utf8.txt" >}}',
+    '{{< code file="blank.txt" lines="1" >}}',
   ]);
   assert.equal(status, 0, output);
   const blocks = read('index.html').match(/<details class="details code-block.*?<\/details>/gs);
   const code = blocks.map(block => block.match(/<code.*?<\/code>/s)[0].replace(/<[^>]*>/g, '')
     .replaceAll('&#10;', '\n').replaceAll('&#34;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>'));
-  assert.deepEqual(code, ['[params]\n  a = 1\n  b = "<`>"', '  a = 1\n  b = "<`>"', 'FROM alpine']);
+  assert.deepEqual(code, ['[params]\n  a = 1\n  b = "<`>"', '  a = 1\n  b = "<`>"', 'FROM alpine', 'x', 'x', 'ok \ufffd', '']);
   assert.match(blocks[0], /aria-label="TOML"/);
   assert.match(blocks[1], /code-line-numbers" style="counter-reset: code-block 1".*aria-label="site\.toml"/s);
   assert.deepEqual(blocks[1].match(/class="line( hl)?"/g), ['class="line"', 'class="line hl"']);
@@ -50,7 +58,11 @@ test('code shows a file or some of its lines', t => {
   assert.ok(markdown.includes([
     '```toml', '[params]', '  a = 1', '  b = "<`>"', '```', '',
     '- item', '', '  ```toml {title="site.toml"}', '    a = 1', '    b = "<`>"', '  ```', '',
-    '```Dockerfile', 'FROM alpine', '```',
+    '```Dockerfile', 'FROM alpine', '```', '',
+    '```', 'x', '```', '',
+    '```text {title="demo"}', 'x', '```', '',
+    '```txt {title="utf8.txt"}', 'ok \ufffd', '```', '',
+    '```txt {title="blank.txt"}', '', '```',
   ].join('\n')), markdown);
 });
 
@@ -61,6 +73,8 @@ test('code stops the build when it cannot show the file or the lines', t => {
     ['file="site.toml" line="2"', 'Unknown parameters of the code shortcode: line'],
     ['file="page.md"', 'cannot show the page "page.md"'],
     ['file="data.bin"', 'cannot show "data.bin"'],
+    ['file="invalid.bin"', 'cannot show "invalid.bin"'],
+    ['file="blank.txt" lines="2"', 'within the 1 lines of "blank.txt", not "2"'],
     ['file="empty.txt" lines="1"', 'within the 0 lines of "empty.txt", not "1"'],
     ...['3-4', '3-2', '1-2-3', '0', ''].map(lines => [`file="site.toml" lines="${lines}"`, `within the 3 lines of "site.toml", not "${lines}"`]),
   ]) {

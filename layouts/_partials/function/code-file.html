@@ -23,6 +23,10 @@
     {{- /* Not function/resource.html, which reads the path as a URL and a glob pattern. */ -}}
     {{- $resource = or (.Page.Resources.Get $file) (resources.Get $file) -}}
 {{- end -}}
+{{- $text := "" -}}
+{{- if and $resource (ne $resource.ResourceType "page") -}}
+    {{- $text = $resource.Content -}}
+{{- end -}}
 {{- $result := dict -}}
 {{- if not $file -}}
     {{- errorf "The code shortcode needs a file: %s\ncode shortcode 需要参数 file: %[1]s" $position -}}
@@ -33,16 +37,17 @@
 {{- else if eq $resource.ResourceType "page" -}}
     {{- /* Its source comes without the front matter, so the line numbers would be wrong. */ -}}
     {{- errorf "The code shortcode cannot show the page %q, move it to assets/: %s\ncode shortcode 不能显示页面 %[1]q, 请将它移到 assets/ 中: %[2]s" $file $position -}}
-{{- else if in $resource.Content "\x00" -}}
+{{- else if or (in $text "\x00") (findRE "\ufffd" (replace $text "\ufffd" " ") 1) -}}
     {{- errorf "The code shortcode cannot show %q, which is not a text file: %s\ncode shortcode 不能显示 %[1]q, 它不是文本文件: %[2]s" $file $position -}}
 {{- else -}}
     {{- /* Without the byte order mark and with normalized line ends */ -}}
-    {{- $content := $resource.Content | strings.TrimPrefix "\ufeff" | replaceRE `\r\n?` "\n" | strings.TrimSuffix "\n" -}}
+    {{- $raw := $text | strings.TrimPrefix "\ufeff" | replaceRE `\r\n?` "\n" -}}
+    {{- $content := $raw | strings.TrimSuffix "\n" -}}
     {{- $start := 1 -}}
     {{- if isset $params "lines" -}}
         {{- $all := slice -}}
-        {{- with $content -}}
-            {{- $all = split . "\n" -}}
+        {{- if $raw -}}
+            {{- $all = split $content "\n" -}}
         {{- end -}}
         {{- $end := 0 -}}
         {{- range findRESubmatch `^([1-9]\d*)(?:-([1-9]\d*))?$` (string $params.lines) -}}

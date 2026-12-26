@@ -805,7 +805,7 @@ The `code` shortcode has the following named parameters:
 
 * **file** *[required]*
 
-    Path of the file in the [page bundle](../theme-documentation-content#contents-organization) or in `assets/`. Use `assets/` for HTML and Markdown files. Files in a page bundle are published with your site, including the lines that you do not show.
+    Path of the file in the [page bundle](../theme-documentation-content#contents-organization), or in `assets/` if not found there. Use `assets/` for HTML and Markdown files. Files in a page bundle are published with your site, including the lines that you do not show.
 
 * **lines** *[optional]*
 

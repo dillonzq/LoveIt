@@ -805,7 +805,7 @@ hugo new site my-site
 
 * **file** *[必需]*
 
-    文件在[页面包](../theme-documentation-content#contents-organization)或 `assets/` 中的路径. HTML 和 Markdown 文件请放在 `assets/` 中. 页面包中的文件会随网站一起发布, 包括没有显示的行.
+    文件在[页面包](../theme-documentation-content#contents-organization)中的路径, 找不到时再从 `assets/` 查找. HTML 和 Markdown 文件请放在 `assets/` 中. 页面包中的文件会随网站一起发布, 包括没有显示的行.
 
 * **lines** *[可选]*
 
