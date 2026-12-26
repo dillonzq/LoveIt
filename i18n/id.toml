@@ -302,6 +302,9 @@ other = "Diperbarui pada {{ .Date }}"
 [readMarkdown]
 other = "Baca Markdown"
 
+[editThisPage]
+other = "Edit halaman ini"
+
 [originallyPublishedAt]
 other = "Awalnya diterbitkan di {{ .Link }}"
 

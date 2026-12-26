@@ -54,6 +54,9 @@
                         </span>
                     {{- end -}}
                 {{- end -}}
+                {{- with partial "single/edit-link.html" . -}}
+                    <span>{{ . }}</span>
+                {{- end -}}
             </div>
             <div class="post-info-share">
                 <span>

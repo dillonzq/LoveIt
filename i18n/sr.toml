@@ -302,6 +302,9 @@ other = "Ажурирано {{ .Date }}"
 [readMarkdown]
 other = "Читај Markdown"
 
+[editThisPage]
+other = "Уреди ову страницу"
+
 [originallyPublishedAt]
 other = "Првобитно објављено на {{ .Link }}"
 

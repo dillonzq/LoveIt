@@ -302,6 +302,9 @@ other = "{{ .Date }} న నవీకరించబడింది"
 [readMarkdown]
 other = "మార్క్‌డౌన్ చదవండి"
 
+[editThisPage]
+other = "ఈ పేజీని సవరించండి"
+
 [originallyPublishedAt]
 other = "మొదట {{ .Link }}లో ప్రచురించబడింది"
 

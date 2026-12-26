@@ -43,6 +43,8 @@ This file starts at 0.4.0. Older releases are described on the
 - [`cards`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#16-cards) shortcode.
 - `title` option of code blocks, such as `{title="hugo.toml"}`, shown in the header
   instead of the language.
+- `params.page.editURL`, an
+  [edit link](https://hugoloveit.com/theme-documentation-basics/#edit-link) in posts.
 
 ### Changed
 

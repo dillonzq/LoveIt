@@ -408,6 +408,11 @@
     # whether to show link to Raw Markdown content of the content
     # 是否显示原始 Markdown 文档内容的链接
     linkToMarkdown = true
+    # link to edit the source file of a post, such as "https://github.com/me/site/edit/main/{path}",
+    # where {path} is the path of the file in the site, such as "content/posts/hello.md"; "" shows none
+    # 编辑文章源文件的链接, 例如 "https://github.com/me/site/edit/main/{path}",
+    # 其中 {path} 是文件在网站中的路径, 例如 "content/posts/hello.md"; "" 表示不显示
+    editURL = ""
     # whether to show "Originally published at" with a link to canonicalURL in the front matter of a post
     # 是否在文章中显示 "原文发布于" 及指向前置参数 canonicalURL 的链接
     linkToCanonical = true

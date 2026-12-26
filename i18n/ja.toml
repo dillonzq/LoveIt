@@ -301,6 +301,9 @@ other = "更新日 {{ .Date }}"
 [readMarkdown]
 other = "マークダウンを見る"
 
+[editThisPage]
+other = "このページを編集"
+
 [originallyPublishedAt]
 other = "初出: {{ .Link }}"
 
