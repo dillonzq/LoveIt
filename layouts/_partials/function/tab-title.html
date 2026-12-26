@@ -1,0 +1,14 @@
+{{- /* The title of a tab shortcode, for its HTML and Markdown templates; empty after an error */ -}}
+{{- $title := cond .IsNamedParams (.Get "title") (.Get 0) -}}
+{{- $title = cond (eq $title nil) "" (printf "%v" $title) | strings.TrimSpace -}}
+{{- $parent := "" -}}
+{{- with .Parent -}}
+    {{- $parent = .Name -}}
+{{- end -}}
+{{- if ne $parent "tabs" -}}
+    {{- $title = "" -}}
+    {{- errorf "The tab shortcode must be directly inside a tabs shortcode: %s\ntab shortcode 必须直接写在 tabs shortcode 中: %[1]s" .Position -}}
+{{- else if not $title -}}
+    {{- errorf "The tab shortcode needs a title, in %s\ntab shortcode 需要标题, 位于 %[1]s" .Parent.Position -}}
+{{- end -}}
+{{- return $title -}}

@@ -1,17 +1,7 @@
 {{- /* tabs.html renders the tabs it collects here */ -}}
-{{- $title := cond .IsNamedParams (.Get "title") (.Get 0) -}}
-{{- $title = cond (eq $title nil) "" (printf "%v" $title) | strings.TrimSpace -}}
+{{- $title := partial "function/tab-title.html" . -}}
 {{- $open := cond .IsNamedParams (.Get "open") (.Get 1) | partial "function/bool.html" | eq true -}}
 {{- $content := .InnerDeindent | .Page.RenderString (dict "display" "block") -}}
-
-{{- $parent := "" -}}
-{{- with .Parent -}}
-    {{- $parent = .Name -}}
-{{- end -}}
-{{- if ne $parent "tabs" -}}
-    {{- errorf "The tab shortcode must be directly inside a tabs shortcode: %s\ntab shortcode 必须直接写在 tabs shortcode 中: %[1]s" .Position -}}
-{{- else if not $title -}}
-    {{- errorf "The tab shortcode needs a title, in %s\ntab shortcode 需要标题, 位于 %[1]s" .Parent.Position -}}
-{{- else -}}
+{{- if $title -}}
     {{- .Parent.Store.Add "tabs" (slice (dict "Title" $title "Open" $open "Content" $content)) -}}
 {{- end -}}

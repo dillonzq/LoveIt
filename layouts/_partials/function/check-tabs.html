@@ -1,0 +1,7 @@
+{{- /* The errors of a tabs shortcode, for its HTML and Markdown templates: "Outside" is its .Inner, where only the content outside the tab shortcodes is left. */ -}}
+{{- /* Comments, and the marks of a blockquote around the tabs, may be between the tabs. */ -}}
+{{- if .Outside | replaceRE `(?s)<!--.*?-->` "" | replaceRE `(?m)^[\s>]+$` "" | strings.TrimSpace -}}
+    {{- errorf "The content of a tabs shortcode must be in tab shortcodes: %s\ntabs shortcode 的内容必须写在 tab shortcode 中: %[1]s" .Shortcode.Position -}}
+{{- else if not (.Shortcode.Store.Get "tabs") -}}
+    {{- errorf "The tabs shortcode has no tab: %s\ntabs shortcode 中没有 tab: %[1]s" .Shortcode.Position -}}
+{{- end -}}
