@@ -33,6 +33,7 @@ math:
 * 保持文章存放在 `content/posts` 目录, 例如: `content/posts/我的第一篇文章.md`
 * 保持其他页面存放在 `content` 目录, 例如: `content/about.md`
 * {{< version 0.4.5 >}} 使用相对路径链接到其他内容文件, 例如: `[关于](../about.md)`
+* {{< version 0.5.0 changed >}} 或者使用从首页开始的路径链接到它的页面, 例如: `[关于](/about/)`. 主题会加上网站所在的子目录和当前页面的语言, 除非目标页面设置了不同的 `url`
 * 本地资源组织
 
 {{< admonition note "本地资源引用" >}}

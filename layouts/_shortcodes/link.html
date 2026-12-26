@@ -1,7 +1,5 @@
 {{- $destination := cond .IsNamedParams (.Get "href") (.Get 0) -}}
-{{- with dict "Path" $destination "Resources" .Page.Resources | partial "function/resource.html" -}}
-    {{- $destination = .RelPermalink -}}
-{{- end -}}
+{{- $destination = dict "Path" $destination "Page" .Page | partial "function/link-url.html" -}}
 {{- $options := dict "Destination" $destination -}}
 {{- if .IsNamedParams -}}
     {{- $options = dict "Content" (.Get "content") | merge $options -}}

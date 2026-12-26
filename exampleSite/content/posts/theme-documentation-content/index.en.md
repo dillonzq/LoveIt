@@ -33,6 +33,7 @@ A few suggestions to help you get a good looking site quickly:
 * Keep posts in the `content/posts` directory, for example: `content/posts/my-first-post.md`
 * Keep other pages in the `content` directory, for example: `content/about.md`
 * {{< version 0.4.5 >}} Link to another content file by its relative path, for example: `[About](../about.md)`
+* {{< version 0.5.0 changed >}} Or link to its page by the path from the home page, for example: `[About](/about/)`. The theme adds the subdirectory of the site and the language of the current page, unless the page sets a different `url`
 * Local resources organization
 
 {{< admonition note "Local Resource Reference" >}}
