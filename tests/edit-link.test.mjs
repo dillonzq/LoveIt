@@ -33,7 +33,7 @@ test('editURL links posts to their source files', () => {
     mkdirSync(path.dirname(path.join(site, file)), { recursive: true });
     writeFileSync(path.join(site, file), text);
   }
-  const result = spawnSync(binary, ['--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
+  const result = spawnSync(binary, ['--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: site, env: toolEnv, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 
   for (const [page, expected] of Object.entries({
