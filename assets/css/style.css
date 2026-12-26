@@ -22,6 +22,7 @@
 @import "_partial/_single/_toc.css";
 @import "_partial/_single/_mermaid.css";
 @import "_page/_single.css";
+@import "_partial/_single/_link-button.css";
 @import "_partial/_single/_code.css";
 @import "_partial/_single/_gist.css";
 @import "_partial/_single/_instagram.css";

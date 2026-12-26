@@ -1,0 +1,81 @@
+/* Links that look like buttons (layouts/_shortcodes/button.html). In summaries they stay plain links. */
+.single:not(.summary) .content a.link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  max-width: 100%;
+  /* A button alone on its line has no paragraph around it. */
+  margin-block: .5rem;
+  margin-inline-end: .5rem;
+  padding: .35rem 1rem;
+  border: 1px solid var(--single-link-color);
+  border-radius: .5rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  color: var(--global-background-color);
+  background-color: var(--single-link-color);
+  transition: background-color .15s, border-color .15s, color .15s;
+
+  /* Not on touch screens, where the last button tapped would keep the look. */
+  @media (hover: hover) {
+    @supports (color: color-mix(in srgb, red, blue)) {
+      &.link-button-primary:hover {
+        border-color: color-mix(in srgb, var(--single-link-color) 82%, var(--global-font-color));
+        background-color: color-mix(in srgb, var(--single-link-color) 82%, var(--global-font-color));
+      }
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--single-link-color);
+    outline-offset: 2px;
+  }
+
+  > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  > .icon,
+  > i {
+    flex: none;
+  }
+
+  @media print {
+    color: var(--single-link-color);
+    background: none;
+  }
+}
+
+/* As quiet as a card (_partial/_card.css). */
+.single:not(.summary) .content a.link-button-secondary {
+  color: var(--global-font-color);
+  background: none;
+
+  @supports (color: color-mix(in srgb, red, blue)) {
+    border-color: color-mix(in srgb, var(--single-link-color) 30%, var(--table-border-color));
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--single-link-color);
+      border-color: var(--single-link-color);
+    }
+  }
+
+  &:active {
+    color: var(--single-link-color);
+    border-color: var(--single-link-color);
+  }
+}
+
+/* Without the colors of the page, a wider border marks the primary button. */
+@media (forced-colors: active) {
+  .single:not(.summary) .content a.link-button-primary {
+    border-width: 2px;
+  }
+}

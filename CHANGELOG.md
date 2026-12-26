@@ -37,6 +37,7 @@ This file starts at 0.4.0. Older releases are described on the
 - Search results open the page at the matching section. With Algolia, upload the new
   `index.json`; until then, results open at the top of the page.
 - [`tabs`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#14-tabs) shortcode.
+- [`button`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#15-button) shortcode.
 
 ### Changed
 

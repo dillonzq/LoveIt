@@ -45,6 +45,8 @@ A tip.
 
 {{< version 0.2.0 changed >}}
 
+{{< button "/posts/second/" >}}Second{{< /button >}}
+
 {{< highlight go "linenos=table" >}}
 fmt.Println("\`\`\`")
 {{< /highlight >}}
@@ -148,6 +150,8 @@ const body = [
   '',
   // No vertical bar, which would split a table cell.
   '[LoveIt CHANGED 0.2.0](https://github.com/dillonzq/LoveIt/releases/tag/v0.2.0)',
+  '',
+  '[Second](https://example.org/blog/posts/second/)',
   '',
   '````go',
   'fmt.Println("```")',
