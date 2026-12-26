@@ -791,6 +791,6 @@ Keep in mind:
 * Use `{{%/* steps */%}}`, not `{{</* steps */>}}`, otherwise the Markdown in it is not rendered. It is the other way round in another `steps`, a `tab` or an `admonition`: use `{{</* steps */>}}` there.
 * Set `markup.goldmark.renderer.unsafe = true`, otherwise the steps have no numbers and the content of other shortcodes in them is lost.
 * Leave a blank line after other shortcodes in the steps, otherwise the Markdown right after them is not rendered.
-* When steps in a tab or an admonition have the same heading as others on the page, give each its own ID, such as `### Install {#install-linux}`.
+* When steps in a `tab` or an `admonition` have the same heading as others on the page, give each its own ID, such as `### Install {#install-linux}`.
 * The numbers are not in the table of contents, RSS feeds and Markdown output, so refer to a step by its heading, not its number.
 * Place text that belongs to no step outside `steps`. If a post begins with steps, add `<!--more-->` before them.

@@ -71,6 +71,11 @@
     }
   }
 
+  > h2 > .header-mark::before {
+    content: "#";
+    content: "#" / "";
+  }
+
   &[data-level="2"] > h2,
   &[data-level="3"] > h3,
   &[data-level="4"] > h4,
@@ -93,9 +98,10 @@
 
     &::before {
       content: counter(loveit-step, var(--step-type));
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: .9375rem;
-      line-height: calc(var(--step-size) - 4px);
-      text-align: center;
       white-space: nowrap;
       color: var(--step-color);
       background-color: var(--step-background-color);

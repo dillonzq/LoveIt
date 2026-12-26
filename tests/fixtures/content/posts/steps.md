@@ -7,12 +7,6 @@ hiddenFromHomePage: true
 {{% steps level=2 %}}
 ## Install
 
-```bash
-echo one
-
-    echo two
-```
-
 {{< steps >}}
 ### Install
 
