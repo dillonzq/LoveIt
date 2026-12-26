@@ -8,7 +8,7 @@ import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 const { binary } = await getHugo();
 
-function build(t, body) {
+function build(t, body, outputs = ['html', 'markdown']) {
   const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-button-'));
   t.after(() => rmSync(site, { recursive: true, force: true }));
   mkdirSync(path.join(site, 'content/docs'), { recursive: true });
@@ -16,7 +16,7 @@ function build(t, body) {
   writeFileSync(path.join(site, 'content/a.md'), `---\ntitle: A\n---\n${body}\n`);
   writeFileSync(path.join(site, 'hugo.json'), JSON.stringify({
     baseURL: 'https://example.org/blog/', theme: path.basename(root), themesDir: path.dirname(root),
-    outputs: { page: ['html', 'markdown'] },
+    outputs: { page: outputs },
   }));
   const { status, stdout, stderr } = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
   const read = file => readFileSync(path.join(site, 'public/a', file), 'utf8');
@@ -42,7 +42,9 @@ test('buttons are links with plain text', t => {
 });
 
 test('a button without a link stops the build', t => {
-  const { status, output } = build(t, '{{< button >}}Text{{< /button >}}');
-  assert.notEqual(status, 0);
-  assert.match(output, /The "button" shortcode needs a link: .*a\.md:4/);
+  for (const outputs of ['html', 'markdown']) {
+    const { status, output } = build(t, '{{< button >}}Text{{< /button >}}', [outputs]);
+    assert.notEqual(status, 0, outputs);
+    assert.match(output, /The "button" shortcode needs a link: .*a\.md:4/);
+  }
 });
