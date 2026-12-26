@@ -24,8 +24,16 @@ function withoutHeading(text, heading) {
     return rest ? rest[1] : text;
 }
 
-// Pagefind escapes only angle brackets.
-const unescapeExcerpt = excerpt => excerpt.replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+// The text of a Pagefind excerpt, where only angle brackets are escaped, and the positions of its matches.
+function parseExcerpt(excerpt = '') {
+    let content = '';
+    const starts = [];
+    excerpt.split('<mark>').forEach((part, i) => {
+        if (i) starts.push(content.length);
+        content += part.replace('</mark>', '').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+    });
+    return { content, starts };
+}
 
 // One row for each page first, then more sections of these pages while there is room, in the order of the engine.
 // Rows of a page stay together.
@@ -121,38 +129,36 @@ export class SearchClient {
         const engine = await this.load();
         const max = this.config.maxResultLength || 10;
         const length = this.config.snippetLength || 50;
-        // `indices` are the ranges of the fuzzy matches in the content.
-        const toRow = (item, fuzzy, indices = []) => {
-            const section = this.opensSection(item, query, fuzzy);
+        // `starts` are the positions of the matches in the content. Those in the removed heading do not count.
+        // Without an anchor, the heading is the page title of a Pagefind result, which also has its own line.
+        const toRow = (item, section, starts = []) => {
             const content = String(item.content || '');
-            const text = section ? withoutHeading(content, item.heading) : content;
+            const text = section || !item.anchor ? withoutHeading(content, item.heading) : content;
             const offset = content.length - text.length;
             return {
                 page: item.uri, anchor: section ? item.anchor : '', heading: section ? item.heading : '',
-                item, text, position: (indices.find(([start]) => start >= offset)?.[0] ?? offset) - offset,
+                item, text, position: (starts.find(start => start >= offset) ?? offset) - offset,
             };
         };
         let rows;
         if (this.config.type === 'fuse') {
             rows = engine.search(query).map(({ item, matches = [] }) => toRow(
                 item,
-                matches.length > 0 && matches.every(({ key }) => key === 'heading' || key === 'content'),
-                matches.find(({ key }) => key === 'content')?.indices,
+                this.opensSection(item, query, matches.length > 0 && matches.every(({ key }) => key === 'heading' || key === 'content')),
+                matches.find(({ key }) => key === 'content')?.indices.map(([start]) => start),
             ));
         } else if (this.config.type === 'pagefind') {
             const response = await engine.search(query);
             const pages = await Promise.all(response.results.slice(0, max).map(result => result.data()));
             rows = pages.flatMap(page => {
-                const item = { title: page.meta?.title || '', date: page.meta?.date || '' };
+                const item = { uri: page.url, title: page.meta?.title || '', date: page.meta?.date || '' };
                 // Pagefind lists the sections in the order of the page.
                 const score = ({ weighted_locations: locations = [] }) => locations.reduce((sum, location) => sum + location.balanced_score, 0);
                 const sections = [...page.sub_results || []].sort((a, b) => score(b) - score(a));
-                if (!sections.length) return [{ page: page.url, anchor: '', heading: '', item, text: page.content || '', position: 0 }];
-                return sections.map(({ anchor, title, excerpt = '' }) => {
-                    const excerptText = unescapeExcerpt(excerpt.replace(/<\/?mark>/g, ''));
-                    const text = withoutHeading(excerptText, title);
-                    const position = unescapeExcerpt(excerpt.slice(0, Math.max(0, excerpt.indexOf('<mark>')))).length - (excerptText.length - text.length);
-                    return { page: page.url, anchor: anchor?.id || '', heading: anchor ? title : '', item, text, position: Math.max(0, position) };
+                if (!sections.length) return [toRow({ ...item, content: page.content }, false)];
+                return sections.map(({ anchor, title, excerpt }) => {
+                    const { content, starts } = parseExcerpt(excerpt);
+                    return toRow({ ...item, anchor: anchor?.id, heading: title, content }, Boolean(anchor?.id), starts);
                 });
             });
         } else {
@@ -161,7 +167,9 @@ export class SearchClient {
                 attributesToHighlight: [], attributesToSnippet: ['heading:1', 'content:1'],
             }] });
             // "full" also covers typos and other word forms.
-            rows = hits.map(item => toRow(item, ['heading', 'content'].some(key => item._snippetResult?.[key]?.matchLevel === 'full')));
+            rows = hits.map(item => toRow(item, this.opensSection(
+                item, query, ['heading', 'content'].some(key => item._snippetResult?.[key]?.matchLevel === 'full'),
+            )));
         }
         return selectRows(rows, max).map(({ page, anchor, heading, item, text, position }) => {
             // The query as typed, or else where the engine found something like it.

@@ -146,7 +146,7 @@ test('Pagefind sections are ordered by score and show the text around the match'
     const client = new SearchClient({ type: 'pagefind', snippetLength: 20 }, { importer: async () => ({ options() {}, init() {}, search: async () => ({ results: [{ data: async () => ({
         url: '/page/', meta: { title: 'Page' }, content: 'Page. Text.', sub_results: [
             section('Page', undefined, 1, 'Page. Intro.'),
-            section('Config', 'low', 2, `Configuration ${'x '.repeat(20)}<mark>configure.</mark>`),
+            section('Config', 'low', 2, `<mark>Config.</mark> Configuration ${'x '.repeat(20)}<mark>configure.</mark>`),
             section('Use <img>', 'high', 9, 'Use &lt;img&gt;. &lt;b&gt; <mark>configuring.</mark>'),
         ],
     }) }, { data: async () => ({ url: '/other/', meta: { title: 'Other' }, content: 'Text.', sub_results: [section('Only', 'only', 1, '<mark>Only.</mark>')] }) }] }) }) });
