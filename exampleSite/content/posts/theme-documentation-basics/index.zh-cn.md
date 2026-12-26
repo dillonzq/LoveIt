@@ -1486,6 +1486,7 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 内容中的链接保持原样: 相对链接相对于页面的 `URL` 解析.
 主题的 shortcode 会渲染为 Markdown:
 `admonition` 变为以粗体标题开头的引用,
+{{< version 0.5.0 >}} `tabs` 变为各选项卡的粗体标题和内容,
 `image` 变为 Markdown 图片, 标题 (caption) 在其后,
 `link` 和 `person` 变为 Markdown 链接,
 `highlight`, `mermaid` 和带 `code` 的 `typeit` 变为围栏代码块,

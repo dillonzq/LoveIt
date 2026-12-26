@@ -1,0 +1,136 @@
+.single .content .loveit-tabs {
+  margin: .75rem 0;
+
+  > .tab {
+    margin: 0;
+    background: none;
+  }
+
+  > .tab-content,
+  > .tab > .tab-content {
+    padding-block: .5rem;
+    /* With reduced motion every change is a very short transition: tabs.js would measure before its end. */
+    transition-property: none;
+
+    @media not print {
+      /* A code block alone joins the tabs. */
+      &:has(> .code-block:only-child) {
+        padding: 0;
+
+        > .code-block {
+          margin: 0;
+        }
+      }
+
+      &[hidden] {
+        padding: 0;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--single-link-color);
+      outline-offset: 2px;
+    }
+  }
+
+  > [role=tablist] {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--global-border-color);
+
+    > [role=tab] {
+      min-width: 0;
+      margin-bottom: -1px;
+      padding: .375rem .875rem;
+      font: inherit;
+      line-height: 1.5rem;
+      text-align: start;
+      overflow-wrap: anywhere;
+      color: var(--global-font-secondary-color);
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--single-link-hover-color);
+      }
+
+      &[aria-selected=true] {
+        color: var(--single-link-color);
+        border-color: currentColor;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--single-link-color);
+        outline-offset: -2px;
+      }
+    }
+  }
+}
+
+/* Until assets/js/features/tabs.js has started, the blocks look like the tabs, so that the page does not move. */
+@media screen and (scripting: enabled) {
+  @supports selector(::details-content) {
+    .single .content .loveit-tabs:not(.is-ready) {
+      display: flex;
+      flex-wrap: wrap;
+
+      > .tab {
+        display: contents;
+
+        > summary {
+          min-width: 0;
+          padding: .375rem .875rem;
+          font-weight: normal;
+          overflow-wrap: anywhere;
+          color: var(--global-font-secondary-color);
+          background: none;
+          border-bottom: 2px solid transparent;
+
+          &::after {
+            display: none;
+          }
+        }
+
+        &[open] > summary {
+          color: var(--single-link-color);
+          border-color: currentColor;
+        }
+
+        &::details-content {
+          order: 1;
+          flex: 0 0 100%;
+          min-width: 0;
+        }
+
+        &[open]::details-content {
+          margin-top: -1px;
+          border-top: 1px solid var(--global-border-color);
+        }
+      }
+    }
+  }
+}
+
+/* Paper cannot switch tabs: all panels show, each under its title. */
+@media print {
+  .single .content .loveit-tabs {
+    > [role=tablist] {
+      display: none;
+    }
+
+    > .tab-content {
+      &[hidden] {
+        display: block;
+        content-visibility: visible;
+      }
+
+      &::before {
+        content: attr(data-title);
+        display: block;
+        font-weight: bold;
+      }
+    }
+  }
+}

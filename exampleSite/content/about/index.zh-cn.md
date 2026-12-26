@@ -117,6 +117,7 @@ math:
 * :(fas fa-music): 支持**音乐播放器** shortcode, 可以播放本地音乐, 也可以通过 [Meting](https://github.com/metowolf/Meting) API 播放网易云音乐等平台的歌曲
 * :(fab fa-bilibili): 支持 **Bilibili 视频** shortcode
 * :(fas fa-note-sticky): 支持多种**注释**的 shortcode
+* :(far fa-folder): 支持**选项卡** shortcode
 * :(fab fa-css3): 支持**自定义样式**的 shortcode
 * :(fab fa-js-square): 支持**自定义脚本**的 shortcode
 * :(fas fa-i-cursor): 支持**打字动画** shortcode

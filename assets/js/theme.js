@@ -31,6 +31,8 @@ const optional = name => {
 const features = [
     { name: 'search', when: theme => theme.config.search && document.getElementById('search-dialog'), load: () => ({ default: initSearch }) },
     { name: 'code', when: () => document.querySelector('.code-block'), load: () => ({ default: initCode }) },
+    // Before the diagrams, charts and maps, which take the size of their panel.
+    { name: 'tabs', when: () => document.querySelector('.loveit-tabs'), load: () => optional('tabs') },
     { name: 'lightbox', when: theme => theme.config.lightbox, load: () => optional('lightbox') },
     { name: 'math', when: theme => theme.config.math, load: () => optional('math') },
     // A site's own layout can draw diagrams with the Mermaid library it loads itself.
