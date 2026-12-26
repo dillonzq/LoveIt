@@ -1,6 +1,8 @@
 {{- if ne .Site.Params.footer.enable false -}}
     <footer class="footer">
         <div class="footer-container">
+            {{- dict "Name" "footer-begin" "Page" . | partial "function/custom-partial.html" -}}
+
             {{- /* Custom Content */ -}}
             {{- with .Site.Params.footer.custom -}}
                 <div class="footer-line">

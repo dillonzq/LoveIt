@@ -25,10 +25,18 @@
             {{- partial "single/toc-static.html" . -}}
         {{- end }}
 
+        {{- with dict "Name" "content-begin" "Page" . | partial "function/custom-partial.html" -}}
+            <div data-pagefind-ignore>{{ . }}</div>
+        {{- end -}}
+
         {{- /* Content */ -}}
         <div class="content" id="content">
             {{- dict "Content" .Content "Params" $params | partial "function/content-cached.html" | safeHTML -}}
         </div>
+
+        {{- with dict "Name" "content-end" "Page" . | partial "function/custom-partial.html" -}}
+            <div data-pagefind-ignore>{{ . }}</div>
+        {{- end -}}
 
         {{- /* Comment */ -}}
         <div data-pagefind-ignore>{{- partial "comment.html" . -}}</div>

@@ -1407,7 +1407,44 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 {{< version 0.5.0 >}} `--page-width` 和 `--page-max-width` 设置页面的宽度。上面的例子只改变文章和其他单页的宽度，要改变所有页面，请在 `:root` 上设置。
 `--page-width` 只用于宽度超过 960px 的屏幕，页面旁边需要给目录留出位置。更窄的屏幕仍使用主题的响应式宽度。
 
-### 3.4 Markdown 输出和 llms.txt {#llms-txt}
+### 3.4 自定义模板 {#template-customization}
+
+{{< version 0.5.0 >}}
+
+要在页面中加入自己的 HTML, 不需要复制主题的模板. 在 **你的项目根目录** 的 `layouts/_partials/custom/` 中创建下面的任意文件即可:
+
+| 文件 | 内容出现的位置 | 页面 |
+|:---- |:-------------- |:---- |
+| `head-end.html` | `<head>` 的末尾 | 除重定向页外的所有页面 |
+| `content-begin.html` | 目录之后, 紧挨正文之前 | 文章和其他单页 |
+| `content-end.html` | 紧接正文之后, 在文章的许可协议和标签之前 | 文章和其他单页 |
+| `footer-begin.html` | 页脚的开头, 在 `params.footer.custom` 之前 | 显示页脚的页面 |
+
+它们是 [Hugo 模板](https://gohugo.io/templates/introduction/), 其中的 `.` 是当前页面. 例如, 这个 `content-begin.html` 会在发布超过一年的文章中显示提醒:
+
+```go-html-template
+{{ if and (eq .Type "posts") .PublishDate (lt .PublishDate (now.AddDate -1 0 0)) }}
+  <div class="content">
+    {{ .RenderString (dict "display" "block") "> [!WARNING]\n> 本文发布已超过一年, 内容可能已经过时." }}
+  </div>
+{{ end }}
+```
+
+这个 `head-end.html` 加载一个脚本, `defer` 让它在页面解析完成后运行:
+
+```html
+<script defer src="https://example.com/widget.js" data-id="my-site"></script>
+```
+
+* `<div class="content">` 让你的 HTML 使用正文的样式, 提示框需要它. 按钮等有自己样式的元素不要放在里面.
+* 首页和栏目页没有 `content-begin.html` 和 `content-end.html`: 请直接写在它们的 `_index.md` 中. 只显示正文的栏目可以使用单页的布局: 在它的 `_index.md` 中设置 `layout: single`, 写在 `cascade` 下则对其子栏目和页面同样生效.
+* 除 `head-end.html` 外, `<i class="fas fa-heart"></i>` 这样的 Font Awesome 图标会转为内联 SVG. 带有 `fa-spin` 等修饰或 `title` 等属性的图标需要在 `[params.page]` 中设置 `fontawesomeCSS = true`.
+* 灯箱只能打开正文中的图片, Mermaid 图表和数学公式等在 `footer-begin.html` 中可能无法显示. 标题的 ID 不要与正文中的重复.
+* 搜索, RSS 和 Markdown 输出不包含这些内容.
+* [Cookie 许可](#cookie-consent) 不会控制你在这里添加的脚本. 如果设置了 [Content-Security-Policy](#csp), 请允许它们的来源.
+* 如果你的网站复制了 `baseof.html`, `single.html`, `posts/single.html` 或 `_partials/footer.html`, 请从主题的版本中补上对这些文件的调用.
+
+### 3.5 Markdown 输出和 llms.txt {#llms-txt}
 
 {{< version 0.4.2 >}}
 
@@ -1496,7 +1533,7 @@ shortcode 中的链接和图片使用绝对 URL.
 否则 `text/plain` 文件会以 `.md` 结尾: Hugo 会查找 `home.llms.md` 而不生成 `llms.txt`, 并且再也找不到页面的 Markdown 模板.
 {{< /admonition >}}
 
-### 3.5 搜索引擎和 robots.txt {#robots}
+### 3.6 搜索引擎和 robots.txt {#robots}
 
 {{< version 0.4.3 >}}
 
@@ -1521,7 +1558,7 @@ front matter 中设置了 `sitemap.disable: true` 的页面在 `sitemap.xml` 中
 爬虫只读取主机根目录下的 `robots.txt`: 如果 `baseURL` 带有路径, 例如 `https://example.org/project/`, 请把规则和 `Sitemap` 行放到主机根目录的 `robots.txt` 中.
 如果要添加你自己的规则, 或者在关闭站点地图后删除 `Sitemap` 行, 把主题的 `layouts/robots.txt` 复制到你项目的 `layouts/robots.txt` 并编辑它.
 
-### 3.6 Content-Security-Policy {#csp}
+### 3.7 Content-Security-Policy {#csp}
 
 {{< version 0.4.4 >}}
 

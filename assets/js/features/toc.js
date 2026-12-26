@@ -36,8 +36,8 @@ export default function initToc(theme) {
         $toc.style.visibility = 'visible';
         const $tocLinkElements = $tocCore.querySelectorAll('a:first-child');
         const $tocLiElements = $tocCore.getElementsByTagName('li');
-        // Match headings inside the article so a wrapper with the same ID cannot become a TOC target.
-        const $headings = $page.querySelectorAll('.content :is(h1, h2, h3, h4, h5, h6)[id]');
+        // Match headings inside the content so nothing around it with the same ID can become a TOC target.
+        const $headings = $content.querySelectorAll(':is(h1, h2, h3, h4, h5, h6)[id]');
         const headingsById = new Map(Array.from($headings, $heading => [$heading.id, $heading]));
         const $tocTargets = Array.from($tocLinkElements, $tocLink => [$tocLink, headingsById.get($tocLink.getAttribute('href').slice(1))])
             .filter(([, $heading]) => $heading);
