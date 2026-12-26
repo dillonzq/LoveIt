@@ -1,0 +1,71 @@
+{{- /*
+    The code that the code shortcode shows, as the options of plugin/code-block.html, or an empty dict after an error.
+
+    The context is the shortcode. The file is a page resource or under assets/.
+*/ -}}
+{{- $position := .Position -}}
+{{- /* Lower-case names: the options of a code block are case-insensitive (lineNos or linenos). */ -}}
+{{- $params := dict -}}
+{{- if .IsNamedParams -}}
+    {{- range $key, $value := .Params -}}
+        {{- $params = dict (lower $key) $value | merge $params -}}
+    {{- end -}}
+{{- end -}}
+{{- $unknown := slice -}}
+{{- range $key, $value := $params -}}
+    {{- if not (in (slice "file" "lines" "lang" "title" "linenos" "linenostart" "wrap" "hl_lines") $key) -}}
+        {{- $unknown = $unknown | append $key -}}
+    {{- end -}}
+{{- end -}}
+{{- $file := $params.file | default "" | string -}}
+{{- $resource := false -}}
+{{- if and $file (not $unknown) -}}
+    {{- /* Not function/resource.html, which reads the path as a URL and a glob pattern. */ -}}
+    {{- $resource = or (.Page.Resources.Get $file) (resources.Get $file) -}}
+{{- end -}}
+{{- $result := dict -}}
+{{- if not $file -}}
+    {{- errorf "The code shortcode needs a file: %s\ncode shortcode 需要参数 file: %[1]s" $position -}}
+{{- else if $unknown -}}
+    {{- errorf "Unknown parameters of the code shortcode: %s: %s\ncode shortcode 有未知的参数: %[1]s: %[2]s" (delimit $unknown ", ") $position -}}
+{{- else if not $resource -}}
+    {{- errorf "The code shortcode did not find %q in the page bundle or in assets/: %s\ncode shortcode 在页面包和 assets/ 中找不到 %[1]q: %[2]s" $file $position -}}
+{{- else if eq $resource.ResourceType "page" -}}
+    {{- /* Its source comes without the front matter, so the line numbers would be wrong. */ -}}
+    {{- errorf "The code shortcode cannot show the page %q, move it to assets/: %s\ncode shortcode 不能显示页面 %[1]q, 请将它移到 assets/ 中: %[2]s" $file $position -}}
+{{- else if in $resource.Content "\x00" -}}
+    {{- errorf "The code shortcode cannot show %q, which is not a text file: %s\ncode shortcode 不能显示 %[1]q, 它不是文本文件: %[2]s" $file $position -}}
+{{- else -}}
+    {{- /* Without the byte order mark and with normalized line ends */ -}}
+    {{- $content := $resource.Content | strings.TrimPrefix "\ufeff" | replaceRE `\r\n?` "\n" | strings.TrimSuffix "\n" -}}
+    {{- $start := 1 -}}
+    {{- if isset $params "lines" -}}
+        {{- $all := slice -}}
+        {{- with $content -}}
+            {{- $all = split . "\n" -}}
+        {{- end -}}
+        {{- $end := 0 -}}
+        {{- range findRESubmatch `^([1-9]\d*)(?:-([1-9]\d*))?$` (string $params.lines) -}}
+            {{- $start = index . 1 | int -}}
+            {{- $end = index . 2 | default (index . 1) | int -}}
+        {{- end -}}
+        {{- if or (lt $end $start) (gt $end (len $all)) -}}
+            {{- errorf "The lines of the code shortcode must be a line or a range, such as \"10-20\", within the %d lines of %q, not %q: %s\ncode shortcode 的 lines 必须是 %[2]q 的 %[1]d 行以内的一行或一段, 例如 \"10-20\", 而不是 %[3]q: %[4]s" (len $all) $file (string $params.lines) $position -}}
+        {{- else -}}
+            {{- $content = delimit ($all | first $end | after (sub $start 1)) "\n" -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $name := path.Base $file -}}
+    {{- $options := dict "linenostart" $start -}}
+    {{- range $key := slice "linenos" "linenostart" "wrap" "hl_lines" -}}
+        {{- if isset $params $key -}}
+            {{- $options = dict $key (index $params $key) | merge $options -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $title := cond (isset $params "title") $params.title $name | string | strings.TrimSpace -}}
+    {{- $options = dict "title" $title | merge $options -}}
+    {{- /* Chroma also knows languages by file name, such as Dockerfile. */ -}}
+    {{- $lang := $params.lang | default "" | string | strings.TrimSpace | default (path.Ext $name | strings.TrimPrefix ".") | default $name -}}
+    {{- $result = dict "Content" $content "Lang" $lang "Options" $options "Page" .Page -}}
+{{- end -}}
+{{- return $result -}}

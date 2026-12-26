@@ -1,0 +1,4 @@
+{{- with partial "function/code-file.html" . -}}
+    {{- /* In a list item, Hugo indents each line of the output, which would indent the code as well. */ -}}
+    {{- partial "plugin/code-block.html" . | replaceRE `\n` "&#10;" | safeHTML -}}
+{{- end -}}
