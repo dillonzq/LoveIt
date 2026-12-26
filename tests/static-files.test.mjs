@@ -14,8 +14,9 @@ const body = `
 ![prefixed](/blog/images/cover.png)
 ![other site](/other.png)
 ![directory](/folder)
+![colon](/a:b.png)
 
-[pdf](/file.pdf?a=1#b)
+[pdf](/file.pdf?a=1#b) {{< link "/file.pdf" "shortcode" >}}
 
 {{< image src="/images/cover.png" src_l="/images/large.png" alt="shortcode" >}}
 
@@ -29,7 +30,7 @@ function build(t, config) {
     mkdirSync(path.dirname(path.join(site, file)), { recursive: true });
     writeFileSync(path.join(site, file), content);
   };
-  for (const file of ['images/cover.png', 'images/a b.png', 'images/large.png', 'folder/x', 'file.pdf', 'song.mp3']) write(`static/${file}`, '');
+  for (const file of ['images/cover.png', 'images/a b.png', 'images/large.png', 'folder/x', 'a:b.png', 'file.pdf', 'song.mp3']) write(`static/${file}`, '');
   write('content/posts/a.md', `---\ntitle: A\ndate: 2025-01-01\nauthor: alice\nfeaturedImage: /images/cover.png\n---\n${body}`);
   write('hugo.json', JSON.stringify({
     baseURL: 'https://example.org/blog/', theme: path.basename(root), themesDir: path.dirname(root),
@@ -49,7 +50,7 @@ test('files under static/ get the base path of the site', t => {
   const html = read('posts/a/index.html');
   const cover = '/blog/images/cover.png';
   // The avatar, the featured image, then the images of the content.
-  assert.deepEqual(images(html), [cover, cover, '/blog/images/a%20b.png', cover, '/other.png', '/folder', cover]);
+  assert.deepEqual(images(html), [cover, cover, '/blog/images/a%20b.png', cover, '/other.png', '/folder', '/blog/a:b.png', cover]);
   assert.match(html, /class="lightbox-link" href="\/blog\/images\/large\.png"/);
   assert.match(html, /href="\/blog\/file\.pdf\?a=1#b"/);
   assert.match(html, /<audio[^>]* src="\/blog\/song\.mp3"/);
@@ -61,7 +62,10 @@ test('files under static/ get the base path of the site', t => {
 });
 
 test('canonifyURLs adds the base path of files under static/ once', t => {
-  const html = build(t, { canonifyURLs: true })('posts/a/index.html');
+  const read = build(t, { canonifyURLs: true });
+  const html = read('posts/a/index.html');
   assert.equal(images(html)[1], 'https://example.org/blog/images/cover.png');
-  assert.match(html, /<meta property="og:image" content="https:\/\/example\.org\/blog\/images\/cover\.png">/);
+  // Hugo does not rewrite the options of the player and the Markdown version.
+  assert.match(html, /&#34;cover&#34;:&#34;\/blog\/images\/cover\.png&#34;/);
+  assert.match(read('posts/a/index.md'), /\[shortcode\]\(https:\/\/example\.org\/blog\/file\.pdf\)/);
 });
