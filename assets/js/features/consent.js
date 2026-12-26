@@ -76,7 +76,7 @@ function notice(dialog, config) {
 }
 
 function optIn(dialog, config) {
-    const template = document.getElementById('consent-scripts');
+    const template = document.querySelector('template#consent-scripts');
     if (!template) return;
     let loaded = false;
     // The choice that holds on this page, also when the browser could not store it.
@@ -189,8 +189,11 @@ function optIn(dialog, config) {
 
 export default function initConsent(theme) {
     const config = theme.config.cookieconsent;
-    const dialog = document.getElementById('consent');
+    // A heading "Consent" of the page has the same ID and comes first.
+    const dialog = document.querySelector('dialog#consent');
     if (!dialog) return;
+    // The dialog moves before the heading: links to the heading must not find it there.
+    if (document.getElementById('consent') !== dialog) dialog.removeAttribute('id');
     if (config.services) optIn(dialog, config);
     else notice(dialog, config);
 }

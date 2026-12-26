@@ -16,6 +16,8 @@ test.beforeAll(async () => {
     const site = sites[host] = mkdtempSync(path.join(os.tmpdir(), 'loveit-consent-browser-'));
     mkdirSync(path.join(site, 'content/posts/post'), { recursive: true });
     writeFileSync(path.join(site, 'content/posts/post/index.md'), '---\ntitle: Post\ndate: 2025-01-01\n---\n\nText.\n');
+    mkdirSync(path.join(site, 'content/posts/cookies'));
+    writeFileSync(path.join(site, 'content/posts/cookies/index.md'), '---\ntitle: Cookies\ndate: 2025-01-01\n---\n\n## Consent\n\nText.\n\n## Consent scripts\n\nText.\n');
     writeFileSync(path.join(site, 'hugo.toml'), [
       `baseURL = "https://${host}/"`,
       `theme = ${JSON.stringify(path.basename(root))}`,
@@ -218,4 +220,21 @@ test('opt-in: Deny in another tab hides the dialog here, and a cleared choice sh
   await other.evaluate(() => localStorage.removeItem('loveit-consent'));
   await expect(card(page)).toBeVisible();
   expect(loaded).toEqual([]);
+});
+
+test('headings that share an ID with the dialog leave it working', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await serve(page);
+  await page.goto('https://notice.test/posts/cookies/');
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  // Links to the heading go to the first element with its ID.
+  expect(await page.evaluate(() => document.getElementById('consent').localName)).toBe('h2');
+  await page.goto('https://consent.test/posts/cookies/');
+  await card(page).getByRole('button', { name: 'Allow' }).click();
+  await expect.poll(() => analytics(page)).toEqual(services);
+  await openSettings(page);
+  await expect(settings(page)).toBeVisible();
+  await expect(page.locator('.content > h2#consent')).toHaveCount(1);
+  expect(errors).toEqual([]);
 });

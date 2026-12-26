@@ -92,6 +92,7 @@ This file starts at 0.4.0. Older releases are described on the
 - Links to a `## Content` heading open at the heading instead of the top of the content.
 - Comments load in posts with a `## Comments` heading, or one named after the comment
   system, such as `## Giscus`.
+- The cookie consent dialog opens on pages with a `## Consent` heading.
 
 ## [0.4.5] - 2026-12-25
 
