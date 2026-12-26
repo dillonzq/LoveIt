@@ -1,0 +1,32 @@
+{{- /* The tab shortcodes in .Inner add themselves to the Store */ -}}
+{{- with .Inner -}}{{- end -}}
+{{- $tabs := .Store.Get "tabs" -}}
+{{- $titles := slice -}}
+{{- $open := slice -}}
+{{- range $i, $tab := $tabs -}}
+    {{- $titles = $titles | append $tab.Title -}}
+    {{- if $tab.Open -}}
+        {{- $open = $open | append $i -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if not $tabs -}}
+    {{- warnf "The tabs shortcode has no tab: %s\ntabs shortcode 中没有 tab: %[1]s\n" .Position -}}
+{{- else -}}
+    {{- if ne (len $titles) (uniq $titles | len) -}}
+        {{- warnf "Tabs of the same tabs shortcode need different titles: %s\n同一个 tabs shortcode 中的选项卡需要不同的标题: %[1]s\n" .Position -}}
+    {{- end -}}
+    {{- if gt (len $open) 1 -}}
+        {{- warnf "Several tabs have \"open\", and the first of them is selected: %s\n多个选项卡设置了 \"open\", 将选中其中的第一个: %[1]s\n" .Position -}}
+    {{- end -}}
+    {{- $selected := index ($open | default (slice 0)) 0 -}}
+    {{- /* The path keeps the names apart on pages that show the summaries of several posts. */ -}}
+    {{- $id := dict "Page" .Page "Key" (partial "function/shortcode-key.html" . | printf "%s-%s-%s" .Name .Page.Path) | partial "function/id.html" -}}
+    {{- /* Without scripts, and in feeds, these are blocks that fold one another; assets/js/features/tabs.js makes them tabs. */ -}}
+    <div class="loveit-tabs"{{ with .Get "group" }} data-group="{{ . }}"{{ end }}{{ with .Get "label" }} data-label="{{ . }}"{{ end }}>
+        {{- range $i, $tab := $tabs -}}
+            <details class="details tab" name="{{ $id }}"{{ if eq $i $selected }} open{{ end }}><summary>{{ $tab.Title }}</summary><div class="tab-content">{{ $tab.Content }}</div></details>
+        {{- end -}}
+    </div>
+    {{- .Page.Store.SetInMap "contentAssets" "tabs" true -}}
+{{- end -}}

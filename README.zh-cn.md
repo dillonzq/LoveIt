@@ -137,6 +137,7 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 * 支持**音乐播放器** shortcode, 可以播放本地音乐, 也可以通过 [Meting](https://github.com/metowolf/Meting) API 播放网易云音乐等平台的歌曲
 * 支持 **Bilibili 视频** shortcode
 * 支持多种**注释**的 shortcode
+* 支持**选项卡** shortcode
 * 支持**自定义样式**的 shortcode
 * 支持**自定义脚本**的 shortcode
 * 支持**打字动画** shortcode

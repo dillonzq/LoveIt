@@ -3006,6 +3006,58 @@ test('blocks fold on their own, turn back during the animation and print their c
   expect(await heights()).toEqual([true, true]);
 });
 
+test('tabs follow the keyboard, their group and links to their headings, and print all panels', async ({ page }) => {
+  // Chromium drops the jump to a link target while the page still scrolls smoothly.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/fuse/blog/tabs/');
+  const lists = page.getByRole('tablist');
+  const selected = page.locator('[role=tab][aria-selected=true]');
+  await expect(selected).toHaveText(['Linux', 'Linux', 'Text']);
+  await expect(page.getByRole('tablist', { name: 'System' })).toBeVisible();
+
+  // The panel of the first tabs grows, and the second ones stay in place.
+  await page.setViewportSize({ width: 1000, height: 400 });
+  const second = lists.nth(1);
+  await second.evaluate(element => window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - 200, behavior: 'instant' }));
+  await second.getByRole('tab', { name: 'Linux' }).focus();
+  const { y } = await second.boundingBox();
+  await page.keyboard.press('ArrowLeft');
+  await expect(selected).toHaveText(['macOS', 'macOS', 'Text']);
+  await expect(second.getByRole('tab', { name: 'macOS' })).toBeFocused();
+  expect(Math.abs((await second.boundingBox()).y - y)).toBeLessThan(2);
+  // The first tabs have no "Windows".
+  await page.keyboard.press('Home');
+  await expect(selected).toHaveText(['macOS', 'Windows', 'Text']);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('tabpanel', { name: 'Windows' })).toBeFocused();
+
+  // Not the hidden panel of "Linux" before it, nor past a panel with only a heading and text.
+  await page.getByRole('tab', { name: 'macOS' }).first().focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('tabpanel', { name: 'macOS' }).first()).toBeFocused();
+
+  await page.evaluate(() => { location.hash = 'inside-a-tab'; });
+  await expect(selected).toHaveText(['macOS', 'Windows', 'Chart']);
+  await expect(page.locator('#inside-a-tab')).toBeInViewport();
+  expect((await new AxeBuilder({ page }).include('.loveit-tabs').analyze()).violations).toEqual([]);
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByText('Plain text')).toBeVisible();
+  await expect(lists.first()).toBeHidden();
+  // The panels that were hidden, or hold only a code block, keep their distance.
+  expect(await page.locator('.loveit-tabs > .tab-content').evaluateAll(panels => panels.filter(panel => getComputedStyle(panel).paddingTop === '0px').length)).toBe(0);
+});
+
+test('tabs are blocks that fold one another without JavaScript', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto('/fuse/blog/tabs/');
+  const text = page.getByText('Plain text');
+  await expect(text).toBeVisible();
+  await page.locator('summary', { hasText: 'Chart' }).click();
+  await expect(text).toBeHidden();
+  await page.close();
+});
+
 test('home page and its feed list the posts section and pages typed "posts" or "post"', async ({ page, request }) => {
   await page.goto('/fuse/blog/');
   const titles = page.locator('.home .single-title');

@@ -137,6 +137,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * **Music player** shortcode for local music and, through a [Meting](https://github.com/metowolf/Meting) API, songs from platforms such as NetEase Cloud Music
 * **Bilibili player** shortcode
 * Kinds of **admonitions** shortcode
+* **Tabs** shortcode
 * **Custom style** shortcode
 * **Custom script** shortcode
 * **Animated typing** shortcode

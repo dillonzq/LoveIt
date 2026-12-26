@@ -316,7 +316,7 @@
 
 {{- /* Preload the modules of the optional features this page starts (the "when" of each in */ -}}
 {{- /* assets/js/theme.js), so that they download beside the theme script and not after it runs. */ -}}
-{{- $used := dict "lightbox" $config.lightbox "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "mapbox" $config.mapbox "music" $config.music "consent" $config.cookieconsent -}}
+{{- $used := dict "tabs" $contentAssets.tabs "lightbox" $config.lightbox "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "mapbox" $config.mapbox "music" $config.music "consent" $config.cookieconsent -}}
 {{- range $name, $value := $used -}}
     {{- with and $value (index $modules $name) -}}
         <link rel="modulepreload" href="{{ . }}">

@@ -117,6 +117,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(fas fa-music): **Music player** shortcode for local music and, through a [Meting](https://github.com/metowolf/Meting) API, songs from platforms such as NetEase Cloud Music
 * :(fab fa-bilibili): **Bilibili player** shortcode
 * :(fas fa-note-sticky): Kinds of **admonitions** shortcode
+* :(far fa-folder): **Tabs** shortcode
 * :(fab fa-css3): **Custom style** shortcode
 * :(fab fa-js-square): **Custom script** shortcode
 * :(fas fa-i-cursor): **Animated typing** shortcode
