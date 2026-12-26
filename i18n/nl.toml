@@ -303,6 +303,9 @@ other = "Aangepast op {{ .Date }}"
 [readMarkdown]
 other = "Lees markdown"
 
+[editThisPage]
+other = "Deze pagina bewerken"
+
 [originallyPublishedAt]
 other = "Oorspronkelijk gepubliceerd op {{ .Link }}"
 

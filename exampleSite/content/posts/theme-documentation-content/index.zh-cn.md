@@ -239,6 +239,7 @@ seo:
 * **fraction**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [分数扩展语法](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [Font Awesome 扩展语法](#fontawesome).
 * **linkToMarkdown**: 如果设为 `true`, 内容的页脚将显示指向原始 Markdown 文件的链接.
+* **editURL**: {{< version 0.5.0 >}} 编辑这篇文章的链接, 代替 [网站配置](../theme-documentation-basics#edit-link) 中的链接. `false` 表示不显示.
 * **linkToCanonical**: {{< version 0.4.3 >}} 如果设为 `true`, 设置了 `canonicalURL` 的文章会在标题下方显示 "原文发布于" 及指向它的链接.
 * **rssFullText**: {{< version 0.2.4 >}} 如果设为 `true`, 在 RSS 中将会显示全文内容.
 

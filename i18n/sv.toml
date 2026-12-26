@@ -302,6 +302,9 @@ other = "Uppdaterad {{ .Date }}"
 [readMarkdown]
 other = "Läs Markdown"
 
+[editThisPage]
+other = "Redigera den här sidan"
+
 [originallyPublishedAt]
 other = "Ursprungligen publicerad på {{ .Link }}"
 

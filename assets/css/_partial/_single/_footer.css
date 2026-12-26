@@ -10,6 +10,16 @@
         display: flex;
         justify-content: space-between;
 
+        /* The share buttons go below the links when both do not fit in a line. */
+        &:has(.link-to-edit) {
+          flex-wrap: wrap;
+          gap: 0.3rem 1rem;
+
+          .post-info-md {
+            width: auto;
+          }
+        }
+
         .post-info-mod {
           font-size: 0.8em;
           color: var(--global-font-secondary-color);
@@ -47,6 +57,10 @@
         .post-info-md {
           font-size: 0.8rem;
           width: 8rem;
+
+          span + span {
+            margin-inline-start: 1rem;
+          }
 
           a, a::before, a::after, .link-like {
             text-decoration: none;

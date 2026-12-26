@@ -302,6 +302,9 @@ other = "Oбновлена {{ .Date }}"
 [readMarkdown]
 other = "Читать Markdown"
 
+[editThisPage]
+other = "Редактировать эту страницу"
+
 [originallyPublishedAt]
 other = "Впервые опубликовано на {{ .Link }}"
 

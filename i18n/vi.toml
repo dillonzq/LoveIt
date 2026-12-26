@@ -302,6 +302,9 @@ other = "Cập nhật ngày {{ .Date }}"
 [readMarkdown]
 other = "Đọc với định dạng Markdown"
 
+[editThisPage]
+other = "Chỉnh sửa trang này"
+
 [originallyPublishedAt]
 other = "Đăng lần đầu tại {{ .Link }}"
 

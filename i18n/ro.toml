@@ -302,6 +302,9 @@ other = "Actualizat la {{ .Date }}"
 [readMarkdown]
 other = "Citire Markdown"
 
+[editThisPage]
+other = "Editează această pagină"
+
 [originallyPublishedAt]
 other = "Publicat inițial pe {{ .Link }}"
 

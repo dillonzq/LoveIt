@@ -636,6 +636,9 @@ enableEmoji = true
     fontawesomeCSS = "auto"
     # 是否在文章页面显示原始 Markdown 文档链接
     linkToMarkdown = true
+    # {{< version 0.5.0 >}} 编辑文章源文件的链接, 例如 "https://github.com/me/site/edit/main/{path}",
+    # 其中 {path} 是文件在网站中的路径, 例如 "content/posts/hello.md"; "" 表示不显示
+    editURL = ""
     # {{< version 0.4.3 >}} 是否在文章中显示 "原文发布于" 及指向前置参数 canonicalURL 的链接
     linkToCanonical = true
     # {{< version 0.2.4 >}} 是否在 RSS 中显示全文内容
@@ -1052,6 +1055,30 @@ enableEmoji = true
 {{< version 0.4.3 >}} 其他环境（包括 `staging`）下的页面会要求搜索引擎[不要收录](#robots)。
 
 可以用 `hugo server -e production` 本地预览。另见[浏览量与 GA4 排查](#views-and-analytics)。
+
+#### 编辑链接 {#edit-link}
+
+{{< version 0.5.0 >}}
+
+`params.page.editURL` 在文章的页脚显示 "编辑此页" 链接:
+
+```toml
+[params.page]
+  editURL = "https://github.com/me/site/edit/main/{path}"
+```
+
+`{path}` 是源文件相对于网站根目录的路径, 已包含 `content/` 和语言目录. 如果网站位于仓库的子目录中, 把子目录写在 `{path}` 前面.
+其他托管平台的写法:
+
+* GitLab: `https://gitlab.com/me/site/-/edit/main/{path}`
+* Gitea 和 Forgejo: `https://codeberg.org/me/site/_edit/main/{path}`
+* Bitbucket: `https://bitbucket.org/me/site/src/main/{path}?mode=edit`
+
+大多数平台要求读者登录后才能编辑.
+
+在文章的前置参数中设置 `editURL` 可以使用其他链接, 设为 `false` 则不显示.
+源文件在网站目录之外的文章 (例如来自 Hugo Module 的文章), 只有在前置参数中写了完整链接时才会显示.
+[内容适配器](https://gohugo.io/content-management/content-adapters/) 生成的文章链接到它的 `_content.gotmpl` 文件, 除非适配器在文章的 `params` 中设置了 `editURL`.
 
 #### 评论系统 {#comment-systems}
 

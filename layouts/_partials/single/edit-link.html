@@ -1,0 +1,26 @@
+{{- /* The link to edit the source file of a post, from editURL of params.page or the front matter. */ -}}
+{{- $url := (partial "function/params.html" .).editurl -}}
+{{- if eq (printf "%T" $url) "string" -}}
+    {{- $url = strings.TrimSpace $url -}}
+{{- else -}}
+    {{- $url = "" -}}
+{{- end -}}
+{{- if in $url "{path}" -}}
+    {{- /* The path from the root of the site. Files outside it, such as those of a module, have none. */ -}}
+    {{- $segments := slice -}}
+    {{- with .File -}}
+        {{- $root := printf "%s/" (strings.TrimSuffix "/" (path.Join hugo.WorkingDir)) -}}
+        {{- $file := path.Join .Filename -}}
+        {{- if hasPrefix $file $root -}}
+            {{- range split (strings.TrimPrefix $root $file) "/" -}}
+                {{- $segments = $segments | append (urls.PathEscape .) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $url = cond (gt (len $segments) 0) (replace $url "{path}" (delimit $segments "/")) "" -}}
+{{- end -}}
+{{- with $url -}}
+    <a class="link-to-edit" href="{{ . }}" target="_blank" rel="noopener noreferrer">
+        {{- T "editThisPage" -}}
+    </a>
+{{- end -}}

@@ -300,6 +300,9 @@ other = "更新於 {{ .Date }}"
 [readMarkdown]
 other = "閱讀原始文檔"
 
+[editThisPage]
+other = "編輯此頁"
+
 [originallyPublishedAt]
 other = "原文發佈於 {{ .Link }}"
 
