@@ -1,0 +1,31 @@
+{{- /* The attributes of the block of a steps shortcode, the context, for assets/css/_partial/_single/_steps.css */ -}}
+{{- $level := "3" -}}
+{{- with cond .IsNamedParams (.Get "level") (.Get 0) | string -}}
+    {{- if in (slice "2" "3" "4" "5" "6") . -}}
+        {{- $level = . -}}
+    {{- else -}}
+        {{- warnf "\"level\" of the steps shortcode is a number from 2 to 6, not %q. 3 will be used instead: %s\nsteps shortcode 的 \"level\" 应为 2 到 6 的数字, 而不是 %[1]q. 将使用 3: %[2]s\n" . $.Position -}}
+    {{- end -}}
+{{- end -}}
+{{- $attributes := printf ` data-level="%s"` $level -}}
+{{- if .IsNamedParams -}}
+    {{- with .Get "style" | string -}}
+        {{- if in (slice "solid" "outline") . -}}
+            {{- $attributes = printf `%s data-style="%s"` $attributes . -}}
+        {{- else -}}
+            {{- warnf "\"style\" of the steps shortcode is \"solid\" or \"outline\", not %q: %s\nsteps shortcode 的 \"style\" 应为 \"solid\" 或 \"outline\", 而不是 %[1]q: %[2]s\n" . $.Position -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with .Get "start" | string -}}
+        {{- /* The counter starts one below the first number. */ -}}
+        {{- if findRE `^[0-9]{1,2}$` . -}}
+            {{- $attributes = printf `%s style="--step-start: %d"` $attributes (sub (strings.TrimLeft "0" . | default "0" | int) 1) -}}
+        {{- else if findRE `^[a-z]$` . -}}
+            {{- $before := index (split "abcdefghijklmnopqrstuvwxyz" .) 0 | len -}}
+            {{- $attributes = printf `%s style="--step-start: %d; --step-type: lower-alpha"` $attributes $before -}}
+        {{- else -}}
+            {{- warnf "\"start\" of the steps shortcode is a number from 0 to 99 or a letter from a to z, not %q: %s\nsteps shortcode 的 \"start\" 应为 0 到 99 的数字或 a 到 z 的字母, 而不是 %[1]q: %[2]s\n" . $.Position -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $attributes -}}

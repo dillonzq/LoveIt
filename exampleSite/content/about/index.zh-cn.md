@@ -119,6 +119,7 @@ math:
 * :(fas fa-note-sticky): 支持多种**注释**的 shortcode
 * :(far fa-folder): 支持**选项卡** shortcode
 * :(fas fa-table-cells-large): 支持**卡片** shortcode
+* :(fas fa-list-ol): 支持**步骤** shortcode
 * :(fab fa-css3): 支持**自定义样式**的 shortcode
 * :(fab fa-js-square): 支持**自定义脚本**的 shortcode
 * :(fas fa-i-cursor): 支持**打字动画** shortcode

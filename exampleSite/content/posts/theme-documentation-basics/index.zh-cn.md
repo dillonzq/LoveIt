@@ -1551,6 +1551,7 @@ b { padding: 0.375rem 0.75rem; color: var(--single-link-color); font-family: var
 `admonition` 变为以粗体标题开头的引用,
 {{< version 0.5.0 >}} `tabs` 变为各选项卡的粗体标题和内容,
 {{< version 0.5.0 >}} `cards` 变为带说明的链接列表,
+{{< version 0.5.0 >}} `steps` 变为其中的内容,
 `image` 变为 Markdown 图片, 标题 (caption) 在其后,
 `link` 和 `person` 变为 Markdown 链接,
 `highlight`, `mermaid` 和带 `code` 的 `typeit` 变为围栏代码块,
