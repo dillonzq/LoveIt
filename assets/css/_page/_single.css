@@ -323,8 +323,8 @@
       outline-offset: 2px;
       border-radius: 3px;
 
-      a,
-      a:hover {
+      a:not(.link-button),
+      a:not(.link-button):hover {
         color: inherit;
         text-decoration: underline;
       }

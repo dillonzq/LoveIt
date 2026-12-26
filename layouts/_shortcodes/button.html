@@ -1,0 +1,25 @@
+{{- /* A link that looks like a button. Its text is plain text, without Markdown or HTML. */ -}}
+{{- $href := cond .IsNamedParams (.Get "href") (.Get 0) | default "" | string | strings.TrimSpace -}}
+{{- if not $href -}}
+    {{- errorf "The %q shortcode needs a link: %s" .Name .Position -}}
+{{- end -}}
+{{- $type := cond .IsNamedParams (.Get "type") (.Get 1) | default "primary" -}}
+{{- if not (in (slice "primary" "secondary") $type) -}}
+    {{- warnf "Unknown type \"%v\" of the button shortcode. \"primary\" will be used instead: %s\n" $type .Position -}}
+    {{- warnf "未知的 button shortcode 类型 \"%v\". 将使用 \"primary\": %s\n" $type .Position -}}
+    {{- $type = "primary" -}}
+{{- end -}}
+{{- $text := .Inner | replaceRE `\s+` " " | strings.TrimSpace | default $href -}}
+{{- $options := dict "Destination" (dict "Path" $href "Page" .Page | partial "function/link-url.html") -}}
+{{- /* Character references keep the extended Markdown syntax (function/content.html) out of the text. */ -}}
+{{- $text = htmlEscape $text | strings.ReplacePairs "[" "&#91;" ":(" "&#58;(" "{?" "&#123;?" -}}
+{{- $content := printf "<span>%s</span>" $text -}}
+{{- $options = dict "Class" (printf "link-button link-button-%s" $type) | merge $options -}}
+{{- if .IsNamedParams -}}
+    {{- with .Get "icon" -}}
+        {{- $options = dict "Icon" (dict "Class" .) | merge $options -}}
+        {{- /* A space between the icon and the text of a plain link, as in summaries */ -}}
+        {{- $content = printf " %s" $content -}}
+    {{- end -}}
+{{- end -}}
+{{- partial "plugin/a.html" (merge $options (dict "Content" $content)) -}}

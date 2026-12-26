@@ -1,0 +1,1 @@
+{{- dict "Shortcode" . "Inner" .Inner | partial "markdown/shortcodes/button.md" -}}
