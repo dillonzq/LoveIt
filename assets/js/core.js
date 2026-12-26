@@ -39,6 +39,42 @@ export default class Theme {
         this.clickMaskEventSet.add(() => this.setMenuMobileOpen(false));
     }
 
+    // Folds the submenus of the desktop header, except the one that holds the target.
+    // Those of the mobile menu push the entries below down and stay as the reader left them.
+    closeSubMenus(target) {
+        forEach(document.querySelectorAll('#header-desktop .menu-parent details[open]'), $details => {
+            if (!target || !$details.parentElement.contains(target)) $details.open = false;
+        });
+    }
+
+    initSubMenus() {
+        for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, event => this.closeSubMenus(event.target));
+        document.addEventListener('keydown', event => {
+            const $summary = event.key === 'Escape' && document.querySelector('#header-desktop .menu-parent details[open] > summary');
+            if (!$summary) return;
+            this.closeSubMenus();
+            $summary.focus();
+        });
+        // Wider than the room beside its parent, a submenu moves back onto the screen.
+        const place = $details => {
+            if (!$details.open || !$details.closest('#header-desktop')) return;
+            const $menu = $details.querySelector('.sub-menu');
+            $menu.style.transform = '';
+            const { left, right } = $menu.getBoundingClientRect();
+            const shift = Math.max(8 - left, 0) || Math.min(document.documentElement.clientWidth - 8 - right, 0);
+            if (shift) $menu.style.transform = `translateX(${shift}px)`;
+        };
+        const $submenus = document.querySelectorAll('.menu-parent > details');
+        this.resizeEventSet.add(() => forEach($submenus, place));
+        // Unlike the toggle event, this comes before the next key press and the next frame.
+        const observer = new MutationObserver(records => forEach(records, ({ target }) => {
+            // The keyboard skips the entries at once, not after they have folded.
+            target.querySelector('.sub-menu').inert = !target.open;
+            place(target);
+        }));
+        forEach($submenus, $details => observer.observe($details, { attributes: true, attributeFilter: ['open'] }));
+    }
+
     updateThemeSwitchLabels() {
         const cfgTheme = document.body.getAttribute('cfg-theme');
         forEach(document.getElementsByClassName('theme-switch'), $themeSwitch => {
@@ -89,7 +125,7 @@ export default class Theme {
             const $summary = event.target.closest?.('summary');
             const $details = $summary?.parentElement;
             // A link in the title is followed instead, and the browser folds the others of a named group at once.
-            if (event.defaultPrevented || event.target.closest?.('a, button, input, label, select, textarea') || !$details?.matches('.details, .content details, .consent-details')
+            if (event.defaultPrevented || event.target.closest?.('a, button, input, label, select, textarea') || !$details?.matches('.details, .content details, .consent-details, #menu-mobile details')
                 || $details.name || prefersReducedMotion()) return;
             event.preventDefault();
             // A click during the animation turns it back from the current height.
@@ -136,8 +172,10 @@ export default class Theme {
                 const mobile = isMobile();
                 // The open search bar sits over the header.
                 if (!document.getElementById('search-dialog')?.open) forEach($headers, $header => {
-                    if (scroll > ACCURACY && top > MINIMUM) $header.classList.add('is-hidden');
-                    else if (scroll < - ACCURACY || !top) $header.classList.remove('is-hidden');
+                    if (scroll > ACCURACY && top > MINIMUM) {
+                        $header.classList.add('is-hidden');
+                        if ($header.id === 'header-desktop') this.closeSubMenus();
+                    } else if (scroll < - ACCURACY || !top) $header.classList.remove('is-hidden');
                 });
                 if (top > MINIMUM) {
                     if (mobile && scroll > ACCURACY) $fixedButtons.classList.remove('is-visible');
@@ -220,6 +258,7 @@ export default class Theme {
         this.run([
             this.initRaw,
             this.initMenuMobile,
+            this.initSubMenus,
             this.onClickMask,
             this.initSwitchTheme,
             this.onResize,

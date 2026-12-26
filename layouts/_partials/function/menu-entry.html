@@ -1,0 +1,26 @@
+{{- /* An entry of the main menu: its URL, empty for a parent without a link, whether the page is in it, */ -}}
+{{- /* and the entries under it, down to the third level. */ -}}
+{{- $page := .Page -}}
+{{- $entry := .Entry -}}
+{{- $level := .Level | default 1 -}}
+{{- $url := "" -}}
+{{- with $entry.Page -}}
+    {{- $url = .RelPermalink -}}
+{{- else -}}
+    {{- /* A parent needs no page of its own: "#" is a common way to write that. */ -}}
+    {{- if not $entry.HasChildren | or (not (in (slice "" "#") $entry.URL)) -}}
+        {{- $url = $entry.URL | relLangURL -}}
+    {{- end -}}
+{{- end -}}
+{{- $active := $page.IsMenuCurrent "main" $entry | or ($page.HasMenuCurrent "main" $entry) | or (eq $page.RelPermalink $url) -}}
+{{- $children := slice -}}
+{{- if lt $level 3 -}}
+    {{- range $entry.Children -}}
+        {{- $child := partial "function/menu-entry.html" (dict "Page" $page "Entry" . "Level" (add $level 1)) -}}
+        {{- $active = or $active $child.Active -}}
+        {{- $children = $children | append $child -}}
+    {{- end -}}
+{{- else if $entry.HasChildren -}}
+    {{- warnidf "loveit-menu-depth" "The menu has three levels: the entries under %q (%s) are not shown.\n菜单只有三级: %[1]q (%[2]s) 下的菜单项不会显示.\n" $entry.Name $page.Lang -}}
+{{- end -}}
+{{- return dict "Entry" $entry "URL" $url "Active" $active "Children" $children -}}

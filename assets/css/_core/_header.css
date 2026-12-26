@@ -2,6 +2,8 @@ header {
   width: 100%;
   z-index: 150;
   background-color: var(--header-background-color);
+  /* The dark theme turns other links white, which barely shows on these. */
+  --global-link-hover-color: var(--single-link-color);
   transition: box-shadow 0.3s ease, transform 0.5s ease, opacity 0.5s ease;
 
   .logo {
@@ -46,8 +48,67 @@ header {
   flex: 10;
 }
 
-.menu .menu-item {
+.menu .menu-item,
+.header-tools .menu-item {
   position: relative;
+}
+
+/* An entry with a submenu (plugin/menu.html): the arrow of its <details> points down, and up when open. */
+.menu-parent summary {
+  display: block;
+  position: relative;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - .375rem);
+    inset-inline-end: var(--menu-arrow-inset);
+    box-sizing: border-box;
+    width: .5rem;
+    height: .5rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: top .25s ease, transform .25s ease;
+    }
+  }
+
+  details[open] > &::after {
+    top: calc(50% - .125rem);
+    transform: rotate(-135deg);
+  }
+}
+
+.sub-menu-item {
+  display: block;
+  box-sizing: border-box;
+}
+
+/* A line from the first entry to the last, as tall as their text, marks a level. */
+.sub-menu-group,
+#menu-mobile .sub-menu {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: .625rem;
+    inset-inline-start: 0;
+    width: 1px;
+    background: rgba(128, 128, 128, .4);
+  }
+}
+
+.menu .active {
+  font-weight: 900;
+  color: var(--header-hover-color);
 }
 
 .language-select {
@@ -95,7 +156,7 @@ header {
     }
 
     .menu {
-      overflow: hidden;
+      min-width: 0;
       white-space: nowrap;
 
       .menu-inner {
@@ -147,6 +208,86 @@ header {
         font-weight: 900;
         color: var(--header-hover-color);
       }
+
+      /* The open submenu reaches out of the menu, which else cuts off the links that do not fit.
+         Browsers without :has() never cut them. */
+      &:not(:has(details[open])) {
+        overflow: hidden;
+
+        /* After the submenu has folded. */
+        @media (prefers-reduced-motion: no-preference) {
+          transition: overflow 0s .25s allow-discrete;
+        }
+      }
+
+      .menu-parent {
+        --menu-arrow-inset: .5rem;
+
+        /* The empty summary beside a link has no baseline to line up on. */
+        &, details {
+          display: inline-block;
+          vertical-align: top;
+        }
+
+        summary {
+          min-width: 1.5rem;
+          min-height: var(--header-height);
+          box-sizing: border-box;
+          padding-inline-end: 1.5rem;
+        }
+      }
+
+      /* It lines up with the end of its parent and grows towards the title, so it stays on the screen. */
+      .sub-menu {
+        position: absolute;
+        top: calc(100% + .25rem);
+        inset-inline-end: 0;
+        box-sizing: border-box;
+        min-width: 10rem;
+        max-width: 20rem;
+        max-height: calc(100vh - var(--header-height) - 1.25rem);
+        padding: .375rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        font-size: .875rem;
+        line-height: 2rem;
+        background: var(--search-dropdown-background-color);
+        border: 1px solid rgba(128, 128, 128, .15);
+        border-radius: .625rem;
+        box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .15);
+      }
+
+      /* It unfolds as the mobile menu does. The space around it is for its shadow. */
+      @media (prefers-reduced-motion: no-preference) {
+        /* Only while folding: the keyboard reaches the links of an open submenu at once. */
+        .menu-parent details:not([open])::details-content {
+          transition: content-visibility .25s allow-discrete;
+        }
+
+        .sub-menu {
+          clip-path: inset(0 -2rem 100%);
+          transition: clip-path .25s ease;
+        }
+
+        details[open] > .sub-menu {
+          clip-path: inset(-.25rem -2rem -2rem);
+
+          @starting-style {
+            clip-path: inset(0 -2rem 100%);
+          }
+        }
+      }
+
+      .sub-menu-item {
+        padding: 0 .75rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .sub-menu-group {
+        margin-inline-start: 1rem;
+        padding-inline-start: .25rem;
+      }
     }
   }
 }
@@ -154,6 +295,30 @@ header {
 #header-desktop.open .header-wrapper .menu .menu-item.search-toggle {
   width: 24rem;
   margin-inline: .5rem;
+}
+
+/* The open search bar takes its room from the links, not from the title (assets/js/features/search.js). */
+#header-desktop .header-title {
+  /* Until the bar has shrunk again. */
+  transition: flex-basis 0s .3s allow-discrete, flex-shrink 0s .3s;
+}
+
+#header-desktop.open .header-title {
+  flex: 1 0 auto;
+  /* A long title still leaves room for the bar and the buttons. */
+  max-width: calc(100% - 31rem);
+  transition: none;
+}
+
+#header-desktop .menu-inner > :is(a, .menu-parent, .delimiter) {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity .3s ease, visibility .3s;
+  }
+}
+
+#header-desktop.open.is-crowded .menu-inner > :is(a, .menu-parent, .delimiter) {
+  opacity: 0;
+  visibility: hidden;
 }
 
 #header-mobile {
@@ -180,51 +345,70 @@ header {
         max-width: 80%;
       }
 
+      .header-tools {
+        display: flex;
+        flex: none;
+        line-height: 2.5rem;
+
+        .menu-item {
+          width: 2.5rem;
+          text-align: center;
+        }
+      }
+
+      /* As large as the icons beside it. Its padding reaches into that of the header, so its end lines up with the page. */
       .menu-toggle {
-        line-height: 4rem;
+        --bar-gap: .3125rem;
+        flex: none;
+        box-sizing: border-box;
+        width: 2.5rem;
+        margin-inline-end: -.6875rem;
+        padding: .6875rem;
         cursor: pointer;
+
         span {
           display: block;
           background: var(--global-font-color);
-          width: 1.5rem;
           height: 2px;
           border-radius: 3px;
           transition: all 0.3s ease-in-out;
         }
 
-        span:nth-child(1) {
-          margin-bottom: .5rem;
+        span + span {
+          margin-top: var(--bar-gap);
         }
 
-        span:nth-child(3) {
-          margin-top: .5rem;
-        }
-
+        /* The outer bars meet in the middle and cross. Diagonal lines cover less width: longer ones look as large. */
         &.active {
           span:nth-child(1) {
-            transform: rotate(45deg) translate(.4rem, .5rem);
+            transform: translateY(calc(var(--bar-gap) + 2px)) rotate(45deg) scaleX(1.25);
           }
 
           span:nth-child(2) {
-            opacity: 0
+            opacity: 0;
           }
 
           span:nth-child(3) {
-            transform: rotate(-45deg) translate(.4rem, -.5rem);
+            transform: translateY(calc(-2px - var(--bar-gap))) rotate(-45deg) scaleX(1.25);
           }
         }
       }
     }
 
     .menu {
-      text-align: center;
       background: var(--header-background-color);
       border-top: 2px solid var(--global-border-color);
       display: none;
-      padding-top: .5rem;
+      padding-block: .5rem;
       clip-path: inset(0 0 100%);
       transition: clip-path .25s ease, display .25s allow-discrete;
       box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .1);
+      /* The page behind does not scroll, so a long menu does. */
+      box-sizing: border-box;
+      max-height: calc(100vh - var(--header-height));
+      max-height: calc(100dvh - var(--header-height));
+      overflow-y: auto;
+      overscroll-behavior: contain;
 
       /* The search dialog's bar covers this row (see _search.css). */
       .search-wrapper {
@@ -269,8 +453,51 @@ header {
 
       .menu-item {
         display: block;
+        box-sizing: border-box;
         width: 100%;
+        /* In line with the icon of the search row above. */
+        padding-inline: 1.5rem;
         line-height: 2.5rem;
+      }
+
+      .menu-parent {
+        --menu-arrow-inset: 1.625rem;
+        padding: 0;
+
+        summary {
+          min-height: 2.5rem;
+          padding-inline: 1.5rem 3.5rem;
+        }
+
+        /* The link fills the row up to the arrow, which has the rest. */
+        .menu-link {
+          position: absolute;
+          top: 0;
+          inset-inline: 0 3.5rem;
+          box-sizing: border-box;
+          padding-inline-start: 1.5rem;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .menu-link + details > summary {
+          width: 3.5rem;
+          margin-inline-start: auto;
+          padding: 0;
+        }
+      }
+
+      .sub-menu {
+        margin-inline: 1.75rem 1rem;
+      }
+
+      .sub-menu-group {
+        margin-inline-start: 1.25rem;
+      }
+
+      .sub-menu-item {
+        padding-inline: 1rem;
       }
 
       &.active {
@@ -291,7 +518,7 @@ header {
     }
 
     .menu {
-      padding-top: 0;
+      padding-block: 0;
       border-top: none;
       transition: none;
 

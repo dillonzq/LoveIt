@@ -21,6 +21,8 @@ This file starts at 0.4.0. Older releases are described on the
   site already loads a file of this name with `params.page.library.css`, remove
   it there.
 - `--page-width` and `--page-max-width`, the CSS variables of the page width.
+- [Submenus](https://hugoloveit.com/theme-documentation-basics/#submenus) in the
+  header, up to three levels, from menu entries with a `parent`.
 - `params.section.listStyle`, or `listStyle` in the front matter of a section, to
   list its pages as an `archive`, `summary` or `simple` list, or not at all
   (`none`). See
@@ -32,6 +34,8 @@ This file starts at 0.4.0. Older releases are described on the
 - The theme styles are plain CSS instead of Sass and look the same. Copies of
   theme `.scss` files in your site no longer apply, and the build warns about
   them: move your changes to `assets/css/custom.css`.
+- On phones, the theme and language buttons are in the header instead of the menu,
+  whose entries are no longer centered. Those with only an icon show their `title`.
 - `@extend` in `_custom.scss` no longer finds the selectors of the theme, nor do
   `@use` and `@import` find its Sass files. Its variables and mixins need neither.
 - Section pages show the content of their `_index.md` file.
