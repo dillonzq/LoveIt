@@ -1,0 +1,130 @@
+/* Numbered steps (layouts/_shortcodes/steps.html). In summaries their headings are plain text. */
+.single:not(.summary) .content .loveit-steps {
+  --step-size: 1.75rem;
+  /* Of these steps, not of the ones around them; the shortcode sets both with "start". */
+  --step-start: 0;
+  --step-type: decimal;
+  --step-color: var(--global-background-color);
+  --step-background-color: var(--single-link-color);
+  position: relative;
+  margin-block: .75rem;
+  padding-inline-start: calc(var(--step-size) + .75rem);
+  counter-reset: loveit-step var(--step-start);
+
+  /* Steps in other steps have hollow circles. */
+  &[data-style="outline"],
+  & .loveit-steps:not([data-style="solid"]) {
+    --step-color: var(--single-link-color);
+    --step-background-color: var(--global-background-color);
+  }
+
+  /* The line that joins the numbers */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: .25rem 0;
+    inset-inline-start: calc(var(--step-size) / 2 - 1px);
+    border-inline-start: 2px solid var(--global-border-color);
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* The headings look like those outside steps (_page/_single.css). */
+  > h2 {
+    font-size: 1.5rem;
+  }
+
+  > h3 {
+    font-size: 1.375rem;
+  }
+
+  > h4 {
+    font-size: 1.25rem;
+  }
+
+  > h5 {
+    font-size: 1.125rem;
+  }
+
+  > h6 {
+    font-size: 1rem;
+  }
+
+  > :is(h2, h3, h4) code {
+    font-size: calc(1em - .25rem);
+  }
+
+  > :is(h2, h3, h4, h5, h6) > .header-mark {
+    display: inline;
+
+    &::before {
+      content: "|";
+      content: "|" / "";
+      margin-inline-end: .3125rem;
+      color: var(--single-link-color);
+    }
+  }
+
+  &[data-level="2"] > h2,
+  &[data-level="3"] > h3,
+  &[data-level="4"] > h4,
+  &[data-level="5"] > h5,
+  &[data-level="6"] > h6 {
+    counter-increment: loveit-step;
+    position: relative;
+
+    /* The number, and over it the link to the step */
+    &::before,
+    > .header-mark {
+      position: absolute;
+      top: calc((var(--global-line-height) - var(--step-size)) / 2);
+      inset-inline-start: calc(-1 * var(--step-size) - .75rem);
+      box-sizing: border-box;
+      width: var(--step-size);
+      height: var(--step-size);
+      border-radius: 50%;
+    }
+
+    &::before {
+      content: counter(loveit-step, var(--step-type));
+      font-size: .9375rem;
+      line-height: calc(var(--step-size) - 4px);
+      text-align: center;
+      color: var(--step-color);
+      background-color: var(--step-background-color);
+      border: 2px solid var(--single-link-color);
+    }
+
+    > .header-mark {
+      &::before {
+        content: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--single-link-color);
+        outline-offset: 2px;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          box-shadow: 0 0 0 3px var(--global-border-color);
+        }
+      }
+    }
+
+    @media print {
+      break-after: avoid;
+
+      /* Without its background color, the number would be white on white. */
+      &::before {
+        print-color-adjust: exact;
+      }
+    }
+  }
+}

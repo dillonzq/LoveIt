@@ -3119,6 +3119,17 @@ test('cards in the content are links as a whole and do not look like links in th
   await expect(page).toHaveURL(/\/typed\/$/);
 });
 
+test('steps number the headings of their level, also around nested steps and in a list item', async ({ page }) => {
+  await page.goto('/fuse/blog/steps/');
+  // Only the accessibility tree has the numbers.
+  const { nodes } = await (await page.context().newCDPSession(page)).send('Accessibility.getFullAXTree');
+  const text = node => node.role.value === 'StaticText' ? [node.name.value] : node.childIds.flatMap(id => text(nodes.find(child => child.nodeId === id)));
+  const headings = nodes.filter(node => node.role?.value === 'heading').map(node => text(node).join(' '));
+  expect(headings).toEqual(expect.arrayContaining(['1 Install', 'Detail', '2 Check', '2 Finish', '1 Inside', 'y Listed', 'z Last']));
+  await expect(page.locator('li', { hasText: 'Still in the item' }).locator('.loveit-steps')).toHaveCount(1);
+  expect((await new AxeBuilder({ page }).include('.loveit-steps').analyze()).violations).toEqual([]);
+});
+
 test('home page and its feed list the posts section and pages typed "posts" or "post"', async ({ page, request }) => {
   await page.goto('/fuse/blog/');
   const titles = page.locator('.home .single-title');
