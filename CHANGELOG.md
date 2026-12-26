@@ -29,6 +29,7 @@ This file starts at 0.4.0. Older releases are described on the
   [Section Pages](https://hugoloveit.com/theme-documentation-content/#section-pages).
 - `params.home.posts.sections`, the sections listed on the home page and in its
   RSS feed.
+- `toc: true` in the front matter of pages other than posts shows a table of contents.
 
 ### Changed
 
@@ -47,6 +48,8 @@ This file starts at 0.4.0. Older releases are described on the
 - `{?X}` no longer applies in code: write `X`. To show a shortcode, write
   `{{</* name */>}}` instead of `{?{}{< name >}}`, outside shortcodes that render
   their body again, such as `admonition`.
+- Pages other than posts with `toc.enable: true`, which the archetype of the theme
+  used to add, show a table of contents.
 
 ### Deprecated
 
@@ -65,6 +68,11 @@ This file starts at 0.4.0. Older releases are described on the
   [deprecated options](https://hugoloveit.com/theme-documentation-basics/#deprecated-options).
   This includes the old keys in front matter, and the `lightgallery` class,
   `data-sub-html` and `contentAssets` flag in your own templates.
+
+### Fixed
+
+- The table of contents of a post no longer runs past its end or loses its scroll
+  position.
 
 ## [0.4.5] - 2026-12-25
 

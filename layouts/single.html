@@ -2,6 +2,13 @@
 
 {{- define "content" -}}
     {{- $params := .Scratch.Get "params" -}}
+
+    {{- /* Auto TOC */ -}}
+    {{- $toc := dict "Page" . "Optional" true | partial "function/toc.html" -}}
+    {{- with $toc -}}
+        {{- partial "single/toc-auto.html" . -}}
+    {{- end }}
+
     <div class="page single special"{{ if partial "function/searchable.html" . }} data-pagefind-body{{ end }}>
         {{- /* Title */ -}}
         <h1 class="single-title title-pulse" data-pagefind-meta="title[data-title]" data-title="{{ .Title }}">
@@ -12,6 +19,11 @@
         {{- with $params.subtitle -}}
             <h2 class="single-subtitle">{{ . }}</h2>
         {{- end -}}
+
+        {{- /* Static TOC */ -}}
+        {{- with $toc -}}
+            {{- partial "single/toc-static.html" . -}}
+        {{- end }}
 
         {{- /* Content */ -}}
         <div class="content" id="content">

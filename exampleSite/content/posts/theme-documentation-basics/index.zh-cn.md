@@ -647,9 +647,9 @@ enableEmoji = true
     share = ["X", "Threads", "Facebook", "HackerNews", "Line", "Weibo", "Diaspora", "Telegram"]
     # {{< version 0.2.0 >}} 目录配置
     [params.page.toc]
-      # 是否使用目录
+      # 是否使用文章的目录, 其他页面需要在前置参数中设置 `toc: true`
       enable = true
-      # {{< version 0.2.9 >}} 是否保持使用文章前面的静态目录
+      # {{< version 0.2.9 >}} 是否保持使用正文前面的静态目录
       keepStatic = false
       # 是否使侧边目录自动折叠展开
       auto = true

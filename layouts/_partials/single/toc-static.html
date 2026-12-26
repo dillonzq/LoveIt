@@ -1,0 +1,7 @@
+{{- /* In front of the content, on narrow screens or with keepStatic */ -}}
+<details class="details toc" id="toc-static" data-pagefind-ignore data-kept="{{ if .KeepStatic }}true{{ end }}">
+    <summary class="toc-title">{{ T "contents" }}</summary>
+    <div class="toc-content" id="toc-content-static">
+        {{- .Content | safeHTML -}}
+    </div>
+</details>
