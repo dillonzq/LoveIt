@@ -70,6 +70,8 @@ This file starts at 0.4.0. Older releases are described on the
 
 - The table of contents of a post no longer runs past its end or loses its scroll
   position.
+- Menu entries with a `url` such as `/about/` open the right page in every
+  language of a site in a subdirectory.
 
 ## [0.4.5] - 2026-12-25
 

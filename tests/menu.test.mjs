@@ -22,13 +22,15 @@ const entries = [
 test('submenus: links, current entries, icons and the depth warning', t => {
   const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-menu-'));
   t.after(() => rmSync(site, { recursive: true, force: true }));
-  for (const file of ['docs/_index', 'docs/install', 'friends']) {
+  for (const file of ['docs/_index', 'docs/install', 'friends', 'friends.zh-cn']) {
     mkdirSync(path.dirname(path.join(site, 'content', file)), { recursive: true });
     writeFileSync(path.join(site, 'content', `${file}.md`), `---\ntitle: ${file}\n---\n`);
   }
   writeFileSync(path.join(site, 'hugo.json'), JSON.stringify({
     baseURL: 'https://example.org/blog/', theme: path.basename(root), themesDir: path.dirname(root),
     menus: { main: entries.map((entry, index) => ({ weight: index + 1, ...entry })) },
+    // Its URLs have the base path before the language.
+    languages: { en: { weight: 1 }, 'zh-cn': { weight: 2, menus: { main: ['/', '/friends/', 'friends/', '/zh-cn/friends/', 'https://example.com/a'].map((url, index) => ({ weight: index + 1, name: `n${index}`, url })) } } },
     params: { home: { profile: { enable: true, avatarURL: '/avatar.png' } } },
   }));
   const { status, stdout, stderr } = spawnSync(binary, ['--source', site, '--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
@@ -53,4 +55,9 @@ test('submenus: links, current entries, icons and the depth warning', t => {
   // Only the mobile menu starts with the entries around the page unfolded.
   assert.doesNotMatch(header(install, 'desktop'), /<details open/);
   assert.equal(header(install, 'mobile').match(/<details open/g).length, 1);
+
+  const chinese = header(read('zh-cn/friends'), 'desktop');
+  assert.deepEqual([...chinese.matchAll(/<a class="menu-item[^>]* href="([^"]*)"/g)].map(match => match[1]),
+    ['/blog/zh-cn/', '/blog/zh-cn/friends/', '/blog/zh-cn/friends/', '/blog/zh-cn/friends/', 'https://example.com/a']);
+  assert.deepEqual(active(chinese), ['n1', 'n2', 'n3']);
 });

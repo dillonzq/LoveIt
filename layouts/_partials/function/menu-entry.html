@@ -9,7 +9,13 @@
 {{- else -}}
     {{- /* A parent needs no page of its own: "#" is a common way to write that. */ -}}
     {{- if not $entry.HasChildren | or (not (in (slice "" "#") $entry.URL)) -}}
-        {{- $url = $entry.URL | relLangURL -}}
+        {{- /* Hugo adds the base path to a URL with a leading slash, and relLangURL would put the language before it. */ -}}
+        {{- $base := relURL "" | strings.TrimSuffix "/" -}}
+        {{- if hasPrefix $entry.URL (printf "%s/" $base) -}}
+            {{- $url = strings.TrimPrefix $base $entry.URL | relLangURL | printf "%s%s" $base -}}
+        {{- else -}}
+            {{- $url = $entry.URL | relLangURL -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
 {{- $active := $page.IsMenuCurrent "main" $entry | or ($page.HasMenuCurrent "main" $entry) | or (eq $page.RelPermalink $url) -}}
