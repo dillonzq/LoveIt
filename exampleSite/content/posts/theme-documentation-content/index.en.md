@@ -105,10 +105,13 @@ New here? Start with the installation.
 | `archive` (default) | titles and dates, grouped by year | blogs |
 | `summary` | featured images, summaries and tags, as on the home page | news, blogs |
 | `simple` | titles, each with the `description` of the page, if any | documentation, projects |
+| `cards` | a grid of cards, each with the featured image, title and `description` of the page | projects, portfolios |
 | `none` | only the content of `_index.md` | pages that you lay out yourself |
 
 `archive` sorts pages by date and puts those without a date at the end.
-`summary` and `simple` put pages with a nonzero `weight` in their front matter first, the lowest weight at the top, and then the others, the newest first.
+`summary`, `simple` and `cards` put pages with a nonzero `weight` in their front matter first, the lowest weight at the top, and then the others, the newest first.
+
+`cards` shows `featuredImage` and uses `featuredImagePreview` only without it, while `summary` prefers the preview. Images are cropped to the ratio of 1200 × 630 pixels.
 
 To change the default of all sections, set `params.section.listStyle` in the [site configuration](../theme-documentation-basics#site-configuration).
 

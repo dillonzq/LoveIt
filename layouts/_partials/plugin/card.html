@@ -1,0 +1,27 @@
+{{- /*
+    A card: an image, a title and a description, linked as a whole (assets/css/_partial/_card.css).
+
+    Options:
+    - Destination, Title: the link and its plain text.
+    - Description: plain text below the title.
+    - Image, Resources: the image above the title (Src and Resources of plugin/img.html).
+    - Alt: the alternative text of the image, which is decorative without it.
+    - Eager: the image is probably the largest one of the first screen.
+*/ -}}
+<article class="card">
+    {{- with .Image -}}
+        {{- /* The width of a card in the page column: three columns on wide screens, two on narrower ones, one on phones. */ -}}
+        {{- /* The breakpoints leave room for a scrollbar, which media queries count as part of the screen. */ -}}
+        {{- $sizes := "(max-width: 503px) 100vw, (max-width: 680px) 50vw, (max-width: 919px) 40vw, (max-width: 960px) 27vw, (max-width: 1297px) 28vw, (max-width: 1440px) 19vw, (max-width: 1688px) 21vw, 350px" -}}
+        {{- dict "Src" . "Resources" $.Resources "Alt" ($.Alt | default "") "Class" "card-image" "Sizes" $sizes "Eager" $.Eager | partial "plugin/img.html" -}}
+    {{- end -}}
+    <div class="card-body">
+        {{- /* Only the title is the link, so its name is short; the styles stretch it over the card. */ -}}
+        <p class="card-title">
+            {{- dict "Destination" .Destination "Content" (.Title | htmlEscape) | partial "plugin/a.html" -}}
+        </p>
+        {{- with .Description -}}
+            <p class="card-description">{{ . }}</p>
+        {{- end -}}
+    </div>
+</article>

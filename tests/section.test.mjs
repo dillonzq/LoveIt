@@ -51,13 +51,16 @@ function build(params, files) {
   };
 }
 
-const titles = main => [...main.matchAll(/<a href="[^"]*"(?: class="(?:archive|simple)-item-link")?>(Old|New|Undated|First|Guide)<\/a>/g)].map(match => match[1]);
+const titles = main => [...main.matchAll(/<a href="[^"]*"(?: class="(?:archive|simple)-item-link"| rel="")?>(Old|New|Undated|First|Guide)<\/a>/g)].map(match => match[1]);
 const heading = main => main.match(/<h1[^>]*>([^<]*)<\/h1>/)[1];
 
 test('a section shows its content and lists its pages in its list style', () => {
   const { read, output } = build({ section: { listStyle: 'simple' } }, {
     ...index('archive', 'Archive', 'archive'),
     ...index('summary', 'News', 'summary'),
+    ...index('cards', 'Projects', 'cards'),
+    'content/cards/first.md': '---\ntitle: First\ndate: 2022-01-01\nweight: 1\nfeaturedImagePreview: https://example.org/preview.png\n---\n',
+    'content/cards/new.md': '---\ntitle: What is <new>\ndate: 2024-03-01\ndescription: What is <new>\nfeaturedImage: https://example.org/new.png\nfeaturedImagePreview: https://example.org/preview.png\n---\n',
     ...index('none', 'Bare', 'none'),
     ...index('unknown', 'Unknown', 'grid'),
     ...index('empty', 'Empty', '[]'),
@@ -66,7 +69,7 @@ test('a section shows its content and lists its pages in its list style', () => 
     'content/docs/unrendered.md': unrendered,
   });
 
-  for (const section of ['archive', 'summary', 'none', 'unknown']) {
+  for (const section of ['archive', 'summary', 'cards', 'none', 'unknown']) {
     assert.match(read(section).main, new RegExp(`<div class="content" id="content"><p>About <strong>${section}</strong>.</p>`), section);
   }
 
@@ -93,6 +96,15 @@ test('a section shows its content and lists its pages in its list style', () => 
   assert.deepEqual(titles(simple), order);
   assert.deepEqual([...simple.matchAll(/<p [^>]*>([^<]*)<\/p>/g)].map(match => match[1]), ['What is &lt;new&gt;']);
   assert.doesNotMatch(simple, /id="content"/);
+
+  // The featured image, else the preview; the cards without one have only text.
+  const cards = read('cards').main;
+  assert.match(cards, /<div class="cards"><article class="card">/);
+  assert.deepEqual([...cards.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map(match => match.slice(1)), [
+    ['/cards/first/', 'First'], ['/cards/new/', 'What is &lt;new&gt;'], ['/cards/old/', 'Old'], ['/cards/guide/', 'Guide'], ['/cards/undated/', 'Undated'],
+  ]);
+  assert.deepEqual([...cards.matchAll(/<img[^>]*>/g)].map(([img]) => [/\w+\.png/.exec(img)[0], img.includes('alt=""'), img.includes('fetchpriority="high"')]), [['preview.png', true, true], ['new.png', true, false], ['old.png', true, false]]);
+  assert.match(cards, /<p class="card-description">What is &lt;new&gt;<\/p>/);
 
   const none = read('none');
   assert.deepEqual(titles(none.main), []);
@@ -122,13 +134,14 @@ test('every list style but "none" is paginated', () => {
     ...index('archive', 'Archive', 'archive'),
     ...index('summary', 'News', 'summary'),
     ...index('simple', 'Docs', 'simple'),
+    ...index('cards', 'Projects', 'cards'),
     ...index('none', 'Bare', 'none'),
   });
   assert.deepEqual(titles(read('archive/p/2').main), ['First', 'Guide']);
   // Only pages without a date: nothing to divide them from.
   assert.deepEqual(titles(read('archive/p/3').main), ['Undated']);
   assert.doesNotMatch(read('archive/p/3').main, /group-/);
-  for (const section of ['summary', 'simple']) {
+  for (const section of ['summary', 'simple', 'cards']) {
     assert.deepEqual(titles(read(`${section}/p/2`).main), ['Old', 'Guide'], section);
     assert.deepEqual(titles(read(`${section}/p/3`).main), ['Undated'], section);
   }

@@ -198,8 +198,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   # Section page config
   # Section 页面配置
   [params.section]
-    # how a section page lists its pages: "archive" (by year), "summary" (as on the home page), "simple" (titles and descriptions) or "none"
-    # section 页面列出页面的样式: "archive" (按年份归档), "summary" (与主页相同的摘要), "simple" (标题和描述) 或 "none" (不列出)
+    # how a section page lists its pages: "archive" (by year), "summary" (as on the home page), "simple" (titles and descriptions), "cards" (a grid with featured images) or "none"
+    # section 页面列出页面的样式: "archive" (按年份归档), "summary" (与主页相同的摘要), "simple" (标题和描述), "cards" (带特色图片的卡片网格) 或 "none" (不列出)
     listStyle = "archive"
     # number of pages listed on each section page
     # section 页面每页列出的页面数量

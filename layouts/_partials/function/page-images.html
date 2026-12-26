@@ -11,17 +11,7 @@
     {{- $sources = $sources | append (dict "images" .images) -}}
 {{- end -}}
 {{- $sources = $sources | append (dict "images" .Params.images) -}}
-{{- $featured := "" -}}
-{{- with .Resources.GetMatch "featured-image" -}}
-    {{- $featured = "featured-image" -}}
-{{- else with .Params.featuredImage -}}
-    {{- $featured = . -}}
-{{- else with .Resources.GetMatch "featured-image-preview" -}}
-    {{- $featured = "featured-image-preview" -}}
-{{- else with .Params.featuredImagePreview -}}
-    {{- $featured = . -}}
-{{- end -}}
-{{- $sources = $sources | append (dict "images" $featured) -}}
+{{- $sources = $sources | append (dict "images" (partial "function/page-featured-image.html" .)) -}}
 {{- $bundled := "" -}}
 {{- $resources := .Resources.ByType "image" -}}
 {{- with $resources.GetMatch "*feature*" | default ($resources.GetMatch "{*cover*,*thumbnail*}") -}}
