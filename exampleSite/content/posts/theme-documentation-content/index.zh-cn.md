@@ -88,6 +88,7 @@ Markdown 图片, `image` shortcode, 文章特色图片和首页头像都会这�
 
 `content` 下的每个顶层目录 (例如 `content/docs`) 都是一个栏目, 有自己的页面 `/docs/`, 除非其中有 `index.md`. 更深层的目录需要有 `_index.md` 才是栏目.
 栏目页会先显示 `_index.md` 的正文 (如果有), 再列出栏目中的页面. 列表有多页时, 只有第一页显示正文.
+[搜索](../theme-documentation-basics#5-搜索) 也能找到这些正文, 除非 `hiddenFromSearch` 为 `true`.
 在 `_index.md` 的前置参数中用 `listStyle` 选择列表样式:
 
 ```yaml
