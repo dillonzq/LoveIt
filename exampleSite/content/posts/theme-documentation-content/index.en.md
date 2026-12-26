@@ -47,6 +47,7 @@ There are three ways to reference local resources such as **images** and **music
    The filepath of the resource to reference in the page is relative to the assets directory.
 3. Store resources in the **static** directory, which is `/static` by default.
    The filepath of the resource to reference in the page is relative to the static directory.
+   {{< version 0.5.0 changed >}} With a leading slash, such as `/images/cover.jpg`, it also works on a site in a subdirectory.
 
 The **priority** of references is also in the above order.
 

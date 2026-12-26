@@ -86,6 +86,8 @@ This file starts at 0.4.0. Older releases are described on the
   language of a site in a subdirectory.
 - Links such as `/docs/`, in Markdown or the `link` shortcode, open the page on a
   site in a subdirectory too, and in the language of the page they are on.
+- Paths of files under `static/`, such as `/images/cover.jpg`, work on a site in a
+  subdirectory: in images, links, the `music` shortcode, share images and structured data.
 - Links to local resources keep their query and fragment.
 - Links to a `## Content` heading open at the heading instead of the top of the content.
 

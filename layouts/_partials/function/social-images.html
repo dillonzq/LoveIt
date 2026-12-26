@@ -7,13 +7,17 @@
 {{- $images := slice -}}
 {{- range partial "function/page-images.html" . -}}
     {{- $image := dict -}}
-    {{- with dict "Path" . "Resources" $.Resources | partial "function/resource.html" -}}
-        {{- if and (eq .ResourceType "image") (in (slice "jpeg" "png" "gif" "webp") .MediaType.SubType) -}}
-            {{- $image = dict "url" .Permalink "width" .Width "height" .Height -}}
+    {{- $resource := dict "Path" . "Resources" $.Resources | partial "function/resource.html" -}}
+    {{- if and $resource $resource.ResourceType -}}
+        {{- with $resource -}}
+            {{- if and (eq .ResourceType "image") (in (slice "jpeg" "png" "gif" "webp") .MediaType.SubType) -}}
+                {{- $image = dict "url" .Permalink "width" .Width "height" .Height -}}
+            {{- end -}}
         {{- end -}}
-    {{- else -}}
-        {{- if not (strings.HasSuffix (lower (urls.Parse .).Path) ".svg") -}}
-            {{- $image = dict "url" (absURL .) -}}
+    {{- else if not (strings.HasSuffix (lower (urls.Parse .).Path) ".svg") -}}
+        {{- $image = dict "url" (absURL .) -}}
+        {{- with $resource -}}
+            {{- $image = dict "url" .Permalink -}}
         {{- end -}}
     {{- end -}}
     {{- with $image -}}
