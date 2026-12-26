@@ -29,8 +29,9 @@ for (const engine of ['fuse', 'pagefind']) {
 
   test(`${engine}: a result opens the page at its section`, async ({ page }) => {
     const input = await openSearch(page, engine);
-    await input.fill('Beta');
+    await input.fill('Beta ');
     await expect(page.locator('.suggestion-heading').first()).toHaveText('Final section');
+    await expect(page.locator('.suggestion-context em').first()).toHaveText('Beta');
     await input.press('Enter');
     await expect(page).toHaveURL(new RegExp(`/${engine}/blog/guide/#final-section$`));
     await expect(page.locator('#final-section')).toBeInViewport();

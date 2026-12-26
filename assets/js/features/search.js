@@ -138,7 +138,7 @@ export default function initSearch(theme) {
             if (id !== requestId || $input.value !== query) return;
             $loading.hidden = true;
             $clear.hidden = false;
-            render(query, results);
+            render(query.trim(), results);
             // Enter pressed while this query was pending opens its first result.
             if (queuedEnter) go(options()[0], false);
             queuedEnter = false;

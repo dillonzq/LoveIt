@@ -114,6 +114,8 @@ test('results open at the section that matches, or at the top of a page whose ti
     assert.deepEqual((await search('code', [...sections, record('Code', 'Code', 'Text.')])).map(([uri]) => uri).sort(), ['/Code/', '/Code/#code']);
     // A tag says nothing about the section; a typo in the text still finds it.
     assert.deepEqual((await search('docker', [record('page', 'Setup', 'Text.', { tags: ['docker'] })])).map(([uri]) => uri), ['/page/']);
+    assert.deepEqual(await search('HTTP', [record('page', 'Setup', `http ${'x '.repeat(40)}HTTP.`)], { snippetLength: 10, fuseOpts: { ignoreLocation: true, isCaseSensitive: true } }),
+        [['/page/#setup', 'Setup', '…x HTTP.']]);
     assert.deepEqual((await search('transpnder', [record('page', 'Setup', 'The transponder answers.')])).map(([uri]) => uri), ['/page/#setup']);
 });
 
@@ -139,20 +141,20 @@ test('Algolia opens a section on a full match and works with an index without he
     assert.deepEqual((await client.search('instaled')).map(item => item.uri), ['/full/#setup', '/partial/', '/old/']);
 });
 
-test('Pagefind sections are ordered by score, also without plain_excerpt', async () => {
-    const section = (title, id, score, extra) => ({ title, ...id && { anchor: { id } }, weighted_locations: [{ balanced_score: score }], ...extra });
-    const client = new SearchClient({ type: 'pagefind' }, { importer: async () => ({ options() {}, init() {}, search: async () => ({ results: [{ data: async () => ({
+test('Pagefind sections are ordered by score and show the text around the match', async () => {
+    const section = (title, id, score, excerpt) => ({ title, ...id && { anchor: { id } }, weighted_locations: [{ balanced_score: score }], excerpt });
+    const client = new SearchClient({ type: 'pagefind', snippetLength: 20 }, { importer: async () => ({ options() {}, init() {}, search: async () => ({ results: [{ data: async () => ({
         url: '/page/', meta: { title: 'Page' }, content: 'Page. Text.', sub_results: [
-            section('Page', undefined, 1, { plain_excerpt: 'Page. Intro needle.' }),
-            section('Low', 'low', 2, { plain_excerpt: 'Low. A needle.' }),
-            section('High', 'high', 9, { excerpt: 'High. &lt;b&gt; &amp;lt; <mark>needle.</mark>' }),
+            section('Page', undefined, 1, 'Page. Intro.'),
+            section('Config', 'low', 2, `Configuration ${'x '.repeat(20)}<mark>configure.</mark>`),
+            section('Use <img>', 'high', 9, 'Use &lt;img&gt;. &lt;b&gt; <mark>configuring.</mark>'),
         ],
-    }) }, { data: async () => ({ url: '/other/', meta: { title: 'Other' }, content: 'A needle.', sub_results: [] }) }] }) }) });
-    assert.deepEqual((await client.search('needle')).map(item => [item.uri, item.heading, item.context]), [
-        ['/page/#high', 'High', '<b> &lt; needle.'],
-        ['/page/#low', 'Low', 'A needle.'],
-        ['/page/', '', 'Intro needle.'],
-        ['/other/', '', 'A needle.'],
+    }) }, { data: async () => ({ url: '/other/', meta: { title: 'Other' }, content: 'Text.', sub_results: [section('Only', 'only', 1, '<mark>Only.</mark>')] }) }] }) }) });
+    assert.deepEqual((await client.search('configuring')).map(item => [item.uri, item.heading, item.context]), [
+        ['/page/#high', 'Use <img>', '<b> configuring.'],
+        ['/page/#low', 'Config', '…x x configure.'],
+        ['/page/', '', 'Intro.'],
+        ['/other/#only', 'Only', ''],
     ]);
 });
 
