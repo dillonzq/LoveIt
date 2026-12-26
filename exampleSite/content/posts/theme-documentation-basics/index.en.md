@@ -1863,6 +1863,9 @@ You could upload the `index.json` files by browsers but a CLI tool may be better
 The official [Algolia CLI](https://github.com/algolia/algolia-cli) is a good choice.
 To be compatible with Hugo multilingual mode,
 you need to upload different `index.json` for each language to the different index of algolia, such as `zh-cn/index.json` or `fr/index.json`...
+
+Each section of a page is a record of its own, so a long page can crowd other pages out of the results.
+To prevent this, set `attributeForDistinct` to `"uri"` and [`distinct`](https://www.algolia.com/doc/api-reference/api-parameters/distinct) to `3` in the settings of your Algolia index.
 {{< /admonition >}}
 
 {{< admonition tip "Tips about Pagefind" >}}

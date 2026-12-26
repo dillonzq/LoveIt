@@ -1855,6 +1855,9 @@ defaultContentLanguage = "zh-cn"
 你需要上传 `index.json` 到 algolia 来激活搜索功能. 你可以使用浏览器来上传 `index.json` 文件但是一个自动化的脚本可能效果更好.
 官方提供的 [Algolia CLI](https://github.com/algolia/algolia-cli) 是一个不错的选择.
 为了兼容 Hugo 的多语言模式, 你需要上传不同语言的 `index.json` 文件到对应的 algolia index, 例如 `zh-cn/index.json` 或 `fr/index.json`...
+
+页面的每个小节都是一条单独的记录, 因此较长的页面可能会把其他页面挤出搜索结果.
+要避免这种情况, 请在 Algolia 索引的设置中将 `attributeForDistinct` 设为 `"uri"`, 并将 [`distinct`](https://www.algolia.com/doc/api-reference/api-parameters/distinct) 设为 `3`.
 {{< /admonition >}}
 
 {{< admonition tip "关于 Pagefind 的使用技巧" >}}

@@ -24,7 +24,7 @@ function withoutHeading(text, heading) {
     return rest ? rest[1] : text;
 }
 
-// The text of a Pagefind excerpt, where only angle brackets are escaped, and the positions of its matches.
+// The text of an excerpt of the engine, where Pagefind escapes only angle brackets, and the positions of its matches.
 function parseExcerpt(excerpt = '') {
     let content = '';
     const starts = [];
@@ -165,12 +165,17 @@ export class SearchClient {
         } else {
             const { results: [{ hits }] } = await engine.search({ requests: [{
                 indexName: this.config.algoliaIndex, query, offset: 0, length: max * 8,
-                attributesToHighlight: [], attributesToSnippet: ['heading:1', 'content:1'],
+                attributesToHighlight: [], attributesToSnippet: ['heading:1', 'content:10'],
+                highlightPreTag: '<mark>', highlightPostTag: '</mark>', snippetEllipsisText: '',
             }] });
-            // "full" also covers typos and other word forms.
-            rows = hits.map(item => toRow(item, this.opensSection(
-                item, query, ['heading', 'content'].some(key => item._snippetResult?.[key]?.matchLevel === 'full'),
-            )));
+            rows = hits.map(item => {
+                const { heading, content } = item._snippetResult || {};
+                const excerpt = parseExcerpt(content?.value);
+                const start = String(item.content || '').indexOf(excerpt.content);
+                // "full" also covers typos and other word forms.
+                const section = this.opensSection(item, query, heading?.matchLevel === 'full' || content?.matchLevel === 'full');
+                return toRow(item, section, start < 0 ? [] : excerpt.starts.map(position => start + position));
+            });
         }
         return selectRows(rows, max).map(({ page, anchor, heading, item, text, position }) => {
             // The query as typed, or else where the engine found something like it.

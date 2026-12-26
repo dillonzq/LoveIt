@@ -141,6 +141,19 @@ test('Algolia opens a section on a full match and works with an index without he
     assert.deepEqual((await client.search('instaled')).map(item => item.uri), ['/full/#setup', '/partial/', '/old/']);
 });
 
+test('Algolia results show the text around the match that its snippet marks', async () => {
+    const context = async value => {
+        const client = new SearchClient({ type: 'algolia', snippetLength: 20 }, { globals: { 'algoliasearch/lite': { liteClient: () => ({ search: async () => ({
+            results: [{ hits: [{ uri: '/page/', title: 'Page', anchor: 'setup', heading: 'Setup', content: `Setup ${'x '.repeat(20)}install a theme.`, _snippetResult: { content: { matchLevel: 'full', value } } }] }],
+        }) }) } } });
+        return (await client.search('theme setup installing'))[0].context;
+    };
+    assert.equal(await context('x x <mark>install</mark> a <mark>theme</mark>.'), '…x x install a theme.');
+    // Matches in the heading, or a snippet that is not in the text, leave the start of the section.
+    assert.equal(await context('<mark>Setup</mark> x x'), 'x x x x x x x x x x ');
+    assert.equal(await context('<mark>gone</mark>'), 'x x x x x x x x x x ');
+});
+
 test('Pagefind sections are ordered by score and show the text around the match', async () => {
     const section = (title, id, score, excerpt) => ({ title, ...id && { anchor: { id } }, weighted_locations: [{ balanced_score: score }], excerpt });
     const client = new SearchClient({ type: 'pagefind', snippetLength: 20 }, { importer: async () => ({ options() {}, init() {}, search: async () => ({ results: [{ data: async () => ({
