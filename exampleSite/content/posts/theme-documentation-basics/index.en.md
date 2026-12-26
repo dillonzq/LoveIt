@@ -507,6 +507,8 @@ enableEmoji = true
     # Home page posts
     [params.home.posts]
       enable = true
+      # {{< version 0.5.0 >}} sections listed on the home page and in its RSS feed
+      sections = ["posts"]
       # number of posts listed on each home page
       paginate = 6
 

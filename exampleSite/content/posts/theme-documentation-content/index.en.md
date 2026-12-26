@@ -112,6 +112,8 @@ New here? Start with the installation.
 
 To change the default of all sections, set `params.section.listStyle` in the [site configuration](../theme-documentation-basics#site-configuration).
 
+To list other sections than `posts` on the home page and in its RSS feed, name their directories in `params.home.posts.sections`, such as `["posts", "news"]`. `posts` includes the pages of other sections with `type: posts`. Pages with a `weight` come first here too.
+
 ## 2 Front Matter {#front-matter}
 
 **Hugo** allows you to add front matter in `yaml`, `toml` or `json` to your content files.

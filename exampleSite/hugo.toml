@@ -342,6 +342,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # 首页文章列表
     [params.home.posts]
       enable = true
+      # sections listed on the home page and in its RSS feed
+      # 首页和首页 RSS 列出的栏目
+      sections = ["posts"]
       # number of posts listed on each home page
       # 首页每页显示文章数量
       paginate = 6

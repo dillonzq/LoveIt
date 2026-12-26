@@ -109,6 +109,8 @@ listStyle: "simple"
 
 如果要修改所有栏目的默认样式, 请在[网站配置](../theme-documentation-basics#site-configuration)中设置 `params.section.listStyle`.
 
+如果要在首页和首页 RSS 中列出 `posts` 以外的栏目, 请在 `params.home.posts.sections` 中写上它们的目录名, 例如 `["posts", "news"]`. `posts` 包括其他栏目中 `type: posts` 的页面. 设置了 `weight` 的页面在这里同样排在前面.
+
 ## 2 前置参数 {#front-matter}
 
 **Hugo** 允许你在内容文件开头添加 `yaml`, `toml` 或者 `json` 格式的前置参数.

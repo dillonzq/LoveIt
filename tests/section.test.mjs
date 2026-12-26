@@ -104,6 +104,19 @@ test('a section shows its content and lists its pages in its list style', () => 
   for (const section of ['unknown', 'empty']) assert.match(read(section).main, /<h2 class="group-title">2024/, section);
 });
 
+test('the home page lists the sections of params.home.posts.sections', () => {
+  const { read, output } = build({ home: { posts: { sections: ['news', 'typo'] } } }, {
+    'content/posts/old.md': '---\ntitle: Old\n---\n',
+    'content/news/new.md': '---\ntitle: New\n---\n',
+    'content/news/unrendered.md': unrendered,
+  });
+  const { main } = read('');
+  assert.deepEqual(titles(main), ['New']);
+  assert.doesNotMatch(main, /Unrendered/);
+  assert.match(output, /section "typo"/);
+  assert.doesNotMatch(output, /section "news"/);
+});
+
 test('every list style but "none" is paginated', () => {
   const { read } = build({ section: { paginate: 2 } }, {
     ...index('archive', 'Archive', 'archive'),
