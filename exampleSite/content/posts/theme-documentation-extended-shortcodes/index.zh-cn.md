@@ -560,7 +560,7 @@ sudo snap install hugo
 
 * **title** *[可选]*
 
-    卡片的标题, 纯文本. 只有 **href** 指向站内页面时才可以省略, 这时显示该页面的标题, 没有设置 **description** 时还会显示它的 `description`.
+    卡片的标题, 纯文本. 只有 **href** 指向站内页面且不是完整的 URL 时才可以省略, 这时显示该页面的标题, 没有设置 **description** 时还会显示它的 `description`.
 
 * **href** *[可选]*
 

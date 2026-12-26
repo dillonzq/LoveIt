@@ -57,6 +57,7 @@
     > i {
       flex: none;
       height: 1lh;
+      line-height: inherit;
       color: var(--single-link-color);
     }
 

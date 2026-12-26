@@ -12,9 +12,8 @@
     {{- end -}}
 {{- end -}}
 {{- $text = $text | replaceRE $special `\$1` -}}
-{{- with .Get "href" -}}
-    {{- $url := dict "Path" . "Page" $.Page | partial "function/link-url.html" -}}
-    {{- $text = dict "Path" $url "Page" $.Page | partial "function/markdown-url.html" | printf "[%s](%s)" $text -}}
+{{- with dict "Path" (.Get "href") "Page" .Page | partial "function/link-url.html" -}}
+    {{- $text = dict "Path" . "Page" $.Page | partial "function/markdown-url.html" | printf "[%s](%s)" $text -}}
 {{- end -}}
 {{- with $description -}}
     {{- $text = . | replaceRE `\s+` " " | printf "%s: %s" $text -}}

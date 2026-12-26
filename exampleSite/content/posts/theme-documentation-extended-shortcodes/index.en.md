@@ -560,7 +560,7 @@ The `card` shortcode has the following named parameters:
 
 * **title** *[optional]*
 
-    Title of the card, in plain text. Only optional if **href** leads to a page of your site: the card then shows the title of the page and, without **description**, its `description`.
+    Title of the card, in plain text. Only optional if **href** leads to a page of your site and is no full URL: the card then shows the title of the page and, without **description**, its `description`.
 
 * **href** *[optional]*
 
