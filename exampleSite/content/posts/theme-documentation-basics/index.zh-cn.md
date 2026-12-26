@@ -1413,14 +1413,48 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 
 要在页面中加入自己的 HTML, 不需要复制主题的模板. 在 **你的项目根目录** 的 `layouts/_partials/custom/` 中创建下面的任意文件即可:
 
-| 文件 | 内容出现的位置 | 页面 |
-|:---- |:-------------- |:---- |
-| `head-end.html` | `<head>` 的末尾 | 除重定向页外的所有页面 |
-| `content-begin.html` | 目录之后, 紧挨正文之前 | 文章和其他单页 |
-| `content-end.html` | 紧接正文之后, 在文章的许可协议和标签之前 | 文章和其他单页 |
-| `footer-begin.html` | 页脚的开头, 在 `params.footer.custom` 之前 | 显示页脚的页面 |
+| 文件 | 内容出现的位置 | 生效页面 | 适用场景 |
+|:---- |:-------------- |:-------- |:-------- |
+| `head-end.html` | `<head>` 的末尾 | 除重定向页外的所有页面 | 主题没有内置的统计或聊天脚本, 额外的 `<meta>` 标签 |
+| `content-begin.html` | 目录之后, 紧挨正文之前 | 文章和其他单页 | 过期提醒, 公告, 系列文章说明 |
+| `content-end.html` | 紧接正文之后, 在文章的许可协议和标签之前 | 文章和其他单页 | 赞赏按钮, 公众号二维码, 相关文章 |
+| `footer-begin.html` | 页脚的开头, 在 `params.footer.custom` 之前 | 显示页脚的页面 | 友情链接, 徽章, 随页面变化的内容. 只有一行固定内容时, 用 `params.footer.custom` 即可 |
 
-它们是 [Hugo 模板](https://gohugo.io/templates/introduction/), 其中的 `.` 是当前页面. 例如, 这个 `content-begin.html` 会在发布超过一年的文章中显示提醒:
+下图中的蓝色部分是它们在文章页中的位置:
+
+{{< style `
+display: grid;
+gap: 0.75rem;
+max-width: 30rem;
+margin: 1rem 0;
+color: var(--global-font-secondary-color);
+font-size: 0.875rem;
+div { display: grid; gap: 0.5rem; padding: 0.75rem; background-color: var(--code-background-color); border-radius: 0.5rem; }
+div div, p, span { margin: 0; padding: 0.375rem 0.75rem; background-color: var(--global-background-color); border-radius: 0.375rem; }
+div div { padding-bottom: 0.75rem; }
+div div span { padding: 0; }
+p::after { content: ""; display: block; height: 3.5rem; margin: 0.5rem 0; background: repeating-linear-gradient(var(--table-thead-color) 0 0.5rem, transparent 0.5rem 1rem); }
+b { padding: 0.375rem 0.75rem; color: var(--single-link-color); font-family: var(--code-font-family); background-color: var(--admonition-note-background-color); border: 1px dashed; border-radius: 0.375rem; }
+` >}}
+<div>&lt;head&gt;
+  <span>标题, meta 标签</span>
+  <b>head-end.html</b>
+</div>
+<div>&lt;body&gt;
+  <span>页面头部</span>
+  <span>文章标题, 目录</span>
+  <b>content-begin.html</b>
+  <p>正文</p>
+  <b>content-end.html</b>
+  <span>许可协议, 标签, 评论</span>
+  <div>页脚
+    <b>footer-begin.html</b>
+    <span>params.footer.custom, 版权</span>
+  </div>
+</div>
+{{< /style >}}
+
+这些文件是 [Hugo 模板](https://gohugo.io/templates/introduction/), 其中的 `.` 是当前页面. 例如, 这个 `content-begin.html` 会在发布超过一年的文章中显示提醒:
 
 ```go-html-template
 {{ if and (eq .Type "posts") .PublishDate (lt .PublishDate (now.AddDate -1 0 0)) }}
