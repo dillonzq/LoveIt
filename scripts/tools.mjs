@@ -29,10 +29,16 @@ export function takeOption(args, ...names) {
   return arg.includes('=') ? args.splice(index, 1)[0].split(/=(.*)/s)[1] : args.splice(index, 2)[1];
 }
 
-async function download(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
-  if (!response.ok) throw new Error(`Download failed: ${url} (${response.status})`);
-  return Buffer.from(await response.arrayBuffer());
+async function download(url, retries = 2) {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+    if (!response.ok) throw new Error(`Download failed: ${url} (${response.status})`);
+    return Buffer.from(await response.arrayBuffer());
+  } catch (error) {
+    if (!retries) throw error;
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return download(url, retries - 1);
+  }
 }
 
 async function getHvm() {
@@ -129,7 +135,6 @@ async function withToolLock(fn) {
 }
 
 export async function getHugo() {
-  const hvm = await getHvm();
   const requested = process.env.LOVEIT_HUGO_VERSION;
   const reference = requested === 'minimum'
     ? readFileSync(path.join(root, 'hugo.toml'), 'utf8').match(/\bmin\s*=\s*"([\d.]+)"/)[1]
@@ -141,7 +146,8 @@ export async function getHugo() {
   }
   // An override gets its own directory: the checked-in .hvm is never rewritten by CI.
   const cwd = requested && requested !== 'locked' ? path.join(toolDir, 'versions', spec.replaceAll('/', '-')) : root;
-  return withToolLock(() => resolveHugo(hvm, spec, cwd));
+  // Test files run in parallel: only one of them downloads hvm and Hugo.
+  return withToolLock(async () => resolveHugo(await getHvm(), spec, cwd));
 }
 
 function resolveHugo(hvm, spec, cwd) {
