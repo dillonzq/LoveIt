@@ -209,7 +209,9 @@ export default function initSearch(theme) {
         const width = $wrapper.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
         // A short title still takes a tenth of the header.
         const title = Math.max($headerDesktop.querySelector('.header-title a').getBoundingClientRect().width, width / 10);
-        const menu = $headerDesktop.querySelector('.menu-inner').offsetWidth - $anchorDesktop.offsetWidth;
+        // The slot of the bar counts without its margins too, which differ once it is open.
+        const { marginLeft, marginRight } = getComputedStyle($anchorDesktop);
+        const menu = $headerDesktop.querySelector('.menu-inner').offsetWidth - $anchorDesktop.offsetWidth - parseFloat(marginLeft) - parseFloat(marginRight);
         return title + menu + 26 * parseFloat(fontSize) > width;
     };
     const setHeaderOpen = isOpen => {
