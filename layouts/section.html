@@ -10,7 +10,7 @@
     {{- $style := partial "function/list-style.html" . -}}
     <div class="page archive">
         {{- /* Title */ -}}
-        <h1 class="single-title title-pulse">
+        <h1 class="single-title title-pulse" data-pagefind-meta="title[data-title]" data-title="{{ partial "function/section-name.html" . }}">
             {{- partial "function/section-title.html" . -}}
         </h1>
 
@@ -20,7 +20,7 @@
         {{- $first := or (not $pager) (eq $pager.PageNumber 1) -}}
         {{- .Scratch.Set "loveit.contentHidden" (not $first) -}}
         {{- if and $first .Content -}}
-            <div class="single">
+            <div class="single"{{ if partial "function/searchable.html" . }} data-pagefind-body{{ end }}>
                 <div class="content">
                     {{- dict "Content" .Content "Params" (.Scratch.Get "params") | partial "function/content-cached.html" | safeHTML -}}
                 </div>

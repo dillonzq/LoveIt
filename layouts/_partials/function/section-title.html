@@ -1,5 +1,5 @@
-{{- /* The heading of a section page. A page without a content file gets a title Hugo generates: translate the name instead. */ -}}
-{{- $title := and .File .Title | default (T .Section) | default .Section -}}
+{{- /* The heading of a section page. */ -}}
+{{- $title := partial "function/section-name.html" . -}}
 {{- if ne (partial "function/list-style.html" .) "none" -}}
     {{- $title = dict "Some" $title | T "allSome" -}}
 {{- end -}}

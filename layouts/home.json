@@ -4,19 +4,32 @@
     []
 {{- else -}}
     {{- $index := slice -}}
-    {{- $pages := .Site.RegularPages -}}
+    {{- /* The sections come after the pages. Those without content are left out below. */ -}}
+    {{- $pages := .Site.RegularPages | append (where .Site.Pages "Kind" "section") -}}
+    {{- /* A page that is not rendered (build.render: never) has no URL. */ -}}
+    {{- $pages = where $pages "RelPermalink" "ne" "" -}}
     {{- if .Site.Params.page.hiddenFromSearch -}}
         {{- $pages = where $pages "Params.hiddenfromsearch" false -}}
     {{- else -}}
         {{- $pages = where $pages "Params.hiddenfromsearch" "!=" true -}}
     {{- end -}}
     {{- range $pages -}}
+        {{- if and .IsSection (not .Content) -}}
+            {{- continue -}}
+        {{- end -}}
+        {{- $title := .Title -}}
+        {{- if .IsSection -}}
+            {{- $title = partial "function/section-name.html" . -}}
+        {{- end -}}
         {{- $uri := .RelPermalink -}}
         {{- if $search.absoluteURL -}}
             {{- $uri = .Permalink -}}
         {{- end -}}
-        {{- $meta := dict "uri" $uri "title" .Title "tags" .Params.tags "categories" .Params.categories -}}
-        {{- $meta = $.Site.Params.dateFormat | default "2006-01-02" | .PublishDate.Format | dict "date" | merge $meta -}}
+        {{- $meta := dict "uri" $uri "title" $title "tags" .Params.tags "categories" .Params.categories -}}
+        {{- /* A section without a date has that of its newest page in Hugo, so sections show none. */ -}}
+        {{- if and .IsPage (not .PublishDate.IsZero) -}}
+            {{- $meta = $.Site.Params.dateFormat | default "2006-01-02" | .PublishDate.Format | dict "date" | merge $meta -}}
+        {{- end -}}
         {{- with .Description -}}
             {{- $index = $index | append (dict "content" . "objectID" $uri | merge $meta) -}}
         {{- end -}}

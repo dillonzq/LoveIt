@@ -1,0 +1,2 @@
+{{- /* The name of a section. One without a content file gets a title Hugo generates: translate the name instead. */ -}}
+{{- return (and .File .Title | default (T .Section) | default .Section) -}}

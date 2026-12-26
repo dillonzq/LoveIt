@@ -91,6 +91,7 @@ Other images use the browser's native lazy loading (`loading="lazy"`).
 
 Each top-level directory in `content`, such as `content/docs`, is a section with its own page, `/docs/`, unless it has an `index.md` file. A directory inside it is a section when it has an `_index.md` file.
 The section page shows the content of its `_index.md` file, if any, and then lists the pages of the section. When the list has several pages, only the first one shows the content.
+The [search](../theme-documentation-basics#5-search) finds this content too, unless `hiddenFromSearch` is `true`.
 `listStyle` in the front matter of `_index.md` chooses how:
 
 ```yaml
