@@ -6,7 +6,7 @@
 {{- if not $text -}}
     {{- with .Get "href" -}}
         {{- with dict "Path" . "Page" $.Page | partial "function/link-page.html" -}}
-            {{- $text = .Title -}}
+            {{- $text = .Title | strings.TrimSpace -}}
             {{- $description = $description | default (.Description | replaceRE $special `\$1`) -}}
         {{- end -}}
     {{- end -}}
@@ -14,9 +14,12 @@
 {{- $text = $text | replaceRE $special `\$1` -}}
 {{- with dict "Path" (.Get "href") "Page" .Page | partial "function/link-url.html" -}}
     {{- $text = dict "Path" . "Page" $.Page | partial "function/markdown-url.html" | printf "[%s](%s)" $text -}}
+{{- else -}}
+    {{- /* Neither a heading, a quote nor a list */ -}}
+    {{- $text = $text | replaceRE `^(\d*)([#>+.)-])` `$1\$2` -}}
 {{- end -}}
 {{- with $description -}}
-    {{- $text = . | replaceRE `\s+` " " | printf "%s: %s" $text -}}
+    {{- $text = . | replaceRE `\s*\n\s*` " " | printf "%s: %s" $text -}}
 {{- end -}}
 {{- $parent := "" -}}
 {{- with .Parent -}}

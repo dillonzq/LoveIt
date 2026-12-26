@@ -6,7 +6,7 @@
 {{- if not $title -}}
     {{- with .Get "href" -}}
         {{- with dict "Path" . "Page" $.Page | partial "function/link-page.html" -}}
-            {{- $title = .Title | emojify -}}
+            {{- $title = .Title | emojify | strings.TrimSpace -}}
             {{- $description = $description | default .Description -}}
         {{- end -}}
     {{- end -}}
