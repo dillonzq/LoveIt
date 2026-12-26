@@ -1078,7 +1078,7 @@ enableEmoji = true
 
 在文章的前置参数中设置 `editURL` 可以使用其他链接, 设为 `false` 则不显示.
 源文件在网站目录之外的文章 (例如来自 Hugo Module 的文章) 不显示含 `{path}` 的链接, 可以在其前置参数中写完整链接.
-[内容适配器](https://gohugo.io/content-management/content-adapters/) 生成的文章链接到它的 `_content.gotmpl` 文件, 除非适配器在文章的 `params` 中设置了 `editURL`.
+对于 [内容适配器](https://gohugo.io/content-management/content-adapters/) 生成的文章, `{path}` 是适配器的 `_content.gotmpl` 文件的路径. 适配器可以在文章的 `params` 中设置 `editURL`.
 
 #### 评论系统 {#comment-systems}
 

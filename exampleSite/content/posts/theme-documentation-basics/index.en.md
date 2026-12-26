@@ -1080,7 +1080,7 @@ Most hosts ask readers to sign in before they can edit.
 
 Set `editURL` in the front matter of a post to use another link, or to `false` to show none.
 Posts whose file is outside the site, such as those of a Hugo Module, show no link with `{path}`: set a full URL in their front matter instead.
-The posts of a [content adapter](https://gohugo.io/content-management/content-adapters/) link to its `_content.gotmpl` file, unless it sets `editURL` in their `params`.
+For the posts of a [content adapter](https://gohugo.io/content-management/content-adapters/), `{path}` is the path of its `_content.gotmpl` file. The adapter can set `editURL` in their `params`.
 
 #### Comment systems {#comment-systems}
 
