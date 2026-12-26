@@ -1,5 +1,5 @@
 {{- /* The tab shortcodes in .Inner add themselves to the Store */ -}}
-{{- with .Inner -}}{{- end -}}
+{{- dict "Shortcode" . "Outside" .Inner | partial "function/check-tabs.html" -}}
 {{- $tabs := .Store.Get "tabs" -}}
 {{- $titles := slice -}}
 {{- $open := slice -}}
@@ -10,9 +10,7 @@
     {{- end -}}
 {{- end -}}
 
-{{- if not $tabs -}}
-    {{- warnf "The tabs shortcode has no tab: %s\ntabs shortcode 中没有 tab: %[1]s\n" .Position -}}
-{{- else -}}
+{{- if $tabs -}}
     {{- if ne (len $titles) (uniq $titles | len) -}}
         {{- warnf "Tabs of the same tabs shortcode need different titles: %s\n同一个 tabs shortcode 中的选项卡需要不同的标题: %[1]s\n" .Position -}}
     {{- end -}}

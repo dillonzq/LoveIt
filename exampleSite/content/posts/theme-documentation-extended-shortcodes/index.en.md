@@ -538,6 +538,7 @@ Run `hugo version` in a **shell**.
 
 Keep in mind:
 
+* Place all the content of `tabs` in `tab` shortcodes, otherwise the build fails.
 * Headings in a tab are not in the table of contents, and footnotes do not work there.
 * When tabs have the same heading, give each its own ID, such as `### Install {#install-linux}`.
 * Other shortcodes in a tab need `markup.goldmark.renderer.unsafe = true`.

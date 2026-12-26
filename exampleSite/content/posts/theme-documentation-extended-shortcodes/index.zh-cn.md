@@ -538,6 +538,7 @@ sudo snap install hugo
 
 使用选项卡时请注意:
 
+* 请将 `tabs` 中的内容全部写在 `tab` 中, 否则构建会报错.
 * 选项卡中的标题不会出现在目录中, 脚注也不会生效.
 * 不同选项卡中有相同的标题时, 请为它们设置不同的 ID, 例如 `### 安装 {#install-linux}`.
 * 要在选项卡中使用其它 shortcode, 请设置 `markup.goldmark.renderer.unsafe = true`.
