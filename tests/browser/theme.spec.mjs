@@ -3036,12 +3036,12 @@ test('tabs follow the keyboard, their group and links to their headings, and pri
   await page.keyboard.press('Tab');
   await expect(page.getByRole('tabpanel', { name: 'macOS' }).first()).toBeFocused();
 
-  // The link also opens a closed block around the tabs.
+  // The link also opens a closed block around the tabs, in a panel that stays visible.
   await page.evaluate(() => {
     const block = document.createElement('details');
-    const tabs = document.querySelectorAll('.loveit-tabs')[2];
-    tabs.before(block);
-    block.append(tabs);
+    const [, outer, inner] = document.querySelectorAll('.loveit-tabs');
+    outer.querySelector('.tab-content:not([hidden])').append(block);
+    block.append(inner);
     location.hash = 'inside-a-tab';
   });
   await expect(selected).toHaveText(['macOS', 'Windows', 'Chart']);

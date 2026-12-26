@@ -67,7 +67,9 @@ export default function initTabs() {
         };
         items.forEach(({ $tab, $panel }, i) => {
             $tab.addEventListener('click', () => selectInPlace(i));
-            $panel.addEventListener('beforematch', () => {
+            $panel.addEventListener('beforematch', event => {
+                // Not for tabs in this panel: if it is hidden too, it gets its own event.
+                if (event.target !== $panel) return;
                 select(i);
                 // The browser removes this itself. Without it, it would not open the closed blocks around these tabs.
                 $panel.setAttribute('hidden', 'until-found');
