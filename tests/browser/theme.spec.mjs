@@ -3036,7 +3036,14 @@ test('tabs follow the keyboard, their group and links to their headings, and pri
   await page.keyboard.press('Tab');
   await expect(page.getByRole('tabpanel', { name: 'macOS' }).first()).toBeFocused();
 
-  await page.evaluate(() => { location.hash = 'inside-a-tab'; });
+  // The link also opens a closed block around the tabs.
+  await page.evaluate(() => {
+    const block = document.createElement('details');
+    const tabs = document.querySelectorAll('.loveit-tabs')[2];
+    tabs.before(block);
+    block.append(tabs);
+    location.hash = 'inside-a-tab';
+  });
   await expect(selected).toHaveText(['macOS', 'Windows', 'Chart']);
   await expect(page.locator('#inside-a-tab')).toBeInViewport();
   expect((await new AxeBuilder({ page }).include('.loveit-tabs').analyze()).violations).toEqual([]);

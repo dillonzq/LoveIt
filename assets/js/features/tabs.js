@@ -67,7 +67,11 @@ export default function initTabs() {
         };
         items.forEach(({ $tab, $panel }, i) => {
             $tab.addEventListener('click', () => selectInPlace(i));
-            $panel.addEventListener('beforematch', () => select(i));
+            $panel.addEventListener('beforematch', () => {
+                select(i);
+                // The browser removes this itself. Without it, it would not open the closed blocks around these tabs.
+                $panel.setAttribute('hidden', 'until-found');
+            });
         });
         $list.addEventListener('keydown', event => {
             if (event.ctrlKey || event.altKey || event.metaKey) return;
