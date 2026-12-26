@@ -671,6 +671,8 @@ enableEmoji = true
     [params.page.code]
       # whether to show the copy button of the code block
       copy = true
+      # {{< version 0.5.0 >}} whether to show the icon of the language in the header of code blocks
+      icon = true
       # collapse the whole block by default if it has more lines than this
       maxShownLines = 50
       # {{< version 0.4.2 >}} whether to show the line numbers of code blocks by default

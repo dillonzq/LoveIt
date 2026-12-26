@@ -105,6 +105,18 @@
       &::before {
         content: attr(aria-label);
       }
+
+      /* The icon of the language, its only element. */
+      &:not(:empty) {
+        padding-inline-start: 2.375rem;
+      }
+
+      > .icon {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: .625rem;
+        margin-block: auto;
+      }
     }
 
     &[open] > .code-header {

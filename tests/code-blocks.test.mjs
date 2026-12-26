@@ -86,6 +86,7 @@ const files = {
     'title: Zero maxShownLines',
     'code:',
     '  maxShownLines: 0',
+    '  icon: false',
     '---',
     '',
     '```bash {.open .code-wrap .featured}',
@@ -145,6 +146,11 @@ test('code blocks map labels case-insensitively without leaking into page text, 
   assert.match(html, /<summary class="code-header language-toml" aria-label="a, b &(?:amp;)? c\.toml">/);
   assert.match(html, /<summary class="code-header language-ini" aria-label="?INI"?>/);
   assert.match(html, /<details class="details code-block code-line-numbers" open><summary class="code-header language-toml" aria-label="?hugo\.toml"?>/);
+
+  // The icon of the language shows on the page, unless it is off, but not in feeds, which have no styles for the label.
+  assert.match(html, /aria-label="?hugo\.toml"?><svg class="?icon/);
+  assert.doesNotMatch(readPost('zero-lines'), /<summary class="?code-header[^>]*><svg/);
+  assert.match(readFileSync(path.join(directory, 'public/index.xml'), 'utf8'), /aria-label="?Python"?><\/summary>/);
 
   // Shortcode with hl_inline=true renders inline inside the paragraph with preserved syntax tokens.
   assert.match(html, /<p>Inline <code class="code-inline language-go"><span class="?nx"?>fmt<\/span>.*<\/code> code\.<\/p>/);

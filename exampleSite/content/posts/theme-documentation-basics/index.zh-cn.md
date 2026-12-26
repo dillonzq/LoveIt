@@ -660,6 +660,8 @@ enableEmoji = true
     [params.page.code]
       # 是否显示代码块的复制按钮
       copy = true
+      # {{< version 0.5.0 >}} 是否在代码块的标题栏中显示语言图标
+      icon = true
       # 代码行数超过此值时，默认折叠整个代码块
       maxShownLines = 50
       # {{< version 0.4.2 >}} 是否默认显示代码块的行号

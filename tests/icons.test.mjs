@@ -55,6 +55,14 @@ test('the Font Awesome sprites have every icon the theme uses', () => {
   }
 });
 
+test('Simple Icons has every icon of the code block languages', () => {
+  const source = readFileSync(path.join(root, 'layouts/_partials/function/code-icon.html'), 'utf8');
+  const icons = new Set(readdirSync(path.join(root, 'assets/lib/simple-icons/icons')));
+  const names = [...source.matchAll(/^ {4}"[^"]+" "([^" ]+)"$/gm)].map(match => match[1]);
+  assert.ok(names.length);
+  assert.deepEqual(names.filter(name => !icons.has(`${name}.svg`)), []);
+});
+
 const rocket = '<i class="fas fa-rocket"></i>';
 const posts = {
   // Inlined.
