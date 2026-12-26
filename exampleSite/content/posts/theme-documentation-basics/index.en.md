@@ -643,9 +643,9 @@ enableEmoji = true
     share = ["X", "Threads", "Facebook", "HackerNews", "Line", "Weibo", "Diaspora", "Telegram"]
     # {{< version 0.2.0 >}} Table of the contents config
     [params.page.toc]
-      # whether to enable the table of the contents
+      # whether to enable the table of the contents of posts, other pages need `toc: true` in their front matter
       enable = true
-      # {{< version 0.2.9 >}} whether to keep the static table of the contents in front of the post
+      # {{< version 0.2.9 >}} whether to keep the static table of the contents in front of the content
       keepStatic = false
       # whether to make the table of the contents in the sidebar automatically collapsed
       auto = true

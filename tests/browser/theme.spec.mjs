@@ -1141,6 +1141,23 @@ test('a long auto TOC stays within the viewport and scrolls to the active sectio
   await expect.poll(() => toc.evaluate(el => el.style.top)).toBe(`${headerHeight + 20}px`);
 });
 
+test('the auto TOC of a page that is not a post follows the content and stops at its end', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/fuse/blog/notes/toc/');
+  // Room below the content, as with comments.
+  await page.locator('.page').evaluate(el => el.insertAdjacentHTML('beforeend', '<div style="height: 1500px"></div>'));
+  const toc = page.locator('#toc-auto');
+  await expect(toc.locator('a.active')).toHaveText('First');
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
+  await expect(toc).toHaveCSS('position', 'fixed');
+
+  // One jump to the end opens the entries of the last section, which make the TOC taller.
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect(toc.locator('a.active')).toHaveText('Last');
+  const [tocBox, contentBox] = await Promise.all([toc.boundingBox(), page.locator('#content').boundingBox()]);
+  expect(Math.abs(tocBox.y + tocBox.height - contentBox.y - contentBox.height)).toBeLessThanOrEqual(1);
+});
+
 test('the auto TOC is placed again after later DOMContentLoaded handlers change the header', async ({ page }) => {
   // A script after the theme script, like the script shortcode, makes the header taller.
   await page.route('**/fuse/blog/long-toc/', async route => {

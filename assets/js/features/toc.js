@@ -1,10 +1,10 @@
 import { forEach, isTocStatic } from '../util.js';
 
-// The table of contents of a post (layouts/posts/single.html): kept in the article on
+// The table of contents of a page (layouts/_partials/single/toc-*.html): kept in the article on
 // narrow screens or when the page asks for it, otherwise beside the article, where it
 // follows the scroll and highlights the section being read.
 export default function initToc(theme) {
-    const $tocCore = document.getElementById('TableOfContents');
+    const $tocCore = document.querySelector('#toc-static #TableOfContents');
     // The scroll handler of the current placement; each placement measures the page anew.
     let onScroll;
     const place = () => {
@@ -25,6 +25,7 @@ export default function initToc(theme) {
         }
         const $toc = document.getElementById('toc-auto');
         const $page = document.getElementsByClassName('page')[0];
+        const $content = document.getElementById('content');
         const rect = $page.getBoundingClientRect();
         // The TOC sits beside the page on its inline-end side: right in LTR, left in RTL.
         const gap = 20;
@@ -49,30 +50,10 @@ export default function initToc(theme) {
         $toc.style.position = '';
         $toc.style.top = '';
         const minTocTop = $toc.offsetTop;
-        const minScrollTop = minTocTop - TOP_SPACING + (headerIsFixed ? 0 : headerHeight);
+        const minScrollTop = minTocTop - TOP_SPACING;
         // Re-check that the active link is visible after every placement, e.g. on resize.
         let lastActiveTocIndex = -1;
         onScroll = () => {
-            // Keep the whole TOC on screen: cap its height to the space below its current top,
-            // which is lower at rest than while fixed. Longer contents scroll inside it.
-            const tocViewportTop = Math.max(minTocTop + (headerIsFixed ? 0 : headerHeight) - theme.newScrollTop, TOP_SPACING);
-            $toc.style.maxHeight = `calc(100vh - ${tocViewportTop + 20}px)`;
-            const footerTop = document.getElementById('post-footer').offsetTop;
-            const maxTocTop = footerTop - $toc.getBoundingClientRect().height;
-            const maxScrollTop = maxTocTop - TOP_SPACING + (headerIsFixed ? 0 : headerHeight);
-            if (theme.newScrollTop < minScrollTop) {
-                $toc.style.position = 'absolute';
-                $toc.style.top = `${minTocTop}px`;
-            } else if (theme.newScrollTop > maxScrollTop) {
-                $toc.style.position = 'absolute';
-                $toc.style.top = `${maxTocTop}px`;
-            } else {
-                $toc.style.position = 'fixed';
-                $toc.style.top = `${TOP_SPACING}px`;
-            }
-
-            forEach($tocLinkElements, $tocLink => { $tocLink.classList.remove('active'); });
-            forEach($tocLiElements, $tocLi => { $tocLi.classList.remove('has-active'); });
             const INDEX_SPACING = 20 + (headerIsFixed ? headerHeight : 0);
             let activeTocIndex = $headerLinkElements.length - 1;
             for (let i = 0; i < $headerLinkElements.length - 1; i++) {
@@ -84,6 +65,9 @@ export default function initToc(theme) {
                     break;
                 }
             }
+            // Read no layout until the active section is open again: closed, a scrolled TOC would return to its top.
+            forEach($tocLinkElements, $tocLink => { $tocLink.classList.remove('active'); });
+            forEach($tocLiElements, $tocLi => { $tocLi.classList.remove('has-active'); });
             if (activeTocIndex !== -1) {
                 $targetTocLinks[activeTocIndex].classList.add('active');
                 let $parent = $targetTocLinks[activeTocIndex].parentElement;
@@ -92,6 +76,26 @@ export default function initToc(theme) {
                     $parent = $parent.parentElement.parentElement;
                 }
             }
+            // The entries of the active section are open now, so the height is final.
+            // Keep the whole TOC on screen: cap its height to the space below its current top,
+            // which is lower at rest than while fixed. Longer contents scroll inside it.
+            const tocViewportTop = Math.max(minTocTop - theme.newScrollTop, TOP_SPACING);
+            $toc.style.maxHeight = `calc(100vh - ${tocViewportTop + 20}px)`;
+            const contentBottom = $content.getBoundingClientRect().bottom + window.scrollY;
+            // The TOC stops at the end of the content, but never above its top at rest: it can be taller than a short content.
+            const maxTocTop = Math.max(minTocTop, contentBottom - $toc.getBoundingClientRect().height);
+            const maxScrollTop = maxTocTop - TOP_SPACING;
+            if (theme.newScrollTop < minScrollTop) {
+                $toc.style.position = 'absolute';
+                $toc.style.top = `${minTocTop}px`;
+            } else if (theme.newScrollTop > maxScrollTop) {
+                $toc.style.position = 'absolute';
+                $toc.style.top = `${maxTocTop}px`;
+            } else {
+                $toc.style.position = 'fixed';
+                $toc.style.top = `${TOP_SPACING}px`;
+            }
+
             // When the active section changes, scroll it into view inside the TOC only,
             // leaving the page scroll alone and the reader free to browse the TOC otherwise.
             if (activeTocIndex !== lastActiveTocIndex) {

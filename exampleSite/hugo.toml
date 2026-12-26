@@ -493,11 +493,11 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # Table of the contents config
     # 目录配置
     [params.page.toc]
-      # whether to enable the table of the contents
-      # 是否使用目录
+      # whether to enable the table of the contents of posts, other pages need "toc: true" in their front matter
+      # 是否使用文章的目录, 其他页面需要在前置参数中设置 "toc: true"
       enable = true
-      # whether to keep the static table of the contents in front of the post
-      # 是否保持使用文章前面的静态目录
+      # whether to keep the static table of the contents in front of the content
+      # 是否保持使用正文前面的静态目录
       keepStatic = false
       # whether to make the table of the contents in the sidebar automatically collapsed
       # 是否使侧边目录自动折叠展开
