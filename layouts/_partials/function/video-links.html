@@ -3,28 +3,166 @@
 
     Options:
     - Content: HTML, or Markdown with the HTML of the shortcode in it.
-    - Markdown: true for Markdown links, followed by the caption.
+    - Page: page that owns the content; when set, only links written by the theme's video shortcode are converted.
+    - Markdown: true for Markdown links, followed by the caption; fenced code blocks and inline code spans stay untouched.
+    - Summary: true for page summaries, where Hugo 0.163.0 may end inside a multi-paragraph <figcaption>.
 
     Each figure is taken up to its first closing tag and stays as it is unless all of it is what the
     shortcode writes, so other HTML in the content, and the text around it, is never lost.
 */ -}}
 {{- $content := string .Content -}}
-{{- $markdown := .Markdown -}}
-{{- range findRE `(?s)<figure class="video"[^>]*><video controls playsinline .*?</figure>` $content | uniq -}}
-    {{- $figure := . -}}
-    {{- range findRESubmatch `(?s)^<figure class="video"[^>]*><video controls playsinline preload="metadata" loading="lazy"[^>]*>(<a href="([^"]*)">([^<]*)</a>)</video>(?:<figcaption class="image-caption">(.*)</figcaption>)?</figure>$` $figure -}}
-        {{- $link := index . 1 -}}
-        {{- if $markdown -}}
-            {{- /* Plain text: no emphasis, code, HTML or character references, as for buttons */ -}}
-            {{- $syntax := "[*_~<`]|&#?\\w+;" -}}
-            {{- $text := index . 3 | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
-            {{- $caption := index . 4 | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
-            {{- $link = printf "[%s](%s)" (partial "function/markdown-text.html" $text | replaceRE $syntax `\$0`) (index . 2 | htmlUnescape) -}}
-            {{- if and $caption (ne $caption $text) -}}
-                {{- $link = printf "%s *%s*" $link (partial "function/markdown-text.html" $caption | replaceRE $syntax `\$0`) -}}
+{{- $videos := dict -}}
+{{- $run := strings.Contains $content `<figure class="video"` -}}
+{{- with .Page -}}
+    {{- $videos = .Store.Get "loveit.videos" -}}
+    {{- if not $videos -}}
+        {{- $run = false -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if $run -}}
+    {{- $markdown := .Markdown -}}
+    {{- $summary := .Summary -}}
+    {{- $candidate := `(?s)<figure class="video"[^>]*><video controls playsinline preload="metadata" loading="lazy"[^>]*><a href="[^"]*">[^<]*</a></video>.*?</figure>` -}}
+    {{- $exact := `(?s)^<figure class="video"[^>]*><video controls playsinline preload="metadata" loading="lazy"[^>]*>(<a href="([^"]*)">([^<]*)</a>)</video>(?:<figcaption class="image-caption">(.*)</figcaption>)?</figure>$` -}}
+
+    {{- if $markdown -}}
+        {{- /* Split into fenced code blocks (untouched) and regular Markdown chunks. */ -}}
+        {{- $chunks := slice -}}
+        {{- $plain := slice -}}
+        {{- $fenceChar := "" -}}
+        {{- $fenceLen := 0 -}}
+        {{- $quoteDepth := 0 -}}
+        {{- range split $content "\n" -}}
+            {{- $line := . -}}
+            {{- $inFence := gt $fenceLen 0 -}}
+            {{- if $inFence -}}
+                {{- $lead := index (findRE `^[ \t>]*` $line) 0 -}}
+                {{- if and (gt $quoteDepth 0) (lt (strings.Count ">" $lead) $quoteDepth) -}}
+                    {{- $fenceLen = 0 -}}
+                    {{- $fenceChar = "" -}}
+                    {{- $quoteDepth = 0 -}}
+                    {{- $inFence = false -}}
+                {{- else -}}
+                    {{- $chunks = $chunks | append (dict "code" true "text" $line) -}}
+                    {{- $rest := strings.TrimRight " \t" (strings.TrimPrefix $lead $line) -}}
+                    {{- if and (ge (len $rest) $fenceLen) (eq (strings.Count $fenceChar $rest) (len $rest)) -}}
+                        {{- $fenceLen = 0 -}}
+                        {{- $fenceChar = "" -}}
+                        {{- $quoteDepth = 0 -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+            {{- if not $inFence -}}
+                {{- $open := findRESubmatch "^([ \\t>]*(?:(?:[-+*]|\\d+[.)])[ \\t]+)?)(`{3,})[^`]*$" $line -}}
+                {{- if not $open -}}
+                    {{- $open = findRESubmatch `^([ \t>]*(?:(?:[-+*]|\d+[.)])[ \t]+)?)(~{3,}).*$` $line -}}
+                {{- end -}}
+                {{- if $open -}}
+                    {{- if gt (len $plain) 0 -}}
+                        {{- $chunks = $chunks | append (dict "code" false "text" (delimit $plain "\n")) -}}
+                        {{- $plain = slice -}}
+                    {{- end -}}
+                    {{- $m := index $open 0 -}}
+                    {{- $fenceChar = substr (index $m 2) 0 1 -}}
+                    {{- $fenceLen = len (index $m 2) -}}
+                    {{- $quoteDepth = strings.Count ">" (index $m 1) -}}
+                    {{- $chunks = $chunks | append (dict "code" true "text" $line) -}}
+                {{- else -}}
+                    {{- $plain = $plain | append $line -}}
+                {{- end -}}
             {{- end -}}
         {{- end -}}
-        {{- $content = replace $content $figure $link -}}
+        {{- if gt (len $plain) 0 -}}
+            {{- $chunks = $chunks | append (dict "code" false "text" (delimit $plain "\n")) -}}
+        {{- end -}}
+
+        {{- /* Replace video figures in non-fenced chunks, skipping inline code spans. */ -}}
+        {{- $marker := md5 $content | printf "<!--loveit-video-%s-->" -}}
+        {{- $tokenRe := printf "%s|`+" $candidate -}}
+        {{- $syntax := "[*_~<`]|&#?\\w+;" -}}
+        {{- $result := slice -}}
+        {{- range $chunks -}}
+            {{- if or .code (not (strings.Contains .text `<figure class="video"`)) -}}
+                {{- $result = $result | append .text -}}
+            {{- else -}}
+                {{- $tokens := split (replaceRE $tokenRe (printf "%[1]s${0}%[1]s" $marker) .text) $marker -}}
+                {{- $out := slice -}}
+                {{- $skipUntil := -1 -}}
+                {{- $count := len $tokens -}}
+                {{- range $i, $tok := $tokens -}}
+                    {{- if or (le $i $skipUntil) (eq (mod $i 2) 0) -}}
+                        {{- $out = $out | append $tok -}}
+                    {{- else if hasPrefix $tok "`" -}}
+                        {{- $openLen := len $tok -}}
+                        {{- with findRE `\\+$` (index $tokens (sub $i 1)) -}}
+                            {{- if eq (mod (len (index . 0)) 2) 1 -}}
+                                {{- $openLen = sub $openLen 1 -}}
+                            {{- end -}}
+                        {{- end -}}
+                        {{- if and (gt $openLen 0) (lt (add $i 1) $count) -}}
+                            {{- $end := -1 -}}
+                            {{- $stop := false -}}
+                            {{- range $k := seq (add $i 1) (sub $count 1) -}}
+                                {{- if and (eq $end -1) (not $stop) -}}
+                                    {{- $cand := index $tokens $k -}}
+                                    {{- if and (eq (mod $k 2) 1) (hasPrefix $cand "`") (eq (len $cand) $openLen) -}}
+                                        {{- $end = $k -}}
+                                    {{- else if findRE `\n[ \t]*\n` $cand 1 -}}
+                                        {{- $stop = true -}}
+                                    {{- end -}}
+                                {{- end -}}
+                            {{- end -}}
+                            {{- if ge $end 0 -}}
+                                {{- $skipUntil = $end -}}
+                            {{- end -}}
+                        {{- end -}}
+                        {{- $out = $out | append $tok -}}
+                    {{- else -}}
+                        {{- $replaced := $tok -}}
+                        {{- range findRESubmatch $exact $tok -}}
+                            {{- $href := index . 2 | htmlUnescape -}}
+                            {{- $cap := index . 4 -}}
+                            {{- if and (or (not $videos) (index $videos $href)) (not (strings.Contains $cap "</figcaption>")) -}}
+                                {{- /* Plain text: no emphasis, code, HTML or character references, as for buttons */ -}}
+                                {{- $text := index . 3 | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+                                {{- $caption := $cap | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+                                {{- $replaced = printf "[%s](%s)" (partial "function/markdown-text.html" $text | replaceRE $syntax `\$0`) $href -}}
+                                {{- if and $caption (ne $caption $text) -}}
+                                    {{- $replaced = printf "%s *%s*" $replaced (partial "function/markdown-text.html" $caption | replaceRE $syntax `\$0`) -}}
+                                {{- end -}}
+                            {{- end -}}
+                        {{- end -}}
+                        {{- $out = $out | append $replaced -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $result = $result | append (delimit $out "") -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $content = delimit $result "\n" -}}
+    {{- else -}}
+        {{- range findRE $candidate $content | uniq -}}
+            {{- $figure := . -}}
+            {{- range findRESubmatch $exact $figure -}}
+                {{- $href := index . 2 | htmlUnescape -}}
+                {{- if and (or (not $videos) (index $videos $href)) (not (strings.Contains (index . 4) "</figcaption>")) -}}
+                    {{- $content = replace $content $figure (index . 1) -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if and $summary (strings.Contains $content `<figure class="video"`) -}}
+            {{- $tail := index (last 1 (split $content "</figure>")) 0 -}}
+            {{- $parts := split $tail `<figure class="video"` -}}
+            {{- if gt (len $parts) 1 -}}
+                {{- $last := printf `<figure class="video"%s` (index (last 1 $parts) 0) -}}
+                {{- range findRESubmatch `(?s)^<figure class="video"[^>]*><video controls playsinline preload="metadata" loading="lazy"[^>]*>(<a href="([^"]*)">[^<]*</a>)</video><figcaption class="image-caption">.*$` $last -}}
+                    {{- $href := index . 2 | htmlUnescape -}}
+                    {{- if or (not $videos) (index $videos $href) -}}
+                        {{- $content = printf "%s%s" (strings.TrimSuffix (index . 0) $content) (index . 1) -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
 {{- return $content -}}

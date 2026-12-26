@@ -15,7 +15,7 @@
 {{- if .IsNamedParams -}}
     {{- $title = .Get "title" | default "" | string | strings.TrimSpace -}}
     {{- /* Without the <figure> of an image with a caption: function/video-links.html looks for the end of this one. */ -}}
-    {{- $caption = .Get "caption" | .Page.RenderString | replaceRE `</?fig(?:ure|caption)[^>]*>` "" -}}
+    {{- $caption = .Get "caption" | .Page.RenderString | replaceRE `(?i)</?fig(?:ure|caption)(?:\s(?:[^>"']|"[^"]*"|'[^']*')*|/)?>` "" -}}
     {{- $poster = .Get "poster" -}}
     {{- /* 0 counts as missing. */ -}}
     {{- $width = .Get "width" | default "" | string | replaceRE `^0$` "" -}}
@@ -45,6 +45,7 @@
 
 {{- $url := dict "Path" $src "Page" .Page | partial "function/link-url.html" -}}
 {{- $link := dict "Path" $src "Page" .Page "Resource" true | partial "function/markdown-url.html" -}}
+{{- .Page.Store.SetInMap "loveit.videos" $link true -}}
 {{- $label := $title | default ($caption | plainify | htmlUnescape | strings.TrimSpace) | default (path.Base (urls.Parse $src).Path) -}}
 {{- /* Character references keep the extended Markdown syntax (function/content.html) out of the link. */ -}}
 {{- $text := htmlEscape $label | strings.ReplacePairs "[" "&#91;" ":(" "&#58;(" "{?" "&#123;?" -}}

@@ -1,0 +1,38 @@
+{{- /*
+    Removes single-line <figure> elements at any nesting depth for RSS descriptions,
+    keeping text between separate figures and multi-line figures untouched.
+*/ -}}
+{{- $content := string . -}}
+{{- $tag := `(?i)<figure(?:\s(?:[^>"']|"[^"]*"|'[^']*')*)?>|</figure\s*>` -}}
+{{- $pair := `(?i)<figure(?:\s(?:[^>"']|"[^"]*"|'[^']*')*)?>.*?</figure\s*>` -}}
+{{- if findRE $pair $content 1 -}}
+    {{- $marker := md5 $content | printf "<!--loveit-figure-%s-->" -}}
+    {{- $lines := slice -}}
+    {{- range split $content "\n" -}}
+        {{- $line := . -}}
+        {{- if not (findRE $pair $line 1) -}}
+            {{- $lines = $lines | append $line -}}
+        {{- else -}}
+            {{- $stack := slice "" -}}
+            {{- range $i, $part := split (replaceRE $tag (printf "%[1]s${0}%[1]s" $marker) $line) $marker -}}
+                {{- if eq (mod $i 2) 1 -}}
+                    {{- if hasPrefix (lower $part) "</" -}}
+                        {{- if gt (len $stack) 1 -}}
+                            {{- $stack = first (sub (len $stack) 1) $stack -}}
+                        {{- else -}}
+                            {{- $stack = slice (printf "%s%s" (index $stack 0) $part) -}}
+                        {{- end -}}
+                    {{- else -}}
+                        {{- $stack = $stack | append $part -}}
+                    {{- end -}}
+                {{- else if $part -}}
+                    {{- $top := sub (len $stack) 1 -}}
+                    {{- $stack = first $top $stack | append (printf "%s%s" (index $stack $top) $part) -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $lines = $lines | append (delimit $stack "") -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $content = delimit $lines "\n" -}}
+{{- end -}}
+{{- return $content -}}

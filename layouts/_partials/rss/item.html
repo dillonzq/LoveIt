@@ -29,10 +29,12 @@
             </div>
         {{- end -}}
         {{- $content := .Page.Description -}}
+        {{- $summary := false -}}
         {{- if $params.rssFullText -}}
             {{- $content = dict "Content" .Page.Content "Params" $params | partial "function/content-cached.html" -}}
         {{- else -}}
             {{- with .Page.Summary -}}
+                {{- $summary = true -}}
                 {{- $content = dict "Content" . "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" -}}
             {{- end -}}
         {{- end -}}
@@ -40,9 +42,8 @@
         {{- $content = $content | replaceRE `(<details [^>]*class="details code-block[^>]*?)(?: open)?>` "$1 open>" -}}
         {{- /* For the same reason, the icon of their language would be alone. */ -}}
         {{- $content = $content | replaceRE `(<summary class="code-header(?: language-[^"]+)?" aria-label="[^"]*">)<svg class="icon"[^>]*>(?:[^<]|<[^/])*</svg></summary>` "$1</summary>" -}}
-        {{- $content = dict "Content" $content | partial "function/video-links.html" -}}
-        {{- /* A figure may hold others, such as the images of a gallery. */ -}}
-        {{- $content | replaceRE `<figure[^>]*>(?:<figure[^>]*>.*?</figure>|.)*?</figure>` "" | replaceRE `<img[^>]*( /)?>` "" | safeHTML -}}
+        {{- $content = dict "Content" $content "Page" .Page "Summary" $summary | partial "function/video-links.html" -}}
+        {{- $content | partial "function/strip-figures.html" | replaceRE `<img[^>]*( /)?>` "" | safeHTML -}}
         {{- "]]>" | safeHTML -}}
     </description>
 </item>
