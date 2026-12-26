@@ -1412,7 +1412,44 @@ Use `border-radius: 0` for square corners or `50%` for a circle.
 {{< version 0.5.0 >}} `--page-width` and `--page-max-width` set the width of the pages. Here only posts and other single pages get the new width; set the variables on `:root` for all pages.
 `--page-width` applies to screens wider than 960px, where the table of contents needs the room beside the page. Smaller screens keep the responsive widths of the theme.
 
-### 3.4 Markdown Output and llms.txt {#llms-txt}
+### 3.4 Template Customization {#template-customization}
+
+{{< version 0.5.0 >}}
+
+To add your own HTML to the pages without copying a template of the theme, create any of these files in `layouts/_partials/custom/` of **your project root directory**:
+
+| File | Where its content goes | Pages |
+|:---- |:---------------------- |:----- |
+| `head-end.html` | At the end of `<head>` | All pages except redirects |
+| `content-begin.html` | After the table of contents, right before the content | Posts and other single pages |
+| `content-end.html` | Right after the content, before the license and tags of a post | Posts and other single pages |
+| `footer-begin.html` | At the start of the footer, before `params.footer.custom` | Pages with a footer |
+
+They are [Hugo templates](https://gohugo.io/templates/introduction/) and get the current page as `.`. For example, this `content-begin.html` warns about posts published over a year ago:
+
+```go-html-template
+{{ if and (eq .Type "posts") .PublishDate (lt .PublishDate (now.AddDate -1 0 0)) }}
+  <div class="content">
+    {{ .RenderString (dict "display" "block") "> [!WARNING]\n> This post was published over a year ago and may be outdated." }}
+  </div>
+{{ end }}
+```
+
+And this `head-end.html` loads a script, which `defer` runs once the page is parsed:
+
+```html
+<script defer src="https://example.com/widget.js" data-id="my-site"></script>
+```
+
+* `<div class="content">` gives your HTML the styles of the content, which admonitions need. Leave it out for buttons and other elements with styles of their own.
+* The home page and sections have no `content-begin.html` and `content-end.html`: write in their `_index.md` instead. A section that only shows its content can use the layout of single pages, with `layout: single` in its `_index.md`, or under `cascade` for its subsections and pages too.
+* Font Awesome icons such as `<i class="fas fa-heart"></i>` become inline SVG in all files but `head-end.html`. For those with modifiers such as `fa-spin`, set `fontawesomeCSS = true` in `[params.page]`.
+* The lightbox only opens images of the content, and Mermaid diagrams, formulas and the like may not work in `footer-begin.html`. Give your headings IDs that the content does not use.
+* Search, RSS feeds and Markdown output leave this content out.
+* [Cookie consent](#cookie-consent) does not cover scripts you add here. With a [Content-Security-Policy](#csp), allow their sources.
+* If your site has its own copy of `baseof.html`, `single.html`, `posts/single.html` or `_partials/footer.html`, add the calls of these files from the theme's version.
+
+### 3.5 Markdown Output and llms.txt {#llms-txt}
 
 {{< version 0.4.2 >}}
 
@@ -1501,7 +1538,7 @@ Remove both before you add the `llms` output format, and use `markdown` in the o
 Otherwise `text/plain` files end in `.md`: Hugo looks for `home.llms.md` and publishes no `llms.txt`, and it no longer finds the Markdown template of the pages.
 {{< /admonition >}}
 
-### 3.5 Search Engines and robots.txt {#robots}
+### 3.6 Search Engines and robots.txt {#robots}
 
 {{< version 0.4.3 >}}
 
@@ -1526,7 +1563,7 @@ In the `production` environment it also links the sitemap at the `baseURL`, name
 Crawlers only read `robots.txt` at the root of a host: when the `baseURL` has a path, such as `https://example.org/project/`, put the rules and the `Sitemap` line in the `robots.txt` at the root of the host instead.
 To add your own rules, or to drop the `Sitemap` line when you turn off the sitemap, copy `layouts/robots.txt` of the theme to `layouts/robots.txt` in your project and edit it.
 
-### 3.6 Content-Security-Policy {#csp}
+### 3.7 Content-Security-Policy {#csp}
 
 {{< version 0.4.4 >}}
 

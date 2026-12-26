@@ -29,6 +29,10 @@ This file starts at 0.4.0. Older releases are described on the
   [Section Pages](https://hugoloveit.com/theme-documentation-content/#section-pages).
 - `params.home.posts.sections`, the sections listed on the home page and in its
   RSS feed.
+- `head-end.html`, `content-begin.html`, `content-end.html` and `footer-begin.html`
+  in `layouts/_partials/custom/` of your site add HTML to the pages. Files you
+  already have there now show. See
+  [Template Customization](https://hugoloveit.com/theme-documentation-basics/#template-customization).
 - `toc: true` in the front matter of pages other than posts shows a table of contents.
 
 ### Changed

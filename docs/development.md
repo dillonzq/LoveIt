@@ -70,6 +70,13 @@ both dark ones; rules use them as `var(--name)` rather than adding a
 `assets/css/custom.css` of a site goes into the same bundle, after the theme
 styles. The theme has an empty one, so `hugo server` notices when a site adds it.
 
+### Sites' own partials
+
+The empty partials in `layouts/_partials/custom` are for sites to override, so
+their paths and places are public. A new layout for single pages must show
+`content-begin` and `content-end` around its content, as `layouts/single.html`
+does with `function/custom-partial.html`.
+
 ### Sass compatibility layer
 
 `assets/css/_override.scss` (variables), `assets/css/_custom.scss` (styles) and

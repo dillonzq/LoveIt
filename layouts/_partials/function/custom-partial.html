@@ -1,0 +1,7 @@
+{{- /* What a partial in _partials/custom prints, with the icons inline; "" for white space only. */ -}}
+{{- /* Input: dict "Name" the file name without .html, "Page" the page. */ -}}
+{{- $html := partial (printf "custom/%v.html" .Name) .Page | string | strings.TrimSpace -}}
+{{- with $html -}}
+    {{- $html = partial "function/icons.html" . -}}
+{{- end -}}
+{{- return safeHTML $html -}}
