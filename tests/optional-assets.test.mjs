@@ -57,7 +57,7 @@ test('the lightbox loads only on the pages that use it', async t => {
     assert.equal(/<link rel="modulepreload" href="[^"]*\/js\/features\/lightbox\.js">/.test(html), lightbox, `${name}: lightbox module preload`);
   }
   // The home page shows the summaries with their lightbox links, but the lightbox binds to the
-  // content of a page only (#content): neither PhotoSwipe nor the module.
+  // content of a page only: neither PhotoSwipe nor the module.
   const home = read(site, '');
   assert.match(home, /class="lightbox-link"/);
   assert.doesNotMatch(home, /photoswipe|"lightbox":|features\/lightbox/);

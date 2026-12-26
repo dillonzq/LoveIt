@@ -1,5 +1,8 @@
 // Helpers shared by the core and the feature modules.
 
+// The content of a page, not that of the summaries in a list. It has no ID, which a heading could share.
+export const PAGE_CONTENT = '.single:not(.summary) > .content';
+
 export function forEach(elements, handler) {
     elements = elements || [];
     for (let i = 0; i < elements.length; i++) handler(elements[i]);

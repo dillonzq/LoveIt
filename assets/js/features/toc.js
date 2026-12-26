@@ -1,4 +1,4 @@
-import { forEach, isTocStatic } from '../util.js';
+import { PAGE_CONTENT, forEach, isTocStatic } from '../util.js';
 
 // The table of contents of a page (layouts/_partials/single/toc-*.html): kept in the article on
 // narrow screens or when the page asks for it, otherwise beside the article, where it
@@ -25,7 +25,7 @@ export default function initToc(theme) {
         }
         const $toc = document.getElementById('toc-auto');
         const $page = document.getElementsByClassName('page')[0];
-        const $content = document.getElementById('content');
+        const $content = document.querySelector(PAGE_CONTENT);
         const rect = $page.getBoundingClientRect();
         // The TOC sits beside the page on its inline-end side: right in LTR, left in RTL.
         const gap = 20;

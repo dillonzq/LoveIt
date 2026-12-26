@@ -100,7 +100,7 @@ function build(config, contents) {
 }
 
 const loadsFont = html => /fontawesome-free\/css\/all\.min\.css/.test(html);
-const content = html => html.match(/<div class="?content"? id="?content"?>(.*?)<\/div>/s)[1];
+const content = html => html.match(/<div class="?content"?>(.*?)<\/div>/s)[1];
 // The path of an icon in its sprite.
 const shape = (style, name) => sprites[style].match(new RegExp(`<symbol id="${name}"[^>]*>\\s*<path[^>]* d="([^"]+)"`))[1];
 

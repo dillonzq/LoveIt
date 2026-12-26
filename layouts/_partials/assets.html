@@ -66,7 +66,7 @@
     {{- end -}}
 {{- end -}}
 
-{{- /* Lightbox, only on pages whose content links images to it. It binds to #content */ -}}
+{{- /* Lightbox, only on pages whose content links images to it. It binds to the content */ -}}
 {{- /* (assets/js/features/lightbox.js), so the summaries of the home page, outside it, need none. */ -}}
 {{- if $params.lightbox | and (or $contentAssets.lightbox $this.lightbox) -}}
     {{- $source := $cdn.photoswipeCSS | default "lib/photoswipe/photoswipe.css" -}}

@@ -21,7 +21,7 @@
         {{- .Scratch.Set "loveit.contentHidden" (not $first) -}}
         {{- if and $first .Content -}}
             <div class="single">
-                <div class="content" id="content">
+                <div class="content">
                     {{- dict "Content" .Content "Params" (.Scratch.Get "params") | partial "function/content-cached.html" | safeHTML -}}
                 </div>
             </div>

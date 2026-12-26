@@ -41,7 +41,7 @@ fontawesome = true
   const { status, stdout, stderr } = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: directory, env: toolEnv, encoding: 'utf8' });
   assert.equal(status, 0, `${stdout}\n${stderr}`);
   const html = readFileSync(path.join(directory, 'public/posts/a/index.html'), 'utf8');
-  const start = html.search(/<div class="?content"? id="?content"?>/);
+  const start = html.search(/<div class="?content"?>/);
   assert.notEqual(start, -1);
   return { html, content: html.slice(start, html.search(/<div class="?post-footer/)) };
 }
