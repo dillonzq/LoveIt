@@ -1,0 +1,28 @@
+{{- /* The table of contents of a page for single/toc-auto.html and single/toc-static.html, or false to show none. */ -}}
+{{- /* With Optional, only a page whose own front matter (or a cascade) enables it has one, and not an empty one. */ -}}
+{{- /* Context: dict "Page" . "Optional" true */ -}}
+{{- $params := partial "function/params.html" .Page -}}
+{{- $toc := $params.toc -}}
+{{- $enable := ne $toc false -}}
+{{- if reflect.IsMap $toc -}}
+    {{- $enable = ne $toc.enable false -}}
+{{- else -}}
+    {{- /* true shows it even if the site disables it. Either way, the other options are those of the site. */ -}}
+    {{- $toc = (partialCached "function/config.html" .Page.Site .Page.Site.Language.Lang).page.toc -}}
+    {{- if not (reflect.IsMap $toc) -}}
+        {{- $toc = dict -}}
+    {{- end -}}
+{{- end -}}
+{{- if .Optional -}}
+    {{- $own := .Page.Params.toc -}}
+    {{- if reflect.IsMap $own -}}
+        {{- $own = $own.enable -}}
+    {{- end -}}
+    {{- $enable = and (eq $own true) (in .Page.TableOfContents "<a ") -}}
+{{- end -}}
+{{- $result := false -}}
+{{- if $enable -}}
+    {{- $content := dict "Content" .Page.TableOfContents "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" -}}
+    {{- $result = dict "Content" $content "Auto" (ne $toc.auto false) "KeepStatic" $toc.keepStatic -}}
+{{- end -}}
+{{- return $result -}}

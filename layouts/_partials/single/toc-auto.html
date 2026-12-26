@@ -1,0 +1,5 @@
+{{- /* Beside the page. assets/js/features/toc.js moves the links here from single/toc-static.html. */ -}}
+<div class="toc" id="toc-auto">
+    <h2 class="toc-title">{{ T "contents" }}</h2>
+    <div class="toc-content{{ if not .Auto }} always-active{{ end }}" id="toc-content-auto"></div>
+</div>
