@@ -3185,7 +3185,8 @@ for (const missing of [false, true]) {
     const content = page.locator('#toc-content-auto');
     await expect(page.locator('#toc-auto')).toBeVisible();
     if (missing) await expect(content.locator('a[href="#"]')).toHaveCount(2);
-    // A link to a heading finds it, whatever its ID.
+    // A link to a heading finds it, whatever its ID. A smooth scroll would still run during the next ones.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/fuse/blog/headings/#content');
     await expect(page.getByRole('heading', { name: 'Content', exact: true })).toBeInViewport();
     const sections = [['custom-id', 'Custom attributes'], ['content', 'Content'], ['last-section', 'Last section']];
