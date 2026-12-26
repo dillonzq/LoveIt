@@ -41,7 +41,8 @@ This file starts at 0.4.0. Older releases are described on the
 - [`tabs`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#14-tabs) shortcode.
 - [`button`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#15-button) shortcode.
 - [`cards`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#16-cards) shortcode.
-- [`code`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#17-code) shortcode,
+- [`steps`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#17-steps) shortcode.
+- [`code`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#18-code) shortcode,
   which shows a file as a code block.
 - `title` option of code blocks, such as `{title="hugo.toml"}`, shown in the header
   instead of the language.

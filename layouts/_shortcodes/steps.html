@@ -1,0 +1,6 @@
+{{- /* Called with {{% %}}, so that its headings are part of the content: they are in the table of contents, and their IDs are unique. */ -}}
+{{- $inner := partial "function/markdown-inner.html" .Inner -}}
+{{- /* The outer block keeps the counter of nested steps from the headings after them. The line end closes the HTML, so that Markdown on the next line is not part of it. */ -}}
+{{- $text := printf "<div><div class=\"loveit-steps\"%s>\n\n%s\n\n</div></div>\n" (partial "function/steps-attributes.html" .) $inner.Content -}}
+{{- /* In a list item, a closing tag without its indentation would end the list. */ -}}
+{{- dict "Text" $text "Indent" $inner.Indent | partial "function/markdown-indent.html" | safeHTML -}}
