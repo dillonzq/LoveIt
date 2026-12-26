@@ -43,7 +43,8 @@ test('code shows a file or some of its lines', t => {
     .replaceAll('&#10;', '\n').replaceAll('&#34;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>'));
   assert.deepEqual(code, ['[params]\n  a = 1\n  b = "<`>"', '  a = 1\n  b = "<`>"', 'FROM alpine']);
   assert.match(blocks[0], /aria-label="TOML"/);
-  assert.match(blocks[1], /code-line-numbers" style="counter-reset: code-block 1".*aria-label="site\.toml".*class="line hl"/s);
+  assert.match(blocks[1], /code-line-numbers" style="counter-reset: code-block 1".*aria-label="site\.toml"/s);
+  assert.deepEqual(blocks[1].match(/class="line( hl)?"/g), ['class="line"', 'class="line hl"']);
   assert.match(blocks[2], /language-dockerfile" aria-label="`x`"/);
   const markdown = read('index.md');
   assert.ok(markdown.includes([

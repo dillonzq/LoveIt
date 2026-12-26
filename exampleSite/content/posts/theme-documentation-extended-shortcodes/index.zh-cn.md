@@ -683,7 +683,7 @@ sudo snap install hugo
 
 * **lang** *[可选]*
 
-    代码的语言. 默认取自文件扩展名, 没有扩展名时取自文件名, 例如 `Dockerfile`. `go.mod` 这样的文件需要设置 `lang="go.mod"`.
+    代码的语言. 默认取自文件扩展名, 没有扩展名时取自文件名, 例如 `Dockerfile`. 对于 `CMakeLists.txt`, 请设置 `lang="cmake"`.
 
 * **title** *[可选]*
 

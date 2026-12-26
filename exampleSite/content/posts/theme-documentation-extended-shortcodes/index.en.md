@@ -683,7 +683,7 @@ The `code` shortcode has the following named parameters:
 
 * **lang** *[optional]*
 
-    Language of the code. By default, it comes from the file extension, or from the file name without one, such as `Dockerfile`. A file such as `go.mod` needs `lang="go.mod"`.
+    Language of the code. By default, it comes from the file extension, or from the file name without one, such as `Dockerfile`. For `CMakeLists.txt`, set `lang="cmake"`.
 
 * **title** *[optional]*
 
