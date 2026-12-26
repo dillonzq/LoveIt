@@ -27,6 +27,8 @@ This file starts at 0.4.0. Older releases are described on the
   list its pages as an `archive`, `summary` or `simple` list, or not at all
   (`none`). See
   [Section Pages](https://hugoloveit.com/theme-documentation-content/#section-pages).
+- `params.home.posts.sections`, the sections listed on the home page and in its
+  RSS feed.
 - `toc: true` in the front matter of pages other than posts shows a table of contents.
 
 ### Changed
@@ -41,7 +43,8 @@ This file starts at 0.4.0. Older releases are described on the
   `@use` and `@import` find its Sass files. Its variables and mixins need neither.
 - Section pages show the content of their `_index.md` file.
 - Pages without a date no longer show the year 0001 in the lists of the home
-  page, sections, tags and categories.
+  page, sections, tags and categories, nor in RSS feeds.
+- The home page and its RSS feed leave out pages with `build.render: never`.
 - `{?X}` no longer applies in code: write `X`. To show a shortcode, write
   `{{</* name */>}}` instead of `{?{}{< name >}}`, outside shortcodes that render
   their body again, such as `admonition`.

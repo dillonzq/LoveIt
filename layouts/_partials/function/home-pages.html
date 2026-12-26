@@ -1,5 +1,23 @@
-{{- /* Posts for the home page and its RSS feed: every page in the posts section,
-    whatever its type, plus pages in other sections whose type is "posts" or "post". */ -}}
-{{- $pages := where .Site.RegularPages "Section" "posts" -}}
-{{- $pages = where .Site.RegularPages "Type" "in" (slice "posts" "post") | union $pages -}}
+{{- /* Posts for the home page and its RSS feed: the pages of the sections in params.home.posts.sections.
+    The section "posts" stands for all posts: also the pages of other sections whose type is "posts" or "post". */ -}}
+{{- $sections := slice | append (.Site.Params.home.posts.sections | default "posts") -}}
+{{- $pages := where .Site.RegularPages "Section" "in" $sections -}}
+{{- if in $sections "posts" -}}
+    {{- $pages = where .Site.RegularPages "Type" "in" (slice "posts" "post") | union $pages -}}
+{{- end -}}
+{{- /* A section can be missing in some languages, and "posts" in a new site. */ -}}
+{{- range $section := $sections -}}
+    {{- $found := eq $section "posts" -}}
+    {{- range hugo.Sites -}}
+        {{- $found = or $found (where .RegularPages "Section" $section) -}}
+    {{- end -}}
+    {{- if not $found -}}
+        {{- warnidf "loveit-home-section"
+            "LoveIt: no page is in the section %q of params.home.posts.sections. Use the name of a directory in content, in lowercase and with hyphens for spaces.\nLoveIt: params.home.posts.sections 中的栏目 %q 没有页面, 请使用 content 下的一级目录名, 字母小写, 空格换成连字符.\n"
+            $section $section
+        -}}
+    {{- end -}}
+{{- end -}}
+{{- /* A page that is not rendered (build.render: never) has no URL to link. */ -}}
+{{- $pages = where $pages "RelPermalink" "ne" "" -}}
 {{- return $pages.ByWeight -}}

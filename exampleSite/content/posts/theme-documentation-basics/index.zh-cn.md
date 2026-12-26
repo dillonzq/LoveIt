@@ -512,6 +512,8 @@ enableEmoji = true
     # 首页文章列表
     [params.home.posts]
       enable = true
+      # {{< version 0.5.0 >}} 首页和首页 RSS 列出的栏目
+      sections = ["posts"]
       # 首页每页显示文章数量
       paginate = 6
 
