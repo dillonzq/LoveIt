@@ -75,6 +75,7 @@ export default function initSearch(theme) {
             $option.dataset.uri = item.uri;
             $option.innerHTML = `<div><span class="suggestion-title">${highlight(item.title, query, highlightTag)}</span>`
                 + `<span class="suggestion-date">${escapeHTML(item.date || '')}</span></div>`
+                + (item.heading ? `<div class="suggestion-heading">${highlight(item.heading, query, highlightTag)}</div>` : '')
                 + `<div class="suggestion-context">${highlight(item.context, query, highlightTag)}</div>`;
             return $option;
         }));
@@ -137,7 +138,7 @@ export default function initSearch(theme) {
             if (id !== requestId || $input.value !== query) return;
             $loading.hidden = true;
             $clear.hidden = false;
-            render(query, results);
+            render(query.trim(), results);
             // Enter pressed while this query was pending opens its first result.
             if (queuedEnter) go(options()[0], false);
             queuedEnter = false;

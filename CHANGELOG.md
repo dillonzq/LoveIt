@@ -34,6 +34,8 @@ This file starts at 0.4.0. Older releases are described on the
   already have there now show. See
   [Template Customization](https://hugoloveit.com/theme-documentation-basics/#template-customization).
 - `toc: true` in the front matter of pages other than posts shows a table of contents.
+- Search results open the page at the matching section. With Algolia, upload the new
+  `index.json`; until then, results open at the top of the page.
 
 ### Changed
 

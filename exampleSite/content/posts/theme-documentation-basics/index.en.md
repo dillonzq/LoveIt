@@ -1850,8 +1850,11 @@ The following is a comparison of the search engines:
 * `pagefind` {{< version 0.4.0 >}}: a static index split into small chunks, so low bandwidth even on large sites and no service to synchronize,
   but the index must be generated after every build
 
-{{< version 0.2.3 >}} The content of the page is separated by `h2` and `h3` HTML tag to improve query performance and basically implement full-text search.
-`contentLength` is used to limit the max index length of the part starting with `h2` and `h3` HTML tag.
+{{< version 0.2.3 >}} The content of the page is separated by its headings, from `h2` to `h6` {{< version 0.5.0 changed >}}, to improve query performance and basically implement full-text search.
+`contentLength` is used to limit the max index length of each part.
+
+{{< version 0.5.0 >}} A result opens the page at the matching section. It opens the top of the page when the page title contains your query and the section heading does not, or when only the tags or categories match.
+A page has up to three results.
 {{< /admonition >}}
 
 {{< admonition tip "Tips about algolia" >}}
@@ -1860,6 +1863,9 @@ You could upload the `index.json` files by browsers but a CLI tool may be better
 The official [Algolia CLI](https://github.com/algolia/algolia-cli) is a good choice.
 To be compatible with Hugo multilingual mode,
 you need to upload different `index.json` for each language to the different index of algolia, such as `zh-cn/index.json` or `fr/index.json`...
+
+Each section of a page is a record of its own, so a long page can crowd other pages out of the results.
+To prevent this, set `attributeForDistinct` to `"uri"` and [`distinct`](https://www.algolia.com/doc/api-reference/api-parameters/distinct) to `3` in the settings of your Algolia index.
 {{< /admonition >}}
 
 {{< admonition tip "Tips about Pagefind" >}}

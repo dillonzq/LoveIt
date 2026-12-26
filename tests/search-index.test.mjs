@@ -11,11 +11,12 @@ const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-search-index-'));
 test.after(() => rmSync(temporary, { recursive: true, force: true }));
 
 // Builds a site with JSON in the outputs of home and returns the parsed index.json of each language and a reader of the published files.
-function build(name, config) {
+function build(name, config, files = {}) {
   const directory = path.join(temporary, name);
   for (const [file, text] of Object.entries({
     'content/posts/post.en.md': '---\ntitle: Post\n---\nSecret body text.\n',
     'content/posts/post.zh-cn.md': '---\ntitle: 文章\n---\n正文。\n',
+    ...files,
   })) {
     mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
     writeFileSync(path.join(directory, file), text);
@@ -52,6 +53,25 @@ test('index.json indexes the pages for Fuse.js and Algolia', () => {
     assert.deepEqual(en.map(item => item.content), ['Secret body text. '], type);
     assert.deepEqual(zh.map(item => item.title), ['文章'], type);
   }
+});
+
+test('index.json gives each section down to h6 the anchor and text of its heading', () => {
+  const { en } = build('sections', `[params.search]\nenable = true\n${languages}`, {
+    'content/posts/post.en.md': [
+      '---\ntitle: Post\ndescription: About.\n---', 'Intro.', '## 中文 `<a>` & *b*', 'One.', '### Custom {#it-s-1.2}', 'Two.',
+      '#### Deep', 'Three.', '###### Deeper', 'Four.', '## Custom', 'Five.', '',
+    ].join('\n\n'),
+  });
+  assert.deepEqual(en.map(({ objectID, anchor, heading, content }) => [objectID.replace('/posts/post/', ''), anchor, heading, content.trim()]), [
+    ['', undefined, undefined, 'About.'],
+    [':0:0', undefined, undefined, 'Intro.'],
+    [':1:0', '中文-a--b', '中文 <a> & b', '中文 <a> & b One.'],
+    [':1:1', 'it-s-1.2', 'Custom', 'Custom Two.'],
+    [':1:1:1', 'deep', 'Deep', 'Deep Three.'],
+    [':1:1:2', 'deeper', 'Deeper', 'Deeper Four.'],
+    [':2:0', 'custom', 'Custom', 'Custom Five.'],
+  ]);
+  assert.ok(en.every(item => item.uri === '/posts/post/'));
 });
 
 test('index.json holds no content for Pagefind, which builds its own index', () => {
