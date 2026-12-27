@@ -170,10 +170,12 @@ const body = [
   '',
   '<b>raw</b>',
   '',
-  // Scripts and charts leave nothing; the blank lines around them stay.
+  // Scripts leave nothing; the blank lines around them stay.
   '',
   '',
-  '',
+  '```echarts',
+  '{"title": {"text": "Chart"}}',
+  '```',
   '',
   '[Song - Singer](https://example.org/blog/posts/first/song.mp3)',
   '',

@@ -406,8 +406,35 @@ The `echarts` shortcode has also the following named parameters:
 
 * **width** *[optional]* (**first** positional parameter)
 
-    {{< version 0.2.0 >}} Width of the data visualization, default value is `100%`.
+    {{< version 0.2.0 >}} Width of the data visualization, default value is `100%`. {{< version 0.5.0 changed >}} A number without a unit is in pixels.
 
 * **height** *[optional]* (**second** positional parameter)
 
-    {{< version 0.2.0 >}} Height of the data visualization, default value is `30rem`.
+    {{< version 0.2.0 >}} Height of the data visualization, default value is `30rem`. {{< version 0.5.0 changed >}} A number without a unit is in pixels.
+
+## Code Block {#code-block}
+
+{{< version 0.5.0 >}}
+
+A fenced code block with the `echarts` language is rendered as a chart too. It takes the same options, and `width` and `height` as attributes:
+
+````markdown
+```echarts {height="20rem"}
+title:
+  text: Weekly visits
+xAxis:
+  type: category
+  data: [Mon, Tue, Wed]
+yAxis:
+  type: value
+series:
+  - type: bar
+    data: [3, 5, 2]
+```
+````
+
+* Write values with a unit in quotes, such as `{width="50%" height="20rem"}`. Without them, Hugo cannot read the attributes and the build fails.
+* The option is data, so it cannot contain JavaScript, such as a `formatter` function. String templates, such as `"{b}: {c}"`, work.
+* If the content is not valid `JSON`, `YAML` or `TOML`, the build shows a warning and the page shows the source.
+
+To show `echarts` code blocks as code, set `echarts = false` in `[params.page.code.render]` of the [site configuration](../theme-documentation-basics#site-configuration), or `code.render.echarts` in the [front matter](../theme-documentation-content#front-matter) of a page.

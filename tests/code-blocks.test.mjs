@@ -206,3 +206,34 @@ test('custom markup.highlight.wrapperClass builds cleanly and keeps Chroma class
     rmSync(customDir, { recursive: true, force: true });
   }
 });
+
+test('echarts code blocks show charts, or their source when it is not an option or render.echarts is off', () => {
+  const chartsDir = mkdtempSync(path.join(os.tmpdir(), 'loveit-code-echarts-'));
+  try {
+    mkdirSync(path.join(chartsDir, 'content/posts'), { recursive: true });
+    writeFileSync(path.join(chartsDir, 'hugo.toml'), [
+      'baseURL = "https://example.org/"',
+      `themesDir = ${JSON.stringify(path.dirname(path.resolve(root)))}`,
+      `theme = ${JSON.stringify(path.basename(path.resolve(root)))}`,
+    ].join('\n'));
+    const chart = '```echarts {width="50%" height=300}\ntitle: { text: Chart }\n```\n';
+    const invalid = ['option = { title: {} };', 'data: [.nan]', 'a,b\n1,2', ''];
+    writeFileSync(path.join(chartsDir, 'content/posts/charts.md'), `---\ntitle: Charts\n---\n\n${chart}\n{{< echarts "50%" "300" >}}{}{{< /echarts >}}\n`);
+    writeFileSync(path.join(chartsDir, 'content/posts/invalid.md'), `---\ntitle: Invalid\n---\n\n${invalid.map(source => `\`\`\`echarts\n${source}\n\`\`\`\n`).join('\n')}`);
+    writeFileSync(path.join(chartsDir, 'content/posts/off.md'), `---\ntitle: Off\ncode:\n  render:\n    echarts: false\n---\n\n${chart}`);
+    const res = spawnSync(binary, ['--source', chartsDir, '--environment', 'production', '--noBuildLock'], {
+      cwd: chartsDir, env: toolEnv, encoding: 'utf8',
+    });
+    const output = `${res.stdout}\n${res.stderr}`;
+    assert.equal(res.status, 0, output);
+    assert.equal(output.match(/WARN .*echarts code block.*invalid\.md:\d+/g)?.length, invalid.length, output);
+    const count = (name, pattern) => readFileSync(path.join(chartsDir, 'public/posts', name, 'index.html'), 'utf8').match(pattern)?.length ?? 0;
+    assert.equal(count('charts', /<div class="echarts" id="id-\w+" style="width: 50%; height: 300px;">/g), 2);
+    for (const [name, blocks] of [['charts', 0], ['invalid', invalid.length], ['off', 1]]) {
+      assert.equal(count(name, /<summary class="code-header language-echarts"/g), blocks, name);
+      assert.equal(count(name, /echarts\.min\./g) > 0, !blocks, name);
+    }
+  } finally {
+    rmSync(chartsDir, { recursive: true, force: true });
+  }
+});

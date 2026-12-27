@@ -176,6 +176,7 @@ code:
   render:
     goat: true
     mermaid: true
+    echarts: true
 mermaid:
   renderer: pele
 math:
@@ -250,7 +251,7 @@ seo:
 * **toc**: {{< version 0.2.9 changed >}} the same as the `params.page.toc` part in the [site configuration](../theme-documentation-basics#site-configuration), including `enable`, `keepStatic` (whether to keep the static table of contents in front of the content) and `auto`.
   `toc: true` shows it with the other options of the site configuration, and `toc: false` hides it.
   {{< version 0.5.0 >}} Pages other than posts show it only with `toc: true`, or `enable: true` in `toc`, in their front matter, or in the `cascade` of a section for all its pages. `params.page.toc.enable` applies only to posts.
-* **code**: {{< version 0.2.0 >}} the same as the `params.page.code` part in the [site configuration](../theme-documentation-basics#site-configuration), including `copy`, `icon`, `maxShownLines`, `lineNos` / `wrap` (see [Code Blocks](#code-blocks)) and `render.goat` / `render.mermaid` (see [Diagrams](#diagrams)).
+* **code**: {{< version 0.2.0 >}} the same as the `params.page.code` part in the [site configuration](../theme-documentation-basics#site-configuration), including `copy`, `icon`, `maxShownLines`, `lineNos` / `wrap` (see [Code Blocks](#code-blocks)) and `render.goat` / `render.mermaid` / `render.echarts` (see [Diagrams](#diagrams)).
 * **mermaid**: {{< version 0.4.2 >}} the same as the `params.page.mermaid` part in the [site configuration](../theme-documentation-basics#site-configuration), including `renderer` (see [Diagrams](#diagrams)).
 * **math**: {{< version 0.2.0 changed >}} the same as the `params.page.math` part in the [site configuration](../theme-documentation-basics#site-configuration).
 * **mapbox**: {{< version 0.2.0 >}} the same as the `params.page.mapbox` part in the [site configuration](../theme-documentation-basics#site-configuration).
@@ -481,9 +482,9 @@ If the button is still missing, include the LoveIt version, `hugo version` outpu
 
 ### Diagrams
 
-The `goat` and `mermaid` code blocks are rendered as diagrams by default.
-Set `goat = false` or `mermaid = false` under `[params.page.code.render]` in your [site configuration](../theme-documentation-basics#site-configuration)
-(or `code.render.goat` / `code.render.mermaid` in the front matter of a page) to turn the corresponding code block render hook off.
+The `goat`, `mermaid` and {{< version 0.5.0 >}} `echarts` code blocks are rendered as diagrams by default.
+Set `goat = false`, `mermaid = false` or `echarts = false` under `[params.page.code.render]` in your [site configuration](../theme-documentation-basics#site-configuration)
+(or `code.render.goat` / `code.render.mermaid` / `code.render.echarts` in the front matter of a page) to turn the corresponding code block render hook off.
 The code block then falls back to a plain code block.
 
 {{< version 0.4.2 changed >}} Mermaid diagrams are rendered with [Pele](https://pele.run) by default.
@@ -513,6 +514,23 @@ graph TD
     E --> B
     D --> F[Save Image and Code]
     F --> B
+```
+
+#### ECharts Charts
+
+{{< version 0.5.0 >}} See the [echarts shortcode](../theme-documentation-echarts-shortcode#code-block) for the syntax.
+
+```echarts {height="20rem"}
+title:
+  text: Weekly visits
+xAxis:
+  type: category
+  data: [Mon, Tue, Wed]
+yAxis:
+  type: value
+series:
+  - type: bar
+    data: [3, 5, 2]
 ```
 
 ### Alerts {#alerts}

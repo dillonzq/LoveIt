@@ -406,8 +406,35 @@ data = [
 
 * **width** *[可选]* (**第一个**位置参数)
 
-    {{< version 0.2.0 >}} 数据可视化的宽度, 默认值是 `100%`.
+    {{< version 0.2.0 >}} 数据可视化的宽度, 默认值是 `100%`. {{< version 0.5.0 changed >}} 不带单位的数字以像素为单位.
 
 * **height** *[可选]* (**第二个**位置参数)
 
-    {{< version 0.2.0 >}} 数据可视化的高度, 默认值是 `30rem`.
+    {{< version 0.2.0 >}} 数据可视化的高度, 默认值是 `30rem`. {{< version 0.5.0 changed >}} 不带单位的数字以像素为单位.
+
+## 代码块 {#code-block}
+
+{{< version 0.5.0 >}}
+
+语言为 `echarts` 的围栏代码块也会被渲染为图表. 选项的写法与 shortcode 相同, `width` 和 `height` 写作属性:
+
+````markdown
+```echarts {height="20rem"}
+title:
+  text: 每周访问量
+xAxis:
+  type: category
+  data: [周一, 周二, 周三]
+yAxis:
+  type: value
+series:
+  - type: bar
+    data: [3, 5, 2]
+```
+````
+
+* 带单位的值需要加引号, 例如 `{width="50%" height="20rem"}`. 否则 Hugo 无法解析属性, 构建会失败.
+* 选项是数据, 不能包含 JavaScript, 例如 `formatter` 函数. 可以使用字符串模板, 例如 `"{b}: {c}"`.
+* 如果内容不是有效的 `JSON`, `YAML` 或 `TOML`, 构建时会输出警告, 页面上会显示源代码.
+
+如果要将 `echarts` 代码块显示为代码, 可以在[网站配置](../theme-documentation-basics#site-configuration)的 `[params.page.code.render]` 中设置 `echarts = false`, 或者在页面的[前置参数](../theme-documentation-content#front-matter)中设置 `code.render.echarts`.

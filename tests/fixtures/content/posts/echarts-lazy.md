@@ -16,6 +16,6 @@ hiddenFromHomePage: true
 
 <div style="height: 200vh"></div>
 
-{{< echarts >}}
+```echarts
 { "title": { "text": "Second chart" }, "xAxis": { "type": "category", "data": ["a", "b"] }, "yAxis": { "type": "value" }, "series": [{ "type": "bar", "data": [1, 2] }] }
-{{< /echarts >}}
+```
