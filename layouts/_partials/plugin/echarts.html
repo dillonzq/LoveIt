@@ -1,0 +1,6 @@
+{{- $id := dict "Content" .Content "Page" .Page "Key" .Key | partial "function/id.html" -}}
+{{- /* A plain number is a length in pixels. */ -}}
+{{- $width := .Width | default "100%" | string | replaceRE `^\s*(\d+(\.\d+)?)\s*$` "${1}px" -}}
+{{- $height := .Height | default "30rem" | string | replaceRE `^\s*(\d+(\.\d+)?)\s*$` "${1}px" -}}
+<div class="echarts" id="{{ $id }}" style="width: {{ $width }}; height: {{ $height }};"></div>
+{{- .Page.Store.SetInMap "contentAssets" "echarts" true -}}

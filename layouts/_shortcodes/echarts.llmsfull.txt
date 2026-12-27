@@ -1,1 +1,1 @@
-{{- /* A chart has no Markdown form. */ -}}
+{{- partial "markdown/shortcodes/echarts.md" . -}}

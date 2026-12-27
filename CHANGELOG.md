@@ -50,6 +50,8 @@ This file starts at 0.4.0. Older releases are described on the
 - `params.page.editURL`, an
   [edit link](https://hugoloveit.com/theme-documentation-basics/#edit-link) in posts.
 - Language icons in the header of code blocks (`params.page.code.icon`).
+- `echarts` [code blocks](https://hugoloveit.com/theme-documentation-echarts-shortcode/#code-block)
+  show charts, unless `params.page.code.render.echarts` is `false`.
 
 ### Changed
 

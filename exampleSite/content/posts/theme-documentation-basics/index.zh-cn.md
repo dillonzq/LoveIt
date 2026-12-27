@@ -675,6 +675,8 @@ enableEmoji = true
       goat = true
       # 是否渲染代码块中的 mermaid 图表
       mermaid = true
+      # {{< version 0.5.0 >}} 是否将 echarts 代码块渲染为图表
+      echarts = true
     # {{< version 0.4.2 >}} Mermaid 图表配置
     [params.page.mermaid]
       # mermaid 代码块和 shortcode 的渲染器 ["pele", "mermaid"]
@@ -1555,10 +1557,10 @@ b { padding: 0.375rem 0.75rem; color: var(--single-link-color); font-family: var
 {{< version 0.5.0 >}} `code` 变为带标题的围栏代码块,
 `image` 变为 Markdown 图片, 标题 (caption) 在其后,
 `link` 和 `person` 变为 Markdown 链接,
-`highlight`, `mermaid` 和带 `code` 的 `typeit` 变为围栏代码块,
+`highlight`, `mermaid`, {{< version 0.5.0 changed >}} `echarts` 和带 `code` 的 `typeit` 变为围栏代码块,
 `bilibili`, `gist`, `mapbox`, `music` 和 `version` 变为链接,
 `raw`, `style` 和 `typeit` 保留其内容,
-`script` 和 `echarts` 不输出任何内容.
+`script` 不输出任何内容.
 shortcode 中的链接和图片使用绝对 URL.
 没有 Markdown 模板的 shortcode, 例如 Hugo 内置的 `figure` 和 `youtube` 或你自己的 shortcode, 会渲染为 HTML.
 要把你自己的 shortcode 渲染为 Markdown, 在它的 HTML 模板旁边添加 `layouts/_shortcodes/<name>.md`, 并为 `llms-full.txt` 添加 `<name>.llmsfull.txt`.

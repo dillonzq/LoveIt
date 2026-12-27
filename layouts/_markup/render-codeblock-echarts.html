@@ -1,0 +1,20 @@
+{{- $params := partial "function/params.html" .Page -}}
+{{- $render := $params.code.render | default dict -}}
+{{- $option := "" -}}
+{{- if $render.echarts | default true -}}
+    {{- $result := try (.Inner | transform.Unmarshal | jsonify) -}}
+    {{- with $result.Value -}}
+        {{- /* Not the null of an empty block, nor the array of a CSV table. */ -}}
+        {{- if hasPrefix . "{" -}}{{- $option = . -}}{{- end -}}
+    {{- end -}}
+    {{- if not $option -}}
+        {{- $reason := "" -}}
+        {{- with $result.Err -}}{{- $reason = printf " (%v)" .Cause -}}{{- end -}}
+        {{- warnidf "loveit-echarts-code-block" "The echarts code block is not an ECharts option in JSON, YAML or TOML, so its source is shown: %s%s\necharts 代码块不是 JSON, YAML 或 TOML 格式的 ECharts 选项, 将显示其源代码: %[1]s%[2]s" .Position $reason -}}
+    {{- end -}}
+{{- end -}}
+{{- if $option -}}
+    {{- dict "Content" $option "Width" .Attributes.width "Height" .Attributes.height "Page" .Page "Key" (printf "codeblock-%d" .Ordinal) | partial "plugin/echarts.html" -}}
+{{- else -}}
+    {{- template "_markup/render-codeblock.html" . -}}
+{{- end -}}

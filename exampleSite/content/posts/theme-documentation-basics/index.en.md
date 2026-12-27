@@ -686,6 +686,8 @@ enableEmoji = true
       goat = true
       # whether to render mermaid diagrams in code blocks
       mermaid = true
+      # {{< version 0.5.0 >}} whether to render echarts code blocks as charts
+      echarts = true
     # {{< version 0.4.2 >}} Mermaid diagram config
     [params.page.mermaid]
       # renderer of the mermaid code blocks and shortcodes ["pele", "mermaid"]
@@ -1560,10 +1562,10 @@ The shortcodes of the theme are rendered as Markdown:
 {{< version 0.5.0 >}} `code` a fenced code block with its title,
 `image` a Markdown image with the caption after it,
 `link` and `person` a Markdown link,
-`highlight`, `mermaid` and `typeit` with `code` a fenced code block,
+`highlight`, `mermaid`, {{< version 0.5.0 changed >}} `echarts` and `typeit` with `code` a fenced code block,
 `bilibili`, `gist`, `mapbox`, `music` and `version` a link,
 `raw`, `style` and `typeit` their content,
-and `script` and `echarts` leave nothing.
+and `script` leaves nothing.
 Links and images of shortcodes point to absolute URLs.
 Shortcodes without a Markdown template, such as the built-in `figure` and `youtube` of Hugo or your own, are rendered as HTML.
 To render your own shortcode as Markdown, add `layouts/_shortcodes/<name>.md` next to its HTML template, and `<name>.llmsfull.txt` for `llms-full.txt`.

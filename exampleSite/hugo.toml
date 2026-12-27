@@ -531,6 +531,7 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       [params.page.code.render]
         goat = true
         mermaid = true
+        echarts = true
     # Mermaid diagram config
     # Mermaid 图表配置
     [params.page.mermaid]

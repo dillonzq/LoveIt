@@ -173,6 +173,7 @@ code:
   render:
     goat: true
     mermaid: true
+    echarts: true
 mermaid:
   renderer: pele
 math:
@@ -247,7 +248,7 @@ seo:
 * **toc**: {{< version 0.2.9 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.toc` 部分相同, 包括 `enable`, `keepStatic` (是否保持使用正文前面的静态目录) 和 `auto`.
   `toc: true` 显示目录, 其他选项沿用网站配置; `toc: false` 不显示目录.
   {{< version 0.5.0 >}} 文章以外的页面只有在前置参数中设置 `toc: true` 或 `toc` 的 `enable: true` 才显示目录, 也可以在栏目的 `cascade` 中为其下所有页面设置. `params.page.toc.enable` 只对文章有效.
-* **code**: {{< version 0.2.0 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.code` 部分相同, 包括 `copy`, `icon`, `maxShownLines`, `lineNos` / `wrap` (见 [代码块](#code-blocks)) 以及 `render.goat` / `render.mermaid` (见 [图表](#diagrams)).
+* **code**: {{< version 0.2.0 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.code` 部分相同, 包括 `copy`, `icon`, `maxShownLines`, `lineNos` / `wrap` (见 [代码块](#code-blocks)) 以及 `render.goat` / `render.mermaid` / `render.echarts` (见 [图表](#diagrams)).
 * **mermaid**: {{< version 0.4.2 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.mermaid` 部分相同, 包括 `renderer` (见 [图表](#diagrams)).
 * **math**: {{< version 0.2.0 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.math` 部分相同.
 * **mapbox**: {{< version 0.2.0 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.mapbox` 部分相同.
@@ -477,8 +478,8 @@ echo three
 
 ### 图表 {#diagrams}
 
-默认情况下, `goat` 和 `mermaid` 代码块会被渲染为图表.
-在 [网站配置](../theme-documentation-basics#site-configuration) 的 `[params.page.code.render]` 下设置 `goat = false` 或 `mermaid = false` (或者在页面前置参数中设置 `code.render.goat` / `code.render.mermaid`) 可以关闭对应的代码块渲染钩子,
+默认情况下, `goat`, `mermaid` 和 {{< version 0.5.0 >}} `echarts` 代码块会被渲染为图表.
+在 [网站配置](../theme-documentation-basics#site-configuration) 的 `[params.page.code.render]` 下设置 `goat = false`, `mermaid = false` 或 `echarts = false` (或者在页面前置参数中设置 `code.render.goat` / `code.render.mermaid` / `code.render.echarts`) 可以关闭对应的代码块渲染钩子,
 此时该代码块会回退为普通代码块.
 
 {{< version 0.4.2 changed >}} Mermaid 图表默认使用 [Pele](https://pele.run) 渲染.
@@ -508,6 +509,23 @@ graph TD
     E --> B
     D --> F[保存图片和代码]
     F --> B
+```
+
+#### ECharts 图表
+
+{{< version 0.5.0 >}} 语法见 [echarts shortcode](../theme-documentation-echarts-shortcode#code-block).
+
+```echarts {height="20rem"}
+title:
+  text: 每周访问量
+xAxis:
+  type: category
+  data: [周一, 周二, 周三]
+yAxis:
+  type: value
+series:
+  - type: bar
+    data: [3, 5, 2]
 ```
 
 ### 提示 (Alert) {#alerts}
