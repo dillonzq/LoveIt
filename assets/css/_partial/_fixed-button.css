@@ -50,7 +50,7 @@ div#fixed-buttons {
     &::before {
       content: "";
       position: absolute;
-      inset-inline: .875rem;
+      inset-inline: .625rem;
       top: 0;
       height: 1px;
       background: var(--global-font-secondary-color);
@@ -72,11 +72,11 @@ div#fixed-buttons {
   display: grid;
   place-items: center;
   position: relative;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
   overflow: hidden;
-  font-size: 1rem;
+  font-size: .875rem;
   line-height: 1;
   color: var(--global-font-color);
   background: none;
@@ -126,5 +126,12 @@ div#fixed-buttons {
         display: flex;
       }
     }
+  }
+
+  /* Larger for a finger */
+  .fixed-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1rem;
   }
 }
