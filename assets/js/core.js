@@ -1,4 +1,4 @@
-import { forEach, getScrollTop, isMobile, prefersReducedMotion } from './util.js';
+import { forEach, getScrollTop, prefersReducedMotion } from './util.js';
 
 // State and behavior every page has: the header, the mobile menu, the theme switch,
 // scrolling and resizing. Feature modules get this object and subscribe to its events.
@@ -158,10 +158,9 @@ export default class Theme {
                 $comments.prepend($target);
             }
             $viewComments.href = `#${id}`;
-            $viewComments.parentElement.removeChild($viewComments);
-            document.getElementById('fixed-buttons').appendChild($viewComments);
+            $viewComments.hidden = false;
         }
-        const $fixedButtons = document.getElementById('fixed-buttons');
+        const $fixedButtons = document.querySelector('div#fixed-buttons');
         const ACCURACY = 20, MINIMUM = 100;
         let scrollFrame;
         // How far the page scrolled since it last turned, without the bounce past its ends.
@@ -179,7 +178,6 @@ export default class Theme {
                 }
                 last = top;
                 const scroll = top - turn;
-                const mobile = isMobile();
                 // The open search bar sits over the header.
                 if (!document.getElementById('search-dialog')?.open) forEach($headers, $header => {
                     if (scroll > ACCURACY && top > MINIMUM) {
@@ -187,12 +185,7 @@ export default class Theme {
                         if ($header.id === 'header-desktop') this.closeSubMenus();
                     } else if (scroll < - ACCURACY || !top) $header.classList.remove('is-hidden');
                 });
-                if (top > MINIMUM) {
-                    if (mobile && scroll > ACCURACY) $fixedButtons.classList.remove('is-visible');
-                    else if (!mobile || scroll < - ACCURACY) $fixedButtons.classList.add('is-visible');
-                } else {
-                    $fixedButtons.classList.remove('is-visible');
-                }
+                $fixedButtons.classList.toggle('is-visible', top > MINIMUM);
                 this.dispatch(this.scrollEventSet);
             });
         }, { passive: true });

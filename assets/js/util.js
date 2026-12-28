@@ -16,10 +16,6 @@ export function isMobile() {
     return window.matchMedia('only screen and (max-width: 680px)').matches;
 }
 
-export function isTocStatic() {
-    return window.matchMedia('only screen and (max-width: 960px)').matches;
-}
-
 export function prefersReducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

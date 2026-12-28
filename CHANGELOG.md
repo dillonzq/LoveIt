@@ -72,6 +72,10 @@ This file starts at 0.4.0. Older releases are described on the
   their body again, such as `admonition`.
 - Pages other than posts with `toc.enable: true`, which the archetype of the theme
   used to add, show a table of contents.
+- The table of contents has a new look. A button next to those to the comments and the
+  top hides it, or opens it on narrow screens. If your site has its own copy of
+  `baseof.html`, update it, or the TOC cannot be opened there. `#toc-static` only
+  exists with `toc.keepStatic`: use `#toc-auto` in your own styles and scripts.
 - The content of a page no longer has the ID `content`. In your own styles and scripts,
   use `.single:not(.summary) > .content`.
 

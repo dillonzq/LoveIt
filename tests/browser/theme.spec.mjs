@@ -1088,7 +1088,6 @@ for (const { language, dir } of [{ language: '', dir: 'ltr' }, { language: 'ar/'
     const article = await box('article.page');
     if (rtl) expect(tocBox.x + tocBox.width).toBeLessThanOrEqual(article.x);
     else expect(tocBox.x).toBeGreaterThanOrEqual(article.x + article.width);
-    await expect(toc).toHaveCSS(rtl ? 'border-right-width' : 'border-left-width', '4px');
     // Each header link is one box in menu order, even with Latin names on a right-to-left page.
     const items = page.locator('#header-desktop a.menu-item');
     const xs = [];
@@ -1158,6 +1157,180 @@ test('a long auto TOC stays within the viewport and scrolls to the active sectio
     return header.offsetHeight;
   });
   await expect.poll(() => toc.evaluate(el => el.style.top)).toBe(`${headerHeight + 20}px`);
+});
+
+for (const { width, path } of [{ width: 390, path: 'long-toc/' }, { width: 820, path: 'long-toc/' }, { width: 390, path: 'ar/guide/' }]) {
+  test(`the TOC of ${path} opens from the bottom of a page ${width}px wide`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height: 600 });
+    await page.goto(`/fuse/blog/${path}`);
+    const button = page.locator('.toc-button');
+    const toc = page.locator('#toc-auto');
+    await expect(button).toBeInViewport({ ratio: .9 });
+    await expect(toc).toBeHidden();
+    const first = toc.locator('.toc-content a').first();
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+
+    await button.click();
+    await expect(toc.locator('a.active')).toBeInViewport({ ratio: .9 });
+    await expect(first).not.toHaveClass(/active/);
+    // Pressing what takes no focus, such as a link in Safari, moves it to the element around the TOC.
+    await toc.locator('.toc-title').click();
+    await expect(page.locator('#main-content')).toBeFocused();
+    await expect(toc).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).include('#toc-auto').analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)])).toEqual([]);
+    await first.click();
+    await expect(toc).toBeHidden();
+    await expect(page.locator('.single > .content :is(h2, h3)').first()).toBeInViewport();
+    // A tap on the page behind only closes it.
+    await button.click();
+    await page.mouse.click(width / 2, 100);
+    await expect(toc).toBeHidden();
+    await button.click();
+    await toc.locator('button').click();
+    await expect(toc).toBeHidden();
+    await button.click();
+    await page.keyboard.press('Escape');
+    await expect(toc).toBeHidden();
+    await expect(button).toBeFocused();
+    // The keyboard moves on to the page behind.
+    await button.press('Enter');
+    await expect(toc).toBeVisible();
+    await page.locator('footer.footer a').first().focus();
+    await expect(toc).toBeHidden();
+
+    // Beside the page on wide screens.
+    await button.click();
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await expect(toc).toBeVisible();
+    await expect.poll(() => toc.evaluate(el => el.matches(':popover-open'))).toBe(false);
+    await expect(toc.locator('a.active')).toHaveCount(1);
+    await page.setViewportSize({ width, height: 600 });
+    await expect(toc).toBeHidden();
+  });
+}
+
+test('a finger pulls down the sheet of the TOC to close it, but first scrolls its list', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 600 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('/fuse/blog/long-toc/');
+  const cdp = await context.newCDPSession(page);
+  // The events carry their own time, so that a slow machine does not change the speed of the finger.
+  let time;
+  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', {
+    type, timestamp: time / 1000, touchPoints: type === 'touchEnd' ? [] : [{ x: 150, y }],
+  });
+  const wait = async delay => {
+    await page.waitForTimeout(delay);
+    time += delay;
+  };
+  const swipe = async (from, distance, { steps = 10, delay = 20 } = {}) => {
+    time = Date.now();
+    await touch('touchStart', from);
+    for (let step = 1; step <= steps; step++) {
+      await wait(delay);
+      await touch('touchMove', from + distance * step / steps);
+    }
+  };
+  const toc = page.locator('#toc-auto');
+  const list = page.locator('#toc-content-auto');
+  const top = () => toc.evaluate(el => Math.round(el.getBoundingClientRect().top));
+  const open = async () => {
+    await page.locator('.toc-button').tap();
+    await expect.poll(top).toBe(180);
+  };
+
+  await open();
+  await swipe(500, -200);
+  await wait(200);
+  await touch('touchEnd');
+  const scrolled = await list.evaluate(el => el.scrollTop);
+  expect(scrolled).toBeGreaterThan(100);
+  await swipe(400, 60);
+  expect(await top()).toBe(180);
+  await touch('touchEnd');
+  expect(await list.evaluate(el => el.scrollTop)).toBeLessThan(scrolled);
+  await expect(toc).toBeVisible();
+
+  // Back in place after a short pull that stops, closed after a long one.
+  await swipe(200, 60);
+  expect(await top()).toBe(240);
+  await wait(200);
+  await touch('touchEnd');
+  await expect.poll(top).toBe(180);
+  await swipe(200, 250);
+  await wait(200);
+  await touch('touchEnd');
+  await expect(toc).toBeHidden();
+
+  // A tap that moves a little is still one: Chromium hides such moves from the page, Safari does not.
+  expect(await toc.evaluate(el => {
+    const touch = (type, clientY) => el.dispatchEvent(new TouchEvent(type, {
+      bubbles: true, cancelable: true, touches: [new Touch({ identifier: 1, target: el, clientX: 150, clientY })],
+    }));
+    el.showPopover();
+    const kept = [touch('touchstart', 200), touch('touchmove', 203), touch('touchmove', 220)];
+    el.dispatchEvent(new TouchEvent('touchcancel'));
+    el.hidePopover();
+    return kept;
+  })).toEqual([true, true, false]);
+
+  // From the top of the list, a quick one is enough.
+  await open();
+  await list.evaluate(el => { el.scrollTop = 0; });
+  await swipe(300, 80, { steps: 2, delay: 10 });
+  await touch('touchEnd');
+  await expect(toc).toBeHidden();
+  expect(await toc.getAttribute('style')).toBeFalsy();
+  await open();
+  await context.close();
+});
+
+test('a button hides the TOC beside the page, on other pages too, but not the sheet of narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/fuse/blog/long-toc/');
+  const button = page.locator('.toc-button');
+  const toc = page.locator('#toc-auto');
+  await expect(toc).toBeVisible();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await button.click();
+  await expect(toc).toBeHidden();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+
+  await page.goto('/fuse/blog/guide/');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(toc).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 600 });
+  await expect(button).not.toHaveAttribute('aria-expanded', /./);
+  await button.click();
+  await expect(toc).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await expect(toc).toBeHidden();
+
+  // Shown again where the reader is by then.
+  await page.goto('/fuse/blog/long-toc/#section-20');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await button.click();
+  await expect(toc.locator('a.active')).toHaveText('Section 20');
+  await expect(toc.locator('a.active')).toBeInViewport();
+  await page.reload();
+  await expect(toc).toBeVisible();
+});
+
+test('without scripts, the TOC opens on narrow screens and is beside the page on wide ones', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/fuse/blog/long-toc/');
+  const toc = page.locator('#toc-auto');
+  await expect(toc).toBeHidden();
+  await page.locator('.toc-button').click();
+  await expect(toc).toBeVisible();
+  await toc.locator('button').click();
+  await expect(toc).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(toc).toBeVisible();
+  await context.close();
 });
 
 test('the auto TOC of a page that is not a post follows the content and stops at its end', async ({ page }) => {
@@ -2277,22 +2450,54 @@ test('fixed buttons fade in after scrolling down and the auto header hides until
   expect(errors).toEqual([]);
 });
 
-test('on phones the fixed buttons hide while scrolling down and come back when scrolling up', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const page = await context.newPage();
-  await page.goto('/fuse/blog/guide/');
-  const backToTop = page.locator('#back-to-top');
-  const header = page.locator('#header-mobile');
-  await page.evaluate(() => { document.body.style.minHeight = '3000px'; window.scrollTo({ top: 400, behavior: 'instant' }); });
-  await expect(header).toHaveClass(/\bis-hidden\b/);
-  await expect(backToTop).toBeHidden();
-  await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
-  await expect(header).not.toHaveClass(/\bis-hidden\b/);
-  await expect(backToTop).toBeVisible();
-  await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
-  await expect(backToTop).toBeHidden();
-  await context.close();
-});
+for (const width of [320, 390, 960]) {
+  test(`one capsule at the bottom of a page ${width}px wide holds the buttons and covers no text at its end`, async ({ page }) => {
+    await page.route('https://giscus.app/**', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height: 600 });
+    await page.goto('/fuse/blog/comment-headings/');
+    const capsule = page.locator('#fixed-buttons');
+    const buttons = capsule.locator(':scope > *');
+    const top = page.locator('#back-to-top');
+    const scroll = top => page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), top);
+    const toc = page.locator('.toc-button');
+    await expect(capsule.locator('#view-comments')).toBeVisible();
+    await expect(toc).toBeVisible();
+    await expect(toc).toHaveAccessibleName('Contents');
+    // The styles of the buttons leave the headings with their IDs alone.
+    expect(await page.locator('h2#view-comments + *').evaluate(element => getComputedStyle(element, '::before').content)).toBe('none');
+    await expect(top).toBeHidden();
+    // Whatever the direction, the buttons stay.
+    await page.evaluate(() => { document.querySelector('.single > .content').style.minHeight = '3000px'; });
+    for (const y of [400, 800, 500, 100_000]) {
+      await scroll(y);
+      await expect(top).toBeVisible();
+      await expect(toc).toBeInViewport({ ratio: .9 });
+    }
+    const box = await capsule.boundingBox();
+    const center = await page.evaluate(() => document.documentElement.clientWidth / 2);
+    expect(Math.abs(box.x + box.width / 2 - center)).toBeLessThanOrEqual(1);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    for (const button of await buttons.all()) {
+      const { width, height } = await button.boundingBox();
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+    }
+    const footer = await page.locator('.wrapper > footer > .footer-container').boundingBox();
+    expect(footer.y + footer.height).toBeLessThanOrEqual(box.y);
+    const { violations } = await new AxeBuilder({ page }).include('#fixed-buttons').analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)])).toEqual([]);
+
+    // A page without a TOC and comments only has the button to its top, once it has left it.
+    await page.goto('/fuse/blog/');
+    await expect(capsule).toBeHidden();
+    await page.evaluate(() => { document.body.style.minHeight = '3000px'; });
+    await scroll(400);
+    await expect(top).toBeVisible();
+    await expect(page.locator('#view-comments')).toBeHidden();
+    await scroll(0);
+    await expect(capsule).toBeHidden();
+  });
+}
 
 test('the lightbox opens linked images with their caption, zooms and gives the focus back', async ({ page }) => {
   const errors = [];
@@ -3199,12 +3404,12 @@ test.describe('heading anchors without JavaScript', () => {
 });
 
 const targetSizeCases = [
-  { name: 'desktop', width: 1280, toc: '#toc-auto' },
-  { name: 'mobile', width: 412, toc: '#toc-static' },
+  { name: 'desktop', width: 1280 },
+  { name: 'mobile', width: 412 },
   // Hugo renders a numbered TOC (markup.tableOfContents.ordered) with <ol>.
-  { name: 'mobile numbered TOC', width: 412, toc: '#toc-static', ordered: true },
+  { name: 'mobile numbered TOC', width: 412, ordered: true },
 ];
-for (const { name, width, toc, ordered } of targetSizeCases) {
+for (const { name, width, ordered } of targetSizeCases) {
   test(`${name}: TOC links and share buttons are targets of at least 24×24 CSS px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/fuse/blog/headings/');
@@ -3217,23 +3422,23 @@ for (const { name, width, toc, ordered } of targetSizeCases) {
         }
       });
     }
-    if (toc === '#toc-static' && !(await page.locator('#toc-static[open]').count())) await page.locator('#toc-static .toc-title').click();
+    if (width === 412) await page.locator('.toc-button').click();
     // Scroll to the nested heading so the auto TOC expands the sub-level that holds it.
     await page.evaluate(() => {
       const top = document.getElementById('custom-id').getBoundingClientRect().top + window.scrollY;
       window.scrollTo({ top: top - 10, behavior: 'instant' });
     });
-    await expect(page.locator(`${toc} ${ordered ? 'ol' : 'ul'} a[href$="#custom-id"]`)).toBeVisible();
+    await expect(page.locator(`#toc-auto ${ordered ? 'ol' : 'ul'} a[href$="#custom-id"]`)).toBeVisible();
     await expect(page.locator('.post-info-share a[href^="https://x.com/"]')).toBeVisible();
 
-    const targets = page.locator(`${toc} .toc-content a, .post-info-share a`);
+    const targets = page.locator('#toc-auto .toc-content a, .post-info-share a');
     const boxes = (await Promise.all((await targets.all()).map(target => target.boundingBox()))).filter(Boolean);
     expect(boxes.length).toBeGreaterThan(4);
     for (const box of boxes) {
       expect(box.width).toBeGreaterThanOrEqual(24);
       expect(box.height).toBeGreaterThanOrEqual(24);
     }
-    const { violations } = await new AxeBuilder({ page }).include(toc).include('.post-info-share').withRules(['target-size']).analyze();
+    const { violations } = await new AxeBuilder({ page }).include('#toc-auto').include('.post-info-share').withRules(['target-size']).analyze();
     expect(violations).toEqual([]);
   });
 }

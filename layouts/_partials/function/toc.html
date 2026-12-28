@@ -1,5 +1,5 @@
-{{- /* The table of contents of a page for single/toc-auto.html and single/toc-static.html, or false to show none. */ -}}
-{{- /* With Optional, only a page whose own front matter (or a cascade) enables it has one, and not an empty one. */ -}}
+{{- /* The table of contents of a page for single/toc-auto.html and single/toc-static.html, or false to show none, as for a page without headings. */ -}}
+{{- /* With Optional, only a page whose own front matter (or a cascade) enables it has one. */ -}}
 {{- /* Context: dict "Page" . "Optional" true */ -}}
 {{- $params := partial "function/params.html" .Page -}}
 {{- $toc := $params.toc -}}
@@ -18,11 +18,11 @@
     {{- if reflect.IsMap $own -}}
         {{- $own = $own.enable -}}
     {{- end -}}
-    {{- $enable = and (eq $own true) (in .Page.TableOfContents "<a ") -}}
+    {{- $enable = eq $own true -}}
 {{- end -}}
 {{- $result := false -}}
-{{- if $enable -}}
+{{- if and $enable (in .Page.TableOfContents "<a ") -}}
     {{- $content := dict "Content" .Page.TableOfContents "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" -}}
-    {{- $result = dict "Content" $content "Auto" (ne $toc.auto false) "KeepStatic" $toc.keepStatic -}}
+    {{- $result = dict "Page" .Page "Content" $content "Auto" (ne $toc.auto false) "KeepStatic" $toc.keepStatic -}}
 {{- end -}}
 {{- return $result -}}

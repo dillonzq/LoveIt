@@ -2,6 +2,8 @@
 {{- /* A failed render in hugo server may have skipped the cleanup at the end. */ -}}
 {{- .Scratch.Delete "loveit.pager" -}}
 {{- .Scratch.Delete "loveit.pagerURL" -}}
+{{- .Scratch.Delete "loveit.tocButton" -}}
+{{- .Scratch.Delete "loveit.commentsButton" -}}
 {{- /* Hugo caches the first pagination call. Let the list layout choose the pages before rendering the head. */ -}}
 {{- block "paginate" . }}{{ end -}}
 {{- with .Scratch.Get "loveit.pager" -}}
@@ -94,18 +96,20 @@
             {{- partial "footer.html" . -}}
         </div>
 
+        {{- /* In the corner of the screen, or on narrow screens one capsule at the bottom */}}
         <div id="fixed-buttons">
-            {{- /* top button */ -}}
+            {{- /* The content above says whether it has a TOC beside it (single/toc-auto.html) and comments (comment.html). */}}
             <a href="#" id="back-to-top" class="fixed-button" title="{{ T `backToTop` }}">
                 {{ dict "Class" "fas fa-arrow-up" | partial "plugin/icon.html" }}
             </a>
-        </div>
-
-        <div id="fixed-buttons-hidden">
-            {{- /* comment button */ -}}
-            <a href="#" id="view-comments" class="fixed-button" title="{{ T `viewComments` }}">
-                {{ dict "Class" "fas fa-comment" | partial "plugin/icon.html" }}
+            <a href="#" id="view-comments" class="fixed-button" title="{{ T `viewComments` }}"{{ if not (.Scratch.Get "loveit.commentsButton") }} hidden{{ end }}>
+                {{ dict "Class" "far fa-comment" | partial "plugin/icon.html" }}
             </a>
+            {{- if .Scratch.Get "loveit.tocButton" }}
+            <button type="button" class="fixed-button toc-button" popovertarget="toc-auto" title="{{ T `contents` }}" aria-label="{{ T `contents` }}">
+                {{ dict "Class" "fas fa-list-ul" | partial "plugin/icon.html" }}
+            </button>
+            {{- end }}
         </div>
 
         {{- /* Load JavaScript scripts and CSS */ -}}
@@ -114,4 +118,6 @@
 </html>
 {{- /* Scratch is shared with other output formats, which may use a different base template. */ -}}
 {{- .Scratch.Delete "loveit.pager" -}}
-{{- .Scratch.Delete "loveit.pagerURL" }}
+{{- .Scratch.Delete "loveit.pagerURL" -}}
+{{- .Scratch.Delete "loveit.tocButton" -}}
+{{- .Scratch.Delete "loveit.commentsButton" }}

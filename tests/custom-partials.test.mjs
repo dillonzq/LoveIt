@@ -36,7 +36,7 @@ test('the custom partials of a site show in their places', () => {
     const places = parts.map(part => html.indexOf(part));
     assert.ok(places.every((place, index) => place > (places[index - 1] ?? -1)), `${parts} at ${places}`);
   };
-  order(read('posts/post/index.html'), '<meta name="custom" content="Post">', '</head>', 'id="toc-static"',
+  order(read('posts/post/index.html'), '<meta name="custom" content="Post">', '</head>', 'id="toc-auto"',
     '<div data-pagefind-ignore>[begin Post]</div>', 'class="content"', '<div data-pagefind-ignore>[end <svg', 'id="post-footer"', '[footer Post]', '[custom]', 'https://gohugo.io/');
   order(read('about/index.html'), '[begin About]', 'class="content"', '[end <svg', '[footer About]');
   // White space only: no empty elements around the content.
