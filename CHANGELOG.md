@@ -84,6 +84,10 @@ This file starts at 0.4.0. Older releases are described on the
 - The content of a page no longer has the ID `content`. In your own styles and scripts,
   use `.single:not(.summary) > .content`.
 
+- Only posts are `article` in Open Graph, as they are a `BlogPosting` in the
+  JSON-LD. Other pages, such as an about page, are `website` and have no
+  `article:*` tags.
+
 ### Deprecated
 
 - Sass syntax in the `style` shortcode, which now takes CSS with nested rules and

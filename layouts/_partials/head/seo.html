@@ -27,7 +27,7 @@
 {{- $language := partialCached "function/language.html" .Site .Site.Language.Lang -}}
 {{- $home := .Site.Home -}}
 {{- /* A post is a page in the posts section, or of type "posts" or "post", whatever sections the home page lists, but not a documentation. */ -}}
-{{- $isPost := and .IsPage (ne .Type "docs") (or (eq .Section "posts") (in (slice "posts" "post") .Type)) -}}
+{{- $isPost := partial "function/is-post.html" . -}}
 {{- $isList := or .IsHome (in (slice "section" "taxonomy" "term") .Kind) -}}
 {{- /* Each page of a paginated list is its own URL, as in the canonical link. */ -}}
 {{- $url := or (.Scratch.Get "loveit.pagerURL") (partial "function/canonical.html" .) -}}

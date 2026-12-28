@@ -21,7 +21,8 @@
     <meta property="og:locale" content="{{ replace . `-` `_` }}">
 {{- end }}
 
-{{- if .IsPage }}
+{{- /* Only a post is an article, as in the JSON-LD (head/seo.html). */ -}}
+{{- if partial "function/is-post.html" . }}
     <meta property="og:type" content="article">
     {{- with .Section }}
         <meta property="article:section" content="{{ . }}">

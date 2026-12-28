@@ -135,6 +135,16 @@ test('one linked JSON-LD graph: Person, WebSite, BreadcrumbList, the page, a Blo
     ]);
     assert.equal(main(read('notes/typed/index.html'))['@type'], 'BlogPosting');
 
+    // Open Graph agrees with the JSON-LD: only a post is an article.
+    const ogType = file => read(file).match(/<meta property="?og:type"? content="?([^"\s>]*)/)?.[1];
+    for (const file of ['posts/first/index.html', 'notes/typed/index.html']) {
+      assert.equal(ogType(file), 'article', file);
+    }
+    for (const file of ['about/index.html', 'app/index.html', 'contact/index.html', 'index.html', 'posts/index.html']) {
+      assert.equal(ogType(file), 'website', file);
+      assert.doesNotMatch(read(file), /property="?article:/, file);
+    }
+
     // seo.schemaType: a ProfilePage is about the site author.
     assert.deepEqual(page(read('about/index.html')), {
       '@type': 'ProfilePage',
