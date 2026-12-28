@@ -51,7 +51,6 @@
       &:is(.active, [aria-current]) {
         font-weight: bold;
         color: var(--single-link-color);
-        background: var(--code-background-color);
 
         @media (forced-colors: active) {
           text-decoration: underline;

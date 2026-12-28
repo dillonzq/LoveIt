@@ -41,6 +41,11 @@
       position: relative;
     }
 
+    /* Unlike the current section in a TOC */
+    [aria-current] {
+      background: var(--code-background-color);
+    }
+
     ul ul {
       padding-inline-start: 1rem;
     }
@@ -262,11 +267,6 @@
 }
 
 /* ========== The TOC ========== */
-/* Only the page tree has a gray background, at the current page. */
-.docs #toc-auto .toc-content a.active {
-  background: none;
-}
-
 .toc-title .icon {
   margin-inline-end: .5rem;
 }

@@ -8,7 +8,7 @@ import { initSheet, isOpen } from '../sheet.js';
 export default function initToc(theme) {
     const $toc = document.querySelector('div#toc-auto');
     const $tocCore = $toc.querySelector('#TableOfContents');
-    const $tocContentAuto = document.getElementById('toc-content-auto');
+    const $tocContentAuto = $toc.querySelector('.toc-content');
     const $content = document.querySelector(PAGE_CONTENT);
     const $button = document.querySelector('.toc-button');
     const $tocLinkElements = $tocCore.querySelectorAll('a:first-child');
