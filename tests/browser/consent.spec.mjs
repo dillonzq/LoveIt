@@ -238,3 +238,22 @@ test('headings that share an ID with the dialog leave it working', async ({ page
   await expect(page.locator('.content > h2#consent')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('opt-in: the settings fade out where they are', async ({ page }) => {
+  await serve(page);
+  await page.goto(url);
+  await store(page, consent('denied'));
+  await page.reload();
+  await openSettings(page);
+  await expect(settings(page)).toBeVisible();
+  const box = () => page.evaluate(() => {
+    const dialog = document.querySelector('#consent');
+    const { left } = dialog.getBoundingClientRect();
+    return { left: Math.round(left), close: getComputedStyle(dialog.querySelector('.consent-close')).display };
+  });
+  const before = await box();
+  await settings(page).getByRole('button', { name: 'Close' }).click();
+  // :modal ends with close(); the position and the content must not follow it during the fade.
+  expect(await page.evaluate(() => document.querySelector('#consent').open)).toBe(false);
+  expect(await box()).toEqual(before);
+});
