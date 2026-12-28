@@ -1,35 +1,8 @@
+{{- /* The profile, params.home.profile: the avatar, the texts and the social links. */ -}}
 {{- $profile := .Site.Params.home.profile -}}
 <div class="home-profile">
-    {{- $avatar := $profile.avatarURL -}}
-    {{- with $profile.gravatarEmail -}}
-        {{- $avatar = md5 . | printf "https://www.gravatar.com/avatar/%v?s=240&d=mp" -}}
-    {{- end -}}
-    {{- if $avatar -}}
-        {{- /* The avatar is 6rem wide above the posts, else 8rem: copies for 1x, 2x and 3x screens. */ -}}
-        {{- $sizes := cond (ne .Site.Params.home.posts.enable false) "6rem" "8rem" -}}
-        {{- $widths := cond (eq $sizes "6rem") (slice 96 192 288) (slice 128 256 384) -}}
-        {{- $alt := $profile.title | plainify | htmlUnescape | strings.TrimSpace | default .Site.Title -}}
-        {{- $image := dict "Src" $avatar "Alt" $alt "Resources" .Resources "Eager" true "Sizes" $sizes "Widths" $widths -}}
-        <div class="home-avatar">
-            {{- /* The first link of the menu: a parent can have none of its own. */ -}}
-            {{- $menu := dict -}}
-            {{- range first 1 ($.Site.Menus.main | default slice) -}}
-                {{- $menu = partial "function/menu-entry.html" (dict "Page" $ "Entry" .) -}}
-            {{- end -}}
-            {{- range seq 2 -}}
-                {{- if and (not $menu.URL) $menu.Children -}}
-                    {{- $menu = index $menu.Children 0 -}}
-                {{- end -}}
-            {{- end -}}
-            {{- with $menu.URL -}}
-                <a href="{{ . }}"{{ with $menu.Entry.Title | default $menu.Entry.Name }} title="{{ . }}"{{ end }}{{ if (urls.Parse .).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
-                    {{- partial "plugin/img.html" $image -}}
-                </a>
-            {{- else -}}
-                {{- partial "plugin/img.html" $image -}}
-            {{- end -}}
-        </div>
-    {{- end -}}
+    {{- /* Smaller above the posts (assets/css/_page/_home.css) */ -}}
+    {{- dict "Page" . "Size" (cond (ne .Site.Params.home.posts.enable false) 6 8) | partial "home/avatar.html" -}}
 
     {{- with $profile.title -}}
         <h1 class="home-title">
@@ -55,13 +28,7 @@
         </p>
     {{- end -}}
 
-    {{- if $profile.social -}}
-        <div class="links">
-            {{- range partial "function/social.html" . -}}
-                {{- partial "plugin/social.html" . -}}
-            {{- end -}}
-        </div>
-    {{- end -}}
+    {{- partial "home/social.html" . -}}
 
     {{- with $profile.disclaimer -}}
         <p class="home-disclaimer">

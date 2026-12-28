@@ -109,6 +109,8 @@
   --toc-title-open-background-color: #ededed;
   --diagram-surface-color: var(--table-thead-color);
   --pagination-link-hover-color: #000;
+  /* The *emphasis* in the title of a hero and, with --single-link-color, the light behind a landing page. */
+  --hero-accent-color: #c62f6c;
 
   /* Code */
   --code-color: #c0392b;
@@ -204,6 +206,7 @@
   --toc-title-open-background-color: #25292f;
   --diagram-surface-color: var(--search-background-color);
   --pagination-link-hover-color: #fff;
+  --hero-accent-color: #ff7a9f;
 
   /* Code */
   --code-color: #E5BF78;
@@ -287,6 +290,7 @@
     --toc-title-open-background-color: #25292f;
     --diagram-surface-color: var(--search-background-color);
     --pagination-link-hover-color: #fff;
+    --hero-accent-color: #ff7a9f;
 
     --code-color: #E5BF78;
     --code-block-color: #b0b9c6;

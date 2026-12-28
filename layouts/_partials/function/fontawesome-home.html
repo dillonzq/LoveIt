@@ -18,7 +18,7 @@
     {{- $need = partial "function/fontawesome-markup.html" (delimit $html "\n") -}}
 {{- end -}}
 {{- if not $need | and (ne .Site.Params.home.posts.enable false) -}}
-    {{- /* The posts home.html lists */ -}}
+    {{- /* The posts home/posts.html lists */ -}}
     {{- $pages := partial "function/home-pages.html" . -}}
     {{- if .Site.Params.page.hiddenFromHomePage -}}
         {{- $pages = where $pages "Params.hiddenfromhomepage" false -}}

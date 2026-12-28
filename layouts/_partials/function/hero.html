@@ -1,0 +1,53 @@
+{{- /*
+    The "hero" of the front matter, for plugin/hero.html.
+    Input: a page.
+
+    Returns:
+    - Name: the name of the page, plain text.
+    - Title, Description: HTML. "hero" in the front matter has inline Markdown; without it they are
+      the title and description of the page, as plain text.
+    - TitleSource, DescriptionSource: the Markdown of "hero", "" for the texts of the page. So a page
+      without a hero adds nothing to the outputs that show them.
+    - Image, Alt, Resources: the image, as in plugin/card.html.
+    - Buttons: a list of options for plugin/button.html.
+*/ -}}
+{{- $page := . -}}
+{{- $position := .Path -}}
+{{- with .File -}}
+    {{- $position = .Path -}}
+{{- end -}}
+{{- $hero := .Params.hero | default dict -}}
+{{- if not (reflect.IsMap $hero) -}}
+    {{- warnidf "loveit-hero" "\"hero\" in the front matter has fields, such as \"title\" and \"buttons\", not a single value: %s\n前置参数 \"hero\" 应包含 \"title\", \"buttons\" 等字段, 而不是单个值: %[1]s\n" $position -}}
+    {{- $hero = dict -}}
+{{- end -}}
+
+{{- $title := .Title -}}
+{{- if .IsSection -}}
+    {{- $title = partial "function/section-name.html" . -}}
+{{- end -}}
+{{- $title = $title | default .Site.Title -}}
+{{- $result := dict "Name" $title "Title" (htmlEscape $title) "Description" (.Description | htmlEscape) "Image" $hero.image "Alt" $hero.alt "Resources" .Resources -}}
+{{- $params := partial "function/params.html" . -}}
+{{- range $name := slice "Title" "Description" -}}
+    {{- $source := index $hero (lower $name) | default "" | string | replaceRE `\s+` " " | strings.TrimSpace -}}
+    {{- $result = dict (printf "%sSource" $name) $source | merge $result -}}
+    {{- with $source -}}
+        {{- $html := dict "Content" ($page.RenderString (dict "markup" "markdown") .) "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" -}}
+        {{- $result = dict $name $html | merge $result -}}
+    {{- end -}}
+{{- end -}}
+{{- /* An empty description hides that of the page. */ -}}
+{{- if and (isset $hero "description") (not $result.DescriptionSource) -}}
+    {{- $result = dict "Description" "" | merge $result -}}
+{{- end -}}
+
+{{- $buttons := slice -}}
+{{- with $hero.buttons -}}
+    {{- range cond (reflect.IsSlice .) . (slice .) -}}
+        {{- $button := cond (reflect.IsMap .) . dict -}}
+        {{- $buttons = $buttons | append (dict "Text" $button.text "Href" $button.href "Type" $button.type "Icon" $button.icon "Page" $page "Name" "hero button" "Position" $position) -}}
+    {{- end -}}
+{{- end -}}
+{{- $result = dict "Buttons" $buttons | merge $result -}}
+{{- return $result -}}

@@ -38,6 +38,8 @@
 @import "_partial/_single/_comment.css";
 @import "_partial/_single/_music.css";
 @import "_page/_special.css";
+@import "_partial/_hero.css";
+@import "_page/_landing.css";
 @import "_page/_archive.css";
 @import "_partial/_archive/_terms.css";
 @import "_partial/_archive/_tags.css";

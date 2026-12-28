@@ -1,11 +1,14 @@
 {{- partial "init.html" . -}}
 {{- /* A failed render in hugo server may have skipped the cleanup at the end. */ -}}
+{{- .Scratch.Delete "loveit.body" -}}
+{{- .Scratch.Delete "loveit.schemaType" -}}
 {{- .Scratch.Delete "loveit.pager" -}}
 {{- .Scratch.Delete "loveit.pagerURL" -}}
 {{- .Scratch.Delete "loveit.tocButton" -}}
 {{- .Scratch.Delete "loveit.docsButton" -}}
 {{- .Scratch.Delete "loveit.commentsButton" -}}
 {{- /* Hugo caches the first pagination call. Let the list layout choose the pages before rendering the head. */ -}}
+{{- /* A layout can also tell the head the "loveit.schemaType" of the page, and its "loveit.body" when it is rendered already. */ -}}
 {{- block "paginate" . }}{{ end -}}
 {{- with .Scratch.Get "loveit.pager" -}}
     {{- if gt .PageNumber 1 -}}
@@ -125,6 +128,8 @@
     </body>
 </html>
 {{- /* Scratch is shared with other output formats, which may use a different base template. */ -}}
+{{- .Scratch.Delete "loveit.body" -}}
+{{- .Scratch.Delete "loveit.schemaType" -}}
 {{- .Scratch.Delete "loveit.pager" -}}
 {{- .Scratch.Delete "loveit.pagerURL" -}}
 {{- .Scratch.Delete "loveit.tocButton" -}}

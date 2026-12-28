@@ -1,5 +1,5 @@
-/* Links that look like buttons (layouts/_shortcodes/button.html). In summaries they stay plain links. */
-.single:not(.summary) .content a.link-button {
+/* Links that look like buttons (layouts/_partials/plugin/button.html). In summaries they stay plain links. */
+:is(.single:not(.summary) .content, .hero) a.link-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -52,7 +52,7 @@
 }
 
 /* As quiet as a card (_partial/_card.css). */
-.single:not(.summary) .content a.link-button-secondary {
+:is(.single:not(.summary) .content, .hero) a.link-button-secondary {
   color: var(--global-font-color);
   background: none;
 
@@ -75,7 +75,7 @@
 
 /* Without the colors of the page, a wider border marks the primary button. */
 @media (forced-colors: active) {
-  .single:not(.summary) .content a.link-button-primary {
+  :is(.single:not(.summary) .content, .hero) a.link-button-primary {
     border-width: 2px;
   }
 }

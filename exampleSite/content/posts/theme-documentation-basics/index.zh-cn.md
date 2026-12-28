@@ -485,6 +485,9 @@ enableEmoji = true
 
   # 首页配置
   [params.home]
+    # {{< version 0.5.0 >}} {{< link "../theme-documentation-content#home-template" "首页模板" >}}:
+    # "profile", "landing" 或你自己的模板名
+    template = "profile"
     # {{< version 0.2.0 >}} RSS 条目数量
     rss = 10
     # 首页个人信息
@@ -1428,14 +1431,14 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
   border-radius: 1rem;
 }
 
-.page.single {
+.page.single:not(.landing) {
   --page-width: 70%;
   --page-max-width: 1200px;
 }
 ```
 
 把 `border-radius` 改为 `0` 可显示方形头像，改为 `50%` 则显示圆形头像。
-{{< version 0.5.0 >}} `--page-width` 和 `--page-max-width` 设置页面的宽度。上面的例子只改变文章和其他单页的宽度，要改变所有页面，请在 `:root` 上设置。
+{{< version 0.5.0 >}} `--page-width` 和 `--page-max-width` 设置页面的宽度。上面的例子只改变文章和其他单页的宽度，要改变所有页面，请在 `:root` 上设置。落地页有自己的宽度，请在 `.page.landing` 上设置。
 `--page-width` 只用于宽度超过 960px 的屏幕，页面旁边需要给目录留出位置。更窄的屏幕仍使用主题的响应式宽度。
 
 ### 3.4 自定义模板 {#template-customization}
@@ -1447,8 +1450,8 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 | 文件 | 内容出现的位置 | 生效页面 | 适用场景 |
 |:---- |:-------------- |:-------- |:-------- |
 | `head-end.html` | `<head>` 的末尾 | 除重定向页外的所有页面 | 主题没有内置的统计或聊天脚本, 额外的 `<meta>` 标签 |
-| `content-begin.html` | 目录之后, 紧挨正文之前 | 文章和其他单页 | 过期提醒, 公告, 系列文章说明 |
-| `content-end.html` | 紧接正文之后, 在文章的许可协议和标签之前 | 文章和其他单页 | 赞赏按钮, 公众号二维码, 相关文章 |
+| `content-begin.html` | 目录之后, 紧挨正文之前 | 文章, 其他单页和[落地页](../theme-documentation-content#landing-pages) | 过期提醒, 公告, 系列文章说明 |
+| `content-end.html` | 紧接正文之后, 在文章的许可协议和标签之前 | 同上 | 赞赏按钮, 公众号二维码, 相关文章 |
 | `footer-begin.html` | 页脚的开头, 在 `params.footer.custom` 之前 | 显示页脚的页面 | 友情链接, 徽章, 随页面变化的内容. 只有一行固定内容时, 用 `params.footer.custom` 即可 |
 
 下图中的蓝色部分是它们在文章页中的位置:
@@ -1502,7 +1505,7 @@ b { padding: 0.375rem 0.75rem; color: var(--single-link-color); font-family: var
 ```
 
 * `<div class="content">` 让你的 HTML 使用正文的样式, 提示框需要它. 按钮等有自己样式的元素不要放在里面.
-* 首页和栏目页没有 `content-begin.html` 和 `content-end.html`: 请直接写在它们的 `_index.md` 中. 只显示正文的栏目可以使用单页的布局: 在它的 `_index.md` 中设置 `layout: single`, 写在 `cascade` 下则对其子栏目和页面同样生效.
+* 除落地页外, 首页和栏目页没有 `content-begin.html` 和 `content-end.html`: 请直接写在它们的 `_index.md` 中. 只显示正文的栏目可以使用单页的布局: 在它的 `_index.md` 中设置 `layout: single`, 写在 `cascade` 下则对其子栏目和页面同样生效.
 * 除 `head-end.html` 外, `<i class="fas fa-heart"></i>` 这样的 Font Awesome 图标会转为内联 SVG. 带有 `fa-spin` 等修饰或 `title` 等属性的图标需要在 `[params.page]` 中设置 `fontawesomeCSS = true`.
 * 灯箱只能打开正文中的图片, Mermaid 图表和数学公式等在 `footer-begin.html` 中可能无法显示. 标题的 ID 不要与正文中的重复.
 * 搜索, RSS 和 Markdown 输出不包含这些内容.
@@ -1680,7 +1683,7 @@ meta 标签只能让策略更严格. 如果托管服务同时发送 `Content-Sec
 Hugo 会缓存首次调用 `.Paginate` 的结果. 如果你覆盖了列表模板, 请在 `paginate` 块中对自定义集合分页, 以便 Hugo 在渲染 `<head>` 时获取当前页码.
 假设集合名为 `$pages`, 用 `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` 保存分页器, 在 `content` 块中用 `.Scratch.Get "loveit.pager"` 取出并复用.
 其中 `20` 是每页篇数. 如果省略, Hugo 会使用 `pagination.pagerSize`, 而不是上述主题设置.
-自定义首页时, 如需沿用主题的显示规则, 请保留 `layouts/_partials/function/paginate.html` 中对 `params.home.posts.enable` 和 `hiddenFromHomePage` 的检查.
+自定义首页时, 如需沿用主题的显示规则, 请保留 `layouts/_partials/function/paginate.html` 中对 `params.home.posts.enable` 和 `hiddenFromHomePage` 的检查. 使用 `home/posts.html` 模块的[首页模板](../theme-documentation-content#home-template)不需要这些步骤. 如果文章列表上方有内容读取 `.Paginator`, 请在模板开头写 `{{ $posts := partial "home/posts.html" . }}`, 并在显示文章的位置输出 `{{ $posts }}`.
 标签和分类详情页, 以及使用 `archive` [列表样式](../theme-documentation-content#section-pages) 的栏目, 遍历的是 `.PageGroups`, 因此请在分页前用 `.GroupByDate "2006"` 将集合按年分组. 如果使用未分组的集合, 请在 `content` 块中改为遍历 `.Pages`.
 
 如果你覆盖了 `layouts/baseof.html`, 请保留 `paginate` 块、紧随其后的网址计算逻辑, 以及模板开头和结尾清理分页状态的代码.

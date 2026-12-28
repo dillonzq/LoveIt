@@ -228,6 +228,11 @@
   # Home page config
   # 首页信息设置
   [params.home]
+    # template of the home page: "profile" (a profile and posts), "landing" (a large title, buttons and an image from
+    # the front matter of content/_index.md) or your own, the name of a file in layouts/_partials/home/templates/
+    # 首页模板: "profile" (个人信息和文章列表), "landing" (content/_index.md 前置参数中的大标题, 按钮和图片)
+    # 或你自己的模板, 即 layouts/_partials/home/templates/ 中的文件名
+    template = "profile"
     # number of RSS items
     # RSS 条目数量
     rss = 10

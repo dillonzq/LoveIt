@@ -1,0 +1,200 @@
+/* Landing pages (layouts/_partials/landing.html and layouts/_partials/home/templates/landing.html) */
+.landing {
+  --page-width: 80%;
+  --page-max-width: 1120px;
+  padding-bottom: 7rem;
+
+  /* A template of a site can show the avatar above the hero. */
+  > .home-avatar {
+    padding-top: clamp(2rem, 6vw, 4rem);
+
+    + .hero {
+      padding-top: 1.5rem;
+    }
+  }
+
+  /* Not the summaries of home/posts.html. home/content.html has a .single of its own. */
+  > .content,
+  > .single > .content {
+    > h2 {
+      margin: clamp(4.5rem, 11vw, 8rem) 0 2.5rem;
+      font-size: clamp(1.875rem, 1.25rem + 2.4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -.025em;
+      text-align: center;
+      text-wrap: balance;
+
+      &:is(:lang(zh), :lang(ja), :lang(ko)) {
+        letter-spacing: 0;
+      }
+    }
+
+    > h2:first-child {
+      margin-top: 3rem;
+    }
+
+    /* One line between a heading and cards, code or the like introduces them. */
+    > h2:has(+ p + :not(p, ul, ol, dl, h2, h3, h4, h5, h6)) {
+      margin-bottom: 1rem;
+
+      + p {
+        max-width: 42rem;
+        margin: 0 auto 2.5rem;
+        font-size: 1.1875rem;
+        line-height: 1.55;
+        color: var(--global-font-secondary-color);
+        text-align: center;
+        text-wrap: balance;
+      }
+    }
+
+    /* Links to headings still work; the marks would shift centered headings. */
+    > :is(h2, h3, h4, h5, h6) > .header-mark {
+      display: none;
+    }
+
+    /* Buttons on a line of their own, as large as those of the hero. */
+    > p:has(> a.link-button + a.link-button):not(:has(> :not(a.link-button))) {
+      text-align: center;
+
+      a.link-button {
+        margin: .4375rem;
+      }
+    }
+
+    /* A button alone on its line has no paragraph around it. */
+    &:has(> a.link-button) > a.link-button {
+      display: flex;
+      width: fit-content;
+      margin-inline: auto;
+    }
+
+    > p:has(> a.link-button + a.link-button):not(:has(> :not(a.link-button))) > a.link-button,
+    &:has(> a.link-button) > a.link-button {
+      padding: .75rem 1.625rem;
+      border-radius: .75rem;
+      font-size: 1.0625rem;
+    }
+
+    /* No wider than the copies that browsers choose for the content column of other pages. */
+    :is(p > img:only-child, figure img)[srcset] {
+      display: block;
+      max-width: min(100%, 48rem);
+      margin-inline: auto;
+    }
+
+    > .code-block {
+      max-width: 48rem;
+      margin-inline: auto;
+      border-radius: .75rem;
+      overflow: clip;
+    }
+  }
+
+  .cards {
+    /* Fewer cards than columns fill the row. */
+    --card-repeat: auto-fit;
+    --card-gap: 1.25rem;
+    --card-min-width: 15rem;
+  }
+
+  > .content .card,
+  > .single > .content .card {
+    border-radius: 1rem;
+
+    .card-body {
+      padding: 1.625rem;
+    }
+
+    .card-title {
+      font-size: 1.1875rem;
+      line-height: 1.4;
+    }
+
+    .card-title:has(> .icon, > i) {
+      align-items: center;
+      gap: .875rem;
+
+      @media (min-width: 681px) {
+        flex-direction: column;
+        align-items: start;
+        gap: 1.125rem;
+      }
+
+      > .icon,
+      > i {
+        box-sizing: border-box;
+        width: 3rem;
+        height: 3rem;
+        padding: .8125rem;
+        border-radius: .875rem;
+        font-size: 1.375rem;
+        line-height: 1;
+        background: color-mix(in srgb, currentColor 11%, transparent);
+      }
+    }
+
+    &:nth-child(even) .card-title > :is(.icon, i) {
+      color: var(--hero-accent-color);
+    }
+
+    .card-description {
+      margin-top: .625rem;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+  }
+}
+
+/* The light behind the page, from the header to the footer and as wide as the screen. It fades out before
+   the content and comes back at the end. */
+.wrapper:has(.landing) {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    top: 0;
+    height: min(44rem, 100%);
+    background:
+      radial-gradient(75% 65% at 0% 0%, color-mix(in srgb, var(--hero-accent-color) 20%, transparent), color-mix(in srgb, var(--hero-accent-color) 7%, transparent) 50%, transparent),
+      radial-gradient(80% 90% at 100% 25%, color-mix(in srgb, var(--single-link-color) 26%, transparent), color-mix(in srgb, var(--single-link-color) 9%, transparent) 50%, transparent);
+    mask-image: linear-gradient(#000 50%, transparent);
+  }
+
+  &:has(.hero-with-image)::before {
+    height: min(64rem, 100%);
+  }
+
+  &::after {
+    top: auto;
+    bottom: 0;
+    height: min(26rem, 50%);
+    transform: scale(-1);
+    opacity: .7;
+  }
+
+  > footer {
+    height: auto;
+  }
+}
+
+/* The header has no color of its own until the page scrolls. The menu of phones needs it when open. */
+@supports (animation-timeline: scroll()) {
+  .wrapper:has(.landing) > header:not(:has(.menu-toggle.active)) {
+    background-color: transparent;
+    animation: landing-header linear both;
+    animation-timeline: scroll();
+    animation-range: 0 8rem;
+  }
+}
+
+@keyframes landing-header {
+  to {
+    background-color: var(--header-background-color);
+  }
+}

@@ -27,8 +27,15 @@
 {{- $language := partialCached "function/language.html" .Site .Site.Language.Lang -}}
 {{- $home := .Site.Home -}}
 {{- /* A post is a page in the posts section, or of type "posts" or "post", whatever sections the home page lists, but not a documentation. */ -}}
-{{- $isPost := and .IsPage (ne .Type "docs") (or (eq .Section "posts") (in (slice "posts" "post") .Type)) -}}
+{{- /* A layout that knows better sets "loveit.schemaType", such as layouts/landing.html. */ -}}
+{{- $schemaType := .Scratch.Get "loveit.schemaType" -}}
+{{- $isPost := and .IsPage (not $schemaType) (ne .Type "docs") (or (eq .Section "posts") (in (slice "posts" "post") .Type)) -}}
 {{- $isList := or .IsHome (in (slice "section" "taxonomy" "term") .Kind) -}}
+{{- with $schemaType -}}
+    {{- $isList = eq . "CollectionPage" -}}
+{{- end -}}
+{{- /* A page of its own, such as a single or a landing page */ -}}
+{{- $isSingle := not (or $isPost $isList) -}}
 {{- /* Each page of a paginated list is its own URL, as in the canonical link. */ -}}
 {{- $url := or (.Scratch.Get "loveit.pagerURL") (partial "function/canonical.html" .) -}}
 {{- $ref := dict "@id" $url -}}
@@ -120,7 +127,7 @@
     {{- $type = "CollectionPage" -}}
 {{- end -}}
 {{- with $seo.schematype -}}
-    {{- if and $.IsPage (not $isPost) -}}
+    {{- if $isSingle -}}
         {{- $type = printf "%v" . -}}
     {{- else -}}
         {{- warnidf "loveit-seo-schematype"
@@ -142,7 +149,7 @@
 {{- with .Description -}}
     {{- $page = merge $page (dict "description" .) -}}
 {{- end -}}
-{{- if and .IsHome $personRef -}}
+{{- if and .IsHome $isList $personRef -}}
     {{- $page = merge $page (dict "about" $personRef) -}}
 {{- end -}}
 {{- if and (eq $type "ProfilePage") $personRef -}}
@@ -168,7 +175,7 @@
         {{- $dates = merge $dates (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00")) -}}
     {{- end -}}
 {{- end -}}
-{{- if and .IsPage (not $isPost) -}}
+{{- if $isSingle -}}
     {{- $page = merge $page $dates -}}
     {{- with $images -}}
         {{- /* primaryImageOfPage is an ImageObject, also for a remote URL. */ -}}

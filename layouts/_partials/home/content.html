@@ -1,0 +1,8 @@
+{{- /* The content of the page, such as that of content/_index.md. */ -}}
+{{- if .Content -}}
+    <div class="single">
+        <div class="content">
+            {{- dict "Content" .Content "Params" (.Scratch.Get "params") | partial "function/content-cached.html" | safeHTML -}}
+        </div>
+    </div>
+{{- end -}}

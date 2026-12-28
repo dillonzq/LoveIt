@@ -4,7 +4,7 @@
   --card-min-width: 14rem;
   --card-gap: 1rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--card-min-width), (100% - (var(--card-columns) - 1) * var(--card-gap)) / var(--card-columns))), 1fr));
+  grid-template-columns: repeat(var(--card-repeat, auto-fill), minmax(min(100%, max(var(--card-min-width), (100% - (var(--card-columns) - 1) * var(--card-gap)) / var(--card-columns))), 1fr));
   gap: var(--card-gap);
   margin: 1.5rem 0;
 

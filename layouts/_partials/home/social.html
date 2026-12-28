@@ -1,0 +1,8 @@
+{{- /* The social links of params.home.profile.social. */ -}}
+{{- if .Site.Params.home.profile.social -}}
+    <div class="links home-links">
+        {{- range partial "function/social.html" . -}}
+            {{- partial "plugin/social.html" . -}}
+        {{- end -}}
+    </div>
+{{- end -}}
