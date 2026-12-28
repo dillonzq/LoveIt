@@ -3674,3 +3674,98 @@ test('tables: inline code breaks cleanly, prose columns stay readable and wrappe
   await page.setViewportSize({ width: 1000, height: 800 });
   expect(await langs.evaluate(el => el.scrollWidth - el.clientWidth), 'langs at 1000px').toBeLessThanOrEqual(0);
 });
+
+for (const { language, dir } of [{ language: '', dir: 'ltr' }, { language: 'ar/', dir: 'rtl' }]) {
+  test(`${dir}: a documentation page shows the page tree and its TOC beside it`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto(`/fuse/blog/${language}docs/start/install/`);
+    const nav = page.locator('.docs-nav');
+    const toc = page.locator('#toc-auto');
+    await expect(toc.locator('a.active')).toHaveText('Step 1');
+    const article = page.locator('.docs .page');
+    const boxes = await Promise.all([nav, article, toc].map(part => part.boundingBox()));
+    if (dir === 'rtl') boxes.reverse();
+    expect(boxes[0].x + boxes[0].width).toBeLessThanOrEqual(boxes[1].x);
+    expect(boxes[1].x + boxes[1].width).toBeLessThanOrEqual(boxes[2].x);
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect(toc.locator('a.active')).toHaveText('Step 3');
+    await expect(toc).toBeInViewport();
+    await expect(nav).toBeInViewport();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)])).toEqual([]);
+
+    // Without its TOC, the page stays where it is.
+    const { width } = await article.boundingBox();
+    await page.locator('.toc-button').click();
+    await expect(toc).toBeHidden();
+    expect((await article.boundingBox()).width).toBe(width);
+
+    // The skip link passes over the tree.
+    await page.locator('.skip-link').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.docs-breadcrumb a').first()).toBeFocused();
+
+    // Far down in the tree, the current page is in view, and the next page finds the tree where it was.
+    await page.goto(`/fuse/blog/${language}docs/topic-30/`);
+    await expect(nav.locator('[aria-current]')).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const scrolled = () => nav.locator('.toc-content').evaluate(el => Math.round(el.scrollTop));
+    const before = await scrolled();
+    expect(before).toBeGreaterThan(0);
+    await nav.getByText('Topic 31', { exact: true }).click();
+    await expect(nav.locator('[aria-current]')).toHaveText('Topic 31');
+    expect(await scrolled()).toBe(before);
+  });
+}
+
+for (const javaScriptEnabled of [true, false]) {
+  test(`buttons open the page tree and the TOC of a documentation on narrower screens ${javaScriptEnabled ? 'with' : 'without'} scripts`, async ({ browser }) => {
+    const context = await browser.newContext({ baseURL: 'http://127.0.0.1:48137', viewport: { width: 1100, height: 800 }, javaScriptEnabled, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto('/fuse/blog/docs/start/install/');
+    const nav = page.locator('.docs-nav');
+    const navButton = page.locator('.docs-button');
+    const toc = page.locator('#toc-auto');
+    const tocButton = page.locator('.toc-button');
+    // The TOC is a card over the page, beside the button.
+    await expect(nav).toBeVisible();
+    await expect(navButton).toBeHidden();
+    await expect(toc).toBeHidden();
+    await tocButton.click();
+    await expect(toc).toBeVisible();
+    const [card, button] = await Promise.all([toc, tocButton].map(part => part.boundingBox()));
+    expect(card.x + card.width).toBeLessThanOrEqual(button.x);
+    await toc.locator('button').click();
+    await expect(toc).toBeHidden();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(nav).toBeHidden();
+    await tocButton.click();
+    await expect(toc.locator('a').last()).toBeInViewport();
+    await toc.locator('button').click();
+    await navButton.click();
+    await expect(nav.locator('[aria-current]')).toBeInViewport();
+    await page.keyboard.press('Escape');
+    await expect(nav).toBeHidden();
+    await navButton.click();
+    await nav.locator('.toc-header button').click();
+    await expect(nav).toBeHidden();
+
+    if (javaScriptEnabled) {
+      await navButton.click();
+      const { violations } = await new AxeBuilder({ page }).include('.docs-nav').analyze();
+      expect(violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)])).toEqual([]);
+      // The sheet closes when the keyboard leaves it, and on a wide screen, where the tree stays in view.
+      await nav.locator('a').last().focus();
+      await page.keyboard.press('Tab');
+      await expect(nav).toBeHidden();
+      await navButton.click();
+      await page.setViewportSize({ width: 1440, height: 844 });
+      await expect(nav).toHaveCSS('position', 'sticky');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(nav).toBeHidden();
+    }
+    await context.close();
+  });
+}

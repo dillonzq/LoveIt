@@ -393,3 +393,23 @@ other = "Selezionato"
 
 [taskUnchecked]
 other = "Non selezionato"
+
+# === partials/docs ===
+[docsMenu]
+other = "Menu della documentazione"
+
+[breadcrumb]
+other = "Percorso di navigazione"
+
+[onThisPage]
+other = "In questa pagina"
+
+[previousPage]
+other = "Precedente"
+
+[nextPage]
+other = "Successiva"
+
+[docsPager]
+other = "Pagine precedente e successiva"
+# === partials/docs ===

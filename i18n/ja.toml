@@ -392,3 +392,23 @@ other = "チェック済み"
 
 [taskUnchecked]
 other = "未チェック"
+
+# === partials/docs ===
+[docsMenu]
+other = "ドキュメントメニュー"
+
+[breadcrumb]
+other = "パンくずリスト"
+
+[onThisPage]
+other = "このページの目次"
+
+[previousPage]
+other = "前へ"
+
+[nextPage]
+other = "次へ"
+
+[docsPager]
+other = "前後のページ"
+# === partials/docs ===

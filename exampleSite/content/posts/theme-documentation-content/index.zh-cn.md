@@ -117,6 +117,48 @@ listStyle: "simple"
 
 如果要在首页和首页 RSS 中列出 `posts` 以外的栏目, 请在 `params.home.posts.sections` 中写上它们的目录名, 例如 `["posts", "news"]`. `posts` 包括其他栏目中 `type: posts` 的页面. 设置了 `weight` 的页面在这里同样排在前面.
 
+### 文档 {#documentation}
+
+{{< version 0.5.0 >}}
+
+`content/docs` 中的页面有单独的布局: 页面旁边是所有页面的文档目录, 标题上方是面包屑导航, 页尾是上一页和下一页的链接. 在窄屏上, 用底部的按钮打开文档目录和本页目录.
+
+要在其他栏目使用这种布局, 请在它的 `_index.md` 中设置页面的类型. 一个网站可以有多套文档, 各有自己的文档目录:
+
+```yaml
+---
+title: "手册"
+cascade:
+  type: docs
+---
+```
+
+如果想让 `content/docs` 保持原来的样子, 请改用 `type: page`.
+
+文档目录与文件的目录结构一致. 请为每个目录添加 `_index.md` 文件; 没有这个文件的目录, 其中的页面会列在上一级目录下.
+前置参数中设置了 `weight` 的页面排在前面, 数值越小越靠前. 上一页和下一页的链接按文档目录的顺序走完整套文档.
+
+以下前置参数都是可选的:
+
+* **linkTitle**: 用于文档目录, 面包屑导航和页面链接的较短标题.
+* **sidebar.open**: 设为 `true` 时, 这个栏目在文档目录中始终展开. 默认只展开当前页面所在的各级栏目. 写在文档根目录的 `_index.md` 中时, 展开所有第一级栏目, 设为 `false` 的除外.
+* **sidebar.exclude**: 设为 `true` 时, 该页面及其下级页面不出现在文档目录, 所在栏目的列表以及上一页和下一页的链接中.
+* **prev**, **next**: 要链接的其他页面的路径, 例如 `/docs/install`; 设为 `false` 则不显示.
+* **listStyle**: 栏目页在正文之后列出页面的样式: `simple` (默认), `cards` 或 `none`. 网站的默认值 `params.section.listStyle` 在这里不起作用.
+
+```yaml
+---
+title: "在你的网站上安装主题"
+linkTitle: "安装"
+weight: 1
+next: "/docs/configuration"
+---
+```
+
+[目录](#front-matter), [编辑链接](../theme-documentation-basics#edit-link)和评论的选项与文章相同.
+
+如果你的网站复制了 `baseof.html`, 请按主题的版本更新, 其中有文档目录和在窄屏上打开它的按钮.
+
 ## 2 前置参数 {#front-matter}
 
 **Hugo** 允许你在内容文件开头添加 `yaml`, `toml` 或者 `json` 格式的前置参数.
@@ -247,7 +289,7 @@ seo:
 
 * **toc**: {{< version 0.2.9 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.toc` 部分相同, 包括 `enable`, `keepStatic` (是否保持使用正文前面的静态目录) 和 `auto`.
   `toc: true` 显示目录, 其他选项沿用网站配置; `toc: false` 不显示目录.
-  {{< version 0.5.0 >}} 文章以外的页面只有在前置参数中设置 `toc: true` 或 `toc` 的 `enable: true` 才显示目录, 也可以在栏目的 `cascade` 中为其下所有页面设置. `params.page.toc.enable` 只对文章有效.
+  {{< version 0.5.0 >}} 文章和[文档](#documentation)以外的页面只有在前置参数中设置 `toc: true` 或 `toc` 的 `enable: true` 才显示目录, 也可以在栏目的 `cascade` 中为其下所有页面设置. `params.page.toc.enable` 只对文章和文档有效.
 * **code**: {{< version 0.2.0 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.code` 部分相同, 包括 `copy`, `icon`, `maxShownLines`, `lineNos` / `wrap` (见 [代码块](#code-blocks)) 以及 `render.goat` / `render.mermaid` / `render.echarts` (见 [图表](#diagrams)).
 * **mermaid**: {{< version 0.4.2 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.mermaid` 部分相同, 包括 `renderer` (见 [图表](#diagrams)).
 * **math**: {{< version 0.2.0 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.math` 部分相同.

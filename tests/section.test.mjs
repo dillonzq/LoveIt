@@ -64,9 +64,9 @@ test('a section shows its content and lists its pages in its list style', () => 
     ...index('none', 'Bare', 'none'),
     ...index('unknown', 'Unknown', 'grid'),
     ...index('empty', 'Empty', '[]'),
-    ...pages('docs'),
+    ...pages('wiki'),
     'content/summary/unrendered.md': unrendered,
-    'content/docs/unrendered.md': unrendered,
+    'content/wiki/unrendered.md': unrendered,
   });
 
   for (const section of ['archive', 'summary', 'cards', 'none', 'unknown']) {
@@ -86,13 +86,13 @@ test('a section shows its content and lists its pages in its list style', () => 
   assert.equal(heading(summary), 'All News');
   assert.match(summary, /Text of undated\./);
   assert.match(summary, /<a href="\/tags\/one\/">One<\/a>/);
-  assert.doesNotMatch(summary + read('docs').main, /Unrendered/);
+  assert.doesNotMatch(summary + read('wiki').main, /Unrendered/);
   assert.doesNotMatch(summary, /0001/);
   // The first image of the list only, although the pages of other lists have the same one.
   assert.deepEqual([...summary.matchAll(/<img[^>]*>/g)].map(([img]) => [/\w+\.png/.exec(img)[0], img.includes('fetchpriority="high"')]), [['new.png', true], ['old.png', false]]);
 
   // The style of the site, in a section without content.
-  const simple = read('docs').main;
+  const simple = read('wiki').main;
   assert.deepEqual(titles(simple), order);
   assert.deepEqual([...simple.matchAll(/<p [^>]*>([^<]*)<\/p>/g)].map(match => match[1]), ['What is &lt;new&gt;']);
   assert.doesNotMatch(simple, /class="content"/);

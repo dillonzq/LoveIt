@@ -48,10 +48,14 @@
         }
       }
 
-      &.active {
+      &:is(.active, [aria-current]) {
         font-weight: bold;
         color: var(--single-link-color);
         background: var(--code-background-color);
+
+        @media (forced-colors: active) {
+          text-decoration: underline;
+        }
       }
     }
   }
@@ -70,7 +74,7 @@
 }
 
 /* Over the styles that browsers give a popover. */
-div#toc-auto {
+:is(div#toc-auto, nav#loveit\:docs-nav) {
   display: none;
   flex-direction: column;
   box-sizing: border-box;
@@ -103,8 +107,24 @@ div#toc-auto {
     margin: 0;
   }
 
+  /* Closes the sheet. */
   button {
     display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    font: inherit;
+    color: var(--global-font-secondary-color);
+    background: none;
+    border: 0;
+    border-radius: .5rem;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--single-link-color);
+      outline-offset: -2px;
+    }
   }
 }
 
@@ -158,7 +178,7 @@ div#toc-auto {
 
 /* ========== On narrow screens, a sheet at the bottom ========== */
 @media only screen and (max-width: 960px) {
-  div#toc-auto {
+  :is(div#toc-auto, nav#loveit\:docs-nav) {
     position: fixed;
     inset: auto 0 0;
     width: auto;
@@ -211,21 +231,6 @@ div#toc-auto {
 
       button {
         display: grid;
-        place-items: center;
-        width: 2.75rem;
-        height: 2.75rem;
-        padding: 0;
-        font: inherit;
-        color: var(--global-font-secondary-color);
-        background: none;
-        border: 0;
-        border-radius: .5rem;
-        cursor: pointer;
-
-        &:focus-visible {
-          outline: 2px solid var(--single-link-color);
-          outline-offset: -2px;
-        }
       }
     }
 
@@ -257,14 +262,14 @@ div#toc-auto {
   }
 
   /* Behind the sheet, the page stays still, and a tap only closes the sheet. */
-  body:has(#toc-auto:popover-open) {
+  body:has(:is(#toc-auto, #loveit\:docs-nav):popover-open) {
     overflow: hidden;
 
     .wrapper, #fixed-buttons * {
       pointer-events: none;
     }
 
-    #toc-auto {
+    :is(#toc-auto, #loveit\:docs-nav) {
       pointer-events: auto;
     }
   }

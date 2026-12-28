@@ -1,0 +1,43 @@
+{{- /* The page tree of a documentation: beside the page, or on narrow screens a sheet that a button opens (baseof.html). */ -}}
+{{- /* The IDs that Hugo gives headings have no colon. */ -}}
+{{- $nav := partial "function/docs-nav.html" . -}}
+{{- with $nav.Root -}}
+    {{- $.Scratch.Set "loveit.docsButton" true -}}
+    {{- $name := partial "function/docs-name.html" . -}}
+    <nav class="toc docs-nav" id="loveit:docs-nav" data-root="{{ .Lang }}:{{ .Path }}" aria-label="{{ T "docsMenu" }}" popover data-pagefind-ignore>
+        <div class="toc-header">
+            <h2 class="toc-title">{{ dict "Src" "svg/icons/list-tree.svg" | partial "plugin/icon.html" }}{{ T "docsMenu" }}</h2>
+            <button type="button" popovertarget="loveit:docs-nav" popovertargetaction="hide" title="{{ T "close" }}" aria-label="{{ T "close" }}">{{ dict "Class" "fas fa-xmark" | partial "plugin/icon.html" }}</button>
+        </div>
+        <div class="toc-content">
+            {{- with .RelPermalink -}}
+                <a class="docs-nav-root" href="{{ . }}"{{ if eq $nav.Root $ }} aria-current="page"{{ end }}>{{ $name }}</a>
+            {{- else -}}
+                <span class="docs-nav-root">{{ $name }}</span>
+            {{- end -}}
+            {{- /* The current page, and the sections around it open */ -}}
+            {{- $html := $nav.Tree.HTML -}}
+            {{- with index $nav.Tree.Numbers $.Path -}}
+                {{- $html = strings.Replace $html (printf `<a data-n="%d"` .) `<a aria-current="page"` 1 -}}
+            {{- end -}}
+            {{- range $nav.Sections | append $ -}}
+                {{- with index $nav.Tree.Numbers .Path -}}
+                    {{- $html = strings.Replace $html (printf `<details data-n="%d">` .) `<details open>` 1 -}}
+                {{- end -}}
+            {{- end -}}
+            {{- safeHTML $html -}}
+        </div>
+    </nav>
+    {{- /* Before the page renders, so that the tree beside it stays where the reader left it. The rest is in assets/js/features/docs-nav.js. */ -}}
+    <script>
+      (() => {
+        if (window.matchMedia('only screen and (max-width: 960px)').matches) return;
+        const nav = document.getElementById('loveit:docs-nav'), list = nav.querySelector('.toc-content');
+        try { list.scrollTop = sessionStorage.getItem(`docs-nav:${nav.dataset.root}`) || 0; } catch {}
+        const link = nav.querySelector('[aria-current]');
+        if (!link) return;
+        const box = list.getBoundingClientRect(), { top, bottom } = link.getBoundingClientRect();
+        if (top < box.top || bottom > box.bottom) list.scrollTop += top - box.top - list.clientHeight / 3;
+      })();
+    </script>
+{{- end -}}

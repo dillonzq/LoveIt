@@ -393,3 +393,23 @@ other = "İşaretli"
 
 [taskUnchecked]
 other = "İşaretsiz"
+
+# === partials/docs ===
+[docsMenu]
+other = "Belge menüsü"
+
+[breadcrumb]
+other = "Gezinti yolu"
+
+[onThisPage]
+other = "Bu sayfada"
+
+[previousPage]
+other = "Önceki"
+
+[nextPage]
+other = "Sonraki"
+
+[docsPager]
+other = "Önceki ve sonraki sayfalar"
+# === partials/docs ===

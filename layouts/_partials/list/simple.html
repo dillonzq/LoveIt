@@ -7,7 +7,7 @@
 {{- range .Pager.Pages -}}
     <article class="simple-item">
         <a href="{{ .RelPermalink }}" class="simple-item-link">
-            {{- .Title | emojify -}}
+            {{- dict "Page" . | partial "function/schema-name.html" | emojify -}}
         </a>
         {{- with .Description -}}
             <p class="simple-item-description">{{ . }}</p>

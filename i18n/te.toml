@@ -393,3 +393,23 @@ other = "ఎంచుకోబడింది"
 
 [taskUnchecked]
 other = "ఎంచుకోబడలేదు"
+
+# === partials/docs ===
+[docsMenu]
+other = "డాక్యుమెంటేషన్ మెను"
+
+[breadcrumb]
+other = "బ్రెడ్‌క్రంబ్"
+
+[onThisPage]
+other = "ఈ పేజీలో"
+
+[previousPage]
+other = "మునుపటి"
+
+[nextPage]
+other = "తదుపరి"
+
+[docsPager]
+other = "మునుపటి మరియు తదుపరి పేజీలు"
+# === partials/docs ===

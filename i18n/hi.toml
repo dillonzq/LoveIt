@@ -393,3 +393,23 @@ other = "चिह्नित"
 
 [taskUnchecked]
 other = "अचिह्नित"
+
+# === partials/docs ===
+[docsMenu]
+other = "दस्तावेज़ मेनू"
+
+[breadcrumb]
+other = "ब्रेडक्रंब"
+
+[onThisPage]
+other = "इस पृष्ठ पर"
+
+[previousPage]
+other = "पिछला"
+
+[nextPage]
+other = "अगला"
+
+[docsPager]
+other = "पिछला और अगला पृष्ठ"
+# === partials/docs ===

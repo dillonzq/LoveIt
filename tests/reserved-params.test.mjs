@@ -33,8 +33,8 @@ const files = {
   'content/posts/described.md': '---\ntitle: Described\ndescription: Page description\n---\n',
   'content/notes/_index.md': '---\ndescription: Notes\n---\n',
   'content/notes/post.md': post,
-  'content/docs/_index.md': '---\ntitle: 手册\n---\n',
-  'content/docs/post.md': post,
+  'content/guides/_index.md': '---\ntitle: 手册\n---\n',
+  'content/guides/post.md': post,
   'content/tags/_index.md': '---\ntitle: 话题\n---\n',
   'content/posts/post.en.md': post,
   'content/posts/_index.en.md': '---\ntitle: Articles\n---\n',
@@ -62,7 +62,7 @@ test('list pages show the front matter title, or else the translated name', () =
   const rss = file => [read(file).match(/<title>([^<]*)</)[1], read(file).match(/<description>([^<]*)</)[1]];
   assert.deepEqual(html('posts/index.html'), ['所有文章', '所有文章 - Site']);
   assert.deepEqual(html('notes/index.html'), ['所有notes', '所有notes - Site']);
-  assert.deepEqual(html('docs/index.html'), ['所有手册', '所有手册 - Site']);
+  assert.deepEqual(html('guides/index.html'), ['所有手册', '所有手册 - Site']);
   assert.deepEqual(html('tags/index.html'), ['所有话题', '所有话题 - Site']);
   assert.deepEqual(html('categories/index.html'), ['所有分类', '所有分类 - Site']);
   assert.deepEqual(rss('posts/index.xml'), ['所有文章 - Site', '所有文章 | Site']);

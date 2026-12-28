@@ -393,3 +393,23 @@ other = "เลือกแล้ว"
 
 [taskUnchecked]
 other = "ยังไม่ได้เลือก"
+
+# === partials/docs ===
+[docsMenu]
+other = "เมนูเอกสาร"
+
+[breadcrumb]
+other = "เส้นทางนำทาง"
+
+[onThisPage]
+other = "ในหน้านี้"
+
+[previousPage]
+other = "ก่อนหน้า"
+
+[nextPage]
+other = "ถัดไป"
+
+[docsPager]
+other = "หน้าก่อนหน้าและหน้าถัดไป"
+# === partials/docs ===

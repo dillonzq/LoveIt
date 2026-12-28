@@ -1,0 +1,3 @@
+{{- /* The short name of a page of a documentation as HTML, with emoji: its linkTitle, or its title. */ -}}
+{{- /* What emojify returns is escaped again in some versions of Hugo, and not in others. */ -}}
+{{- return (dict "Page" . "LinkTitle" true | partial "function/schema-name.html" | htmlEscape | emojify | safeHTML) -}}

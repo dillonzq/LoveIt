@@ -393,3 +393,23 @@ other = "Dicentang"
 
 [taskUnchecked]
 other = "Tidak dicentang"
+
+# === partials/docs ===
+[docsMenu]
+other = "Menu dokumentasi"
+
+[breadcrumb]
+other = "Breadcrumb"
+
+[onThisPage]
+other = "Di halaman ini"
+
+[previousPage]
+other = "Sebelumnya"
+
+[nextPage]
+other = "Berikutnya"
+
+[docsPager]
+other = "Halaman sebelumnya dan berikutnya"
+# === partials/docs ===

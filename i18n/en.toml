@@ -393,3 +393,23 @@ other = "Checked"
 
 [taskUnchecked]
 other = "Unchecked"
+
+# === partials/docs ===
+[docsMenu]
+other = "Documentation menu"
+
+[breadcrumb]
+other = "Breadcrumb"
+
+[onThisPage]
+other = "On this page"
+
+[previousPage]
+other = "Previous"
+
+[nextPage]
+other = "Next"
+
+[docsPager]
+other = "Previous and next pages"
+# === partials/docs ===

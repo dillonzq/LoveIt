@@ -393,3 +393,23 @@ other = "선택됨"
 
 [taskUnchecked]
 other = "선택 안 됨"
+
+# === partials/docs ===
+[docsMenu]
+other = "문서 메뉴"
+
+[breadcrumb]
+other = "탐색 경로"
+
+[onThisPage]
+other = "이 페이지의 목차"
+
+[previousPage]
+other = "이전"
+
+[nextPage]
+other = "다음"
+
+[docsPager]
+other = "이전 및 다음 페이지"
+# === partials/docs ===

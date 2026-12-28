@@ -393,3 +393,23 @@ other = "Bifat"
 
 [taskUnchecked]
 other = "Nebifat"
+
+# === partials/docs ===
+[docsMenu]
+other = "Meniul documentației"
+
+[breadcrumb]
+other = "Cale de navigare"
+
+[onThisPage]
+other = "Pe această pagină"
+
+[previousPage]
+other = "Înapoi"
+
+[nextPage]
+other = "Înainte"
+
+[docsPager]
+other = "Paginile anterioară și următoare"
+# === partials/docs ===

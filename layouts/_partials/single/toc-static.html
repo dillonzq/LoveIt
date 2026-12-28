@@ -1,7 +1,7 @@
 {{- /* In front of the content, with keepStatic. Other pages have single/toc-auto.html. */ -}}
 {{- if .KeepStatic -}}
     <details class="details toc" id="toc-static" data-pagefind-ignore>
-        <summary class="toc-title">{{ T "contents" }}</summary>
+        <summary class="toc-title">{{ .Title | default (T "contents") }}</summary>
         <div class="toc-content" id="toc-content-static">
             {{- .Content | safeHTML -}}
         </div>
