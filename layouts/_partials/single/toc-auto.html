@@ -1,5 +1,18 @@
-{{- /* Beside the page. assets/js/features/toc.js moves the links here from single/toc-static.html. */ -}}
-<div class="toc" id="toc-auto">
-    <h2 class="toc-title">{{ T "contents" }}</h2>
-    <div class="toc-content{{ if not .Auto }} always-active{{ end }}" id="toc-content-auto"></div>
-</div>
+{{- /* Beside the page, or on narrow screens a sheet that a button at the bottom of the screen opens (baseof.html). */ -}}
+{{- /* A page that keeps the TOC in front of the content has single/toc-static.html instead. */ -}}
+{{- if not .KeepStatic -}}
+    {{- .Page.Scratch.Set "loveit.tocButton" true -}}
+    {{- /* The styles show a popover beside the page too, so that it needs no script there. */ -}}
+    <div class="toc" id="toc-auto" popover>
+        <div class="toc-header">
+            <h2 class="toc-title">{{ T "contents" }}</h2>
+            {{- /* How much of the content was read: assets/js/features/toc.js */}}
+            <svg class="toc-ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="1"/></svg>
+            <small class="toc-progress"></small>
+            <button type="button" popovertarget="toc-auto" popovertargetaction="hide" title="{{ T "close" }}" aria-label="{{ T "close" }}">{{ dict "Class" "fas fa-xmark" | partial "plugin/icon.html" }}</button>
+        </div>
+        <div class="toc-content{{ if not .Auto }} always-active{{ end }}" id="toc-content-auto">
+            {{- .Content | safeHTML -}}
+        </div>
+    </div>
+{{- end -}}

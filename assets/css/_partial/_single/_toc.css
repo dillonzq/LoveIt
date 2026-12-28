@@ -8,12 +8,17 @@
   .toc-content {
     font-size: var(--toc-content-font-size);
 
-    /* A block link fills its whole line, so each entry, in a bulleted or a numbered
-       TOC, is a target at least 24 CSS px high (WCAG 2.2 SC 2.5.8). In a bulleted
-       TOC it inherits the list's hanging indent. */
-    li > a {
-      display: block;
-      min-block-size: 24px;
+    ul, ol {
+      margin: 0;
+    }
+
+    ul {
+      padding: 0;
+      list-style: none;
+
+      ul {
+        padding-inline-start: .875rem;
+      }
     }
 
     /* A numbered TOC indents each level less than the browser's 40 px, so deep
@@ -22,20 +27,31 @@
       padding-inline-start: 1.5rem;
     }
 
-    ul {
-      text-indent: -0.85rem;
-      padding-inline-start: .8rem;
-      list-style: none;
+    /* A block link fills its whole line, so each entry is a target at least 24 CSS px high
+       (WCAG 2.2 SC 2.5.8). */
+    a {
+      display: block;
+      min-block-size: 24px;
+      padding: .25rem .5rem;
+      border-radius: .25rem;
+      overflow-wrap: anywhere;
 
-      a:first-child::before {
-        content: "|";
-        font-weight: bolder;
-        margin-inline-end: .5rem;
-        color: var(--single-link-color);
+      &:focus-visible {
+        outline: 2px solid var(--single-link-color);
+        outline-offset: -2px;
       }
 
-      ul {
-        padding-inline-start: 1.5rem;
+      /* On touch screens, the last link that was touched would keep it. */
+      @media (hover: hover) {
+        &:hover {
+          background: var(--code-background-color);
+        }
+      }
+
+      &.active {
+        font-weight: bold;
+        color: var(--single-link-color);
+        background: var(--code-background-color);
       }
     }
   }
@@ -49,81 +65,238 @@
   }
 }
 
-#toc-auto {
-  display: flex;
+#toc-static .toc-content {
+  padding: .4rem .5rem;
+}
+
+/* How much of the content was read, which assets/js/features/toc.js sets. */
+.toc-ring {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  transform: rotate(-90deg);
+
+  circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    opacity: .2;
+
+    & + circle {
+      stroke: var(--single-link-color);
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      opacity: 1;
+    }
+  }
+
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+/* Over the styles that browsers give a popover. */
+div#toc-auto {
+  display: none;
   flex-direction: column;
-  position: absolute;
-  width: 10000px;
-  max-width: 0;
-  padding: 0 .8rem;
-  border-inline-start: 4px solid var(--global-border-color);
-  overflow-wrap: break-word;
   box-sizing: border-box;
-  top: 10rem;
-  left: 0;
-  visibility: hidden;
-
-  [data-header-desktop=normal] & {
-    top: 5rem;
-  }
-
-  .blur & {
-    filter: blur(1.5px);
-  }
-
-  .toc-title {
-    flex: none;
-    margin: .8rem 0;
-  }
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  color: var(--global-font-color);
+  background: none;
+  border: 0;
 
   /* A long TOC scrolls inside its own box instead of running past the viewport;
      assets/js/features/toc.js caps the height of #toc-auto to the space below the header. */
   .toc-content {
     flex: 1 1 auto;
     min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
+  }
+}
 
-    &.always-active ul {
+.toc-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  padding: .5rem;
+
+  .toc-title {
+    margin: 0;
+  }
+
+  .toc-progress {
+    flex: 1;
+    font-size: .8125rem;
+    color: var(--global-font-secondary-color);
+  }
+
+  button {
+    display: none;
+  }
+}
+
+/* ========== Beside the page ========== */
+@media only screen and (min-width: 960.02px) {
+  div#toc-auto {
+    display: flex;
+    position: absolute;
+    inset: 10rem auto auto 0;
+    width: 10000px;
+    max-width: 0;
+    visibility: hidden;
+
+    [data-header-desktop=normal] & {
+      top: 5rem;
+    }
+
+    .blur & {
+      filter: blur(1.5px);
+    }
+
+    /* The reader hid it with the button (_partial/_fixed-button.css). */
+    &.is-hidden {
+      display: none;
+    }
+
+    /* Only the section being read is open. */
+    .toc-content:not(.always-active) ul ul {
+      display: none;
+    }
+
+    .toc-content:not(.always-active) .has-active > ul {
       display: block;
     }
 
-    > nav > ul {
-      margin: .625rem 0;
-    }
+    /* The script that places it does not run. */
+    @media (scripting: none) {
+      position: fixed;
+      inset-inline: calc(50% + min(var(--page-width), var(--page-max-width)) / 2 + 1.25rem) 1.25rem;
+      width: auto;
+      max-width: none;
+      max-height: calc(100vh - 11rem);
+      visibility: visible;
 
-    ul {
-      ul {
-        display: none;
-      }
-
-      .has-active > ul {
+      .toc-content:not(.always-active) ul ul {
         display: block;
-      }
-    }
-
-    a.active {
-      font-weight: bold;
-      color: var(--single-link-color);
-
-      &::before {
-        color: var(--single-link-hover-color);
       }
     }
   }
 }
 
-#toc-static {
-  display: none;
+/* ========== On narrow screens, a sheet at the bottom ========== */
+@media only screen and (max-width: 960px) {
+  div#toc-auto {
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    max-width: 40rem;
+    max-height: 70dvh;
+    margin-inline: auto;
+    background: var(--global-background-color);
+    border-radius: 1rem 1rem 0 0;
+    box-shadow: 0 -.5rem 2rem rgba(0, 0, 0, .18);
+    translate: 0 100%;
+    transition: translate .25s ease, display .25s allow-discrete, overlay .25s allow-discrete;
 
-  &[data-kept=true] {
-    display: block;
+    /* A phone on its side has little room for the entries. */
+    @media (max-height: 500px) {
+      max-height: 90dvh;
+    }
+
+    &::backdrop {
+      background: rgba(0, 0, 0, .3);
+      opacity: 0;
+      transition: opacity .25s ease, display .25s allow-discrete, overlay .25s allow-discrete;
+    }
+
+    &:popover-open {
+      display: flex;
+      translate: 0;
+
+      &::backdrop {
+        opacity: 1;
+      }
+    }
+
+    .toc-header {
+      padding-block: .375rem;
+      padding-inline: 1rem .375rem;
+      border-bottom: 1px solid var(--global-border-color);
+
+      /* A finger can pull the sheet down to close it. */
+      @media (pointer: coarse) and (scripting: enabled) {
+        &::before {
+          content: "";
+          position: absolute;
+          inset-block-start: .375rem;
+          inset-inline: calc(50% - 1.125rem);
+          height: .25rem;
+          background: var(--global-font-secondary-color);
+          border-radius: .125rem;
+          opacity: .5;
+        }
+      }
+
+      button {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        font: inherit;
+        color: var(--global-font-secondary-color);
+        background: none;
+        border: 0;
+        border-radius: .5rem;
+        cursor: pointer;
+
+        &:focus-visible {
+          outline: 2px solid var(--single-link-color);
+          outline-offset: -2px;
+        }
+      }
+    }
+
+    .toc-title {
+      font-size: 1rem;
+    }
+
+    .toc-content {
+      padding: .5rem;
+      padding-bottom: calc(.5rem + env(safe-area-inset-bottom));
+      font-size: .9375rem;
+
+      a {
+        padding-block: .625rem;
+      }
+    }
+
+    @starting-style {
+      &:popover-open {
+        translate: 0 100%;
+
+        &::backdrop {
+          opacity: 0;
+        }
+      }
+    }
   }
 
-  .toc-content > nav > ul {
-    margin: 0;
-    padding-block: .4rem;
-    padding-inline: 1.8rem 1rem;
+  /* Behind the sheet, the page stays still, and a tap only closes the sheet. */
+  body:has(#toc-auto:popover-open) {
+    overflow: hidden;
+
+    .wrapper, #fixed-buttons * {
+      pointer-events: none;
+    }
+
+    #toc-auto {
+      pointer-events: auto;
+    }
   }
 }

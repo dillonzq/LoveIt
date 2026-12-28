@@ -15,20 +15,22 @@
 }
 
 @media only screen and (max-width: 960px) {
-  #toc-auto {
-    display: none;
-  }
-
-  #toc-static {
-    display: block;
-  }
-
   .page {
     width: 80%;
   }
 
   #header-desktop .header-wrapper {
     padding-inline-start: 1rem;
+  }
+
+  /* The buttons at the bottom of the screen (_partial/_fixed-button.css) cover no text at the end of the page. */
+  .wrapper {
+    box-sizing: border-box;
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+
+    > footer {
+      height: auto;
+    }
   }
 }
 

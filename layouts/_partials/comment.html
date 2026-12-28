@@ -10,6 +10,7 @@
 {{- $assets := slice -}}
 
 {{- if $type -}}
+    {{- .Scratch.Set "loveit.commentsButton" true -}}
     {{- /* data-pending keeps room for the comments until they show (assets/css/_partial/_single/_comment.css). */ -}}
     <div id="comments" data-pending>
         {{- /* Disqus Comment System */ -}}

@@ -18,6 +18,7 @@ test('pages other than posts show a table of contents only when they enable it',
   write('hugo.json', JSON.stringify({ baseURL: 'https://example.org/', theme: path.basename(root), themesDir: path.dirname(root), params: { page: { toc: { keepStatic: true } } } }));
   const text = '## One\n\nText.\n';
   write('content/posts/post.md', `---\ntitle: Post\n---\n${text}`);
+  write('content/posts/empty.md', '---\ntitle: Empty\n---\nText.\n');
   write('content/unset.md', `---\ntitle: Unset\n---\n${text}`);
   write('content/on.md', `---\ntitle: On\ntoc: true\n---\n${text}`);
   write('content/options.md', `---\ntitle: Options\ntoc:\n  enable: true\n  keepStatic: false\n---\n${text}`);
@@ -27,8 +28,12 @@ test('pages other than posts show a table of contents only when they enable it',
   const result = spawnSync(binary, ['--environment', 'production', '--noBuildLock'], { cwd: site, env: toolEnv, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 
-  // The value of keepStatic, or undefined without a table of contents.
-  const kept = file => readFileSync(path.join(site, 'public', file, 'index.html'), 'utf8').match(/id="toc-static"[^>]* data-kept="(\w*)"/)?.[1];
-  const pages = ['posts/post', 'unset', 'on', 'options', 'empty', 'wiki/page'];
-  assert.deepEqual(pages.map(kept), ['true', undefined, 'true', '', undefined, 'true']);
+  // Where the table of contents is: kept in front of the content, or opened by a button and beside the page.
+  const place = file => {
+    const html = readFileSync(path.join(site, 'public', file, 'index.html'), 'utf8');
+    assert.equal(html.includes('class="fixed-button toc-button"'), html.includes('id="toc-auto"'), file);
+    return html.match(/id="(toc-static|toc-auto)"/)?.[1];
+  };
+  const pages = ['posts/post', 'posts/empty', 'unset', 'on', 'options', 'empty', 'wiki/page'];
+  assert.deepEqual(pages.map(place), ['toc-static', undefined, undefined, 'toc-static', 'toc-auto', undefined, 'toc-static']);
 });
