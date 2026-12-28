@@ -1216,11 +1216,20 @@ test('a finger pulls down the sheet of the TOC to close it, but first scrolls it
   const page = await context.newPage();
   await page.goto('/fuse/blog/long-toc/');
   const cdp = await context.newCDPSession(page);
-  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 150, y }] });
+  // The events carry their own time, so that a slow machine does not change the speed of the finger.
+  let time;
+  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', {
+    type, timestamp: time / 1000, touchPoints: type === 'touchEnd' ? [] : [{ x: 150, y }],
+  });
+  const wait = async delay => {
+    await page.waitForTimeout(delay);
+    time += delay;
+  };
   const swipe = async (from, distance, { steps = 10, delay = 20 } = {}) => {
+    time = Date.now();
     await touch('touchStart', from);
     for (let step = 1; step <= steps; step++) {
-      await page.waitForTimeout(delay);
+      await wait(delay);
       await touch('touchMove', from + distance * step / steps);
     }
   };
@@ -1234,6 +1243,7 @@ test('a finger pulls down the sheet of the TOC to close it, but first scrolls it
 
   await open();
   await swipe(500, -200);
+  await wait(200);
   await touch('touchEnd');
   const scrolled = await list.evaluate(el => el.scrollTop);
   expect(scrolled).toBeGreaterThan(100);
@@ -1246,11 +1256,11 @@ test('a finger pulls down the sheet of the TOC to close it, but first scrolls it
   // Back in place after a short pull that stops, closed after a long one.
   await swipe(200, 60);
   expect(await top()).toBe(240);
-  await page.waitForTimeout(200);
+  await wait(200);
   await touch('touchEnd');
   await expect.poll(top).toBe(180);
   await swipe(200, 250);
-  await page.waitForTimeout(200);
+  await wait(200);
   await touch('touchEnd');
   await expect(toc).toBeHidden();
 
