@@ -41,9 +41,16 @@
       position: relative;
     }
 
-    /* Unlike the current section in a TOC */
+    /* A TOC has no gray backgrounds. */
     [aria-current] {
       background: var(--code-background-color);
+    }
+
+    /* On touch screens, the last link that was touched would keep it. */
+    @media (hover: hover) {
+      :is(a, summary):hover {
+        background: var(--code-background-color);
+      }
     }
 
     ul ul {
@@ -102,12 +109,6 @@
     &:focus-visible {
       outline: 2px solid var(--single-link-color);
       outline-offset: -2px;
-    }
-
-    @media (hover: hover) {
-      &:hover {
-        background: var(--code-background-color);
-      }
     }
   }
 

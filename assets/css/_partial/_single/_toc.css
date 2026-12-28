@@ -41,13 +41,6 @@
         outline-offset: -2px;
       }
 
-      /* On touch screens, the last link that was touched would keep it. */
-      @media (hover: hover) {
-        &:hover {
-          background: var(--code-background-color);
-        }
-      }
-
       &:is(.active, [aria-current]) {
         font-weight: bold;
         color: var(--single-link-color);
