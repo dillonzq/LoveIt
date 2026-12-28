@@ -16,12 +16,16 @@ function closeOnSwipe($sheet, $list) {
     }, { passive: true });
     $sheet.addEventListener('touchmove', event => {
         if (!start) return;
-        const { clientX, clientY } = event.touches[0];
-        const y = clientY - start.y;
-        // The first move decides: the browser scrolls unless that one is prevented.
-        if (!current && (y <= Math.abs(clientX - start.x) || !event.cancelable)) {
-            start = undefined;
-            return;
+        const x = event.touches[0].clientX - start.x;
+        const y = event.touches[0].clientY - start.y;
+        if (!current) {
+            // A finger that taps moves a little too, and a prevented move is no tap for Safari.
+            if (Math.hypot(x, y) < 6) return;
+            // From here on, the browser scrolls unless the move is prevented.
+            if (y <= Math.abs(x) || !event.cancelable) {
+                start = undefined;
+                return;
+            }
         }
         event.preventDefault();
         previous = current || { y: 0, time: start.time };
@@ -184,8 +188,9 @@ export default function initToc(theme) {
         $toc.addEventListener('click', ({ target }) => {
             if (target.closest('a') && isOpen()) $toc.hidePopover();
         });
+        // Safari gives no focus to a link it presses, but to the element around the TOC that can have it.
         document.addEventListener('focusin', ({ target }) => {
-            if (target !== $button && !$toc.contains(target) && isOpen()) $toc.hidePopover();
+            if (target !== $button && !$toc.contains(target) && !target.contains($toc) && isOpen()) $toc.hidePopover();
         });
     }
 

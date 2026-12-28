@@ -1174,6 +1174,10 @@ for (const { width, path } of [{ width: 390, path: 'long-toc/' }, { width: 820, 
     await button.click();
     await expect(toc.locator('a.active')).toBeInViewport({ ratio: .9 });
     await expect(first).not.toHaveClass(/active/);
+    // Pressing what takes no focus, such as a link in Safari, moves it to the element around the TOC.
+    await toc.locator('.toc-title').click();
+    await expect(page.locator('#main-content')).toBeFocused();
+    await expect(toc).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).include('#toc-auto').analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)])).toEqual([]);
     await first.click();
@@ -1249,6 +1253,18 @@ test('a finger pulls down the sheet of the TOC to close it, but first scrolls it
   await page.waitForTimeout(200);
   await touch('touchEnd');
   await expect(toc).toBeHidden();
+
+  // A tap that moves a little is still one: Chromium hides such moves from the page, Safari does not.
+  expect(await toc.evaluate(el => {
+    const touch = (type, clientY) => el.dispatchEvent(new TouchEvent(type, {
+      bubbles: true, cancelable: true, touches: [new Touch({ identifier: 1, target: el, clientX: 150, clientY })],
+    }));
+    el.showPopover();
+    const kept = [touch('touchstart', 200), touch('touchmove', 203), touch('touchmove', 220)];
+    el.dispatchEvent(new TouchEvent('touchcancel'));
+    el.hidePopover();
+    return kept;
+  })).toEqual([true, true, false]);
 
   // From the top of the list, a quick one is enough.
   await open();
