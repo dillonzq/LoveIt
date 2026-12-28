@@ -1174,7 +1174,6 @@ for (const { width, path } of [{ width: 390, path: 'long-toc/' }, { width: 820, 
     await button.click();
     await expect(toc.locator('a.active')).toBeInViewport({ ratio: .9 });
     await expect(first).not.toHaveClass(/active/);
-    await expect(toc.locator('.toc-progress')).toHaveText('100%');
     const { violations } = await new AxeBuilder({ page }).include('#toc-auto').analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)])).toEqual([]);
     await first.click();

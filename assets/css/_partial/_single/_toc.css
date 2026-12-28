@@ -32,7 +32,7 @@
     a {
       display: block;
       min-block-size: 24px;
-      padding: .25rem .5rem;
+      padding: .125rem .5rem;
       border-radius: .25rem;
       overflow-wrap: anywhere;
 
@@ -69,32 +69,6 @@
   padding: .4rem .5rem;
 }
 
-/* How much of the content was read, which assets/js/features/toc.js sets. */
-.toc-ring {
-  flex: none;
-  width: 1.125rem;
-  height: 1.125rem;
-  transform: rotate(-90deg);
-
-  circle {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.5;
-    opacity: .2;
-
-    & + circle {
-      stroke: var(--single-link-color);
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-      opacity: 1;
-    }
-  }
-
-  @media (scripting: none) {
-    display: none;
-  }
-}
-
 /* Over the styles that browsers give a popover. */
 div#toc-auto {
   display: none;
@@ -122,17 +96,11 @@ div#toc-auto {
   flex: none;
   display: flex;
   align-items: center;
-  gap: .625rem;
   padding: .5rem;
 
   .toc-title {
-    margin: 0;
-  }
-
-  .toc-progress {
     flex: 1;
-    font-size: .8125rem;
-    color: var(--global-font-secondary-color);
+    margin: 0;
   }
 
   button {
@@ -224,9 +192,8 @@ div#toc-auto {
     }
 
     .toc-header {
-      padding-block: .375rem;
+      padding-block: .375rem 0;
       padding-inline: 1rem .375rem;
-      border-bottom: 1px solid var(--global-border-color);
 
       /* A finger can pull the sheet down to close it. */
       @media (pointer: coarse) and (scripting: enabled) {
@@ -270,6 +237,8 @@ div#toc-auto {
       padding: .5rem;
       padding-bottom: calc(.5rem + env(safe-area-inset-bottom));
       font-size: .9375rem;
+      /* Entries fade out as they scroll under the title. */
+      mask-image: linear-gradient(transparent, #000 .5rem);
 
       a {
         padding-block: .625rem;

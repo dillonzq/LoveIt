@@ -6,9 +6,6 @@
     <div class="toc" id="toc-auto" popover>
         <div class="toc-header">
             <h2 class="toc-title">{{ T "contents" }}</h2>
-            {{- /* How much of the content was read: assets/js/features/toc.js */}}
-            <svg class="toc-ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" pathLength="1"/></svg>
-            <small class="toc-progress"></small>
             <button type="button" popovertarget="toc-auto" popovertargetaction="hide" title="{{ T "close" }}" aria-label="{{ T "close" }}">{{ dict "Class" "fas fa-xmark" | partial "plugin/icon.html" }}</button>
         </div>
         <div class="toc-content{{ if not .Auto }} always-active{{ end }}" id="toc-content-auto">

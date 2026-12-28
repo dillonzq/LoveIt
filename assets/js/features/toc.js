@@ -40,7 +40,7 @@ function closeOnSwipe($sheet, $list) {
 
 // The table of contents of a page (layouts/_partials/single/toc-auto.html). Beside the page, it
 // follows the scroll and highlights the section being read. On narrow screens, where a button opens
-// it, it highlights the section when it opens. Its title shows how much of the content was read.
+// it, it highlights the section when it opens.
 // Beside the page, the same button hides it, on all pages until the reader shows it again.
 export default function initToc(theme) {
     const $toc = document.getElementById('toc-auto');
@@ -48,23 +48,10 @@ export default function initToc(theme) {
     const $tocContentAuto = document.getElementById('toc-content-auto');
     const $content = document.querySelector(PAGE_CONTENT);
     const $button = document.querySelector('.toc-button');
-    const $ring = $toc.querySelector('.toc-ring :last-child');
-    const $progress = $toc.querySelector('.toc-progress');
     const $tocLinkElements = $tocCore.querySelectorAll('a:first-child');
     const $tocLiElements = $tocCore.getElementsByTagName('li');
     const isBeside = () => !window.matchMedia('only screen and (max-width: 960px)').matches;
     const isOpen = () => 'popover' in $toc && $toc.matches(':popover-open');
-
-    let progress;
-    const updateProgress = () => {
-        const { top, height } = $content.getBoundingClientRect();
-        const rest = height - window.innerHeight;
-        const next = Math.round(100 * (rest > 0 ? Math.min(1, Math.max(0, -top / rest)) : Number(top + rest <= 0)));
-        if (next === progress) return;
-        progress = next;
-        $ring.style.strokeDashoffset = 1 - progress / 100;
-        $progress.textContent = `${progress}%`;
-    };
 
     let $headerLinkElements = [], $targetTocLinks = [];
     const findHeadings = () => {
@@ -100,6 +87,7 @@ export default function initToc(theme) {
     let onScroll;
     const place = () => {
         if (onScroll) theme.scrollEventSet.delete(onScroll);
+        onScroll = undefined;
         findHeadings();
         const beside = isBeside();
         const hidden = $toc.classList.contains('is-hidden');
@@ -109,12 +97,11 @@ export default function initToc(theme) {
         if (beside && isOpen()) $toc.hidePopover();
         if (beside && !hidden) {
             onScroll = placeBeside();
+            onScroll();
+            theme.scrollEventSet.add(onScroll);
         } else {
             $toc.removeAttribute('style');
-            onScroll = updateProgress;
         }
-        onScroll();
-        theme.scrollEventSet.add(onScroll);
     };
 
     const placeBeside = () => {
@@ -137,7 +124,6 @@ export default function initToc(theme) {
         // Re-check that the active link is visible after every placement, e.g. on resize.
         let lastActiveTocIndex = -1;
         return () => {
-            updateProgress();
             const activeTocIndex = highlight();
             // The entries of the active section are open now, so the height is final.
             // Keep the whole TOC on screen: cap its height to the space below its current top,
@@ -206,7 +192,7 @@ export default function initToc(theme) {
     place();
     theme.resizeEventSet.add(place);
     // Folding a block moves the end of the article, where the TOC stops, without a scroll.
-    new ResizeObserver(() => onScroll()).observe(document.getElementsByClassName('page')[0]);
+    new ResizeObserver(() => onScroll?.()).observe(document.getElementsByClassName('page')[0]);
     // The theme starts before the DOMContentLoaded handlers of later scripts, which can change
     // the header, and before images and web fonts have loaded: place the TOC again then.
     if (document.readyState !== 'complete') window.addEventListener('load', place, { once: true });
