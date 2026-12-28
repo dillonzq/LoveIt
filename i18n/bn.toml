@@ -394,3 +394,23 @@ other = "চিহ্নিত"
 
 [taskUnchecked]
 other = "চিহ্নিত নয়"
+
+# === partials/docs ===
+[docsMenu]
+other = "ডকুমেন্টেশন মেনু"
+
+[breadcrumb]
+other = "ব্রেডক্রাম্ব"
+
+[onThisPage]
+other = "এই পাতায়"
+
+[previousPage]
+other = "আগের পাতা"
+
+[nextPage]
+other = "পরের পাতা"
+
+[docsPager]
+other = "আগের ও পরের পাতা"
+# === partials/docs ===

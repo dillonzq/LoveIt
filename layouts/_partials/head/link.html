@@ -37,11 +37,18 @@
         {{- end -}}
     {{- end -}}
 {{- end -}}
-{{- if .PrevInSection -}}
-    <link rel="prev" href="{{ .PrevInSection.Permalink }}" />
+{{- $prev := .PrevInSection -}}
+{{- $next := .NextInSection -}}
+{{- if eq .Type "docs" | and (or .IsPage .IsSection) -}}
+    {{- $nav := partial "function/docs-nav.html" . -}}
+    {{- $prev = $nav.Prev -}}
+    {{- $next = $nav.Next -}}
 {{- end -}}
-{{- if .NextInSection -}}
-    <link rel="next" href="{{ .NextInSection.Permalink }}" />
+{{- with $prev -}}
+    <link rel="prev" href="{{ .Permalink }}" />
+{{- end -}}
+{{- with $next -}}
+    <link rel="next" href="{{ .Permalink }}" />
 {{- end -}}
 
 {{- /* The Markdown version of the page, for clients that read Markdown instead of HTML */ -}}

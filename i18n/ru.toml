@@ -393,3 +393,23 @@ other = "Отмечено"
 
 [taskUnchecked]
 other = "Не отмечено"
+
+# === partials/docs ===
+[docsMenu]
+other = "Меню документации"
+
+[breadcrumb]
+other = "Навигационная цепочка"
+
+[onThisPage]
+other = "На этой странице"
+
+[previousPage]
+other = "Назад"
+
+[nextPage]
+other = "Далее"
+
+[docsPager]
+other = "Предыдущая и следующая страницы"
+# === partials/docs ===

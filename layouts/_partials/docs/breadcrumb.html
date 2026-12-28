@@ -1,0 +1,13 @@
+{{- /* The sections around a page of a documentation, from its root down. The title of the page follows right below. */ -}}
+{{- with . -}}
+    <nav class="docs-breadcrumb" aria-label="{{ T "breadcrumb" }}" data-pagefind-ignore>
+        <ol>
+            {{- range . -}}
+                {{- $name := partial "function/docs-name.html" . -}}
+                <li>
+                    {{- with .RelPermalink -}}<a href="{{ . }}">{{ $name }}</a>{{- else -}}<span>{{ $name }}</span>{{- end -}}
+                </li>
+            {{- end -}}
+        </ol>
+    </nav>
+{{- end -}}

@@ -634,7 +634,7 @@ enableEmoji = true
     fontawesomeCSS = "auto"
     # whether to show link to Raw Markdown content of the content
     linkToMarkdown = true
-    # {{< version 0.5.0 >}} link to edit the source file of a post, such as "https://github.com/me/site/edit/main/{path}",
+    # {{< version 0.5.0 >}} link to edit the source file of a post or a page of a documentation, such as "https://github.com/me/site/edit/main/{path}",
     # where {path} is the path of the file in the site, such as "content/posts/hello.md"; "" shows none
     editURL = ""
     # {{< version 0.4.3 >}} whether to show "Originally published at" with a link to canonicalURL in the front matter of a post
@@ -648,7 +648,7 @@ enableEmoji = true
     share = ["X", "Threads", "Facebook", "HackerNews", "Line", "Weibo", "Diaspora", "Telegram"]
     # {{< version 0.2.0 >}} Table of the contents config
     [params.page.toc]
-      # whether to enable the table of the contents of posts, other pages need `toc: true` in their front matter
+      # whether to enable the table of the contents of posts and documentation, other pages need `toc: true` in their front matter
       enable = true
       # {{< version 0.2.9 >}} whether to keep the static table of the contents in front of the content
       keepStatic = false
@@ -1066,7 +1066,7 @@ Use `hugo server -e production` for a local preview. See also [troubleshooting p
 
 {{< version 0.5.0 >}}
 
-`params.page.editURL` shows an "Edit this page" link in the footer of posts:
+`params.page.editURL` shows an "Edit this page" link in the footer of posts and [documentation](../theme-documentation-content#documentation):
 
 ```toml
 [params.page]

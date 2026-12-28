@@ -393,3 +393,23 @@ other = "Означено"
 
 [taskUnchecked]
 other = "Није означено"
+
+# === partials/docs ===
+[docsMenu]
+other = "Мени документације"
+
+[breadcrumb]
+other = "Путања навигације"
+
+[onThisPage]
+other = "На овој страници"
+
+[previousPage]
+other = "Претходна"
+
+[nextPage]
+other = "Следећа"
+
+[docsPager]
+other = "Претходна и следећа страница"
+# === partials/docs ===

@@ -1,61 +1,21 @@
 import { PAGE_CONTENT, forEach } from '../util.js';
-
-// Lets a finger pull down an open sheet to close it, except where its list still scrolls up.
-function closeOnSwipe($sheet, $list) {
-    let start, previous, current;
-    const release = () => {
-        start = current = undefined;
-        $sheet.style.translate = $sheet.style.transition = '';
-    };
-    $sheet.addEventListener('touchstart', ({ touches, target, timeStamp }) => {
-        // A second finger zooms, and in a zoomed page one finger moves the view.
-        const swipes = touches.length === 1 && !(window.visualViewport?.scale > 1)
-            && $sheet.matches(':popover-open') && !($list.contains(target) && $list.scrollTop > 0);
-        release();
-        if (swipes) start = { x: touches[0].clientX, y: touches[0].clientY, time: timeStamp };
-    }, { passive: true });
-    $sheet.addEventListener('touchmove', event => {
-        if (!start) return;
-        const x = event.touches[0].clientX - start.x;
-        const y = event.touches[0].clientY - start.y;
-        if (!current) {
-            // A finger that taps moves a little too, and a prevented move is no tap for Safari.
-            if (Math.hypot(x, y) < 6) return;
-            // From here on, the browser scrolls unless the move is prevented.
-            if (y <= Math.abs(x) || !event.cancelable) {
-                start = undefined;
-                return;
-            }
-        }
-        event.preventDefault();
-        previous = current || { y: 0, time: start.time };
-        current = { y: Math.max(0, y), time: event.timeStamp };
-        $sheet.style.transition = 'none';
-        $sheet.style.translate = `0 ${current.y}px`;
-    }, { passive: false });
-    $sheet.addEventListener('touchend', ({ timeStamp }) => {
-        // Pulled down by a quarter, or flicked: more than half a pixel per millisecond
-        const closes = current && (current.y > $sheet.offsetHeight / 4 || current.y - previous.y > (timeStamp - previous.time) / 2);
-        release();
-        if (closes && $sheet.matches(':popover-open')) $sheet.hidePopover();
-    });
-    $sheet.addEventListener('touchcancel', release);
-}
+import { initSheet, isOpen } from '../sheet.js';
 
 // The table of contents of a page (layouts/_partials/single/toc-auto.html). Beside the page, it
 // follows the scroll and highlights the section being read. On narrow screens, where a button opens
 // it, it highlights the section when it opens.
 // Beside the page, the same button hides it, on all pages until the reader shows it again.
 export default function initToc(theme) {
-    const $toc = document.getElementById('toc-auto');
+    const $toc = document.querySelector('div#toc-auto');
     const $tocCore = $toc.querySelector('#TableOfContents');
-    const $tocContentAuto = document.getElementById('toc-content-auto');
+    const $tocContentAuto = $toc.querySelector('.toc-content');
     const $content = document.querySelector(PAGE_CONTENT);
     const $button = document.querySelector('.toc-button');
     const $tocLinkElements = $tocCore.querySelectorAll('a:first-child');
     const $tocLiElements = $tocCore.getElementsByTagName('li');
-    const isBeside = () => !window.matchMedia('only screen and (max-width: 960px)').matches;
-    const isOpen = () => 'popover' in $toc && $toc.matches(':popover-open');
+    // In a documentation, the styles alone place the TOC, which needs a wider screen beside the page tree.
+    const isDocs = Boolean($toc.closest('.docs'));
+    const isBeside = () => !window.matchMedia(`only screen and (max-width: ${isDocs ? 1280 : 960}px)`).matches;
 
     let $headerLinkElements = [], $targetTocLinks = [];
     const findHeadings = () => {
@@ -98,14 +58,36 @@ export default function initToc(theme) {
         // The browser itself tells whether the sheet is open.
         if (beside) $button?.setAttribute('aria-expanded', String(!hidden));
         else $button?.removeAttribute('aria-expanded');
-        if (beside && isOpen()) $toc.hidePopover();
+        if (beside && isOpen($toc)) $toc.hidePopover();
         if (beside && !hidden) {
-            onScroll = placeBeside();
+            onScroll = isDocs ? follow() : placeBeside();
             onScroll();
             theme.scrollEventSet.add(onScroll);
         } else {
             $toc.removeAttribute('style');
         }
+    };
+
+    // Highlights the active section on each scroll, after which `position` moves the TOC.
+    const follow = position => {
+        // Re-check that the active link is visible after every placement, e.g. on resize.
+        let lastActiveTocIndex = -1;
+        return () => {
+            const activeTocIndex = highlight();
+            position?.();
+
+            // When the active section changes, scroll it into view inside the TOC only,
+            // leaving the page scroll alone and the reader free to browse the TOC otherwise.
+            if (activeTocIndex !== lastActiveTocIndex) {
+                lastActiveTocIndex = activeTocIndex;
+                if (activeTocIndex !== -1 && $tocContentAuto.scrollHeight > $tocContentAuto.clientHeight) {
+                    const box = $tocContentAuto.getBoundingClientRect();
+                    const link = $targetTocLinks[activeTocIndex].getBoundingClientRect();
+                    if (link.top < box.top) $tocContentAuto.scrollTop += Math.floor(link.top - box.top);
+                    else if (link.bottom > box.bottom) $tocContentAuto.scrollTop += Math.ceil(link.bottom - box.bottom);
+                }
+            }
+        };
     };
 
     const placeBeside = () => {
@@ -125,10 +107,7 @@ export default function initToc(theme) {
         $toc.style.top = '';
         const minTocTop = $toc.offsetTop;
         const minScrollTop = minTocTop - TOP_SPACING;
-        // Re-check that the active link is visible after every placement, e.g. on resize.
-        let lastActiveTocIndex = -1;
-        return () => {
-            const activeTocIndex = highlight();
+        return follow(() => {
             // The entries of the active section are open now, so the height is final.
             // Keep the whole TOC on screen: cap its height to the space below its current top,
             // which is lower at rest than while fixed. Longer contents scroll inside it.
@@ -148,22 +127,12 @@ export default function initToc(theme) {
                 $toc.style.position = 'fixed';
                 $toc.style.top = `${TOP_SPACING}px`;
             }
-
-            // When the active section changes, scroll it into view inside the TOC only,
-            // leaving the page scroll alone and the reader free to browse the TOC otherwise.
-            if (activeTocIndex !== lastActiveTocIndex) {
-                lastActiveTocIndex = activeTocIndex;
-                if (activeTocIndex !== -1 && $tocContentAuto.scrollHeight > $tocContentAuto.clientHeight) {
-                    const box = $tocContentAuto.getBoundingClientRect();
-                    const link = $targetTocLinks[activeTocIndex].getBoundingClientRect();
-                    if (link.top < box.top) $tocContentAuto.scrollTop += Math.floor(link.top - box.top);
-                    else if (link.bottom > box.bottom) $tocContentAuto.scrollTop += Math.ceil(link.bottom - box.bottom);
-                }
-            }
-        };
+        });
     };
 
     if ($button) {
+        // A heading can have the same ID, and in a documentation it comes first.
+        forEach(document.querySelectorAll('[popovertarget="toc-auto"]'), $target => { $target.popoverTargetElement = $toc; });
         // Reading and writing localStorage throws when the browser blocks site data.
         try { $toc.classList.toggle('is-hidden', window.localStorage.getItem('toc') === 'hidden'); } catch {}
         $button.addEventListener('click', event => {
@@ -174,23 +143,10 @@ export default function initToc(theme) {
             try { window.localStorage.setItem('toc', hidden ? 'hidden' : 'shown'); } catch {}
             place();
         });
-        $toc.addEventListener('toggle', ({ newState }) => {
-            if (newState !== 'open') return;
-            const $active = $targetTocLinks[highlight()];
-            if (!$active) return;
-            // The sheet can still be moving in: compare the two as they are.
-            const box = $tocContentAuto.getBoundingClientRect();
-            const link = $active.getBoundingClientRect();
-            if (link.top < box.top || link.bottom > box.bottom) $tocContentAuto.scrollTop += link.top - box.top - $tocContentAuto.clientHeight / 3;
-        });
-        if ('popover' in $toc) closeOnSwipe($toc, $tocContentAuto);
-        // Closes when the reader follows a link or the keyboard leaves it. The button closes it by itself.
+        initSheet($toc, $tocContentAuto, '.toc-button', () => $targetTocLinks[highlight()]);
+        // Closes when the reader follows a link.
         $toc.addEventListener('click', ({ target }) => {
-            if (target.closest('a') && isOpen()) $toc.hidePopover();
-        });
-        // Safari gives no focus to a link it presses, but to the element around the TOC that can have it.
-        document.addEventListener('focusin', ({ target }) => {
-            if (target !== $button && !$toc.contains(target) && !target.contains($toc) && isOpen()) $toc.hidePopover();
+            if (target.closest('a') && isOpen($toc)) $toc.hidePopover();
         });
     }
 

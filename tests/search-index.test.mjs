@@ -76,22 +76,22 @@ test('index.json gives each section down to h6 the anchor and text of its headin
 
 test('the search indexes sections with content', () => {
   const files = {
-    'content/docs/_index.en.md': '---\ntitle: Docs\n---\nOverview.\n',
-    'content/docs/page.en.md': '---\ntitle: Page\ndate: 2025-01-01\n---\nPage text.\n',
-    'content/docs/hidden/_index.en.md': '---\ntitle: Hidden\nhiddenFromSearch: true\n---\nHidden.\n',
-    'content/docs/empty/_index.en.md': '---\ntitle: Empty\n---\n',
-    'content/docs/unpublished/_index.en.md': '---\ntitle: Unpublished\nbuild:\n  render: never\n---\nUnpublished.\n',
+    'content/guides/_index.en.md': '---\ntitle: Guides\n---\nOverview.\n',
+    'content/guides/page.en.md': '---\ntitle: Page\ndate: 2025-01-01\n---\nPage text.\n',
+    'content/guides/hidden/_index.en.md': '---\ntitle: Hidden\nhiddenFromSearch: true\n---\nHidden.\n',
+    'content/guides/empty/_index.en.md': '---\ntitle: Empty\n---\n',
+    'content/guides/unpublished/_index.en.md': '---\ntitle: Unpublished\nbuild:\n  render: never\n---\nUnpublished.\n',
   };
   const { en } = build('section-content', `[params.search]\nenable = true\n${languages}`, files);
   // The section has no date of its own, only that of its page. Neither does the post.
   assert.deepEqual(en.map(({ title, uri, date, content }) => [title, uri, date, content.trim()]), [
-    ['Page', '/docs/page/', '2025-01-01', 'Page text.'],
+    ['Page', '/guides/page/', '2025-01-01', 'Page text.'],
     ['Post', '/posts/post/', undefined, 'Secret body text.'],
-    ['Docs', '/docs/', undefined, 'Overview.'],
+    ['Guides', '/guides/', undefined, 'Overview.'],
   ]);
   const { read } = build('section-pagefind', `[params.search]\nenable = true\ntype = "pagefind"\n${languages}`, files);
-  assert.match(read('docs/index.html'), /data-title="?Docs"?>[\s\S]*<div class="single" data-pagefind-body>\s*<div class="content"><p>Overview\./);
-  for (const page of ['posts', 'docs/hidden', 'docs/empty']) {
+  assert.match(read('guides/index.html'), /data-title="?Guides"?>[\s\S]*<div class="single" data-pagefind-body>\s*<div class="content"><p>Overview\./);
+  for (const page of ['posts', 'guides/hidden', 'guides/empty']) {
     const html = read(`${page}/index.html`);
     assert.match(html, /<body[^>]* data-pagefind-ignore="?all/, page);
     assert.doesNotMatch(html, /data-pagefind-body/, page);

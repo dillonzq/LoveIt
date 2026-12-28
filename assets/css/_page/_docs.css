@@ -1,0 +1,531 @@
+/* The pages of a documentation (layouts/docs): the page tree, the page and its TOC.
+   This file comes after _media.css, whose widths of .page it replaces. */
+[data-header-desktop] {
+  --docs-top: var(--header-height);
+}
+
+[data-header-desktop=normal] {
+  --docs-top: 0px;
+}
+
+.docs {
+  max-width: 68rem;
+  margin-inline: auto;
+}
+
+.docs .page {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+}
+
+.docs .single-title {
+  margin-top: 1.5rem;
+}
+
+.docs-breadcrumb + .single-title {
+  margin-top: .375rem;
+}
+
+/* ========== The page tree: the entries look like those of the TOC (_partial/_single/_toc.css) ========== */
+.docs-nav {
+  .docs-nav-root {
+    display: block;
+    padding: .125rem .5rem;
+    font-weight: bold;
+  }
+
+  .toc-content {
+    li {
+      position: relative;
+    }
+
+    /* A TOC has no gray backgrounds. */
+    [aria-current] {
+      background: var(--code-background-color);
+    }
+
+    /* On touch screens, the last link that was touched would keep it. */
+    @media (hover: hover) {
+      :is(a, summary):hover {
+        background: var(--code-background-color);
+      }
+    }
+
+    ul ul {
+      padding-inline-start: 1rem;
+    }
+  }
+
+  /* The arrow points to the inline end, and down when the list is open. */
+  summary {
+    cursor: pointer;
+    list-style: none;
+    border-radius: .25rem;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:not(:empty) {
+      position: relative;
+      padding-block: .125rem;
+      padding-inline: .5rem 2.25rem;
+      overflow-wrap: anywhere;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-start: calc(50% - .1875rem);
+      inset-inline-end: .8125rem;
+      width: .375rem;
+      height: .375rem;
+      border: solid var(--global-font-secondary-color);
+      border-width: 1.5px 1.5px 0 0;
+      rotate: 45deg;
+      transition: rotate .2s ease;
+    }
+
+    [dir=rtl] &::after {
+      rotate: 225deg;
+    }
+
+    [open] > &::after {
+      rotate: 135deg;
+      translate: 0 -.125rem;
+    }
+
+    /* Beside the link of the section. Without a link, the summary holds the name. */
+    &:empty {
+      position: absolute;
+      top: 0;
+      inset-inline-end: 0;
+      width: 2rem;
+      height: 1.75rem;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--single-link-color);
+      outline-offset: -2px;
+    }
+  }
+
+  .docs-nav-group > a {
+    padding-inline-end: 2.25rem;
+  }
+
+  /* The sections at the top are headings of their pages. */
+  .toc-content > ul > .docs-nav-group {
+    margin-block-start: 1rem;
+
+    > a, > details > summary {
+      font-weight: bold;
+    }
+
+    + li:not(.docs-nav-group) {
+      margin-block-start: 1rem;
+    }
+
+    > details > ul {
+      padding-inline-start: 0;
+    }
+  }
+}
+
+/* ========== Three columns, or two ========== */
+@media only screen and (min-width: 960.02px) {
+  .wrapper:has(> .docs-nav) {
+    display: grid;
+    grid-template: auto 1fr auto / minmax(1rem, 1fr) 16rem minmax(0, 68rem) minmax(1rem, 1fr);
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    > header {
+      grid-row: 1;
+    }
+
+    > .docs-nav {
+      grid-area: 2 / 2;
+    }
+
+    > main {
+      grid-area: 2 / 3;
+
+      > .container {
+        padding-inline: 3rem 1rem;
+      }
+    }
+
+    > footer {
+      grid-row: 3;
+    }
+  }
+
+  nav#loveit\:docs-nav {
+    display: flex;
+    align-self: start;
+    position: sticky;
+    inset: var(--docs-top) auto auto;
+    width: auto;
+    max-height: calc(100vh - var(--docs-top));
+    margin-top: var(--docs-top);
+
+    .toc-header {
+      display: none;
+    }
+
+    .toc-content {
+      padding-block: 1.5rem 2rem;
+    }
+
+    .blur & {
+      filter: blur(1.5px);
+    }
+  }
+
+  .docs-button {
+    display: none;
+  }
+}
+
+@media only screen and (max-width: 960px) {
+  .docs {
+    max-width: 48rem;
+
+    @media (min-width: 680.02px) {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  nav#loveit\:docs-nav {
+    /* The tree of a documentation is longer than a TOC. */
+    max-height: 85dvh;
+
+    @media (max-height: 500px) {
+      max-height: 90dvh;
+    }
+
+    .docs-nav-root, summary:not(:empty) {
+      padding-block: .625rem;
+    }
+
+    .docs-nav-group > a, summary:not(:empty) {
+      padding-inline-end: 2.75rem;
+    }
+
+    summary:empty {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    summary::after {
+      inset-inline-end: 1.1875rem;
+      width: .4375rem;
+      height: .4375rem;
+    }
+
+    .toc-content > ul > .docs-nav-group {
+      margin-block-start: .5rem;
+    }
+  }
+
+  [dir=rtl] :is(.docs-button, .docs-nav .toc-title) .icon {
+    scale: -1 1;
+  }
+
+  div#fixed-buttons:has(.docs-button) {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    &:not(.is-visible) #back-to-top {
+      width: 0;
+      height: 2.75rem;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    @media (scripting: none) {
+      display: flex;
+    }
+
+    > .docs-button ~ *::before {
+      content: "";
+      display: block;
+      position: absolute;
+      inset-block: .875rem;
+      inset-inline: 0 auto;
+      width: 1px;
+      height: auto;
+      background: var(--global-font-secondary-color);
+      opacity: .3;
+    }
+  }
+}
+
+/* ========== The TOC ========== */
+.toc-title .icon {
+  margin-inline-end: .5rem;
+}
+
+.toc-page {
+  display: none;
+}
+
+@media only screen and (max-width: 960px) {
+  .docs .toc-title {
+    flex: none;
+  }
+
+  .toc-page {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    margin-inline-start: .625rem;
+    font-size: .875rem;
+    color: var(--global-font-secondary-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Two columns: the button opens the TOC as a card beside the capsule. */
+@media only screen and (min-width: 960.02px) and (max-width: 1280px) {
+  .docs div#toc-auto {
+    display: none;
+    position: fixed;
+    inset: auto;
+    inset-inline-end: 4.5rem;
+    bottom: 1.5rem;
+    width: 20rem;
+    max-width: none;
+    max-height: min(36rem, calc(100vh - var(--docs-top) - 3rem));
+    padding: .5rem;
+    visibility: visible;
+    background: var(--search-dropdown-background-color);
+    border-radius: .75rem;
+    box-shadow: 0 0 0 1px rgba(128, 128, 128, .25), 0 1px 2px rgba(0, 0, 0, .08), 0 .5rem 1.5rem rgba(0, 0, 0, .16);
+
+    &:popover-open {
+      display: flex;
+    }
+
+    .toc-title {
+      font-size: 1rem;
+    }
+
+    .toc-header {
+      padding-block: 0;
+      padding-inline-end: 0;
+
+      button {
+        display: grid;
+        width: 2.25rem;
+        height: 2.25rem;
+      }
+    }
+
+    .toc-content:not(.always-active) ul ul {
+      display: block;
+    }
+  }
+
+  /* Without scripts, the button to the TOC still works. */
+  @media (scripting: none) {
+    body:has(.docs) div#fixed-buttons:has(.toc-button) {
+      display: flex;
+    }
+  }
+}
+
+@media only screen and (min-width: 1280.02px) {
+  .docs .toc-title .icon {
+    display: none;
+  }
+
+  /* Pages without a TOC have the same width. */
+  .docs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    gap: 3rem;
+  }
+
+  .docs div#toc-auto {
+    position: sticky;
+    inset: calc(var(--docs-top) + 1.375rem) auto auto;
+    align-self: start;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - var(--docs-top) - 2.5rem);
+    margin-top: calc(var(--docs-top) + 1.375rem);
+    visibility: visible;
+
+    .toc-header {
+      padding-block: .25rem;
+    }
+
+    .toc-title {
+      font-size: .875rem;
+    }
+  }
+}
+
+/* ========== Around the content ========== */
+.docs-breadcrumb {
+  padding-top: 1rem;
+  font-size: .875rem;
+  color: var(--global-font-secondary-color);
+
+  @media only screen and (min-width: 960.02px) {
+    padding-top: 1.5rem;
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    & + li::before {
+      content: "";
+      flex: none;
+      width: .3125rem;
+      height: .3125rem;
+      margin-inline: .5rem .625rem;
+      border: solid currentColor;
+      border-width: 1.5px 1.5px 0 0;
+      rotate: 45deg;
+    }
+
+    [dir=rtl] & + li::before {
+      rotate: 225deg;
+    }
+  }
+
+  /* On phones, a path of more than three sections keeps the first and the last one. */
+  @media only screen and (max-width: 680px) {
+    ol:has(> li:nth-child(4)) > li {
+      &:not(:first-child, :nth-child(2), :last-child), &:nth-child(2) > * {
+        display: none;
+      }
+
+      &:nth-child(2)::after {
+        content: "…";
+      }
+    }
+  }
+
+  a, span {
+    padding-block: .125rem;
+    color: inherit;
+  }
+
+  a:hover {
+    color: var(--single-link-hover-color);
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--single-link-color);
+    outline-offset: -2px;
+  }
+}
+
+.docs-list {
+  margin-top: 2rem;
+}
+
+.docs-footer {
+  margin-top: 3rem;
+  font-size: .875rem;
+}
+
+.docs-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  color: var(--global-font-secondary-color);
+
+  a {
+    color: var(--single-link-color);
+
+    &:hover {
+      color: var(--single-link-hover-color);
+    }
+  }
+}
+
+.docs-date {
+  margin-inline-end: auto;
+}
+
+.docs-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  margin-block: 1rem 2rem;
+
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    padding: .75rem 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--single-link-color);
+    background: var(--code-background-color);
+    border-radius: .5rem;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--single-link-hover-color);
+    }
+  }
+
+  small {
+    font-size: .8125rem;
+    font-weight: normal;
+    color: var(--global-font-secondary-color);
+  }
+
+  .prev :is(.icon, i) {
+    margin-inline: 0 .375rem;
+  }
+
+  .next :is(.icon, i) {
+    margin-inline: .375rem 0;
+  }
+
+  .prev {
+    align-items: start;
+  }
+
+  [dir=rtl] & :is(.icon, i) {
+    scale: -1 1;
+  }
+
+  .next {
+    grid-column: 2;
+    align-items: end;
+    text-align: end;
+  }
+}
+
+@media print {
+  nav#loveit\:docs-nav,
+  .docs-pager {
+    display: none;
+  }
+}

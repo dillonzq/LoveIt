@@ -1,0 +1,47 @@
+{{- /*
+    The date, the links and the neighbors of a page of a documentation.
+
+    Options:
+    - Page: the page.
+    - Prev, Next: the pages before and after it, or false.
+*/ -}}
+{{- $prev := .Prev -}}
+{{- $next := .Next -}}
+{{- with .Page -}}
+    {{- $date := "" -}}
+    {{- if not .Lastmod.IsZero -}}
+        {{- $date = .Lastmod.Format (.Site.Params.dateformat | default "2006-01-02") -}}
+    {{- end -}}
+    {{- $markdown := "" -}}
+    {{- if (.Scratch.Get "params").linktomarkdown -}}
+        {{- with .OutputFormats.Get "markdown" -}}
+            {{- $markdown = .RelPermalink -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $edit := partial "single/edit-link.html" . -}}
+    {{- if or $date $markdown $edit $prev $next -}}
+        <footer class="docs-footer">
+            {{- if or $date $markdown $edit -}}
+                <div class="docs-info">
+                    {{- with $date -}}
+                        <span class="docs-date">{{ dict "Date" . | T "updatedOnDate" }}</span>
+                    {{- end -}}
+                    {{- with $markdown -}}
+                        <a class="link-to-markdown" href="{{ . }}" target="_blank">{{ T "readMarkdown" }}</a>
+                    {{- end -}}
+                    {{- $edit -}}
+                </div>
+            {{- end -}}
+            {{- if or $prev $next -}}
+                <nav class="docs-pager" aria-label="{{ T "docsPager" }}">
+                    {{- with $prev -}}
+                        <a href="{{ .RelPermalink }}" class="prev" rel="prev"><small>{{ dict "Class" "fas fa-angle-left" | partial "plugin/icon.html" }}{{ T "previousPage" }}</small>{{ partial "function/docs-name.html" . }}</a>
+                    {{- end -}}
+                    {{- with $next -}}
+                        <a href="{{ .RelPermalink }}" class="next" rel="next"><small>{{ T "nextPage" }}{{ dict "Class" "fas fa-angle-right" | partial "plugin/icon.html" }}</small>{{ partial "function/docs-name.html" . }}</a>
+                    {{- end -}}
+                </nav>
+            {{- end -}}
+        </footer>
+    {{- end -}}
+{{- end -}}

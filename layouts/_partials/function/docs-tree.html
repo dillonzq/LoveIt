@@ -1,0 +1,74 @@
+{{- /*
+    The page tree of a documentation, from its root section. Walking it takes long in a large documentation:
+    call this with partialCached, once per root.
+
+    Returns:
+    - HTML: the nested lists of links. Each link and each <details> has a number, by which
+      docs/sidebar.html marks the current page and opens the sections around it.
+    - Numbers: the number of each page, by its path.
+    - Pages: the pages with a URL, in the order of the tree, the root first.
+    - Positions: the position of each page in Pages, by its path.
+*/ -}}
+{{- $state := newScratch -}}
+{{- $state.Set "numbers" dict -}}
+{{- $state.Set "positions" dict -}}
+{{- $state.Set "pages" slice -}}
+{{- if .RelPermalink -}}
+    {{- $state.SetInMap "positions" .Path 0 -}}
+    {{- $state.Add "pages" (slice .) -}}
+{{- end -}}
+{{- $html := partial "inline/docs-list.html" (dict "Section" . "State" $state "Level" 1 "Open" (and (reflect.IsMap .Params.sidebar) (eq .Params.sidebar.open true))) -}}
+{{- return dict "HTML" $html "Numbers" ($state.Get "numbers") "Pages" ($state.Get "pages") "Positions" ($state.Get "positions") -}}
+
+{{- /* The pages of a section, or nothing when it has none to list. */ -}}
+{{- define "_partials/inline/docs-list.html" -}}
+    {{- $state := .State -}}
+    {{- $level := .Level -}}
+    {{- /* "open" of the root opens the sections right below it. */ -}}
+    {{- $open := .Open -}}
+    {{- $items := slice -}}
+    {{- range where .Section.Pages "Type" "docs" -}}
+        {{- /* The sidebar parameter of another theme may not be a map. */ -}}
+        {{- $sidebar := .Params.sidebar -}}
+        {{- if not (reflect.IsMap $sidebar) -}}
+            {{- $sidebar = dict -}}
+        {{- end -}}
+        {{- if ne $sidebar.exclude true -}}
+            {{- $number := add (len ($state.Get "numbers")) 1 -}}
+            {{- $state.SetInMap "numbers" .Path $number -}}
+            {{- if .RelPermalink -}}
+                {{- $state.SetInMap "positions" .Path (len ($state.Get "pages")) -}}
+                {{- $state.Add "pages" (slice .) -}}
+            {{- end -}}
+            {{- $children := "" -}}
+            {{- if .IsSection -}}
+                {{- $children = partial "inline/docs-list.html" (dict "Section" . "State" $state "Level" (add $level 1)) -}}
+            {{- end -}}
+            {{- $item := dict "Page" . "Number" $number "Children" $children "Open" (or (eq $sidebar.open true) (and $open (ne $sidebar.open false))) | partial "inline/docs-item.html" -}}
+            {{- with $item -}}
+                {{- $items = $items | append . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $list := "" -}}
+    {{- with $items -}}
+        {{- $list = printf "<ul>%s</ul>" (delimit . "") | safeHTML -}}
+    {{- end -}}
+    {{- return $list -}}
+{{- end -}}
+
+{{- /* A section that is not rendered (build.render: never) has no link: its name folds the list. */ -}}
+{{- define "_partials/inline/docs-item.html" -}}
+    {{- $label := partial "function/docs-name.html" .Page -}}
+    {{- $url := .Page.RelPermalink -}}
+    {{- if or $url .Children -}}
+        <li{{ if .Children }} class="docs-nav-group"{{ end }}>
+            {{- with $url -}}
+                <a data-n="{{ $.Number }}" href="{{ . }}">{{ $label }}</a>
+            {{- end -}}
+            {{- with .Children -}}
+                <details data-n="{{ $.Number }}"{{ if $.Open }} open{{ end }}><summary{{ if $url }} aria-label="{{ $label }}"{{ end }}>{{ if not $url }}{{ $label }}{{ end }}</summary>{{ . }}</details>
+            {{- end -}}
+        </li>
+    {{- end -}}
+{{- end -}}

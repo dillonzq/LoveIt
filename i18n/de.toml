@@ -393,3 +393,23 @@ other = "Abgehakt"
 
 [taskUnchecked]
 other = "Nicht abgehakt"
+
+# === partials/docs ===
+[docsMenu]
+other = "Dokumentationsmenü"
+
+[breadcrumb]
+other = "Navigationspfad"
+
+[onThisPage]
+other = "Auf dieser Seite"
+
+[previousPage]
+other = "Zurück"
+
+[nextPage]
+other = "Weiter"
+
+[docsPager]
+other = "Vorherige und nächste Seite"
+# === partials/docs ===

@@ -393,3 +393,23 @@ other = "Позначено"
 
 [taskUnchecked]
 other = "Не позначено"
+
+# === partials/docs ===
+[docsMenu]
+other = "Меню документації"
+
+[breadcrumb]
+other = "Навігаційний ланцюжок"
+
+[onThisPage]
+other = "На цій сторінці"
+
+[previousPage]
+other = "Назад"
+
+[nextPage]
+other = "Далі"
+
+[docsPager]
+other = "Попередня та наступна сторінки"
+# === partials/docs ===

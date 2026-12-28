@@ -8,7 +8,7 @@
     {{- $eager := true -}}
     {{- range .Pager.Pages -}}
         {{- $image := partial "function/page-featured-image.html" . -}}
-        {{- dict "Destination" .RelPermalink "Title" (.Title | emojify) "Description" .Description "Image" $image "Resources" .Resources "Eager" (and $eager $image) | partial "plugin/card.html" -}}
+        {{- dict "Destination" .RelPermalink "Title" (dict "Page" . | partial "function/schema-name.html" | emojify) "Description" .Description "Image" $image "Resources" .Resources "Eager" (and $eager $image) | partial "plugin/card.html" -}}
         {{- if $image -}}
             {{- $eager = false -}}
         {{- end -}}

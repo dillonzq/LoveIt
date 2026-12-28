@@ -1,4 +1,4 @@
-.archive {
+.archive, .docs-list {
   .simple-item {
     margin: 1rem 0;
     overflow-wrap: break-word;

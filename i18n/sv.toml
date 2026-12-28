@@ -393,3 +393,23 @@ other = "Markerad"
 
 [taskUnchecked]
 other = "Inte markerad"
+
+# === partials/docs ===
+[docsMenu]
+other = "Dokumentationsmeny"
+
+[breadcrumb]
+other = "Länkstig"
+
+[onThisPage]
+other = "På den här sidan"
+
+[previousPage]
+other = "Föregående"
+
+[nextPage]
+other = "Nästa"
+
+[docsPager]
+other = "Föregående och nästa sida"
+# === partials/docs ===

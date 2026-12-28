@@ -3,6 +3,7 @@
 {{- .Scratch.Delete "loveit.pager" -}}
 {{- .Scratch.Delete "loveit.pagerURL" -}}
 {{- .Scratch.Delete "loveit.tocButton" -}}
+{{- .Scratch.Delete "loveit.docsButton" -}}
 {{- .Scratch.Delete "loveit.commentsButton" -}}
 {{- /* Hugo caches the first pagination call. Let the list layout choose the pages before rendering the head. */ -}}
 {{- block "paginate" . }}{{ end -}}
@@ -88,6 +89,8 @@
         {{- /* Body wrapper */ -}}
         <div class="wrapper">
             {{- partial "header.html" . -}}
+            {{- /* The page tree of a documentation (layouts/docs), which the skip link passes over */ -}}
+            {{- block "sidebar" . }}{{ end }}
             <main class="main" id="main-content" tabindex="-1">
                 <div class="container">
                     {{- block "content" . }}{{ end -}}
@@ -99,14 +102,19 @@
         {{- /* In the corner of the screen, or on narrow screens one capsule at the bottom */}}
         <div id="fixed-buttons">
             {{- /* The content above says whether it has a TOC beside it (single/toc-auto.html) and comments (comment.html). */}}
+            {{- if .Scratch.Get "loveit.docsButton" }}
+            <button type="button" class="fixed-button docs-button" popovertarget="loveit:docs-nav" title="{{ T `docsMenu` }}" aria-label="{{ T `docsMenu` }}">
+                {{ dict "Src" "svg/icons/list-tree.svg" | partial "plugin/icon.html" }}
+            </button>
+            {{- end }}
             <a href="#" id="back-to-top" class="fixed-button" title="{{ T `backToTop` }}">
                 {{ dict "Class" "fas fa-arrow-up" | partial "plugin/icon.html" }}
             </a>
             <a href="#" id="view-comments" class="fixed-button" title="{{ T `viewComments` }}"{{ if not (.Scratch.Get "loveit.commentsButton") }} hidden{{ end }}>
                 {{ dict "Class" "far fa-comment" | partial "plugin/icon.html" }}
             </a>
-            {{- if .Scratch.Get "loveit.tocButton" }}
-            <button type="button" class="fixed-button toc-button" popovertarget="toc-auto" title="{{ T `contents` }}" aria-label="{{ T `contents` }}">
+            {{- with .Scratch.Get "loveit.tocButton" }}
+            <button type="button" class="fixed-button toc-button" popovertarget="toc-auto" title="{{ . }}" aria-label="{{ . }}">
                 {{ dict "Class" "fas fa-list-ul" | partial "plugin/icon.html" }}
             </button>
             {{- end }}
@@ -120,4 +128,5 @@
 {{- .Scratch.Delete "loveit.pager" -}}
 {{- .Scratch.Delete "loveit.pagerURL" -}}
 {{- .Scratch.Delete "loveit.tocButton" -}}
+{{- .Scratch.Delete "loveit.docsButton" -}}
 {{- .Scratch.Delete "loveit.commentsButton" }}

@@ -391,3 +391,23 @@ other = "已勾選"
 
 [taskUnchecked]
 other = "未勾選"
+
+# === partials/docs ===
+[docsMenu]
+other = "文件目錄"
+
+[breadcrumb]
+other = "麵包屑導覽"
+
+[onThisPage]
+other = "本頁目錄"
+
+[previousPage]
+other = "上一頁"
+
+[nextPage]
+other = "下一頁"
+
+[docsPager]
+other = "文件翻頁"
+# === partials/docs ===

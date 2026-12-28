@@ -120,6 +120,48 @@ To change the default of all sections, set `params.section.listStyle` in the [si
 
 To list other sections than `posts` on the home page and in its RSS feed, name their directories in `params.home.posts.sections`, such as `["posts", "news"]`. `posts` includes the pages of other sections with `type: posts`. Pages with a `weight` come first here too.
 
+### Documentation {#documentation}
+
+{{< version 0.5.0 >}}
+
+Pages in `content/docs` have a layout of their own: a tree of all pages beside the page, breadcrumbs above the title, and links to the previous and next pages. On narrow screens, buttons at the bottom open the tree and the table of contents.
+
+To use it for another section, set the type of its pages in its `_index.md`. A site can have several documentations, each with its own tree:
+
+```yaml
+---
+title: "Handbook"
+cascade:
+  type: docs
+---
+```
+
+To keep the former look of `content/docs`, use `type: page` instead.
+
+The tree follows the directories. Give each directory an `_index.md` file; without one, its pages are listed in the directory above it.
+Pages with a `weight` in their front matter come first, the lowest weight at the top. The links to the previous and next pages follow the tree through the whole documentation.
+
+These parameters in the front matter are all optional:
+
+* **linkTitle**: a shorter title for the tree, the breadcrumbs and the links to the page.
+* **sidebar.open**: `true` keeps a section open in the tree. Otherwise only the sections around the current page are open. In the `_index.md` at the root of the documentation, it opens the sections of the first level, except those with `false`.
+* **sidebar.exclude**: `true` leaves the page, and those below it, out of the tree, the list of its section, and the links to the previous and next pages.
+* **prev**, **next**: the path of another page to link to, such as `/docs/install`, or `false` for none.
+* **listStyle**: how a section page lists its pages after its content: `simple` (default), `cards` or `none`. The default of the site, `params.section.listStyle`, does not apply here.
+
+```yaml
+---
+title: "Install the Theme on Your Site"
+linkTitle: "Installation"
+weight: 1
+next: "/docs/configuration"
+---
+```
+
+The [table of contents](#front-matter), the [edit link](../theme-documentation-basics#edit-link) and the comments use the same options as in posts.
+
+If your site has its own copy of `baseof.html`, update it from the theme's version, which has the tree and the button that opens it on narrow screens.
+
 ## 2 Front Matter {#front-matter}
 
 **Hugo** allows you to add front matter in `yaml`, `toml` or `json` to your content files.
@@ -250,7 +292,7 @@ seo:
 
 * **toc**: {{< version 0.2.9 changed >}} the same as the `params.page.toc` part in the [site configuration](../theme-documentation-basics#site-configuration), including `enable`, `keepStatic` (whether to keep the static table of contents in front of the content) and `auto`.
   `toc: true` shows it with the other options of the site configuration, and `toc: false` hides it.
-  {{< version 0.5.0 >}} Pages other than posts show it only with `toc: true`, or `enable: true` in `toc`, in their front matter, or in the `cascade` of a section for all its pages. `params.page.toc.enable` applies only to posts.
+  {{< version 0.5.0 >}} Pages other than posts and [documentation](#documentation) show it only with `toc: true`, or `enable: true` in `toc`, in their front matter, or in the `cascade` of a section for all its pages. `params.page.toc.enable` applies only to posts and documentation.
 * **code**: {{< version 0.2.0 >}} the same as the `params.page.code` part in the [site configuration](../theme-documentation-basics#site-configuration), including `copy`, `icon`, `maxShownLines`, `lineNos` / `wrap` (see [Code Blocks](#code-blocks)) and `render.goat` / `render.mermaid` / `render.echarts` (see [Diagrams](#diagrams)).
 * **mermaid**: {{< version 0.4.2 >}} the same as the `params.page.mermaid` part in the [site configuration](../theme-documentation-basics#site-configuration), including `renderer` (see [Diagrams](#diagrams)).
 * **math**: {{< version 0.2.0 changed >}} the same as the `params.page.math` part in the [site configuration](../theme-documentation-basics#site-configuration).

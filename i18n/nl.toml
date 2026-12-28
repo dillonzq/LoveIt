@@ -394,3 +394,23 @@ other = "Aangevinkt"
 
 [taskUnchecked]
 other = "Niet aangevinkt"
+
+# === partials/docs ===
+[docsMenu]
+other = "Documentatiemenu"
+
+[breadcrumb]
+other = "Kruimelpad"
+
+[onThisPage]
+other = "Op deze pagina"
+
+[previousPage]
+other = "Vorige"
+
+[nextPage]
+other = "Volgende"
+
+[docsPager]
+other = "Vorige en volgende pagina"
+# === partials/docs ===

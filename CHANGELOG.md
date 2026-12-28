@@ -52,6 +52,8 @@ This file starts at 0.4.0. Older releases are described on the
 - Language icons in the header of code blocks (`params.page.code.icon`).
 - `echarts` [code blocks](https://hugoloveit.com/theme-documentation-echarts-shortcode/#code-block)
   show charts, unless `params.page.code.render.echarts` is `false`.
+- A [documentation layout](https://hugoloveit.com/theme-documentation-content/#documentation)
+  with a page tree, breadcrumbs, and links to the previous and next pages.
 
 ### Changed
 
@@ -76,6 +78,9 @@ This file starts at 0.4.0. Older releases are described on the
   top hides it, or opens it on narrow screens. If your site has its own copy of
   `baseof.html`, update it, or the TOC cannot be opened there. `#toc-static` only
   exists with `toc.keepStatic`: use `#toc-auto` in your own styles and scripts.
+- Pages in `content/docs` use the documentation layout. To keep their look, set
+  `cascade.type` to `page` in `content/docs/_index.md`. The page tree also needs the
+  new `baseof.html`.
 - The content of a page no longer has the ID `content`. In your own styles and scripts,
   use `.single:not(.summary) > .content`.
 

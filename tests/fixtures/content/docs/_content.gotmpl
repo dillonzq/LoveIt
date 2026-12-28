@@ -1,0 +1,4 @@
+{{- /* Enough pages to scroll the page tree */ -}}
+{{- range $n := seq 40 -}}
+  {{- $.AddPage (dict "path" (printf "topic-%d" $n) "title" (printf "Topic %d" $n) "weight" (add $n 1)) -}}
+{{- end -}}

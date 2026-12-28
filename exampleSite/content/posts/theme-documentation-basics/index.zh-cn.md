@@ -636,7 +636,7 @@ enableEmoji = true
     fontawesomeCSS = "auto"
     # 是否在文章页面显示原始 Markdown 文档链接
     linkToMarkdown = true
-    # {{< version 0.5.0 >}} 编辑文章源文件的链接, 例如 "https://github.com/me/site/edit/main/{path}",
+    # {{< version 0.5.0 >}} 编辑文章或文档源文件的链接, 例如 "https://github.com/me/site/edit/main/{path}",
     # 其中 {path} 是文件在网站中的路径, 例如 "content/posts/hello.md"; "" 表示不显示
     editURL = ""
     # {{< version 0.4.3 >}} 是否在文章中显示 "原文发布于" 及指向前置参数 canonicalURL 的链接
@@ -650,7 +650,7 @@ enableEmoji = true
     share = ["X", "Threads", "Facebook", "HackerNews", "Line", "Weibo", "Diaspora", "Telegram"]
     # {{< version 0.2.0 >}} 目录配置
     [params.page.toc]
-      # 是否使用文章的目录, 其他页面需要在前置参数中设置 `toc: true`
+      # 是否使用文章和文档的目录, 其他页面需要在前置参数中设置 `toc: true`
       enable = true
       # {{< version 0.2.9 >}} 是否保持使用正文前面的静态目录
       keepStatic = false
@@ -1064,7 +1064,7 @@ enableEmoji = true
 
 {{< version 0.5.0 >}}
 
-`params.page.editURL` 在文章的页脚显示 "编辑此页" 链接:
+`params.page.editURL` 在文章和[文档](../theme-documentation-content#documentation)的页脚显示 "编辑此页" 链接:
 
 ```toml
 [params.page]

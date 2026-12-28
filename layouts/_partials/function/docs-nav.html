@@ -1,0 +1,53 @@
+{{- /*
+    Where a page of type "docs" is in its documentation.
+
+    Returns:
+    - Root: the section at the root, the topmost of the sections around the page with the type "docs",
+      or false for a page outside of any.
+    - Sections: the sections around the page, from the root down.
+    - Tree: the page tree, what function/docs-tree.html returns.
+    - Prev, Next: the pages before and after it in the order of the tree, or those that "prev" and "next"
+      in its front matter name; false for none.
+*/ -}}
+{{- $root := cond .IsSection . false -}}
+{{- $sections := slice -}}
+{{- range .Ancestors -}}
+    {{- if not (and .IsSection (eq .Type "docs")) -}}
+        {{- break -}}
+    {{- end -}}
+    {{- $root = . -}}
+    {{- $sections = slice . | append $sections -}}
+{{- end -}}
+
+{{- $tree := dict -}}
+{{- $prev := false -}}
+{{- $next := false -}}
+{{- with $root -}}
+    {{- $tree = partialCached "function/docs-tree.html" . .Lang .Path .Permalink -}}
+    {{- $position := index $tree.Positions $.Path -}}
+    {{- if ne $position nil -}}
+        {{- if gt $position 0 -}}
+            {{- $prev = index $tree.Pages (sub $position 1) -}}
+        {{- end -}}
+        {{- if lt $position (sub (len $tree.Pages) 1) -}}
+            {{- $next = index $tree.Pages (add $position 1) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $prev = partial "inline/docs-neighbor.html" (dict "Value" .Params.prev "Default" $prev "Site" .Site) -}}
+{{- $next = partial "inline/docs-neighbor.html" (dict "Value" .Params.next "Default" $next "Site" .Site) -}}
+{{- return dict "Root" $root "Sections" $sections "Tree" $tree "Prev" $prev "Next" $next -}}
+
+{{- /* The page that "prev" or "next" names. Other themes give them other values than a path or false. */ -}}
+{{- define "_partials/inline/docs-neighbor.html" -}}
+    {{- $page := cond (eq .Value false) false .Default -}}
+    {{- if and .Value (eq (printf "%T" .Value) "string") -}}
+        {{- $page = .Site.GetPage .Value -}}
+        {{- /* A page that is not rendered has no URL. */ -}}
+        {{- if not (and $page $page.RelPermalink) -}}
+            {{- $page = false -}}
+        {{- end -}}
+    {{- end -}}
+    {{- return $page -}}
+{{- end -}}

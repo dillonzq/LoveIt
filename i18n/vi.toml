@@ -393,3 +393,23 @@ other = "Đã chọn"
 
 [taskUnchecked]
 other = "Chưa chọn"
+
+# === partials/docs ===
+[docsMenu]
+other = "Menu tài liệu"
+
+[breadcrumb]
+other = "Đường dẫn điều hướng"
+
+[onThisPage]
+other = "Trên trang này"
+
+[previousPage]
+other = "Trang trước"
+
+[nextPage]
+other = "Trang sau"
+
+[docsPager]
+other = "Trang trước và trang sau"
+# === partials/docs ===

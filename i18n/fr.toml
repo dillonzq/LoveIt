@@ -393,3 +393,23 @@ other = "Coché"
 
 [taskUnchecked]
 other = "Non coché"
+
+# === partials/docs ===
+[docsMenu]
+other = "Menu de la documentation"
+
+[breadcrumb]
+other = "Fil d’Ariane"
+
+[onThisPage]
+other = "Sur cette page"
+
+[previousPage]
+other = "Précédent"
+
+[nextPage]
+other = "Suivant"
+
+[docsPager]
+other = "Pages précédente et suivante"
+# === partials/docs ===

@@ -393,3 +393,23 @@ other = "محدد"
 
 [taskUnchecked]
 other = "غير محدد"
+
+# === partials/docs ===
+[docsMenu]
+other = "قائمة التوثيق"
+
+[breadcrumb]
+other = "مسار التنقل"
+
+[onThisPage]
+other = "في هذه الصفحة"
+
+[previousPage]
+other = "السابق"
+
+[nextPage]
+other = "التالي"
+
+[docsPager]
+other = "الصفحتان السابقة والتالية"
+# === partials/docs ===

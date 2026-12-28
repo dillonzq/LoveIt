@@ -14,10 +14,11 @@
 {{- $name := $title -}}
 {{- if $page.IsHome -}}
     {{- $name = $page.Site.Title -}}
-{{- else if in (slice "section" "taxonomy") $page.Kind -}}
+{{- else if eq $page.Kind "section" -}}
+    {{- $name = partial "function/section-name.html" $page -}}
+{{- else if eq $page.Kind "taxonomy" -}}
     {{- /* A page without a content file gets a title Hugo generates: translate the name instead, as the list layouts do. */ -}}
-    {{- $key := cond (eq $page.Kind "section") $page.Section $page.Data.Plural -}}
-    {{- $name = and $page.File $title | default (T $key) | default $key -}}
+    {{- $name = and $page.File $title | default (T $page.Data.Plural) | default $page.Data.Plural -}}
 {{- else if eq $page.Kind "term" -}}
     {{- $name = $title | default $page.Data.Term -}}
 {{- end -}}
