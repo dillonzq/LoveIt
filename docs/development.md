@@ -330,7 +330,7 @@ mocked Algolia. They cover subpaths, hidden pages, literal HTML/regex characters
 concurrent index loads, stale responses, Mermaid, custom math delimiters,
 the `custom.css` of a site, theme persistence, mobile navigation, the skip link and reduced
 motion. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chrome
-executable.
+executable, and unset it for the other browsers.
 
 They run in Chromium by default. CI and Nightly also run them in Firefox and WebKit
 (`.github/workflows/browsers.yml`):
@@ -359,7 +359,7 @@ on an iPhone or in its simulator too.
 
 Hugo, npm and Ruby dependencies are cached in the reusable CI workflow. The
 existing `ci-gate` remains the required aggregate check. Build logs and test
-reports are uploaded even on failure.
+reports are uploaded even on failure, and the traces of failed browser tests too.
 
 For performance work, compare the same Hugo version, content and environment
 with separate cold caches and repeated warm builds. Template cumulative times

@@ -41,3 +41,10 @@ jobs:
       - run: npm run test:browser -- --browser="$BROWSER"
         env:
           HVM_GITHUB_TOKEN: ${{ github.token }}
+      # The traces of the failed tests
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-${{ inputs.browser }}-${{ inputs.playwright || 'locked' }}
+          path: test-results/
+          if-no-files-found: ignore
