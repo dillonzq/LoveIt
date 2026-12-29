@@ -246,12 +246,13 @@ test('opt-in: the settings fade out where they are', async ({ page }) => {
   await page.reload();
   await openSettings(page);
   await expect(settings(page)).toBeVisible();
-  // :modal ends with close(); the position and the content must not follow it during the fade. One
-  // evaluate() closes the dialog and reads both, before the fade can end.
+  // :modal ends with close(); the position and the content must not follow it during the fade. Not
+  // every browser fades the dialog out, and the fade is short: "display" keeps it there to measure.
   const [before, after] = await page.evaluate(() => {
     const dialog = document.querySelector('#consent');
     const button = dialog.querySelector('.consent-close');
     const state = () => ({ open: dialog.open, left: Math.round(dialog.getBoundingClientRect().left), close: getComputedStyle(button).display });
+    dialog.style.display = 'block';
     const before = state();
     button.click();
     return [before, state()];
