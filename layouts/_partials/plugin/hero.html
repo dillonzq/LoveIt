@@ -5,7 +5,7 @@
 */ -}}
 <div class="hero{{ if .Image }} hero-with-image{{ end }}">
     <div class="hero-text">
-        <h1 class="hero-title" data-pagefind-meta="title[data-title]" data-title="{{ .Name }}">{{ safeHTML .Title }}</h1>
+        <h1 class="hero-title">{{ safeHTML .Title }}</h1>
         {{- with .Description -}}
             <p class="hero-description">{{ safeHTML . }}</p>
         {{- end -}}

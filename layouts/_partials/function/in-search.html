@@ -1,0 +1,7 @@
+{{- /* Whether the search finds the page, with any engine: a page, or a section with content or the layout "landing", that is listed and not hidden from search. */ -}}
+{{- $hidden := .Site.Params.page.hiddenFromSearch | default false -}}
+{{- if isset .Params "hiddenfromsearch" -}}
+    {{- $hidden = .Params.hiddenfromsearch -}}
+{{- end -}}
+{{- $found := and (not $hidden) (or .IsPage (and .IsSection (or (eq .Layout "landing") .Content))) -}}
+{{- return (and $found (index (partialCached "function/listed-paths.html" .) .Path | default false)) -}}

@@ -23,7 +23,7 @@ async function main() {
       const initial = JSON.parse(execFileSync(binary, ['config', '--source', source, '--theme', path.basename(root), '--themesDir', path.dirname(root), '--config', configs.join(','), '--format', 'json'], { cwd: root, env: toolEnv, encoding: 'utf8' }));
       const search = { enable: true, type: process.env.LOVEIT_SEARCH };
       const file = path.join(temporary, 'search.json');
-      writeFileSync(file, JSON.stringify({ params: { search }, languages: Object.fromEntries(Object.keys(initial.languages || {}).map(language => [language, { params: { search } }])) }));
+      writeFileSync(file, JSON.stringify({ ...search.type === 'hugo' && { search: { enable: true, fragments: true } }, params: { search }, languages: Object.fromEntries(Object.keys(initial.languages || {}).map(language => [language, { params: { search } }])) }));
       configs.push(file);
     }
     const common = ['--source', source, '--theme', path.basename(root), '--themesDir', path.dirname(root), '--config', configs.join(',')];

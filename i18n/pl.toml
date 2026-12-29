@@ -131,6 +131,9 @@ other = "Anuluj"
 [noResultsFound]
 other = "Nie znaleziono wyników"
 
+[searchError]
+other = "Nie udało się wczytać wyszukiwarki."
+
 [searchResults]
 other = "Wyniki wyszukiwania"
 

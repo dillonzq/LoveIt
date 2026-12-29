@@ -131,6 +131,9 @@ other = "Отменить"
 [noResultsFound]
 other = "Результатов не найдено"
 
+[searchError]
+other = "Не удалось загрузить поиск."
+
 [searchResults]
 other = "Результаты поиска"
 

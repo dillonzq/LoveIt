@@ -446,7 +446,7 @@ enableEmoji = true
   # {{< version 0.2.0 >}} Search config
   [params.search]
     enable = false
-    # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind"]
+    # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind", "hugo"]
     type = "fuse"
     # max index length of the chunked content
     contentLength = 4000
@@ -1857,14 +1857,15 @@ By the way, as these translations could be used by other people, please take the
 
 {{< version 0.2.0 >}}
 
-Based on [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/), searching is supported in **LoveIt** theme.
+Based on [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/), [Pagefind](https://pagefind.app/) or the [search of Hugo](https://gohugo.io/configuration/search/), searching is supported in **LoveIt** theme.
 {{< version 0.4.3 changed >}} Lunr.js was removed; {{< version 0.5.0 deleted >}} `type = "lunr"` no longer works.
 
 ### 5.1 Output Configuration
 
 In order to generate `index.json` for searching, add `JSON` output file type to the `home` of the `outputs` part in your [site configuration](#site-configuration).
-`fuse` and `algolia` need this file; `pagefind` builds its own index and does not.
-{{< version 0.4.3 changed >}} The file lists the pages only while `params.search.enable` is `true` and `type` is not `"pagefind"`; otherwise it is an empty array `[]`.
+`fuse` and `algolia` need this file; `pagefind` and `hugo` have their own index and do not.
+{{< version 0.5.0 changed >}} With `fuse`, the build fails without this file.
+{{< version 0.4.3 changed >}} The file lists the pages only while `params.search.enable` is `true` and `type` is `"fuse"` or `"algolia"`; otherwise it is an empty array `[]`.
 
 ```toml
 [outputs]
@@ -1880,7 +1881,7 @@ Here is the search configuration in your [site configuration](#site-configuratio
 ```toml
 [params.search]
   enable = true
-  # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind"]
+  # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind", "hugo"]
   type = "fuse"
   # max index length of the chunked content
   contentLength = 4000
@@ -1921,12 +1922,16 @@ The following is a comparison of the search engines:
 * `algolia`: high performance and low bandwidth, but need to synchronize `index.json` and limit for `contentLength`
 * `pagefind` {{< version 0.4.0 >}}: a static index split into small chunks, so low bandwidth even on large sites and no service to synchronize,
   but the index must be generated after every build
+* `hugo` {{< version 0.5.0 >}} (experimental): a static index split into small chunks, too, which Hugo 0.173.0 or later generates itself,
+  but results do not show the text around the match. On small sites, `fuse` downloads no more than this
 
-{{< version 0.2.3 >}} The content of the page is separated by its headings, from `h2` to `h6` {{< version 0.5.0 changed >}}, to improve query performance and basically implement full-text search.
-`contentLength` is used to limit the max index length of each part.
+{{< version 0.2.3 >}} With `fuse` and `algolia`, the content of the page is separated by its headings, from `h2` to `h6` {{< version 0.5.0 changed >}}, to improve query performance and basically implement full-text search.
+`contentLength` is used to limit the max index length of each part. It and `absoluteURL` apply only to these engines.
 
 {{< version 0.5.0 >}} A result opens the page at the matching section. It opens the top of the page when the page title contains your query and the section heading does not, or when only the tags or categories match.
 A page has up to three results.
+
+{{< version 0.5.0 >}} No engine finds pages with `hiddenFromSearch`, or those that Hugo does not list (`build.list` in their front matter).
 {{< /admonition >}}
 
 {{< admonition tip "Tips about algolia" >}}
@@ -1969,6 +1974,59 @@ npx pagefind --site public --output-subdir _pagefind --serve
 
 The preview serves `public` at the root. If your `baseURL` contains a subpath, build the preview with `hugo --baseURL /`.
 On a multihost site, preview one language at a time, for example with `npx pagefind --site public/en --output-subdir _pagefind --serve`.
+{{< /admonition >}}
+
+{{< admonition tip "Tips about the search of Hugo" >}}
+{{< version 0.5.0 >}}
+
+The [search of Hugo](https://gohugo.io/configuration/search/) is experimental: its configuration may change in later versions of Hugo.
+It needs Hugo 0.173.0 or later and is enabled in two places, as Hugo builds the index and the theme shows the results:
+
+```toml
+[params.search]
+  enable = true
+  type = "hugo"
+
+[search]
+  enable = true
+  # open results at the matching section
+  fragments = true
+  # what to search, with weights
+  [search.fields]
+    title = 5
+    headings = 2
+    description = 1
+    content = 1
+    "params.tags" = 2
+    "params.categories" = 2
+    # the large title and description of landing pages
+    "params.hero.title" = 5
+    "params.hero.description" = 1
+```
+
+`[search]` sets what is in the index, see the [options of Hugo](https://gohugo.io/configuration/search/). `[params.search]` sets how the results show:
+`maxResultLength`, `snippetLength`, `highlightTag` and `placeholder` apply to this engine, too.
+A result shows only text from the first 160 characters of the section, so often not the text around the match.
+
+Pages with `hiddenFromSearch` do not show in the results, **but their text is still in the public index files**.
+To keep a page out of the index too, exclude its path. Hugo cannot exclude pages by front matter:
+
+```toml
+[[search.excludes]]
+  path = "/posts/private"
+```
+
+`[languages.<code>.search]` replaces the whole `[search]` of the site, including `excludes`, so repeat there what the language needs.
+Turning off `[params.search]` for a language does not stop Hugo from publishing its index. Turn off both:
+
+```toml
+[languages.fr.params.search]
+  enable = false
+[languages.fr.search]
+  enable = false
+```
+
+Hugo does not remove old index files. Delete `public` before you build when you exclude pages or turn the search off.
 {{< /admonition >}}
 
 ## 6 Version Migration {#migration}

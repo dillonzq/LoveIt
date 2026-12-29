@@ -127,8 +127,16 @@ For a custom `basePath`, use the same directory with `--output-subdir`. Rebuild
 the index after editing content. Fuse works with the normal live server.
 Algolia requires an index and a search-only key; automated tests use a mock.
 
-Search implementation lives in `assets/js/search.mjs`; Hugo bundles it with
+`LOVEIT_SEARCH=hugo` needs Hugo 0.173.0 or later. Its index has the pages hidden
+from search too, so the client shows only those that
+`layouts/_build/search-meta.html` marks as `visible`. Do not add `[search]` to the
+`hugo.toml` of the theme: Hugo merges it into every site, whatever its engine, and
+the experimental format differs between Hugo 0.172 and 0.173.
+
+`assets/js/search-engines.mjs` has an adapter for each engine, and
+`assets/js/search.mjs` turns their hits into the results. Hugo bundles both with
 `assets/js/theme.js` using `js.Build`, as search is a core feature.
+`layouts/_partials/function/in-search.html` decides which pages any engine finds.
 
 ## Theme script
 

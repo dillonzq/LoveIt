@@ -4,9 +4,10 @@
 {{- $engines := dict
     "algolia" (dict "name" "Algolia" "href" "https://www.algolia.com/" "icon" "fab fa-algolia")
     "fuse" (dict "name" "Fuse.js" "href" "https://www.fusejs.io/")
+    "hugo" (dict "name" "Hugo" "href" "https://gohugo.io/")
     "pagefind" (dict "name" "Pagefind" "href" "https://pagefind.app/")
 -}}
-{{- $engine := index $engines ($search.type | default "fuse") | default $engines.fuse -}}
+{{- $engine := index $engines ($search.type | default "fuse") -}}
 <dialog class="search-dialog" id="search-dialog" aria-label="{{ T `search` }}">
     <div class="search-panel" role="search">
         <div class="search-bar">

@@ -1,0 +1,7 @@
+{{- /* What a search result shows of its page: "title", its path if it has none, and "date" if it has one. */ -}}
+{{- $item := dict "Page" . | partial "function/schema-name.html" | dict "title" -}}
+{{- /* A section without a date has that of its newest page in Hugo, so sections show none. */ -}}
+{{- if and .IsPage (not .PublishDate.IsZero) -}}
+    {{- $item = .Site.Params.dateFormat | default "2006-01-02" | .PublishDate.Format | dict "date" | merge $item -}}
+{{- end -}}
+{{- return $item -}}
