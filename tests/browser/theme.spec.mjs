@@ -1499,6 +1499,14 @@ test('music shortcode plays the songs of the Meting API, skips those that fail a
   const errors = [];
   const requests = [];
   page.on('pageerror', error => errors.push(error.message));
+  // Without a sound card, as on CI, Firefox skips to the end of a song that is not muted.
+  await page.addInitScript(() => {
+    const { play } = HTMLMediaElement.prototype;
+    HTMLMediaElement.prototype.play = function () {
+      this.muted = true;
+      return play.call(this);
+    };
+  });
   const song = (name, file) => ({ name, artist: 'Artist', url: `https://meting.test/${file}`, pic: '', lrc: 'https://meting.test/lyric' });
   await page.route(/^https:\/\/(api\.injahow\.cn|meting\.test)\//, route => {
     const url = route.request().url();
@@ -3678,12 +3686,13 @@ test('tables: inline code breaks cleanly, prose columns stay readable and wrappe
   // At the default 16px font size (the fixture overrides it to 17px), EN Deprecated Options
   // also fits without scrolling at 1024px (iPad landscape with TOC sidebar) and 681px.
   await page.evaluate(() => { document.documentElement.style.fontSize = '16px'; });
+  const scrollbar = await scrollbarWidth(page);
   for (const width of [681, 1024]) {
-    await page.setViewportSize({ width, height: 800 });
+    await page.setViewportSize({ width: width + scrollbar, height: 800 });
     expect(await en.evaluate(el => el.scrollWidth - el.clientWidth), `en at ${width}px`).toBeLessThanOrEqual(0);
     expect(await langs.evaluate(el => el.scrollWidth - el.clientWidth), `langs at ${width}px`).toBeLessThanOrEqual(0);
   }
-  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.setViewportSize({ width: 1000 + scrollbar, height: 800 });
   expect(await langs.evaluate(el => el.scrollWidth - el.clientWidth), 'langs at 1000px').toBeLessThanOrEqual(0);
 });
 

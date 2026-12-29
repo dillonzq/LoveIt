@@ -50,9 +50,23 @@ function getPeleMath() {
     };
 }
 
+// Safari 18.0 resolves document.fonts.ready while fonts still load, such as those of KaTeX, and Pele, which
+// draws again once they are ready, would never stop.
+function fixFontsReady() {
+    const { fonts } = document;
+    const { get } = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(fonts), 'ready');
+    Object.defineProperty(fonts, 'ready', {
+        configurable: true,
+        get: () => fonts.status === 'loading'
+            ? new Promise(resolve => fonts.addEventListener('loadingdone', () => resolve(fonts), { once: true }))
+            : get.call(fonts),
+    });
+}
+
 // Pele lays diagrams out for their container and redraws them on resize; colors come from CSS variables,
 // so switching the theme needs no re-render.
 function initPele(theme) {
+    fixFontsReady();
     const options = {
         math: getPeleMath(),
         zoom: { labels: theme.config.mermaid.zoomLabels },
