@@ -951,6 +951,6 @@ In a heading, use `{{%/* */%}}`, which needs `markup.goldmark.renderer.unsafe = 
 ## {{%/* icon "fas fa-star" */%}} Favorites
 ```
 
-With `{{</* */>}}`, set the ID of the heading yourself, such as `{#favorites}`, as the one Hugo generates changes when you edit the page. The table of contents leaves the icon out either way.
+With `{{</* */>}}`, set the ID of the heading yourself, such as `{#favorites}`, as the one Hugo generates changes when you edit the page. The table of contents leaves out SVG icons.
 
 Icons are inline SVG. Only those with [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics), such as `fa-spin` or `fa-2x`, load its stylesheet and webfonts.

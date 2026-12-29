@@ -951,6 +951,6 @@ hugo new site my-site
 ## {{%/* icon "fas fa-star" */%}} 收藏
 ```
 
-如果使用 `{{</* */>}}`, 请自行设置标题的 ID, 例如 `{#favorites}`, 因为 Hugo 自动生成的 ID 会在编辑页面后改变. 两种写法的目录中都不显示图标.
+如果使用 `{{</* */>}}`, 请自行设置标题的 ID, 例如 `{#favorites}`, 因为 Hugo 自动生成的 ID 会在编辑页面后改变. 目录中不显示 SVG 图标.
 
 图标会内联为 SVG. 只有带 `fa-spin`, `fa-2x` 等 [Font Awesome 修饰类](https://docs.fontawesome.com/web/style/basics) 的图标才会加载它的样式和字体.
