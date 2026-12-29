@@ -1,30 +1,30 @@
 ---
 weight: 308
 title: "代码块"
-description: "配置代码块的行号, 自动换行, 标题, 语言图标和复制按钮."
+description: "配置代码块的行号、自动换行、标题、语言图标和复制按钮。"
 ---
 
-{{< version 0.4.2 >}} 代码块的标题栏中有两个按钮, 读者可以用它们显示或隐藏行号, 以及切换长行是否自动换行.
-按钮高亮表示对应功能已开启.
+{{< version 0.4.2 >}} 代码块的标题栏中有两个按钮，读者可以用它们显示或隐藏行号，以及切换长行是否自动换行。
+按钮高亮表示对应功能已开启。
 
-`lineNos` 和 `wrap` 选项决定了页面加载时代码块的状态.
-代码块的选项会覆盖页面前置参数中的 `code.lineNos` / `code.wrap`,
-后者又会覆盖 [网站配置](/docs/configuration/reference/) 中 `[params.page.code]` 下的 `lineNos` / `wrap`.
-默认不显示行号, 并且不自动换行.
+`lineNos` 和 `wrap` 选项决定了页面加载时代码块的状态。
+代码块的选项会覆盖页面前置参数中的 `code.lineNos` / `code.wrap`，
+后者又会覆盖 [网站配置](/docs/configuration/reference/) 中 `[params.page.code]` 下的 `lineNos` / `wrap`。
+默认不显示行号，并且不自动换行。
 
 ````markdown
 ```bash {lineNos=true wrap=true}
-echo "这一行很长, 会自动换行而不是横向滚动"
+echo“这一行很长，会自动换行而不是横向滚动”
 ```
 ````
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 ```bash {lineNos=true wrap=true}
-echo "这一行很长, 会自动换行而不是横向滚动: 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗"
+echo "这一行很长，会自动换行而不是横向滚动：敏捷的棕色狐狸跳过了懒狗，敏捷的棕色狐狸跳过了懒狗，敏捷的棕色狐狸跳过了懒狗，敏捷的棕色狐狸跳过了懒狗"
 ```
 
-{{< version 1.0.0 >}} `title` 选项 (例如文件名) 会代替标题栏中的语言名. 标题应尽量简短, 过长时末尾会被截断.
+{{< version 1.0.0 >}} `title` 选项（例如文件名）会代替标题栏中的语言名。标题应尽量简短，过长时末尾会被截断。
 
 ````markdown
 ```toml {title="hugo.toml"}
@@ -32,16 +32,16 @@ theme = "LoveIt"
 ```
 ````
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 ```toml {title="hugo.toml"}
 theme = "LoveIt"
 ```
 
-{{< version 1.0.0 >}} 标题栏中还会显示一个图标, 它取决于语言而不是标题. 要隐藏它, 请在 `[params.page.code]` 下或者页面前置参数的 `code` 中将 `icon` 设置为 `false`.
+{{< version 1.0.0 >}} 标题栏中还会显示一个图标，它取决于语言而不是标题。要隐藏它，请在 `[params.page.code]` 下或者页面前置参数的 `code` 中将 `icon` 设置为 `false`。
 
-[`highlight` shortcode](/docs/shortcodes/built-in/#highlight) 在其选项字符串中接受同样的选项, 例如 `"lineNos=true,wrap=true"`.
-在该字符串中, `title` 不要加引号, 也不能包含逗号, 例如 `"title=hugo.toml,lineNos=true"`.
+[`highlight` shortcode](/docs/shortcodes/built-in/#highlight) 在其选项字符串中接受同样的选项，例如 `"lineNos=true,wrap=true"`。
+在该字符串中，`title` 不要加引号，也不能包含逗号，例如 `"title=hugo.toml,lineNos=true"`。
 
 ## 代码块没有复制按钮 {#copy-code}
 

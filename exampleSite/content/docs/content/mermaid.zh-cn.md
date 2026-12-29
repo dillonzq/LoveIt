@@ -1,18 +1,18 @@
 ---
 weight: 310
 title: "Mermaid"
-description: "使用代码块或 mermaid shortcode 绘制流程图, 时序图等 Mermaid 图表."
+description: "使用代码块或 mermaid shortcode 绘制流程图、时序图等 Mermaid 图表。"
 ---
 
 {{< version 0.4.2 changed >}}
 
-`mermaid` shortcode 使用 [Mermaid](https://mermaid.js.org/) 语法提供绘制图表和流程图的功能.
+`mermaid` shortcode 使用 [Mermaid](https://mermaid.js.org/) 语法提供绘制图表和流程图的功能。
 
-[mermaid](https://mermaid.js.org/) 是一个可以帮助你在页面中绘制图表和流程图的库, 类似 Markdown 的语法.
+[mermaid](https://mermaid.js.org/) 是一个可以帮助你在页面中绘制图表和流程图的库，类似 Markdown 的语法。
 
-只需将你的 mermaid 代码插入 `mermaid` shortcode 中即可.
+只需将你的 mermaid 代码插入 `mermaid` shortcode 中即可。
 
-语言为 `mermaid` 的围栏代码块也会被渲染为图表. 该功能由[网站配置](/docs/configuration/reference/)中的 `[params.page.code.render] mermaid` 控制 (默认开启), 也可以在[前置参数](/docs/content/front-matter/)中通过 `code.render.mermaid` 针对单个页面覆盖.
+语言为 `mermaid` 的围栏代码块也会被渲染为图表。该功能由[网站配置](/docs/configuration/reference/)中的 `[params.page.code.render] mermaid` 控制（默认开启），也可以在[前置参数](/docs/content/front-matter/)中通过 `code.render.mermaid` 针对单个页面覆盖。
 
 ````markdown
 ```mermaid
@@ -23,19 +23,19 @@ graph LR;
 
 ## 渲染器 {#renderer}
 
-{{< version 0.4.2 >}} 图表默认使用 [Pele](https://pele.run) 渲染. 在[网站配置](/docs/configuration/reference/)的 `[params.page.mermaid]` 中设置 `renderer`, 或者在页面的[前置参数](/docs/content/front-matter/)中设置 `mermaid.renderer`, 可以选择渲染器:
+{{< version 0.4.2 >}} 图表默认使用 [Pele](https://pele.run) 渲染。在[网站配置](/docs/configuration/reference/)的 `[params.page.mermaid]` 中设置 `renderer`，或者在页面的[前置参数](/docs/content/front-matter/)中设置 `mermaid.renderer`，可以选择渲染器：
 
-* `"pele"`: Pele 是一个轻量的 Mermaid 语法渲染器. 它加载的 JavaScript 比 Mermaid 少得多, 渲染更快, 会为窄屏重新布局图表, 并在图表缩小以适应宽度时提供缩放按钮. 它的颜色跟随浅色和深色主题, 切换主题时无需重新渲染图表.
-* `"mermaid"`: [Mermaid](https://mermaid.js.org/) 库.
+* `"pele"`：Pele 是一个轻量的 Mermaid 语法渲染器。它加载的 JavaScript 比 Mermaid 少得多，渲染更快，会为窄屏重新布局图表，并在图表缩小以适应宽度时提供缩放按钮。它的颜色跟随浅色和深色主题，切换主题时无需重新渲染图表。
+* `"mermaid"`：[Mermaid](https://mermaid.js.org/) 库。
 
 ```toml
 [params.page.mermaid]
   renderer = "mermaid"
 ```
 
-每个页面只加载所选渲染器的库. Pele 支持 Mermaid 12.1 的图表类型, 但存在一些[差异](https://pele.run/compatibility):
+每个页面只加载所选渲染器的库。Pele 支持 Mermaid 12.1 的图表类型，但存在一些[差异](https://pele.run/compatibility)：
 
-* Pele 使用自己的布局引擎和样式, 所以图表和 Mermaid 的外观并不完全相同. Mermaid 主题不会生效, 主题通过 [CSS 变量](https://pele.run/theming) 设置颜色, 你可以在 `assets/css/custom.css` 中覆盖这些变量:
+* Pele 使用自己的布局引擎和样式，所以图表和 Mermaid 的外观并不完全相同。Mermaid 主题不会生效，主题通过 [CSS 变量](https://pele.run/theming) 设置颜色，你可以在 `assets/css/custom.css` 中覆盖这些变量：
 
   ```css
   .mermaid {
@@ -47,17 +47,17 @@ graph LR;
   }
   ```
 
-* 标签中不能包含 HTML. `click` 语句可以打开链接, 但会忽略 JavaScript 回调. 不会绘制 `fa:fa-car` 这类图标.
-* 只有在加载了 KaTeX 的页面 (见 `params.page.math`) 上, 标签中的数学公式 (`$$...$$`) 才会使用 KaTeX 排版, 其它页面会显示 TeX 源码.
-* 无法绘制的图表会在原位置显示错误信息.
+* 标签中不能包含 HTML。`click` 语句可以打开链接，但会忽略 JavaScript 回调。不会绘制 `fa:fa-car` 这类图标。
+* 只有在加载了 KaTeX 的页面（见 `params.page.math`）上，标签中的数学公式（`$$...$$`）才会使用 KaTeX 排版，其它页面会显示 TeX 源码。
+* 无法绘制的图表会在原位置显示错误信息。
 
-如果你的图表依赖以上任何一项, 请选择 `"mermaid"`.
+如果你的图表依赖以上任何一项，请选择 `"mermaid"`。
 
-{{< version 0.4.2 changed >}} Mermaid 渲染器使用 Mermaid 的 `strict` 安全级别 (`securityLevel`), 这会禁用 `click` 交互并限制标签中的 HTML. 如果你信任图表的来源并需要这些功能, 可以在[网站配置](/docs/configuration/reference/)的 `[params.security]` 中设置 `mermaidSecurityLevel = "loose"`. Pele 不支持 HTML 标签和 JavaScript 回调, 这个选项对它没有作用, 构建时会输出警告提醒你选择 Mermaid 渲染器.
+{{< version 0.4.2 changed >}} Mermaid 渲染器使用 Mermaid 的 `strict` 安全级别（`securityLevel`），这会禁用 `click` 交互并限制标签中的 HTML。如果你信任图表的来源并需要这些功能，可以在[网站配置](/docs/configuration/reference/)的 `[params.security]` 中设置 `mermaidSecurityLevel = "loose"`。Pele 不支持 HTML 标签和 JavaScript 回调，这个选项对它没有作用，构建时会输出警告提醒你选择 Mermaid 渲染器。
 
 ## 流程图 {#flowchart}
 
-一个 **流程图** `mermaid` 示例:
+一个 **流程图** `mermaid` 示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -69,7 +69,7 @@ graph LR;
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 {{< mermaid >}}
 graph LR;
@@ -81,7 +81,7 @@ graph LR;
 
 ## 时序图 {#sequence-diagram}
 
-一个 **时序图** `mermaid` 示例:
+一个 **时序图** `mermaid` 示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -99,7 +99,7 @@ sequenceDiagram
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 {{< mermaid >}}
 sequenceDiagram
@@ -117,7 +117,7 @@ sequenceDiagram
 
 ## 甘特图 {#gantt}
 
-一个 **甘特图** `mermaid` 示例:
+一个 **甘特图** `mermaid` 示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -134,7 +134,7 @@ Future task2              :         des4, after des3, 5d
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 {{< mermaid >}}
 gantt
@@ -151,7 +151,7 @@ Future task2              :         des4, after des3, 5d
 
 ## 类图 {#class-diagram}
 
-一个 **类图** `mermaid` 示例:
+一个 **类图** `mermaid` 示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -179,7 +179,7 @@ classDiagram
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 {{< mermaid >}}
 classDiagram
@@ -207,7 +207,7 @@ classDiagram
 
 ## 状态图 {#state-diagram}
 
-一个 **状态图** `mermaid` 示例:
+一个 **状态图** `mermaid` 示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -221,7 +221,7 @@ stateDiagram-v2
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 {{< mermaid >}}
 stateDiagram-v2
@@ -235,7 +235,7 @@ stateDiagram-v2
 
 ## Git 图 {#git-graph}
 
-一个 **Git 图** `mermaid` 示例:
+一个 **Git 图** `mermaid` 示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -253,7 +253,7 @@ gitGraph
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 {{< mermaid >}}
 gitGraph
@@ -271,7 +271,7 @@ gitGraph
 
 ## 实体关系图 {#entity-relationship-diagram}
 
-一个 **实体关系图** `mermaid` 示例:
+一个 **实体关系图** `mermaid` 示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -282,7 +282,7 @@ erDiagram
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 {{< mermaid >}}
 erDiagram
@@ -293,7 +293,7 @@ erDiagram
 
 ## 用户体验旅程图 {#user-journey}
 
-一个 **用户体验旅程图** `mermaid` 示例:
+一个 **用户体验旅程图** `mermaid` 示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -309,7 +309,7 @@ journey
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 {{< mermaid >}}
 journey
@@ -325,7 +325,7 @@ journey
 
 ## 饼图 {#pie-chart}
 
-一个 **饼图** `mermaid` 示例:
+一个 **饼图** `mermaid` 示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -336,7 +336,7 @@ pie
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 {{< mermaid >}}
 pie
@@ -347,7 +347,7 @@ pie
 
 ## 需求图 {#requirement-diagram}
 
-一个 **需求图** `mermaid` 示例:
+一个 **需求图** `mermaid` 示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -368,7 +368,7 @@ test_entity - satisfies -> test_req
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下:
+呈现的输出效果如下：
 
 {{< mermaid >}}
 requirementDiagram

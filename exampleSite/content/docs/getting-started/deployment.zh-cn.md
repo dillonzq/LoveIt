@@ -8,19 +8,19 @@ description: "构建用于托管的静态网站，并了解不同 Hugo 运行环
 
 ## 构建网站 {#build}
 
-准备好部署时, 构建网站:
+准备好部署时，构建网站：
 
 ```bash
 hugo
 ```
 
-Hugo 会把网站生成到 `public` 目录, 你可以把它部署在任何 Web 服务器上.
+Hugo 会把网站生成到 `public` 目录，你可以把它部署在任何 Web 服务器上。
 
 {{< admonition tip >}}
-网站可以通过 [Netlify](https://gohugo.io/host-and-deploy/deploy-to-netlify/),
+网站可以通过 [Netlify](https://gohugo.io/host-and-deploy/deploy-to-netlify/)，
 [GitHub Pages](https://gohugo.io/host-and-deploy/deploy-to-github-pages/), [AWS Amplify](https://gohugo.io/host-and-deploy/deploy-to-aws-amplify/),
-[Render](https://gohugo.io/host-and-deploy/deploy-to-render/) 以及 [更多服务](https://gohugo.io/host-and-deploy/) 自动发布和托管.
-使用 Hugo 模块时请按照这些指南在服务上安装 Go, 网站 [需要](/docs/getting-started/installation/#requirements) Dart Sass 时还需要安装它.
+[Render](https://gohugo.io/host-and-deploy/deploy-to-render/) 以及 [更多服务](https://gohugo.io/host-and-deploy/) 自动发布和托管。
+使用 Hugo 模块时请按照这些指南在服务上安装 Go，网站 [需要](/docs/getting-started/installation/#requirements) Dart Sass 时还需要安装它。
 {{< /admonition >}}
 
 ## Hugo 的运行环境 {#environments}

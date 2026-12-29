@@ -1,14 +1,14 @@
 ---
 weight: 501
 title: "样式"
-description: "在 assets/css/custom.css 中自定义主题颜色, 字体, 首页头像尺寸和页面宽度."
+description: "在 assets/css/custom.css 中自定义主题颜色，字体、首页头像尺寸和页面宽度。"
 ---
 
 {{< version 1.0.0 changed >}}
 
-把你的样式写在 **你的项目根目录** 的 `assets/css/custom.css` 中. 它们位于主题样式之后, 除了 Hugo 不需要其他工具.
+把你的样式写在 **你的项目根目录** 的 `assets/css/custom.css` 中。它们位于主题样式之后，除了 Hugo 不需要其他工具。
 
-主题的颜色, 字体和部分尺寸都是 CSS 变量, 完整列表见主题的 `assets/css/_core/_variables.css`. 只需设置要修改的变量, 深色主题的颜色写在 `[theme=dark]` 中:
+主题的颜色、字体和部分尺寸都是 CSS 变量，完整列表见主题的 `assets/css/_core/_variables.css`。只需设置要修改的变量，深色主题的颜色写在 `[theme=dark]` 中：
 
 ```css
 @import url("https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&display=swap");
@@ -23,7 +23,7 @@ description: "在 assets/css/custom.css 中自定义主题颜色, 字体, 首页
 }
 ```
 
-{{< version 0.4.5 >}} 这些变量会随主题切换, 所以在你自己的样式中使用它们时, 不需要再为深色主题单独写规则:
+{{< version 0.4.5 >}} 这些变量会随主题切换，所以在你自己的样式中使用它们时，不需要再为深色主题单独写规则：
 
 ```css
 .my-note {
@@ -32,7 +32,7 @@ description: "在 assets/css/custom.css 中自定义主题颜色, 字体, 首页
 }
 ```
 
-固定的颜色会同时用于两种主题. 如果深色主题需要另一种颜色, 请添加 `[theme=dark]` 规则:
+固定的颜色会同时用于两种主题。如果深色主题需要另一种颜色，请添加 `[theme=dark]` 规则：
 
 ```css
 .my-note {
@@ -44,15 +44,15 @@ description: "在 assets/css/custom.css 中自定义主题颜色, 字体, 首页
 }
 ```
 
-* 请检查你设置的颜色的对比度. `--code-header-background-color` 这样的派生颜色不会跟随 `--code-background-color` 改变, 需要一起设置.
-* 在禁用 JavaScript 的 `auto` 模式下, 页面会跟随系统, 但 `[theme=dark]` 规则不会生效. 如果要覆盖这种情况, 请在 `@media screen and (prefers-color-scheme: dark) { body:not([theme]) { ... } }` 中重复这些变量.
-* Hugo 会展开嵌套规则并添加浏览器前缀, 所以旧浏览器也能识别你的样式.
-* 对于 `assets/` 中的图片和字体, `url()` 使用相对于该文件的路径, 例如 `url("../images/background.png")`; 对于 `static/` 中的, 使用从域名根目录开始的路径, 例如 `url("/images/background.png")`; 如果网站位于 `/blog/`, 则是 `url("/blog/images/background.png")`.
-* 如果要替换主题的某一部分样式, 请把对应的 `.css` 文件复制到网站的相同路径.
+* 请检查你设置的颜色的对比度。`--code-header-background-color` 这样的派生颜色不会跟随 `--code-background-color` 改变，需要一起设置。
+* 在禁用 JavaScript 的 `auto` 模式下，页面会跟随系统，但 `[theme=dark]` 规则不会生效。如果要覆盖这种情况，请在 `@media screen and (prefers-color-scheme: dark) { body:not([theme]) { ... } }` 中重复这些变量。
+* Hugo 会展开嵌套规则并添加浏览器前缀，所以旧浏览器也能识别你的样式。
+* 对于 `assets/` 中的图片和字体，`url()` 使用相对于该文件的路径，例如 `url("../images/background.png")`；对于 `static/` 中的，使用从域名根目录开始的路径，例如 `url("/images/background.png")`；如果网站位于 `/blog/`，则是 `url("/blog/images/background.png")`。
+* 如果要替换主题的某一部分样式，请把对应的 `.css` 文件复制到网站的相同路径。
 
-{{< admonition warning "已弃用: _override.scss 和 _custom.scss" >}}
-{{< version 1.0.0 deprecated >}} `assets/css/_override.scss` 和 `assets/css/_custom.scss` 仍然有效, 但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告, 1.1.0 将移除它们.
-参见 [从 Sass 迁移到 CSS](/docs/upgrade/sass-to-css/).
+{{< admonition warning "已弃用：_override.scss 和 _custom.scss" >}}
+{{< version 1.0.0 deprecated >}} `assets/css/_override.scss` 和 `assets/css/_custom.scss` 仍然有效，但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告，1.1.0 将移除它们。
+参见 [从 Sass 迁移到 CSS](/docs/upgrade/sass-to-css/)。
 {{< /admonition >}}
 
 ## 首页头像和文章宽度 {#avatar-and-width}

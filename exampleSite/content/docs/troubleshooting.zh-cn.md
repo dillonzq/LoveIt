@@ -48,7 +48,7 @@ Hello, LoveIt!
 
 1. 主题的界面文字应为简体中文。`defaultContentLanguage` 指定没有语言后缀的内容所属的语言。
    [多语言网站](/docs/configuration/multilingual/#language-configuration)请使用 `[languages]` 下对应的键名，例如 `zh-cn`。
-2. 点击菜单中的「文章」应打开文章列表。菜单名称由网站配置决定。
+2. 点击菜单中的“文章”应打开文章列表。菜单名称由网站配置决定。
    要为不同语言设置不同名称，分别在 `[[languages.zh-cn.menu.main]]` 和 `[[languages.en.menu.main]]` 下配置菜单项。
 3. 打开 **Hello**，文章底部的更新日期旁应有提交哈希的缩写。
    如果没有，运行 `git log -1 -- content/posts/hello/index.md` 确认能查到提交。构建环境也需要这段历史。
@@ -61,7 +61,7 @@ Hello, LoveIt!
 如果仍看不到计数，请检查文章前置参数是否设置了 `comment: false` 或用 `comment.type` 选择了其他评论系统。
 即使使用生产环境，Twikoo 也会跳过 `localhost` 上的浏览量统计。请打开部署后的文章，滚动到评论区并等待评论加载。刷新后再次滚动到评论区，查看上次访问的计数。
 
-使用 Google Analytics 4 (GA4) 时，请在 `hugo.toml` 中填入自己的衡量 ID：
+使用 Google Analytics 4（GA4）时，请在 `hugo.toml` 中填入自己的衡量 ID：
 
 ```toml
 [params.analytics.google]
@@ -69,7 +69,7 @@ Hello, LoveIt!
 ```
 
 运行 `hugo`，在生成的文章 HTML 中搜索 `gtag/js?id=G-`，核对后面的 ID。
-使用 Cookie 许可的 [opt-in 模式](/docs/configuration/analytics-and-consent/#cookie-consent) 时，在弹窗中点击 "允许" 之前不会发送任何数据。
+使用 Cookie 许可的 [opt-in 模式](/docs/configuration/analytics-and-consent/#cookie-consent) 时，在弹窗中点击“允许”之前不会发送任何数据。
 GA4 的流量数据在 Google Analytics 中查看。`params.analytics.enable` 另有用途，它在设置了 `params.analytics.goatCounter.code` 时控制文章底部的计数器。
 
 ## 分享图或 Bluesky 按钮缺失、PDF 打不开 {#sharing-and-files}

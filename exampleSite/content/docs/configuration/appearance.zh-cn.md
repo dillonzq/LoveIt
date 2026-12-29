@@ -1,14 +1,14 @@
 ---
 weight: 202
 title: "外观"
-description: "设置网站图标, 网页应用清单配色和首页社交链接."
+description: "设置网站图标，网页应用清单配色和首页社交链接。"
 ---
 
-设置网站图标, 以及首页的社交链接. 要修改颜色, 字体, 头像尺寸或页面宽度, 请参见 [样式](/docs/customization/styles/).
+设置网站图标，以及首页的社交链接。要修改颜色、字体、头像尺寸或页面宽度，请参见 [样式](/docs/customization/styles/)。
 
-## 网站图标, 网站清单 {#favicons}
+## 网站图标，网站清单 {#favicons}
 
-强烈建议你把:
+强烈建议你把：
 
 * apple-touch-icon.png (180x180)
 * favicon-32x32.png (32x32)
@@ -16,12 +16,12 @@ description: "设置网站图标, 网页应用清单配色和首页社交链接.
 * android-chrome-192x192.png (192x192)
 * android-chrome-512x512.png (512x512)
 
-放在 `/static` 目录. 利用 [https://realfavicongenerator.net/](https://realfavicongenerator.net/) 可以很容易地生成这些文件.
+放在 `/static` 目录。利用 [https://realfavicongenerator.net/](https://realfavicongenerator.net/) 可以很容易地生成这些文件。
 
-主题会从站点根目录引用 `site.webmanifest`, 可以自定义它来设置网页应用安装后的主题色和背景色.
-`theme-color` meta 标签来自 `[params.app]` 中的 `themeColor` (深色主题下为 `themeColorDark`).
+主题会从站点根目录引用 `site.webmanifest`，可以自定义它来设置网页应用安装后的主题色和背景色。
+`theme-color` meta 标签来自 `[params.app]` 中的 `themeColor`（深色主题下为 `themeColorDark`）。
 
-{{< version 0.4.3 changed >}} 主题不再引用 `safari-pinned-tab.svg`, `mstile-150x150.png` 和 `browserconfig.xml`, 因此不需要它们.
+{{< version 0.4.3 changed >}} 主题不再引用 `safari-pinned-tab.svg`，`mstile-150x150.png` 和 `browserconfig.xml`，因此不需要它们。
 
 ## 社交链接 {#social-links}
 
