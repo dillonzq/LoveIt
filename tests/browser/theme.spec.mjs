@@ -3061,7 +3061,8 @@ test('copy buttons fall back to execCommand and leave the code selected when cop
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new DOMException('Denied', 'NotAllowedError')) } });
     document.execCommand = command => {
       if (command !== 'copy' || window.failCopy) return false;
-      window.copied.push(document.querySelector('body > textarea').value);
+      const { value, selectionStart, selectionEnd } = document.querySelector('body > textarea');
+      window.copied.push(value.slice(selectionStart, selectionEnd));
       return true;
     };
   });
