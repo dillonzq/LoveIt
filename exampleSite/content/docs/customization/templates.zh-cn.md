@@ -11,7 +11,7 @@ description: "在 layouts/_partials/custom/ 中添加自定义模板片段，向
 | 文件 | 插入位置 | 生效页面 | 适用场景 |
 |:---- |:-------- |:-------- |:-------- |
 | `head-end.html` | `<head>` 末尾 | 除重定向页外的所有页面 | 主题未内置的统计或聊天脚本、额外的 `<meta>` 标签 |
-| `content-begin.html` | 目录之后、正文之前 | 文章、其他单页和[落地页](/docs/content/home-and-landing/#landing-pages) | 过期提醒、公告、系列说明 |
+| `content-begin.html` | 目录之后、正文之前 | 文章、其他单页、[文档](/docs/content/documentation/)和[落地页](/docs/content/home-and-landing/#landing-pages) | 过期提醒、公告、系列说明 |
 | `content-end.html` | 正文之后、许可协议和标签之前 | 同上 | 赞赏按钮、公众号二维码、相关文章 |
 | `footer-begin.html` | 页脚开头、`params.footer.custom` 之前 | 显示页脚的页面 | 友情链接、徽章、随页面变化的内容。单行固定内容用 `params.footer.custom` 即可 |
 
@@ -66,7 +66,7 @@ b { padding: 0.375rem 0.75rem; color: var(--single-link-color); font-family: var
 ```
 
 * `<div class="content">` 提供正文样式，提示框需要它。按钮等自带样式的元素不要放在其中。
-* 除落地页外，首页和栏目页不包含 `content-begin.html` 和 `content-end.html`，直接写在它们的 `_index.md` 中即可。只显示正文的栏目可在 `_index.md` 中设置 `layout: single` 使用单页布局；写在 `cascade` 下可同时作用于子栏目和页面。
+* 除落地页外，首页和普通栏目页不包含 `content-begin.html` 和 `content-end.html`，直接写在它们的 `_index.md` 中即可。文档栏目页包含这两个片段。只显示正文的普通栏目可在 `_index.md` 中设置 `layout: single` 使用单页布局；写在 `cascade` 下可同时作用于子栏目和页面。
 * 除 `head-end.html` 外，`<i class="fas fa-heart"></i>` 等 Font Awesome 图标会转为内联 SVG。使用 `fa-spin` 等修饰类或 `title` 等属性时，需在 `[params.page]` 中设置 `fontawesomeCSS = true`。
 * 灯箱仅打开正文中的图片。Mermaid 图表和数学公式等在 `footer-begin.html` 中可能无法正常显示。自定义标题的 ID 不要与正文重复。
 * 搜索、RSS 和 Markdown 输出不包含这些模板片段的内容。

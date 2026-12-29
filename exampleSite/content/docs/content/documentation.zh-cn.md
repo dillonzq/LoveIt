@@ -18,7 +18,15 @@ cascade:
 ---
 ```
 
-如需恢复 `content/docs` 的普通布局，改设 `type: page`。
+如需让 `content/docs` 及其所有页面恢复普通布局，在它的 `_index.md` 中使用 `cascade`：
+
+```yaml
+---
+title: "文档"
+cascade:
+  type: page
+---
+```
 
 目录树与文件夹结构一致。每个子目录须有 `_index.md`，否则其页面会列在上级目录中。
 带 `weight` 的页面按数值升序排在前面，翻页链接沿目录树顺序贯穿整套文档。

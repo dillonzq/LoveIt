@@ -18,7 +18,15 @@ cascade:
 ---
 ```
 
-To restore the regular layout for `content/docs`, set `type: page`.
+To restore the regular layout for `content/docs` and all its pages, use `cascade` in its `_index.md`:
+
+```yaml
+---
+title: "Documentation"
+cascade:
+  type: page
+---
+```
 
 The sidebar mirrors your folders. Give every subfolder an `_index.md`, or its pages appear under the parent folder.
 Weighted pages (`weight`) sort first (lowest first), and previous/next links follow the tree order across sections.

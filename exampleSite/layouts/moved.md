@@ -3,5 +3,5 @@
 {{- $page := .page }}
 {{- $url := .page.Permalink }}
 {{- with .page.OutputFormats.Get "markdown" }}{{ $url = .Permalink }}{{ end }}
-- [{{ .text }}]({{ $url }})
+- [{{ .text }}]({{ $url }}{{ with .fragment }}#{{ . }}{{ end }})
 {{- end }}

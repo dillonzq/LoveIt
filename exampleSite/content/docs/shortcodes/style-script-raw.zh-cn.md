@@ -64,7 +64,7 @@ console.log('Hello LoveIt!');
 
 {{< version 0.2.11 >}}
 
-`raw` shortcode 直接输出原始 **:(fab fa-html5): HTML** 内容，避免其中的 Markdown 语法被 Hugo 渲染或转义。
+`raw` shortcode 插入原始 **:(fab fa-html5): HTML** 内容，避免其中的 Markdown 语法被 Hugo 渲染或转义。内容由 JavaScript 插入，禁用 JavaScript 时不会显示。
 
 一个 `raw` 示例：
 

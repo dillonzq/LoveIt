@@ -36,4 +36,6 @@ listStyle: "simple"
 
 在[网站配置](/docs/configuration/reference/)中设置 `params.section.listStyle` 可修改全局默认样式。
 
+`content/docs` 等[文档](/docs/content/documentation/)栏目有所不同：默认为 `simple`，只支持 `simple`、`cards` 和 `none`，且不受全局默认样式影响。
+
 要在首页及首页 RSS 中展示更多栏目，在 `params.home.posts.sections` 中列出目录名（如 `["posts", "news"]`）。`posts` 同时包含其他栏目中 `type: posts` 的页面，带 `weight` 的页面同样排在前面。

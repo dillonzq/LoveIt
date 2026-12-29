@@ -10,8 +10,10 @@ Configure analytics under `[params.analytics]` in `hugo.toml` (Google Analytics,
 
 {{< version 0.4.5 >}}
 
+Consent is off by default, and analytics load immediately. Set `enable = true` under `[params.cookieconsent]` to turn it on.
+
 In default `mode = "notice"`, a dialog notifies readers of cookies while analytics load immediately.
-In `mode = "opt-in"`, no script under `[params.analytics]` runs until the reader clicks "Allow":
+To ask first, also set `mode = "opt-in"`. No script under `[params.analytics]` runs until the reader clicks "Allow":
 
 ```toml
 [params.cookieconsent]

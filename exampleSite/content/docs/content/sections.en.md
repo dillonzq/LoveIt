@@ -36,4 +36,6 @@ New here? Start with the installation.
 
 Set the site-wide default with `params.section.listStyle` in [site configuration](/docs/configuration/reference/).
 
+[Documentation](/docs/content/documentation/) sections, such as `content/docs`, are different: they default to `simple`, support only `simple`, `cards`, and `none`, and ignore the site-wide default.
+
 To show additional sections on the home page and in its RSS feed, list them in `params.home.posts.sections` (e.g. `["posts", "news"]`). `posts` also includes pages in other sections with `type: posts`. Weighted pages sort first here as well.

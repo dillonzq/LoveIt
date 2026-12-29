@@ -80,7 +80,7 @@ math:
 ### AI 与 SEO
 
 * :(fas fa-robot): 支持为每种语言生成 [`llms.txt`](https://llmstxt.org/)，按栏目列出页面，方便 AI 智能体查找内容。[查看示例](../llms.txt)
-* :(fas fa-file-lines): 启用 [Markdown 输出](/docs/configuration/markdown-and-llms/) 后，AI 智能体可直接读取[页面正文](/docs/configuration/markdown-and-llms/index.md)。
+* :(fas fa-file-lines): 启用 [Markdown 输出](/docs/configuration/markdown-and-llms/) 后，AI 智能体可直接读取[页面正文](/zh-cn/docs/configuration/markdown-and-llms/index.md)。
 * :(fab fa-searchengin): 通过 **JSON-LD 结构化数据**、规范链接和 `hreflang` 帮助搜索引擎识别页面及其不同语言版本。
 * :(fas fa-share-nodes): 支持 **Open Graph** 和 **Twitter Cards**，分享链接时可预览标题、摘要和封面。
 * :(fas fa-sitemap): 支持 Google、Bing、Yandex 和百度的**网站验证**。

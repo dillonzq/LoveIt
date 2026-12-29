@@ -12,10 +12,10 @@ description: "将已弃用的 Sass 自定义样式（_override.scss 和 _custom.
 
 1. 使用 LoveIt 1.0.X 和 Dart Sass 运行 `hugo -e production` 构建网站。
 2. 将 `public/css/style.sass.min.css` 的内容复制到 `assets/css/custom.css` 开头（置于已有规则之前）。启用 `params.fingerprint` 时，文件名会带有哈希。文件内包含修改后的 CSS 变量、派生色及自定义样式。
-3. 将所有 `@import` 规则移到 `custom.css` 顶部，因为浏览器会忽略其他规则之后的 `@import`。将相对 `url()` 引用的文件从 `static/` 移到 `assets/`，例如 `static/images/` 移至 `assets/images/`。
+3. 将所有 `@import` 规则移到 `custom.css` 顶部，因为浏览器会忽略其他规则之后的 `@import`。将相对 `url()` 引用的文件从 `static/` 移到 `assets/`，例如 `static/images/` 移至 `assets/images/`。页面也在使用的文件请复制，不要移动。
 4. 删除 `_override.scss`、`_custom.scss` 和 `_variables.scss`。若 [`style` shortcode](/docs/shortcodes/style-script-raw/#style) 未使用 Sass 语法，可卸载 Dart Sass。
 
-**手动迁移。** 将 `_custom.scss` 改写为 CSS（原生支持嵌套规则）。用对应的标准 CSS 属性替换主题 mixin，无需浏览器前缀。将 Sass 变量改为同名 CSS 变量：`$single-link-color` 对应 `:root` 上的 `--single-link-color`，`$single-link-color-dark` 对应 `[theme=dark]` 上的同名变量。以下变量需额外处理：
+**手动迁移。** 将 `_custom.scss` 改写为 CSS（原生支持嵌套规则）。用对应的标准 CSS 属性替换主题 mixin，无需浏览器前缀。将 Sass 变量改为同名 CSS 变量：`$single-link-color` 对应 `:root` 上的 `--single-link-color`，`$single-link-color-dark` 对应 `[theme=dark]` 上的同名变量。`[theme=dark]` 依赖 JavaScript，如需兼顾禁用 JavaScript 的读者，见[样式](/docs/customization/styles/)。以下变量需额外处理：
 
 | Sass 变量 | CSS 变量 |
 |:----------|:---------|

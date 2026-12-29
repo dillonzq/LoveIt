@@ -10,8 +10,10 @@ description: "配置网站统计服务与 Cookie 许可弹窗。"
 
 {{< version 0.4.5 >}}
 
+Cookie 许可默认关闭，统计脚本会立即加载。在 `[params.cookieconsent]` 中设 `enable = true` 启用。
+
 默认模式（`mode = "notice"`）仅提示使用了 Cookies，统计脚本立即加载。
-设为 `mode = "opt-in"` 后，读者点击“允许”前不会运行 `[params.analytics]` 下的脚本：
+如需先征得同意，再设 `mode = "opt-in"`。读者点击“允许”前，不会运行 `[params.analytics]` 下的脚本：
 
 ```toml
 [params.cookieconsent]

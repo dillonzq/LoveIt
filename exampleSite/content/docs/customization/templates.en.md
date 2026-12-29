@@ -11,7 +11,7 @@ To add custom HTML without copying theme templates, create any of these files in
 | File | Insertion point | Pages | Use cases |
 |:---- |:--------------- |:----- |:--------- |
 | `head-end.html` | End of `<head>` | All pages except redirects | Analytics or chat scripts not built into the theme, extra `<meta>` tags |
-| `content-begin.html` | After the table of contents, right before the content | Posts, other single pages, [landing pages](/docs/content/home-and-landing/#landing-pages) | Outdated-post notices, announcements, series introductions |
+| `content-begin.html` | After the table of contents, right before the content | Posts, other single pages, [documentation](/docs/content/documentation/), [landing pages](/docs/content/home-and-landing/#landing-pages) | Outdated-post notices, announcements, series introductions |
 | `content-end.html` | Right after the content, before the license and tags | Same as above | Donation buttons, QR codes, related posts |
 | `footer-begin.html` | Start of the footer, before `params.footer.custom` | Pages with a footer | Links, badges, or page-specific content. For one fixed line, `params.footer.custom` is enough |
 
@@ -66,7 +66,7 @@ This `head-end.html` loads a script with `defer`, running it once the page is pa
 ```
 
 * `<div class="content">` applies content styles, which admonitions need. Omit it for elements with their own styles, such as buttons.
-* The home page and section pages omit `content-begin.html` and `content-end.html` unless they are landing pages; write in their `_index.md` instead. A section that displays only its own content can use `layout: single` in `_index.md` (or under `cascade` for subsections and pages too).
+* The home page and regular section pages omit `content-begin.html` and `content-end.html` unless they are landing pages; write in their `_index.md` instead. Documentation sections include both. A regular section that displays only its own content can use `layout: single` in `_index.md` (or under `cascade` for subsections and pages too).
 * Font Awesome icons like `<i class="fas fa-heart"></i>` become inline SVG in all slots except `head-end.html`. For modifiers like `fa-spin` or attributes like `title`, set `fontawesomeCSS = true` in `[params.page]`.
 * The lightbox opens only images inside the content. Mermaid diagrams, math formulas, and similar features may not work in `footer-begin.html`. Give custom headings IDs that do not conflict with the content.
 * Search, RSS feeds, and Markdown output exclude these partials.

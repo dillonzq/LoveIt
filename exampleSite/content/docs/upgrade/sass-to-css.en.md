@@ -12,10 +12,10 @@ Theme styles use CSS since LoveIt 1.0.0. `assets/css/_override.scss`, `assets/cs
 
 1. Build your site with LoveIt 1.0.X and Dart Sass using `hugo -e production`.
 2. Copy `public/css/style.sass.min.css` to the top of `assets/css/custom.css`, before existing rules. With `params.fingerprint`, the filename includes a hash. It contains your overridden CSS variables, their derived shades, and your custom rules.
-3. Move all `@import` rules to the top of `custom.css`, since browsers ignore `@import` after other rules. Move files referenced by relative `url()` paths from `static/` to `assets/` (for example, `static/images/` to `assets/images/`).
+3. Move all `@import` rules to the top of `custom.css`, since browsers ignore `@import` after other rules. Move files referenced by relative `url()` paths from `static/` to `assets/` (for example, `static/images/` to `assets/images/`). Copy instead of moving files that your pages also use.
 4. Delete `_override.scss`, `_custom.scss`, and `_variables.scss`. Uninstall Dart Sass if no [`style` shortcode](/docs/shortcodes/style-script-raw/#style) uses Sass syntax.
 
-**Manual migration.** Rewrite `_custom.scss` as CSS (CSS supports nested rules too). Replace theme mixins with the CSS properties they output, without vendor prefixes. Replace Sass variables with matching CSS variables: `$single-link-color` becomes `--single-link-color` on `:root`, and `$single-link-color-dark` becomes the same variable on `[theme=dark]`. Exceptions:
+**Manual migration.** Rewrite `_custom.scss` as CSS (CSS supports nested rules too). Replace theme mixins with the CSS properties they output, without vendor prefixes. Replace Sass variables with matching CSS variables: `$single-link-color` becomes `--single-link-color` on `:root`, and `$single-link-color-dark` becomes the same variable on `[theme=dark]`. `[theme=dark]` needs JavaScript; to cover readers without it, see [Styles](/docs/customization/styles/). Exceptions:
 
 | Sass variable | CSS variables |
 |:--------------|:--------------|

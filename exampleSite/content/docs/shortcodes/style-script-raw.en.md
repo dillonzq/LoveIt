@@ -64,7 +64,7 @@ console.log('Hello LoveIt!');
 
 {{< version 0.2.11 >}}
 
-The `raw` shortcode outputs raw **:(fab fa-html5): HTML** directly, preventing Hugo from rendering or escaping Markdown syntax inside it.
+The `raw` shortcode inserts raw **:(fab fa-html5): HTML**, preventing Hugo from rendering or escaping Markdown syntax inside it. The content is added with JavaScript, so it does not show when JavaScript is disabled.
 
 Example `raw` input:
 
