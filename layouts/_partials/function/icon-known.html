@@ -2,9 +2,10 @@
 {{- /* with modifiers, such as "fas fa-gear fa-spin", or of another font that the site loads, such as "bi bi-star". */ -}}
 {{- $known := false -}}
 {{- if findRE `(?:^|\s)fa(?:[srb]|-[\w-]+)?(?:\s|$)` . 1 -}}
-    {{- range $style := findRE `(?:^|\s)fa(?:[srb]|-solid|-regular|-brands)?(?:\s|$)` . -}}
-        {{- range findRE `(?:^|\s)fa-[\w-]+` $ -}}
-            {{- if hasPrefix (dict "Class" (printf "%s %s" (strings.TrimSpace $style) .) | partial "plugin/icon.html") "<svg" -}}
+    {{- $classes := split . " " -}}
+    {{- range $style := intersect $classes (slice "fa" "fas" "far" "fab" "fa-solid" "fa-regular" "fa-brands") -}}
+        {{- range $classes -}}
+            {{- if hasPrefix (dict "Class" (printf "%s %s" $style .) | partial "plugin/icon.html") "<svg" -}}
                 {{- $known = true -}}
             {{- end -}}
         {{- end -}}
