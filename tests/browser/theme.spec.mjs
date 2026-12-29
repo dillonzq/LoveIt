@@ -586,7 +586,7 @@ test('search: a static header scrolled partly away gets a whole bar above the re
     return barBox.y >= 0 && barBox.y + barBox.height <= dropdownBox.y;
   };
   for (const scroll of [48, 56]) {
-    await page.evaluate(y => window.scrollTo(0, y), scroll);
+    await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), scroll);
     await page.keyboard.press('/');
     await page.locator('#search-input').fill('kw');
     await expect(dropdown.getByRole('option')).toHaveCount(3);
@@ -596,22 +596,21 @@ test('search: a static header scrolled partly away gets a whole bar above the re
   }
 
   // Scrolling the page under the open search moves the bar off the scrolled-away button.
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.locator('#search-toggle-desktop').click();
   await expect.poll(async () => Math.round((await bar.boundingBox()).width)).toBe(408);
   await page.locator('#search-input').fill('kw');
   await expect(dropdown.getByRole('option')).toHaveCount(3);
   await page.mouse.move(640, 600);
   await page.mouse.wheel(0, 90);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(90);
   await expect(page.locator('#search-dialog')).not.toHaveAttribute('data-anchored');
   expect(await fitsAboveResults()).toBe(true);
   // Closing returns focus to the scrolled-away button without scrolling back to it.
-  const scrolled = await page.evaluate(() => window.scrollY);
   await page.keyboard.press('Escape');
   await expect(page.locator('#search-dialog')).toBeHidden();
   await expect(page.locator('#search-toggle-desktop')).toBeFocused();
-  expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+  expect(await page.evaluate(() => window.scrollY)).toBe(90);
 });
 
 test('search: the bar follows a resize to the mobile header without visualViewport', async ({ page }) => {
