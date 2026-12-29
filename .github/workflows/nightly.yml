@@ -32,6 +32,21 @@ jobs:
       hugo_version: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.hugo_version || 'latest' }}
       hugo_env: development
 
+  # The oldest supported Firefox (132) and Safari (WebKit 18.0); CI runs the oldest Chromium.
+  oldest-browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            playwright: 1.49.1
+          - browser: webkit
+            playwright: 1.48.2
+    uses: ./.github/workflows/browsers.yml
+    with:
+      browser: ${{ matrix.browser }}
+      playwright: ${{ matrix.playwright }}
+
   # Opens one tracking issue when the latest-Hugo build fails and closes it when
   # a later run passes in both environments. A run in which either build was
   # cancelled or skipped changes nothing. Manual runs that pin a Hugo version, or that run on another branch,

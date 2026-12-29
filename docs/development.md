@@ -332,9 +332,21 @@ npm run test:browser -- --browser=firefox
 npm run test:browser -- --browser=webkit
 ```
 
-These are current versions, and WebKit is not quite Safari. Check changes that rely
-on newer browser features in the oldest supported browsers ([README](../README.md#compatibility))
-and in Safari on an iPhone or in its simulator.
+These are current versions. CI also runs the tests in Chromium 131, and Nightly in
+Firefox 132 and WebKit 18.0, the oldest supported browsers
+([README](../README.md#compatibility)). Playwright 1.49.1 comes with the first two and
+1.48.2 with the last one; both need Node.js 20 and Ubuntu 24.04 or older:
+
+```sh
+npm install --no-save @playwright/test@1.49.1
+npx --no-install playwright install firefox
+npm run test:browser -- --browser=firefox
+npm ci # back to the locked version
+```
+
+A check of something these browsers lack asks for the feature, not for a version.
+WebKit is not quite Safari: check changes that rely on newer browser features in Safari
+on an iPhone or in its simulator too.
 
 Hugo, npm and Ruby dependencies are cached in the reusable CI workflow. The
 existing `ci-gate` remains the required aggregate check. Build logs and test

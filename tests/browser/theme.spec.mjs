@@ -4,15 +4,22 @@ import { AxeBuilder } from '@axe-core/playwright';
 // Only WebKit shows scrollbars that take up room here, and its media queries leave them out.
 const scrollbarWidth = page => page.evaluate(() => window.innerWidth - document.documentElement.clientWidth);
 
+// Safari 18.0, tested with Playwright 1.48 (.github/workflows/nightly.yml).
+const isWebKit18 = page => {
+  const browser = page.context().browser();
+  return browser.browserType().name() === 'webkit' && browser.version().startsWith('18.');
+};
+
 // Only Chromium lets a page read the clipboard without asking, so this pastes it.
-async function readClipboard(page) {
+async function expectClipboard(page, expected) {
+  // There, a paste does not get what the Clipboard API wrote.
+  if (isWebKit18(page)) return;
   await page.evaluate(() => document.body.append(Object.assign(document.createElement('textarea'), { id: 'paste' })));
   const field = page.locator('#paste');
   await field.focus();
   await page.keyboard.press('ControlOrMeta+V');
-  const text = await field.inputValue();
+  await expect(field).toHaveValue(expected);
   await field.evaluate(element => element.remove());
-  return text;
 }
 
 async function openSearch(page, engine, language = '') {
@@ -513,7 +520,8 @@ test('mobile: the search row of the menu slides up into the header', async ({ pa
 
   // The menu loses its top padding and border at once, as before; then the row slides up.
   const opening = await searchBarMidway(page, 'search-toggle-mobile');
-  expect(opening.start).toMatchObject({ ...row, y: row.height });
+  expect(opening.start).toMatchObject({ ...row, y: expect.any(Number) });
+  expect(Math.abs(opening.start.y - row.height)).toBeLessThan(1);
   expect(opening.middle.y).toBeGreaterThan(1);
   expect(opening.middle.y).toBeLessThan(row.height - 1);
   await expect.poll(async () => (await bar.boundingBox()).y).toBe(0);
@@ -1336,7 +1344,7 @@ test('a button hides the TOC beside the page, on other pages too, but not the sh
 });
 
 test('without scripts, the TOC opens on narrow screens and is beside the page on wide ones', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, reducedMotion: 'reduce' });
   const page = await context.newPage();
   await page.goto('/fuse/blog/long-toc/');
   const toc = page.locator('#toc-auto');
@@ -1496,6 +1504,7 @@ const silence = () => {
 };
 
 test('music shortcode plays the songs of the Meting API, skips those that fail and links to the platform', async ({ page }) => {
+  test.skip(isWebKit18(page), 'Playwright 1.48 does not answer the requests of its audio elements');
   const errors = [];
   const requests = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -2872,7 +2881,7 @@ test('copy buttons copy code verbatim and unknown languages keep the code block 
     await page.keyboard.press('Enter');
     await expect(block).toHaveClass(/\bcopied\b/);
     await expect(block.getByRole('status')).toHaveText('Copy to clipboard: Success');
-    expect(await readClipboard(page)).toBe(text);
+    await expectClipboard(page, text);
   }
   await expect(blocks.first()).not.toHaveClass(/\bcopied\b/, { timeout: 5_000 });
   await expect(page.locator('script[src*="clipboard"]')).toHaveCount(0);
@@ -2909,7 +2918,7 @@ test('keyboard users can expand a collapsed code block and copy it', async ({ pa
   await expect(copy).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(block.getByRole('status')).toHaveText('Copy to clipboard: Success');
-  expect(await readClipboard(page)).toBe('echo one\necho two\necho three');
+  await expectClipboard(page, 'echo one\necho two\necho three');
 });
 
 test('line numbers and wrapping follow the site, page and block options and readers can toggle them', async ({ page }) => {
@@ -3041,7 +3050,7 @@ test('copy buttons fall back to execCommand and leave the code selected when cop
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new DOMException('Denied', 'NotAllowedError')) } });
     document.execCommand = command => {
       if (command !== 'copy' || window.failCopy) return false;
-      window.copied.push(document.activeElement.value);
+      window.copied.push(document.querySelector('body > textarea').value);
       return true;
     };
   });
@@ -3142,12 +3151,13 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
       }
       requestAnimationFrame(tick);
     });
-    return { initialHeader, initialBlock, samples };
+    // Without ::details-content (Firefox before 143), the content disappears at once.
+    return { initialHeader, initialBlock, samples, staysVisible: CSS.supports('selector(::details-content)') };
   });
   for (const s of foldSamples.samples) {
     expect(Math.abs(s.header - foldSamples.initialHeader)).toBeLessThan(1);
     expect(s.block).toBeLessThanOrEqual(foldSamples.initialBlock + 1);
-    if (s.block > foldSamples.initialHeader + 1) expect(s.shown).toBe(true);
+    if (foldSamples.staysVisible && s.block > foldSamples.initialHeader + 1) expect(s.shown).toBe(true);
   }
   const heights = foldSamples.samples.map(s => s.block);
   expect(new Set(heights).size).toBeGreaterThan(3);
@@ -3156,6 +3166,8 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   await diffBlock.locator('> summary').click();
   await expect(diffBlock.locator('> .highlight')).toBeVisible();
 
+  // Without the animation, which would still move the page during the click on the line numbers.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await pyBlock.locator('pre code').evaluate(el => {
     const line = el.querySelector('span.line');
     const frag = document.createDocumentFragment();
@@ -3170,6 +3182,7 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   await expect(pyBlock.locator('> .custom-wrapper')).toBeHidden();
   await pyBlock.locator('> summary').click();
   await expect(pyBlock.locator('> .custom-wrapper')).toBeVisible();
+  await page.emulateMedia({ reducedMotion: null });
 
   // Line numbers use a dedicated slate color distinct from code text, meet text contrast
   // targets in both themes (4.5:1 light, 7:1 dark), and stay steady when copying.
@@ -3259,6 +3272,8 @@ test('blocks fold on their own, turn back during the animation and print their c
   const folded = page.locator('.admonition.tip, .single > .content details:not(.details)');
   const heights = () => folded.evaluateAll(elements => elements.map(element => element.offsetHeight > element.querySelector('summary').offsetHeight + 20));
   expect(await heights()).toEqual([false, false]);
+  // Safari 18.0 to 18.3 and Firefox 132 to 142 print folded blocks as they are.
+  if (!await page.evaluate(() => CSS.supports('selector(::details-content)'))) return;
   await page.emulateMedia({ media: 'print' });
   expect(await heights()).toEqual([true, true]);
 });
@@ -3294,15 +3309,19 @@ test('tabs follow the keyboard, their group and links to their headings, and pri
   await expect(page.getByRole('tabpanel', { name: 'macOS' }).first()).toBeFocused();
 
   // The link also opens a closed block around the tabs, in a panel that stays visible.
-  await page.evaluate(() => {
+  // Safari before 26.2 and Firefox before 148 do not open a hidden panel for a link.
+  const opensPanels = await page.evaluate(() => 'onbeforematch' in document);
+  if (opensPanels) await page.evaluate(() => {
     const block = document.createElement('details');
     const [, outer, inner] = document.querySelectorAll('.loveit-tabs');
     outer.querySelector('.tab-content:not([hidden])').append(block);
     block.append(inner);
     location.hash = 'inside-a-tab';
   });
-  await expect(selected).toHaveText(['macOS', 'Windows', 'Chart']);
-  await expect(page.locator('#inside-a-tab')).toBeInViewport();
+  if (opensPanels) {
+    await expect(selected).toHaveText(['macOS', 'Windows', 'Chart']);
+    await expect(page.locator('#inside-a-tab')).toBeInViewport();
+  }
   expect((await new AxeBuilder({ page }).include('.loveit-tabs').analyze()).violations).toEqual([]);
 
   await page.emulateMedia({ media: 'print' });
@@ -3503,7 +3522,8 @@ for (const missing of [false, true]) {
         await route.fulfill({ response, body });
       });
     }
-    await page.setViewportSize({ width: 1280, height: 400 });
+    // Low enough to scroll the last heading to the top.
+    await page.setViewportSize({ width: 1280, height: 360 });
     await page.goto('/fuse/blog/headings/');
     const content = page.locator('#toc-content-auto');
     await expect(page.locator('#toc-auto')).toBeVisible();
