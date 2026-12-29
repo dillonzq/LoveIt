@@ -51,15 +51,19 @@ function getPeleMath() {
 }
 
 // Safari 18.0 resolves document.fonts.ready while fonts still load, such as those of KaTeX, and Pele, which
-// draws again once they are ready, would never stop.
+// draws again once they are ready, would never stop. The prototype is patched, because WebKit can replace the
+// object of document.fonts at any time, without the properties added to it.
 function fixFontsReady() {
-    const { fonts } = document;
-    const { get } = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(fonts), 'ready');
-    Object.defineProperty(fonts, 'ready', {
+    const prototype = Object.getPrototypeOf(document.fonts);
+    const { get } = Object.getOwnPropertyDescriptor(prototype, 'ready');
+    Object.defineProperty(prototype, 'ready', {
         configurable: true,
-        get: () => fonts.status === 'loading'
-            ? new Promise(resolve => fonts.addEventListener('loadingdone', () => resolve(fonts), { once: true }))
-            : get.call(fonts),
+        enumerable: true,
+        get() {
+            return this.status === 'loading'
+                ? new Promise(resolve => this.addEventListener('loadingdone', () => resolve(this), { once: true }))
+                : get.call(this);
+        },
     });
 }
 
