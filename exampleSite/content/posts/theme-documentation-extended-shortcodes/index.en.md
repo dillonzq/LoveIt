@@ -945,10 +945,12 @@ Gone camping! {{< icon "fas fa-campground" >}} Be back soon.
 | ------- | --------- |
 | Search  | {{< icon name="fas fa-check" label="Yes" >}} |
 
-In a heading, set the ID yourself, as Hugo would generate one that changes when you edit the page. The table of contents leaves the icon out:
+In a heading, use `{{%/* */%}}`, which needs `markup.goldmark.renderer.unsafe = true`:
 
 ```markdown
-## {{</* icon "fas fa-star" */>}} Favorites {#favorites}
+## {{%/* icon "fas fa-star" */%}} Favorites
 ```
+
+With `{{</* */>}}`, set the ID of the heading yourself, such as `{#favorites}`, as the one Hugo generates changes when you edit the page. The table of contents leaves the icon out either way.
 
 Icons are inline SVG. Only those with [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics), such as `fa-spin` or `fa-2x`, load its stylesheet and webfonts.

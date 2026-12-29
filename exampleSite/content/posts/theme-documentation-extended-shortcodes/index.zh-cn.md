@@ -945,10 +945,12 @@ hugo new site my-site
 | ---- | -------- |
 | 搜索 | {{< icon name="fas fa-check" label="是" >}} |
 
-在标题中使用时, 请自行设置 ID, 因为 Hugo 自动生成的 ID 会在编辑页面后改变. 目录中不显示图标:
+在标题中请使用 `{{%/* */%}}`, 它需要设置 `markup.goldmark.renderer.unsafe = true`:
 
 ```markdown
-## {{</* icon "fas fa-star" */>}} 收藏 {#favorites}
+## {{%/* icon "fas fa-star" */%}} 收藏
 ```
+
+如果使用 `{{</* */>}}`, 请自行设置标题的 ID, 例如 `{#favorites}`, 因为 Hugo 自动生成的 ID 会在编辑页面后改变. 两种写法的目录中都不显示图标.
 
 图标会内联为 SVG. 只有带 `fa-spin`, `fa-2x` 等 [Font Awesome 修饰类](https://docs.fontawesome.com/web/style/basics) 的图标才会加载它的样式和字体.

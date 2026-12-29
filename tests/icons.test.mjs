@@ -236,10 +236,10 @@ test('icons in configured HTML are inline SVG', () => {
 
 test('the icon shortcode has a label, stays out of the TOC and warns about unknown icons', () => {
   const html = build('', {
-    icon: ['toc: true\n', '## {{< icon name="fas fa-star" label="New" >}} Title {#title}\n\n{{< icon "bi bi-star" >}}'],
+    icon: ['toc: true\n', '## {{< icon name="fas fa-star" label="New" >}} Title {#title}\n\n## {{% icon "fas fa-star" %}} Other\n\n{{< icon "bi bi-star" >}}'],
   })('posts/icon');
   assert.match(content(html), /<svg class="?icon"? [^>]*role="?img"? aria-label="?New"?/);
-  assert.match(html, /<a href="?#title"?>Title<\/a>/);
+  for (const name of ['Title', 'Other']) assert.match(html, new RegExp(`<a href="?#${name.toLowerCase()}"?>${name}</a>`));
   for (const name of ['far fa-rocket', 'fas fa-no-such-icon fa-spin', 'fa-star', 'star', 'lucide:house']) {
     assert.throws(() => build('', { wrong: `{{< icon "${name}" >}}` }), new RegExp(`Unknown icon "${name}" .*wrong\\.md:6:1`), name);
   }
