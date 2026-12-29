@@ -131,6 +131,9 @@ other = "रद्द करना"
 [noResultsFound]
 other = "कोई परिणाम नहीं मिला"
 
+[searchError]
+other = "खोज लोड नहीं हो सकी।"
+
 [searchResults]
 other = "खोज परिणाम"
 

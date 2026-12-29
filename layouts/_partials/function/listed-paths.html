@@ -1,0 +1,6 @@
+{{- /* The paths of the pages that Hugo lists, which leaves out those with "build.list" other than "always", as keys. Cached for each site. */ -}}
+{{- $paths := newScratch -}}
+{{- range .Site.Pages -}}
+    {{- $paths.SetInMap "paths" .Path true -}}
+{{- end -}}
+{{- return ($paths.Get "paths" | default dict) -}}

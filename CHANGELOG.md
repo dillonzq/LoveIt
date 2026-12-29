@@ -60,6 +60,8 @@ This file starts at 0.4.0. Older releases are described on the
   show charts, unless `params.page.code.render.echarts` is `false`.
 - A [documentation layout](https://hugoloveit.com/theme-documentation-content/#documentation)
   with a page tree, breadcrumbs, and links to the previous and next pages.
+- `params.search.type = "hugo"`, the experimental search of Hugo 0.173.0 and later. See
+  [Search](https://hugoloveit.com/theme-documentation-basics/#5-search).
 
 ### Changed
 
@@ -72,6 +74,8 @@ This file starts at 0.4.0. Older releases are described on the
 - `@extend` in `_custom.scss` no longer finds the selectors of the theme, nor do
   `@use` and `@import` find its Sass files. Its variables and mixins need neither.
 - Section pages show the content of their `_index.md` file.
+- The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON`
+  in the `home` list of `[outputs]`, instead of showing a search without results.
 - Pages without a date no longer show the year 0001 in the lists of the home
   page, sections, tags and categories, nor in RSS feeds and search results.
 - The home page and its RSS feed leave out pages with `build.render: never`.
@@ -124,6 +128,8 @@ This file starts at 0.4.0. Older releases are described on the
   system, such as `## Giscus`.
 - The cookie consent dialog opens on pages with a `## Consent` heading.
 - RSS feeds keep the text between two images with captions in the same paragraph.
+- Search says when it could not be loaded, and highlights single words of the query.
+- Pagefind results show the date, and leave out pages with `build.list: never`.
 
 ## [0.4.5] - 2026-12-25
 

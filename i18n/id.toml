@@ -131,6 +131,9 @@ other = "Batal"
 [noResultsFound]
 other = "Hasil tidak ditemukan"
 
+[searchError]
+other = "Pencarian tidak dapat dimuat."
+
 [searchResults]
 other = "Hasil pencarian"
 

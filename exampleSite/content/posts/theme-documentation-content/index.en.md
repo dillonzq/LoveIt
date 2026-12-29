@@ -355,7 +355,7 @@ seo:
 * **featuredImagePreview**: the featured image for the content preview in the home page.
 
 * **hiddenFromHomePage**: if `true`, the post will not be shown on the home page.
-* **hiddenFromSearch**: {{< version 0.2.0 >}} if `true`, the content will not be shown in the search results.
+* **hiddenFromSearch**: {{< version 0.2.0 >}} if `true`, the content will not be shown in the search results. With the search engine `hugo`, its text is still in the public index files (see [Search](../theme-documentation-basics#5-search)).
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} if `true`, the content asks search engines not to index it and is left out of the sitemap (see [Search Engines and robots.txt](../theme-documentation-basics#robots)).
 * **lightbox**: {{< version 0.4.5 >}} if `true`, the linked images of the content open in a lightbox: Markdown images with a title, and images of the [`image` shortcode](../theme-documentation-extended-shortcodes#image) that are linked (see its **linked** parameter). It loads only on pages with such images, so enabling it for the whole site costs nothing on other pages. It replaces [**lightgallery**](../theme-documentation-basics#deprecated-options) {{< version 0.5.0 deleted >}}.
 * **ruby**: {{< version 0.2.0 >}} if `true`, the content will enable the [ruby extended syntax](#ruby).

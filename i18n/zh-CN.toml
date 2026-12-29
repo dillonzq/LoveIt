@@ -131,6 +131,9 @@ other = "取消"
 [noResultsFound]
 other = "没有找到结果"
 
+[searchError]
+other = "搜索加载失败."
+
 [searchResults]
 other = "搜索结果"
 

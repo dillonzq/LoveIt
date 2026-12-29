@@ -131,6 +131,9 @@ other = "취소"
 [noResultsFound]
 other = "검색 결과 없음"
 
+[searchError]
+other = "검색을 불러올 수 없습니다."
+
 [searchResults]
 other = "검색 결과"
 

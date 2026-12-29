@@ -131,6 +131,9 @@ other = "İptal"
 [noResultsFound]
 other = "Sonuç bulunamadı"
 
+[searchError]
+other = "Arama yüklenemedi."
+
 [searchResults]
 other = "Arama sonuçları"
 

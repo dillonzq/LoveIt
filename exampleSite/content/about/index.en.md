@@ -59,7 +59,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(fas fa-chart-pie): **Interactive charts** with [ECharts](https://echarts.apache.org/)
 * :(far fa-images): **Image lightbox** with [PhotoSwipe](https://photoswipe.com/)
 * :(far fa-list-alt): A **table of contents** that expands as you scroll
-* :(fas fa-search): **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/)
+* :(fas fa-search): **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/), [Pagefind](https://pagefind.app/) or the [search of Hugo](https://gohugo.io/configuration/search/)
 
 ### Performance and Standards
 
