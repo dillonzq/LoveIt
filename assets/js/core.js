@@ -244,10 +244,19 @@ export default class Theme {
                 return false;
             }
         });
-        // Settled at once, so that a module failing while an earlier one loads is not an unhandled rejection.
-        const modules = used.map(feature => Promise.resolve().then(feature.load).then(module => ({ module }), error => ({ error })));
+        const modules = used.map(({ load }) => {
+            try {
+                const module = load();
+                // Settled at once, so that a module failing while an earlier one loads is not an unhandled rejection.
+                return module instanceof Promise ? module.then(module => ({ module }), error => ({ error })) : { module };
+            } catch (error) {
+                return { error };
+            }
+        });
         for (let i = 0; i < used.length; i++) {
-            const { module, error } = await modules[i];
+            // No `await` for a feature that is already here: in Safari 18.0, the DOMContentLoaded handlers
+            // of later scripts can run before the code after an `await`.
+            const { module, error } = modules[i] instanceof Promise ? await modules[i] : modules[i];
             try {
                 if (error) throw error;
                 module.default(this);

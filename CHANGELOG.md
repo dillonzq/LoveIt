@@ -126,7 +126,8 @@ This file starts at 0.4.0. Older releases are described on the
   system, such as `## Giscus`.
 - The cookie consent dialog opens on pages with a `## Consent` heading.
 - RSS feeds keep the text between two images with captions in the same paragraph.
-- Pages with Pele diagrams and math no longer freeze in Safari 18.0.
+- Pages with Pele diagrams and math no longer freeze in Safari 18.0, and Esc closes
+  the search there.
 
 ## [0.4.5] - 2026-12-25
 
