@@ -121,6 +121,7 @@ math:
 * :(far fa-folder): 支持**选项卡** shortcode
 * :(fas fa-table-cells-large): 支持**卡片** shortcode
 * :(fas fa-list-ol): 支持**步骤** shortcode
+* :(fas fa-icons): 支持**图标** shortcode
 * :(far fa-file-code): 支持**引用代码文件** shortcode
 * :(fab fa-css3): 支持**自定义样式**的 shortcode
 * :(fab fa-js-square): 支持**自定义脚本**的 shortcode

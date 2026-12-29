@@ -930,7 +930,7 @@ The rendered output looks like this:
 ### Font Awesome {#fontawesome}
 
 **LoveIt** theme uses [Font Awesome](https://fontawesome.com/) as the icon library.
-You can easily use these icons in your pages.
+You can easily use these icons in your pages, with the syntax below or the [`icon` shortcode](../theme-documentation-extended-shortcodes#20-icon).
 
 Get the `class` of icons you wanted from the [Font Awesome website](https://fontawesome.com/icons?d=gallery).
 

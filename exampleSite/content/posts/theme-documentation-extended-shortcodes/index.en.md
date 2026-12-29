@@ -908,3 +908,47 @@ The rendered output looks like this:
 {{< video src="video-demo.mp4" poster="video-demo.jpg" title="Dark mode and search" caption="Switch to **dark mode** and search the site" >}}
 
 In lists of posts, RSS feeds and Markdown, the video is a link to the file.
+
+## 20 icon
+
+{{< version 0.5.0 >}}
+
+`icon` is a shortcode to insert an icon in the text, with the size and color of the text around it.
+
+The `icon` shortcode has the following named parameters:
+
+* **name** *[required]* (**first** positional parameter)
+
+    Classes of a [Font Awesome](https://fontawesome.com/search?ic=free) icon, such as `fas fa-star`. You can add classes of your own, such as `fas fa-star my-icon`.
+
+    The build warns about names without an icon. It cannot check the classes of other icon fonts that your site loads itself, such as `bi bi-star`.
+
+* **label** *[optional]*
+
+    What the icon means, for screen readers and the Markdown version of the page, where nothing else in the text says it (named parameter only). Without it, both skip the icon.
+
+Example `icon` input:
+
+```markdown
+Gone camping! {{</* icon "fas fa-campground" */>}} Be back soon.
+
+| Feature | Supported |
+| ------- | --------- |
+| Search  | {{</* icon name="fas fa-check" label="Yes" */>}} |
+```
+
+The rendered output looks like this:
+
+Gone camping! {{< icon "fas fa-campground" >}} Be back soon.
+
+| Feature | Supported |
+| ------- | --------- |
+| Search  | {{< icon name="fas fa-check" label="Yes" >}} |
+
+In a heading, set the ID yourself, as Hugo would generate one that changes when you edit the page. The table of contents leaves the icon out:
+
+```markdown
+## {{</* icon "fas fa-star" */>}} Favorites {#favorites}
+```
+
+Icons are inline SVG. Only those with [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics), such as `fa-spin` or `fa-2x`, load its stylesheet and webfonts.
