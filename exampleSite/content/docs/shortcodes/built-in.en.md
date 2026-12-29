@@ -5,26 +5,17 @@ description: "Use Hugo built-in shortcodes (figure, gist, highlight, media embed
 lightbox: true
 ---
 
-**Hugo** provides multiple built-in shortcodes for author convenience and to keep your markdown content clean.
-
-Hugo uses Markdown for its simple content format. However, there are a lot of things that Markdown doesn’t support well. You could use pure HTML to expand possibilities.
-
-But this happens to be a bad idea. Everyone uses Markdown because it’s pure and simple to read even non-rendered. You should avoid HTML to keep it as simple as possible.
-
-To avoid this limitation, Hugo created [shortcodes](https://gohugo.io/content-management/shortcodes/).
-A shortcode is a simple snippet that can generate reasonable HTML code and conforms to Markdown's design philosophy.
-
-Hugo ships with a set of predefined shortcodes that represent very common usage. These shortcodes are provided for author convenience and to keep your markdown content clean.
+Hugo [shortcodes](https://gohugo.io/content-management/shortcodes/) are reusable snippets that generate HTML while keeping Markdown source clean. Hugo ships with several built-in shortcodes for common embeds and references.
 
 ## Shortcodes in Headings {#headings}
 
-In a heading, write shortcodes with `{{%/* */%}}`, which needs `markup.goldmark.renderer.unsafe = true`:
+Inside headings, use `{{%/* */%}}` notation (requires `markup.goldmark.renderer.unsafe = true`):
 
 ```markdown
 ## About {{%/* link "https://gohugo.io/" "Hugo" */%}}
 ```
 
-With `{{</* */>}}`, the table of contents leaves the shortcode out, and the ID that Hugo generates changes when you edit the page: set one yourself, such as `{#about-hugo}`.
+With `{{</* */>}}`, the table of contents omits the shortcode and the auto-generated heading ID changes on edits; set an explicit ID such as `{#about-hugo}` instead.
 
 ## figure {#figure}
 
@@ -68,7 +59,7 @@ The HTML looks like this:
 ## gist {#gist}
 
 {{< admonition note >}}
-Hugo deprecated its `gist` shortcode in 0.143.0 and removed it in 0.156.0. The theme ships its own (`layouts/_shortcodes/gist.html`), so it keeps working on every supported Hugo version. It only accepts positional parameters: the GitHub user name, the gist ID and an optional file name, in this order. Named parameters are not supported.
+Hugo deprecated `gist` in 0.143.0 and removed it in 0.156.0. LoveIt bundles its own version (`layouts/_shortcodes/gist.html`), so it keeps working on all supported Hugo versions. It accepts positional parameters only: GitHub username, gist ID, and an optional filename, in that order. Named parameters are not supported.
 {{< /admonition >}}
 
 Example `gist` input:
@@ -92,7 +83,7 @@ The HTML looks like this:
 [Documentation of `highlight`](https://gohugo.io/shortcodes/highlight/)
 
 {{< admonition note >}}
-The theme overrides this shortcode (`layouts/_shortcodes/highlight.html`). It only accepts positional parameters: the language, and optionally one options string as the second parameter, such as `"lineNos=true,lineNoStart=5"`. {{< version 0.4.2 >}} The theme's `wrap` option and {{< version 1.0.0 >}} `title` option are accepted too, see [Code Blocks](/docs/content/code-blocks/). Named parameters are not supported, and the theme's code block rendering is used instead of Hugo's.
+LoveIt overrides `highlight` (`layouts/_shortcodes/highlight.html`) to use the theme's code block renderer instead of Hugo's. It accepts positional parameters only: language, plus an optional options string such as `"lineNos=true,lineNoStart=5"`. {{< version 0.4.2 >}} The `wrap` option and {{< version 1.0.0 >}} `title` option are also supported (see [Code Blocks](/docs/content/code-blocks/)). Named parameters are not supported.
 {{< /admonition >}}
 
 Example `highlight` input:

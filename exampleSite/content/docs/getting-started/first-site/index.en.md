@@ -14,30 +14,30 @@ Edit `hugo.toml` in the root of your site.
 ```toml
 baseURL = "http://example.org/"
 
-# Change the default theme to be used when building the site with Hugo
-# the module path of the theme as a Hugo Module, or "LoveIt" for the theme in the "themes/LoveIt" directory
+# Default theme
+# Module path for a Hugo Module, or "LoveIt" for "themes/LoveIt"
 theme = "github.com/dillonzq/LoveIt"
 
-# website title
+# Site title
 title = "My New Hugo Site"
 
-# language code ["en", "zh-CN", "fr", "pl", ...]
+# Language code ["en", "zh-CN", "fr", "pl", ...]
 locale = "en"
-# language name ["English", "简体中文", "Français", "Polski", ...]
+# Language name ["English", "简体中文", "Français", "Polski", ...]
 label = "English"
 
-# Menu config
+# Menus
 [menu]
   [[menu.main]]
     weight = 1
     identifier = "posts"
-    # you can add extra information before the name (HTML format is supported), such as icons
+    # Optional content before the name (HTML allowed), such as an icon
     pre = ""
-    # you can add extra information after the name (HTML format is supported), such as icons
+    # Optional content after the name (HTML allowed), such as an icon
     post = ""
     name = "Posts"
     url = "/posts/"
-    # title will be shown when you hover on this menu link
+    # Tooltip on hover
     title = ""
   [[menu.main]]
     weight = 2
@@ -56,33 +56,33 @@ label = "English"
     url = "/categories/"
     title = ""
 
-# Markup related configuration in Hugo
+# Hugo markup settings
 [markup]
-  # Syntax Highlighting (https://gohugo.io/content-management/syntax-highlighting)
+  # Syntax highlighting (https://gohugo.io/content-management/syntax-highlighting)
   [markup.highlight]
-    # false is a necessary configuration (https://github.com/dillonzq/LoveIt/issues/158)
+    # Required by LoveIt (https://github.com/dillonzq/LoveIt/issues/158)
     noClasses = false
 ```
 
 {{< admonition >}}
-Set the theme in `hugo.toml`, as above, so that you do not need the `--theme` option for each command.
+Set the theme in `hugo.toml` so you do not need `--theme` on every command.
 {{< /admonition >}}
 
 ## Create Your First Post {#first-post}
 
-Posts are in the `content/posts` directory. Create one:
+Posts live in `content/posts`. Create one:
 
 ```bash
 hugo new posts/first_post.md
 ```
 
-Open `content/posts/first_post.md`, change the `title` and write some content below the front matter.
+Open `content/posts/first_post.md`, edit `title`, and write below the front matter.
 
-Other pages, such as an about page, are outside `content/posts`: create one with `hugo new about.md`.
-See [Contents Organization](/docs/content/organization/) for where to keep your files.
+Place other pages (such as an about page) outside `content/posts`, for example `hugo new about.md`.
+See [Contents Organization](/docs/content/organization/) for directory layout.
 
 {{< admonition >}}
-New pages, including posts, are drafts (`draft: true`), which Hugo leaves out of the site. To publish a page, set `draft: false` in its front matter.
+New pages start as drafts (`draft: true`) and are excluded from builds. Set `draft: false` in front matter to publish.
 {{< /admonition >}}
 
 ## Launching the Website Locally {#preview}
@@ -93,17 +93,17 @@ Start the local server:
 hugo server -D
 ```
 
-Open `http://localhost:1313`. The `-D` (`--buildDrafts`) flag includes drafts in the preview.
+Open `http://localhost:1313`. The `-D` (`--buildDrafts`) flag includes drafts.
 
 ![Basic configuration preview](basic-configuration-preview.png "Basic configuration preview")
 
 {{< admonition tip >}}
-The page refreshes when you save a file.
+The page refreshes automatically when you save a file.
 {{< /admonition >}}
 
 {{< admonition >}}
-Some features of the theme use `.Scratch` in Hugo.
-Add `--disableFastRender` for a reliable live preview of the page you are editing:
+Some theme features rely on Hugo's `.Scratch`.
+Pass `--disableFastRender` for reliable live previews while editing:
 
 ```bash
 hugo server -D --disableFastRender

@@ -6,13 +6,9 @@ description: "使用代码块或 mermaid shortcode 绘制流程图、时序图�
 
 {{< version 0.4.2 changed >}}
 
-`mermaid` shortcode 使用 [Mermaid](https://mermaid.js.org/) 语法提供绘制图表和流程图的功能。
+使用 `mermaid` shortcode 和 [Mermaid](https://mermaid.js.org/) 语法在页面中绘制图表与流程图。
 
-[mermaid](https://mermaid.js.org/) 是一个可以帮助你在页面中绘制图表和流程图的库，类似 Markdown 的语法。
-
-只需将你的 mermaid 代码插入 `mermaid` shortcode 中即可。
-
-语言为 `mermaid` 的围栏代码块也会被渲染为图表。该功能由[网站配置](/docs/configuration/reference/)中的 `[params.page.code.render] mermaid` 控制（默认开启），也可以在[前置参数](/docs/content/front-matter/)中通过 `code.render.mermaid` 针对单个页面覆盖。
+语言为 `mermaid` 的围栏代码块同样会渲染为图表。该功能由[网站配置](/docs/configuration/reference/)中的 `[params.page.code.render] mermaid` 控制（默认开启），可在[前置参数](/docs/content/front-matter/)中用 `code.render.mermaid` 覆盖。
 
 ````markdown
 ```mermaid
@@ -23,9 +19,9 @@ graph LR;
 
 ## 渲染器 {#renderer}
 
-{{< version 0.4.2 >}} 图表默认使用 [Pele](https://pele.run) 渲染。在[网站配置](/docs/configuration/reference/)的 `[params.page.mermaid]` 中设置 `renderer`，或者在页面的[前置参数](/docs/content/front-matter/)中设置 `mermaid.renderer`，可以选择渲染器：
+{{< version 0.4.2 >}} 默认使用 [Pele](https://pele.run) 渲染。可在[网站配置](/docs/configuration/reference/)的 `[params.page.mermaid]` 中设 `renderer`，或在[前置参数](/docs/content/front-matter/)中设 `mermaid.renderer` 切换：
 
-* `"pele"`：Pele 是一个轻量的 Mermaid 语法渲染器。它加载的 JavaScript 比 Mermaid 少得多，渲染更快，会为窄屏重新布局图表，并在图表缩小以适应宽度时提供缩放按钮。它的颜色跟随浅色和深色主题，切换主题时无需重新渲染图表。
+* `"pele"`：轻量 Mermaid 语法渲染器。JS 体积更小、渲染更快，支持窄屏重排和缩放按钮，切换浅色/深色主题时无需重绘。
 * `"mermaid"`：[Mermaid](https://mermaid.js.org/) 库。
 
 ```toml
@@ -33,9 +29,9 @@ graph LR;
   renderer = "mermaid"
 ```
 
-每个页面只加载所选渲染器的库。Pele 支持 Mermaid 12.1 的图表类型，但存在一些[差异](https://pele.run/compatibility)：
+每个页面仅加载所选渲染器。Pele 支持 Mermaid 12.1 的图表类型，存在以下[差异](https://pele.run/compatibility)：
 
-* Pele 使用自己的布局引擎和样式，所以图表和 Mermaid 的外观并不完全相同。Mermaid 主题不会生效，主题通过 [CSS 变量](https://pele.run/theming) 设置颜色，你可以在 `assets/css/custom.css` 中覆盖这些变量：
+* Pele 有独立的布局引擎和样式，外观与 Mermaid 略有不同。Mermaid 主题不生效；请通过 [CSS 变量](https://pele.run/theming)在 `assets/css/custom.css` 中改色：
 
   ```css
   .mermaid {
@@ -47,17 +43,17 @@ graph LR;
   }
   ```
 
-* 标签中不能包含 HTML。`click` 语句可以打开链接，但会忽略 JavaScript 回调。不会绘制 `fa:fa-car` 这类图标。
-* 只有在加载了 KaTeX 的页面（见 `params.page.math`）上，标签中的数学公式（`$$...$$`）才会使用 KaTeX 排版，其它页面会显示 TeX 源码。
-* 无法绘制的图表会在原位置显示错误信息。
+* 标签不支持 HTML；`click` 可打开链接，但忽略 JavaScript 回调；不绘制 `fa:fa-car` 等图标。
+* 标签中的数学公式（`$$...$$`）仅在加载了 KaTeX 的页面（见 `params.page.math`）排版，其余页面显示 TeX 源码。
+* 语法有误时在原位置显示错误信息。
 
-如果你的图表依赖以上任何一项，请选择 `"mermaid"`。
+若图表依赖上述任一特性，请选用 `"mermaid"`。
 
-{{< version 0.4.2 changed >}} Mermaid 渲染器使用 Mermaid 的 `strict` 安全级别（`securityLevel`），这会禁用 `click` 交互并限制标签中的 HTML。如果你信任图表的来源并需要这些功能，可以在[网站配置](/docs/configuration/reference/)的 `[params.security]` 中设置 `mermaidSecurityLevel = "loose"`。Pele 不支持 HTML 标签和 JavaScript 回调，这个选项对它没有作用，构建时会输出警告提醒你选择 Mermaid 渲染器。
+{{< version 0.4.2 changed >}} Mermaid 渲染器默认启用 `strict` 安全级别（`securityLevel`），禁用 `click` 交互并限制 HTML 标签。若信任图表来源，可在[网站配置](/docs/configuration/reference/)的 `[params.security]` 中设 `mermaidSecurityLevel = "loose"`。Pele 无 HTML 标签与 JS 回调，该选项对其无效并在构建时警告提醒切换渲染器。
 
 ## 流程图 {#flowchart}
 
-一个 **流程图** `mermaid` 示例：
+**流程图**示例：
 
 ```markdown
 {{</* mermaid */>}}
@@ -69,7 +65,7 @@ graph LR;
 {{</* /mermaid */>}}
 ```
 
-呈现的输出效果如下：
+效果：
 
 {{< mermaid >}}
 graph LR;

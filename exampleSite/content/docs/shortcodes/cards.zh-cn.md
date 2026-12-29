@@ -6,41 +6,41 @@ description: "以响应式卡片网格展示链接，支持图标、图片和说
 
 {{< version 1.0.0 >}}
 
-`cards` shortcode 把链接展示为卡片网格，例如文档的各个入口。其中的每个 `card` shortcode 是一张卡片。单独使用的 `card` shortcode 与正文同宽。
+`cards` shortcode 将链接展示为卡片网格，适合作为文档入口。内部的每个 `card` 生成一张卡片；单独使用 `card` 时宽度与正文一致。
 
-`cards` shortcode 有以下命名参数：
+`cards` shortcode 支持以下命名参数：
 
 * **cols** *[可选]*
 
-    每行最多几张卡片，从 `1` 到 `4`，默认为 `3`。窄屏会自动减少。
+    每行最多显示的卡片数，范围 `1` 到 `4`，默认为 `3`。窄屏自动减少列数。
 
-`card` shortcode 有以下命名参数：
+`card` shortcode 支持以下命名参数：
 
 * **title** *[可选]*
 
-    卡片的标题，纯文本。只有 **href** 指向站内页面且不是完整的 URL 时才可以省略，这时显示该页面的标题，没有设置 **description** 时还会显示它的 `description`。
+    卡片标题（纯文本）。仅当 **href** 指向站内页面且非完整 URL 时可省略，此时自动取页面标题；未设 **description** 时也会取页面的 `description`。
 
 * **href** *[可选]*
 
-    卡片的链接，写法与 [`link` shortcode](/docs/shortcodes/link/) 相同。整张卡片都可以点击。
+    卡片链接，写法与 [`link` shortcode](/docs/shortcodes/link/) 相同。整张卡片均可点击。
 
 * **description** *[可选]*
 
-    标题下方的说明。
+    标题下方的说明文字。
 
-    *支持 Markdown 或 HTML 格式。*
+    *支持 Markdown 和 HTML。*
 
 * **icon** *[可选]*
 
-    标题前的图标，使用 [Font Awesome](https://fontawesome.com/) 的类名，例如 `fas fa-download`。
+    标题前的 [Font Awesome](https://fontawesome.com/) 图标类名，例如 `fas fa-download`。
 
 * **image** *[可选]*
 
-    标题上方的图片，可以是[本地资源](/docs/content/organization/)或 URL。图片会按 1200 × 630 像素的比例裁剪。
+    标题上方的图片，支持[本地资源](/docs/content/organization/)或 URL，按 1200 × 630 像素比例裁剪。
 
 * **alt** *[可选]*
 
-    图片的替代文本，在图片包含标题以外的信息时填写。
+    图片替代文本，在图片提供标题之外的信息时填写。
 
 一个 `cards` 示例：
 
@@ -80,4 +80,4 @@ description: "以响应式卡片网格展示链接，支持图标、图片和说
 {{< card href="/docs/shortcodes/music/" title="Wavelength" image="/images/Wavelength.jpg" description="见 music shortcode。" >}}
 {{< /cards >}}
 
-如果要以卡片列出一个栏目的页面，请使用栏目的[列表样式](/docs/content/sections/)。
+如需将栏目的页面列表显示为卡片，请改用栏目的[列表样式](/docs/content/sections/)。

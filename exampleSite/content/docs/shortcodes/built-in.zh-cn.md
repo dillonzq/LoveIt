@@ -5,27 +5,17 @@ description: "使用 Hugo 内置 shortcode（figure、gist、highlight、媒体�
 lightbox: true
 ---
 
-**Hugo** 提供了多个内置的 Shortcodes，以方便作者保持 Markdown 内容的整洁。
-
-Hugo 使用 Markdown 为其简单的内容格式。但是，Markdown 在很多方面都无法很好地支持。你可以使用纯 HTML 来扩展可能性。
-
-但这恰好是一个坏主意。大家使用 Markdown，正是因为它即使不经过渲染也可以轻松阅读。应该尽可能避免使用 HTML 以保持内容简洁。
-
-为了避免这种限制，Hugo 创建了 [shortcodes](https://gohugo.io/content-management/shortcodes/)。
-shortcode 是一个简单代码段，可以生成合理的 HTML 代码，并且符合 Markdown 的设计哲学。
-
-Hugo 附带了一组预定义的 shortcodes，它们实现了一些非常常见的用法。
-提供这些 shortcodes 是为了方便保持你的 Markdown 内容简洁。
+Hugo 的 [shortcode](https://gohugo.io/content-management/shortcodes/) 用于在 Markdown 中以简洁语法生成 HTML。Hugo 内置了多个常用 shortcode，用于图片、代码块、媒体嵌入和页面引用。
 
 ## 标题中的 Shortcode {#headings}
 
-在标题中请用 `{{%/* */%}}` 书写 shortcode，它需要设置 `markup.goldmark.renderer.unsafe = true`：
+在标题中使用 shortcode 时，请用 `{{%/* */%}}` 语法（需设置 `markup.goldmark.renderer.unsafe = true`）：
 
 ```markdown
 ## 关于 {{%/* link "https://gohugo.io/" "Hugo" */%}}
 ```
 
-如果使用 `{{</* */>}}`，目录中不会显示这个 shortcode，而且 Hugo 自动生成的 ID 会在编辑页面后改变，请自行设置，例如 `{#about-hugo}`。
+若使用 `{{</* */>}}`，目录不会显示该 shortcode，且 Hugo 自动生成的标题 ID 会在编辑后变化；请手动指定 ID，例如 `{#about-hugo}`。
 
 ## figure {#figure}
 
@@ -69,7 +59,7 @@ Hugo 附带了一组预定义的 shortcodes，它们实现了一些非常常见�
 ## gist {#gist}
 
 {{< admonition note >}}
-Hugo 在 0.143.0 废弃了自带的 `gist` shortcode，并在 0.156.0 将其移除。主题自带了这个 shortcode（`layouts/_shortcodes/gist.html`），因此它在所有支持的 Hugo 版本上都可以使用。它只接受位置参数：GitHub 用户名、gist ID 和可选的文件名，依次排列。不支持命名参数。
+Hugo 在 0.143.0 弃用了内置 `gist` shortcode，并在 0.156.0 将其移除。主题自带了 `layouts/_shortcodes/gist.html`，因此在所有支持的 Hugo 版本中均可正常使用。它仅接受位置参数，顺序为：GitHub 用户名、gist ID、可选文件名，不支持命名参数。
 {{< /admonition >}}
 
 一个 `gist` 示例：
@@ -93,7 +83,7 @@ Hugo 在 0.143.0 废弃了自带的 `gist` shortcode，并在 0.156.0 将其移�
 [`highlight` 的文档](https://gohugo.io/shortcodes/highlight/)
 
 {{< admonition note >}}
-主题重写了这个 shortcode（`layouts/_shortcodes/highlight.html`）。它只接受位置参数：语言，以及可选的作为第二个参数的一个选项字符串，例如 `"lineNos=true,lineNoStart=5"`。{{< version 0.4.2 >}} 也接受主题的 `wrap` 选项和 {{< version 1.0.0 >}} `title` 选项，见 [代码块](/docs/content/code-blocks/)。不支持命名参数，并且使用的是主题自己的代码块渲染而不是 Hugo 的。
+主题覆盖了 `highlight`（`layouts/_shortcodes/highlight.html`），改用主题自身的代码块渲染。它仅接受位置参数：语言，以及可选的第二个选项字符串（例如 `"lineNos=true,lineNoStart=5"`）。{{< version 0.4.2 >}} 同时支持主题的 `wrap` 选项和 {{< version 1.0.0 >}} `title` 选项，见[代码块](/docs/content/code-blocks/)。不支持命名参数。
 {{< /admonition >}}
 
 一个 `highlight` 示例：
@@ -105,7 +95,7 @@ package main
 import "fmt"
 
 func main() {
-    fmt.Println（“Hello，世界”）
+    fmt.Println("Hello, 世界")
 }
 {{</* /highlight */>}}
 ```
@@ -118,7 +108,7 @@ package main
 import "fmt"
 
 func main() {
-    fmt.Println（“Hello，世界”）
+    fmt.Println("Hello, 世界")
 }
 {{< /highlight >}}
 

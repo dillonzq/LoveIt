@@ -6,15 +6,13 @@ code:
   maxShownLines: 70
 ---
 
-`echarts` shortcode 使用 [ECharts](https://echarts.apache.org/) 库提供数据可视化的功能。
+`echarts` shortcode 通过 [ECharts](https://echarts.apache.org/) 在 Hugo 中嵌入交互式数据可视化图表。
 
-**ECharts** 是一个帮助你生成交互式数据可视化的库。
+支持的图表类型包括[折线图](https://echarts.apache.org/zh/option.html#series-line)、[柱状图](https://echarts.apache.org/zh/option.html#series-bar)、[散点图](https://echarts.apache.org/zh/option.html#series-scatter)、[饼图](https://echarts.apache.org/zh/option.html#series-pie)、[K 线图](https://echarts.apache.org/zh/option.html#series-candlestick)、[盒形图](https://echarts.apache.org/zh/option.html#series-boxplot)、[地图](https://echarts.apache.org/zh/option.html#series-map)、[热力图](https://echarts.apache.org/zh/option.html#series-heatmap)、[线图](https://echarts.apache.org/zh/option.html#series-lines)、[关系图](https://echarts.apache.org/zh/option.html#series-graph)、[treemap](https://echarts.apache.org/zh/option.html#series-treemap)、[旭日图](https://echarts.apache.org/zh/option.html#series-sunburst)、[平行坐标](https://echarts.apache.org/zh/option.html#series-parallel)、[漏斗图](https://echarts.apache.org/zh/option.html#series-funnel)和[仪表盘](https://echarts.apache.org/zh/option.html#series-gauge)，也支持多种图表组合使用。
 
-ECharts 提供了常规的 [折线图](https://echarts.apache.org/zh/option.html#series-line)、[柱状图](https://echarts.apache.org/zh/option.html#series-bar)、[散点图](https://echarts.apache.org/zh/option.html#series-scatter)、[饼图](https://echarts.apache.org/zh/option.html#series-pie)、[K线图](https://echarts.apache.org/zh/option.html#series-candlestick)，用于统计的 [盒形图](https://echarts.apache.org/zh/option.html#series-boxplot)，用于地理数据可视化的 [地图](https://echarts.apache.org/zh/option.html#series-map)，[热力图](https://echarts.apache.org/zh/option.html#series-heatmap)、[线图](https://echarts.apache.org/zh/option.html#series-lines)，用于关系数据可视化的 [关系图](https://echarts.apache.org/zh/option.html#series-graph)，[treemap](https://echarts.apache.org/zh/option.html#series-treemap)、[旭日图](https://echarts.apache.org/zh/option.html#series-sunburst)，多维数据可视化的 [平行坐标](https://echarts.apache.org/zh/option.html#series-parallel)，还有用于 BI 的 [漏斗图](https://echarts.apache.org/zh/option.html#series-funnel)，[仪表盘](https://echarts.apache.org/zh/option.html#series-gauge)，并且支持图与图之间的混搭。
+在 `echarts` shortcode 中以 `JSON`、`YAML` 或 `TOML` 格式写入 ECharts 配置即可。
 
-只需在 `echarts` shortcode 中以 `JSON`/`YAML`/`TOML`格式插入 ECharts 选项即可。
-
-一个 `JSON` 格式的 `echarts` 示例：
+`JSON` 格式的 `echarts` 示例：
 
 ```json
 {{</* echarts */>}}
@@ -384,21 +382,21 @@ data = [
 }
 {{< /echarts >}}
 
-`echarts` shortcode 还有以下命名参数：
+`echarts` shortcode 支持以下命名参数：
 
 * **width** *[可选]*（**第一个**位置参数）
 
-    {{< version 0.2.0 >}} 数据可视化的宽度，默认值是 `100%`。{{< version 1.0.0 changed >}} 不带单位的数字以像素为单位。
+    {{< version 0.2.0 >}} 图表宽度，默认为 `100%`。{{< version 1.0.0 changed >}} 不带单位的数字按像素处理。
 
 * **height** *[可选]*（**第二个**位置参数）
 
-    {{< version 0.2.0 >}} 数据可视化的高度，默认值是 `30rem`。{{< version 1.0.0 changed >}} 不带单位的数字以像素为单位。
+    {{< version 0.2.0 >}} 图表高度，默认为 `30rem`。{{< version 1.0.0 changed >}} 不带单位的数字按像素处理。
 
 ## 代码块 {#code-block}
 
 {{< version 1.0.0 >}}
 
-语言为 `echarts` 的围栏代码块也会被渲染为图表。选项的写法与 shortcode 相同，`width` 和 `height` 写作属性：
+语言为 `echarts` 的围栏代码块同样会渲染为图表。选项写法与 shortcode 相同，`width` 和 `height` 作为属性传入：
 
 ````markdown
 ```echarts {height="20rem"}
@@ -415,8 +413,8 @@ series:
 ```
 ````
 
-* 带单位的值需要加引号，例如 `{width="50%" height="20rem"}`。否则 Hugo 无法解析属性，构建会失败。
-* 选项是数据，不能包含 JavaScript，例如 `formatter` 函数。可以使用字符串模板，例如 `"{b}: {c}"`。
-* 如果内容不是有效的 `JSON`，`YAML` 或 `TOML`，构建时会输出警告，页面上会显示源代码。
+* 带单位的值必须加引号，例如 `{width="50%" height="20rem"}`。否则 Hugo 无法解析属性，导致构建失败。
+* 选项为纯数据，不能包含 JavaScript（如 `formatter` 函数），但可以使用字符串模板（如 `"{b}: {c}"`）。
+* 若内容不是有效的 `JSON`、`YAML` 或 `TOML`，构建时会发出警告，页面显示源代码。
 
-如果要将 `echarts` 代码块显示为代码，可以在[网站配置](/docs/configuration/reference/)的 `[params.page.code.render]` 中设置 `echarts = false`，或者在页面的[前置参数](/docs/content/front-matter/)中设置 `code.render.echarts`。
+如需将 `echarts` 代码块显示为源码，在[网站配置](/docs/configuration/reference/)的 `[params.page.code.render]` 中设置 `echarts = false`，或在页面[前置参数](/docs/content/front-matter/)中设置 `code.render.echarts`。

@@ -6,16 +6,16 @@ description: "Inject custom HTML into head, content, and footer slots using part
 
 {{< version 1.0.0 >}}
 
-To add your own HTML to the pages without copying a template of the theme, create any of these files in `layouts/_partials/custom/` of **your project root directory**:
+To add custom HTML without copying theme templates, create any of these files in `layouts/_partials/custom/` under **your project root**:
 
-| File | Where its content goes | Pages | Use cases |
-|:---- |:---------------------- |:----- |:--------- |
-| `head-end.html` | At the end of `<head>` | All pages except redirects | Analytics or chat scripts that the theme does not include, extra `<meta>` tags |
-| `content-begin.html` | After the table of contents, right before the content | Posts and other single pages, [landing pages](/docs/content/home-and-landing/#landing-pages) | Notices about outdated posts, announcements, introductions to a series |
-| `content-end.html` | Right after the content, before the license and tags of a post | The same | Donation buttons, QR codes, related posts |
-| `footer-begin.html` | At the start of the footer, before `params.footer.custom` | Pages with a footer | Links to other sites, badges, content that depends on the page. For one fixed line, `params.footer.custom` is enough |
+| File | Insertion point | Pages | Use cases |
+|:---- |:--------------- |:----- |:--------- |
+| `head-end.html` | End of `<head>` | All pages except redirects | Analytics or chat scripts not built into the theme, extra `<meta>` tags |
+| `content-begin.html` | After the table of contents, right before the content | Posts, other single pages, [landing pages](/docs/content/home-and-landing/#landing-pages) | Outdated-post notices, announcements, series introductions |
+| `content-end.html` | Right after the content, before the license and tags | Same as above | Donation buttons, QR codes, related posts |
+| `footer-begin.html` | Start of the footer, before `params.footer.custom` | Pages with a footer | Links, badges, or page-specific content. For one fixed line, `params.footer.custom` is enough |
 
-The blue parts show where they go in a post:
+The blue boxes show where each partial appears in a post:
 
 {{< style `
 display: grid;
@@ -49,7 +49,7 @@ b { padding: 0.375rem 0.75rem; color: var(--single-link-color); font-family: var
 </div>
 {{< /style >}}
 
-These files are [Hugo templates](https://gohugo.io/templates/introduction/) and get the current page as `.`. For example, this `content-begin.html` warns about posts published over a year ago:
+These files are [Hugo templates](https://gohugo.io/templates/introduction/) with the current page as `.`. For example, this `content-begin.html` warns when a post is over a year old:
 
 ```go-html-template
 {{ if and (eq .Type "posts") .PublishDate (lt .PublishDate (now.AddDate -1 0 0)) }}
@@ -59,16 +59,16 @@ These files are [Hugo templates](https://gohugo.io/templates/introduction/) and 
 {{ end }}
 ```
 
-And this `head-end.html` loads a script, which `defer` runs once the page is parsed:
+This `head-end.html` loads a script with `defer`, running it once the page is parsed:
 
 ```html
 <script defer src="https://example.com/widget.js" data-id="my-site"></script>
 ```
 
-* `<div class="content">` gives your HTML the styles of the content, which admonitions need. Leave it out for buttons and other elements with styles of their own.
-* The home page and sections have no `content-begin.html` and `content-end.html`, unless they are landing pages: write in their `_index.md` instead. A section that only shows its content can use the layout of single pages, with `layout: single` in its `_index.md`, or under `cascade` for its subsections and pages too.
-* Font Awesome icons such as `<i class="fas fa-heart"></i>` become inline SVG in all files but `head-end.html`. For those with modifiers such as `fa-spin` or attributes such as `title`, set `fontawesomeCSS = true` in `[params.page]`.
-* The lightbox only opens images of the content, and Mermaid diagrams, formulas and the like may not work in `footer-begin.html`. Give your headings IDs that the content does not use.
-* Search, RSS feeds and Markdown output leave this content out.
-* [Cookie consent](/docs/configuration/analytics-and-consent/#cookie-consent) does not cover scripts you add here. With a [Content-Security-Policy](/docs/configuration/cdn-and-csp/#csp), allow their sources.
-* If your site has its own copy of `baseof.html`, `single.html`, `posts/single.html` or `_partials/footer.html`, add the calls of these files from the theme's version.
+* `<div class="content">` applies content styles, which admonitions need. Omit it for elements with their own styles, such as buttons.
+* The home page and section pages omit `content-begin.html` and `content-end.html` unless they are landing pages; write in their `_index.md` instead. A section that displays only its own content can use `layout: single` in `_index.md` (or under `cascade` for subsections and pages too).
+* Font Awesome icons like `<i class="fas fa-heart"></i>` become inline SVG in all slots except `head-end.html`. For modifiers like `fa-spin` or attributes like `title`, set `fontawesomeCSS = true` in `[params.page]`.
+* The lightbox opens only images inside the content. Mermaid diagrams, math formulas, and similar features may not work in `footer-begin.html`. Give custom headings IDs that do not conflict with the content.
+* Search, RSS feeds, and Markdown output exclude these partials.
+* [Cookie consent](/docs/configuration/analytics-and-consent/#cookie-consent) does not cover scripts added here. If you use a [Content-Security-Policy](/docs/configuration/cdn-and-csp/#csp), allow their sources.
+* If your site overrides `baseof.html`, `single.html`, `posts/single.html`, or `_partials/footer.html`, copy these partial calls from the theme's version.

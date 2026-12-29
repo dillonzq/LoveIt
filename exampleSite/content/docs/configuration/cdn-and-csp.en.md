@@ -4,7 +4,7 @@ title: "CDN and CSP"
 description: "Load bundled libraries from a CDN and configure a Content-Security-Policy meta tag."
 ---
 
-Switch bundled third-party libraries to a CDN under `[params.cdn]`, or restrict allowed resource origins with a `Content-Security-Policy` meta tag under `[params.security]`.
+Serve third-party libraries from a CDN under `[params.cdn]`, and restrict resource origins with a `Content-Security-Policy` meta tag under `[params.security]`.
 
 ## CDN {#cdn}
 
@@ -12,26 +12,24 @@ Switch bundled third-party libraries to a CDN under `[params.cdn]`, or restrict 
 
 ```toml
 [params.cdn]
-  # CDN data file name, default is "" (serve the library files bundled with the theme)
+  # CDN data file name; "" serves bundled local files
   # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
   data = ""
 ```
 
-By default, the theme serves the third-party library files bundled with it from your site, so pages load no library from a CDN.
+By default, the theme serves bundled third-party libraries from your site without a CDN.
 Set `data = "jsdelivr.yml"` (or another CDN data file) to load them from a CDN instead.
-The CDN is used only in the `production` environment; other environments always serve the bundled files.
-The default CDN data files are located in the `assets/data/cdn/` directory of the theme.
-You can store your own data file in the same path under your project: `assets/data/cdn/`.
-If `data` names a file that does not exist, the build prints a warning and the bundled local files are used.
+CDNs apply only in `production`; other environments always use local files.
+Built-in CDN data files live in the theme's `assets/data/cdn/` directory. Place custom files in your project's `assets/data/cdn/`.
+If `data` points to a missing file, the build warns and falls back to bundled files.
 
 ## Content-Security-Policy (CSP) {#csp}
 
 {{< version 0.4.4 >}}
 
-When your host cannot send a `Content-Security-Policy` header, the theme can write the policy into a [meta tag](https://content-security-policy.com/examples/meta/) of every page.
-A string in `contentSecurityPolicy` of `[params.security]` is one policy for the whole site.
-Some pages need more than the others, such as a page with a WebAssembly demo that needs `'wasm-unsafe-eval'`, or a page that calls an API.
-To allow that only on those pages, set `contentSecurityPolicy` to a map of directives instead, and add sources to them in the front matter of a page:
+If your host cannot send a `Content-Security-Policy` header, the theme can add a [meta tag](https://content-security-policy.com/examples/meta/) to every page.
+Set `contentSecurityPolicy` under `[params.security]` to a string for one site-wide policy.
+To relax rules on specific pages (for example `'wasm-unsafe-eval'` for WebAssembly, or an API origin), use a directive map instead and extend it in front matter:
 
 ```toml
 [params.security.contentSecurityPolicy]
@@ -47,15 +45,15 @@ security:
     connect-src: ["'self'", "https://api.example.com"]
 ```
 
-The page then has `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`, and every other page the policy of the site.
+That page gets `connect-src 'self' https://api.example.com; default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; upgrade-insecure-requests`. Other pages keep the site policy.
 
-* A directive is a list of sources, one source per entry, or `true` for a directive without sources, such as `upgrade-insecure-requests`. `false` leaves a directive out, for example in the configuration of one language, which Hugo merges with the map of the site. Leaving out a directive can allow more: without `object-src 'none'`, the browser uses `default-src` for it.
-* A page can only add sources and directives, not remove a directive or replace the policy. A string or `false` instead of the map, or a directive that is `false` or invalid, warns and is ignored: the page keeps the policy of the site, with its valid additions.
-* `webrtc` and `report-to` take a single value. A page can set them when the site does not, but a value other than the one of the site warns and is ignored.
-* A directive that a page adds and the site does not set replaces its fallback on that page, as in any policy: without `connect-src`, the browser uses `default-src` for it, and with it, only its own sources. List every source the page needs, such as `'self'` in the example. `'none'` is dropped once a directive has another source.
-* An unknown directive (such as `default_src`) or malformed sources (such as two sources in one entry) in the configuration of the site fail the build: leaving out a directive could allow more than you want. The theme does not check the values themselves: browsers ignore a misspelled one, such as `'selff'`, and report it in the console.
-* A meta tag cannot set `frame-ancestors`, `report-uri` or `sandbox`, and browsers ignore them there. The theme warns and leaves them out of a map of directives, and keeps a policy string as it is; send them in a header if you need them.
-* `hugo server` adds the WebSocket of its live reload to `connect-src`, with any port (such as `ws://localhost:*`), so that `--liveReloadPort` works too. Without `connect-src`, it adds `connect-src` with the sources of `default-src` and the WebSocket. This needs a map of directives: a policy string is used as it is, so allow the WebSocket there yourself if your browser needs it.
+* **Directive values**: Use a list of sources (one per entry), or `true` for valueless directives like `upgrade-insecure-requests`. Use `false` to omit a directive (such as per-language overrides merged by Hugo). Omitting a directive can widen access: without `object-src 'none'`, browsers fall back to `default-src`.
+* **Page overrides**: Pages can only add sources or directives; they cannot remove or replace the site policy. Using a string, `false`, or an invalid directive in front matter prints a warning and is ignored, keeping valid additions.
+* **Single-value directives**: `webrtc` and `report-to` accept one value. A page may set them if the site does not; conflicting values warn and are ignored.
+* **Fallback replacement**: Adding a directive absent from the site policy replaces its fallback on that page. For example, adding `connect-src` overrides `default-src` for connections, so include every source needed (such as `'self'`). Adding another source drops `'none'`.
+* **Validation**: Unknown directives (like `default_src`) or malformed sources (like two sources in one entry) in site config fail the build. Source values themselves are not validated; browsers ignore typos like `'selff'` and log console errors.
+* **Unsupported meta directives**: Meta tags cannot set `frame-ancestors`, `report-uri`, or `sandbox`. The theme warns and drops them from directive maps (leaving policy strings untouched); send them via HTTP headers instead.
+* **Live reload**: `hugo server` adds its WebSocket (`ws://localhost:*`) to `connect-src` so `--liveReloadPort` works. Without `connect-src`, it copies `default-src` plus the WebSocket. This requires a directive map; policy strings are left untouched.
 
-A meta tag can only make the policy stricter. When your host also sends a `Content-Security-Policy` header, the browser enforces both, and a page cannot allow anything that the header blocks.
-The policy must allow what the theme and your configuration load, such as the scripts and styles of a CDN, analytics and comment systems.
+A meta tag can only tighten a policy. If your host also sends a `Content-Security-Policy` header, browsers enforce both and pages cannot allow what the header blocks.
+Allow every origin your site uses, including CDNs, analytics, and comment systems.

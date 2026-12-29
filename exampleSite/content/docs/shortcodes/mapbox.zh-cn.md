@@ -6,65 +6,63 @@ description: "使用 Mapbox GL JS 嵌入支持浅色与深色样式的交互式�
 
 {{< version 0.2.0 >}}
 
-`mapbox` shortcode 使用 [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 库提供互动式地图的功能。
-
-**Mapbox GL JS** 是一个 JavaScript 库，它使用 WebGL，以 [vector tiles](https://docs.mapbox.com/help/glossary/vector-tiles/) 和 [Mapbox styles](https://docs.mapbox.com/mapbox-gl-js/style-spec/) 为来源，将它们渲染成互动式地图。
+`mapbox` shortcode 通过 [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 嵌入交互式地图，基于 WebGL 渲染 [vector tiles](https://docs.mapbox.com/help/glossary/vector-tiles/) 和 [Mapbox styles](https://docs.mapbox.com/mapbox-gl-js/style-spec/)。
 
 {{< admonition note >}}
-加载 Mapbox 地图需要 access token，请在[网站配置](/docs/configuration/reference/)的 `[params.page.mapbox]` 中通过 `accessToken` 设置。没有设置时不会显示地图，并在构建时输出警告。Mapbox GL JS v3 还要求浏览器支持 WebGL 2；不支持时会跳过地图，并在浏览器控制台中输出警告。
+加载 Mapbox 地图需要 access token，请在[网站配置](/docs/configuration/reference/)的 `[params.page.mapbox]` 中设置 `accessToken`。未设置时不显示地图并输出构建警告。Mapbox GL JS v3 还需要浏览器支持 WebGL 2；不支持时跳过地图并在控制台输出警告。
 {{< /admonition >}}
 
-{{< version 0.4.5 changed >}} 地图的标签使用页面的语言（Mapbox 有该语言的翻译时）。地图在读者接近它时才会加载，在地图上滚动页面不会缩放地图：按住 <kbd>Ctrl</kbd>（macOS 上是 <kbd>⌘</kbd>）并滚动来缩放，在触摸屏上用双指移动地图。
+{{< version 0.4.5 changed >}} 若 Mapbox 提供对应翻译，地图标签自动使用页面语言。地图在滚动接近时才加载，直接滚动页面不会缩放地图：按住 <kbd>Ctrl</kbd>（macOS 为 <kbd>⌘</kbd>）并滚轮缩放，触屏上双指拖动。
 
-`mapbox` shortcode 有以下命名参数来使用 Mapbox GL JS：
+`mapbox` shortcode 支持以下命名参数：
 
 * **lng** *[必需]*（**第一个**位置参数）
 
-    地图初始中心点的经度，以度为单位。
+    地图初始中心点经度（单位：度）。
 
 * **lat** *[必需]*（**第二个**位置参数）
 
-    地图初始中心点的纬度，以度为单位。
+    地图初始中心点纬度（单位：度）。
 
 * **zoom** *[可选]*（**第三个**位置参数）
 
-    地图的初始缩放级别，默认值是 `10`。
+    初始缩放级别，默认为 `10`。
 
 * **marked** *[可选]*（**第四个**位置参数）
 
-    是否在地图的初始中心点添加图钉，默认值是 `true`。
+    是否在初始中心点添加标记，默认为 `true`。
 
 * **light-style** *[可选]*（**第五个**位置参数）
 
-    浅色主题的地图样式，默认值是[前置参数](/docs/content/front-matter/)或者[网站配置](/docs/configuration/reference/)中设置的值。
+    浅色主题地图样式，默认取[前置参数](/docs/content/front-matter/)或[网站配置](/docs/configuration/reference/)中的设置。
 
 * **dark-style** *[可选]*（**第六个**位置参数）
 
-    深色主题的地图样式，默认值是[前置参数](/docs/content/front-matter/)或者[网站配置](/docs/configuration/reference/)中设置的值。
+    深色主题地图样式，默认取[前置参数](/docs/content/front-matter/)或[网站配置](/docs/configuration/reference/)中的设置。
 
 * **navigation** *[可选]*
 
-    是否保留 [NavigationControl](https://docs.mapbox.com/mapbox-gl-js/api#navigationcontrol)。仅当[前置参数](/docs/content/front-matter/)或者[网站配置](/docs/configuration/reference/)中启用了该控件时才会添加；将此参数设置为 `false` 会在当前地图中移除该控件，但设置为 `true` 无法启用在那里被禁用的控件。
+    是否保留 [NavigationControl](https://docs.mapbox.com/mapbox-gl-js/api#navigationcontrol)。仅在[前置参数](/docs/content/front-matter/)或[网站配置](/docs/configuration/reference/)已启用时生效：设为 `false` 仅在当前地图隐藏，设为 `true` 无法启用已禁用的控件。
 
 * **geolocate** *[可选]*
 
-    是否保留 [GeolocateControl](https://docs.mapbox.com/mapbox-gl-js/api#geolocatecontrol)。仅当[前置参数](/docs/content/front-matter/)或者[网站配置](/docs/configuration/reference/)中启用了该控件时才会添加；将此参数设置为 `false` 会在当前地图中移除该控件，但设置为 `true` 无法启用在那里被禁用的控件。
+    是否保留 [GeolocateControl](https://docs.mapbox.com/mapbox-gl-js/api#geolocatecontrol)。仅在[前置参数](/docs/content/front-matter/)或[网站配置](/docs/configuration/reference/)已启用时生效：设为 `false` 仅在当前地图隐藏，设为 `true` 无法启用已禁用的控件。
 
 * **scale** *[可选]*
 
-    是否保留 [ScaleControl](https://docs.mapbox.com/mapbox-gl-js/api#scalecontrol)。仅当[前置参数](/docs/content/front-matter/)或者[网站配置](/docs/configuration/reference/)中启用了该控件时才会添加；将此参数设置为 `false` 会在当前地图中移除该控件，但设置为 `true` 无法启用在那里被禁用的控件。
+    是否保留 [ScaleControl](https://docs.mapbox.com/mapbox-gl-js/api#scalecontrol)。仅在[前置参数](/docs/content/front-matter/)或[网站配置](/docs/configuration/reference/)已启用时生效：设为 `false` 仅在当前地图隐藏，设为 `true` 无法启用已禁用的控件。
 
 * **fullscreen** *[可选]*
 
-    是否保留 [FullscreenControl](https://docs.mapbox.com/mapbox-gl-js/api#fullscreencontrol)。仅当[前置参数](/docs/content/front-matter/)或者[网站配置](/docs/configuration/reference/)中启用了该控件时才会添加；将此参数设置为 `false` 会在当前地图中移除该控件，但设置为 `true` 无法启用在那里被禁用的控件。
+    是否保留 [FullscreenControl](https://docs.mapbox.com/mapbox-gl-js/api#fullscreencontrol)。仅在[前置参数](/docs/content/front-matter/)或[网站配置](/docs/configuration/reference/)已启用时生效：设为 `false` 仅在当前地图隐藏，设为 `true` 无法启用已禁用的控件。
 
 * **width** *[可选]*
 
-    地图的宽度，默认值是 `100%`。
+    地图宽度，默认为 `100%`。
 
 * **height** *[可选]*
 
-    地图的高度，默认值是 `20rem`。
+    地图高度，默认为 `20rem`。
 
 一个简单的 `mapbox` 示例：
 

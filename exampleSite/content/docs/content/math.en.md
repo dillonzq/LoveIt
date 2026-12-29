@@ -8,21 +8,23 @@ math:
 
 {{< version 0.2.11 changed >}}
 
-**LoveIt** theme supports mathematical formulas based on [$\KaTeX$](https://katex.org/).
+LoveIt renders math formulas with [$\KaTeX$](https://katex.org/).
 
-Set the property `enable = true` under `[params.page.math]` in your [site configuration](/docs/configuration/reference/)
-and the property `math: true` of the page front matter to enable the automatic rendering of mathematical formulas.
-**$\KaTeX$** automatically renders formulas based on **specific delimiters**.
+Set `enable = true` under `[params.page.math]` in [site configuration](/docs/configuration/reference/) to enable math on all pages. To enable it on one page only, set this in its front matter:
+
+```yaml
+math:
+  enable: true
+```
+
+Set `math: false` to turn it off on a page. **$\KaTeX$** renders formulas between **configured delimiters**.
 
 {{< admonition tip >}}
-Here is a list of [$\TeX$ functions supported by $\KaTeX$](https://katex.org/docs/supported.html).
+See [$\TeX$ functions supported by $\KaTeX$](https://katex.org/docs/supported.html).
 {{< /admonition >}}
 
 {{< admonition >}}
-Since Hugo generates HTML documents according to the syntax such as `_`/`*`/`>>` when rendering Markdown documents,
-and some text content in the form of escape characters
-(such as `\(`/`\)`/`\[`/`\]`/`\\`) escape processing will be performed automatically,
-therefore, additional escape character expressions are required for these places to achieve automatic rendering:
+Hugo processes Markdown characters (`_`, `*`, `>>`) and backslash escapes (`\(`, `\)`, `\[`, `\]`, `\\`) before KaTeX runs. Escape them in client-side formulas:
 
 * `_` -> `\_`
 * `*` -> `\*`
@@ -34,8 +36,7 @@ therefore, additional escape character expressions are required for these places
 * `\\` -> `\\\\`
 {{< /admonition >}}
 
-**LoveIt** theme supports [`raw` shortcode](/docs/shortcodes/style-script-raw/#raw) to avoid these escape characters,
-which helps you write raw mathematical formula content.
+Use the [`raw` shortcode](/docs/shortcodes/style-script-raw/#raw) to skip Markdown escaping:
 
 Example `raw` input:
 
@@ -161,26 +162,22 @@ $$ c = \pm\sqrt{a^2 + b^2} $$
 \end{CD}
 
 {{< admonition tip >}}
-You can add more inline and block delimiters in your [site configuration](/docs/configuration/reference/).
+Add custom inline or block delimiters in [site configuration](/docs/configuration/reference/).
 {{< /admonition >}}
 
 ## Copy-tex {#copy-tex}
 
-**[Copy-tex](https://github.com/Khan/KaTeX/tree/master/contrib/copy-tex)** is an extension for **$\KaTeX$**.
+**[Copy-tex](https://github.com/Khan/KaTeX/tree/master/contrib/copy-tex)** copies $\LaTeX$ source to the clipboard when readers copy rendered **$\KaTeX$** formulas.
 
-By the extension, when selecting and copying $\KaTeX$ rendered elements, copies their $\LaTeX$ source to the clipboard.
+Enabled by default with math. Set `copyTex = false` under `[params.page.math]` in [site configuration](/docs/configuration/reference/) to disable it.
 
-Copy-tex is on by default when math is enabled. Set the property `copyTex = false` under `[params.page.math]` in your [site configuration](/docs/configuration/reference/) to disable it.
-
-Select and copy the formula rendered in the previous section, and you can find that the copied content is the $\LaTeX$ source code.
+Copy any formula above to test it.
 
 ## mhchem {#mhchem}
 
-**[mhchem](https://github.com/Khan/KaTeX/tree/master/contrib/mhchem)** is an extension for **$\KaTeX$**.
+**[mhchem](https://github.com/Khan/KaTeX/tree/master/contrib/mhchem)** adds chemical equation support to **$\KaTeX$**.
 
-By the extension, you can write beautiful chemical equations easily in your pages.
-
-mhchem is on by default when math is enabled. Set the property `mhchem = false` under `[params.page.math]` in your [site configuration](/docs/configuration/reference/) to disable it.
+Enabled by default with math. Set `mhchem = false` under `[params.page.math]` in [site configuration](/docs/configuration/reference/) to disable it.
 
 ```markdown
 $$ \ce{CO2 + C -> 2 CO} $$
@@ -188,7 +185,7 @@ $$ \ce{CO2 + C -> 2 CO} $$
 $$ \ce{Hg^2+ ->[I-] HgI2 ->[I-] [Hg^{II}I4]^2-} $$
 ```
 
-The rendered output looks like this:
+Output:
 
 $$ \ce{CO2 + C -> 2 CO} $$
 
@@ -198,11 +195,10 @@ $$ \ce{Hg^2+ ->[I-] HgI2 ->[I-] [Hg^{II}I4]^2-} $$
 
 {{< version 0.4.0 >}}
 
-**LoveIt** theme also provides a [passthrough render hook](https://gohugo.io/render-hooks/passthrough/),
-which renders formulas into HTML at build time with Hugo's [`transform.ToMath`](https://gohugo.io/functions/transform/tomath/).
-These formulas need neither the extra escape characters above nor JavaScript: when `[params.page.math]` is disabled, pages that contain them only load the $\KaTeX$ stylesheet.
+LoveIt includes a [passthrough render hook](https://gohugo.io/render-hooks/passthrough/) using Hugo's [`transform.ToMath`](https://gohugo.io/functions/transform/tomath/) to render formulas into HTML at build time.
+These formulas need no extra escapes and no JavaScript: when `[params.page.math]` is off, pages load only the $\KaTeX$ stylesheet.
 
-Hugo does not read the `markup` configuration from themes, so enable the Goldmark passthrough extension in your own [site configuration](/docs/configuration/reference/):
+Because Hugo ignores `markup` settings in themes, enable Goldmark passthrough in your [site configuration](/docs/configuration/reference/):
 
 ```toml
 [markup.goldmark.extensions.passthrough]
@@ -213,6 +209,5 @@ Hugo does not read the `markup` configuration from themes, so enable the Goldmar
 ```
 
 {{< admonition note >}}
-Formulas between these delimiters are rendered on the server whether or not `[params.page.math]` is enabled,
-and an invalid formula stops the build with its position.
+Formulas inside these delimiters render at build time regardless of `[params.page.math]`. Invalid formulas fail the build and report their location.
 {{< /admonition >}}

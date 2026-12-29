@@ -6,39 +6,39 @@ description: "Display a site file or selected line range as a highlighted code b
 
 {{< version 1.0.0 >}}
 
-The `code` shortcode shows a file of your site, or some of its lines, as a [code block](/docs/content/code-blocks/). The code in your documentation then stays the same as the file.
+The `code` shortcode embeds a site file (or a slice of its lines) as a [code block](/docs/content/code-blocks/), keeping documentation in sync with source files.
 
-The `code` shortcode has the following named parameters:
+The `code` shortcode accepts these named parameters:
 
 * **file** *[required]*
 
-    Path of the file in the [page bundle](/docs/content/organization/), or in `assets/` if not found there. Use `assets/` for HTML and Markdown files. Files in a page bundle are published with your site, including the lines that you do not show.
+    Path in the [page bundle](/docs/content/organization/), falling back to `assets/`. Place HTML and Markdown files in `assets/`. Note that files in a page bundle are published with your site, including lines you do not display.
 
 * **lines** *[optional]*
 
-    The lines to show, such as `5` or `10-20`, by default the whole file. When you add lines to the file, check that the range still fits. A small file shown as a whole needs no such check.
+    Lines to display, such as `5` or `10-20`. Defaults to the entire file. Recheck line ranges after editing the file; showing a small file in full avoids range drift.
 
 * **lang** *[optional]*
 
-    Language of the code. By default, it comes from the file extension, or from the file name without one, such as `Dockerfile`. For `CMakeLists.txt`, set `lang="cmake"`.
+    Syntax highlighting language. Defaults to the file extension, or the filename when extensionless (such as `Dockerfile`). For files like `CMakeLists.txt`, set `lang="cmake"`.
 
 * **title** *[optional]*
 
-    Title in the header, by default the file name. With `title=""`, the header shows the language.
+    Header title. Defaults to the filename; set `title=""` to display the language instead.
 
 * **lineNos**, **wrap** *[optional]*
 
-    Whether to show the line numbers and to wrap long lines, as in other code blocks.
+    Toggle line numbers and line wrapping, matching standard code blocks.
 
 * **lineNoStart** *[optional]*
 
-    Number of the first line, by default its number in the file.
+    Starting line number. Defaults to the first displayed line's number in the file.
 
 * **hl_lines** *[optional]*
 
-    The lines to highlight, such as `"2 5-7"`, counted from the first line that is shown.
+    Lines to highlight (such as `"2 5-7"`), counted from the first displayed line.
 
-The build fails if the file or the lines do not exist, or if the name of a parameter is wrong.
+The build fails if the file or line range does not exist, or if an unknown parameter name is used.
 
 Example `code` input:
 
@@ -54,7 +54,7 @@ The rendered output looks like this:
 
 {{< code file="examples/hello.go" lines="5-7" lineNos=true hl_lines="2" title="greet" >}}
 
-To show files from outside your site, such as the `examples/` directory next to it in the same repository, mount that directory in `hugo.toml`. The first mount keeps your own `assets/`:
+To embed files outside your site directory (such as a sibling `examples/` folder in the same repository), mount it in `hugo.toml`. Keep the first mount to preserve your own `assets/`:
 
 ```toml {title="hugo.toml"}
 [module]

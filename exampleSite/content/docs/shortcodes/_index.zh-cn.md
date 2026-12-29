@@ -5,7 +5,7 @@ description: "浏览 Hugo 内置 shortcode 以及 LoveIt 提供的布局、媒�
 listStyle: none
 ---
 
-**LoveIt** 主题在 Hugo 内置 shortcode 的基础上提供了多个扩展 shortcode。
+LoveIt 在 Hugo 内置 shortcode 基础上提供了多个扩展 shortcode。
 
 ## 基础与内置
 
@@ -21,7 +21,7 @@ listStyle: none
 
 ## 媒体与地图
 
-* [`image`](/docs/shortcodes/image/)：嵌入经过处理，支持懒加载，标题和灯箱的图片。
+* [`image`](/docs/shortcodes/image/)：嵌入经过处理、支持懒加载、标题和灯箱的图片。
 * [`video`](/docs/shortcodes/video/)：使用浏览器原生播放器嵌入本地或远程视频文件。
 * [`music`](/docs/shortcodes/music/)：播放本地音频文件，或通过 Meting API 播放音乐平台歌曲。
 * [`bilibili`](/docs/shortcodes/bilibili/)：嵌入响应式的哔哩哔哩视频播放器。
@@ -30,7 +30,7 @@ listStyle: none
 ## 图表
 
 * [`mermaid`](/docs/content/mermaid/)：绘制流程图、时序图等 Mermaid 图表。
-* [`echarts`](/docs/content/echarts/)：通过 JSON，YAML 或 TOML 配置渲染交互式 ECharts 图表。
+* [`echarts`](/docs/content/echarts/)：通过 JSON、YAML 或 TOML 配置渲染交互式 ECharts 图表。
 
 ## 文本、代码与原始内容
 
@@ -39,4 +39,4 @@ listStyle: none
 * [`icon`](/docs/shortcodes/icon/)：在文字中插入与周围字号和颜色一致的 Font Awesome 图标。
 * [`person`](/docs/shortcodes/person/)：以 h-card 微格式插入个人主页链接。
 * [`typeit`](/docs/shortcodes/typeit/)：为文字或代码添加打字机动画效果。
-* [`style, script, raw`](/docs/shortcodes/style-script-raw/)：在页面中插入局部 CSS 样式，页面级 JavaScript 或不经转义的原始 HTML 与 Markdown。
+* [`style, script, raw`](/docs/shortcodes/style-script-raw/)：插入局部 CSS 样式、页面级 JavaScript 或不经转义的原始 HTML 与 Markdown。

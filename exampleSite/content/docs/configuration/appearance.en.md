@@ -4,11 +4,11 @@ title: "Appearance"
 description: "Set up favicons, web app manifest colors, and home page social links."
 ---
 
-Add your own site icons, and list your profiles on the home page. To customize colors, fonts, avatar size, or page width, see [Styles](/docs/customization/styles/).
+Add site icons and home page social links. To change colors, fonts, avatar size, or page width, see [Styles](/docs/customization/styles/).
 
 ## Favicons, Manifest {#favicons}
 
-It is recommended to put your own favicons:
+Place your favicons in `/static`:
 
 * apple-touch-icon.png (180x180)
 * favicon-32x32.png (32x32)
@@ -16,19 +16,19 @@ It is recommended to put your own favicons:
 * android-chrome-192x192.png (192x192)
 * android-chrome-512x512.png (512x512)
 
-into `/static`. They’re easily created via [https://realfavicongenerator.net/](https://realfavicongenerator.net/).
+You can generate them with [https://realfavicongenerator.net/](https://realfavicongenerator.net/).
 
-The theme links `site.webmanifest` from the site root, so customize it to set the theme color and background color of the installed web app.
-The `theme-color` meta tag comes from `themeColor` (`themeColorDark` in the dark theme) in `[params.app]`.
+The theme links `site.webmanifest` from the site root. Edit it to set the installed web app's theme and background colors.
+The `theme-color` meta tag uses `themeColor` (and `themeColorDark` in dark mode) under `[params.app]`.
 
-{{< version 0.4.3 changed >}} The theme no longer references `safari-pinned-tab.svg`, `mstile-150x150.png` and `browserconfig.xml`, so they are not needed.
+{{< version 0.4.3 changed >}} `safari-pinned-tab.svg`, `mstile-150x150.png`, and `browserconfig.xml` are no longer referenced or needed.
 
 ## Social Links {#social-links}
 
 {{< version 0.2.0 >}}
 
-Configure home page profile links under `[params.social]`. For Bluesky, enter your handle.
-For Mastodon, use the full profile URL so the link points to the right instance.
+Set home page social links under `[params.social]`. Enter your handle for Bluesky.
+Enter the full profile URL for Mastodon so it points to your instance.
 
 ```toml
 [params.social]
@@ -36,8 +36,8 @@ For Mastodon, use the full profile URL so the link points to the right instance.
   Mastodon = "https://mastodon.social/@example"
 ```
 
-The Bluesky link points to `https://bsky.app/profile/example.bsky.social`.
-To customize the tooltip, for example, replace the `Mastodon` line above with this table:
+The Bluesky entry links to `https://bsky.app/profile/example.bsky.social`.
+To customize fields such as the tooltip, replace the `Mastodon` line with a table:
 
 ```toml
 [params.social.Mastodon]
@@ -46,14 +46,14 @@ To customize the tooltip, for example, replace the `Mastodon` line above with th
   title = "Mastodon"
 ```
 
-{{< version 0.4.5 >}} To choose the links and their order, list their names in `params.home.profile.social`.
-A link that is not listed, or has no account in `[params.social]`, is not shown.
+{{< version 0.4.5 >}} List link names in `params.home.profile.social` to control which links appear and in what order.
+Unlisted links or entries without an account in `[params.social]` are hidden.
 
 ```toml
 [params.home.profile]
   social = ["Mastodon", "Bluesky"]
 ```
 
-With `social = true`, all the links are shown, sorted by the `weight` of each table, lowest first.
+Set `social = true` to show all configured links, sorted by each entry's `weight` ascending.
 
-See `assets/data/social.yml` in the theme for the defaults. Configure [post sharing buttons](/docs/troubleshooting/#sharing-and-files) separately.
+See `assets/data/social.yml` in the theme for defaults. Configure [post sharing buttons](/docs/troubleshooting/#sharing-and-files) separately.

@@ -5,15 +5,15 @@ description: "包含全部主题参数和 Hugo 全局设置的完整 hugo.toml �
 lightbox: true
 ---
 
-下面的 `hugo.toml` 示例包含 [Hugo 全局配置](https://gohugo.io/configuration/)、[菜单配置](/docs/getting-started/first-site/#basic-configuration)和主题参数。请按需选用，示例中的 Git、输出格式和固定链接等设置会改变网站行为。
+这份 `hugo.toml` 汇总了 [Hugo 全局配置](https://gohugo.io/configuration/)、[菜单配置](/docs/getting-started/first-site/#basic-configuration)和全部主题参数。请按需复制——示例修改了 Git 信息、输出格式和固定链接等行为。
 
-请打开下面的代码块查看完整的示例配置 :(far fa-hand-point-down):：
+展开下方代码块查看完整配置 :(far fa-hand-point-down):：
 
 ```toml
 baseURL = "http://example.org/"
 
-# 更改使用 Hugo 构建网站时使用的默认主题
-# 作为 Hugo 模块时为主题的模块路径，主题位于 "themes/LoveIt" 目录时为 "LoveIt"
+# 默认主题
+# Hugo 模块填模块路径，位于 "themes/LoveIt" 时填 "LoveIt"
 theme = "github.com/dillonzq/LoveIt"
 
 # 网站标题
@@ -24,37 +24,37 @@ defaultContentLanguage = "zh-cn"
 locale = "zh-CN"
 # 语言名称 ["English", "简体中文", "Français", "Polski", ...]
 label = "简体中文"
-# 是否包括中日韩文字
+# 启用中日韩字数统计与摘要截取
 hasCJKLanguage = true
 
-# 版权描述，仅仅用于 SEO
+# 版权说明（仅用于 SEO 结构化数据）
 copyright = ""
 
-# 是否使用 robots.txt
+# 生成 robots.txt
 enableRobotsTXT = true
-# 是否使用 git 信息
+# 读取 Git 提交日期
 enableGitInfo = true
-# 是否使用 emoji 代码
+# 启用 emoji 代码
 enableEmoji = true
 
-# 分页配置
+# 分页
 [pagination]
   disableAliases = false
   pagerSize = 10
   path = "page"
 
-# 菜单配置
+# 菜单
 [menu]
   [[menu.main]]
     weight = 1
     identifier = "posts"
-    # 你可以在名称（允许 HTML 格式）之前添加其他信息，例如图标
+    # 名称前的附加内容（支持 HTML），如图标
     pre = ""
-    # 你可以在名称（允许 HTML 格式）之后添加其他信息，例如图标
+    # 名称后的附加内容（支持 HTML），如图标
     post = ""
     name = "文章"
     url = "/posts/"
-    # 当你将鼠标悬停在此菜单链接上时，将显示的标题
+    # 悬停提示文字
     title = ""
   [[menu.main]]
     weight = 2
@@ -74,38 +74,38 @@ enableEmoji = true
     title = ""
 
 [params]
-  # 网站默认主题样式 ["auto", "light", "dark"]
+  # 默认配色 ["auto", "light", "dark"]
   defaultTheme = "auto"
-  # 公共 git 仓库路径，仅在 enableGitInfo 设为 true 时有效
+  # 公开 Git 仓库地址（enableGitInfo 为 true 时生效）
   gitRepo = ""
-  # {{< version 0.1.1 >}} 哪种哈希函数用来 SRI，为空时表示不使用 SRI
+  # {{< version 0.1.1 >}} SRI 哈希算法；"" 表示不启用
   # ["sha256", "sha384", "sha512", "md5"]
   fingerprint = ""
   # {{< version 0.2.0 >}} 日期格式
   dateFormat = "2006-01-02"
-  # 网站标题，用于 Open Graph 和 Twitter Cards，仅在网站没有标题时使用
+  # Open Graph 和 Twitter Cards 的回退网站标题
   title = ""
   # 网站描述，用于 RSS、SEO、Open Graph 和 Twitter Cards
   description = "这是我的全新 Hugo 网站"
-  # 页面没有图片时用于 Open Graph 和 Twitter Cards 的默认图片（位于 "static/" 或 "assets/" 下的路径，或者 URL）
+  # Open Graph 和 Twitter Cards 默认图片（"static/" 或 "assets/" 路径，或 URL）
   images = []
 
-  # 作者配置
+  # 作者
   [params.author]
     name = "xxxx"
     email = ""
     link = ""
-    # {{< version 0.4.2 >}} 文章元信息中代替用户图标显示的作者头像（位于 "static/" 或 "assets/" 下的路径，或者 URL）
+    # {{< version 0.4.2 >}} 文章元信息中的作者头像（"static/" 或 "assets/" 路径，或 URL）
     avatar = ""
-    # {{< version 0.4.3 >}} 结构化数据（JSON-LD）中作者的职位
+    # {{< version 0.4.3 >}} JSON-LD 中的作者职位
     jobTitle = ""
-    # {{< version 0.4.3 >}} 结构化数据（JSON-LD）中作者的个人主页 URL，例如 GitHub，LinkedIn 或 Mastodon
+    # {{< version 0.4.3 >}} JSON-LD 中的作者主页 URL（如 GitHub、LinkedIn、Mastodon）
     sameAs = []
-    # {{< version 0.4.5 >}} 结构化数据（JSON-LD）中作者的其他名字，例如昵称
+    # {{< version 0.4.5 >}} JSON-LD 中的作者别名（如昵称）
     alternateName = ""
 
-  # {{< version 0.4.3 >}} 其他作者，在前置参数中用其键名引用，例如 "author: alice" 或 "authors: [alice, bob]"
-  # 选项与 params.author 相同（email 除外）
+  # {{< version 0.4.3 >}} 其他作者，在前置参数中按键名引用（"author: alice" 或 "authors: [alice, bob]"）
+  # 支持除 email 外的全部 params.author 字段
   [params.authors.alice]
     name = "Alice"
     link = ""
@@ -113,92 +113,92 @@ enableEmoji = true
     jobTitle = ""
     sameAs = []
 
-  # 页面头部导航栏配置
+  # 顶部导航栏
   [params.header]
-    # 桌面端导航栏模式 ["fixed", "normal", "auto"]
+    # 桌面端模式 ["fixed", "normal", "auto"]
     desktopMode = "fixed"
-    # 移动端导航栏模式 ["fixed", "normal", "auto"]
+    # 移动端模式 ["fixed", "normal", "auto"]
     mobileMode = "auto"
-    # {{< version 0.2.0 >}} 页面头部导航栏标题配置
+    # {{< version 0.2.0 >}} 导航栏标题
     [params.header.title]
-      # LOGO 的 URL
+      # Logo 地址
       logo = ""
-      # {{< version 0.4.5 changed >}} 标题名称，未设置时使用网站标题；设为空字符串则不显示
+      # {{< version 0.4.5 changed >}} 标题文字；未设时用网站标题，"" 不显示
       # name = "我的全新 Hugo 网站"
-      # 你可以在名称（允许 HTML 格式）之前添加其他信息，例如图标
+      # 名称前的附加内容（支持 HTML），如图标
       pre = ""
-      # 你可以在名称（允许 HTML 格式）之后添加其他信息，例如图标
+      # 名称后的附加内容（支持 HTML），如图标
       post = ""
-      # {{< version 0.2.5 >}} 是否为标题显示打字机动画
+      # {{< version 0.2.5 >}} 启用标题打字机动画
       typeit = false
 
-  # 页面底部信息配置
+  # 页脚
   [params.footer]
     enable = true
-    # {{< version 0.2.0 >}} 自定义内容（支持 HTML 格式）
+    # {{< version 0.2.0 >}} 自定义内容（支持 HTML）
     custom = ''
-    # {{< version 0.2.0 >}} 是否显示 Hugo 和主题信息
+    # {{< version 0.2.0 >}} 显示 Hugo 与主题信息
     hugo = true
-    # {{< version 0.2.0 >}} 是否显示版权信息
+    # {{< version 0.2.0 >}} 显示版权符号和年份
     copyright = true
-    # {{< version 0.2.0 >}} 是否显示作者
+    # {{< version 0.2.0 >}} 显示作者
     author = true
-    # 网站创立年份
+    # 建站年份
     since = 2022
-    # ICP 备案信息，仅在中国使用（支持 HTML 格式）
+    # ICP 备案信息（支持 HTML）
     icp = ""
-    # 许可协议信息（支持 HTML 格式）
+    # 许可协议（支持 HTML）
     license = ""
 
-  # {{< version 0.2.0 >}} Section 页面配置
+  # {{< version 0.2.0 >}} 栏目页
   [params.section]
-    # {{< version 1.0.0 >}} section 页面列出页面的样式（"archive"、"summary"、"simple"、"cards" 或 "none"）
+    # {{< version 1.0.0 >}} 默认列表样式（"archive"、"summary"、"simple"、"cards" 或 "none"）
     listStyle = "archive"
-    # section 页面每页列出的页面数量
+    # 每页篇数
     paginate = 20
-    # 日期格式（月和日）
+    # 日期格式（月日）
     dateFormat = "01-02"
-    # RSS 条目数量
+    # RSS 条目数
     rss = 10
 
-  # {{< version 0.2.0 >}} List（目录或标签）页面配置
+  # {{< version 0.2.0 >}} 列表页（分类与标签）
   [params.list]
-    # list 页面每页列出的页面数量
+    # 每页篇数
     paginate = 20
-    # 日期格式（月和日）
+    # 日期格式（月日）
     dateFormat = "01-02"
-    # RSS 条目数量
+    # RSS 条目数
     rss = 10
 
-  # {{< version 0.2.0 >}} 应用图标配置
+  # {{< version 0.2.0 >}} 应用图标
   [params.app]
-    # 当添加到 iOS 主屏幕或者 Android 启动器时的标题，覆盖默认标题，为空时使用网站标题
+    # 添加到 iOS/Android 主屏幕时的标题；留空用网站标题
     title = ""
-    # 是否隐藏网站图标资源链接
+    # 隐藏网站图标链接
     noFavicon = false
-    # 更现代的 SVG 网站图标，可替代旧的 .png 和 .ico 文件
+    # 替代 .png 和 .ico 的 SVG 网站图标
     svgFavicon = ""
-    # 浅色主题下的浏览器主题色
+    # 浅色主题浏览器主题色
     themeColor = "#ffffff"
-    # {{< version 0.4.3 >}} 深色主题下的浏览器主题色
+    # {{< version 0.4.3 >}} 深色主题浏览器主题色
     themeColorDark = "#1b1c20"
 
-  # {{< version 0.2.0 >}} 搜索配置
+  # {{< version 0.2.0 >}} 搜索
   [params.search]
     enable = false
-    # {{< version 0.4.3 changed >}} 搜索引擎的类型 ["fuse", "algolia", "pagefind", "hugo"]
+    # {{< version 0.4.3 changed >}} 搜索引擎 ["fuse", "algolia", "pagefind", "hugo"]
     type = "fuse"
-    # 页面内容最长索引长度
+    # 每段最大索引长度
     contentLength = 4000
-    # 搜索框的占位提示语
+    # 搜索框占位提示
     placeholder = ""
-    # {{< version 0.2.1 >}} 最大结果数目
+    # {{< version 0.2.1 >}} 最大结果数
     maxResultLength = 10
-    # {{< version 0.2.3 >}} 结果内容片段长度
+    # {{< version 0.2.3 >}} 摘要长度
     snippetLength = 30
-    # {{< version 0.2.1 >}} 搜索结果中高亮部分的 HTML 标签
+    # {{< version 0.2.1 >}} 高亮匹配词的 HTML 标签
     highlightTag = "em"
-    # {{< version 0.2.4 >}} 是否在搜索索引中使用基于 baseURL 的绝对路径
+    # {{< version 0.2.4 >}} 索引中使用基于 baseURL 的绝对路径
     absoluteURL = false
     [params.search.algolia]
       index = ""
@@ -212,47 +212,47 @@ enableEmoji = true
       location = 0
       threshold = 0.3
       distance = 100
-      ignoreLocation = true # {{< version 0.4.3 changed >}} 在内容的任意位置匹配
+      ignoreLocation = true # {{< version 0.4.3 changed >}} 在正文任意位置匹配
     # {{< version 0.4.0 >}} {{< link "https://pagefind.app/" "Pagefind" >}} 配置
     [params.search.pagefind]
-      # Pagefind 索引所在目录，相对于 baseURL
+      # Pagefind 索引目录，相对 baseURL
       basePath = "/_pagefind/"
 
-  # 首页配置
+  # 首页
   [params.home]
     # {{< version 1.0.0 >}} {{< link "/docs/content/home-and-landing/#home-template" "首页模板" >}}：
-    # "profile"、"landing" 或你自己的模板名
+    # "profile"、"landing" 或自定义模板名
     template = "profile"
-    # {{< version 0.2.0 >}} RSS 条目数量
+    # {{< version 0.2.0 >}} RSS 条目数
     rss = 10
     # 首页个人信息
     [params.home.profile]
       enable = true
-      # Gravatar 邮箱，用于优先在首页显示的头像
+      # Gravatar 邮箱（优先于 avatarURL）
       gravatarEmail = ""
-      # 首页显示头像的 URL
+      # 首页头像路径或 URL
       avatarURL = ""
-      # {{< version 0.2.7 changed >}} 首页显示的网站标题（支持 HTML 格式）
+      # {{< version 0.2.7 changed >}} 首页标题（支持 HTML）
       title = ""
-      # 首页显示的网站副标题（允许 HTML 格式）
+      # 首页副标题（支持 HTML）
       subtitle = "这是我的全新 Hugo 网站"
-      # 是否为副标题显示打字机动画
+      # 副标题打字机动画
       typeit = true
-      # {{< version 0.4.0 >}} 副标题下方显示的额外文本，例如引用或简短介绍（支持 HTML 格式）
+      # {{< version 0.4.0 >}} 副标题下方额外文本（支持 HTML）
       extra = ""
-      # {{< version 0.4.0 >}} 是否以斜体显示额外文本
+      # {{< version 0.4.0 >}} 额外文本使用斜体
       extraItalic = true
-      # {{< version 0.4.5 changed >}} 是否显示社交账号，
-      # 也可以是要按顺序显示的账号列表，例如 ["GitHub", "Email", "RSS"]
+      # {{< version 0.4.5 changed >}} 是否显示社交链接（true 显示全部），
+      # 或指定顺序的列表，如 ["GitHub", "Email", "RSS"]
       social = true
-      # {{< version 0.2.0 >}} 免责声明（支持 HTML 格式）
+      # {{< version 0.2.0 >}} 免责声明（支持 HTML）
       disclaimer = ""
     # 首页文章列表
     [params.home.posts]
       enable = true
-      # {{< version 1.0.0 >}} 首页和首页 RSS 列出的栏目
+      # {{< version 1.0.0 >}} 首页与首页 RSS 列出的栏目
       sections = ["posts"]
-      # 首页每页显示文章数量
+      # 每页篇数
       paginate = 6
 
   # 作者的社交信息设置
@@ -343,83 +343,83 @@ enableEmoji = true
     Phone = ""
     RSS = "" # {{< version 0.2.0 >}}
 
-  # {{< version 0.4.3 >}} 图片配置
+  # {{< version 0.4.3 >}} 响应式图片
   [params.image]
-    # 内容图片（Markdown 图片、image shortcode、特色图片）srcset 中 WebP 副本的宽度（像素），从小到大；
-    # 不小于图片宽度的值会合并为一个原始宽度的副本，最大的宽度是副本宽度的上限；
-    # src 使用不超过 1024 像素的最宽副本（没有时使用最窄的副本）；[] 关闭副本
+    # 内容图片（Markdown、image shortcode、特色图片）srcset 的 WebP 宽度（像素，升序）；
+    # 不小于原图宽度的值合并为原图宽度副本，上限为最大宽度；
+    # src 取不超过 1024 px 的最宽副本（否则取最窄副本）；[] 关闭副本
     widths = [480, 768, 1024, 1440, 1920]
-    # 这些图片的 sizes 属性，告诉浏览器图片显示的宽度（"" 使用主题内容栏的宽度）
+    # 图片 sizes 属性；"" 表示使用主题正文栏宽度
     sizes = ""
 
-  # {{< version 0.2.0 changed >}} 页面全局配置
+  # {{< version 0.2.0 changed >}} 页面默认配置
   [params.page]
-    # {{< version 0.2.0 >}} 是否在首页隐藏一篇文章
+    # {{< version 0.2.0 >}} 在首页隐藏文章
     hiddenFromHomePage = false
-    # {{< version 0.2.0 >}} 是否在搜索结果中隐藏一个页面
+    # {{< version 0.2.0 >}} 在搜索结果中隐藏页面
     hiddenFromSearch = false
-    # {{< version 0.4.3 >}} 是否要求搜索引擎不收录一个页面，参见 {{< link "/docs/configuration/seo/#robots" "搜索引擎和 robots.txt" >}}
+    # {{< version 0.4.3 >}} 禁止搜索引擎收录，见 {{< link "/docs/configuration/seo/#robots" "搜索引擎和 robots.txt" >}}
     hiddenFromSearchEngines = false
-    # {{< version 0.4.5 >}} 是否在灯箱中打开内容中带链接的图片（例如有标题的图片）
+    # {{< version 0.4.5 >}} 用灯箱打开正文中的带链接图片
     lightbox = false
-    # {{< version 0.2.0 >}} 是否使用 ruby 扩展语法
+    # {{< version 0.2.0 >}} 启用 ruby 扩展语法
     ruby = true
-    # {{< version 0.2.0 >}} 是否使用 fraction 扩展语法
+    # {{< version 0.2.0 >}} 启用 fraction 扩展语法
     fraction = true
-    # {{< version 0.2.0 >}} 是否使用 fontawesome 扩展语法
+    # {{< version 0.2.0 >}} 启用 Font Awesome 扩展语法
     fontawesome = true
-    # {{< version 0.4.2 >}} 何时加载 Font Awesome 样式和字体 ["auto", true, false]
-    # "auto"：仅在含有无法内联为 SVG 的图标（例如 "fas fa-spinner fa-spin"）的页面加载；
-    # true：总是加载，例如你自己的布局或脚本添加了 Font Awesome 类；false：从不加载
+    # {{< version 0.4.2 >}} Font Awesome 样式与字体加载策略 ["auto", true, false]
+    # "auto"：仅在含无法内联为 SVG 的图标（如 "fas fa-spinner fa-spin"）时加载；
+    # true：始终加载，适用于自己的布局或脚本添加了 Font Awesome 类的情况；false：从不加载
     fontawesomeCSS = "auto"
-    # 是否在文章页面显示原始 Markdown 文档链接
+    # 在页脚显示 Markdown 版本链接
     linkToMarkdown = true
-    # {{< version 1.0.0 >}} 编辑文章或文档源文件的链接，例如 "https://github.com/me/site/edit/main/{path}"，
-    # 其中 {path} 是文件在网站中的路径，例如 "content/posts/hello.md"；"" 表示不显示
+    # {{< version 1.0.0 >}} 源文件编辑链接模板，如 "https://github.com/me/site/edit/main/{path}"；
+    # {path} 为站内相对路径（如 "content/posts/hello.md"），"" 不显示
     editURL = ""
-    # {{< version 0.4.3 >}} 是否在文章中显示“原文发布于”及指向前置参数 canonicalURL 的链接
+    # {{< version 0.4.3 >}} 为前置参数 canonicalURL 显示“原文发布于”链接
     linkToCanonical = true
-    # {{< version 0.2.4 >}} 是否在 RSS 中显示全文内容
+    # {{< version 0.2.4 >}} 在 RSS 中输出全文
     rssFullText = false
-    # {{< version 0.4.5 changed >}} 文章页面的分享按钮，按顺序显示；[] 表示不显示。可用的名称：
+    # {{< version 0.4.5 changed >}} 按顺序显示的分享按钮；[] 不显示。可选名称：
     # X, Threads, Facebook, Linkedin, Whatsapp, Viber, Pinterest, Tumblr, HackerNews, Reddit,
     # VK, Buffer, Xing, Line, Instapaper, Flipboard, Weibo, Blogger, Odnoklassniki, Evernote,
     # Trello, Diaspora, Mix, Telegram, Bluesky, Email, Douban, Qzone, Pinboard, WordPress
     share = ["X", "Threads", "Facebook", "HackerNews", "Line", "Weibo", "Diaspora", "Telegram"]
-    # {{< version 0.2.0 >}} 目录配置
+    # {{< version 0.2.0 >}} 目录
     [params.page.toc]
-      # 是否使用文章和文档的目录，其他页面需要在前置参数中设置 `toc: true`
+      # 为文章和文档启用目录（其他页面需在前置参数设 `toc: true`）
       enable = true
-      # {{< version 0.2.9 >}} 是否保持使用正文前面的静态目录
+      # {{< version 0.2.9 >}} 在正文前保留静态目录
       keepStatic = false
-      # 是否使侧边目录自动折叠展开
+      # 侧边目录自动折叠
       auto = true
-    # {{< version 0.2.0 >}} 代码配置
+    # {{< version 0.2.0 >}} 代码块
     [params.page.code]
-      # 是否显示代码块的复制按钮
+      # 显示复制按钮
       copy = true
-      # {{< version 1.0.0 >}} 是否在代码块的标题栏中显示语言图标
+      # {{< version 1.0.0 >}} 标题栏显示语言图标
       icon = true
-      # 代码行数超过此值时，默认折叠整个代码块
+      # 超过此行数时默认折叠
       maxShownLines = 50
-      # {{< version 0.4.2 >}} 是否默认显示代码块的行号
-      # 读者可以通过代码块标题栏中的按钮切换
+      # {{< version 0.4.2 >}} 默认显示行号
+      # 可在代码块标题栏切换
       lineNos = false
-      # {{< version 0.4.2 >}} 是否默认对代码块的长行自动换行
-      # 读者可以通过代码块标题栏中的按钮切换
+      # {{< version 0.4.2 >}} 默认自动换行
+      # 可在代码块标题栏切换
       wrap = false
     [params.page.code.render]
-      # 是否渲染代码块中的 goat 图表
+      # 渲染 goat 代码块为图表
       goat = true
-      # 是否渲染代码块中的 mermaid 图表
+      # 渲染 mermaid 代码块为图表
       mermaid = true
-      # {{< version 1.0.0 >}} 是否将 echarts 代码块渲染为图表
+      # {{< version 1.0.0 >}} 渲染 echarts 代码块为图表
       echarts = true
-    # {{< version 0.4.2 >}} Mermaid 图表配置
+    # {{< version 0.4.2 >}} Mermaid 图表
     [params.page.mermaid]
-      # mermaid 代码块和 shortcode 的渲染器 ["pele", "mermaid"]
-      # "pele"：轻量的 {{< link "https://pele.run" Pele >}} 渲染器，切换主题时只更新颜色而不重新渲染，
-      # 但它的布局与 Mermaid 不同，并且不支持 HTML 标签和点击回调
+      # mermaid 代码块与 shortcode 渲染器 ["pele", "mermaid"]
+      # "pele"：轻量 {{< link "https://pele.run" Pele >}} 渲染器，配色随主题实时更新，
+      # 但布局与 Mermaid 不同，不支持 HTML 标签和点击回调
       # "mermaid"：{{< link "https://mermaid.js.org" Mermaid >}} 库
       renderer = "pele"
     # {{< version 0.2.0 changed >}} {{< link "https://katex.org/" KaTeX >}} 数学公式
@@ -586,18 +586,18 @@ enableEmoji = true
         name = ""
         logoUrl = ""
 
-  # {{< version 0.2.5 >}} 打字动画配置
+  # {{< version 0.2.5 >}} 打字机动画
   [params.typeit]
-    # 每一步的打字速度（单位是毫秒）
+    # 每步打字间隔（毫秒）
     speed = 100
-    # 光标的闪烁速度（单位是毫秒）
+    # 光标闪烁间隔（毫秒）
     cursorSpeed = 1000
-    # 光标的字符（支持 HTML 格式）
+    # 光标字符（支持 HTML）
     cursorChar = "|"
-    # 打字结束之后光标的持续时间（单位是毫秒，"-1" 代表无限大）
+    # 结束后光标保留时间（毫秒，-1 表示永久）
     duration = -1
 
-  # 网站验证代码，用于 Google/Bing/Yandex/Pinterest/Baidu
+  # 网站验证代码（Google/Bing/Yandex/Pinterest/Baidu）
   [params.verification]
     google = ""
     bing = ""
@@ -605,39 +605,39 @@ enableEmoji = true
     pinterest = ""
     baidu = ""
 
-  # {{< version 0.4.0 >}} 安全配置
+  # {{< version 0.4.0 >}} 安全
   [params.security]
-    # 当无法设置 HTTP 响应头时使用的 Content-Security-Policy meta 标签
+    # 无法设置 HTTP 响应头时的 Content-Security-Policy meta 标签
     # https://content-security-policy.com/examples/meta/
-    # {{< version 0.4.4 changed >}} 一条策略字符串，或者页面可以扩展的指令表，参见 {{< link "/docs/configuration/cdn-and-csp/#csp" "Content-Security-Policy" >}}
+    # {{< version 0.4.4 changed >}} 策略字符串或可扩展指令表，见 {{< link "/docs/configuration/cdn-and-csp/#csp" "Content-Security-Policy" >}}
     contentSecurityPolicy = ""
-    # {{< version 0.4.2 >}} <meta name="referrer"> 标签的引荐来源策略
-    # 设置为 "no-referrer" 则完全不发送 Referer 请求头
+    # {{< version 0.4.2 >}} <meta name="referrer"> 策略
+    # 设为 "no-referrer" 可不发送 Referer 请求头
     referrerPolicy = "strict-origin-when-cross-origin"
-    # {{< version 0.4.2 >}} Mermaid 安全级别 ["strict", "loose"]，在 params.page.mermaid.renderer 为 "mermaid" 时使用
-    # "loose" 允许图表中的点击事件和 HTML 标签
+    # {{< version 0.4.2 >}} Mermaid 安全级别 ["strict", "loose"]（renderer = "mermaid" 时生效）
+    # "loose" 允许点击事件与 HTML 标签
     mermaidSecurityLevel = "strict"
 
-  # {{< version 0.2.10 >}} 网站 SEO 配置
+  # {{< version 0.2.10 >}} 网站 SEO
   [params.seo]
     # 图片 URL
     image = ""
     # 缩略图 URL
     thumbnailUrl = ""
 
-  # {{< version 0.2.0 >}} 网站分析配置
+  # {{< version 0.2.0 >}} 网站统计
   [params.analytics]
-    # 是否在文章页脚显示 GoatCounter 浏览量（仅在设置了 goatCounter.code 时有效），默认不设置
+    # 在文章页脚显示 GoatCounter 浏览量（需配置 goatCounter.code）
     enable = false
     # Google Analytics
     [params.analytics.google]
       id = ""
-      # {{< version 0.3.1 >}} 是否遵循浏览器的“Do Not Track”设置
+      # {{< version 0.3.1 >}} 遵循浏览器的“Do Not Track”
       respectDoNotTrack = false
     # Fathom Analytics
     [params.analytics.fathom]
       id = ""
-      # 自行托管追踪器时的主机路径
+      # 自托管追踪器地址
       server = ""
     # Plausible Analytics
     [params.analytics.plausible]
@@ -647,39 +647,39 @@ enableEmoji = true
       id = ""
     # {{< version 0.3.1 >}} GoatCounter Analytics
     [params.analytics.goatCounter]
-      # 你的站点代码，即 https://<code>.goatcounter.com 中的 code
+      # 站点代码（https://<code>.goatcounter.com 中的 code）
       code = ""
 
-  # {{< version 0.2.7 >}} Cookie 许可配置
+  # {{< version 0.2.7 >}} Cookie 许可
   [params.cookieconsent]
     enable = false
-    # {{< version 0.4.5 >}} "notice" 或 "opt-in"，参见 {{< link "/docs/configuration/analytics-and-consent/#cookie-consent" "Cookie 许可" >}}
+    # {{< version 0.4.5 >}} "notice" 或 "opt-in"，见 {{< link "/docs/configuration/analytics-and-consent/#cookie-consent" "Cookie 许可" >}}
     mode = "notice"
-    # {{< version 0.4.5 >}} 多少天后弹窗再次出现，0 表示永不
+    # {{< version 0.4.5 >}} 再次弹窗的间隔天数（0 表示不再提示）
     expires = 365
-    # 弹窗的文本，默认文本已翻译
+    # 弹窗文案（留空用默认翻译）
     [params.cookieconsent.content]
-      # 对于 "opt-in"，请像默认文本一样写成问题并列出服务名称
+      # "opt-in" 模式须写成包含服务名的问句
       message = ""
-      # {{< version 0.4.5 changed >}} 文本后的链接文字及其 URL（例如隐私页面），未设置 URL 时不显示
+      # {{< version 0.4.5 changed >}} 文案后的链接文字与地址（未设 href 时不显示）
       link = ""
       href = ""
-      # "notice" 的按钮
+      # "notice" 模式按钮文案
       dismiss = ""
-      # {{< version 0.4.5 >}} "opt-in" 的按钮
+      # {{< version 0.4.5 >}} "opt-in" 模式按钮文案
       allow = ""
       deny = ""
 
-  # {{< version 0.4.3 changed >}} 第三方库文件的 CDN 设置
+  # {{< version 0.4.3 changed >}} 第三方库 CDN
   [params.cdn]
-    # CDN 数据文件名称，默认是 ""（使用主题自带的库文件）
+    # CDN 数据文件名；"" 表示使用主题自带本地文件
     # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
-    # 位于主题的 "assets/data/cdn/" 目录
-    # 可以在你的项目下相同路径存放你自己的数据文件：
+    # 内置文件位于主题 "assets/data/cdn/"
+    # 自定义文件放至项目下的
     # "assets/data/cdn/"
     data = ""
 
-# Hugo 解析文档的配置
+# Hugo 解析配置
 [markup]
   # {{< link "https://gohugo.io/content-management/syntax-highlighting" "语法高亮设置" >}}
   [markup.highlight]
@@ -687,10 +687,10 @@ enableEmoji = true
     guessSyntax = true
     lineNos = true
     lineNumbersInTable = true
-    # false 是必要的设置
+    # 必须为 false
     # ({{< link "https://github.com/dillonzq/LoveIt/issues/158" >}})
     noClasses = false
-  # Goldmark 是 Hugo 0.60 以来的默认 Markdown 解析库
+  # Goldmark 自 Hugo 0.60 起为默认 Markdown 解析器
   [markup.goldmark]
     [markup.goldmark.extensions]
       definitionList = true
@@ -701,14 +701,14 @@ enableEmoji = true
       taskList = true
       typographer = true
     [markup.goldmark.renderer]
-      # 是否在文档中直接使用 HTML 标签
+      # 允许在 Markdown 中写原生 HTML
       unsafe = true
-  # 目录设置
+  # 目录
   [markup.tableOfContents]
     startLevel = 2
     endLevel = 6
 
-# 网站地图配置
+# 网站地图
 [sitemap]
   changefreq = "weekly"
   filename = "sitemap.xml"
@@ -721,7 +721,7 @@ enableEmoji = true
 
 # {{< link "https://gohugo.io/configuration/privacy/" "隐私信息配置" >}}
 [privacy]
-  # {{< version 0.3.1 changed >}} Google Analytics 相关隐私设置（也能在 params.analytics.google 配置）
+  # {{< version 0.3.1 changed >}} Google Analytics 隐私设置（也可在 params.analytics.google 配置）
   [privacy.googleAnalytics]
     # ...
   [privacy.twitter]
@@ -729,25 +729,25 @@ enableEmoji = true
   [privacy.youtube]
     # ...
 
-# {{< version 0.4.2 >}} llms.txt 的输出格式，参见 {{< link "/docs/configuration/markdown-and-llms/" "Markdown 输出和 llms.txt" >}}
+# {{< version 0.4.2 >}} llms.txt 输出格式，见 {{< link "/docs/configuration/markdown-and-llms/" "Markdown 输出和 llms.txt" >}}
 [outputFormats.llms]
   baseName = "llms"
   mediaType = "text/plain"
   isPlainText = true
   notAlternative = true
 
-# {{< version 0.4.5 >}} llms-full.txt 的输出格式，参见 {{< link "/docs/configuration/markdown-and-llms/" "Markdown 输出和 llms.txt" >}}
+# {{< version 0.4.5 >}} llms-full.txt 输出格式，见 {{< link "/docs/configuration/markdown-and-llms/" "Markdown 输出和 llms.txt" >}}
 [outputFormats.llmsfull]
   baseName = "llms-full"
   mediaType = "text/plain"
   isPlainText = true
   notAlternative = true
 
-# 用于 Hugo 输出文档的设置
+# 输出格式
 [outputs]
   # {{< version 0.4.2 changed >}}
   home = ["HTML", "RSS", "JSON", "llms"]
-  # "markdown" 是 Hugo 内置的输出格式，用于生成页面的 .md 版本
+  # Hugo 内置的 "markdown" 格式用于生成 .md 页面
   page = ["HTML", "markdown"]
   section = ["HTML", "RSS"]
   taxonomy = ["HTML", "RSS"]

@@ -6,21 +6,21 @@ description: "为块内的标题自动编号，用来展示一组有序步骤。
 
 {{< version 1.0.0 >}}
 
-`steps` shortcode 为其中的标题编号，用来展示一组步骤。每个三级标题是一个步骤，其它级别的标题不编号。
+`steps` shortcode 为块内标题自动编号以展示步骤流程。默认将三级标题作为步骤，其他级别标题不编号。
 
-`steps` shortcode 有以下命名参数：
+`steps` shortcode 支持以下命名参数：
 
 * **level** *[可选]*（**第一个**位置参数）
 
-    作为步骤的标题级别，从 `2` 到 `6`，默认为 `3`。
+    作为步骤的标题级别，范围 `2` 到 `6`，默认为 `3`。
 
 * **start** *[可选]*
 
-    第一个步骤的编号，从 `0` 到 `99`。设为 `a` 到 `z` 的字母时使用字母编号。默认为 `1`。
+    起始编号，支持 `0` 到 `99` 的数字或 `a` 到 `z` 的字母，默认为 `1`。
 
 * **style** *[可选]*
 
-    编号的外观，实心圆圈 `solid` 或空心圆圈 `outline`。默认为 `solid`，嵌套在其它步骤中时为 `outline`。
+    编号外观：实心圆圈 `solid` 或空心圆圈 `outline`。默认为 `solid`，嵌套在另一个 `steps` 中时默认为 `outline`。
 
 一个 `steps` 示例：
 
@@ -122,12 +122,12 @@ hugo new site my-site
 
 {{% /steps %}}
 
-使用步骤时请注意：
+注意事项：
 
-* 建议最多嵌套两层，更深的步骤在手机上会很窄。
-* 请使用 `{{%/* steps */%}}`，而不是 `{{</* steps */>}}`，否则其中的 Markdown 不会被渲染。在另一个 `steps`，或者 `tab` 和 `admonition` 中则相反，请使用 `{{</* steps */>}}`。
-* 请设置 `markup.goldmark.renderer.unsafe = true`，否则步骤没有编号，其中其它 shortcode 的内容也会丢失。
-* 请在步骤里的其它 shortcode 之后留一个空行，否则紧接着的 Markdown 不会被渲染。
-* `tab` 或 `admonition` 中的步骤与页面上的其它标题相同时，请为它们设置不同的 ID，例如 `### 安装 {#install-linux}`。
-* 编号不会出现在目录、RSS 和 Markdown 输出中，因此请用标题而不是编号来引用步骤。
-* 请将不属于任何步骤的文字放在 `steps` 之外。如果文章以步骤开头，请在它之前添加 `<!--more-->`。
+* 最多嵌套两层，更深的嵌套在手机上会过于狭窄。
+* 顶层请使用 `{{%/* steps */%}}`（用 `{{</* steps */>}}` 不会渲染内部 Markdown）。嵌套在 `steps`、`tab` 或 `admonition` 中时相反，需使用 `{{</* steps */>}}`。
+* 必须设置 `markup.goldmark.renderer.unsafe = true`，否则步骤无编号，且内部其他 shortcode 的输出会丢失。
+* 在步骤内的其他 shortcode 后留一个空行，否则紧接其后的 Markdown 不会被渲染。
+* `tab` 或 `admonition` 中的步骤与页面其他标题重名时，请分别指定唯一 ID，例如 `### 安装 {#install-linux}`。
+* 编号不出现在目录、RSS 和 Markdown 输出中，引用步骤时请使用标题而非编号。
+* 不属于步骤的文字应放在 `steps` 之外。若文章以步骤开头，需在其前添加 `<!--more-->`。

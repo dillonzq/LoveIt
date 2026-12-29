@@ -6,37 +6,35 @@ description: "插入支持附加属性和本地资源引用的链接，也可在
 
 {{< version 0.2.0 >}}
 
-`link` shortcode 是 [Markdown 链接语法](/basic-markdown-syntax/#links) 的替代。
-`link` shortcode 可以提供一些其它的功能并且可以在代码块中使用。
+`link` shortcode 可替代 [Markdown 链接语法](/basic-markdown-syntax/#links)，支持附加 HTML 属性，也可在代码块内使用。
 
 {{< admonition tip >}}
-{{< version 0.2.10 >}} 支持[本地资源引用](/docs/content/organization/)的完整用法。
+{{< version 0.2.10 >}} 完整支持[本地资源引用](/docs/content/organization/)。
 {{< /admonition >}}
 
-`link` shortcode 有以下命名参数：
+`link` shortcode 支持以下命名参数：
 
 * **href** *[必需]*（**第一个**位置参数）
 
-    链接的目标。
+    链接目标。
 
 * **content** *[可选]*（**第二个**位置参数）
 
-    链接的内容。使用位置参数时，默认值是 **href** 参数的值。
-    使用命名参数时**没有默认值**：如果省略 `content`，渲染出的是一个空的 `a` 标签，所以请务必显式设置 `content=`。
+    链接文本。使用位置参数时默认为 **href** 的值；使用命名参数时**没有默认值**，省略 `content` 会渲染为空 `a` 标签，务必显式传入 `content=`。
 
-    *支持 Markdown 或者 HTML 格式。*
+    *支持 Markdown 和 HTML。*
 
 * **title** *[可选]*（**第三个**位置参数）
 
-    HTML `a` 标签 的 `title` 属性，当悬停在链接上会显示的提示。
-
-* **rel** *[可选]*
-
-    HTML `a` 标签 的 `rel` 补充属性。
+    HTML `a` 标签的 `title` 属性，鼠标悬停时显示提示。
 
 * **class** *[可选]*
 
-    HTML `a` 标签 的 `class` 属性。
+    HTML `a` 标签的 `class` 属性。
+
+* **rel** *[可选]*
+
+    HTML `a` 标签的附加 `rel` 属性。
 
 一个 `link` 示例：
 

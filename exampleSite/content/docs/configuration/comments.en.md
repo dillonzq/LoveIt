@@ -4,17 +4,15 @@ title: "Comments"
 description: "Enable and choose a comment system under params.page.comment."
 ---
 
-Configure comments under `[params.page.comment]` in `hugo.toml`; comments load only in the `production` [environment](/docs/getting-started/deployment/#environments). See [Complete Configuration](/docs/configuration/reference/) for the full options of each comment system.
+Configure comments under `[params.page.comment]` in `hugo.toml`. Comments load only in `production` ([environments](/docs/getting-started/deployment/#environments)). See [Complete Configuration](/docs/configuration/reference/) for all options.
 
 ## One comment system per page {#one-system}
 
 {{< version 0.4.3 changed >}}
 
-A page shows one comment system: the one that `type` names, with the options in its own section.
-The other sections can stay in the configuration; they are not used.
-A page can choose another comment system with `comment.type` in its front matter,
-and `comment: false` (or `enable: false` under `comment`) hides the comments of a page.
-`comment: true` shows them on a page even where `enable = false` in the site configuration.
+Each page renders one comment system: the one named in `type`, using its own subtable.
+Unused comment tables can remain in `hugo.toml`.
+Override per page in front matter with `comment.type`, hide comments with `comment: false` (or `enable: false` under `comment`), or force them on with `comment: true` even when site `enable = false`.
 
 ```toml
 [params.page.comment]
@@ -25,52 +23,38 @@ and `comment: false` (or `enable: false` under `comment`) hides the comments of 
     # ...
 ```
 
-{{< version 0.4.4 changed >}} The comment system loads when the reader gets near the comments, so a visit that leaves earlier
-downloads none of it. It loads at once for a link to one comment, and when the reader comes back from signing in
-to Gitalk, giscus or utterances. A script of your own that uses the library of a comment system, such as `twikoo` or `Waline`,
-needs to load it itself.
+{{< version 0.4.4 changed >}} Comments lazy-load as readers scroll near them, so quick visits download nothing.
+They load immediately when following a comment link or returning from Gitalk, giscus, or utterances login.
+Custom scripts using a comment library (like `twikoo` or `Waline`) must load it themselves.
 
-{{< version 1.0.0 deleted >}} The `enable` that each comment system used to have [no longer works](/docs/upgrade/deprecated-options/): set `type` instead.
+{{< version 1.0.0 deleted >}} Per-provider `enable` keys [no longer work](/docs/upgrade/deprecated-options/). Use `type` instead.
 
 ## Notes about comment systems {#choose}
 
-For a new site, [giscus](https://giscus.app/) is recommended.
-It stores comments in GitHub Discussions and does not need any secret in your site.
-The notes below were checked on November 26, 2026.
+For new sites, [giscus](https://giscus.app/) is recommended. It uses GitHub Discussions and needs no client secret.
+Notes below were verified on November 26, 2026.
 
-**Gitalk**: the theme bundles Gitalk 1.8.0, which logs visitors in with a GitHub OAuth App.
-The `clientSecret` you configure is written into each page that renders Gitalk,
-so anyone can read it in the page source.
-When a visitor logs in, Gitalk 1.x also sends the login code and this secret to GitHub
-through a CORS proxy run by a third party (`cors-anywhere.azm.workers.dev`),
-and the theme has no option to change this proxy.
-The [Gitalk repository](https://github.com/gitalk/gitalk) now marks the 1.x line as end-of-life.
-If you keep Gitalk, use an OAuth App that is only used for these comments.
+**Gitalk**: LoveIt bundles Gitalk 1.8.0, which uses a GitHub OAuth App.
+Your `clientSecret` is embedded in the HTML of every page with Gitalk, where anyone can read it.
+During login, Gitalk 1.x sends the OAuth code and secret through a third-party CORS proxy (`cors-anywhere.azm.workers.dev`) that cannot be changed.
+The [Gitalk repository](https://github.com/gitalk/gitalk) marks 1.x end-of-life. If you keep it, dedicate an OAuth App solely to comments.
 
-**Commento**: {{< version 0.4.3 changed >}} the theme no longer includes Commento, and its `type = "commento"` shows no comments and prints a build warning.
-The theme loaded its script from commento.io, which no longer provides the service.
-[Comentario](https://comentario.app/), a maintained fork of Commento ([see below](#comentario)),
-and [Remark42](https://remark42.com/) ([see below](#remark42)) can import the comments of Commento.
+**Commento**: {{< version 0.4.3 changed >}} Removed; `type = "commento"` renders nothing and prints a build warning.
+commento.io no longer runs. [Comentario](https://comentario.app/) ([below](#comentario)) and [Remark42](https://remark42.com/) ([below](#remark42)) can import Commento data.
 
-**Valine**: {{< version 0.4.3 changed >}} the theme no longer includes Valine, and its `type = "valine"` shows no comments and prints a build warning.
-Valine stores its comments in a [LeanCloud](https://docs.leancloud.cn/) app,
-and LeanCloud [will shut down all public services](https://docs.leancloud.cn/en/sdk/announcements/sunset-announcement/)
-on January 12, 2027, after which it says it will permanently destroy or anonymize the user data it retains.
-Export your comments before that date and move to another comment system:
-[Twikoo](https://twikoo.js.org/) and [Waline](https://waline.js.org/en/migration/valine.html) can import the comments of Valine.
+**Valine**: {{< version 0.4.3 changed >}} Removed; `type = "valine"` renders nothing and prints a build warning.
+Valine depends on [LeanCloud](https://docs.leancloud.cn/), which [shuts down public services](https://docs.leancloud.cn/en/sdk/announcements/sunset-announcement/) on January 12, 2027, and will destroy or anonymize stored data.
+Export comments beforehand; [Twikoo](https://twikoo.js.org/) and [Waline](https://waline.js.org/en/migration/valine.html) can import them.
 
-**Facebook comments**: {{< version 0.4.3 changed >}} the theme no longer includes Facebook comments, and its `type = "facebook"` shows no comments and prints a build warning.
-Meta [discontinued the Comments plugin](https://developers.facebook.com/docs/plugins/comments/) on February 10, 2026:
-it shows nothing on other websites since then, and Meta provides no replacement.
-Use another comment system.
+**Facebook comments**: {{< version 0.4.3 changed >}} Removed; `type = "facebook"` renders nothing and prints a build warning.
+Meta [discontinued the plugin](https://developers.facebook.com/docs/plugins/comments/) on February 10, 2026, with no replacement. Choose another provider.
 
 ## Twikoo comments {#twikoo}
 
 {{< version 0.4.3 >}}
 
-[Twikoo](https://twikoo.js.org/) needs a Twikoo server, which you deploy yourself
-(see the [Twikoo documentation](https://twikoo.js.org/backend.html)).
-Set `envId` to the URL of the server, or to the ID of the environment for a server on Tencent CloudBase:
+[Twikoo](https://twikoo.js.org/) requires a self-hosted server (see [Twikoo docs](https://twikoo.js.org/backend.html)).
+Set `envId` to your server URL, or to the environment ID on Tencent CloudBase:
 
 ```toml
 [params.page.comment]
@@ -81,27 +65,23 @@ Set `envId` to the URL of the server, or to the ID of the environment for a serv
     pageview = true
 ```
 
-The theme bundles the Twikoo client, which it serves from `assets/lib/twikoo/`, or loads from the CDN that `params.cdn.data` configures.
-For an `envId` that is not an `http://` or `https://` URL, it loads the larger build with the Tencent CloudBase SDK.
-The client is shown in the language of the page when Twikoo has a translation for it
-(English, Simplified and Traditional Chinese, Japanese, Korean, Vietnamese or Indonesian), and in English otherwise.
-Set `lang` to choose another translation, such as `zh-HK` or `uz-UZ`.
-A client served from the site imports the translations other than English and Simplified Chinese
-from `lib/twikoo/locales/`, which the theme deploys with it.
+LoveIt serves the bundled client from `assets/lib/twikoo/`, or from the CDN in `params.cdn.data`.
+When `envId` does not start with `http://` or `https://`, it loads the larger Tencent CloudBase SDK build.
+The UI follows the page language when supported (English, Simplified/Traditional Chinese, Japanese, Korean, Vietnamese, Indonesian) and falls back to English.
+Set `lang` (e.g. `zh-HK` or `uz-UZ`) to override it. Without a CDN, languages other than English and Simplified Chinese load from `lib/twikoo/locales/` on your site; the theme deploys these files.
 
-Set `pageview = true` to show the page views at the end of a post.
-The Twikoo server counts them by the path of the page, and the number shown does not include the current one.
-{{< version 0.4.4 changed >}} A view counts when the comments load, as the reader gets near them, and no longer when the page opens.
-The views are neither counted nor shown on `localhost`, so check them on a deployed site.
+Set `pageview = true` to display views at the end of posts.
+Twikoo counts views by page path and excludes the current visit.
+{{< version 0.4.4 changed >}} Views count when comments lazy-load, not on initial page load.
+Views are disabled on `localhost`; verify on a deployed site.
 See [Hugo environments](/docs/getting-started/deployment/#environments) and [troubleshooting page views and GA4](/docs/troubleshooting/#views-and-analytics).
 
 ## Mastodon comments {#mastodon}
 
 {{< version 0.4.2 >}}
 
-With `type = "mastodon"`, the comments of a page are the public replies to a post
-on [Mastodon](https://joinmastodon.org/) or another Fediverse server with the Mastodon API.
-Publish a post about the page, then set its URL in the front matter of the page:
+`type = "mastodon"` displays public replies to a post on [Mastodon](https://joinmastodon.org/) or any Mastodon-API Fediverse server.
+Publish a post about your page and add its URL in front matter:
 
 ```yaml
 comment:
@@ -111,23 +91,18 @@ comment:
     url: https://mastodon.social/@user/113456789012345678
 ```
 
-Visitors comment by replying to that post from their own Fediverse account; the page has no comment form.
-When the comments come into view, the browser of the visitor reads the post and its replies
-from the server in the URL (`/api/v1/statuses/:id` and `/api/v1/statuses/:id/context`),
-so that server sees the visitor's IP address.
-Only the public and unlisted replies that this server knows of are shown,
-and a server that requires a login for its API cannot be used.
-The replies are sanitized with [DOMPurify](https://github.com/cure53/DOMPurify),
-which the theme serves from `assets/lib/dompurify/`, or loads from the CDN that `params.cdn.data` configures.
-With `params.fingerprint` set, a CDN URL of the bundled version (`dompurify@<version>/dist/purify.min.js`, as in the theme's CDN data files) is checked against the bundled file with SRI.
+Visitors reply from their own Fediverse account; no form appears on the page.
+When comments scroll into view, the visitor's browser fetches `/api/v1/statuses/:id` and `/api/v1/statuses/:id/context` from that server, exposing the visitor's IP to it.
+Only public and unlisted replies known to that server appear; servers requiring login for API access do not work.
+Replies are sanitized with [DOMPurify](https://github.com/cure53/DOMPurify) from `assets/lib/dompurify/` or your configured `params.cdn.data`.
+With `params.fingerprint`, bundled-version CDN URLs (`dompurify@<version>/dist/purify.min.js`) include SRI hashes checked against the bundled file.
 
 ## Comentario comments {#comentario}
 
 {{< version 0.4.3 >}}
 
-[Comentario](https://comentario.app/) is an open source comment server that you run yourself.
-It can import comments from Commento, Disqus and WordPress.
-Register the domain of your site in the Comentario administration UI, then set the URL of your server:
+[Comentario](https://comentario.app/) is a self-hosted open-source comment server supporting imports from Commento, Disqus, and WordPress.
+Register your site domain in Comentario, then configure its server URL:
 
 ```toml
 [params.page.comment]
@@ -137,22 +112,18 @@ Register the domain of your site in the Comentario administration UI, then set t
     url = "https://comments.example.com"
 ```
 
-The theme loads `comentario.js` from that URL and shows the comments in a `<comentario-comments>` element,
-so the browser of each visitor connects to your Comentario server.
-Comentario keeps the comments of a page by the path of its URL, so each translation of a page has its own comments.
-The `theme` attribute of the element follows the theme of the site.
-Comentario 3.18.0 or later repaints the comments when the theme switches; an older server shows the new theme after a reload.
-With `lang` empty, Comentario uses the language of the page and falls back to English if it does not support that language.
-A URL that is not the http(s) URL of a server (with no user, query or fragment) prints a build warning and no comments are shown.
+The theme loads `comentario.js` into `<comentario-comments>`, so visitors' browsers connect to your server.
+Comments are keyed by URL path, separating translations automatically.
+The `theme` attribute tracks light/dark mode; Comentario 3.18.0+ repaints live, while older versions require a reload.
+Leave `lang` empty to follow the page language (fallback: English).
+Invalid server URLs (non-http(s), or containing userinfo, query, or fragment) warn and render no comments.
 
 ## Remark42 comments {#remark42}
 
 {{< version 0.4.3 >}}
 
-[Remark42](https://remark42.com/) is an open source comment server that you run yourself (version 1.17.0 or later).
-It can import comments from Disqus, WordPress and Commento.
-Set the URL of your server (its `REMARK_URL`), and its `SITE` if that is not the default `remark`.
-If the server sets `ALLOWED_HOSTS`, it must include the domain of your site.
+[Remark42](https://remark42.com/) is a self-hosted open-source comment server (v1.17.0+) supporting imports from Disqus, WordPress, and Commento.
+Configure your server URL (`REMARK_URL`) and `SITE` (if not `remark`). Include your site domain in `ALLOWED_HOSTS` if set.
 
 ```toml
 [params.page.comment]
@@ -163,10 +134,8 @@ If the server sets `ALLOWED_HOSTS`, it must include the domain of your site.
     siteId = "remark"
 ```
 
-The theme loads `web/embed.mjs` from that URL, which shows the comments in an iframe,
-so the browser of each visitor connects to your Remark42 server.
-Remark42 serves `web/embed.mjs` since 1.17.0; an older server, or a proxy or CDN that only serves `web/embed.js`, shows no comments.
-Remark42 keeps the comments of a page by its permalink, so each translation of a page has its own comments.
-The comments follow the theme of the site, also when it switches.
-With `locale` empty, Remark42 uses the language of the page, and English if it does not support that language.
-A URL that is not the http(s) URL of a server (with no user, query or fragment) prints a build warning and no comments are shown.
+The theme loads `web/embed.mjs` in an iframe, connecting visitors' browsers to your server.
+`web/embed.mjs` requires Remark42 1.17.0+; older servers or proxies exposing only `web/embed.js` will not render comments.
+Comments are keyed by permalink (separating translations) and follow light/dark theme switches live.
+Leave `locale` empty to follow the page language (fallback: English).
+Invalid server URLs (non-http(s), or containing userinfo, query, or fragment) warn and render no comments.

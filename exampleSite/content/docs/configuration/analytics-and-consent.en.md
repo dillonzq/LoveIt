@@ -4,32 +4,32 @@ title: "Analytics and Cookie Consent"
 description: "Configure web analytics services and the cookie consent dialog."
 ---
 
-Configure analytics services (Google Analytics, Fathom, Plausible, Yandex Metrica, or GoatCounter) under `[params.analytics]` in `hugo.toml`. Analytics scripts load only in the `production` [environment](/docs/getting-started/deployment/#environments); see [Complete Configuration](/docs/configuration/reference/) for all available fields.
+Configure analytics under `[params.analytics]` in `hugo.toml` (Google Analytics, Fathom, Plausible, Yandex Metrica, or GoatCounter). Scripts load only in `production` ([environments](/docs/getting-started/deployment/#environments)). See [Complete Configuration](/docs/configuration/reference/) for all options.
 
 ## Cookie consent {#cookie-consent}
 
 {{< version 0.4.5 >}}
 
-By default (`mode = "notice"`), a small dialog only tells the reader that the site uses cookies, and the analytics scripts load at once.
-With `mode = "opt-in"`, no analytics script under `[params.analytics]` runs before the reader clicks "Allow":
+In default `mode = "notice"`, a dialog notifies readers of cookies while analytics load immediately.
+In `mode = "opt-in"`, no script under `[params.analytics]` runs until the reader clicks "Allow":
 
 ```toml
 [params.cookieconsent]
   enable = true
   mode = "opt-in"
   [params.cookieconsent.content]
-    # your own text must be a question too: the default one names the services, such as "May this site use Google Analytics to count visits? ..."
+    # Custom text must also be a question; default names each service, e.g. "May this site use Google Analytics to count visits? ..."
     message = ""
-    # the link after the text, shown when href is set
+    # Link after the message; shown only when href is set
     href = "/privacy/"
 ```
 
-* The dialog shows only on pages that load analytics (in production). Its buttons "Deny" and "Allow" look the same, and it lists each service with its cookies, how long they are kept, and its privacy policy.
-* Until then, the analytics scripts wait in a `<template>`, which the browser does not run.
-* Google Analytics starts in [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) with analytics only: ad storage, ad user data and ad personalization stay denied.
-* The "Cookie settings" link in the footer, and any other link to `#cookie-settings`, opens the dialog again to change the choice. Without the footer of the theme (`params.footer.enable = false`), add such a link to your pages: the build warns about it.
-* "Deny" deletes the analytics cookies, and reloads the page when the scripts were already running. A choice applies to all open tabs.
-* The choice is kept in the `localStorage` of the browser. The dialog asks again after `expires` days. When you add another analytics service, it also asks the readers who allowed the earlier ones.
+* The dialog appears only on production pages that load analytics. "Deny" and "Allow" buttons match in style, and each service lists its cookies, retention period, and privacy policy.
+* Before consent, analytics scripts sit inside an inert `<template>` element.
+* Google Analytics starts in [Consent Mode v2](https://developers.google.com/tag-platform/security/guides/consent) for analytics only. Ad storage, ad user data, and ad personalization remain denied.
+* The footer "Cookie settings" link (or any link to `#cookie-settings`) reopens the dialog. If you disable the theme footer (`params.footer.enable = false`), add such a link yourself or the build warns.
+* "Deny" clears analytics cookies and reloads the page if scripts were already running. Choices sync across all open tabs.
+* Choices are stored in browser `localStorage` and re-prompt after `expires` days. Adding a new analytics service also re-prompts readers who consented earlier.
 
-Say in your privacy page what the services collect and where the data goes: the theme cannot know that.
-The dialog does not cover comments, embedded videos, maps or your own scripts.
+Document what your services collect and where data goes on your privacy page; the theme cannot know that.
+This dialog does not cover comments, embedded videos, maps, or custom scripts.

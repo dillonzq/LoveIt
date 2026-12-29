@@ -4,29 +4,29 @@ title: "person"
 description: "Link to a personal webpage marked up with h-card microformat attributes."
 ---
 
-`person` is a shortcode to insert a link to a personal webpage marked up as [h-card](https://microformats.org/wiki/h-card).
+The `person` shortcode inserts a link to a personal webpage marked up as an [h-card](https://microformats.org/wiki/h-card).
 
-The `person` shortcode has the following named parameters:
+The `person` shortcode accepts these named parameters:
 
 * **url** *[required]* (**first** positional parameter)
 
-    URL of the personal page.
+    Personal webpage URL.
 
 * **name** *[required]* (**second** positional parameter)
 
-    Name of the person.
+    Person's name.
 
 * **text** *[optional]* (**third** positional parameter)
 
-    Text to display as hover tooltip of the link.
+    Hover tooltip text.
 
 * **picture** *[optional]* (**fourth** positional parameter)
 
-    A picture to use as person's avatar.
+    Avatar image URL.
 
 * **nick** *[optional]*
 
-    Nickname of the person (named parameter only).
+    Nickname (named parameter only).
 
 Example `person` input:
 
@@ -36,7 +36,7 @@ Example `person` input:
 
 This renders as {{< person url="https://evgenykuznetsov.org" name="Evgeny Kuznetsov" nick="nekr0z" text="author of this shortcode" picture="https://evgenykuznetsov.org/img/avatar.jpeg" >}}.
 
-Without an explicitly given picture, a generic icon is used. This input:
+When **picture** is omitted, a generic icon is used:
 
 ```markdown
 {{</* person "https://dillonzq.com/" Dillon "author of the LoveIt theme" */>}}

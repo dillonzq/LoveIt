@@ -6,9 +6,9 @@ description: "Embed a responsive Bilibili video player by BV ID and optional pag
 
 {{< version 0.2.0 changed >}}
 
-The `bilibili` shortcode embeds a responsive video player for bilibili videos.
+The `bilibili` shortcode embeds a responsive Bilibili video player.
 
-When the video only has one part, only the BV `id` of the video is required, e.g.:
+For single-part videos, pass only the BV `id`, for example:
 
 ```code
 https://www.bilibili.com/video/BV1Sx411T7QQ
@@ -26,8 +26,7 @@ The rendered output looks like this:
 
 {{< bilibili id=BV1Sx411T7QQ >}}
 
-When the video has multiple parts, in addition to the BV `id` of the video,
-`p` is also required, whose default value is `1`, e.g.:
+For multi-part videos, also pass `p` (defaults to `1`), for example:
 
 ```code
 https://www.bilibili.com/video/BV1TJ411C7An?p=3
@@ -45,9 +44,8 @@ The rendered output looks like this:
 
 {{< bilibili id=BV1TJ411C7An p=3 >}}
 
-{{< version 0.4.5 changed >}} The video does not play until the reader starts it.
-To play it automatically, set `autoplay` to `true` (default value is `false`).
-Browsers may mute or block it:
+{{< version 0.4.5 changed >}} Videos do not autoplay by default; readers click play.
+Set `autoplay` to `true` (default: `false`) to request autoplay; browsers may still mute or block it:
 
 ```markdown
 {{</* bilibili BV1TJ411C7An 3 true */>}}

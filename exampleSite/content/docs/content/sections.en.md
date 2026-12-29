@@ -6,10 +6,11 @@ description: "Choose section list styles, page ordering, and which sections appe
 
 {{< version 1.0.0 >}}
 
-Each top-level directory in `content`, such as `content/docs`, is a section with its own page, `/docs/`, unless it has an `index.md` file. A directory inside it is a section when it has an `_index.md` file.
-The section page shows the content of its `_index.md` file, if any, and then lists the pages of the section. When the list has several pages, only the first one shows the content.
-The [search](/docs/configuration/search/) finds this content too, unless `hiddenFromSearch` is `true`.
-`listStyle` in the front matter of `_index.md` chooses how:
+Each top-level folder in `content` (such as `content/docs`) creates a section page (`/docs/`), unless it contains `index.md`. Nested folders become sections when they contain `_index.md`.
+A section renders its `_index.md` body (on page 1 only when paginated), then lists its child pages.
+[Search](/docs/configuration/search/) indexes `_index.md` content unless `hiddenFromSearch` is `true`.
+
+Choose the layout with `listStyle` in `_index.md`:
 
 ```yaml
 ---
@@ -22,17 +23,17 @@ New here? Start with the installation.
 
 | `listStyle` | Shows | Suits |
 |:------------|:------|:------|
-| `archive` (default) | titles and dates, grouped by year | blogs |
-| `summary` | featured images, summaries and tags, as on the home page | news, blogs |
-| `simple` | titles, each with the `description` of the page, if any | documentation, projects |
-| `cards` | a grid of cards, each with the featured image, title and `description` of the page | projects, portfolios |
-| `none` | only the content of `_index.md` | pages that you lay out yourself |
+| `archive` (default) | Titles and dates grouped by year | Blogs |
+| `summary` | Featured images, summaries, and tags (same as home page) | News, blogs |
+| `simple` | Titles with optional `description` | Documentation, projects |
+| `cards` | Card grid with featured image, title, and `description` | Projects, portfolios |
+| `none` | Only `_index.md` body | Custom layouts |
 
-`archive` sorts pages by date and puts those without a date at the end.
-`summary`, `simple` and `cards` put pages with a nonzero `weight` in their front matter first, the lowest weight at the top, and then the others, the newest first.
+`archive` sorts by date, placing undated pages last.
+`summary`, `simple`, and `cards` place nonzero `weight` pages first (lowest first), then sort remaining pages newest first.
 
-`cards` shows `featuredImage` and uses `featuredImagePreview` only without it, while `summary` prefers the preview. Images are cropped to the ratio of 1200 × 630 pixels.
+`cards` uses `featuredImage` (falling back to `featuredImagePreview`); `summary` prefers `featuredImagePreview`. Card images crop to 1200 × 630 pixels.
 
-To change the default of all sections, set `params.section.listStyle` in the [site configuration](/docs/configuration/reference/).
+Set the site-wide default with `params.section.listStyle` in [site configuration](/docs/configuration/reference/).
 
-To list other sections than `posts` on the home page and in its RSS feed, name their directories in `params.home.posts.sections`, such as `["posts", "news"]`. `posts` includes the pages of other sections with `type: posts`. Pages with a `weight` come first here too.
+To show additional sections on the home page and in its RSS feed, list them in `params.home.posts.sections` (e.g. `["posts", "news"]`). `posts` also includes pages in other sections with `type: posts`. Weighted pages sort first here as well.

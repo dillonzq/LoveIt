@@ -6,65 +6,63 @@ description: "Embed interactive maps rendered with Mapbox GL JS and light or dar
 
 {{< version 0.2.0 >}}
 
-The `mapbox` shortcode supports interactive maps in Hugo with [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) library.
-
-**Mapbox GL JS** is a JavaScript library that uses WebGL to render interactive maps from [vector tiles](https://docs.mapbox.com/help/glossary/vector-tiles/) and [Mapbox styles](https://docs.mapbox.com/mapbox-gl-js/style-spec/).
+The `mapbox` shortcode embeds interactive maps using [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js), which renders [vector tiles](https://docs.mapbox.com/help/glossary/vector-tiles/) and [Mapbox styles](https://docs.mapbox.com/mapbox-gl-js/style-spec/) with WebGL.
 
 {{< admonition note >}}
-An access token is required to load Mapbox maps. Set it with `accessToken` under `[params.page.mapbox]` in the [site configuration](/docs/configuration/reference/). Without it, the maps are not shown and the build prints a warning. Mapbox GL JS v3 also requires a browser with WebGL 2 support; without it, maps are skipped and a warning is logged to the browser console.
+Mapbox requires an access token: set `accessToken` under `[params.page.mapbox]` in the [site configuration](/docs/configuration/reference/). Without it, maps do not render and the build warns. Mapbox GL JS v3 also requires WebGL 2; unsupported browsers skip maps and log a console warning.
 {{< /admonition >}}
 
-{{< version 0.4.5 changed >}} The labels of the map are in the language of the page, when Mapbox has a translation. A map loads when the reader gets near it, and scrolling the page over a map does not zoom it: hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on macOS) while scrolling to zoom, or use two fingers to move the map on a touch screen.
+{{< version 0.4.5 changed >}} Map labels match the page language when Mapbox provides a translation. Maps lazy-load as readers scroll near them, and normal page scrolling does not zoom the map: hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on macOS) while scrolling to zoom, or use two fingers to pan on touch screens.
 
-The `mapbox` shortcode has the following named parameters to use Mapbox GL JS:
+The `mapbox` shortcode accepts these named parameters:
 
 * **lng** *[required]* (**first** positional parameter)
 
-    Longitude of the initial centerpoint of the map, measured in degrees.
+    Initial center longitude, in degrees.
 
 * **lat** *[required]* (**second** positional parameter)
 
-    Latitude of the initial centerpoint of the map, measured in degrees.
+    Initial center latitude, in degrees.
 
 * **zoom** *[optional]* (**third** positional parameter)
 
-    The initial zoom level of the map, default value is `10`.
+    Initial zoom level. Defaults to `10`.
 
 * **marked** *[optional]* (**fourth** positional parameter)
 
-    Whether to add a marker at the initial centerpoint of the map, default value is `true`.
+    Place a marker at the initial center. Defaults to `true`.
 
 * **light-style** *[optional]* (**fifth** positional parameter)
 
-    Style for the light theme, default value is the value set in the [front matter](/docs/content/front-matter/) or the [site configuration](/docs/configuration/reference/).
+    Light-theme map style. Defaults to the [front matter](/docs/content/front-matter/) or [site configuration](/docs/configuration/reference/) setting.
 
 * **dark-style** *[optional]* (**sixth** positional parameter)
 
-    Style for the dark theme, default value is the value set in the [front matter](/docs/content/front-matter/) or the [site configuration](/docs/configuration/reference/).
+    Dark-theme map style. Defaults to the [front matter](/docs/content/front-matter/) or [site configuration](/docs/configuration/reference/) setting.
 
 * **navigation** *[optional]*
 
-    Whether to keep the [NavigationControl](https://docs.mapbox.com/mapbox-gl-js/api#navigationcontrol). The control is only added when it is enabled in the [front matter](/docs/content/front-matter/) or the [site configuration](/docs/configuration/reference/); setting this parameter to `false` removes it from this map, but `true` cannot enable a control that is disabled there.
+    Whether to keep [NavigationControl](https://docs.mapbox.com/mapbox-gl-js/api#navigationcontrol) when enabled in [front matter](/docs/content/front-matter/) or [site configuration](/docs/configuration/reference/). Setting `false` hides it on this map; `true` cannot enable a disabled control.
 
 * **geolocate** *[optional]*
 
-    Whether to keep the [GeolocateControl](https://docs.mapbox.com/mapbox-gl-js/api#geolocatecontrol). The control is only added when it is enabled in the [front matter](/docs/content/front-matter/) or the [site configuration](/docs/configuration/reference/); setting this parameter to `false` removes it from this map, but `true` cannot enable a control that is disabled there.
+    Whether to keep [GeolocateControl](https://docs.mapbox.com/mapbox-gl-js/api#geolocatecontrol) when enabled in [front matter](/docs/content/front-matter/) or [site configuration](/docs/configuration/reference/). Setting `false` hides it on this map; `true` cannot enable a disabled control.
 
 * **scale** *[optional]*
 
-    Whether to keep the [ScaleControl](https://docs.mapbox.com/mapbox-gl-js/api#scalecontrol). The control is only added when it is enabled in the [front matter](/docs/content/front-matter/) or the [site configuration](/docs/configuration/reference/); setting this parameter to `false` removes it from this map, but `true` cannot enable a control that is disabled there.
+    Whether to keep [ScaleControl](https://docs.mapbox.com/mapbox-gl-js/api#scalecontrol) when enabled in [front matter](/docs/content/front-matter/) or [site configuration](/docs/configuration/reference/). Setting `false` hides it on this map; `true` cannot enable a disabled control.
 
 * **fullscreen** *[optional]*
 
-    Whether to keep the [FullscreenControl](https://docs.mapbox.com/mapbox-gl-js/api#fullscreencontrol). The control is only added when it is enabled in the [front matter](/docs/content/front-matter/) or the [site configuration](/docs/configuration/reference/); setting this parameter to `false` removes it from this map, but `true` cannot enable a control that is disabled there.
+    Whether to keep [FullscreenControl](https://docs.mapbox.com/mapbox-gl-js/api#fullscreencontrol) when enabled in [front matter](/docs/content/front-matter/) or [site configuration](/docs/configuration/reference/). Setting `false` hides it on this map; `true` cannot enable a disabled control.
 
 * **width** *[optional]*
 
-    Width of the map, default value is `100%`.
+    Map width. Defaults to `100%`.
 
 * **height** *[optional]*
 
-    Height of the map, default value is `20rem`.
+    Map height. Defaults to `20rem`.
 
 Example simple `mapbox` input:
 

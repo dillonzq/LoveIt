@@ -1,25 +1,21 @@
 ---
 weight: 417
 title: "style, script, raw"
-description: "在页面中插入局部 CSS 样式，页面级 JavaScript 或不经转义的原始 HTML 与 Markdown。"
+description: "在页面中插入局部 CSS 样式、页面级 JavaScript 或不经转义的原始 HTML 与 Markdown。"
 math:
   enable: true
 ---
 
-使用 `style`，`script` 和 `raw` 在内容文件中直接插入局部 CSS 样式，页面级 JavaScript 或不经转义的原始 HTML 与 Markdown。
+使用 `style`、`script` 和 `raw` 在内容文件中插入局部 CSS 样式、页面级 JavaScript 或不经转义的原始 HTML 与 Markdown。
 
 ## style {#style}
 
 {{< version 1.0.0 changed >}}
 
-`style` shortcode 用来在你的页面中插入自定义样式。
+`style` shortcode 为包裹内容添加局部样式，接受两个位置参数：
 
-`style` shortcode 有两个位置参数。
-
-第一个参数是自定义样式的内容，使用 CSS 编写。它支持 [嵌套规则](https://developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_nesting)，
-并且 `&` 指代这个父元素。
-
-第二个参数是包裹你要更改样式的内容的 HTML 标签，默认值是 `div`。
+* **第一个参数**：CSS 规则，支持[嵌套规则](https://developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_nesting)以及用 `&` 指代父元素。
+* **第二个参数** *[可选]*：包裹内容的 HTML 标签名，默认为 `div`。
 
 一个 `style` 示例：
 
@@ -36,19 +32,18 @@ This is a **right-aligned** paragraph.
 {{< /style >}}
 
 {{< admonition warning "已弃用：Sass 语法" >}}
-{{< version 1.0.0 deprecated >}} 不属于 CSS 的 Sass 语法，例如 `$变量`，`&-后缀`、`//` 注释和 `mix()`，在大多数情况下仍然有效，但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告，1.1.0 将移除它。
-请把 `@keyframes` 和 `@font-face` 写在 [`assets/css/custom.css`](/docs/customization/styles/) 中。`10px + 5px` 这样的运算需要使用 `calc()`。
+{{< version 1.0.0 deprecated >}} 非 CSS 的 Sass 语法（如 `$变量`、`&-后缀`、`//` 注释、`mix()`）大多数情况下仍有效，但依赖 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会触发警告，1.1.0 将移除。
+`@keyframes` 和 `@font-face` 请写入 [`assets/css/custom.css`](/docs/customization/styles/)；`10px + 5px` 等运算需改用 `calc()`。
 {{< /admonition >}}
 
 ## script {#script}
 
 {{< version 0.2.8 >}}
 
-`script` shortcode 用来在你的页面中插入 **:(fab fa-js): Javascript** 脚本。
+`script` shortcode 在页面中插入自定义 **:(fab fa-js): JavaScript** 脚本。
 
 {{< admonition >}}
-脚本内容可以保证在所有的第三方库加载之后按顺序执行。
-所以你可以自由地使用第三方库。
+脚本会在所有第三方库加载完成后按顺序执行，可直接调用第三方库。
 {{< /admonition >}}
 
 一个 `script` 示例：
@@ -59,7 +54,7 @@ console.log('Hello LoveIt!');
 {{</* /script */>}}
 ```
 
-你可以在开发者工具的控制台中看到输出。
+可在浏览器开发者工具的控制台中查看输出。
 
 {{< script >}}
 console.log('Hello LoveIt!');
@@ -69,7 +64,7 @@ console.log('Hello LoveIt!');
 
 {{< version 0.2.11 >}}
 
-`raw` shortcode 用来在你的页面中插入原始 **:(fab fa-html5): HTML** 内容。
+`raw` shortcode 直接输出原始 **:(fab fa-html5): HTML** 内容，避免其中的 Markdown 语法被 Hugo 渲染或转义。
 
 一个 `raw` 示例：
 

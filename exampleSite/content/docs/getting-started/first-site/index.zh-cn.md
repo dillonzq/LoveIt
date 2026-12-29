@@ -14,8 +14,8 @@ lightbox: true
 ```toml
 baseURL = "http://example.org/"
 
-# 更改使用 Hugo 构建网站时使用的默认主题
-# 作为 Hugo 模块时为主题的模块路径，主题位于 "themes/LoveIt" 目录时为 "LoveIt"
+# 默认主题
+# Hugo 模块填模块路径，位于 "themes/LoveIt" 时填 "LoveIt"
 theme = "github.com/dillonzq/LoveIt"
 
 # 网站标题
@@ -26,21 +26,21 @@ defaultContentLanguage = "zh-cn"
 locale = "zh-CN"
 # 语言名称 ["English", "简体中文", "Français", "Polski", ...]
 label = "简体中文"
-# 是否包括中日韩文字
+# 是否包含中日韩文字
 hasCJKLanguage = true
 
-# 菜单配置
+# 菜单
 [menu]
   [[menu.main]]
     weight = 1
     identifier = "posts"
-    # 你可以在名称（允许 HTML 格式）之前添加其他信息，例如图标
+    # 名称前的附加内容（支持 HTML），如图标
     pre = ""
-    # 你可以在名称（允许 HTML 格式）之后添加其他信息，例如图标
+    # 名称后的附加内容（支持 HTML），如图标
     post = ""
     name = "文章"
     url = "/posts/"
-    # 当你将鼠标悬停在此菜单链接上时，将显示的标题
+    # 鼠标悬停时的提示文字
     title = ""
   [[menu.main]]
     weight = 2
@@ -59,33 +59,33 @@ hasCJKLanguage = true
     url = "/categories/"
     title = ""
 
-# Hugo 解析文档的配置
+# Hugo 解析配置
 [markup]
-  # 语法高亮设置（https://gohugo.io/content-management/syntax-highlighting）
+  # 语法高亮（https://gohugo.io/content-management/syntax-highlighting）
   [markup.highlight]
-    # false 是必要的设置（https://github.com/dillonzq/LoveIt/issues/158）
+    # 必须为 false（https://github.com/dillonzq/LoveIt/issues/158）
     noClasses = false
 ```
 
 {{< admonition >}}
-请像上面这样在 `hugo.toml` 中设置主题，这样就不必为每条命令添加 `--theme` 选项。
+在 `hugo.toml` 中设置主题后，不必每次执行命令都加 `--theme`。
 {{< /admonition >}}
 
 ## 创建你的第一篇文章 {#first-post}
 
-文章存放在 `content/posts` 目录中。创建一篇文章：
+文章放在 `content/posts` 目录中。创建一篇：
 
 ```bash
 hugo new posts/first_post.md
 ```
 
-打开 `content/posts/first_post.md`，修改 `title`，并在前置参数下方写一些内容。
+打开 `content/posts/first_post.md`，修改 `title`，在前置参数下方写正文。
 
-其他页面（例如关于页面）存放在 `content/posts` 以外，可以用 `hugo new about.md` 创建。
-文件的存放位置参见 [内容组织](/docs/content/organization/)。
+其他页面（如关于页）放在 `content/posts` 以外，可用 `hugo new about.md` 创建。
+目录规范见[内容组织](/docs/content/organization/)。
 
 {{< admonition >}}
-新建的页面（包括文章）都是草稿（`draft: true`），Hugo 不会把草稿构建到网站中。要发布页面，请在前置参数中设置 `draft: false`。
+新建页面默认是草稿（`draft: true`），构建时不会输出。在前置参数中设为 `draft: false` 即可发布。
 {{< /admonition >}}
 
 ## 在本地启动网站 {#preview}
@@ -96,7 +96,7 @@ hugo new posts/first_post.md
 hugo server -D
 ```
 
-打开 `http://localhost:1313`。`-D`（`--buildDrafts`）参数使预览包含草稿。
+打开 `http://localhost:1313`。`-D`（`--buildDrafts`）参数用于预览草稿。
 
 ![基本配置下的预览](basic-configuration-preview.zh-cn.png "基本配置下的预览")
 
@@ -105,8 +105,8 @@ hugo server -D
 {{< /admonition >}}
 
 {{< admonition >}}
-本主题的一些特性使用了 Hugo 中的 `.Scratch`。
-请添加 `--disableFastRender` 参数，以便可靠地实时预览你正在编辑的页面：
+主题部分功能使用 Hugo 的 `.Scratch`。
+编辑时加上 `--disableFastRender`，可获得可靠的实时预览：
 
 ```bash
 hugo server -D --disableFastRender

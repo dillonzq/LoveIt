@@ -7,62 +7,61 @@ lightbox: true
 
 {{< version 0.4.2 changed >}}
 
-`image` shortcode is an alternative to [`figure` shortcode](/docs/shortcodes/built-in/#figure). `image` shortcode uses Hugo's [image processing](/docs/content/organization/) and native lazy loading, and can open in the [lightbox](/docs/content/front-matter/).
+The `image` shortcode replaces [`figure`](/docs/shortcodes/built-in/#figure) with Hugo [image processing](/docs/content/organization/), native lazy loading, and [lightbox](/docs/content/front-matter/) support.
 
 {{< admonition tip >}}
-{{< version 0.2.10 >}} The complete usage of [local resource references](/docs/content/organization/) is supported.
+{{< version 0.2.10 >}} Full [local resource references](/docs/content/organization/) are supported.
 {{< /admonition >}}
 
-The `image` shortcode has the following named parameters:
+The `image` shortcode accepts these named parameters:
 
 * **src** *[required]* (**first** positional parameter)
 
-    URL of the image to be displayed.
+    Image URL or resource path.
 
 * **alt** *[optional]* (**second** positional parameter)
 
-    Alternate text for the image if the image cannot be displayed, default value is the value of **src** parameter.
+    Alternate text when the image cannot be displayed. Defaults to **src**.
 
-    *Markdown or HTML format is supported.*
+    *Supports Markdown and HTML.*
 
 * **caption** *[optional]* (**third** positional parameter)
 
     Image caption.
 
-    *Markdown or HTML format is supported.*
+    *Supports Markdown and HTML.*
 
 * **title** *[optional]*
 
-    Image title that will be shown when hovering on the image.
+    Tooltip shown on hover.
 
 * **class** *[optional]*
 
-    `class` attribute of the HTML `figure` tag. Named parameter only, and it takes effect only when **caption** is set, because the `figure` tag is only rendered with a caption.
+    `class` attribute on the HTML `figure` element (named parameter only). Takes effect only when **caption** is set, because `figure` is rendered only with a caption.
 
 * **src_s** *[optional]*
 
-    URL of a smaller image for low-density screens. {{< version 0.4.5 changed >}} It has no effect on an image Hugo processes, which has its own smaller copies.
+    Smaller image URL for low-density screens. {{< version 0.4.5 changed >}} Ignored for Hugo-processed images, which generate their own smaller variants.
 
 * **src_l** *[optional]*
 
-    URL of the HD image that the link and the lightbox open, default value is the value of **src** parameter.
+    High-resolution image URL opened by the link and lightbox. Defaults to **src**.
 
 * **height** *[optional]*
 
-    `height` attribute of the image. {{< version 0.4.2 changed >}} When only one of **width** and **height** is a number of pixels, the other one follows the aspect ratio of the image when Hugo can read its size.
+    `height` attribute. {{< version 0.4.2 changed >}} If only one of **width** or **height** is a pixel value, the other is computed from the aspect ratio when Hugo can read the image dimensions.
 
 * **width** *[optional]*
 
-    `width` attribute of the image. By default, the size of an image in the page bundle or in **assets** (not SVG).
+    `width` attribute. Defaults to the image's natural size for non-SVG images in the page bundle or **assets**.
 
 * **linked** *[optional]*
 
-    Whether the image needs to be hyperlinked. With named parameters, default value is `true`.
-    With positional parameters, the image is hyperlinked only when a **caption** is given (use named parameters to control it explicitly).
+    Whether to wrap the image in a link. Defaults to `true` with named parameters. With positional parameters, the image is linked only when **caption** is set; use named parameters to control this explicitly.
 
 * **rel** *[optional]*
 
-    Additional `rel` attributes of the HTML `a` tag, if **linked** parameter is set to `true`.
+    Extra `rel` values on the HTML `a` tag when **linked** is `true`.
 
 Example `image` input:
 

@@ -6,18 +6,18 @@ description: "Publish Markdown versions of pages alongside llms.txt and llms-ful
 
 {{< version 0.4.2 >}}
 
-With the `markdown` output format, which is built into Hugo, each page is also published as `index.md` next to its `index.html`:
+Enable Hugo's built-in `markdown` output format to publish `index.md` beside each page's `index.html`:
 
 ```toml
 [outputs]
   page = ["HTML", "markdown"]
 ```
 
-Every page that has this output links its Markdown version in the `<head>` with `<link rel="alternate" type="text/markdown">`, so tools and LLM crawlers find it without parsing the page.
-`linkToMarkdown` in `[params.page]` also shows a link to it in the post footer.
+Each page adds `<link rel="alternate" type="text/markdown">` in `<head>` so tools and LLM crawlers can locate it directly.
+Set `linkToMarkdown` in `[params.page]` to also show a link in the post footer.
 
-The theme also has a default [llms.txt](https://llmstxt.org/) template, `layouts/home.llms.txt`.
-To publish `/llms.txt`, define the `llms` output format and add it to the outputs of `home` in your [site configuration](/docs/configuration/reference/):
+The theme ships a default [llms.txt](https://llmstxt.org/) template at `layouts/home.llms.txt`.
+To publish `/llms.txt`, define `llms` and add it to `home` outputs in your [site configuration](/docs/configuration/reference/):
 
 ```toml
 [outputFormats.llms]
@@ -31,36 +31,37 @@ To publish `/llms.txt`, define the `llms` output format and add it to the output
   page = ["HTML", "markdown"]
 ```
 
-`llms.txt` starts with the site title and `description` in `[params]`.
-It lists the pages outside any section under a "Pages" heading in the language of the site, then the pages of each top-level section under a heading with the section title, nested sections included.
-Each page links to its Markdown version when it has one, otherwise to its HTML page, with the `description` from its front matter.
-Pages hidden from search (`hiddenFromSearch`), {{< version 0.4.5 >}} pages hidden from search engines (`hiddenFromSearchEngines`) and pages that publish neither are left out.
-A multilingual site has one `llms.txt` per language, in the root of each language, such as `/zh-cn/llms.txt`.
-Each page links the `llms.txt` of its language with `<link rel="describedby">`.
+`llms.txt` starts with the site title and `[params]` `description`.
+It lists standalone pages under a localized "Pages" heading, followed by each top-level section (including nested sections) under its section title.
+Each entry links to the page's Markdown file (or HTML if none) and includes its front matter `description`.
+Pages with `hiddenFromSearch`, {{< version 0.4.5 >}} `hiddenFromSearchEngines`, or no published HTML/Markdown output are excluded.
+Multilingual sites generate one `llms.txt` per language root (such as `/zh-cn/llms.txt`), linked from every page via `<link rel="describedby">`.
 
-To change the content, copy `layouts/home.llms.txt` of the theme to `layouts/home.llms.txt` in your project and edit it.
+To customize it, copy `layouts/home.llms.txt` from the theme into your project's `layouts/home.llms.txt`.
 
-{{< version 0.4.5 changed >}} The Markdown version of a page starts with its title, `description`, its `URL` (the HTML page, otherwise the Markdown version itself), the `canonicalURL` when it is another one, and its dates, followed by its content.
-Links in the content stay as written: relative links resolve against the `URL` of the page.
-The shortcodes of the theme are rendered as Markdown:
-`admonition` becomes a quote with its title in bold,
-{{< version 1.0.0 >}} `tabs` the title of each tab in bold with its content after it,
-{{< version 1.0.0 >}} `cards` a list of links with their descriptions,
-{{< version 1.0.0 >}} `steps` its content,
-{{< version 1.0.0 >}} `code` a fenced code block with its title,
-{{< version 1.0.0 >}} `icon` its label, if any,
-`image` a Markdown image with the caption after it,
-`link` and `person` a Markdown link,
-`highlight`, `mermaid`, {{< version 1.0.0 changed >}} `echarts` and `typeit` with `code` a fenced code block,
-`bilibili`, `gist`, `mapbox`, `music` and `version` a link,
-`raw`, `style` and `typeit` their content,
-and `script` leaves nothing.
-Links and images of shortcodes point to absolute URLs.
-Shortcodes without a Markdown template, such as the built-in `figure` and `youtube` of Hugo or your own, are rendered as HTML.
-To render your own shortcode as Markdown, add `layouts/_shortcodes/<name>.md` next to its HTML template, and `<name>.llmsfull.txt` for `llms-full.txt`.
+{{< version 0.4.5 changed >}} Each page's Markdown output starts with its title, `description`, `URL` (HTML page, or the Markdown file itself), `canonicalURL` (if different), and dates, followed by its content.
+Content links stay as written and resolve relative to the page `URL`.
+Theme shortcodes convert to Markdown as follows:
 
-{{< version 0.4.5 >}} `llms-full.txt` holds the Markdown version of every page that `llms.txt` lists, in the same order, for tools that read a single file.
-To publish `/llms-full.txt`, define the `llmsfull` output format and add it to the outputs of `home`:
+* `admonition`: blockquote with a bold title
+* {{< version 1.0.0 >}} `tabs`: each tab title in bold followed by its content
+* {{< version 1.0.0 >}} `cards`: list of links with descriptions
+* {{< version 1.0.0 >}} `steps`: inner content
+* {{< version 1.0.0 >}} `code`: fenced code block with title
+* {{< version 1.0.0 >}} `icon`: its label, if set
+* `image`: Markdown image followed by its caption
+* `link` and `person`: Markdown link
+* `highlight`, `mermaid`, {{< version 1.0.0 changed >}} `echarts`, and `typeit` with `code`: fenced code block
+* `bilibili`, `gist`, `mapbox`, `music`, and `version`: link
+* `raw`, `style`, and `typeit`: inner content
+* `script`: empty output
+
+Shortcode links and images use absolute URLs.
+Shortcodes without a Markdown template (such as Hugo's `figure`, `youtube`, or custom shortcodes) fall back to HTML.
+To support Markdown for your own shortcode, add `layouts/_shortcodes/<name>.md` and `<name>.llmsfull.txt` (for `llms-full.txt`).
+
+{{< version 0.4.5 >}} `llms-full.txt` bundles the Markdown of every page listed in `llms.txt`, in order, into a single file.
+To publish `/llms-full.txt`, define `llmsfull` and add it to `home` outputs:
 
 ```toml
 [outputFormats.llmsfull]
@@ -73,13 +74,12 @@ To publish `/llms-full.txt`, define the `llmsfull` output format and add it to t
   home = ["HTML", "RSS", "JSON", "llms", "llmsfull"]
 ```
 
-Each page in it starts with its `URL`, against which its relative links resolve.
-`llms.txt` links it under a "Full content" heading.
-To change it, copy `layouts/home.llmsfull.txt` of the theme to your project.
-Both files list the pages of `layouts/_partials/function/llms-pages.html`: to leave pages out of both, override that partial rather than `home.llms.txt`.
+Each page begins with its `URL` for resolving relative links, and `llms.txt` links it under "Full content".
+Copy `layouts/home.llmsfull.txt` into your project to customize it.
+Both files share `layouts/_partials/function/llms-pages.html`. Override that partial—not `home.llms.txt`—to filter pages from both.
 
 {{< admonition warning "Remove the old Markdown output settings" >}}
-Site configurations based on the example of earlier versions make the `.md` files with these settings:
+Older configurations generated `.md` files with these blocks:
 
 ```toml
 [mediaTypes]
@@ -92,6 +92,6 @@ Site configurations based on the example of earlier versions make the `.md` file
   isHTML = false
 ```
 
-Remove both before you add the `llms` output format, and use `markdown` in the outputs of `page`.
-Otherwise `text/plain` files end in `.md`: Hugo looks for `home.llms.md` and publishes no `llms.txt`, and it no longer finds the Markdown template of the pages.
+Remove both before adding `llms`, and use `markdown` in `page` outputs.
+Otherwise `text/plain` outputs end in `.md`: Hugo looks for `home.llms.md`, skips `llms.txt`, and breaks page Markdown templates.
 {{< /admonition >}}

@@ -6,19 +6,19 @@ description: "Insert inline Font Awesome icons matching the size and color of su
 
 {{< version 1.0.0 >}}
 
-`icon` is a shortcode to insert an icon in the text, with the size and color of the text around it.
+The `icon` shortcode inserts an inline icon matching the size and color of surrounding text.
 
-The `icon` shortcode has the following named parameters:
+The `icon` shortcode accepts these named parameters:
 
 * **name** *[required]* (**first** positional parameter)
 
-    Classes of a [Font Awesome](https://fontawesome.com/search?ic=free) icon, such as `fas fa-star`. You can add classes of your own, such as `fas fa-star my-icon`.
+    [Font Awesome](https://fontawesome.com/search?ic=free) icon classes, such as `fas fa-star`. You may append custom classes, such as `fas fa-star my-icon`.
 
-    The build warns about names without an icon. It cannot check the classes of other icon fonts that your site loads itself, such as `bi bi-star`.
+    The build warns on unknown Font Awesome names. Classes from other icon fonts you load yourself (such as `bi bi-star`) work, but cannot be validated at build time.
 
 * **label** *[optional]*
 
-    What the icon means, for screen readers and the Markdown version of the page, where nothing else in the text says it (named parameter only). Without it, both skip the icon.
+    Accessible label for screen readers and Markdown output when surrounding text does not convey the icon's meaning (named parameter only). Omitting it hides the icon from both.
 
 Example `icon` input:
 
@@ -38,4 +38,4 @@ Gone camping! {{< icon "fas fa-campground" >}} Be back soon.
 | ------- | --------- |
 | Search  | {{< icon name="fas fa-check" label="Yes" >}} |
 
-Icons are inline SVG, which the table of contents leaves out. Only those with [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics), such as `fa-spin` or `fa-2x`, load its stylesheet and webfonts.
+Icons render as inline SVG and are excluded from the table of contents. Only icons using [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics) (such as `fa-spin` or `fa-2x`) load Font Awesome's stylesheet and webfonts.

@@ -4,59 +4,35 @@ title: "Contents Organization"
 description: "Structure content directories, link between pages, and reference local resources and responsive images."
 ---
 
-A few suggestions to help you get a good looking site quickly:
+Recommended directory structure and link conventions:
 
-* Keep posts in the `content/posts` directory, for example: `content/posts/my-first-post.md`
-* Keep other pages in the `content` directory, for example: `content/about.md`
-* {{< version 0.4.5 >}} Link to another content file by its relative path, for example: `[About](../about.md)`
-* {{< version 1.0.0 changed >}} Or link to its page by the path from the home page, for example: `[About](/about/)`. The theme adds the subdirectory of the site and the language of the current page, unless the page sets a different `url`
-* Local resources organization
+* Put posts in `content/posts`, for example `content/posts/my-first-post.md`.
+* Put other pages in `content`, for example `content/about.md`.
+* {{< version 0.4.5 >}} Link to another content file by relative path, for example `[About](../about.md)`.
+* {{< version 1.0.0 changed >}} Or link from the site root, for example `[About](/about/)`. LoveIt prepends the site subdirectory and current language unless the target sets a custom `url`.
+* Organize local resources as described below.
 
 {{< admonition note "Local Resource Reference" >}}
 {{< version 0.2.10 >}}
 
-There are three ways to reference local resources such as **images** and **music**:
+Reference local resources such as **images** and **music** in three ways, checked in this **priority** order:
 
-1. Using [page resources](https://gohugo.io/content-management/page-resources/) in [page bundles](https://gohugo.io/content-management/page-bundles/).
-   You can reference page resources by the value for `Resources.GetMatch` or the filepath of the resource relative to the page directory directly.
-2. Store resources in the **assets** directory, which is `/assets` by default.
-   The filepath of the resource to reference in the page is relative to the assets directory.
-3. Store resources in the **static** directory, which is `/static` by default.
-   The filepath of the resource to reference in the page is relative to the static directory.
-   {{< version 1.0.0 changed >}} With a leading slash, such as `/images/cover.jpg`, it also works on a site in a subdirectory.
+1. [Page resources](https://gohugo.io/content-management/page-resources/) inside [page bundles](https://gohugo.io/content-management/page-bundles/), by `Resources.GetMatch` pattern or path relative to the page directory.
+2. Files in **assets** (`/assets` by default), referenced relative to **assets**.
+3. Files in **static** (`/static` by default), referenced relative to **static**. {{< version 1.0.0 changed >}} Paths with a leading slash (such as `/images/cover.jpg`) also work on sites hosted in a subdirectory.
 
-The **priority** of references is also in the above order.
+These lookup rules apply across **links**, **images**, the `image` shortcode, the `music` shortcode, and supported **front matter** fields.
 
-There are many places in the theme where the above local resource references can be used,
-such as **links**, **images**, `image` shortcode, `music` shortcode and some params in the **front matter**.
+{{< version 0.4.2 >}} Hugo [processes](https://gohugo.io/content-management/image-processing/) images in page resources and **assets** for Markdown images, the `image` shortcode, featured images, and the home avatar (the header logo receives only `width` and `height`):
 
-{{< version 0.4.2 >}} Images in page resources or in the assets directory are
-[processed](https://gohugo.io/content-management/image-processing/) by Hugo.
-This applies to Markdown images, the `image` shortcode, featured images and the home page avatar
-(the header logo only gets its `width` and `height`):
+* **JPEG, PNG, and WebP**: Receive `width` and `height` (preventing layout shift) plus a WebP `srcset` so browsers download an appropriate size.
+  {{< version 0.4.3 changed >}} Markdown, `image` shortcode, and featured images generate widths of 480, 768, 1024, 1440, and 1920 pixels (800 previously)—keeping only widths narrower than the source plus one at its original width, capped at 1920 pixels. `src` uses the widest copy up to 1024 pixels (or the narrowest if all are wider); lightbox opens the original file.
+  {{< version 0.4.3 >}} Customize widths and `sizes` via `widths` and `sizes` under `params.image` in [site configuration](/docs/configuration/reference/), e.g. `widths = [800]`. Because the original file is no longer added to `srcset`, images wider than 800 pixels load at 800 pixels unless you include larger widths.
+  Generating five copies per image slows cold builds without Hugo's resource cache (`resources/_gen`); later builds reuse cached files. `widths = [480, 768, 1024]` builds faster with lower sharpness on high-density screens.
+  The home avatar uses its own widths (96, 192, and 288 pixels with posts; 128, 256, and 384 without) under the same cap rules, with `src` set to the widest copy.
+  Images respect Exif orientation.
+* **GIF, BMP, TIFF, and animated PNG/WebP**: Receive `width` and `height` only so animations stay intact. Unreadable images behave the same way.
+* **SVG, static files, and remote URLs**: Used as-is. Move images into a page bundle or **assets** for processing.
 
-* JPEG, PNG and WebP images get their `width` and `height`, which keeps the page from shifting while they load,
-  and a `srcset` of WebP copies, so browsers download a size that fits the screen.
-  {{< version 0.4.3 changed >}} Markdown images, the `image` shortcode and featured images get copies
-  480, 768, 1024, 1440 and 1920 pixels wide (800 before): only those narrower than the image plus one at its own width,
-  and 1920 pixels at most. Their `src` is the widest copy of at most 1024 pixels, or the narrowest copy when every copy is wider;
-  the lightbox opens the original file.
-  {{< version 0.4.3 >}} `widths` and `sizes` under `params.image` in the
-  [site configuration](/docs/configuration/reference/) set the widths of these copies and the `sizes` attribute,
-  for example `widths = [800]` for a single copy as in earlier versions.
-  Unlike earlier versions, the original file is no longer added to `srcset`,
-  so browsers load images wider than 800 pixels as an 800 pixels wide copy; add a larger width to keep them sharp on wide or high-density screens.
-  Up to five copies per image make a build without Hugo's resource cache (`resources/_gen` by default) noticeably slower;
-  later builds reuse the cached copies. `widths = [480, 768, 1024]` builds faster, but images are less sharp on high-density screens.
-  The home page avatar keeps its own widths (96, 192 and 288 pixels above the post list, else 128, 256 and 384) and is not affected by these settings,
-  but the same rules apply to it: its copies stop at the largest of these widths and its `src` is the widest copy.
-  Images follow their Exif orientation.
-* GIF, BMP, TIFF and animated PNG or WebP images get their `width` and `height` only, so animations keep playing.
-  So does an image Hugo cannot decode.
-* SVG and other formats, files in the **static** directory and remote URLs are used as they are.
-  Put an image in the page bundle or in **assets** to have it processed.
-
-The featured image of a post and the home page avatar are loaded at once with `fetchpriority="high"`,
-because they are usually the largest element in the first screen.
-Other images use the browser's native lazy loading (`loading="lazy"`).
+Featured images and the home avatar load eagerly with `fetchpriority="high"`; other images use native lazy loading (`loading="lazy"`).
 {{< /admonition >}}

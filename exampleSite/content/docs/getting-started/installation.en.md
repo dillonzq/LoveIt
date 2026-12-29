@@ -4,17 +4,17 @@ title: "Installation"
 description: "Check version requirements, create a Hugo project, and install the LoveIt theme."
 ---
 
-These steps create a new site with the theme. If you are new to Hugo, read its [quick start](https://gohugo.io/getting-started/quick-start/) first.
+Follow these steps to create a site with LoveIt. New to Hugo? Read its [quick start](https://gohugo.io/getting-started/quick-start/) first.
 
 ## Requirements {#requirements}
 
 Install [:(far fa-file-archive): Hugo](https://gohugo.io/installation/) **0.163.0 or later**.
 
-[Hugo Modules](#hugo-module), the recommended way to install the theme, use [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads). The [release .zip file](#release-zip) needs neither.
+[Hugo Modules](#hugo-module) (recommended) need [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads). The [release .zip file](#release-zip) needs neither.
 
-Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) only if you still have [custom styles in Sass](/docs/upgrade/sass-to-css/), which are deprecated. The extended edition of Hugo does not replace it.
+Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) only if you still use deprecated [Sass custom styles](/docs/upgrade/sass-to-css/). Hugo extended does not replace it.
 
-If you are upgrading from LoveIt 0.3.X, read [Upgrade from 0.3.X](/docs/upgrade/from-0-3/) first.
+Upgrading from LoveIt 0.3.X? Read [Upgrade from 0.3.X](/docs/upgrade/from-0-3/) first.
 
 {{< admonition note "LoveIt theme's compatibility" >}}
 
@@ -52,19 +52,18 @@ cd my_website
 
 ## Install the Theme {#install-the-theme}
 
-The **LoveIt** theme's repository is: [https://github.com/dillonzq/LoveIt](https://github.com/dillonzq/LoveIt).
+Repository: [https://github.com/dillonzq/LoveIt](https://github.com/dillonzq/LoveIt).
 
-Install a released version of the theme, as each method below does.
+Each method below installs a released version.
 The `release` branch always points to the latest release.
-The `master` branch is where the theme is developed, so it may contain unreleased and unstable changes.
-To upgrade the theme later, see [Upgrade the Theme](/docs/upgrade/upgrade-the-theme/).
+The `master` branch is for development and may contain unreleased changes.
+For later updates, see [Upgrade the Theme](/docs/upgrade/upgrade-the-theme/).
 
 ### Hugo Module (Recommended) {#hugo-module}
 
-With [Hugo Modules](https://gohugo.io/hugo-modules/), Hugo downloads the theme itself and records its version in `go.mod`,
-so you do not keep a copy of the theme in your site. This needs [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads).
-Make your site a Hugo Module with any module path, such as the path of your repository, then get the theme.
-Hugo picks its latest release:
+[Hugo Modules](https://gohugo.io/hugo-modules/) download the theme and pin its version in `go.mod`. You do not store a copy of the theme in your site. This requires [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads).
+
+Initialize your site with any module path (such as your repository path), then get the theme. Hugo picks the latest release:
 
 ```bash
 hugo mod init github.com/username/my_website
@@ -72,48 +71,45 @@ hugo mod get github.com/dillonzq/LoveIt
 ```
 
 Commit `go.mod` and `go.sum` with your site.
-The [basic configuration](/docs/getting-started/first-site/#basic-configuration) uses the theme with `theme = "github.com/dillonzq/LoveIt"`.
+[Basic Configuration](/docs/getting-started/first-site/#basic-configuration) uses `theme = "github.com/dillonzq/LoveIt"`.
 
-The following methods put the theme in the `themes/LoveIt` directory instead.
-With them, set `theme = "LoveIt"` in the basic configuration.
+The other methods place the theme in `themes/LoveIt`.
+Use `theme = "LoveIt"` with them.
 
 ### Git Submodule {#git-submodule}
 
-Make your site directory a Git repository and add the `release` branch of the theme as a submodule:
+Initialize a Git repository and add the `release` branch as a submodule:
 
 ```bash
 git init
 git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 ```
 
-Your site repository records the version of the theme, and `-b release` lets you [upgrade it](/docs/upgrade/upgrade-the-theme/) to the next release.
+Your repository records the theme version. The `-b release` flag lets you [upgrade](/docs/upgrade/upgrade-the-theme/) to future releases.
 
 ### Release .zip File {#release-zip}
 
-Open the [latest release](https://github.com/dillonzq/LoveIt/releases/latest) of the theme
-and download its **:(far fa-file-archive): Source code (zip)**.
-The archive extracts to a `LoveIt-x.y.z` directory (`x.y.z` is the version):
-move it to the `themes` directory and rename it to `LoveIt`, so that the theme files are directly in `themes/LoveIt`.
+Open the [latest release](https://github.com/dillonzq/LoveIt/releases/latest) and download **:(far fa-file-archive): Source code (zip)**.
+Extract it, move `LoveIt-x.y.z` (`x.y.z` is the version) into `themes`, and rename it to `LoveIt`.
+Theme files should live directly in `themes/LoveIt`.
 
 ### Git Clone {#git-clone}
 
-Or, clone the `release` branch of this repository to the `themes` directory:
+Clone the `release` branch into `themes`:
 
 ```bash
 git clone -b release https://github.com/dillonzq/LoveIt.git themes/LoveIt
 ```
 
 {{< admonition warning "Deploying from a Git repository" >}}
-Build services such as Netlify, Vercel, Cloudflare Pages and GitHub Actions build from your site's repository,
-so the theme must be in it as a Hugo Module, a submodule or the committed files of a release .zip, as above.
-A Hugo Module also needs Go on the build service.
-If you `git clone` the theme into `themes/` inside your site repository and commit it,
-Git records only a reference to the nested repository, not its files.
-The site then builds on your computer but not on the service,
-which reports errors such as `template for shortcode "typeit" not found`
-or `found no layout file for "html" for kind "home"`.
-If you have already committed such a clone, switch it to the `release` branch and turn it into a submodule
-(`git submodule add` reuses the existing clone and records the commit it has checked out):
+Netlify, Vercel, Cloudflare Pages, and GitHub Actions build from your Git repository.
+Add the theme as a Hugo Module, a submodule, or committed files from a release .zip.
+Hugo Modules also require Go on the build service.
+
+If you commit a `git clone` inside `themes/`, Git stores only a link to the nested repo, not its files.
+Your site builds locally but fails on the build service with errors such as `template for shortcode "typeit" not found` or `found no layout file for "html" for kind "home"`.
+
+To convert an existing clone into a submodule on `release` (`git submodule add` reuses the clone and records its commit):
 
 ```bash
 git -C themes/LoveIt fetch origin
@@ -123,10 +119,8 @@ git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveI
 git commit -m "Add LoveIt as a submodule"
 ```
 
-If you changed the theme in that clone, push your commits to a fork and use the fork's URL instead:
-a build service can only fetch commits that exist in the submodule's repository.
+If you modified the theme in that clone, push your commits to a fork and use the fork URL. Build services can only fetch commits present in the submodule repository.
 
-With GitHub Actions, check out the submodules too (`submodules: true` for `actions/checkout`).
-Also set the Hugo version the service uses (for example the `HUGO_VERSION` environment variable on Netlify and Vercel)
-to one this theme supports: older Hugo versions report the same `found no layout file` warnings.
+If you use a submodule with GitHub Actions, set `submodules: true` on `actions/checkout`.
+Also set a supported Hugo version on the service (such as `HUGO_VERSION` on Netlify and Vercel). Older Hugo versions trigger the same `found no layout file` warnings.
 {{< /admonition >}}

@@ -12,15 +12,10 @@ Use `style`, `script`, and `raw` to add scoped CSS, page-level JavaScript, or un
 
 {{< version 1.0.0 changed >}}
 
-`style` is a shortcode to insert custom style in your page.
+The `style` shortcode applies scoped CSS to wrapped content using two positional parameters:
 
-The `style` shortcode has two positional parameters.
-
-The **first** one is the custom style content in CSS,
-which supports [nested rules](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_nesting)
-and `&` referring to this parent HTML element.
-
-And the **second** one is the tag name of the HTML element wrapping the content you want to change style, and whose default value is `div`.
+* **First parameter**: CSS rules. Supports [nested rules](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_nesting) and `&` for the wrapper element.
+* **Second parameter** *[optional]*: Wrapper HTML tag name. Defaults to `div`.
 
 Example `style` input:
 
@@ -37,18 +32,18 @@ This is a **right-aligned** paragraph.
 {{< /style >}}
 
 {{< admonition warning "Deprecated: Sass syntax" >}}
-{{< version 1.0.0 deprecated >}} Sass syntax that is not CSS, such as `$variables`, `&-suffix`, `//` comments and `mix()`, still works in most cases, with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 1.1.0 removes it.
-Put `@keyframes` and `@font-face` in [`assets/css/custom.css`](/docs/customization/styles/). Sums such as `10px + 5px` need `calc()`.
+{{< version 1.0.0 deprecated >}} Non-CSS Sass syntax (`$variables`, `&-suffix`, `//` comments, `mix()`) still works in most cases with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 1.1.0 removes it.
+Put `@keyframes` and `@font-face` in [`assets/css/custom.css`](/docs/customization/styles/). Expressions like `10px + 5px` require `calc()`.
 {{< /admonition >}}
 
 ## script {#script}
 
 {{< version 0.2.8 >}}
 
-`script` is a shortcode to insert custom **:(fab fa-js): Javascript** in your page.
+The `script` shortcode inserts custom **:(fab fa-js): JavaScript** into a page.
 
 {{< admonition >}}
-The script content can be guaranteed to be executed in order after all third-party libraries are loaded. So you are free to use third-party libraries.
+Scripts run in order after all third-party libraries have loaded, so you can safely use those libraries.
 {{< /admonition >}}
 
 Example `script` input:
@@ -59,7 +54,7 @@ console.log('Hello LoveIt!');
 {{</* /script */>}}
 ```
 
-You can see the output in the console of the developer tool.
+Check the browser developer console to see the output.
 
 {{< script >}}
 console.log('Hello LoveIt!');
@@ -69,8 +64,7 @@ console.log('Hello LoveIt!');
 
 {{< version 0.2.11 >}}
 
-`raw` is a shortcode to insert raw **:(fab fa-html5): HTML** content in your page.
-This is useful when you want to include some Markdown content to **avoid being rendered or escaped** by Hugo.
+The `raw` shortcode outputs raw **:(fab fa-html5): HTML** directly, preventing Hugo from rendering or escaping Markdown syntax inside it.
 
 Example `raw` input:
 

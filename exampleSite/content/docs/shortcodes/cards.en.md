@@ -6,41 +6,41 @@ description: "Display links in a responsive grid of cards with icons, images, an
 
 {{< version 1.0.0 >}}
 
-The `cards` shortcode shows links as a grid of cards, such as the entry points of your documentation. Each `card` shortcode in it is a card. A `card` shortcode on its own is as wide as the text.
+The `cards` shortcode displays links in a card grid, such as documentation entry points. Each nested `card` renders one card; a standalone `card` spans the full content width.
 
-The `cards` shortcode has the following named parameter:
+The `cards` shortcode accepts this named parameter:
 
 * **cols** *[optional]*
 
-    The most cards in a row, from `1` to `4`, by default `3`. Narrow screens show fewer.
+    Maximum cards per row, from `1` to `4`. Defaults to `3` and adapts to fewer columns on narrow screens.
 
-The `card` shortcode has the following named parameters:
+The `card` shortcode accepts these named parameters:
 
 * **title** *[optional]*
 
-    Title of the card, in plain text. Only optional if **href** leads to a page of your site and is no full URL: the card then shows the title of the page and, without **description**, its `description`.
+    Plain-text card title. Optional only when **href** points to an internal page (not a full URL); in that case, the card uses the page's title and, if **description** is omitted, its `description`.
 
 * **href** *[optional]*
 
-    Destination of the card, as in the [`link` shortcode](/docs/shortcodes/link/). The whole card is clickable.
+    Link destination, using the same rules as the [`link` shortcode](/docs/shortcodes/link/). Makes the entire card clickable.
 
 * **description** *[optional]*
 
     Text below the title.
 
-    *Markdown or HTML format is supported.*
+    *Supports Markdown and HTML.*
 
 * **icon** *[optional]*
 
-    [Font Awesome](https://fontawesome.com/) classes of an icon in front of the title, such as `fas fa-download`.
+    [Font Awesome](https://fontawesome.com/) classes for an icon before the title, such as `fas fa-download`.
 
 * **image** *[optional]*
 
-    Image above the title, a [local resource](/docs/content/organization/) or a URL. It is cropped to the ratio of 1200 × 630 pixels.
+    Image above the title, using a [local resource](/docs/content/organization/) or URL. Cropped to a 1200 × 630 ratio.
 
 * **alt** *[optional]*
 
-    Alternative text of the image, if it says more than the title.
+    Image alt text, when it adds information beyond the title.
 
 Example `cards` input:
 
@@ -80,4 +80,4 @@ The rendered output looks like this:
 {{< card href="/docs/shortcodes/music/" title="Wavelength" image="/images/Wavelength.jpg" description="See the music shortcode." >}}
 {{< /cards >}}
 
-To list the pages of a section as cards, use its [list style](/docs/content/sections/) instead.
+To display a section's pages as cards, use its [list style](/docs/content/sections/) instead.

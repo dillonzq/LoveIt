@@ -6,39 +6,39 @@ description: "将网站中的文件或指定行范围显示为语法高亮代码
 
 {{< version 1.0.0 >}}
 
-`code` shortcode 把网站中的一个文件或其中的几行显示为[代码块](/docs/content/code-blocks/)，这样文档中的代码始终与文件一致。
+`code` shortcode 将网站文件（或指定行范围）嵌入为[代码块](/docs/content/code-blocks/)，使文档代码与源文件保持同步。
 
-`code` shortcode 有以下命名参数：
+`code` shortcode 支持以下命名参数：
 
 * **file** *[必需]*
 
-    文件在[页面包](/docs/content/organization/)中的路径，找不到时再从 `assets/` 查找。HTML 和 Markdown 文件请放在 `assets/` 中。页面包中的文件会随网站一起发布，包括没有显示的行。
+    文件在[页面包](/docs/content/organization/)中的路径，未找到时从 `assets/` 查找。HTML 和 Markdown 文件请放在 `assets/` 中。页面包中的文件会随网站一同发布，包括未显示的行。
 
 * **lines** *[可选]*
 
-    要显示的行，例如 `5` 或 `10-20`，默认显示整个文件。在文件中增加行之后，请检查范围是否仍然正确。完整显示一个小文件则无需检查。
+    要显示的行范围，例如 `5` 或 `10-20`，默认显示完整文件。修改文件行数后需核对范围；完整引入小文件可避免偏移。
 
 * **lang** *[可选]*
 
-    代码的语言。默认取自文件扩展名，没有扩展名时取自文件名，例如 `Dockerfile`。对于 `CMakeLists.txt`，请设置 `lang="cmake"`。
+    高亮语言。默认取文件扩展名，无扩展名时取文件名（如 `Dockerfile`）。`CMakeLists.txt` 等文件需手动设置 `lang="cmake"`。
 
 * **title** *[可选]*
 
-    标题栏中的标题，默认是文件名。设置 `title=""` 时，标题栏显示语言。
+    标题栏文字，默认显示文件名；设为 `title=""` 时显示语言名称。
 
-* **lineNos**，**wrap** *[可选]*
+* **lineNos**、**wrap** *[可选]*
 
-    是否显示行号和自动换行，与其他代码块相同。
+    是否显示行号与自动换行，用法同普通代码块。
 
 * **lineNoStart** *[可选]*
 
-    第一行的行号，默认是它在文件中的行号。
+    起始行号，默认取首行在原文件中的行号。
 
 * **hl_lines** *[可选]*
 
-    要高亮的行，例如 `"2 5-7"`，从显示的第一行开始计数。
+    高亮行号（如 `"2 5-7"`），从当前显示的第一行起计数。
 
-文件或行不存在，或者参数名称有误时，网站构建会失败。
+文件或行范围不存在，或参数名拼写错误时，构建会失败。
 
 一个 `code` 示例：
 
@@ -54,7 +54,7 @@ description: "将网站中的文件或指定行范围显示为语法高亮代码
 
 {{< code file="examples/hello.go" lines="5-7" lineNos=true hl_lines="2" title="greet" >}}
 
-要显示网站之外的文件，例如同一仓库中与网站目录并列的 `examples/` 目录，请在 `hugo.toml` 中挂载该目录。第一个挂载用来保留网站自己的 `assets/`：
+如需引用网站目录之外的文件（例如同仓库中并列的 `examples/` 目录），在 `hugo.toml` 中挂载即可。第一条挂载用于保留网站自身的 `assets/`：
 
 ```toml {title="hugo.toml"}
 [module]

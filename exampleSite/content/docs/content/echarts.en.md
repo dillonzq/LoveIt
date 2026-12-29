@@ -6,15 +6,13 @@ code:
   maxShownLines: 70
 ---
 
-The `echarts` shortcode supports data visualization in Hugo with [ECharts](https://echarts.apache.org/) library.
+The `echarts` shortcode adds interactive charts to Hugo using [ECharts](https://echarts.apache.org/).
 
-**ECharts** is a library helping you to generate interactive data visualization.
+Supported chart types include [line](https://echarts.apache.org/en/option.html#series-line), [bar](https://echarts.apache.org/en/option.html#series-bar), [scatter](https://echarts.apache.org/en/option.html#series-scatter), [pie](https://echarts.apache.org/en/option.html#series-pie), [candlestick](https://echarts.apache.org/en/option.html#series-candlestick), [boxplot](https://echarts.apache.org/en/option.html#series-boxplot), [map](https://echarts.apache.org/en/option.html#series-map), [heatmap](https://echarts.apache.org/en/option.html#series-heatmap), [lines](https://echarts.apache.org/en/option.html#series-lines), [graph](https://echarts.apache.org/en/option.html#series-graph), [treemap](https://echarts.apache.org/en/option.html#series-treemap), [sunburst](https://echarts.apache.org/en/option.html#series-sunburst), [parallel](https://echarts.apache.org/en/option.html#series-parallel), [funnel](https://echarts.apache.org/en/option.html#series-funnel), and [gauge](https://echarts.apache.org/en/option.html#series-gauge). You can also combine multiple types in one chart.
 
-The basic chart types ECharts supports include [line series](https://echarts.apache.org/en/option.html#series-line), [bar series](https://echarts.apache.org/en/option.html#series-bar), [scatter series](https://echarts.apache.org/en/option.html#series-scatter), [pie charts](https://echarts.apache.org/en/option.html#series-pie), [candle-stick series](https://echarts.apache.org/en/option.html#series-candlestick), [boxplot series](https://echarts.apache.org/en/option.html#series-boxplot) for statistics, [map series](https://echarts.apache.org/en/option.html#series-map), [heatmap series](https://echarts.apache.org/en/option.html#series-heatmap), [lines series](https://echarts.apache.org/en/option.html#series-lines) for directional information, [graph series](https://echarts.apache.org/en/option.html#series-graph) for relationships, [treemap series](https://echarts.apache.org/en/option.html#series-treemap), [sunburst series](https://echarts.apache.org/en/option.html#series-sunburst), [parallel series](https://echarts.apache.org/en/option.html#series-parallel) for multi-dimensional data, [funnel series](https://echarts.apache.org/en/option.html#series-funnel), [gauge series](https://echarts.apache.org/en/option.html#series-gauge). And it's extremely easy to create a combination of them with ECharts.
+Pass an ECharts option in `JSON`, `YAML`, or `TOML` format inside the `echarts` shortcode.
 
-Just insert your ECharts option in `JSON`/`YAML`/`TOML` format in the `echarts` shortcode and that’s it.
-
-Example `echarts` input in `JSON` format:
+`JSON` example:
 
 ```json
 {{</* echarts */>}}
@@ -384,21 +382,21 @@ The rendered output looks like this:
 }
 {{< /echarts >}}
 
-The `echarts` shortcode has also the following named parameters:
+The `echarts` shortcode also supports these named parameters:
 
 * **width** *[optional]* (**first** positional parameter)
 
-    {{< version 0.2.0 >}} Width of the data visualization, default value is `100%`. {{< version 1.0.0 changed >}} A number without a unit is in pixels.
+    {{< version 0.2.0 >}} Chart width. Defaults to `100%`. {{< version 1.0.0 changed >}} A unitless number uses pixels.
 
 * **height** *[optional]* (**second** positional parameter)
 
-    {{< version 0.2.0 >}} Height of the data visualization, default value is `30rem`. {{< version 1.0.0 changed >}} A number without a unit is in pixels.
+    {{< version 0.2.0 >}} Chart height. Defaults to `30rem`. {{< version 1.0.0 changed >}} A unitless number uses pixels.
 
 ## Code Block {#code-block}
 
 {{< version 1.0.0 >}}
 
-A fenced code block with the `echarts` language is rendered as a chart too. It takes the same options, and `width` and `height` as attributes:
+Fenced code blocks with the `echarts` language also render as charts. They accept the same options, with `width` and `height` as attributes:
 
 ````markdown
 ```echarts {height="20rem"}
@@ -415,8 +413,8 @@ series:
 ```
 ````
 
-* Write values with a unit in quotes, such as `{width="50%" height="20rem"}`. Without them, Hugo cannot read the attributes and the build fails.
-* The option is data, so it cannot contain JavaScript, such as a `formatter` function. String templates, such as `"{b}: {c}"`, work.
-* If the content is not valid `JSON`, `YAML` or `TOML`, the build shows a warning and the page shows the source.
+* Quote values that include units, such as `{width="50%" height="20rem"}`. Unquoted units break attribute parsing and fail the build.
+* Options are plain data and cannot contain JavaScript, such as `formatter` functions. String templates like `"{b}: {c}"` work.
+* If the content is not valid `JSON`, `YAML`, or `TOML`, the build warns and renders the source code instead.
 
-To show `echarts` code blocks as code, set `echarts = false` in `[params.page.code.render]` of the [site configuration](/docs/configuration/reference/), or `code.render.echarts` in the [front matter](/docs/content/front-matter/) of a page.
+To display `echarts` blocks as source code, set `echarts = false` under `[params.page.code.render]` in the [site configuration](/docs/configuration/reference/), or `code.render.echarts` in page [front matter](/docs/content/front-matter/).

@@ -1,20 +1,20 @@
 ---
 weight: 203
 title: "搜索"
-description: "使用 Fuse.js，Algolia、Pagefind 或 Hugo 内置搜索为网站启用站内搜索。"
+description: "使用 Fuse.js、Algolia、Pagefind 或 Hugo 内置搜索为网站启用站内搜索。"
 ---
 
 {{< version 0.2.0 >}}
 
-基于 [Fuse.js](https://fusejs.io/)、[algolia](https://www.algolia.com/)、[Pagefind](https://pagefind.app/) 或 [Hugo 的内置搜索](https://gohugo.io/configuration/search/)，**LoveIt** 主题支持搜索功能。
+主题支持 [Fuse.js](https://fusejs.io/)、[algolia](https://www.algolia.com/)、[Pagefind](https://pagefind.app/) 和 [Hugo 内置搜索](https://gohugo.io/configuration/search/)。
 {{< version 0.4.3 changed >}} Lunr.js 已移除；{{< version 1.0.0 deleted >}} `type = "lunr"` 不再有效。
 
 ## 输出配置 {#output}
 
-为了生成搜索功能所需要的 `index.json`，请在你的 [网站配置](/docs/configuration/reference/) 中添加 `JSON` 输出文件类型到 `outputs` 部分的 `home` 字段中。
-`fuse` 和 `algolia` 需要这个文件；`pagefind` 和 `hugo` 有自己的索引，不需要它。
-{{< version 1.0.0 changed >}} 使用 `fuse` 时，没有这个文件会使构建失败。
-{{< version 0.4.3 changed >}} 只有 `params.search.enable` 为 `true` 且 `type` 为 `"fuse"` 或 `"algolia"` 时，这个文件才会列出页面；否则它是一个空数组 `[]`。
+在[网站配置](/docs/configuration/reference/)中将 `JSON` 加入 `outputs` 的 `home`，以生成 `index.json`。
+`fuse` 和 `algolia` 需要该文件；`pagefind` 和 `hugo` 使用各自索引，不需要它。
+{{< version 1.0.0 changed >}} 使用 `fuse` 时缺少该文件会导致构建失败。
+{{< version 0.4.3 changed >}} 仅当 `params.search.enable` 为 `true` 且 `type` 为 `"fuse"` 或 `"algolia"` 时，该文件才列出页面；否则为空数组 `[]`。
 
 ```toml
 [outputs]
@@ -23,26 +23,24 @@ description: "使用 Fuse.js，Algolia、Pagefind 或 Hugo 内置搜索为网站
 
 ## 搜索配置 {#search-configuration}
 
-基于 Hugo 生成的 `index.json` 文件，你可以激活搜索功能。
-
-这是你的 [网站配置](/docs/configuration/reference/) 中的搜索部分：
+在[网站配置](/docs/configuration/reference/)中配置搜索项：
 
 ```toml
 [params.search]
   enable = true
-  # {{< version 0.4.3 changed >}} 搜索引擎的类型 ["fuse", "algolia", "pagefind", "hugo"]
+  # {{< version 0.4.3 changed >}} 搜索引擎 ["fuse", "algolia", "pagefind", "hugo"]
   type = "fuse"
-  # 页面内容最长索引长度
+  # 每段内容的最大索引长度
   contentLength = 4000
-  # 搜索框的占位提示语
+  # 搜索框占位提示
   placeholder = ""
-  # {{< version 0.2.1 >}} 最大结果数目
+  # {{< version 0.2.1 >}} 最大结果数
   maxResultLength = 10
-  # {{< version 0.2.3 >}} 结果内容片段长度
+  # {{< version 0.2.3 >}} 结果摘要长度
   snippetLength = 30
-  # {{< version 0.2.1 >}} 搜索结果中高亮部分的 HTML 标签
+  # {{< version 0.2.1 >}} 高亮匹配词的 HTML 标签
   highlightTag = "em"
-  # {{< version 0.2.4 >}} 是否在搜索索引中使用基于 baseURL 的绝对路径
+  # {{< version 0.2.4 >}} 索引中是否使用基于 baseURL 的绝对路径
   absoluteURL = false
   [params.search.algolia]
     index = ""
@@ -56,75 +54,72 @@ description: "使用 Fuse.js，Algolia、Pagefind 或 Hugo 内置搜索为网站
     location = 0
     threshold = 0.3
     distance = 100
-    ignoreLocation = true # {{< version 0.4.3 changed >}} 在内容的任意位置匹配
+    ignoreLocation = true # {{< version 0.4.3 changed >}} 在正文任意位置匹配
   # {{< version 0.4.0 >}} {{< link "https://pagefind.app/" "Pagefind" >}} 配置
   [params.search.pagefind]
-    # Pagefind 索引所在目录，相对于 baseURL
+    # Pagefind 索引目录，相对 baseURL
     basePath = "/_pagefind/"
 ```
 
 {{< admonition note "怎样选择搜索引擎？" >}}
-以下是几种搜索引擎的对比：
+四种引擎对比：
 
-* `fuse` {{< version 0.4.0 >}}（默认 {{< version 0.4.3 >}}）：在浏览器中基于 `index.json` 做模糊搜索，无需同步到任何服务，也不需要语言库，但首次搜索时要下载完整的 `index.json`
-* `algolia`：高性能并且占用带宽低，但需要同步 `index.json` 且有 `contentLength` 的限制
-* `pagefind` {{< version 0.4.0 >}}：静态索引被切分成小块按需加载，大型网站占用带宽也低，无需同步到任何服务，但每次构建后都要重新生成索引
-* `hugo` {{< version 1.0.0 >}}（实验性）：同样是切分成小块的静态索引，由 Hugo 0.173.0 或更高版本自行生成，但结果不显示匹配处的上下文。在小型网站上，`fuse` 的下载量并不比它大
+* `fuse` {{< version 0.4.0 >}}（默认 {{< version 0.4.3 >}}）：浏览器端基于 `index.json` 做模糊搜索，无需外部服务或语言库，但首次查询需下载完整 `index.json`。
+* `algolia`：查询快、带宽低，但须同步 `index.json` 且受 `contentLength` 限制。
+* `pagefind` {{< version 0.4.0 >}}：分块静态索引，大站也省流量，无需外部服务，但每次构建后须生成索引。
+* `hugo` {{< version 1.0.0 >}}（实验性）：由 Hugo 0.173.0+ 自动生成的分块静态索引，但结果不显示匹配处上下文；小站下载量不低于 `fuse`。
 
-{{< version 0.2.3 >}} 使用 `fuse` 和 `algolia` 时，页面内容按 `h2` 到 `h6` {{< version 1.0.0 changed >}} 标题切分来提高查询效果并且基本实现全文搜索。
-`contentLength` 用来限制每个部分的最大长度。它和 `absoluteURL` 只对这两个引擎有效。
+{{< version 0.2.3 >}} 使用 `fuse` 和 `algolia` 时，页面按 `h2` 到 `h6` 标题切分 {{< version 1.0.0 changed >}} 以提升全文搜索效率。
+`contentLength` 限制每段最大长度；它和 `absoluteURL` 仅对这两个引擎生效。
 
-{{< version 1.0.0 >}} 打开搜索结果会定位到匹配的小节。如果文章标题包含查询内容而小节标题不包含，或只有标签或分类匹配，则打开页首。
-同一个页面最多有三条结果。
+{{< version 1.0.0 >}} 点击结果会跳到匹配的小节。仅页面标题匹配（小节标题未匹配），或仅标签、分类匹配时，跳到页首。每页最多显示三条结果。
 
-{{< version 1.0.0 >}} 设置了 `hiddenFromSearch` 的页面，以及 Hugo 不列出的页面（front matter 中的 `build.list`），使用任何搜索引擎都搜不到。
+{{< version 1.0.0 >}} 任何引擎都不会搜到设置了 `hiddenFromSearch` 或未被 Hugo 列出的页面（前置参数中的 `build.list`）。
 {{< /admonition >}}
 
 {{< admonition tip "关于 algolia 的使用技巧" >}}
-你需要上传 `index.json` 到 algolia 来激活搜索功能。你可以使用浏览器来上传 `index.json` 文件但是一个自动化的脚本可能效果更好。
-官方提供的 [Algolia CLI](https://github.com/algolia/algolia-cli) 是一个不错的选择。
-为了兼容 Hugo 的多语言模式，你需要上传不同语言的 `index.json` 文件到对应的 algolia index，例如 `zh-cn/index.json` 或 `fr/index.json`...
+构建后须上传 `index.json` 到 Algolia。可通过浏览器上传，也可用 [Algolia CLI](https://github.com/algolia/algolia-cli) 自动化上传。
+多语言网站须将各语言的 `index.json`（如 `zh-cn/index.json`、`fr/index.json`）分别上传到对应索引。
 
-页面的每个小节都是一条单独的记录，因此较长的页面可能会把其他页面挤出搜索结果。
-要避免这种情况，请在 Algolia 索引的设置中将 `attributeForDistinct` 设为 `"uri"`，并将 [`distinct`](https://www.algolia.com/doc/api-reference/api-parameters/distinct) 设为 `3`。
+每个小节单独成条，长页面可能挤占其他页面的结果。
+请在 Algolia 索引设置中将 `attributeForDistinct` 设为 `"uri"`，并将 [`distinct`](https://www.algolia.com/doc/api-reference/api-parameters/distinct) 设为 `3`。
 {{< /admonition >}}
 
 {{< admonition tip "关于 Pagefind 的使用技巧" >}}
 {{< version 0.4.0 >}}
 
-Pagefind 索引的是 Hugo 已经发布的 HTML 文件，所以每次构建后都要生成索引：
+Pagefind 索引构建输出的 HTML 文件，每次构建后须重新生成索引：
 
 ```bash
 hugo
 npx pagefind --site public --output-subdir _pagefind
 ```
 
-Hugo 不会从 `public` 中删除已删除或改名的页面，Pagefind 会再次索引它们。
-删除或改名页面后，请先删除 `public` 再运行 `hugo`。
-关闭搜索或改用其他搜索引擎后也要删除它：旧的索引会留在 `public` 中并被发布。不是由 Hugo 生成的文件请放在 `static` 中。
-`npx` 随 [Node.js](https://nodejs.org/) 一起安装；如果没有 Node.js，可以使用 [Pagefind 独立可执行文件](https://pagefind.app/docs/installation/)，参数相同。
+Hugo 不会清理 `public` 中已删除或改名的旧页面，Pagefind 会继续索引它们。
+删除或改名页面、关闭搜索或更换引擎后，请先删除 `public` 再运行 `hugo`。非 Hugo 生成的文件请放在 `static`。
+`npx` 随 [Node.js](https://nodejs.org/) 安装；无 Node.js 时可用 [Pagefind 独立可执行文件](https://pagefind.app/docs/installation/)，参数相同。
 
-`--output-subdir` 必须和 `[params.search.pagefind]` 中的 `basePath` 是同一个目录。
-设置了 `hiddenFromSearch` 的页面，以及关闭了搜索或使用其他搜索引擎的语言的页面，都不会被索引。单主机站点运行一次即可索引所有语言。
-[多主机](https://gohugo.io/configuration/languages/#multihost) 站点的每种语言会生成到单独的目录中，例如 `public/en`。
-请对每种使用 Pagefind 搜索的语言的目录分别运行一次命令，例如 `npx pagefind --site public/en --output-subdir _pagefind`，使每个主机都有自己的索引。
-请跳过其他语言的目录；没有语言使用 Pagefind 搜索时也不要运行这个命令：Pagefind 找不到可索引的页面时会报错。
+`--output-subdir` 必须与 `[params.search.pagefind]` 的 `basePath` 一致。
+设置了 `hiddenFromSearch` 的页面，以及关闭搜索或改用其他引擎的语言不会被索引。单主机站点运行一次即可覆盖所有语言。
+[多主机](https://gohugo.io/configuration/languages/#multihost)站点会将各语言输出到独立目录（如 `public/en`）。
+请对每个启用 Pagefind 的语言目录分别运行命令，如 `npx pagefind --site public/en --output-subdir _pagefind`。
+跳过其余语言目录；若无语言使用 Pagefind 则不要运行（找不到可索引页面会报错）。
 
-`hugo server` 不会生成索引。要预览搜索效果，请先构建网站，再启动 Pagefind 自带的服务：
+`hugo server` 不会生成索引。预览搜索时先构建，再用 Pagefind 启动本地服务：
 
 ```bash
 npx pagefind --site public --output-subdir _pagefind --serve
 ```
 
-预览时 `public` 目录位于根路径。如果你的 `baseURL` 带有子路径，请用 `hugo --baseURL /` 构建后再预览。
-多主机站点需要逐个语言预览，例如 `npx pagefind --site public/en --output-subdir _pagefind --serve`。
+预览默认以根目录为起点。若 `baseURL` 含子路径，请先用 `hugo --baseURL /` 构建。
+多主机站点须按语言逐个预览，例如 `npx pagefind --site public/en --output-subdir _pagefind --serve`。
 {{< /admonition >}}
 
 {{< admonition tip "关于 Hugo 内置搜索的使用技巧" >}}
 {{< version 1.0.0 >}}
 
-[Hugo 的内置搜索](https://gohugo.io/configuration/search/) 是实验性功能，它的配置可能会在之后的 Hugo 版本中改变。
-它需要 Hugo 0.173.0 或更高版本。Hugo 负责生成索引，主题负责显示结果，所以要在两处启用：
+[Hugo 内置搜索](https://gohugo.io/configuration/search/)为实验性功能，配置可能在后续版本中变动。
+需要 Hugo 0.173.0+，且须在两处同时启用（Hugo 负责建索引，主题负责展示结果）：
 
 ```toml
 [params.search]
@@ -133,9 +128,9 @@ npx pagefind --site public --output-subdir _pagefind --serve
 
 [search]
   enable = true
-  # 让搜索结果定位到匹配的小节
+  # 跳转到匹配小节
   fragments = true
-  # 搜索哪些内容，以及它们的权重
+  # 索引字段与权重
   [search.fields]
     title = 5
     headings = 2
@@ -143,25 +138,24 @@ npx pagefind --site public --output-subdir _pagefind --serve
     content = 1
     "params.tags" = 2
     "params.categories" = 2
-    # 落地页的大标题和描述
+    # 落地页大标题与描述
     "params.hero.title" = 5
     "params.hero.description" = 1
 ```
 
-`[search]` 决定索引的内容，参考 [Hugo 的选项](https://gohugo.io/configuration/search/)。`[params.search]` 决定怎样显示结果：
-`maxResultLength`、`snippetLength`、`highlightTag` 和 `placeholder` 对这个引擎同样有效。
-搜索结果只能显示小节前 160 个字符中的内容，所以往往不是匹配处的上下文。
+`[search]` 控制索引内容，见 [Hugo 选项](https://gohugo.io/configuration/search/)；`[params.search]` 控制显示效果，`maxResultLength`、`snippetLength`、`highlightTag` 和 `placeholder` 同样生效。
+摘要仅截取小节前 160 个字符，通常不包含匹配处的上下文。
 
-设置了 `hiddenFromSearch` 的页面不会显示在搜索结果中，**但它们的文字仍然在公开的索引文件里**。
-要让页面也不进入索引，请按路径排除它。Hugo 无法根据 front matter 排除页面：
+设置了 `hiddenFromSearch` 的页面不会出现在结果中，**但文字仍留在公开索引文件里**。
+要从索引中彻底排除，须按路径配置（Hugo 不支持按前置参数排除）：
 
 ```toml
 [[search.excludes]]
   path = "/posts/private"
 ```
 
-`[languages.<code>.search]` 会替换网站的整个 `[search]`，包括 `excludes`，所以请在其中重复该语言需要的配置。
-为某种语言关闭 `[params.search]` 并不会让 Hugo 停止发布它的索引。请同时关闭两处：
+`[languages.<code>.search]` 会整体替换网站的 `[search]`（含 `excludes`），须在其中补全该语言需要的配置。
+仅关闭语言级的 `[params.search]` 不会停止生成索引，须两处同关：
 
 ```toml
 [languages.fr.params.search]
@@ -170,5 +164,5 @@ npx pagefind --site public --output-subdir _pagefind --serve
   enable = false
 ```
 
-Hugo 不会删除旧的索引文件。排除页面或关闭搜索时，请先删除 `public` 再构建。
+Hugo 不会删除旧索引文件。排除页面或关闭搜索后，请先删除 `public` 再构建。
 {{< /admonition >}}

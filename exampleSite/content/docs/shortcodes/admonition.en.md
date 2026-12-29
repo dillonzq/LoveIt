@@ -6,9 +6,9 @@ description: "Insert callout banners in 13 types with optional titles and collap
 
 {{< version 0.4.0 changed >}}
 
-The `admonition` shortcode supports **13** types of admonition banners to help you put notice in your page.
+The `admonition` shortcode inserts callout banners in **13** styles.
 
-*Markdown or HTML format in the content is supported.*
+*Content supports Markdown and HTML.*
 
 {{< admonition note >}}
 A **note** banner
@@ -21,7 +21,7 @@ An **abstract** banner
 {{< /admonition >}}
 
 {{< admonition info >}}
-A **info** banner
+An **info** banner
 {{< /admonition >}}
 
 {{< admonition todo >}}
@@ -80,19 +80,19 @@ An **example** banner
 A **quote** banner
 {{< /admonition >}}
 
-The `admonition` shortcode has the following named parameters:
+The `admonition` shortcode accepts these named parameters:
 
 * **type** *[optional]* (**first** positional parameter)
 
-    Type of the `admonition` banner, default value is `note`.
+    Banner type. Defaults to `note`.
 
 * **title** *[optional]* (**second** positional parameter)
 
-    Title of the `admonition` banner, default value is the value of **type** parameter.
+    Banner title. Defaults to the value of **type**.
 
 * **open** *[optional]* (**third** positional parameter) {{< version 0.2.0 changed >}}
 
-    Whether the content will be expandable by default, default value is `true`.
+    Whether the banner is expanded by default. Defaults to `true`.
 
 Example `admonition` input:
 

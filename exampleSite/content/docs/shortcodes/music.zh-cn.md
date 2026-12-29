@@ -4,38 +4,37 @@ title: "music"
 description: "嵌入响应式音乐播放器，播放本地音频或通过 Meting API 播放音乐平台歌曲。"
 ---
 
-`music` shortcode 提供了一个响应式音乐播放器，可以播放本地音乐，也可以播放网易云音乐，QQ 音乐等平台的歌曲。
+`music` shortcode 嵌入响应式音乐播放器，支持本地音频文件以及网易云音乐、QQ 音乐等平台歌曲。
 
-{{< version 0.4.5 changed >}} 播放器由主题自己实现，不再使用 APlayer 和 MetingJS。
+{{< version 0.4.5 changed >}} 播放器由主题内置实现，不再使用 APlayer 和 MetingJS。
 
-有三种方式使用 `music` shortcode。第一种播放本地音乐，后两种通过 [Meting](https://github.com/metowolf/Meting) API 播放平台上的歌曲，并显示封面和歌词。
-无法播放的歌曲会自动跳过；如果全都无法播放，播放器会显示前往网易云音乐或 QQ 音乐的链接。
+支持三种用法：自定义本地音频 URL、自动识别平台 URL、手动指定平台/类型/ID。后两种通过 [Meting](https://github.com/metowolf/Meting) API 获取歌曲、封面与歌词。无法播放的歌曲会自动跳过；若全部无法播放，则显示前往网易云音乐或 QQ 音乐的链接。
 
 ## 自定义音乐 URL {#custom-music-url}
 
-{{< version 0.2.10 >}} 支持[本地资源引用](/docs/content/organization/)的完整用法。
+{{< version 0.2.10 >}} 完整支持[本地资源引用](/docs/content/organization/)。
 
-`music` shortcode 有以下命名参数来使用自定义音乐 URL：
+自定义音频支持以下命名参数：
 
 * **url** *[必需]*
 
-    音乐的链接。
+    音频文件链接。
 
 * **name** *[可选]*
 
-    音乐的名称。
+    歌曲名称。
 
 * **artist** *[可选]*
 
-    音乐的创作者。
+    歌手或创作者。
 
 * **cover** *[可选]*
 
-    音乐的封面链接。
+    封面图片链接。
 
 * **lrc** *[可选]*
 
-    {{< version 0.4.5 >}} 音乐的歌词链接，即 UTF-8 编码的 LRC 文件。如果它在其它网站上，该网站必须允许跨域请求（CORS）。
+    {{< version 0.4.5 >}} UTF-8 编码的 LRC 歌词文件链接。跨域引用时，目标服务器需允许 CORS。
 
 一个使用自定义音乐 URL 的 `music` 示例：
 
@@ -49,11 +48,11 @@ description: "嵌入响应式音乐播放器，播放本地音频或通过 Metin
 
 ## 音乐平台 URL 的自动识别 {#automatic-identification}
 
-`music` shortcode 有一个命名参数来使用音乐平台 URL 的自动识别：
+自动识别平台 URL 接受以下参数：
 
 * **auto** *[必需]*（**第一个**位置参数）
 
-    用来自动识别的音乐平台 URL，支持 `netease` 和 `tencent` 平台。其它 URL 会显示为链接。
+    音乐平台链接，支持 `netease` 和 `tencent`；其他 URL 会显示为普通链接。
 
 一个使用音乐平台 URL 的自动识别的 `music` 示例：
 
@@ -69,23 +68,23 @@ description: "嵌入响应式音乐播放器，播放本地音频或通过 Metin
 
 ## 自定义音乐平台、类型和 ID {#custom-server}
 
-`music` shortcode 有以下命名参数来使用自定义音乐平台：
+自定义平台查询支持以下命名参数：
 
 * **server** *[必需]*（**第一个**位置参数）
 
     [`netease`, `tencent`...]
 
-    音乐平台。可用的平台取决于 Meting API，默认的 API 支持 `netease` 和 `tencent`。
+    音乐平台。支持的平台取决于 Meting API，默认支持 `netease` 和 `tencent`。
 
 * **type** *[必需]*（**第二个**位置参数）
 
     [`song`, `playlist`, `album`, `search`, `artist`]
 
-    音乐类型。
+    资源类型。
 
 * **id** *[必需]*（**第三个**位置参数）
 
-    歌曲 ID，或者播放列表 ID，或者专辑 ID，或者搜索关键词，或者创作者 ID。
+    歌曲 ID、播放列表 ID、专辑 ID、搜索关键词或创作者 ID。
 
 一个使用自定义音乐平台的 `music` 示例：
 
@@ -99,22 +98,21 @@ description: "嵌入响应式音乐播放器，播放本地音频或通过 Metin
 
 {{< music netease song 1868553 >}}
 
-## 其它参数 {#other-parameters}
+## 其他参数 {#other-parameters}
 
-`music` shortcode 还有一些其它命名参数。它们只能以命名参数的方式使用（不能使用位置参数），以下参数适用于以上三种方式（`api` 不适用于自定义音乐 URL）：
+以下参数仅支持以命名参数方式传入（不支持位置参数），均适用于上述三种用法（`api` 不适用于自定义音乐 URL）：
 
 * **api** *[可选]*
 
-    {{< version 0.4.0 >}} Meting API 地址，仅适用于音乐平台 URL 自动识别和自定义音乐平台，默认值是[主题配置](/docs/configuration/reference/)中的 `params.page.music.api`。
+    {{< version 0.4.0 >}} Meting API 地址，仅适用于平台模式，默认为[网站配置](/docs/configuration/reference/)中的 `params.page.music.api`。
 
 * **theme** *[可选]*
 
-    {{< version 0.4.5 changed >}} 音乐播放器的主题色，默认值是链接的颜色。
+    {{< version 0.4.5 changed >}} 播放器主题色，默认使用链接颜色。
 
 * **fixed** *[可选]*
 
-    是否开启固定模式，默认值是 `false`。
-    播放器会固定在窗口角落，起初只显示封面和展开按钮。
+    是否启用固定模式，默认为 `false`。启用后固定在窗口角落，初始仅显示封面和展开按钮。
 
     ```markdown
     {{</* music fixed=true url="/music/Wavelength.mp3" name=Wavelength artist=oldmanyoung cover="/images/Wavelength.jpg" */>}}
@@ -122,7 +120,7 @@ description: "嵌入响应式音乐播放器，播放本地音频或通过 Metin
 
 * **mini** *[可选]*
 
-    是否开启只显示封面的迷你模式，默认值是 `false`。
+    是否启用仅显示封面的迷你模式，默认为 `false`。
 
     ```markdown
     {{</* music mini=true url="/music/Wavelength.mp3" name=Wavelength artist=oldmanyoung cover="/images/Wavelength.jpg" */>}}
@@ -134,34 +132,34 @@ description: "嵌入响应式音乐播放器，播放本地音频或通过 Metin
 
 * **autoplay** *[可选]*
 
-    是否自动播放音乐，默认值是 `false`。
+    是否自动播放，默认为 `false`。
 
 * **loop** *[可选]*
 
     [`all`, `one`, `none`]
 
-    {{< version 0.4.5 changed >}} 音乐的循环模式，默认值是 `all`。
+    {{< version 0.4.5 changed >}} 循环模式，默认为 `all`。
 
 * **volume** *[可选]*
 
-    第一次打开播放器时的默认音量，会被保存在浏览器缓存中，默认值是 `0.7`。
+    首次打开时的默认音量（浏览器会记住调整结果），默认为 `0.7`。
 
 * **mutex** *[可选]*
 
-    是否自动暂停其它播放器，默认值是 `true`。
+    播放时是否自动暂停页面上的其他播放器，默认为 `true`。
 
-`music` shortcode 还有一些只适用于音乐平台 URL 自动识别和自定义音乐平台（不适用于自定义音乐 URL）的其它命名参数：
+以下命名参数仅适用于平台模式（自动识别 URL 和自定义平台），不适用于自定义音乐 URL：
 
 * **order** *[可选]*
 
     [`list`, `random`]
 
-    音乐列表的播放顺序，默认值是 `list`。
+    播放列表顺序，默认为 `list`。
 
 * **list-folded** *[可选]*
 
-    初次打开的时候音乐列表是否折叠，默认值是 `false`，在固定模式下是 `true`。
+    初始是否折叠播放列表。默认为 `false`，固定模式下默认为 `true`。
 
 * **list-max-height** *[可选]*
 
-    音乐列表的最大高度，默认值是 `250px`。
+    播放列表最大高度，默认为 `250px`。

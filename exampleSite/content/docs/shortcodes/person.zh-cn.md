@@ -4,29 +4,29 @@ title: "person"
 description: "以 h-card 微格式插入指向个人主页的链接。"
 ---
 
-`person` shortcode 用来在你的页面中以 [h-card](https://microformats.org/wiki/h-card) 的格式插入个人网站链接。
+`person` shortcode 以 [h-card](https://microformats.org/wiki/h-card) 微格式插入个人主页链接。
 
-`person` shortcode 有以下命名参数：
+`person` shortcode 支持以下命名参数：
 
 * **url** *[必需]*（**第一个**位置参数）
 
-    URL of the personal page.
+    个人主页 URL。
 
 * **name** *[必需]*（**第二个**位置参数）
 
-    Name of the person.
+    姓名。
 
 * **text** *[可选]*（**第三个**位置参数）
 
-    作为链接悬停提示显示的文本。
+    鼠标悬停时显示的提示文字。
 
 * **picture** *[可选]*（**第四个**位置参数）
 
-    用作此人头像的图片。
+    头像图片 URL。
 
 * **nick** *[可选]*
 
-    此人的昵称（仅支持命名参数）。
+    昵称（仅支持命名参数）。
 
 一个 `person` 示例：
 
@@ -36,7 +36,7 @@ description: "以 h-card 微格式插入指向个人主页的链接。"
 
 呈现的输出效果为 {{< person url="https://evgenykuznetsov.org" name="Evgeny Kuznetsov" nick="nekr0z" text="author of this shortcode" picture="https://evgenykuznetsov.org/img/avatar.jpeg" >}}。
 
-一个使用通用图标的 `person` 示例：
+省略 **picture** 时使用通用图标：
 
 ```markdown
 {{</* person "https://dillonzq.com/" Dillon "author of the LoveIt theme" */>}}

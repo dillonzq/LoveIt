@@ -6,29 +6,29 @@ description: "Organize alternative content variants into synchronized, switchabl
 
 {{< version 1.0.0 >}}
 
-The `tabs` shortcode shows versions of the same content in tabs, such as the commands for each operating system. Each `tab` shortcode in it is a tab.
+The `tabs` shortcode groups alternative versions of content into tabs, such as commands per operating system. Each nested `tab` defines one tab.
 
-*The content of a tab supports Markdown and other shortcodes.*
+*Tab content supports Markdown and other shortcodes.*
 
-The `tabs` shortcode has the following named parameters:
+The `tabs` shortcode accepts these named parameters:
 
 * **group** *[optional]*
 
-    Tabs with the same `group` on a page switch together to the tab with the same title.
+    Tabs with the same `group` on a page synchronize and switch together to matching titles.
 
 * **label** *[optional]*
 
-    Name of the tabs for screen readers.
+    Accessible label for screen readers.
 
-The `tab` shortcode has the following named parameters:
+The `tab` shortcode accepts these named parameters:
 
 * **title** *[required]* (**first** positional parameter)
 
-    Title of the tab, different from the others in the same `tabs`.
+    Tab title. Must be unique within the same `tabs` block.
 
 * **open** *[optional]* (**second** positional parameter)
 
-    Whether the tab is selected at first, by default the first one is.
+    Selects this tab initially. Defaults to selecting the first tab.
 
 Example `tabs` input:
 
@@ -92,9 +92,9 @@ Run `hugo version` in a **shell**.
 
 Keep in mind:
 
-* Place all the content of `tabs` in `tab` shortcodes, otherwise the build fails.
-* Headings in a tab are not in the table of contents, and footnotes do not work there.
-* When tabs have the same heading, give each its own ID, such as `### Install {#install-linux}`.
-* Other shortcodes in a tab need `markup.goldmark.renderer.unsafe = true`.
-* Use `{{</* tabs */>}}`, not `{{%/* tabs */%}}`.
-* Place examples of shortcode syntax (`{{</*/* name */*/>}}`) outside tabs, otherwise the shortcodes in them run.
+* Place all content inside `tab` shortcodes; content directly inside `tabs` fails the build.
+* Headings inside tabs are excluded from the table of contents, and footnotes do not work there.
+* If tabs share the same heading text, give each a unique ID such as `### Install {#install-linux}`.
+* Using other shortcodes inside a tab requires `markup.goldmark.renderer.unsafe = true`.
+* Always write `{{</* tabs */>}}`, not `{{%/* tabs */%}}`.
+* Keep escaped shortcode syntax examples (`{{</*/* name */*/>}}`) outside tabs, or Hugo will execute them.

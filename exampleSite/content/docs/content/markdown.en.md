@@ -4,22 +4,21 @@ title: "Markdown"
 description: "Write standard Markdown along with LoveIt's extended syntax for alerts, emoji, ruby, fractions, icons, and escapes."
 ---
 
-Use standard Markdown plus LoveIt's extended syntax for blockquote alerts, emoji, ruby annotations, fractions, Font Awesome icons, and escape characters.
+Use standard Markdown plus LoveIt's extended syntax for alerts, emoji, ruby annotations, fractions, Font Awesome icons, and escapes.
 
 ## Basic Markdown Syntax {#basic-markdown-syntax}
 
-This part is shown in the [basic markdown syntax page](/basic-markdown-syntax/).
+See the [basic markdown syntax page](/basic-markdown-syntax/).
 
 ## Extended Markdown Syntax {#extended-markdown-syntax}
 
-**LoveIt** theme has some extended syntax elements for you to write content.
+LoveIt adds extended syntax for rich content.
 
 ### Alerts {#alerts}
 
 {{< version 0.4.0 >}}
 
-A blockquote that starts with an alert type is rendered in the same style as the [`admonition` shortcode](/docs/shortcodes/admonition/),
-and accepts the same types.
+Blockquotes starting with an alert tag render like the [`admonition` shortcode](/docs/shortcodes/admonition/) and accept the same types.
 
 ```markdown
 > [!NOTE]
@@ -32,7 +31,7 @@ and accepts the same types.
 > Add `-` after the type to collapse the alert, or `+` to keep it open.
 ```
 
-The rendered output looks like this:
+Output:
 
 > [!NOTE]
 > An alert with the default title.
@@ -45,17 +44,17 @@ The rendered output looks like this:
 
 ### Emoji Support {#emoji}
 
-This part is shown in the [emoji support page](/emoji-support/).
+See the [emoji support page](/emoji-support/).
 
 ### Ruby Annotation {#ruby}
 
-An extended Markdown syntax for **ruby annotation** is supported in **LoveIt** theme:
+Write **ruby annotations** like this:
 
 ```markdown
 [Hugo]^(An open-source static site generator)
 ```
 
-The rendered output looks like this:
+Output:
 
 [Hugo]^(An open-source static site generator)
 
@@ -63,7 +62,7 @@ The rendered output looks like this:
 
 {{< version 0.2.0 >}}
 
-An extended Markdown syntax for **fraction** is supported in **LoveIt** theme:
+Write **fractions** like this:
 
 ```markdown
 [Light]/[Dark]
@@ -71,7 +70,7 @@ An extended Markdown syntax for **fraction** is supported in **LoveIt** theme:
 [99]/[100]
 ```
 
-The rendered output looks like this:
+Output:
 
 [Light]/[Dark]
 
@@ -79,10 +78,10 @@ The rendered output looks like this:
 
 ### Font Awesome {#fontawesome}
 
-**LoveIt** theme uses [Font Awesome](https://fontawesome.com/) as the icon library.
-You can easily use these icons in your pages, with the syntax below or the [`icon` shortcode](/docs/shortcodes/icon/).
+LoveIt uses [Font Awesome](https://fontawesome.com/) icons.
+Insert them with the syntax below or the [`icon` shortcode](/docs/shortcodes/icon/).
 
-Get the `class` of icons you wanted from the [Font Awesome website](https://fontawesome.com/icons?d=gallery).
+Find icon `class` names on the [Font Awesome website](https://fontawesome.com/icons?d=gallery).
 
 ```markdown
 Gone camping! :(fas fa-campground): Be back soon.
@@ -90,55 +89,49 @@ Gone camping! :(fas fa-campground): Be back soon.
 That is so funny! :(far fa-grin-tears):
 ```
 
-The rendered output looks like this:
+Output:
 
 Gone camping! :(fas fa-campground): Be back soon.
 
 That is so funny! :(far fa-grin-tears):
 
-{{< version 0.4.4 changed >}} Icons are inline SVG, also those written as `<i class="fas fa-campground"></i>`,
-so the page does not load the Font Awesome stylesheet and webfonts.
-It still loads them for icons that cannot be inlined: icons with
-[Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics) such as `fa-spin` or `fa-2x`,
-with other HTML attributes such as `style`, and in the `raw` and `typeit` shortcodes.
-Set `fontawesomeCSS: true` in the front matter if your own scripts add icons to the page.
+{{< version 0.4.4 changed >}} Icons render as inline SVG (including `<i class="fas fa-campground"></i>`), avoiding Font Awesome CSS and webfonts.
+They still load when icons cannot be inlined: with [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics) (like `fa-spin` or `fa-2x`), extra HTML attributes (like `style`), or inside `raw` and `typeit`.
+Set `fontawesomeCSS: true` in front matter if custom scripts add icons dynamically.
 
 ### Escape character {#escape-character}
 
-In some special cases (when writing this theme documentation :(far fa-grin-squint-tears):),
-your content will conflict with basic or extended Markdown syntax, and it is inevitable.
-
-The escape character syntax can help you build the content you wanted:
+When content conflicts with Markdown or extended syntax, escape characters with `{?X}`:
 
 ```markdown
 {?X} -> X
 ```
 
-For example, two `:` will enable emoji syntax, which is not the behavior you want. The escape character syntax is like this:
+For example, prevent two `:` characters from triggering an emoji:
 
 ```markdown
 {?:}joy:
 ```
 
-The rendered output looks like this:
+Output:
 
 **{?:}joy{?:}** instead of **:joy:**
 
 {{< admonition tip >}}
-This is related to **[an issue for Hugo](https://github.com/gohugoio/hugo/issues/4978)**, which has not been resolved.
+Workaround for unresolved **[Hugo issue #4978](https://github.com/gohugoio/hugo/issues/4978)**.
 {{< /admonition >}}
 
 {{< admonition note >}}
-The escape syntax, ruby annotation, fraction, and Font Awesome extended syntaxes do not run inside code blocks, inline code, HTML attributes, `<script>`, `<style>`, `<svg>`, or math markup.
-{{< version 1.0.0 changed >}} The escape syntax `{?X}` no longer applies in code: write the characters as they are. In ordinary Markdown code blocks, use Hugo's native `{{</*/* name */*/>}}` comment syntax to show shortcodes (place such examples outside shortcodes that render their body again, such as `admonition`, which would run them).
+Escape, ruby, fraction, and Font Awesome syntaxes do not run inside code blocks, inline code, HTML attributes, `<script>`, `<style>`, `<svg>`, or math.
+{{< version 1.0.0 changed >}} `{?X}` no longer runs in code—write characters literally. In regular Markdown code blocks, show shortcodes with Hugo's native `{{</*/* name */*/>}}` comment syntax (keep such examples outside shortcodes like `admonition` that re-render their body).
 {{< /admonition >}}
 
-Another example is:
+Another example:
 
 ```markdown
 [link{?]}(#escape-character)
 ```
 
-The rendered output looks like this:
+Output:
 
 **[link{?]}(#escape-character)** instead of **[link](#escape-character)**.

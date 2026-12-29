@@ -4,35 +4,33 @@ title: "typeit"
 description: "为文字、标题或代码块添加打字机动画效果。"
 ---
 
-`typeit` shortcode 提供了打字动画。
+`typeit` shortcode 为文字或代码块添加打字机动画。
 
-只需将你需要打字动画的内容插入 `typeit` shortcode 中即可。
-
-`typeit` shortcode 有以下命名参数：
+`typeit` shortcode 支持以下命名参数：
 
 * **tag** *[可选]*
 
-    包裹打字内容的 HTML 标签，默认值是 `div`。
+    包裹内容的 HTML 标签，默认为 `div`。
 
 * **class** *[可选]*
 
-    添加到打字元素上的额外 CSS 类名。
+    添加到包裹元素的额外 CSS 类名。
 
 * **code** *[可选]*
 
-    用于高亮内容的代码语言，参见[代码内容](#code-content)。
+    用于语法高亮的代码语言，见[代码内容](#code-content)。
 
 * **code-link** *[可选]*
 
-    仅与 `code` 一起使用。启用后，高亮代码的某个词法单元（例如注释或字符串）中以 `[文本](链接)` 形式书写的内容会被渲染为可点击的链接。
+    仅与 `code` 配合使用。启用后，高亮词法单元（如注释或字符串）中的 `[文本](链接)` 会渲染为可点击链接。
 
 * **group** *[可选]*
 
-    分组名称，同一分组的内容会依次开始打字动画，参见[分组内容](#group-content)。
+    分组名称，同组内容依次播放打字动画，见[分组内容](#group-content)。
 
 ## 简单内容 {#simple-content}
 
-允许使用 `Markdown` 格式的简单内容，并且 **不包含** 富文本的块内容，例如图像等等...
+支持简单 `Markdown` 内容，**不支持**图片等富文本块级元素。
 
 一个 `typeit` 示例：
 
@@ -48,9 +46,9 @@ description: "为文字、标题或代码块添加打字机动画效果。"
 这是一个带有 **打字动画** 和 [链接](https://github.com/dillonzq/LoveIt) 的 *段落*...
 {{< /typeit >}}
 
-另外，你也可以自定义 **HTML 标签**。
+也可以自定义 **HTML 标签**。
 
-一个带有 `h4` 标签的 `typeit` 示例：
+使用 `h4` 标签的示例：
 
 ```markdown
 {{</* typeit tag=h4 */>}}
@@ -66,9 +64,9 @@ description: "为文字、标题或代码块添加打字机动画效果。"
 
 ## 代码内容 {#code-content}
 
-代码内容也是允许的，并且通过使用参数 `code` 指定语言类型可以实现语法高亮。
+通过 `code` 参数指定语言名称，可对代码内容进行语法高亮。
 
-一个带有 `code` 参数的 `typeit` 示例：
+使用 `code` 的示例：
 
 ```markdown
 {{</* typeit code=java */>}}
@@ -92,12 +90,9 @@ public class HelloWorld {
 
 ## 分组内容 {#group-content}
 
-默认情况下，所有打字动画都是同时开始的。
-但是有时你可能需要按顺序开始一组 `typeit` 内容的打字动画。
+默认所有打字动画同时开始。为多个 `typeit` 指定相同的 `group` 名称后，动画会按顺序依次播放。
 
-一组具有相同 `group` 参数值的 `typeit` 内容将按顺序开始打字动画。
-
-一个带有 `group` 参数的 `typeit` 示例：
+使用 `group` 的示例：
 
 ```markdown
 {{</* typeit group=paragraph */>}}

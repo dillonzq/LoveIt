@@ -6,10 +6,11 @@ description: "选择栏目页的列表样式、排序方式以及首页展示的
 
 {{< version 1.0.0 >}}
 
-`content` 下的每个顶层目录（例如 `content/docs`）都是一个栏目，有自己的页面 `/docs/`，除非其中有 `index.md`。更深层的目录需要有 `_index.md` 才是栏目。
-栏目页会先显示 `_index.md` 的正文（如果有），再列出栏目中的页面。列表有多页时，只有第一页显示正文。
-[搜索](/docs/configuration/search/) 也能找到这些正文，除非 `hiddenFromSearch` 为 `true`。
-在 `_index.md` 的前置参数中用 `listStyle` 选择列表样式：
+`content` 下的每个顶层目录（如 `content/docs`）都是一个栏目，生成对应栏目页 `/docs/`（含 `index.md` 时除外）。子目录包含 `_index.md` 时才成为栏目。
+栏目页先显示 `_index.md` 正文（分页时仅第一页显示），再列出子页面。
+除非设置 `hiddenFromSearch` 为 `true`，[搜索](/docs/configuration/search/)也会收录这部分正文。
+
+在 `_index.md` 前置参数中通过 `listStyle` 选择列表样式：
 
 ```yaml
 ---
@@ -20,19 +21,19 @@ listStyle: "simple"
 新用户请先看“安装”。
 ```
 
-| `listStyle` | 显示内容 | 适合 |
+| `listStyle` | 显示内容 | 适用场景 |
 |:------------|:------|:------|
-| `archive`（默认） | 标题和日期，按年份分组 | 博客 |
-| `summary` | 与主页相同的特色图片、摘要和标签 | 新闻，博客 |
-| `simple` | 标题，以及页面的 `description`（如果有） | 文档，项目 |
-| `cards` | 卡片网格，每张卡片有页面的特色图片，标题和 `description` | 项目，作品集 |
-| `none` | 只有 `_index.md` 的正文 | 自己排版的页面 |
+| `archive`（默认） | 标题和日期，按年分组 | 博客 |
+| `summary` | 特色图片、摘要和标签（同首页） | 新闻、博客 |
+| `simple` | 标题及可选 `description` | 文档、项目 |
+| `cards` | 卡片网格，含特色图片、标题和 `description` | 项目、作品集 |
+| `none` | 仅显示 `_index.md` 正文 | 自定义排版 |
 
-`archive` 按日期排序，没有日期的页面排在末尾。
-`summary`、`simple` 和 `cards` 先列出前置参数中设置了非零 `weight` 的页面，数字越小越靠前，再从新到旧列出其他页面。
+`archive` 按日期倒序排列，无日期页面排在末尾。
+`summary`、`simple` 和 `cards` 先按非零 `weight` 升序排列，其余页面按日期从新到旧排列。
 
-`cards` 优先显示 `featuredImage`，没有时才用 `featuredImagePreview`，而 `summary` 优先显示后者。图片会按 1200 × 630 像素的比例裁剪。
+`cards` 优先用 `featuredImage`（无则用 `featuredImagePreview`），`summary` 优先用后者。卡片图按 1200 × 630 像素比例裁剪。
 
-如果要修改所有栏目的默认样式，请在[网站配置](/docs/configuration/reference/)中设置 `params.section.listStyle`。
+在[网站配置](/docs/configuration/reference/)中设置 `params.section.listStyle` 可修改全局默认样式。
 
-如果要在首页和首页 RSS 中列出 `posts` 以外的栏目，请在 `params.home.posts.sections` 中写上它们的目录名，例如 `["posts", "news"]`。`posts` 包括其他栏目中 `type: posts` 的页面。设置了 `weight` 的页面在这里同样排在前面。
+要在首页及首页 RSS 中展示更多栏目，在 `params.home.posts.sections` 中列出目录名（如 `["posts", "news"]`）。`posts` 同时包含其他栏目中 `type: posts` 的页面，带 `weight` 的页面同样排在前面。

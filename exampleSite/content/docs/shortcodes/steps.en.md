@@ -6,21 +6,21 @@ description: "Number headings inside a block to display a sequence of steps."
 
 {{< version 1.0.0 >}}
 
-The `steps` shortcode numbers the headings in it, for instructions to follow one by one. Each level 3 heading is a step. Headings of other levels have no number.
+The `steps` shortcode numbers headings inside it as sequential steps. By default, each level-3 heading is a step, while other heading levels remain unnumbered.
 
-The `steps` shortcode has the following named parameters:
+The `steps` shortcode accepts these named parameters:
 
 * **level** *[optional]* (**first** positional parameter)
 
-    Level of the headings that are steps, from `2` to `6`, by default `3`.
+    Heading level treated as steps, from `2` to `6`. Defaults to `3`.
 
 * **start** *[optional]*
 
-    Number of the first step, from `0` to `99`. A letter from `a` to `z` numbers the steps with letters. The default value is `1`.
+    Starting step number (`0` to `99`) or letter (`a` to `z`). Defaults to `1`.
 
 * **style** *[optional]*
 
-    Look of the numbers, in a filled circle (`solid`) or a hollow one (`outline`). The default value is `solid`, and `outline` for steps in other steps.
+    Marker style: filled circle (`solid`) or hollow circle (`outline`). Defaults to `solid`, or `outline` when nested inside another `steps` block.
 
 Example `steps` input:
 
@@ -124,10 +124,10 @@ The rendered output looks like this:
 
 Keep in mind:
 
-* Nest steps at most two levels deep. Deeper ones are narrow on phones.
-* Use `{{%/* steps */%}}`, not `{{</* steps */>}}`, otherwise the Markdown in it is not rendered. It is the other way round in another `steps`, a `tab` or an `admonition`: use `{{</* steps */>}}` there.
-* Set `markup.goldmark.renderer.unsafe = true`, otherwise the steps have no numbers and the content of other shortcodes in them is lost.
-* Leave a blank line after other shortcodes in the steps, otherwise the Markdown right after them is not rendered.
-* When steps in a `tab` or an `admonition` have the same heading as others on the page, give each its own ID, such as `### Install {#install-linux}`.
-* The numbers are not in the table of contents, RSS feeds and Markdown output, so refer to a step by its heading, not its number.
-* Place text that belongs to no step outside `steps`. If a post begins with steps, add `<!--more-->` before them.
+* Nest steps at most two levels deep; deeper nesting gets cramped on phones.
+* Use `{{%/* steps */%}}`, not `{{</* steps */>}}`, at the top level (otherwise Markdown is not rendered). Inside another `steps`, `tab`, or `admonition`, use `{{</* steps */>}}` instead.
+* Set `markup.goldmark.renderer.unsafe = true`, or step numbers disappear and nested shortcode output is lost.
+* Leave a blank line after nested shortcodes inside steps so following Markdown renders properly.
+* If steps inside a `tab` or `admonition` duplicate a heading elsewhere on the page, give each a unique ID such as `### Install {#install-linux}`.
+* Step numbers do not appear in the table of contents, RSS feeds, or Markdown output; reference steps by heading rather than number.
+* Keep non-step text outside `steps`. If a post starts with steps, place `<!--more-->` before them.

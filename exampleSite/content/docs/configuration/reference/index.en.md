@@ -5,55 +5,55 @@ description: "Reference hugo.toml showing every theme option alongside Hugo glob
 lightbox: true
 ---
 
-This sample `hugo.toml` combines [Hugo settings](https://gohugo.io/configuration/), [menus](/docs/getting-started/first-site/#basic-configuration) and theme parameters. Copy only the parts you need. The example changes Git integration, output formats and permalinks, among other settings.
+This sample `hugo.toml` combines [Hugo settings](https://gohugo.io/configuration/), [menus](/docs/getting-started/first-site/#basic-configuration), and theme options. Copy only what you need—it changes Git info, output formats, and permalinks.
 
-Please open the code block below to view the complete sample configuration :(far fa-hand-point-down)::
+Expand the code block below for the complete configuration :(far fa-hand-point-down)::
 
 ```toml
 baseURL = "http://example.org/"
 
-# Change the default theme to be used when building the site with Hugo
-# the module path of the theme as a Hugo Module, or "LoveIt" for the theme in the "themes/LoveIt" directory
+# Default theme
+# Hugo Module path, or "LoveIt" for "themes/LoveIt"
 theme = "github.com/dillonzq/LoveIt"
 
-# website title
+# Site title
 title = "My New Hugo Site"
 
-# language code ["en", "zh-CN", "fr", "pl", ...]
+# Language code ["en", "zh-CN", "fr", "pl", ...]
 locale = "en"
-# language name ["English", "简体中文", "Français", "Polski", ...]
+# Language name ["English", "简体中文", "Français", "Polski", ...]
 label = "English"
-# whether to include Chinese/Japanese/Korean
+# Enable CJK word count and summary splitting
 hasCJKLanguage = false
 
-# copyright description used only for seo schema
+# Copyright text (used in SEO schema only)
 copyright = ""
 
-# whether to use robots.txt
+# Generate robots.txt
 enableRobotsTXT = true
-# whether to use git commit log
+# Read Git commit dates
 enableGitInfo = true
-# whether to use emoji code
+# Enable emoji codes
 enableEmoji = true
 
-# Pagination config
+# Pagination
 [pagination]
   disableAliases = false
   pagerSize = 10
   path = "page"
 
-# Menu config
+# Menus
 [menu]
   [[menu.main]]
     weight = 1
     identifier = "posts"
-    # you can add extra information before the name (HTML format is supported), such as icons
+    # Optional content before name (HTML allowed), such as an icon
     pre = ""
-    # you can add extra information after the name (HTML format is supported), such as icons
+    # Optional content after name (HTML allowed), such as an icon
     post = ""
     name = "Posts"
     url = "/posts/"
-    # title will be shown when you hover on this menu link
+    # Tooltip on hover
     title = ""
   [[menu.main]]
     weight = 2
@@ -73,38 +73,38 @@ enableEmoji = true
     title = ""
 
 [params]
-  # site default theme ["auto", "light", "dark"]
+  # Default theme mode ["auto", "light", "dark"]
   defaultTheme = "auto"
-  # public git repo url only then enableGitInfo is true
+  # Public Git repo URL (used when enableGitInfo is true)
   gitRepo = ""
-  # {{< version 0.1.1 >}} which hash function used for SRI, when empty, no SRI is used
+  # {{< version 0.1.1 >}} SRI hash algorithm; "" disables SRI
   # ["sha256", "sha384", "sha512", "md5"]
   fingerprint = ""
-  # {{< version 0.2.0 >}} date format
+  # {{< version 0.2.0 >}} Date format
   dateFormat = "2006-01-02"
-  # website title for Open Graph and Twitter Cards, used when the site has no title
+  # Fallback site title for Open Graph and Twitter Cards
   title = ""
-  # website description for RSS, SEO, Open Graph and Twitter Cards
+  # Site description for RSS, SEO, Open Graph, and Twitter Cards
   description = "This is my new Hugo site"
-  # default images for Open Graph and Twitter Cards when a page has none (path under "static/" or "assets/", or a URL)
+  # Fallback images for Open Graph and Twitter Cards (path in "static/" or "assets/", or URL)
   images = []
 
-# Author config
+# Author
   [params.author]
     name = "xxxx"
     email = ""
     link = ""
-    # {{< version 0.4.2 >}} author avatar shown in the post meta instead of the user icon (path under "static/" or "assets/", or URL)
+    # {{< version 0.4.2 >}} Author avatar in post meta (path in "static/" or "assets/", or URL)
     avatar = ""
-    # {{< version 0.4.3 >}} job title of the author in the structured data (JSON-LD)
+    # {{< version 0.4.3 >}} Author job title in JSON-LD
     jobTitle = ""
-    # {{< version 0.4.3 >}} profile URLs of the author in the structured data (JSON-LD), such as GitHub, LinkedIn or Mastodon
+    # {{< version 0.4.3 >}} Author profile URLs in JSON-LD (GitHub, LinkedIn, Mastodon, etc.)
     sameAs = []
-    # {{< version 0.4.5 >}} other name of the author in the structured data (JSON-LD), such as a nickname
+    # {{< version 0.4.5 >}} Alternate author name in JSON-LD (e.g. nickname)
     alternateName = ""
 
-  # {{< version 0.4.3 >}} other authors, each referenced in the front matter by its key, such as "author: alice" or "authors: [alice, bob]"
-  # with the options of params.author except email
+  # {{< version 0.4.3 >}} Additional authors referenced by key in front matter ("author: alice" or "authors: [alice, bob]")
+  # Supports all params.author fields except email
   [params.authors.alice]
     name = "Alice"
     link = ""
@@ -112,92 +112,92 @@ enableEmoji = true
     jobTitle = ""
     sameAs = []
 
-  # Header config
+  # Header
   [params.header]
-    # desktop header mode ["fixed", "normal", "auto"]
+    # Desktop header mode ["fixed", "normal", "auto"]
     desktopMode = "fixed"
-    # mobile header mode ["fixed", "normal", "auto"]
+    # Mobile header mode ["fixed", "normal", "auto"]
     mobileMode = "auto"
-    # {{< version 0.2.0 >}} Header title config
+    # {{< version 0.2.0 >}} Header title
     [params.header.title]
-      # URL of the LOGO
+      # Logo URL
       logo = ""
-      # {{< version 0.4.5 changed >}} title name, the site title when not set; an empty string shows no name
+      # {{< version 0.4.5 changed >}} Title text; defaults to site title, "" hides it
       # name = "My New Hugo Site"
-      # you can add extra information before the name (HTML format is supported), such as icons
+      # Optional content before name (HTML allowed), such as an icon
       pre = ""
-      # you can add extra information after the name (HTML format is supported), such as icons
+      # Optional content after name (HTML allowed), such as an icon
       post = ""
-      # {{< version 0.2.5 >}} whether to use typeit animation for title name
+      # {{< version 0.2.5 >}} Animate title with TypeIt
       typeit = false
 
-  # Footer config
+  # Footer
   [params.footer]
     enable = true
-    # {{< version 0.2.0 >}} Custom content (HTML format is supported)
+    # {{< version 0.2.0 >}} Custom footer HTML
     custom = ''
-    # {{< version 0.2.0 >}} whether to show Hugo and theme info
+    # {{< version 0.2.0 >}} Show Hugo and theme credits
     hugo = true
-    # {{< version 0.2.0 >}} whether to show copyright info
+    # {{< version 0.2.0 >}} Show copyright symbol and year
     copyright = true
-    # {{< version 0.2.0 >}} whether to show the author
+    # {{< version 0.2.0 >}} Show author
     author = true
-    # Site creation time
+    # Site start year
     since = 2022
-    # ICP info only in China (HTML format is supported)
+    # ICP filing info (China, HTML allowed)
     icp = ""
-    # license info (HTML format is supported)
+    # License info (HTML allowed)
     license = ""
 
-  # {{< version 0.2.0 >}} Section page config
+  # {{< version 0.2.0 >}} Section pages
   [params.section]
-    # {{< version 1.0.0 >}} how a section page lists its pages ("archive", "summary", "simple", "cards" or "none")
+    # {{< version 1.0.0 >}} Default section list style ("archive", "summary", "simple", "cards", or "none")
     listStyle = "archive"
-    # number of pages listed on each section page
+    # Pages per section page
     paginate = 20
-    # date format (month and day)
+    # Date format (month and day)
     dateFormat = "01-02"
-    # number of RSS items
+    # Max RSS items
     rss = 10
 
-  # {{< version 0.2.0 >}} List (category or tag) page config
+  # {{< version 0.2.0 >}} Taxonomy list pages (categories and tags)
   [params.list]
-    # number of pages listed on each list page
+    # Pages per list page
     paginate = 20
-    # date format (month and day)
+    # Date format (month and day)
     dateFormat = "01-02"
-    # number of RSS items
+    # Max RSS items
     rss = 10
 
-  # {{< version 0.2.0 >}} App icon config
+  # {{< version 0.2.0 >}} App icon
   [params.app]
-    # optional site title override for the app when added to an iOS home screen or Android launcher, the site title when empty
+    # App title on iOS/Android home screen; defaults to site title
     title = ""
-    # whether to omit favicon resource links
+    # Omit favicon links
     noFavicon = false
-    # modern SVG favicon to use in place of older style .png and .ico files
+    # SVG favicon replacing .png and .ico files
     svgFavicon = ""
-    # browser theme color in the light theme
+    # Browser theme color (light mode)
     themeColor = "#ffffff"
-    # {{< version 0.4.3 >}} browser theme color in the dark theme
+    # {{< version 0.4.3 >}} Browser theme color (dark mode)
     themeColorDark = "#1b1c20"
 
-  # {{< version 0.2.0 >}} Search config
+  # {{< version 0.2.0 >}} Search
   [params.search]
     enable = false
-    # {{< version 0.4.3 changed >}} type of search engine ["fuse", "algolia", "pagefind", "hugo"]
+    # {{< version 0.4.3 changed >}} Search engine ["fuse", "algolia", "pagefind", "hugo"]
     type = "fuse"
-    # max index length of the chunked content
+    # Max indexed length per chunk
     contentLength = 4000
-    # placeholder of the search bar
+    # Search input placeholder
     placeholder = ""
-    # {{< version 0.2.1 >}} max number of results length
+    # {{< version 0.2.1 >}} Max results shown
     maxResultLength = 10
-    # {{< version 0.2.3 >}} snippet length of the result
+    # {{< version 0.2.3 >}} Result snippet length
     snippetLength = 30
-    # {{< version 0.2.1 >}} HTML tag name of the highlight part in results
+    # {{< version 0.2.1 >}} HTML tag for highlights
     highlightTag = "em"
-    # {{< version 0.2.4 >}} whether to use the absolute URL based on the baseURL in search index
+    # {{< version 0.2.4 >}} Use absolute URLs based on baseURL in index
     absoluteURL = false
     [params.search.algolia]
       index = ""
@@ -211,47 +211,47 @@ enableEmoji = true
       location = 0
       threshold = 0.3
       distance = 100
-      ignoreLocation = true # {{< version 0.4.3 changed >}} match anywhere in the content
+      ignoreLocation = true # {{< version 0.4.3 changed >}} Match anywhere in content
     # {{< version 0.4.0 >}} {{< link "https://pagefind.app/" "Pagefind" >}} config
     [params.search.pagefind]
-      # directory of the Pagefind index, relative to the baseURL
+      # Pagefind index directory relative to baseURL
       basePath = "/_pagefind/"
 
-  # Home page config
+  # Home page
   [params.home]
-    # {{< version 1.0.0 >}} {{< link "/docs/content/home-and-landing/#home-template" "template of the home page" >}}:
-    # "profile", "landing" or the name of your own
+    # {{< version 1.0.0 >}} {{< link "/docs/content/home-and-landing/#home-template" "Home page template" >}}:
+    # "profile", "landing", or a custom template name
     template = "profile"
-    # {{< version 0.2.0 >}} number of RSS items
+    # {{< version 0.2.0 >}} Max RSS items
     rss = 10
-    # Home page profile
+    # Home profile
     [params.home.profile]
       enable = true
-      # Gravatar Email for preferred avatar in home page
+      # Gravatar email (takes precedence over avatarURL)
       gravatarEmail = ""
-      # URL of avatar shown in home page
+      # Home avatar URL or path
       avatarURL = ""
-      # {{< version 0.2.7 changed >}} title shown in home page (HTML format is supported)
+      # {{< version 0.2.7 changed >}} Profile title (HTML allowed)
       title = ""
-      # subtitle shown in home page (HTML format is supported)
+      # Profile subtitle (HTML allowed)
       subtitle = "This is my new Hugo site"
-      # whether to use typeit animation for subtitle
+      # Animate subtitle with TypeIt
       typeit = true
-      # {{< version 0.4.0 >}} extra text shown below the subtitle, such as a quote or a short summary (HTML format is supported)
+      # {{< version 0.4.0 >}} Extra text below subtitle (HTML allowed)
       extra = ""
-      # {{< version 0.4.0 >}} whether to show the extra text in italic
+      # {{< version 0.4.0 >}} Render extra text in italic
       extraItalic = true
-      # {{< version 0.4.5 changed >}} whether to show social links,
-      # or a list of the links to show in order, such as ["GitHub", "Email", "RSS"]
+      # {{< version 0.4.5 changed >}} Show social links (true for all),
+      # or an ordered list of names, e.g. ["GitHub", "Email", "RSS"]
       social = true
-      # {{< version 0.2.0 >}} disclaimer (HTML format is supported)
+      # {{< version 0.2.0 >}} Disclaimer (HTML allowed)
       disclaimer = ""
-    # Home page posts
+    # Home posts
     [params.home.posts]
       enable = true
-      # {{< version 1.0.0 >}} sections listed on the home page and in its RSS feed
+      # {{< version 1.0.0 >}} Sections listed on home page and its RSS
       sections = ["posts"]
-      # number of posts listed on each home page
+      # Posts per page
       paginate = 6
 
   # Social config about the author
@@ -342,59 +342,59 @@ enableEmoji = true
     Phone = ""
     RSS = "" # {{< version 0.2.0 >}}
 
-  # {{< version 0.4.3 >}} Image config
+  # {{< version 0.4.3 >}} Responsive images
   [params.image]
-    # widths in pixels of the WebP copies in the srcset of content images
-    # (Markdown images, the image shortcode, featured images), smallest to largest;
-    # widths not below the width of an image become one copy at its own width, and the largest width
-    # caps the copies; the src is the widest copy of at most 1024 pixels (else the narrowest copy);
-    # [] turns the copies off
+    # WebP srcset widths (px, ascending) for content images (Markdown, image shortcode, featured);
+    # widths >= original become one copy at original width, capped at the largest width;
+    # src uses the widest copy <= 1024 px (or the narrowest copy);
+    # [] disables WebP copies
+    # (see Contents Organization)
     widths = [480, 768, 1024, 1440, 1920]
-    # sizes attribute of those images, which tells the browser how wide the image is shown
-    # ("" uses the width of the content column of the theme)
+    # Image sizes attribute; "" uses the theme content column width
+    # (applies to processed content images)
     sizes = ""
 
-  # {{< version 0.2.0 changed >}} Page global config
+  # {{< version 0.2.0 changed >}} Page defaults
   [params.page]
-    # {{< version 0.2.0 >}} whether to hide a post from the home page
+    # {{< version 0.2.0 >}} Hide posts from home page
     hiddenFromHomePage = false
-    # {{< version 0.2.0 >}} whether to hide a page from search results
+    # {{< version 0.2.0 >}} Hide pages from search
     hiddenFromSearch = false
-    # {{< version 0.4.3 >}} whether to ask search engines not to index a page, see {{< link "/docs/configuration/seo/#robots" "Search Engines and robots.txt" >}}
+    # {{< version 0.4.3 >}} Ask search engines not to index pages; see {{< link "/docs/configuration/seo/#robots" "Search Engines and robots.txt" >}}
     hiddenFromSearchEngines = false
-    # {{< version 0.4.5 >}} whether to open the linked images of the content (such as those with a caption) in a lightbox
+    # {{< version 0.4.5 >}} Open linked content images in lightbox
     lightbox = false
-    # {{< version 0.2.0 >}} whether to enable the ruby extended syntax
+    # {{< version 0.2.0 >}} Enable ruby extended syntax
     ruby = true
-    # {{< version 0.2.0 >}} whether to enable the fraction extended syntax
+    # {{< version 0.2.0 >}} Enable fraction extended syntax
     fraction = true
-    # {{< version 0.2.0 >}} whether to enable the fontawesome extended syntax
+    # {{< version 0.2.0 >}} Enable Font Awesome extended syntax
     fontawesome = true
-    # {{< version 0.4.2 >}} when to load the Font Awesome stylesheet and webfonts ["auto", true, false]
-    # "auto": only on pages with icons that cannot be inline SVG, such as "fas fa-spinner fa-spin";
-    # true: always, e.g. for your own layouts or scripts that add Font Awesome classes; false: never
+    # {{< version 0.4.2 >}} Load Font Awesome CSS/webfonts ["auto", true, false]
+    # "auto": only when icons cannot be inlined (e.g. "fas fa-spinner fa-spin");
+    # true: always, e.g. when your own layouts or scripts add Font Awesome classes; false: never
     fontawesomeCSS = "auto"
-    # whether to show link to Raw Markdown content of the content
+    # Show link to page Markdown output
     linkToMarkdown = true
-    # {{< version 1.0.0 >}} link to edit the source file of a post or a page of a documentation, such as "https://github.com/me/site/edit/main/{path}",
-    # where {path} is the path of the file in the site, such as "content/posts/hello.md"; "" shows none
+    # {{< version 1.0.0 >}} Edit link template, e.g. "https://github.com/me/site/edit/main/{path}";
+    # {path} is the site-relative file path (e.g. "content/posts/hello.md"); "" hides it
     editURL = ""
-    # {{< version 0.4.3 >}} whether to show "Originally published at" with a link to canonicalURL in the front matter of a post
+    # {{< version 0.4.3 >}} Show "Originally published at" link for front matter canonicalURL
     linkToCanonical = true
-    # {{< version 0.2.4 >}} whether to show the full text content in RSS
+    # {{< version 0.2.4 >}} Include full content in RSS
     rssFullText = false
-    # {{< version 0.4.5 changed >}} share buttons of the posts, in order; [] shows none. The names are:
+    # {{< version 0.4.5 changed >}} Ordered post share buttons; [] hides all. Names:
     # X, Threads, Facebook, Linkedin, Whatsapp, Viber, Pinterest, Tumblr, HackerNews, Reddit,
     # VK, Buffer, Xing, Line, Instapaper, Flipboard, Weibo, Blogger, Odnoklassniki, Evernote,
     # Trello, Diaspora, Mix, Telegram, Bluesky, Email, Douban, Qzone, Pinboard, WordPress
     share = ["X", "Threads", "Facebook", "HackerNews", "Line", "Weibo", "Diaspora", "Telegram"]
-    # {{< version 0.2.0 >}} Table of the contents config
+    # {{< version 0.2.0 >}} Table of contents
     [params.page.toc]
-      # whether to enable the table of the contents of posts and documentation, other pages need `toc: true` in their front matter
+      # Enable TOC on posts and docs (other pages need `toc: true`)
       enable = true
-      # {{< version 0.2.9 >}} whether to keep the static table of the contents in front of the content
+      # {{< version 0.2.9 >}} Keep static TOC above content
       keepStatic = false
-      # whether to make the table of the contents in the sidebar automatically collapsed
+      # Auto-collapse sidebar TOC
       auto = true
     # {{< version 0.2.0 changed >}} {{< link "https://katex.org/" KaTeX >}} mathematical formulas
     [params.page.math]
@@ -409,53 +409,53 @@ enableEmoji = true
       copyTex = true
       # KaTeX extension mhchem
       mhchem = true
-    # {{< version 0.2.0 >}} Code config
+    # {{< version 0.2.0 >}} Code blocks
     [params.page.code]
-      # whether to show the copy button of the code block
+      # Show copy button
       copy = true
-      # {{< version 1.0.0 >}} whether to show the icon of the language in the header of code blocks
+      # {{< version 1.0.0 >}} Show language icon in header
       icon = true
-      # collapse the whole block by default if it has more lines than this
+      # Collapse blocks exceeding this line count
       maxShownLines = 50
-      # {{< version 0.4.2 >}} whether to show the line numbers of code blocks by default
-      # readers can toggle them with a button in the header of a code block
+      # {{< version 0.4.2 >}} Show line numbers by default
+      # Toggleable from the code block header
       lineNos = false
-      # {{< version 0.4.2 >}} whether to wrap the long lines of code blocks by default
-      # readers can toggle it with a button in the header of a code block
+      # {{< version 0.4.2 >}} Wrap long lines by default
+      # Toggleable from the code block header
       wrap = false
     [params.page.code.render]
-      # whether to render goat diagrams in code blocks
+      # Render goat code blocks as diagrams
       goat = true
-      # whether to render mermaid diagrams in code blocks
+      # Render mermaid code blocks as diagrams
       mermaid = true
-      # {{< version 1.0.0 >}} whether to render echarts code blocks as charts
+      # {{< version 1.0.0 >}} Render echarts code blocks as charts
       echarts = true
-    # {{< version 0.4.2 >}} Mermaid diagram config
+    # {{< version 0.4.2 >}} Mermaid diagrams
     [params.page.mermaid]
-      # renderer of the mermaid code blocks and shortcodes ["pele", "mermaid"]
-      # "pele": the lightweight {{< link "https://pele.run" Pele >}} renderer, colors follow the theme without re-rendering,
-      # but its layout differs from Mermaid and it has no HTML labels or click callbacks
+      # Renderer for mermaid code blocks and shortcodes ["pele", "mermaid"]
+      # "pele": lightweight {{< link "https://pele.run" Pele >}} renderer; theme colors update live,
+      # but layout differs from Mermaid and HTML labels/click callbacks are unsupported
       # "mermaid": the {{< link "https://mermaid.js.org" Mermaid >}} library
       renderer = "pele"
-    # {{< version 0.2.0 >}} {{< link "https://docs.mapbox.com/mapbox-gl-js" "Mapbox GL JS" >}} config
+    # {{< version 0.2.0 >}} {{< link "https://docs.mapbox.com/mapbox-gl-js" "Mapbox GL JS" >}}
     [params.page.mapbox]
-      # access token of Mapbox GL JS
+      # Mapbox GL JS access token
       accessToken = ""
-      # style for the light theme
+      # Light theme map style
       lightStyle = "mapbox://styles/mapbox/light-v11?optimize=true"
-      # style for the dark theme
+      # Dark theme map style
       darkStyle = "mapbox://styles/mapbox/dark-v11?optimize=true"
-      # whether to add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#navigationcontrol" NavigationControl >}}
+      # Add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#navigationcontrol" NavigationControl >}}
       navigation = true
-      # whether to add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#geolocatecontrol" GeolocateControl >}}
+      # Add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#geolocatecontrol" GeolocateControl >}}
       geolocate = true
-      # whether to add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#scalecontrol" ScaleControl >}}
+      # Add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#scalecontrol" ScaleControl >}}
       scale = true
-      # whether to add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#fullscreencontrol" FullscreenControl >}}
+      # Add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#fullscreencontrol" FullscreenControl >}}
       fullscreen = true
-    # {{< version 0.4.0 >}} config of the music shortcode, which gets platform songs through a {{< link "https://github.com/metowolf/Meting" "Meting" >}} API
+    # {{< version 0.4.0 >}} Music shortcode (platform tracks via {{< link "https://github.com/metowolf/Meting" "Meting" >}} API)
     [params.page.music]
-      # Meting API URL, supports :server, :type, :id, :auth and :r placeholders
+      # Meting API URL supporting :server, :type, :id, :auth, and :r placeholders
       api = "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r"
     # {{< version 0.2.0 changed >}} Comment config
     [params.page.comment]
@@ -591,18 +591,18 @@ enableEmoji = true
         name = ""
         logoUrl = ""
 
-  # {{< version 0.2.5 >}} Typing animation config
+  # {{< version 0.2.5 >}} TypeIt animation
   [params.typeit]
-    # typing speed between each step (measured in milliseconds)
+    # Typing speed per step (ms)
     speed = 100
-    # blinking speed of the cursor (measured in milliseconds)
+    # Cursor blink interval (ms)
     cursorSpeed = 1000
-    # character used for the cursor (HTML format is supported)
+    # Cursor character (HTML allowed)
     cursorChar = "|"
-    # cursor duration after typing finishing (measured in milliseconds, "-1" means unlimited)
+    # Cursor duration after finish (ms; -1 for unlimited)
     duration = -1
 
-  # Site verification code config for Google/Bing/Yandex/Pinterest/Baidu
+  # Site verification codes (Google/Bing/Yandex/Pinterest/Baidu)
   [params.verification]
     google = ""
     bing = ""
@@ -610,40 +610,40 @@ enableEmoji = true
     pinterest = ""
     baidu = ""
 
-  # {{< version 0.4.0 >}} Security config
+  # {{< version 0.4.0 >}} Security
   [params.security]
-    # Content-Security-Policy meta tag, for when HTTP headers cannot be set
+    # Content-Security-Policy meta tag (when HTTP headers are unavailable)
     # https://content-security-policy.com/examples/meta/
-    # {{< version 0.4.4 changed >}} a policy string, or a map of directives that a page can extend,
+    # {{< version 0.4.4 changed >}} Policy string or extensible directive map;
     # see {{< link "/docs/configuration/cdn-and-csp/#csp" "Content-Security-Policy" >}}
     contentSecurityPolicy = ""
-    # {{< version 0.4.2 >}} referrer policy of the <meta name="referrer"> tag
-    # set "no-referrer" to send no Referer header at all
+    # {{< version 0.4.2 >}} <meta name="referrer"> policy
+    # Set "no-referrer" to omit the Referer header
     referrerPolicy = "strict-origin-when-cross-origin"
-    # {{< version 0.4.2 >}} Mermaid securityLevel ["strict", "loose"], used when params.page.mermaid.renderer is "mermaid"
-    # "loose" allows click events and HTML labels in diagrams
+    # {{< version 0.4.2 >}} Mermaid securityLevel ["strict", "loose"] (for renderer = "mermaid")
+    # "loose" enables click events and HTML labels
     mermaidSecurityLevel = "strict"
 
-  # {{< version 0.2.10 >}} Site SEO config
+  # {{< version 0.2.10 >}} Site SEO
   [params.seo]
-    # image URL
+    # Image URL
     image = ""
-    # thumbnail URL
+    # Thumbnail URL
     thumbnailUrl = ""
 
-  # {{< version 0.2.0 >}} Analytics config
+  # {{< version 0.2.0 >}} Analytics
   [params.analytics]
-    # whether to show the GoatCounter page view counter in the post footer (only with goatCounter.code set), not set by default
+    # Show GoatCounter view count in post footer (requires goatCounter.code)
     enable = false
     # Google Analytics
     [params.analytics.google]
       id = ""
-      # {{< version 0.3.1 >}} whether to respect the browser’s “do not track” setting
+      # {{< version 0.3.1 >}} Respect browser "Do Not Track"
       respectDoNotTrack = false
     # Fathom Analytics
     [params.analytics.fathom]
       id = ""
-      # server url for your tracker if you're self hosting
+      # Self-hosted tracker host URL
       server = ""
     # Plausible Analytics
     [params.analytics.plausible]
@@ -653,39 +653,39 @@ enableEmoji = true
       id = ""
     # {{< version 0.3.1 >}} GoatCounter Analytics
     [params.analytics.goatCounter]
-      # the code of your site, as in https://<code>.goatcounter.com
+      # Site code from https://<code>.goatcounter.com
       code = ""
 
-  # {{< version 0.2.7 >}} Cookie consent config
+  # {{< version 0.2.7 >}} Cookie consent
   [params.cookieconsent]
     enable = false
-    # {{< version 0.4.5 >}} "notice" or "opt-in", see {{< link "/docs/configuration/analytics-and-consent/#cookie-consent" "Cookie consent" >}}
+    # {{< version 0.4.5 >}} "notice" or "opt-in"; see {{< link "/docs/configuration/analytics-and-consent/#cookie-consent" "Cookie consent" >}}
     mode = "notice"
-    # {{< version 0.4.5 >}} days until the dialog opens again, 0 for never
+    # {{< version 0.4.5 >}} Days before re-prompting (0 = never)
     expires = 365
-    # texts of the dialog, the default ones are translated
+    # Dialog copy (defaults are translated)
     [params.cookieconsent.content]
-      # for "opt-in", write a question that names the services, as the default one does
+      # For "opt-in", phrase as a question naming the services
       message = ""
-      # {{< version 0.4.5 changed >}} the text of the link after the message, and its URL (such as the privacy page), without which it does not show
+      # {{< version 0.4.5 changed >}} Link text and URL after message (hidden if href is empty)
       link = ""
       href = ""
-      # the button of "notice"
+      # Button label for "notice"
       dismiss = ""
-      # {{< version 0.4.5 >}} the buttons of "opt-in"
+      # {{< version 0.4.5 >}} Button labels for "opt-in"
       allow = ""
       deny = ""
 
-  # {{< version 0.4.3 changed >}} CDN config for third-party library files
+  # {{< version 0.4.3 changed >}} Third-party library CDN
   [params.cdn]
-    # CDN data file name, default is "" (serve the library files bundled with the theme)
+    # CDN data file name; "" serves bundled local files
     # ["jsdelivr.yml", "jsdelivr.fastly.yml", "jsdelivr.cloudflare.yml", "unpkg.yml"]
-    # located in the "assets/data/cdn/" directory of the theme
-    # you can store your own data files in the same path under your project:
+    # Built-in files live in theme "assets/data/cdn/"
+    # Place custom files under your project's
     # "assets/data/cdn/"
     data = ""
 
-# Markup related config in Hugo
+# Hugo markup settings
 [markup]
   # {{< link "https://gohugo.io/content-management/syntax-highlighting" "Syntax Highlighting" >}}
   [markup.highlight]
@@ -693,10 +693,10 @@ enableEmoji = true
     guessSyntax = true
     lineNos = true
     lineNumbersInTable = true
-    # false is a necessary configuration
+    # Required by LoveIt
     # ({{< link "https://github.com/dillonzq/LoveIt/issues/158" >}})
     noClasses = false
-  # Goldmark is from Hugo 0.60 the default library used for Markdown
+  # Goldmark is Hugo's default Markdown renderer since 0.60
   [markup.goldmark]
     [markup.goldmark.extensions]
       definitionList = true
@@ -707,14 +707,14 @@ enableEmoji = true
       taskList = true
       typographer = true
     [markup.goldmark.renderer]
-      # whether to use HTML tags directly in the document
+      # Allow raw HTML in Markdown
       unsafe = true
-  # Table Of Contents settings
+  # Table of contents
   [markup.tableOfContents]
     startLevel = 2
     endLevel = 6
 
-# Sitemap config
+# Sitemap
 [sitemap]
   changefreq = "weekly"
   filename = "sitemap.xml"
@@ -727,7 +727,7 @@ enableEmoji = true
 
 # {{< link "https://gohugo.io/configuration/privacy/" "Privacy config" >}}
 [privacy]
-  # {{< version 0.3.1 changed >}} privacy of the Google Analytics (can also be configured in params.analytics.google)
+  # {{< version 0.3.1 changed >}} Google Analytics privacy (also configurable under params.analytics.google)
   [privacy.googleAnalytics]
     # ...
   [privacy.twitter]
@@ -735,25 +735,25 @@ enableEmoji = true
   [privacy.youtube]
     # ...
 
-# {{< version 0.4.2 >}} Output format of llms.txt, see {{< link "/docs/configuration/markdown-and-llms/" "Markdown Output and llms.txt" >}}
+# {{< version 0.4.2 >}} llms.txt output format; see {{< link "/docs/configuration/markdown-and-llms/" "Markdown Output and llms.txt" >}}
 [outputFormats.llms]
   baseName = "llms"
   mediaType = "text/plain"
   isPlainText = true
   notAlternative = true
 
-# {{< version 0.4.5 >}} Output format of llms-full.txt, see {{< link "/docs/configuration/markdown-and-llms/" "Markdown Output and llms.txt" >}}
+# {{< version 0.4.5 >}} llms-full.txt output format; see {{< link "/docs/configuration/markdown-and-llms/" "Markdown Output and llms.txt" >}}
 [outputFormats.llmsfull]
   baseName = "llms-full"
   mediaType = "text/plain"
   isPlainText = true
   notAlternative = true
 
-# Options to make hugo output files
+# Output formats
 [outputs]
   # {{< version 0.4.2 changed >}}
   home = ["HTML", "RSS", "JSON", "llms"]
-  # "markdown" is the output format built into Hugo for the .md version of a page
+  # Hugo's built-in "markdown" format outputs .md pages
   page = ["HTML", "markdown"]
   section = ["HTML", "RSS"]
   taxonomy = ["HTML", "RSS"]

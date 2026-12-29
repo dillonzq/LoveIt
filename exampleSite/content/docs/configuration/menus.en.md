@@ -1,16 +1,16 @@
 ---
 weight: 201
 title: "Menus"
-description: "Configure top-level navigation items and dropdown submenus in hugo.toml."
+description: "Configure navigation items and dropdown submenus in hugo.toml."
 ---
 
-Define navigation items under `[menu]` (`[[menu.main]]`) in `hugo.toml`, or per language under `[languages.<code>.menu]` on a [multilingual site](/docs/configuration/multilingual/#language-configuration). See [Basic Configuration](/docs/getting-started/first-site/#basic-configuration) for a starter menu.
+Define menus under `[menu]` (`[[menu.main]]`) in `hugo.toml`. For [multilingual sites](/docs/configuration/multilingual/#language-configuration), configure each language under `[languages.<code>.menu]`. See [Basic Configuration](/docs/getting-started/first-site/#basic-configuration) for a starter example.
 
 ## Submenus {#submenus}
 
 {{< version 1.0.0 >}}
 
-Set `parent` to the `identifier` of another menu entry to put an entry under it:
+Set `parent` to another entry's `identifier` to nest an item under it:
 
 ```toml
 [[menu.main]]
@@ -33,8 +33,8 @@ Set `parent` to the `identifier` of another menu entry to put an entry under it:
   pageRef = "/friends"
 ```
 
-The name of a parent with a link opens the link, and the arrow beside it unfolds the submenu. Without a link, the name unfolds it.
-On phones, the submenu that contains the current page starts unfolded.
+When a parent has a link, clicking its name opens the link and the arrow toggles the submenu. Without a link, clicking the name toggles it.
+On phones, the submenu containing the current page starts open.
 
-The menu has up to three levels. The third is listed below its parent, and deeper entries are not shown.
-If the menu shows an extra entry named after a `parent`, no entry has that `identifier`.
+Menus support up to three levels. The third level lists under its parent; deeper levels are hidden.
+An extra item named after a `parent` means no entry uses that `identifier`.

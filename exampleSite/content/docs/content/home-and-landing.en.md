@@ -1,24 +1,24 @@
 ---
 weight: 306
 title: "Home Page and Landing Pages"
-description: "Switch between the profile and landing home page templates, compose custom home templates, and build landing pages."
+description: "Choose a home page template, compose custom home pages, and build landing pages."
 ---
 
-Choose a template for the home page, or put one together from the parts of the theme. Any page can be a landing page, with a large title, a description and buttons at the top.
+Pick a built-in home page template or assemble your own from theme partials. Any page can also be a landing page, with a large title, description, and buttons at the top.
 
 ## Home Page Template {#home-template}
 
 {{< version 1.0.0 >}}
 
-`params.home.template` chooses what the home page looks like. A site in several languages can set it for each of them, under `[languages.<code>.params.home]`:
+`params.home.template` selects the home page layout. Multilingual sites can set it per language under `[languages.<code>.params.home]`:
 
 | Template | Shows |
 | --- | --- |
-| `profile` | a personal site or blog, the default: the profile, the content of `content/_index.md` and the posts |
-| `landing` | a [landing page](#landing-pages): `hero` in the front matter of `content/_index.md`, then its content |
+| `profile` | Default blog/personal layout: profile, `content/_index.md` body, and posts |
+| `landing` | [Landing page](#landing-pages): `hero` from `content/_index.md`, followed by its body |
 
-For a template of your own, create `layouts/_partials/home/templates/<name>.html` in your site and set `template = "<name>"`. A file named `profile.html` or `landing.html` replaces that template of the theme.
-Put it together from the parts of the theme and your own HTML, for example a hero with your avatar above your posts:
+To add a custom template, create `layouts/_partials/home/templates/<name>.html` and set `template = "<name>"`. Naming it `profile.html` or `landing.html` overrides the built-in template.
+Combine theme partials with your own HTML, for example an avatar and hero above your posts:
 
 ```html
 <div class="page landing">
@@ -31,21 +31,21 @@ Put it together from the parts of the theme and your own HTML, for example a her
 
 | Part | Shows | Set in |
 | --- | --- | --- |
-| `home/avatar.html` | the avatar | `[params.home.profile]` |
-| `home/social.html` | the social links | `[params.home.profile]`, `[params.social]` |
-| `home/profile.html` | the avatar, title, subtitle and social links | `[params.home.profile]` |
-| `home/hero.html` | a large title, a description, buttons and an image | `hero` in `content/_index.md` |
-| `home/content.html` | the content | `content/_index.md` |
-| `home/posts.html` | the posts, with page numbers | `[params.home.posts]` |
+| `home/avatar.html` | Avatar | `[params.home.profile]` |
+| `home/social.html` | Social links | `[params.home.profile]`, `[params.social]` |
+| `home/profile.html` | Avatar, title, subtitle, and social links | `[params.home.profile]` |
+| `home/hero.html` | Large title, description, buttons, and image | `hero` in `content/_index.md` |
+| `home/content.html` | Body content | `content/_index.md` |
+| `home/posts.html` | Paginated post list | `[params.home.posts]` |
 
-The class `page home` gives the look of the `profile` template, `page landing` that of a landing page. Give the page one `<h1>`: the hero has one, and so does the profile when it has a title.
+Use class `page home` for profile styling or `page landing` for landing styling. Keep one `<h1>` per page (the hero provides one, and the profile provides one when it has a title).
 
 ## Landing Pages {#landing-pages}
 
 {{< version 1.0.0 >}}
 
-A landing page introduces a product or a project. For the home page, set `template = "landing"` in `[params.home]`; for a section or a single page, set `layout: landing` in its front matter.
-It starts with a large title, a description, an image and buttons from `hero` in the front matter. The content follows, wider than in other pages. Lay it out with shortcodes such as [cards](/docs/shortcodes/cards/) and [tabs](/docs/shortcodes/tabs/):
+Landing pages showcase a product or project. Set `template = "landing"` under `[params.home]` for the home page, or `layout: landing` in front matter for any section or single page.
+A `hero` block renders the top title, description, buttons, and image, followed by a wider content area suited to [cards](/docs/shortcodes/cards/) and [tabs](/docs/shortcodes/tabs/):
 
 ```yaml
 ---
@@ -70,14 +70,14 @@ hero:
 {{</* /cards */>}}
 ```
 
-All fields of `hero` are optional:
+All `hero` fields are optional:
 
-* **title** and **description**: Markdown in one line. Without them, the hero shows the `title` and `description` of the page. `description: ""` shows none. `*Emphasis*` in the title stands out in color, underlined as if by hand.
-* **image** and **alt**: a wide image below the buttons, such as a screenshot, and its alternative text. It can be a page resource, the path of a file under `assets/` or `static/` (with a leading slash for `static/`, such as `/images/app.png`), or a URL. To show it also when the page is shared, name it in [`images`](/docs/content/front-matter/).
-* **buttons**: links with the options of the [button](/docs/shortcodes/button/) shortcode, `href`, `type` and `icon`, and their `text`.
+* **title** and **description**: Single-line Markdown. Defaults to the page's `title` and `description`; set `description: ""` to hide it. `*Emphasis*` in the title gets accent color and a hand-drawn underline.
+* **image** and **alt**: Wide image (such as a screenshot) below the buttons, plus alt text. Accepts a page resource, a path under `assets/` or `static/` (leading slash for `static/`, e.g. `/images/app.png`), or a URL. Add it to [`images`](/docs/content/front-matter/) to reuse it for social sharing.
+* **buttons**: Uses `text` plus the [button](/docs/shortcodes/button/) options (`href`, `type`, `icon`).
 
-On the home page, the profile and the posts no longer show, and `/page/2/` and the pages after it are gone. The RSS feed stays. A section no longer lists its pages.
-Landing pages show no table of contents, comments or date.
-If your site has its own copy of `baseof.html`, update it from the theme's version, which renders landing pages before their `<head>`.
+On the home page, landing mode hides the profile, post list, and `/page/2/` pagination (RSS remains). On a section, it hides the child page list.
+Landing pages omit TOC, comments, and dates.
+If you override `baseof.html`, sync it with the theme's version so landing pages render before `<head>`.
 
-The light behind the page has the colors `--hero-accent-color`, which is also that of the emphasis, and `--single-link-color`. Set them as [other colors](/docs/customization/styles/).
+The background glow uses `--hero-accent-color` (also used for emphasized title text) and `--single-link-color`. Customize them like [other colors](/docs/customization/styles/).

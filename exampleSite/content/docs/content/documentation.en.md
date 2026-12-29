@@ -6,9 +6,9 @@ description: "Use the docs layout with a sidebar page tree, breadcrumbs, and pre
 
 {{< version 1.0.0 >}}
 
-Pages in `content/docs` have a layout of their own: a tree of all pages beside the page, breadcrumbs above the title, and links to the previous and next pages. On narrow screens, buttons at the bottom open the tree and the table of contents.
+Pages under `content/docs` use the documentation layout: a sidebar page tree, breadcrumbs above the title, and previous/next links at the bottom. On narrow screens, bottom buttons open the page tree and TOC.
 
-To use it for another section, set the type of its pages in its `_index.md`. A site can have several documentations, each with its own tree:
+Enable this layout for any other section in its `_index.md`. A site can host multiple independent doc trees:
 
 ```yaml
 ---
@@ -18,18 +18,18 @@ cascade:
 ---
 ```
 
-To keep the former look of `content/docs`, use `type: page` instead.
+To restore the regular layout for `content/docs`, set `type: page`.
 
-The tree follows the directories. Give each directory an `_index.md` file; without one, its pages are listed in the directory above it.
-Pages with a `weight` in their front matter come first, the lowest weight at the top. The links to the previous and next pages follow the tree through the whole documentation.
+The sidebar mirrors your folders. Give every subfolder an `_index.md`, or its pages appear under the parent folder.
+Weighted pages (`weight`) sort first (lowest first), and previous/next links follow the tree order across sections.
 
-These parameters in the front matter are all optional:
+Optional front matter fields:
 
-* **linkTitle**: a shorter title for the tree, the breadcrumbs and the links to the page.
-* **sidebar.open**: `true` keeps a section open in the tree. Otherwise only the sections around the current page are open. In the `_index.md` at the root of the documentation, it opens the sections of the first level, except those with `false`.
-* **sidebar.exclude**: `true` leaves the page, and those below it, out of the tree, the list of its section, and the links to the previous and next pages.
-* **prev**, **next**: the path of another page to link to, such as `/docs/install`, or `false` for none.
-* **listStyle**: how a section page lists its pages after its content: `simple` (default), `cards` or `none`. The default of the site, `params.section.listStyle`, does not apply here.
+* **linkTitle**: Shorter title for the sidebar, breadcrumbs, and pager links.
+* **sidebar.open**: Set `true` to keep a section expanded by default (otherwise only ancestors of the current page open). On the root `_index.md`, it opens all first-level sections except those with `false`.
+* **sidebar.exclude**: Set `true` to exclude the page (and its children) from the sidebar, section list, and pager links.
+* **prev**, **next**: Override neighbor links with a page path (such as `/docs/install`) or `false`.
+* **listStyle**: How a docs section lists its pages: `simple` (default), `cards`, or `none`. Ignores `params.section.listStyle`.
 
 ```yaml
 ---
@@ -40,6 +40,6 @@ next: "/docs/configuration"
 ---
 ```
 
-The [table of contents](/docs/content/front-matter/), the [edit link](/docs/configuration/edit-link/) and the comments use the same options as in posts.
+[Table of contents](/docs/content/front-matter/), [edit link](/docs/configuration/edit-link/), and comments use the same options as posts.
 
-If your site has its own copy of `baseof.html`, update it from the theme's version, which has the tree and the button that opens it on narrow screens.
+If you override `baseof.html`, sync it with the theme's version to include the sidebar and mobile drawer button.

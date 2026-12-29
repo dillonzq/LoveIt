@@ -5,25 +5,28 @@ description: "Set up multiple languages, hreflang links, language-specific menus
 lightbox: true
 ---
 
-**LoveIt** theme is fully compatible with Hugo multilingual mode, which provides in-browser language switching.
+**LoveIt** supports Hugo's multilingual mode and in-browser language switching.
 
-{{< version 0.4.4 >}} When a page has at least two published HTML versions, each includes `hreflang` links in its `<head>` for all versions, including itself.
-Pages hidden from search engines and copies whose `canonicalURL` points elsewhere do not count or appear in these links.
-If the set includes a version in `defaultContentLanguage`, the `x-default` link points to that version.
+{{< version 0.4.4 >}} Pages with two or more published HTML translations output `hreflang` links in `<head>` for every translation, including themselves.
+Pages hidden from search engines or using an external `canonicalURL` are excluded.
+If a `defaultContentLanguage` version exists in the set, `x-default` points to it.
 
-On the home page and in section, tag and category lists, each page has its own canonical URL and `og:url`.
-Only the first page includes `hreflang` links because the same page number in different languages can list different pages.
+Paginated lists (home, section, tag, and category) give each page its own canonical URL and `og:url`.
+Only page 1 includes `hreflang` links, since later pages may list different items across languages.
 
-To change only the page size, set `params.home.posts.paginate` for the home page, `params.section.paginate` for sections or `params.list.paginate` for tag and category lists.
-These settings preserve the theme's filters and grouping.
+To adjust page sizes while keeping theme filters and grouping, use these settings:
 
-Hugo caches the first call to `.Paginate`. If you override a list layout, paginate your collection in the `paginate` block before Hugo renders the `<head>`.
-For a collection named `$pages`, use `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` and read the pager in the `content` block with `.Scratch.Get "loveit.pager"`.
-Here `20` is the page size. Without it, Hugo uses `pagination.pagerSize` and ignores the theme settings above.
-For a custom home page, preserve the `params.home.posts.enable` and `hiddenFromHomePage` checks in `layouts/_partials/function/paginate.html` to keep the same visibility rules. A [home page template](/docs/content/home-and-landing/#home-template) with the part `home/posts.html` needs none of this. If something above the posts reads `.Paginator`, start the template with `{{ $posts := partial "home/posts.html" . }}` and show `{{ $posts }}` where the posts go.
-The term layout and sections with the `archive` [list style](/docs/content/sections/) iterate `.PageGroups`, so group your collection by year with `.GroupByDate "2006"` before pagination. If you use an ungrouped collection, iterate `.Pages` in the content block instead.
+* Home page: `params.home.posts.paginate`
+* Sections: `params.section.paginate`
+* Tag and category lists: `params.list.paginate`
 
-If you override `layouts/baseof.html`, keep the `paginate` block, the URL calculation that follows it and the cleanup at both ends of the template.
+Hugo caches the first `.Paginate` call. When overriding a list layout, paginate inside the `paginate` block before `<head>` renders:
+
+* Store the pager for `$pages` with `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` and read it in `content` via `.Scratch.Get "loveit.pager"`.
+* `20` sets the page size; omitting it falls back to `pagination.pagerSize` instead of the theme settings.
+* For custom home pages, keep the `params.home.posts.enable` and `hiddenFromHomePage` checks from `layouts/_partials/function/paginate.html`. A [home page template](/docs/content/home-and-landing/#home-template) using `home/posts.html` handles this automatically; if anything above the posts reads `.Paginator`, start with `{{ $posts := partial "home/posts.html" . }}` and render `{{ $posts }}` where needed.
+* Term layouts and `archive` [sections](/docs/content/sections/) iterate `.PageGroups`: group by year with `.GroupByDate "2006"` before paginating, or iterate `.Pages` for ungrouped lists.
+* If overriding `layouts/baseof.html`, preserve the `paginate` block, the URL calculation below it, and the cleanup at both ends.
 
 ![Language Switch](language-switch.gif "Language Switch")
 
@@ -60,12 +63,12 @@ If you override `layouts/baseof.html`, keep the `paginate` block, the URL calcul
 
 ## Basic Configuration {#language-configuration}
 
-After learning [how Hugo handle multilingual websites](https://gohugo.io/content-management/multilingual), define your languages in your [site configuration](/docs/configuration/reference/).
+See [Hugo multilingual mode](https://gohugo.io/content-management/multilingual), then define your languages in your [site configuration](/docs/configuration/reference/).
 
-For example with English, Chinese and French website:
+Example with English, Chinese, and French:
 
 ```toml
-# determines default content language ["en", "zh-cn", "fr", "pl", ...]
+# Default content language ["en", "zh-cn", "fr", "pl", ...]
 defaultContentLanguage = "en"
 
 [languages]
@@ -161,26 +164,26 @@ defaultContentLanguage = "en"
       title = ""
 ```
 
-Then, for each new page, append the language code to the file name.
+Append the language code to each page's filename.
 
-Single file `my-page.md` is split in three files:
+Split `my-page.md` into three files:
 
-* in English: `my-page.en.md`
-* in Chinese: `my-page.zh-cn.md`
-* in French: `my-page.fr.md`
+* English: `my-page.en.md`
+* Chinese: `my-page.zh-cn.md`
+* French: `my-page.fr.md`
 
 {{< admonition >}}
-Be aware that only translated pages are displayed in menu. It’s not replaced with default language content.
+Menus show only translated pages; missing translations do not fall back to the default language.
 {{< /admonition >}}
 
 {{< admonition tip >}}
-Use [Front Matter parameter](https://gohugo.io/content-management/multilingual#translate-your-content) to translate urls too.
+Translate URLs using [front matter parameters](https://gohugo.io/content-management/multilingual#translate-your-content).
 {{< /admonition >}}
 
 ## Overwrite Translation Strings {#translation-strings}
 
-Translations strings are used for common default values used in the theme. Translations are available in [some languages](#language-compatibility), but you may use another language or want to override default values.
+LoveIt ships default UI strings for [supported languages](#language-compatibility).
 
-To override these values, create a new file in your local i18n folder `i18n/<languageCode>.toml` and inspire yourself from `i18n/en.toml` of the theme.
+To add a language or override strings, create `i18n/<languageCode>.toml` in your project using the theme's `i18n/en.toml` as reference.
 
-By the way, as these translations could be used by other people, please take the time to propose a translation by [:(fas fa-code-branch): making a PR](https://github.com/dillonzq/LoveIt/pulls) to the theme!
+To share a new translation, open a [:(fas fa-code-branch): pull request](https://github.com/dillonzq/LoveIt/pulls).

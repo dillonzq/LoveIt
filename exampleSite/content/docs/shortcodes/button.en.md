@@ -6,23 +6,23 @@ description: "Insert a link styled as a primary or secondary button with an opti
 
 {{< version 1.0.0 >}}
 
-`button` is a shortcode to insert a link that looks like a button.
+The `button` shortcode inserts a link styled as a button.
 
-The text of the button goes between the tags, as plain text without Markdown or HTML. Without a text, the button shows the value of **href**.
+Place button text between the tags as plain text (Markdown and HTML are not rendered). If empty, the button displays the **href** value.
 
-The `button` shortcode has the following named parameters:
+The `button` shortcode accepts these named parameters:
 
 * **href** *[required]* (**first** positional parameter)
 
-    Destination of the link, as in the [`link` shortcode](/docs/shortcodes/link/).
+    Link destination, using the same rules as the [`link` shortcode](/docs/shortcodes/link/).
 
 * **type** *[optional]* (**second** positional parameter)
 
-    Look of the button, `primary` or `secondary`. The default value is `primary`.
+    Button style: `primary` or `secondary`. Defaults to `primary`.
 
 * **icon** *[optional]*
 
-    [Font Awesome](https://fontawesome.com/icons) icon in front of the text, such as `fas fa-download` (named parameter only).
+    [Font Awesome](https://fontawesome.com/icons) icon shown before the text, such as `fas fa-download` (named parameter only).
 
 Example `button` input:
 
@@ -40,4 +40,4 @@ The rendered output looks like this:
 
 {{< button href="https://github.com/dillonzq/LoveIt/releases" icon="fas fa-download" >}}Download{{< /button >}}
 
-In lists of posts, the buttons in a summary show as plain links.
+In post lists, buttons inside summaries render as plain links.
