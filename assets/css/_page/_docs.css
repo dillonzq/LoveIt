@@ -20,10 +20,6 @@
   margin: 0;
 }
 
-.docs .single-title {
-  margin-top: 1.5rem;
-}
-
 .docs-breadcrumb + .single-title {
   margin-top: .375rem;
 }

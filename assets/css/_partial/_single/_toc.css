@@ -124,15 +124,11 @@
 @media only screen and (min-width: 960.02px) {
   div#toc-auto {
     display: flex;
-    position: absolute;
-    inset: 10rem auto auto 0;
+    position: fixed;
+    inset: calc(var(--header-height) + 1.5rem) auto auto 0;
     width: 10000px;
     max-width: 0;
     visibility: hidden;
-
-    [data-header-desktop=normal] & {
-      top: 5rem;
-    }
 
     .blur & {
       filter: blur(1.5px);
@@ -141,6 +137,11 @@
     /* The reader hid it with the button (_partial/_fixed-button.css). */
     &.is-hidden {
       display: none;
+    }
+
+    /* The title stands on the same line as that of the page. */
+    .toc-header {
+      padding-block-start: .5625rem;
     }
 
     /* Only the section being read is open. */
@@ -154,11 +155,10 @@
 
     /* The script that places it does not run. */
     @media (scripting: none) {
-      position: fixed;
       inset-inline: calc(50% + min(var(--page-width), var(--page-max-width)) / 2 + 1.25rem) 1.25rem;
       width: auto;
       max-width: none;
-      max-height: calc(100vh - 11rem);
+      max-height: calc(100vh - var(--header-height) - 3rem);
       visibility: visible;
 
       .toc-content:not(.always-active) ul ul {

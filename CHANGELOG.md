@@ -80,10 +80,11 @@ This file starts at 0.4.0. Older releases are described on the
   their body again, such as `admonition`.
 - Pages other than posts with `toc.enable: true`, which the archetype of the theme
   used to add, show a table of contents.
-- The table of contents has a new look. A button next to those to the comments and the
-  top hides it, or opens it on narrow screens. If your site has its own copy of
-  `baseof.html`, update it, or the TOC cannot be opened there. `#toc-static` only
-  exists with `toc.keepStatic`: use `#toc-auto` in your own styles and scripts.
+- The table of contents has a new look and, on wide screens, stays below the header.
+  A button next to those to the comments and the top hides it, or opens it on narrow
+  screens. If your site has its own copy of `baseof.html`, update it, or the TOC cannot
+  be opened there. `#toc-static` only exists with `toc.keepStatic`: use `#toc-auto` in
+  your own styles and scripts.
 - Pages in `content/docs` use the documentation layout. To keep their look, set
   `cascade.type` to `page` in `content/docs/_index.md`. The page tree also needs the
   new `baseof.html`.
@@ -110,8 +111,7 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Fixed
 
-- The table of contents of a post no longer runs past its end or loses its scroll
-  position.
+- The table of contents of a post no longer loses its scroll position.
 - Menu entries with a `url` such as `/about/` open the right page in every
   language of a site in a subdirectory.
 - Links such as `/docs/`, in Markdown or the `link` shortcode, open the page on a

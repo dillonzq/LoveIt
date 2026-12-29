@@ -99,34 +99,20 @@ export default function initToc(theme) {
         $toc.style.left = `${isRtl ? rect.left - gap - width : rect.right + gap}px`;
         $toc.style.maxWidth = `${width}px`;
         $toc.style.visibility = 'visible';
+        // It stays on screen below the header, all the way to the end of the page. This is the margin
+        // above the title of the page (_page/_single.css), so that both start on one line.
+        const gapTop = 1.5 * parseFloat(window.getComputedStyle(document.documentElement).fontSize);
+        const $header = document.getElementById('header-desktop');
         const headerIsFixed = document.body.getAttribute('data-header-desktop') !== 'normal';
-        const headerHeight = document.getElementById('header-desktop').offsetHeight;
-        const TOP_SPACING = 20 + (headerIsFixed ? headerHeight : 0);
-        // The TOC stays in place while measured, so this is its top at rest.
-        $toc.style.position = '';
-        $toc.style.top = '';
-        const minTocTop = $toc.offsetTop;
-        const minScrollTop = minTocTop - TOP_SPACING;
+        const headerBottom = headerIsFixed ? $header.offsetHeight : $header.getBoundingClientRect().bottom + window.scrollY;
         return follow(() => {
-            // The entries of the active section are open now, so the height is final.
-            // Keep the whole TOC on screen: cap its height to the space below its current top,
-            // which is lower at rest than while fixed. Longer contents scroll inside it.
-            const tocViewportTop = Math.max(minTocTop - theme.newScrollTop, TOP_SPACING);
-            $toc.style.maxHeight = `calc(100vh - ${tocViewportTop + 20}px)`;
-            const contentBottom = $content.getBoundingClientRect().bottom + window.scrollY;
-            // The TOC stops at the end of the content, but never above its top at rest: it can be taller than a short content.
-            const maxTocTop = Math.max(minTocTop, contentBottom - $toc.getBoundingClientRect().height);
-            const maxScrollTop = maxTocTop - TOP_SPACING;
-            if (theme.newScrollTop < minScrollTop) {
-                $toc.style.position = 'absolute';
-                $toc.style.top = `${minTocTop}px`;
-            } else if (theme.newScrollTop > maxScrollTop) {
-                $toc.style.position = 'absolute';
-                $toc.style.top = `${maxTocTop}px`;
-            } else {
-                $toc.style.position = 'fixed';
-                $toc.style.top = `${TOP_SPACING}px`;
-            }
+            // A header that scrolls away takes the TOC along until the TOC reaches the top of the screen.
+            const scrollsAlong = !headerIsFixed && theme.newScrollTop < headerBottom;
+            const headerHeight = headerIsFixed ? headerBottom : Math.max(0, headerBottom - theme.newScrollTop);
+            $toc.style.position = scrollsAlong ? 'absolute' : 'fixed';
+            $toc.style.top = `${(scrollsAlong ? headerBottom : headerHeight) + gapTop}px`;
+            // Longer contents scroll inside it.
+            $toc.style.maxHeight = `calc(100vh - ${headerHeight + 2 * gapTop}px)`;
         });
     };
 
@@ -152,7 +138,7 @@ export default function initToc(theme) {
 
     place();
     theme.resizeEventSet.add(place);
-    // Folding a block moves the end of the article, where the TOC stops, without a scroll.
+    // Folding a block moves the headings below it without a scroll.
     new ResizeObserver(() => onScroll?.()).observe(document.getElementsByClassName('page')[0]);
     // The theme starts before the DOMContentLoaded handlers of later scripts, which can change
     // the header, and before images and web fonts have loaded: place the TOC again then.

@@ -1156,7 +1156,7 @@ test('a long auto TOC stays within the viewport and scrolls to the active sectio
     window.dispatchEvent(new Event('resize'));
     return header.offsetHeight;
   });
-  await expect.poll(() => toc.evaluate(el => el.style.top)).toBe(`${headerHeight + 20}px`);
+  await expect.poll(() => toc.evaluate(el => el.style.top)).toBe(`${headerHeight + 25.5}px`);
 });
 
 for (const { width, path } of [{ width: 390, path: 'long-toc/' }, { width: 820, path: 'long-toc/' }, { width: 390, path: 'ar/guide/' }]) {
@@ -1333,21 +1333,18 @@ test('without scripts, the TOC opens on narrow screens and is beside the page on
   await context.close();
 });
 
-test('the auto TOC of a page that is not a post follows the content and stops at its end', async ({ page }) => {
+test('the auto TOC of a page that is not a post follows the content and stays in place', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto('/fuse/blog/notes/toc/');
   // Room below the content, as with comments.
   await page.locator('.page').evaluate(el => el.insertAdjacentHTML('beforeend', '<div style="height: 1500px"></div>'));
   const toc = page.locator('#toc-auto');
   await expect(toc.locator('a.active')).toHaveText('First');
-  await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
-  await expect(toc).toHaveCSS('position', 'fixed');
-
-  // One jump to the end opens the entries of the last section, which make the TOC taller.
+  // Right below the header, from the start to the end of the page.
+  expect((await toc.boundingBox()).y).toBe(85.5);
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await expect(toc.locator('a.active')).toHaveText('Last');
-  const [tocBox, contentBox] = await Promise.all([toc.boundingBox(), page.locator('.single > .content').boundingBox()]);
-  expect(Math.abs(tocBox.y + tocBox.height - contentBox.y - contentBox.height)).toBeLessThanOrEqual(1);
+  expect((await toc.boundingBox()).y).toBe(85.5);
 });
 
 test('the auto TOC is placed again after later DOMContentLoaded handlers change the header', async ({ page }) => {
@@ -1368,7 +1365,7 @@ test('the auto TOC is placed again after later DOMContentLoaded handlers change 
   });
   const toc = page.locator('#toc-auto');
   await expect.poll(() => toc.evaluate(el => getComputedStyle(el).position)).toBe('fixed');
-  await expect.poll(() => toc.evaluate(el => el.style.top)).toBe('140px');
+  await expect.poll(() => toc.evaluate(el => el.style.top)).toBe('145.5px');
 });
 
 test('first-screen avatar loads directly and scroll bursts share a frame', async ({ page }) => {
