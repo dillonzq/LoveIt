@@ -26,8 +26,7 @@ jobs:
       hugo_version: ${{ matrix.hugo_version }}
       hugo_env: ${{ matrix.hugo_env }}
 
-  # build-and-validate runs the same tests in the current Chromium. Nightly runs
-  # them in the oldest supported Firefox and Safari.
+  # build-and-validate runs the same tests in the current Chromium.
   browsers:
     strategy:
       fail-fast: false
@@ -35,9 +34,13 @@ jobs:
         include:
           - browser: firefox
           - browser: webkit
-          # Chromium 131, the oldest supported
+          # The oldest supported: Chromium 131, Firefox 132 and WebKit 18.0
           - browser: chromium
             playwright: 1.49.1
+          - browser: firefox
+            playwright: 1.49.1
+          - browser: webkit
+            playwright: 1.48.2
     uses: ./.github/workflows/browsers.yml
     with:
       browser: ${{ matrix.browser }}

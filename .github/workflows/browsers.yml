@@ -11,6 +11,9 @@ on:
       playwright:
         type: string
         default: ""
+      hugo_version:
+        type: string
+        default: locked
 
 permissions:
   contents: read
@@ -23,6 +26,7 @@ jobs:
     env:
       PLAYWRIGHT_VERSION: ${{ inputs.playwright }}
       BROWSER: ${{ inputs.browser }}
+      LOVEIT_HUGO_VERSION: ${{ inputs.hugo_version }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

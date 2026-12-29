@@ -332,7 +332,7 @@ the `custom.css` of a site, theme persistence, mobile navigation, the skip link 
 motion. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chrome
 executable.
 
-They run in Chromium by default. CI also runs them in Firefox and WebKit:
+They run in Chromium by default. CI and Nightly also run them in Firefox and WebKit:
 
 ```sh
 npx --no-install playwright install firefox webkit
@@ -340,8 +340,8 @@ npm run test:browser -- --browser=firefox
 npm run test:browser -- --browser=webkit
 ```
 
-These are current versions. CI also runs the tests in Chromium 131, and Nightly in
-Firefox 132 and WebKit 18.0, the oldest supported browsers
+These are current versions. CI also runs the tests in Chromium 131, Firefox 132 and
+WebKit 18.0, the oldest supported browsers
 ([README](../README.md#compatibility)). Playwright 1.49.1 comes with the first two and
 1.48.2 with the last one; both need Node.js 20 and Ubuntu 24.04 or older:
 

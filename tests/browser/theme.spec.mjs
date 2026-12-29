@@ -4,7 +4,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 // Only WebKit shows scrollbars that take up room here, and its media queries leave them out.
 const scrollbarWidth = page => page.evaluate(() => window.innerWidth - document.documentElement.clientWidth);
 
-// Safari 18.0, tested with Playwright 1.48 (.github/workflows/nightly.yml).
+// Safari 18.0, tested with Playwright 1.48 (.github/workflows/ci.yml).
 const isWebKit18 = page => {
   const browser = page.context().browser();
   return browser.browserType().name() === 'webkit' && browser.version().startsWith('18.');
