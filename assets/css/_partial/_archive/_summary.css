@@ -1,5 +1,6 @@
-/* The posts of the home page and of the sections with the list style "summary". */
-:is(.home[data-home=posts], .archive) .summary {
+/* The posts of the home page and of the sections with the list style "summary". "data-home" alone: a site with
+   its own copy of layouts/home.html. */
+:is(.home[data-home=posts], .home-posts, .archive) .summary {
   padding-top: 1rem;
   padding-bottom: .8rem;
   color: var(--global-font-color);

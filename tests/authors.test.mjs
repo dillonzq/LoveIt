@@ -171,7 +171,9 @@ test('authors of the site configuration and of the front matter', () => {
   const summary = home.split('<article').find(article => /href="?\/blog\/posts\/several\/"?/.test(article));
   assert.deepEqual(bylineAuthors(summary).map(author => author.name), ['Alice', 'Site Author', 'Guest', 'Bob']);
   assert.match(byline(summary), /<img [^>]*loading="?lazy"?/);
-  assert.ok(fontawesome(home), 'home');
+  // Of the home page, only the page that lists the post with the spinning icon.
+  assert.ok(!fontawesome(home), 'home');
+  assert.ok(fontawesome(read(directory, 'page/2/index.html')), 'home, page 2');
 });
 
 test('an "authors" taxonomy links the authors without a link of their own', () => {

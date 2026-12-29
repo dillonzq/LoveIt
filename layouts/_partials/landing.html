@@ -1,0 +1,18 @@
+{{- /* A landing page: the hero, then the content. For layouts/landing.html and the home page (home/templates/landing.html). */ -}}
+<div class="page single landing"{{ if partial "function/searchable.html" . }} data-pagefind-body{{ end }}>
+    {{- partial "function/hero.html" . | partial "plugin/hero.html" -}}
+
+    {{- with dict "Name" "content-begin" "Page" . | partial "function/custom-partial.html" -}}
+        <div data-pagefind-ignore>{{ . }}</div>
+    {{- end -}}
+
+    {{- if .Content -}}
+        <div class="content">
+            {{- dict "Content" .Content "Params" (.Scratch.Get "params") | partial "function/content-cached.html" | safeHTML -}}
+        </div>
+    {{- end -}}
+
+    {{- with dict "Name" "content-end" "Page" . | partial "function/custom-partial.html" -}}
+        <div data-pagefind-ignore>{{ . }}</div>
+    {{- end -}}
+</div>

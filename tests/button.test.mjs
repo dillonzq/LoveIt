@@ -45,6 +45,6 @@ test('a button without a link stops the build', t => {
   for (const outputs of ['html', 'markdown']) {
     const { status, output } = build(t, '{{< button >}}Text{{< /button >}}', [outputs]);
     assert.notEqual(status, 0, outputs);
-    assert.match(output, /The "button" shortcode needs a link: .*a\.md:4/);
+    assert.match(output, /The button shortcode needs a link: .*a\.md:4/);
   }
 });

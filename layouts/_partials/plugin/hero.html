@@ -1,0 +1,24 @@
+{{- /*
+    A large title, a description, buttons and an image (assets/css/_partial/_hero.css).
+
+    Options: those that function/hero.html returns.
+*/ -}}
+<div class="hero{{ if .Image }} hero-with-image{{ end }}">
+    <div class="hero-text">
+        <h1 class="hero-title" data-pagefind-meta="title[data-title]" data-title="{{ .Name }}">{{ safeHTML .Title }}</h1>
+        {{- with .Description -}}
+            <p class="hero-description">{{ safeHTML . }}</p>
+        {{- end -}}
+        {{- with .Buttons -}}
+            <div class="hero-buttons" data-pagefind-ignore>
+                {{- range . -}}
+                    {{- partial "plugin/button.html" . -}}
+                {{- end -}}
+            </div>
+        {{- end -}}
+    </div>
+    {{- with .Image -}}
+        {{- /* As wide as the page, up to 60rem. */ -}}
+        {{- dict "Src" . "Alt" ($.Alt | default "") "Resources" $.Resources "Class" "hero-image" "Eager" true "Sizes" "(max-width: 680px) 100vw, (max-width: 1232px) 80vw, 960px" | partial "plugin/img.html" -}}
+    {{- end -}}
+</div>

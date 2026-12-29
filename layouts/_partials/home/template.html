@@ -1,0 +1,7 @@
+{{- /* The home page, with the template of params.home.template: a file in home/templates of the theme or the site. */ -}}
+{{- $template := .Site.Params.home.template | default "profile" | string -}}
+{{- if templates.Exists (printf "_partials/home/templates/%s.html" $template) -}}
+    {{- partial (printf "home/templates/%s.html" $template) . -}}
+{{- else -}}
+    {{- errorf "Unknown params.home.template %q: use \"profile\", \"landing\" or the name of a file of your own, layouts/_partials/home/templates/%[1]s.html\n未知的 params.home.template %[1]q: 请使用 \"profile\", \"landing\" 或你自己的模板文件名 layouts/_partials/home/templates/%[1]s.html\n" $template -}}
+{{- end -}}

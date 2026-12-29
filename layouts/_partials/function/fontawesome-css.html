@@ -10,15 +10,20 @@
 {{- $need := eq $mode "true" -}}
 {{- if not (in (slice "true" "false") $mode) -}}
     {{- $need = partialCached "function/fontawesome-site.html" .Site .Site.Language.Lang -}}
+    {{- /* The body, when the layout rendered it before the head */ -}}
+    {{- $body := .Scratch.Get "loveit.body" -}}
     {{- if not $need -}}
         {{- $html := slice -}}
-        {{- /* The home page, regular pages and the first page of sections show their content (the other lists show titles). */ -}}
-        {{- $content := or .IsHome .IsPage (and .IsSection (not (.Scratch.Get "loveit.pagerURL"))) -}}
-        {{- if $content -}}
+        {{- /* A body has the content. The home page, regular pages and the first page of sections show theirs (the other lists show titles). */ -}}
+        {{- $content := or $body .IsHome .IsPage (and .IsSection (not (.Scratch.Get "loveit.pagerURL"))) -}}
+        {{- if $body -}}
+            {{- /* With the texts of the typing animation, which are not in it. */ -}}
+            {{- $html = $html | append (string $body) (printf "%v" (.Scratch.Get "this").config) -}}
+        {{- else if $content -}}
             {{- $html = $html | append (dict "Content" .Content "Params" $params | partial "function/content-cached.html" | string) -}}
         {{- end -}}
         {{- /* posts/single.html shows the caption of the featured image, the authors (as HTML) and the license */ -}}
-        {{- if .IsPage | and (eq .Type "posts") -}}
+        {{- if .IsPage | and (eq .Type "posts") | and (not $body) -}}
             {{- if or $params.featuredimage (.Resources.GetMatch "featured-image") -}}
                 {{- $html = $html | append (partial "function/featured-image-caption.html" .) -}}
             {{- end -}}
@@ -35,10 +40,11 @@
         {{- end -}}
         {{- $need = delimit $html "\n" | partial "function/fontawesome-markup.html" -}}
     {{- end -}}
-    {{- if not $need | and .IsHome -}}
+    {{- /* A layout of a site that does not render its body before the head */ -}}
+    {{- if not (or $need $body) | and .IsHome -}}
         {{- $need = partialCached "function/fontawesome-home.html" . .Site.Language.Lang -}}
     {{- end -}}
-    {{- if not $need | and .IsSection -}}
+    {{- if not (or $need $body) | and .IsSection -}}
         {{- if eq (partial "function/list-style.html" .) "summary" -}}
             {{- $need = partialCached "function/fontawesome-summaries.html" (where .Pages "RelPermalink" "ne" "") .Path .Site.Language.Lang -}}
         {{- end -}}

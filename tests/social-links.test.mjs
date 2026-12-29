@@ -28,7 +28,7 @@ function links(name, social, ...args) {
   });
   const output = `${result.stdout}\n${result.stderr}`;
   assert.equal(result.status, 0, output);
-  const html = readFileSync(path.join(directory, 'public/index.html'), 'utf8').match(/<div class="?links"?>(.*?)<\/div>/s)[1];
+  const html = readFileSync(path.join(directory, 'public/index.html'), 'utf8').match(/<div class="?links\b[^>]*>(.*?)<\/div>/s)[1];
   const all = [...html.matchAll(/<a href="([^"]*)" title="([^"]*)"[^>]*>(.*?)<\/a>/gs)];
   // No link is missed for having no title.
   assert.equal(all.length, html.split('<a ').length - 1, html);

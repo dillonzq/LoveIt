@@ -1,0 +1,34 @@
+{{- /*
+    A link that looks like a button (assets/css/_partial/_single/_link-button.css).
+
+    Options:
+    - Href: the link, as written; the build fails without it.
+    - Text: plain text, without Markdown or HTML; the link when empty.
+    - Type: "primary" (default) or "secondary".
+    - Icon: Font Awesome classes, such as "fas fa-download", of an icon in front of the text.
+    - Page: the page with the button.
+    - Name, Position: what the button is and where, for messages.
+*/ -}}
+{{- $href := .Href | default "" | string | strings.TrimSpace -}}
+{{- if not $href -}}
+    {{- errorf "The %s needs a link: %s" .Name .Position -}}
+{{- end -}}
+{{- $type := .Type | default "primary" -}}
+{{- if not (in (slice "primary" "secondary") $type) -}}
+    {{- warnf "Unknown type \"%v\" of the %s. \"primary\" will be used instead: %s\n" $type .Name .Position -}}
+    {{- warnf "未知的 %s 类型 \"%v\". 将使用 \"primary\": %s\n" .Name $type .Position -}}
+    {{- $type = "primary" -}}
+{{- end -}}
+{{- $text := .Text | default "" | string | replaceRE `\s+` " " | strings.TrimSpace | default $href -}}
+{{- /* Character references keep the extended Markdown syntax (function/content.html) out of the text. */ -}}
+{{- $text = htmlEscape $text | strings.ReplacePairs "[" "&#91;" ":(" "&#58;(" "{?" "&#123;?" -}}
+{{- $options := dict
+    "Destination" (dict "Path" $href "Page" .Page | partial "function/link-url.html")
+    "Class" (printf "link-button link-button-%s" $type)
+    "Content" (printf "<span>%s</span>" $text)
+-}}
+{{- with .Icon -}}
+    {{- /* A space between the icon and the text of a plain link, as in summaries */ -}}
+    {{- $options = merge $options (dict "Icon" (dict "Class" .) "Content" (printf " %s" $options.Content)) -}}
+{{- end -}}
+{{- partial "plugin/a.html" $options -}}

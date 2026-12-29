@@ -480,6 +480,9 @@ enableEmoji = true
 
   # Home page config
   [params.home]
+    # {{< version 0.5.0 >}} {{< link "../theme-documentation-content#home-template" "template of the home page" >}}:
+    # "profile", "landing" or the name of your own
+    template = "profile"
     # {{< version 0.2.0 >}} number of RSS items
     rss = 10
     # Home page profile
@@ -1433,14 +1436,14 @@ The avatar defaults to `6rem` with the post list and `8rem` without it. This sel
   border-radius: 1rem;
 }
 
-.page.single {
+.page.single:not(.landing) {
   --page-width: 70%;
   --page-max-width: 1200px;
 }
 ```
 
 Use `border-radius: 0` for square corners or `50%` for a circle.
-{{< version 0.5.0 >}} `--page-width` and `--page-max-width` set the width of the pages. Here only posts and other single pages get the new width; set the variables on `:root` for all pages.
+{{< version 0.5.0 >}} `--page-width` and `--page-max-width` set the width of the pages. Here only posts and other single pages get the new width; set the variables on `:root` for all pages. Landing pages have widths of their own: set them on `.page.landing`.
 `--page-width` applies to screens wider than 960px, where the table of contents needs the room beside the page. Smaller screens keep the responsive widths of the theme.
 
 ### 3.4 Template Customization {#template-customization}
@@ -1452,8 +1455,8 @@ To add your own HTML to the pages without copying a template of the theme, creat
 | File | Where its content goes | Pages | Use cases |
 |:---- |:---------------------- |:----- |:--------- |
 | `head-end.html` | At the end of `<head>` | All pages except redirects | Analytics or chat scripts that the theme does not include, extra `<meta>` tags |
-| `content-begin.html` | After the table of contents, right before the content | Posts and other single pages | Notices about outdated posts, announcements, introductions to a series |
-| `content-end.html` | Right after the content, before the license and tags of a post | Posts and other single pages | Donation buttons, QR codes, related posts |
+| `content-begin.html` | After the table of contents, right before the content | Posts and other single pages, [landing pages](../theme-documentation-content#landing-pages) | Notices about outdated posts, announcements, introductions to a series |
+| `content-end.html` | Right after the content, before the license and tags of a post | The same | Donation buttons, QR codes, related posts |
 | `footer-begin.html` | At the start of the footer, before `params.footer.custom` | Pages with a footer | Links to other sites, badges, content that depends on the page. For one fixed line, `params.footer.custom` is enough |
 
 The blue parts show where they go in a post:
@@ -1507,7 +1510,7 @@ And this `head-end.html` loads a script, which `defer` runs once the page is par
 ```
 
 * `<div class="content">` gives your HTML the styles of the content, which admonitions need. Leave it out for buttons and other elements with styles of their own.
-* The home page and sections have no `content-begin.html` and `content-end.html`: write in their `_index.md` instead. A section that only shows its content can use the layout of single pages, with `layout: single` in its `_index.md`, or under `cascade` for its subsections and pages too.
+* The home page and sections have no `content-begin.html` and `content-end.html`, unless they are landing pages: write in their `_index.md` instead. A section that only shows its content can use the layout of single pages, with `layout: single` in its `_index.md`, or under `cascade` for its subsections and pages too.
 * Font Awesome icons such as `<i class="fas fa-heart"></i>` become inline SVG in all files but `head-end.html`. For those with modifiers such as `fa-spin` or attributes such as `title`, set `fontawesomeCSS = true` in `[params.page]`.
 * The lightbox only opens images of the content, and Mermaid diagrams, formulas and the like may not work in `footer-begin.html`. Give your headings IDs that the content does not use.
 * Search, RSS feeds and Markdown output leave this content out.
@@ -1685,7 +1688,7 @@ These settings preserve the theme's filters and grouping.
 Hugo caches the first call to `.Paginate`. If you override a list layout, paginate your collection in the `paginate` block before Hugo renders the `<head>`.
 For a collection named `$pages`, use `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` and read the pager in the `content` block with `.Scratch.Get "loveit.pager"`.
 Here `20` is the page size. Without it, Hugo uses `pagination.pagerSize` and ignores the theme settings above.
-For a custom home page, preserve the `params.home.posts.enable` and `hiddenFromHomePage` checks in `layouts/_partials/function/paginate.html` to keep the same visibility rules.
+For a custom home page, preserve the `params.home.posts.enable` and `hiddenFromHomePage` checks in `layouts/_partials/function/paginate.html` to keep the same visibility rules. A [home page template](../theme-documentation-content#home-template) with the part `home/posts.html` needs none of this. If something above the posts reads `.Paginator`, start the template with `{{ $posts := partial "home/posts.html" . }}` and show `{{ $posts }}` where the posts go.
 The term layout and sections with the `archive` [list style](../theme-documentation-content#section-pages) iterate `.PageGroups`, so group your collection by year with `.GroupByDate "2006"` before pagination. If you use an ungrouped collection, iterate `.Pages` in the content block instead.
 
 If you override `layouts/baseof.html`, keep the `paginate` block, the URL calculation that follows it and the cleanup at both ends of the template.

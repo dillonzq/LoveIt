@@ -27,6 +27,12 @@ This file starts at 0.4.0. Older releases are described on the
   list its pages as an `archive`, `summary` or `simple` list, as `cards`, or not
   at all (`none`). See
   [Section Pages](https://hugoloveit.com/theme-documentation-content/#section-pages).
+- `params.home.template`, the
+  [template of the home page](https://hugoloveit.com/theme-documentation-content/#home-template):
+  `profile`, `landing` or your own.
+- `layout: landing`, a
+  [landing page](https://hugoloveit.com/theme-documentation-content/#landing-pages)
+  with a large title, an image and buttons.
 - `params.home.posts.sections`, the sections listed on the home page and in its
   RSS feed.
 - `head-end.html`, `content-begin.html`, `content-end.html` and `footer-begin.html`
