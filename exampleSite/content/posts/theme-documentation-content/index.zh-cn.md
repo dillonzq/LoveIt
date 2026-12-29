@@ -923,7 +923,7 @@ Hugo 不会读取主题中的 `markup` 配置, 所以需要在你自己的 [网�
 ### Font Awesome {#fontawesome}
 
 **LoveIt** 主题使用 [Font Awesome](https://fontawesome.com/) 作为图标库.
-你同样可以在页面中轻松使用这些图标.
+你同样可以在页面中轻松使用这些图标, 可以使用下面的语法, 也可以使用 [`icon` shortcode](../theme-documentation-extended-shortcodes#20-icon).
 
 从 [Font Awesome 网站](https://fontawesome.com/icons?d=gallery) 上获取所需的图标 `class`.
 

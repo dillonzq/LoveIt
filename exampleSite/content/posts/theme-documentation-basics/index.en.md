@@ -1577,6 +1577,7 @@ The shortcodes of the theme are rendered as Markdown:
 {{< version 0.5.0 >}} `cards` a list of links with their descriptions,
 {{< version 0.5.0 >}} `steps` its content,
 {{< version 0.5.0 >}} `code` a fenced code block with its title,
+{{< version 0.5.0 >}} `icon` its label, if any,
 `image` a Markdown image with the caption after it,
 `link` and `person` a Markdown link,
 `highlight`, `mermaid`, {{< version 0.5.0 changed >}} `echarts` and `typeit` with `code` a fenced code block,

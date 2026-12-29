@@ -71,9 +71,12 @@ const posts = {
   digit: ':(fas fa-1):',
   fixed: ':(fas fa-rocket fa-fw):',
   html: `Go ${rocket} now`,
+  shortcode: '{{< icon "fas fa-rocket" >}}',
+  unquoted: '{{< icon fas fa-rocket >}}',
   // Not inlined: modifiers, other attributes and elements, and names without an icon.
   spin: ':(fas fa-spinner fa-spin):',
   size: ':(fas fa-rocket fa-2x):',
+  'shortcode-spin': '{{< icon "fas fa-rocket fa-spin" >}}',
   attribute: 'Go <i class="fas fa-rocket" style="color: red"></i> now',
   span: 'Go <span class="fas fa-rocket"></span> now',
   unknown: ':(fas fa-no-such-icon):',
@@ -123,7 +126,7 @@ test('icons in content are inline SVG and only the others load the webfont', () 
     off: ['fontawesome: false\n', `:(fas fa-anchor): ${rocket}`],
     mixed: ':(fas fa-rocket): and :(fas fa-spinner fa-spin):',
   });
-  for (const name of ['syntax', 'long-style', 'fixed', 'html', 'named', 'quoted', 'hidden', 'off']) {
+  for (const name of ['syntax', 'long-style', 'fixed', 'html', 'shortcode', 'unquoted', 'named', 'quoted', 'hidden', 'off']) {
     const html = read(`posts/${name}`);
     assert.ok(content(html).includes(shape('solid', 'rocket')), name);
     assert.doesNotMatch(content(html), /<i\b/, name);
@@ -140,7 +143,7 @@ test('icons in content are inline SVG and only the others load the webfont', () 
   // The attribution that the CC BY 4.0 license of the icons asks for.
   assert.match(content(read('posts/syntax')), /<!--! Font Awesome Free \S+ by @fontawesome - https:\/\/fontawesome\.com License - https:\/\/fontawesome\.com\/license\/free /);
 
-  for (const name of ['spin', 'size', 'attribute', 'span', 'unknown', 'other-style', 'raw', 'typeit', 'mixed']) {
+  for (const name of ['spin', 'size', 'shortcode-spin', 'attribute', 'span', 'unknown', 'other-style', 'raw', 'typeit', 'mixed']) {
     assert.ok(loadsFont(read(`posts/${name}`)), name);
   }
   const mixed = content(read('posts/mixed'));
@@ -229,4 +232,15 @@ test('icons in configured HTML are inline SVG', () => {
   // A modifier keeps the icon on the webfont, on every page for the footer.
   const spinning = build(config(name => `<i class="fas fa-${name} fa-spin"></i>`), plain);
   for (const page of ['', 'posts/plain']) assert.ok(loadsFont(spinning(page)), page || 'home');
+});
+
+test('the icon shortcode has a label, stays out of the TOC and warns about unknown icons', () => {
+  const html = build('', {
+    icon: ['toc: true\n', '## {{< icon name="fas fa-star" label="New" >}} Title {#title}\n\n## {{% icon "fas fa-star" %}} Other\n\n{{< icon "bi bi-star" >}}'],
+  })('posts/icon');
+  assert.match(content(html), /<svg class="?icon"? [^>]*role="?img"? aria-label="?New"?/);
+  for (const name of ['Title', 'Other']) assert.match(html, new RegExp(`<a href="?#${name.toLowerCase()}"?>${name}</a>`));
+  for (const name of ['far fa-rocket', 'fas fa-no-such-icon fa-spin', 'fa-star', 'star', 'lucide:house']) {
+    assert.throws(() => build('', { wrong: `{{< icon "${name}" >}}` }), new RegExp(`Unknown icon "${name}" .*wrong\\.md:6:1`), name);
+  }
 });

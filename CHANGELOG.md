@@ -51,6 +51,7 @@ This file starts at 0.4.0. Older releases are described on the
 - [`code`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#18-code) shortcode,
   which shows a file as a code block.
 - [`video`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#19-video) shortcode for video files.
+- [`icon`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#20-icon) shortcode.
 - `title` option of code blocks, such as `{title="hugo.toml"}`, shown in the header
   instead of the language.
 - `params.page.editURL`, an
@@ -118,6 +119,7 @@ This file starts at 0.4.0. Older releases are described on the
 ### Fixed
 
 - The table of contents of a post no longer loses its scroll position.
+- The table of contents no longer shows `HAHAHUGOSHORTCODE…` for shortcodes in headings.
 - Menu entries with a `url` such as `/about/` open the right page in every
   language of a site in a subdirectory.
 - Links such as `/docs/`, in Markdown or the `link` shortcode, open the page on a

@@ -1572,6 +1572,7 @@ b { padding: 0.375rem 0.75rem; color: var(--single-link-color); font-family: var
 {{< version 0.5.0 >}} `cards` 变为带说明的链接列表,
 {{< version 0.5.0 >}} `steps` 变为其中的内容,
 {{< version 0.5.0 >}} `code` 变为带标题的围栏代码块,
+{{< version 0.5.0 >}} `icon` 变为它的 label, 没有时不输出,
 `image` 变为 Markdown 图片, 标题 (caption) 在其后,
 `link` 和 `person` 变为 Markdown 链接,
 `highlight`, `mermaid`, {{< version 0.5.0 changed >}} `echarts` 和带 `code` 的 `typeit` 变为围栏代码块,
