@@ -26,6 +26,14 @@ math:
 
 <!--more-->
 
+In a heading, write shortcodes with `{{%/* */%}}`, which needs `markup.goldmark.renderer.unsafe = true`:
+
+```markdown
+## About {{%/* link "https://gohugo.io/" "Hugo" */%}}
+```
+
+With `{{</* */>}}`, the table of contents leaves the shortcode out, and the ID that Hugo generates changes when you edit the page: set one yourself, such as `{#about-hugo}`.
+
 ## 1 style
 
 {{< version 0.5.0 changed >}}
@@ -945,12 +953,4 @@ Gone camping! {{< icon "fas fa-campground" >}} Be back soon.
 | ------- | --------- |
 | Search  | {{< icon name="fas fa-check" label="Yes" >}} |
 
-In a heading, use `{{%/* */%}}`, which needs `markup.goldmark.renderer.unsafe = true`:
-
-```markdown
-## {{%/* icon "fas fa-star" */%}} Favorites
-```
-
-With `{{</* */>}}`, set the ID of the heading yourself, such as `{#favorites}`, as the one Hugo generates changes when you edit the page. The table of contents leaves out SVG icons.
-
-Icons are inline SVG. Only those with [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics), such as `fa-spin` or `fa-2x`, load its stylesheet and webfonts.
+Icons are inline SVG, which the table of contents leaves out. Only those with [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics), such as `fa-spin` or `fa-2x`, load its stylesheet and webfonts.

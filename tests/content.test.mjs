@@ -135,3 +135,11 @@ test('content is processed when fontawesomeCSS is not "auto"', () => {
     includes(render('[1]/[2]', { fontawesomeCSS }).content, ['<sup>1</sup>/<sub>2</sub>']);
   }
 });
+
+test('shortcodes in headings keep the heading whole and IDs unique', () => {
+  const { html, content } = render('## A {{% typeit tag=span %}}B{{% /typeit %}} {{% person "https://example.org" C %}} {{% style "color: red" span %}}D{{% /style %}} E\n\n{{% typeit %}}F{{% /typeit %}}\n## G');
+  assert.match(content, /<h2 id="?a--c-d-e"?>.* E<\/span><\/h2>/s);
+  assert.match(content, /<h2 id="?g"?>/);
+  const ids = [...html.matchAll(/ id="?([^"\s>]+)/g)].map(match => match[1]);
+  assert.deepEqual(ids.filter((id, index) => ids.indexOf(id) !== index), []);
+});
