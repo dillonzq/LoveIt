@@ -61,10 +61,10 @@ site. Use it to try your change.
 
 - **Tests** for bug fixes and new behavior, where the existing suites in
   `tests/` can cover them.
-- **Documentation** for new or changed options, in both
-  `index.en.md` and `index.zh-cn.md` of the relevant
-  `exampleSite/content/posts/theme-documentation-*` page. Mark new options with
-  `{{< version X.Y.Z >}}` and removed ones with
+- **Documentation** for new or changed options, in both the English (`.en.md`)
+  and Chinese (`.zh-cn.md`) version of the relevant page in
+  `exampleSite/content/docs/`. Give new headings the same English ID in both.
+  Mark new options with `{{< version X.Y.Z >}}` and removed ones with
   `{{< version X.Y.Z deleted >}}`, using the next release version. That is
   a patch version (1.x.y) if the release only fixes bugs, and a minor version
   (1.x.0) if it adds features, raises `module.hugoVersion.min` or removes what

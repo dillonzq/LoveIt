@@ -24,7 +24,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 [![Netlify](https://img.shields.io/netlify/e60303f2-862c-4342-bf59-7c9adb10812e?style=flat&logo=netlify&logoColor=white&labelColor=334155&label=Netlify)](https://app.netlify.com/sites/hugo-loveit/deploys)
 [![Lighthouse performance on the home page (mobile, desktop)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24%5B%27lighthouse%27%2C%27lighthouseDesktop%27%5D%5B0%5D.scores.performance&style=flat&logo=lighthouse&logoColor=white&labelColor=334155&label=Lighthouse&color=16a34a)](https://metrics.hugoloveit.com/)
 
-[GitHub](https://github.com/dillonzq/LoveIt) · [Highlights](#why-loveit) · **[Quick start](../theme-documentation-basics/#2-installation)** · [Docs](../categories/documentation/)
+[GitHub](https://github.com/dillonzq/LoveIt) · [Highlights](#why-loveit) · **[Quick start](/docs/getting-started/installation/)** · [Docs](/docs/)
 {{< /style >}}
 
 ![LoveIt on desktop and mobile](/images/Apple-Devices-Preview.png "LoveIt theme preview")
@@ -69,7 +69,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(fas fa-cloud-download-alt): **Responsive images** support WebP and native lazy loading. Image dimensions reserve space to reduce layout shifts.
 * :(fas fa-tachometer-alt): Third-party libraries load from **your site** by default. LoveIt has built-in support for switching to a **CDN**.
 * :(fas fa-universal-access): **Accessibility.** Readers can skip to the main content, search and copy code with the keyboard. LoveIt respects reduced motion preferences.
-* :(fas fa-shield-halved): LoveIt supports [Content Security Policy (CSP)](../theme-documentation-basics/#csp) and Subresource Integrity (SRI).
+* :(fas fa-shield-halved): LoveIt supports [Content Security Policy (CSP)](/docs/configuration/cdn-and-csp/#csp) and Subresource Integrity (SRI).
 * :(fas fa-list-check): The [full reports](https://metrics.hugoloveit.com/) also show accessibility, best practices and SEO scores, plus the number of agentic browsing checks passed.
 
 [score-home-mobile]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24.lighthouse%5B0%5D.scores.performance&suffix=%2F100&style=flat&labelColor=334155&label=Mobile&color=16a34a
@@ -80,7 +80,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 ### AI and SEO
 
 * :(fas fa-robot): LoveIt can generate an [`llms.txt`](https://llmstxt.org/) index for each language, grouping pages by section so AI agents can find them. [View example](../llms.txt)
-* :(fas fa-file-lines): With [Markdown output](../theme-documentation-basics/#llms-txt) enabled, AI agents can read the [page source](../theme-documentation-basics/index.md) directly.
+* :(fas fa-file-lines): With [Markdown output](/docs/configuration/markdown-and-llms/) enabled, AI agents can read the [page source](/docs/configuration/markdown-and-llms/index.md) directly.
 * :(fab fa-searchengin): **JSON-LD structured data**, canonical URLs and `hreflang` help search engines identify pages and their translations.
 * :(fas fa-share-nodes): **Open Graph** and **Twitter Cards** provide titles, descriptions and cover images for link previews.
 * :(fas fa-sitemap): LoveIt supports **site verification** for Google, Bing, Yandex and Baidu.

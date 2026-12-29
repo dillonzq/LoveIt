@@ -24,7 +24,7 @@ math:
 [![Netlify](https://img.shields.io/netlify/e60303f2-862c-4342-bf59-7c9adb10812e?style=flat&logo=netlify&logoColor=white&labelColor=334155&label=Netlify)](https://app.netlify.com/sites/hugo-loveit/deploys)
 [![首页 Lighthouse 性能评分（移动端、桌面端）](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24%5B%27lighthouse%27%2C%27lighthouseDesktop%27%5D%5B0%5D.scores.performance&style=flat&logo=lighthouse&logoColor=white&labelColor=334155&label=Lighthouse&color=16a34a)](https://metrics.hugoloveit.com/zh-cn/)
 
-[GitHub](https://github.com/dillonzq/LoveIt) · [亮点](#为什么选择-loveit) · **[快速开始](../theme-documentation-basics/#2-安装)** · [文档](../categories/documentation/)
+[GitHub](https://github.com/dillonzq/LoveIt) · [亮点](#为什么选择-loveit) · **[快速开始](/docs/getting-started/installation/)** · [文档](/docs/)
 {{< /style >}}
 
 ![LoveIt 在桌面和手机上的显示效果](/images/Apple-Devices-Preview.png "LoveIt 主题预览")
@@ -69,7 +69,7 @@ math:
 * :(fas fa-cloud-download-alt): 支持**响应式图片**、WebP 和浏览器原生懒加载，预留图片空间以减少布局偏移。
 * :(fas fa-tachometer-alt): 第三方库默认从**本站**加载，也内置支持切换 **CDN**。
 * :(fas fa-universal-access): **无障碍浏览**。可用键盘跳到正文、搜索内容和复制代码，也可跟随系统设置减少动画。
-* :(fas fa-shield-halved): 支持配置[内容安全策略（CSP）](../theme-documentation-basics/#csp)和子资源完整性校验（SRI）。
+* :(fas fa-shield-halved): 支持配置[内容安全策略（CSP）](/docs/configuration/cdn-and-csp/#csp)和子资源完整性校验（SRI）。
 * :(fas fa-list-check): [完整报告](https://metrics.hugoloveit.com/zh-cn/)还展示无障碍、最佳做法和 SEO 评分，以及智能体浏览通过了多少项检查。
 
 [score-home-mobile]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24.lighthouse%5B0%5D.scores.performance&suffix=%2F100&style=flat&labelColor=334155&label=%E7%A7%BB%E5%8A%A8%E7%AB%AF&color=16a34a
@@ -80,7 +80,7 @@ math:
 ### AI 与 SEO
 
 * :(fas fa-robot): 支持为每种语言生成 [`llms.txt`](https://llmstxt.org/)，按栏目列出页面，方便 AI 智能体查找内容。[查看示例](../llms.txt)
-* :(fas fa-file-lines): 启用 [Markdown 输出](../theme-documentation-basics/#llms-txt) 后，AI 智能体可直接读取[页面正文](../theme-documentation-basics/index.md)。
+* :(fas fa-file-lines): 启用 [Markdown 输出](/docs/configuration/markdown-and-llms/) 后，AI 智能体可直接读取[页面正文](/docs/configuration/markdown-and-llms/index.md)。
 * :(fab fa-searchengin): 通过 **JSON-LD 结构化数据**、规范链接和 `hreflang` 帮助搜索引擎识别页面及其不同语言版本。
 * :(fas fa-share-nodes): 支持 **Open Graph** 和 **Twitter Cards**，分享链接时可预览标题、摘要和封面。
 * :(fas fa-sitemap): 支持 Google、Bing、Yandex 和百度的**网站验证**。

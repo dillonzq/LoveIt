@@ -302,7 +302,7 @@ an entry with a `value` appends `-<value>` in lowercase with its dots kept
 - Until a key is removed, templates that still read it should read it from the
   returned params rather than `.Site.Params`.
 - Add the key to "Deprecated Options" in both languages of
-  `exampleSite/content/posts/theme-documentation-basics` and to the
+  `exampleSite/content/docs/upgrade/deprecated-options.*.md` and to the
   **Deprecated** section of `CHANGELOG.md`.
 
 `tests/config.test.mjs` builds sites with deprecated keys set and checks the

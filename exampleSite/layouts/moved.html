@@ -1,0 +1,30 @@
+{{- /* Opens the page of the documentation that replaces this one, or the new place of the heading in the address. */ -}}
+{{- $links := partial "moved.html" . -}}
+{{- $page := (index $links 0).page -}}
+<!DOCTYPE html>
+<html lang="{{ (partialCached "function/language.html" site site.Language.Lang).locale }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ $page.Title }} - {{ site.Title }}</title>
+        <link rel="canonical" href="{{ $page.Permalink }}">
+        {{- with partial "function/robots.html" $page }}
+        <meta name="robots" content="{{ . }}">
+        {{- end }}
+    </head>
+    <body>
+        <ul>
+            {{- range $links }}
+            <li>{{ range .ids }}<span id="{{ . }}"></span>{{ end }}<a href="{{ .page.RelPermalink }}{{ with .fragment }}#{{ . }}{{ end }}">{{ .text }}</a></li>
+            {{- end }}
+        </ul>
+        <script>
+          (() => {
+            let id = location.hash.slice(1);
+            try { id = decodeURIComponent(id); } catch {}
+            const item = (id && document.getElementById(id)?.closest('li')) || document.querySelector('li');
+            location.replace(item.querySelector('a').href);
+          })();
+        </script>
+    </body>
+</html>
