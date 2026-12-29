@@ -51,7 +51,8 @@ async function waitForReleaseBranch() {
 
 if (process.env.GITHUB_EVENT_NAME === 'release') await waitForReleaseBranch();
 
-const guide = readFileSync(path.join(root, 'exampleSite/content/posts/theme-documentation-basics/index.en.md'), 'utf8');
+const guide = ['installation.en.md', 'first-site/index.en.md']
+  .map(file => readFileSync(path.join(root, 'exampleSite/content/docs/getting-started', file), 'utf8')).join('\n');
 const commands = guide.split(/\r?\n/);
 const config = guide.split('{#basic-configuration}')[1]?.match(/```toml\r?\n([\s\S]*?)```/)?.[1];
 assert.ok(config?.includes(`theme = "${modulePath}"`), 'Expected the basic configuration from the installation guide');

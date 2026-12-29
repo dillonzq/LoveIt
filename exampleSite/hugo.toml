@@ -997,32 +997,50 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         pre = ""
         post = ""
         name = "Docs"
-        url = "/categories/documentation/"
+        url = "/docs/"
         title = ""
       [[languages.en.menu.main]]
         weight = 1
-        identifier = "basics"
+        identifier = "getting-started"
         parent = "documentation"
-        name = "Basics"
-        pageRef = "/posts/theme-documentation-basics"
+        name = "Getting Started"
+        pageRef = "/docs/getting-started"
       [[languages.en.menu.main]]
         weight = 2
+        identifier = "configuration"
+        parent = "documentation"
+        name = "Configuration"
+        pageRef = "/docs/configuration"
+      [[languages.en.menu.main]]
+        weight = 3
         identifier = "content"
         parent = "documentation"
         name = "Content"
-        pageRef = "/posts/theme-documentation-content"
-      [[languages.en.menu.main]]
-        weight = 3
-        identifier = "built-in-shortcodes"
-        parent = "documentation"
-        name = "Built-in Shortcodes"
-        pageRef = "/posts/theme-documentation-built-in-shortcodes"
+        pageRef = "/docs/content"
       [[languages.en.menu.main]]
         weight = 4
-        identifier = "extended-shortcodes"
+        identifier = "shortcodes"
         parent = "documentation"
-        name = "Extended Shortcodes"
-        pageRef = "/posts/theme-documentation-extended-shortcodes"
+        name = "Shortcodes"
+        pageRef = "/docs/shortcodes"
+      [[languages.en.menu.main]]
+        weight = 5
+        identifier = "customization"
+        parent = "documentation"
+        name = "Customization"
+        pageRef = "/docs/customization"
+      [[languages.en.menu.main]]
+        weight = 6
+        identifier = "upgrade"
+        parent = "documentation"
+        name = "Upgrade"
+        pageRef = "/docs/upgrade"
+      [[languages.en.menu.main]]
+        weight = 7
+        identifier = "troubleshooting"
+        parent = "documentation"
+        name = "Troubleshooting"
+        pageRef = "/docs/troubleshooting"
       [[languages.en.menu.main]]
         weight = 3
         identifier = "about"
@@ -1117,32 +1135,50 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         identifier = "documentation"
         pre = ""
         name = "文档"
-        url = "/categories/documentation/"
+        url = "/docs/"
         title = ""
       [[languages.zh-cn.menu.main]]
         weight = 1
-        identifier = "basics"
+        identifier = "getting-started"
         parent = "documentation"
-        name = "基本概念"
-        pageRef = "/posts/theme-documentation-basics"
+        name = "快速开始"
+        pageRef = "/docs/getting-started"
       [[languages.zh-cn.menu.main]]
         weight = 2
+        identifier = "configuration"
+        parent = "documentation"
+        name = "配置"
+        pageRef = "/docs/configuration"
+      [[languages.zh-cn.menu.main]]
+        weight = 3
         identifier = "content"
         parent = "documentation"
         name = "内容"
-        pageRef = "/posts/theme-documentation-content"
-      [[languages.zh-cn.menu.main]]
-        weight = 3
-        identifier = "built-in-shortcodes"
-        parent = "documentation"
-        name = "内置 Shortcodes"
-        pageRef = "/posts/theme-documentation-built-in-shortcodes"
+        pageRef = "/docs/content"
       [[languages.zh-cn.menu.main]]
         weight = 4
-        identifier = "extended-shortcodes"
+        identifier = "shortcodes"
         parent = "documentation"
-        name = "扩展 Shortcodes"
-        pageRef = "/posts/theme-documentation-extended-shortcodes"
+        name = "Shortcode"
+        pageRef = "/docs/shortcodes"
+      [[languages.zh-cn.menu.main]]
+        weight = 5
+        identifier = "customization"
+        parent = "documentation"
+        name = "自定义"
+        pageRef = "/docs/customization"
+      [[languages.zh-cn.menu.main]]
+        weight = 6
+        identifier = "upgrade"
+        parent = "documentation"
+        name = "升级"
+        pageRef = "/docs/upgrade"
+      [[languages.zh-cn.menu.main]]
+        weight = 7
+        identifier = "troubleshooting"
+        parent = "documentation"
+        name = "常见问题排查"
+        pageRef = "/docs/troubleshooting"
       [[languages.zh-cn.menu.main]]
         weight = 3
         identifier = "about"

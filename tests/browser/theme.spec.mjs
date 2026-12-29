@@ -861,7 +861,7 @@ test('mobile navigation and search survive resizing', async ({ page }) => {
   await menuToggle.click();
   await expect(page.locator('#menu-mobile')).toHaveClass(/active/);
   await expect(menuToggle).toHaveAttribute('aria-expanded', 'true');
-  await page.locator('#mask').click({ position: { x: 300, y: 600 } });
+  await page.locator('#mask').click({ position: { x: 300, y: 820 } });
   await expect(page.locator('#menu-mobile')).not.toHaveClass(/active/);
   await expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
   await menuToggle.click();

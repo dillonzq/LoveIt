@@ -15,7 +15,8 @@ on:
       - scripts/hugo.mjs
       - scripts/tools.mjs
       - tests/released-installation.mjs
-      - exampleSite/content/posts/theme-documentation-basics/index.en.md
+      - exampleSite/content/docs/getting-started/installation.en.md
+      - exampleSite/content/docs/getting-started/first-site/index.en.md
 
 permissions:
   contents: read

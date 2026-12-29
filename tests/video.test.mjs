@@ -7,7 +7,7 @@ import test from 'node:test';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 const { binary } = await getHugo();
-const posterSource = path.join(root, 'exampleSite/content/posts/theme-documentation-extended-shortcodes/video-demo.jpg');
+const posterSource = path.join(root, 'exampleSite/content/docs/shortcodes/video/video-demo.jpg');
 const file = 'https://example.org/blog/posts/a/demo.mp4';
 
 function build(t, body, files = {}, params = {}) {
