@@ -118,7 +118,7 @@ test('_override.scss and _custom.scss, which are deprecated, go between the them
   assert.match(compat, /\.more\{color:red\}/);
   assert.ok(compat.indexOf('.more{color:red}') < compat.indexOf('.custom{color:#123456'));
   assert.equal(custom, '.last{color:red}\n');
-  assert.equal(output.match(/css\/_override\.scss, css\/_custom\.scss is deprecated since v0\.5\.0/g)?.length, 1, output);
+  assert.equal(output.match(/css\/_override\.scss, css\/_custom\.scss is deprecated since v1\.0\.0/g)?.length, 1, output);
 });
 
 test('the style shortcode takes CSS, and Sass syntax in it is deprecated but works', () => {

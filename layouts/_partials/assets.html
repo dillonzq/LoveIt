@@ -275,7 +275,7 @@
     {{- $content := delimit . "" -}}
     {{- $path := substr (md5 $content) 0 6 | printf "css/%v" -}}
     {{- $target := printf "%v.min.css" $path -}}
-    {{- /* Sass before 0.5.0. What CSS has not, or not in nested rules, still needs it until 0.6.0: variables, */ -}}
+    {{- /* Sass before 1.0.0. What CSS has not, or not in nested rules, still needs it until 1.1.0: variables, */ -}}
     {{- /* interpolation, "&-suffix", "//" comments, nested properties, some rules and the color functions. CSS */ -}}
     {{- /* has some of these functions too, such as saturate(), but they take no color there. */ -}}
     {{- /* Comments, URLs and strings do not count, except for interpolation, which works in them too. */ -}}
@@ -287,7 +287,7 @@
             {{- $file = .Path -}}
         {{- end -}}
         {{- warnidf "loveit-deprecated-style-sass"
-            "LoveIt: Sass syntax in the style shortcode is deprecated since v0.5.0 and will be removed in v0.6.0. Use CSS instead in %v.\nLoveIt: style shortcode 中的 Sass 语法已于 v0.5.0 弃用, 将在 v0.6.0 移除. 请在 %v 中改用 CSS.\nSee / 参见 https://hugoloveit.com/theme-documentation-extended-shortcodes/#1-style\n"
+            "LoveIt: Sass syntax in the style shortcode is deprecated since v1.0.0 and will be removed in v1.1.0. Use CSS instead in %v.\nLoveIt: style shortcode 中的 Sass 语法已于 v1.0.0 弃用, 将在 v1.1.0 移除. 请在 %v 中改用 CSS.\nSee / 参见 https://hugoloveit.com/theme-documentation-extended-shortcodes/#1-style\n"
             $file $file
         -}}
         {{- $options := dict "targetPath" $target "outputStyle" "compressed" -}}

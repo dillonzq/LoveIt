@@ -81,7 +81,7 @@ does with `function/custom-partial.html`.
 
 `assets/css/_override.scss` (variables), `assets/css/_custom.scss` (styles) and
 a copy of an earlier `assets/css/_variables.scss` in a site are deprecated and
-keep working until 0.6.0, which removes `assets/css/_compat`,
+keep working until 1.1.0, which removes `assets/css/_compat`,
 `style-compat.html` and their tests. When a site has these files,
 `layouts/_partials/function/style-compat.html` compiles them with the sources in
 `assets/css/_compat` into `css/style.sass.min.css`, which follows the theme

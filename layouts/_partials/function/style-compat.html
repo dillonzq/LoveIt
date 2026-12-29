@@ -1,4 +1,4 @@
-{{- /* The compatibility layer for sites that customize the theme styles in Sass, deprecated since 0.5.0: the */ -}}
+{{- /* The compatibility layer for sites that customize the theme styles in Sass, deprecated since 1.0.0: the */ -}}
 {{- /* Sass files of the site, and the Sass that compiles them into the CSS that follows assets/css/style.css, */ -}}
 {{- /* (files: slice, content: string). Only these files need Dart Sass, and the theme has none of them: */ -}}
 {{- /*   css/_variables.scss  a copy of the variables of an earlier version, with other values */ -}}
@@ -17,7 +17,7 @@
     {{- end -}}
 {{- end -}}
 
-{{- /* The theme styles were Sass before 0.5.0. A file that replaced one of them has no effect any more. */ -}}
+{{- /* The theme styles were Sass before 1.0.0. A file that replaced one of them has no effect any more. */ -}}
 {{- $unused := slice -}}
 {{- range resources.Match "css/{style,_core/**,_page/**,_partial/**}.css" -}}
     {{- $file := .Name | strings.TrimPrefix "/" | strings.TrimSuffix ".css" | printf "%s.scss" -}}
@@ -34,7 +34,7 @@
 {{- with $unused -}}
     {{- $list := delimit . ", " -}}
     {{- warnidf "loveit-unused-scss"
-        "LoveIt: the theme styles are CSS since v0.5.0, so these files no longer have an effect: %v. Move your changes to assets/css/custom.css.\nLoveIt: 主题样式自 v0.5.0 起改为 CSS, 这些文件不再有效: %v. 请把你的修改移到 assets/css/custom.css.\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#migrate-from-sass\n"
+        "LoveIt: the theme styles are CSS since v1.0.0, so these files no longer have an effect: %v. Move your changes to assets/css/custom.css.\nLoveIt: 主题样式自 v1.0.0 起改为 CSS, 这些文件不再有效: %v. 请把你的修改移到 assets/css/custom.css.\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#migrate-from-sass\n"
         $list $list
     -}}
 {{- end -}}
@@ -43,7 +43,7 @@
 {{- with $files -}}
     {{- $list := delimit . ", " -}}
     {{- warnidf "loveit-deprecated-scss"
-        "LoveIt: %v is deprecated since v0.5.0 and will be removed in v0.6.0. Use assets/css/custom.css instead.\nLoveIt: %v 已于 v0.5.0 弃用, 将在 v0.6.0 移除. 请改用 assets/css/custom.css.\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#migrate-from-sass\n"
+        "LoveIt: %v is deprecated since v1.0.0 and will be removed in v1.1.0. Use assets/css/custom.css instead.\nLoveIt: %v 已于 v1.0.0 弃用, 将在 v1.1.0 移除. 请改用 assets/css/custom.css.\nSee / 参见 https://hugoloveit.com/theme-documentation-basics/#migrate-from-sass\n"
         $list $list
     -}}
     {{- $lines := slice -}}

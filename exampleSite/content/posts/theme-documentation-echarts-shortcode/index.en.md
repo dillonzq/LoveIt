@@ -406,15 +406,15 @@ The `echarts` shortcode has also the following named parameters:
 
 * **width** *[optional]* (**first** positional parameter)
 
-    {{< version 0.2.0 >}} Width of the data visualization, default value is `100%`. {{< version 0.5.0 changed >}} A number without a unit is in pixels.
+    {{< version 0.2.0 >}} Width of the data visualization, default value is `100%`. {{< version 1.0.0 changed >}} A number without a unit is in pixels.
 
 * **height** *[optional]* (**second** positional parameter)
 
-    {{< version 0.2.0 >}} Height of the data visualization, default value is `30rem`. {{< version 0.5.0 changed >}} A number without a unit is in pixels.
+    {{< version 0.2.0 >}} Height of the data visualization, default value is `30rem`. {{< version 1.0.0 changed >}} A number without a unit is in pixels.
 
 ## Code Block {#code-block}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 A fenced code block with the `echarts` language is rendered as a chart too. It takes the same options, and `width` and `height` as attributes:
 

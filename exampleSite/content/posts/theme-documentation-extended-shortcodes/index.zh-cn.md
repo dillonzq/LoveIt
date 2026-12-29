@@ -36,7 +36,7 @@ math:
 
 ## 1 style
 
-{{< version 0.5.0 changed >}}
+{{< version 1.0.0 changed >}}
 
 `style` shortcode 用来在你的页面中插入自定义样式.
 
@@ -62,7 +62,7 @@ This is a **right-aligned** paragraph.
 {{< /style >}}
 
 {{< admonition warning "已弃用: Sass 语法" >}}
-{{< version 0.5.0 deprecated >}} 不属于 CSS 的 Sass 语法, 例如 `$变量`, `&-后缀`, `//` 注释和 `mix()`, 在大多数情况下仍然有效, 但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告, 0.6.0 将移除它.
+{{< version 1.0.0 deprecated >}} 不属于 CSS 的 Sass 语法, 例如 `$变量`, `&-后缀`, `//` 注释和 `mix()`, 在大多数情况下仍然有效, 但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告, 1.1.0 将移除它.
 请把 `@keyframes` 和 `@font-face` 写在 [`assets/css/custom.css`](../theme-documentation-basics#style-customization) 中. `10px + 5px` 这样的运算需要使用 `calc()`.
 {{< /admonition >}}
 
@@ -458,7 +458,7 @@ console.log('Hello LoveIt!');
 
 ## 14 tabs
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `tabs` shortcode 用一组选项卡展示同一内容的不同版本, 例如不同操作系统的命令. 其中的每个 `tab` shortcode 是一个选项卡.
 
@@ -555,7 +555,7 @@ sudo snap install hugo
 
 ## 15 button
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `button` shortcode 用来插入一个外观为按钮的链接.
 
@@ -595,7 +595,7 @@ sudo snap install hugo
 
 ## 16 cards
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `cards` shortcode 把链接展示为卡片网格, 例如文档的各个入口. 其中的每个 `card` shortcode 是一张卡片. 单独使用的 `card` shortcode 与正文同宽.
 
@@ -675,7 +675,7 @@ sudo snap install hugo
 
 ## 17 steps
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `steps` shortcode 为其中的标题编号, 用来展示一组步骤. 每个三级标题是一个步骤, 其它级别的标题不编号.
 
@@ -805,7 +805,7 @@ hugo new site my-site
 
 ## 18 code
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `code` shortcode 把网站中的一个文件或其中的几行显示为[代码块](../theme-documentation-content#code-blocks), 这样文档中的代码始终与文件一致.
 
@@ -869,7 +869,7 @@ hugo new site my-site
 
 ## 19 video
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `video` shortcode 用来插入一个视频文件, 由浏览器自带的播放器播放, 不需要脚本. 视频平台上的视频请使用 [`bilibili`](#9-bilibili), 或 Hugo 的 [`youtube`](../theme-documentation-built-in-shortcodes#8-youtube) 和 [`vimeo`](../theme-documentation-built-in-shortcodes#7-vimeo).
 
@@ -919,7 +919,7 @@ hugo new site my-site
 
 ## 20 icon
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `icon` shortcode 用来在文字中插入一个图标, 大小和颜色与周围的文字相同.
 

@@ -13,8 +13,7 @@
 #              default with "default" instead). Every section above the new key must already exist
 #              in the theme's hugo.toml, so that the new key reads in any case; the build fails otherwise.
 # since:       the theme version that deprecates the key.
-# removal:     the theme version that stops reading it: the next minor version (0.x.0), which is
-#              released only when the minimum Hugo version rises.
+# removal:     the theme version that stops reading it: the next minor version (1.x.0).
 # hint:        what to do instead, in English (en) and Simplified Chinese (zh).
 #
 # Without a value, a key counts as used when its value is truthy (true, a non-empty string, map or
