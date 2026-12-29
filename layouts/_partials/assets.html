@@ -32,16 +32,15 @@
 {{- /* Search */ -}}
 {{- if .Site.Params.search | and .Site.Params.search.enable -}}
     {{- $search := .Site.Params.search -}}
-    {{- $config = dict "maxResultLength" $search.maxResultLength "snippetLength" $search.snippetLength "highlightTag" $search.highlightTag "noResultsFound" (T "noResultsFound") | dict "search" | merge $config -}}
-    {{- $type := $search.type | default "fuse" -}}
+    {{- $config = dict "maxResultLength" $search.maxResultLength "snippetLength" $search.snippetLength "highlightTag" $search.highlightTag "noResultsFound" (T "noResultsFound") "searchError" (T "searchError") | dict "search" | merge $config -}}
+    {{- $engine := partialCached "function/search-engine.html" . -}}
+    {{- $type := $engine.type -}}
+    {{- $config = dict "search" $engine | merge $config -}}
     {{- if eq $type "algolia" -}}
         {{- $source := $cdn.algoliasearchJS | default "lib/algoliasearch/lite/browser.umd.js" -}}
         {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-        {{- $config = dict "type" "algolia" "algoliaIndex" $search.algolia.index "algoliaAppID" $search.algolia.appID "algoliaSearchKey" $search.algolia.searchKey | dict "search" | merge $config -}}
+        {{- $config = dict "algoliaIndex" $search.algolia.index "algoliaAppID" $search.algolia.appID "algoliaSearchKey" $search.algolia.searchKey | dict "search" | merge $config -}}
     {{- else if eq $type "fuse" -}}
-        {{- with .Site.Home.OutputFormats.Get "json" -}}
-            {{- $config = dict "type" "fuse" "fuseIndexURL" .RelPermalink | dict "search" | merge $config -}}
-        {{- end -}}
         {{- /* Fuse.js >= 7.3.0 ships only ES modules, so it is imported on the first search. */ -}}
         {{- /* Published as .js: module scripts need a JavaScript MIME type, which not every host maps for .mjs. */ -}}
         {{- $fuseURL := $cdn.fuseJS -}}
@@ -62,7 +61,7 @@
             {{- $basePath = .basePath | default "/_pagefind/" -}}
         {{- end -}}
         {{- $basePath = printf "%s/" (strings.TrimSuffix "/" (strings.TrimPrefix "/" $basePath)) | relURL -}}
-        {{- $config = dict "type" "pagefind" "pagefindBasePath" $basePath "pagefindBaseURL" (urls.Parse .Site.BaseURL).Path | dict "search" | merge $config -}}
+        {{- $config = dict "pagefindBasePath" $basePath "pagefindBaseURL" (urls.Parse .Site.BaseURL).Path | dict "search" | merge $config -}}
     {{- end -}}
 {{- end -}}
 

@@ -131,6 +131,9 @@ other = "Annuler"
 [noResultsFound]
 other = "Aucun résultat trouvé"
 
+[searchError]
+other = "Impossible de charger la recherche."
+
 [searchResults]
 other = "Résultats de recherche"
 

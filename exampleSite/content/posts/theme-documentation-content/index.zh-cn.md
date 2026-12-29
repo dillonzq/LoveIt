@@ -352,7 +352,7 @@ seo:
 * **featuredImagePreview**: 用在首页预览的文章特色图片.
 
 * **hiddenFromHomePage**: 如果设为 `true`, 这篇文章将不会显示在首页上.
-* **hiddenFromSearch**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面将不会显示在搜索结果中.
+* **hiddenFromSearch**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面将不会显示在搜索结果中. 使用搜索引擎 `hugo` 时, 它的文字仍然在公开的索引文件里 (参考 [搜索](../theme-documentation-basics#5-搜索)).
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} 如果设为 `true`, 这个页面会要求搜索引擎不要收录它, 并且不会出现在站点地图中 (参考 [搜索引擎和 robots.txt](../theme-documentation-basics#robots)).
 * **lightbox**: {{< version 0.4.5 >}} 如果设为 `true`, 内容中带链接的图片会在灯箱中打开: 有标题的 Markdown 图片, 以及 [`image` shortcode](../theme-documentation-extended-shortcodes#image) 中带链接的图片 (参考它的 **linked** 参数). 只有包含这类图片的页面才会加载灯箱, 因此为整个网站启用它不会增加其他页面的负担. 它取代了 [**lightgallery**](../theme-documentation-basics#deprecated-options) {{< version 0.5.0 deleted >}}.
 * **ruby**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [上标注释扩展语法](#ruby).

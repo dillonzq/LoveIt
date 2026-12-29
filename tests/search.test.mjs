@@ -6,6 +6,8 @@ test('search text and regex characters are rendered literally', () => {
     assert.equal(highlight('a <img> & a.b', 'a.b'), 'a &lt;img&gt; &amp; <em>a.b</em>');
     assert.equal(highlight('<script>', '<script>', 'script'), '<em>&lt;script&gt;</em>');
     assert.equal(highlight('a[b]', '['), 'a<em>[</em>b]');
+    // The words of a query that is not found as typed, from the start of a word.
+    assert.equal(highlight('Engine in 搜索设置 & search', 'search in 设置'), 'Engine <em>in</em> 搜索<em>设置</em> &amp; <em>search</em>');
     assert.equal(escapeHTML('"quoted"'), '&quot;quoted&quot;');
 });
 
@@ -146,7 +148,7 @@ test('Algolia results show the text around the match that its snippet marks', as
         const client = new SearchClient({ type: 'algolia', snippetLength: 20 }, { globals: { 'algoliasearch/lite': { liteClient: () => ({ search: async () => ({
             results: [{ hits: [{ uri: '/page/', title: 'Page', anchor: 'setup', heading: 'Setup', content: `Setup ${'x '.repeat(20)}install a theme.`, _snippetResult: { content: { matchLevel: 'full', value } } }] }],
         }) }) } } });
-        return (await client.search('theme setup installing'))[0].context;
+        return (await client.search('installing'))[0].context;
     };
     assert.equal(await context('x x <mark>install</mark> a <mark>theme</mark>.'), '…x x install a theme.');
     // Matches in the heading, or a snippet that is not in the text, leave the start of the section.
@@ -174,14 +176,19 @@ test('Pagefind sections are ordered by score and show the text around the match'
     ]);
 });
 
-test('an unknown engine fails without fetching an index', async () => {
-    let fetches = 0;
-    const client = new SearchClient({ type: 'lunr', fuseIndexURL: '/index.json' }, {
-        fetcher: async () => { fetches++; return { ok: true, json: async () => [] }; },
-        globals: {},
-    });
-    await assert.rejects(client.search('alpha'), /unknown engine lunr/);
-    assert.equal(fetches, 0);
+test('a failed query of Hugo, whose client keeps the failure, loads a new client', async () => {
+    let clients = 0;
+    const imports = [];
+    const client = new SearchClient({ type: 'hugo', clientURL: '/client.js' }, { importer: async url => imports.push(url) && ({ createSearch: () => {
+        const broken = ++clients === 1;
+        return { init() {}, search: async () => {
+            if (broken) throw new Error('chunk');
+            return { total: 0, results: [] };
+        } };
+    } }) });
+    await assert.rejects(client.search('text'), /chunk/);
+    assert.deepEqual(await client.search('text'), []);
+    assert.deepEqual(imports, ['/client.js', '/client.js?retry=1']);
 });
 
 test('with the theme defaults, the bundled Fuse.js finds a word far into the content', async () => {

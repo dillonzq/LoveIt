@@ -131,6 +131,9 @@ other = "Скасувати"
 [noResultsFound]
 other = "Нічого не знайдено"
 
+[searchError]
+other = "Не вдалося завантажити пошук."
+
 [searchResults]
 other = "Результати пошуку"
 

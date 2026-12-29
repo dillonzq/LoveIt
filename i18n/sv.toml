@@ -131,6 +131,9 @@ other = "Avbryt"
 [noResultsFound]
 other = "Inga resultat hittades"
 
+[searchError]
+other = "Sökningen kunde inte läsas in."
+
 [searchResults]
 other = "Sökresultat"
 

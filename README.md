@@ -79,7 +79,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * **Interactive charts** with [ECharts](https://echarts.apache.org/)
 * **Image lightbox** with [PhotoSwipe](https://photoswipe.com/)
 * A **table of contents** that expands as you scroll
-* **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/)
+* **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/), [Pagefind](https://pagefind.app/) or the [search of Hugo](https://gohugo.io/configuration/search/)
 
 ### Performance and Standards
 

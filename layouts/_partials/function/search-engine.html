@@ -1,0 +1,25 @@
+{{- /* The search engine of the site: its "type" and the URL of its index or client. A configuration with which no search could work fails the build. */ -}}
+{{- $type := .Site.Params.search.type | default "fuse" -}}
+{{- $engine := dict "type" $type -}}
+{{- if eq $type "fuse" -}}
+    {{- with .Site.Home.OutputFormats.Get "json" -}}
+        {{- $engine = dict "fuseIndexURL" .RelPermalink | merge $engine -}}
+    {{- else -}}
+        {{- errorf "params.search.type = \"fuse\" needs the index.json of the language %q: add \"JSON\" to home in [outputs] of your site configuration.\nparams.search.type = \"fuse\" 需要语言 %[1]q 的 index.json: 请在网站配置 [outputs] 的 home 中添加 \"JSON\"." .Site.Language.Name -}}
+    {{- end -}}
+{{- else if eq $type "hugo" -}}
+    {{- /* Earlier versions ignore layouts/_build/search-meta.html, so the pages hidden from search would show. */ -}}
+    {{- if lt hugo.Version "0.173.0" -}}
+        {{- errorf "params.search.type = \"hugo\" needs Hugo 0.173.0 or later, not %s.\nparams.search.type = \"hugo\" 需要 Hugo 0.173.0 或更高版本, 而不是 %[1]s." hugo.Version -}}
+    {{- else -}}
+        {{- with .Site.SearchClient -}}
+            {{- $client := cond hugo.IsDevelopment . (. | minify | fingerprint) -}}
+            {{- $engine = dict "clientURL" $client.RelPermalink | merge $engine -}}
+        {{- else -}}
+            {{- errorf "params.search.type = \"hugo\" needs the search index of Hugo for the language %q: set enable = true in [search] of your site configuration.\nparams.search.type = \"hugo\" 需要 Hugo 为语言 %[1]q 生成的搜索索引: 请在网站配置的 [search] 中设置 enable = true." .Site.Language.Name -}}
+        {{- end -}}
+    {{- end -}}
+{{- else if not (in (slice "algolia" "pagefind") $type) -}}
+    {{- errorf "Unknown params.search.type %q. Use \"fuse\", \"algolia\", \"pagefind\" or \"hugo\".\n未知的 params.search.type %[1]q. 请使用 \"fuse\", \"algolia\", \"pagefind\" 或 \"hugo\"." $type -}}
+{{- end -}}
+{{- return $engine -}}

@@ -10,7 +10,7 @@
         {{- partial "docs/breadcrumb.html" $nav.Sections }}
 
         {{- /* Title */ -}}
-        <h1 class="single-title" data-pagefind-meta="title[data-title]" data-title="{{ $title }}">
+        <h1 class="single-title">
             {{- $title | htmlEscape | emojify | safeHTML -}}
         </h1>
 

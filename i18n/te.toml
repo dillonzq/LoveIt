@@ -131,6 +131,9 @@ other = "రద్దు"
 [noResultsFound]
 other = "ఎటువంటి ఫలితాలు లభించలేదు"
 
+[searchError]
+other = "శోధనను లోడ్ చేయడం సాధ్యపడలేదు."
+
 [searchResults]
 other = "శోధన ఫలితాలు"
 

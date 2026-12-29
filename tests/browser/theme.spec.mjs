@@ -34,6 +34,7 @@ for (const engine of ['fuse', 'pagefind']) {
     await input.fill('Needle');
     const result = page.locator('.suggestion-title').first();
     await expect(result).toContainText('Search <guide> & safety');
+    await expect(page.locator('.suggestion-date').first()).toHaveText('2025-01-01');
     await expect(page.locator('.suggestion-title img')).toHaveCount(0);
     await input.fill('HiddenNebula');
     await expect(page.locator('.search-empty')).toBeVisible();
@@ -91,6 +92,16 @@ test('rapid input shares an index request and clearing hides stale results', asy
   await input.fill('');
   await expect(page.locator('#search-loading')).toBeHidden();
   await expect(page.locator('.suggestion-title')).toHaveCount(0);
+});
+
+test('a search that cannot be loaded says so, and the next query tries again', async ({ page }) => {
+  await page.route('**/fuse/blog/index.json', route => route.abort(), { times: 1 });
+  const input = await openSearch(page, 'fuse');
+  await input.fill('Needle');
+  await expect(page.locator('#search-empty')).toHaveText('The search could not be loaded.');
+  await expect(page.locator('#search-status')).toHaveText('The search could not be loaded.');
+  await input.fill('Needle alpha');
+  await expect(page.locator('.suggestion-title').first()).toContainText('Search <guide> & safety');
 });
 
 test('Algolia mock preserves the latest async query', async ({ page }) => {

@@ -59,7 +59,7 @@ math:
 * :(fas fa-chart-pie): 使用 [ECharts](https://echarts.apache.org/) 创建**交互式图表**
 * :(far fa-images): 使用 [PhotoSwipe](https://photoswipe.com/) 实现**图片灯箱**
 * :(far fa-list-alt): 随阅读进度自动展开的**目录**
-* :(fas fa-search): **站内搜索**支持 [Fuse.js](https://fusejs.io/)、[Algolia](https://www.algolia.com/) 或 [Pagefind](https://pagefind.app/)
+* :(fas fa-search): **站内搜索**支持 [Fuse.js](https://fusejs.io/)、[Algolia](https://www.algolia.com/)、[Pagefind](https://pagefind.app/) 或 [Hugo 内置搜索](https://gohugo.io/configuration/search/)
 
 ### 性能与规范
 
