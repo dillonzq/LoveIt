@@ -2,8 +2,8 @@
 {{- /* with modifiers, such as "fas fa-gear fa-spin", or of another font that the site loads, such as "bi bi-star". */ -}}
 {{- $known := false -}}
 {{- if findRE `(?:^|\s)fa(?:[srb]|-[\w-]+)?(?:\s|$)` . 1 -}}
-    {{- range $style := findRE `\bfa(?:[srb]|-solid|-regular|-brands)?(?:\s|$)` . -}}
-        {{- range findRE `\bfa-[\w-]+` $ -}}
+    {{- range $style := findRE `(?:^|\s)fa(?:[srb]|-solid|-regular|-brands)?(?:\s|$)` . -}}
+        {{- range findRE `(?:^|\s)fa-[\w-]+` $ -}}
             {{- if hasPrefix (dict "Class" (printf "%s %s" (strings.TrimSpace $style) .) | partial "plugin/icon.html") "<svg" -}}
                 {{- $known = true -}}
             {{- end -}}

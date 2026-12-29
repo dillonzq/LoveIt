@@ -22,8 +22,8 @@
 {{- end -}}
 {{- $result := false -}}
 {{- if and $enable (in .Page.TableOfContents "<a ") -}}
-    {{- /* Hugo leaves its placeholders for the shortcodes in headings, such as an icon: drop them. */ -}}
-    {{- $content := .Page.TableOfContents | replaceRE `HAHAHUGOSHORTCODE[\w-]*?HBHB ?` "" -}}
+    {{- /* Hugo leaves its placeholders for the shortcodes in headings, such as an icon: drop them, with the space after a leading one. */ -}}
+    {{- $content := .Page.TableOfContents | replaceRE `HAHAHUGOSHORTCODE[\w-]*?HBHB` "" | replaceRE `(<a [^>]*>) +` "$1" -}}
     {{- $content = dict "Content" $content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" -}}
     {{- $result = dict "Page" .Page "Content" $content "Auto" (ne $toc.auto false) "KeepStatic" $toc.keepStatic -}}
 {{- end -}}
