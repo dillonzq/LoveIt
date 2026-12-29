@@ -33,7 +33,7 @@ A few suggestions to help you get a good looking site quickly:
 * Keep posts in the `content/posts` directory, for example: `content/posts/my-first-post.md`
 * Keep other pages in the `content` directory, for example: `content/about.md`
 * {{< version 0.4.5 >}} Link to another content file by its relative path, for example: `[About](../about.md)`
-* {{< version 0.5.0 changed >}} Or link to its page by the path from the home page, for example: `[About](/about/)`. The theme adds the subdirectory of the site and the language of the current page, unless the page sets a different `url`
+* {{< version 1.0.0 changed >}} Or link to its page by the path from the home page, for example: `[About](/about/)`. The theme adds the subdirectory of the site and the language of the current page, unless the page sets a different `url`
 * Local resources organization
 
 {{< admonition note "Local Resource Reference" >}}
@@ -47,7 +47,7 @@ There are three ways to reference local resources such as **images** and **music
    The filepath of the resource to reference in the page is relative to the assets directory.
 3. Store resources in the **static** directory, which is `/static` by default.
    The filepath of the resource to reference in the page is relative to the static directory.
-   {{< version 0.5.0 changed >}} With a leading slash, such as `/images/cover.jpg`, it also works on a site in a subdirectory.
+   {{< version 1.0.0 changed >}} With a leading slash, such as `/images/cover.jpg`, it also works on a site in a subdirectory.
 
 The **priority** of references is also in the above order.
 
@@ -87,7 +87,7 @@ Other images use the browser's native lazy loading (`loading="lazy"`).
 
 ### Section Pages {#section-pages}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 Each top-level directory in `content`, such as `content/docs`, is a section with its own page, `/docs/`, unless it has an `index.md` file. A directory inside it is a section when it has an `_index.md` file.
 The section page shows the content of its `_index.md` file, if any, and then lists the pages of the section. When the list has several pages, only the first one shows the content.
@@ -122,7 +122,7 @@ To list other sections than `posts` on the home page and in its RSS feed, name t
 
 ### Documentation {#documentation}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 Pages in `content/docs` have a layout of their own: a tree of all pages beside the page, breadcrumbs above the title, and links to the previous and next pages. On narrow screens, buttons at the bottom open the tree and the table of contents.
 
@@ -164,7 +164,7 @@ If your site has its own copy of `baseof.html`, update it from the theme's versi
 
 ### Home Page Template {#home-template}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `params.home.template` chooses what the home page looks like. A site in several languages can set it for each of them, under `[languages.<code>.params.home]`:
 
@@ -198,7 +198,7 @@ The class `page home` gives the look of the `profile` template, `page landing` t
 
 ### Landing Pages {#landing-pages}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 A landing page introduces a product or a project. For the home page, set `template = "landing"` in `[params.home]`; for a section or a single page, set `layout: landing` in its front matter.
 It starts with a large title, a description, an image and buttons from `hero` in the front matter. The content follows, wider than in other pages. Lay it out with shortcodes such as [cards](../theme-documentation-extended-shortcodes#16-cards) and [tabs](../theme-documentation-extended-shortcodes#14-tabs):
@@ -333,8 +333,8 @@ seo:
   A value is looked up as the key of an author in `params.authors`, then as the name of the site author `params.author.name`, then as the name of an author in `params.authors`.
   An author found in the [site configuration](../theme-documentation-basics#site-configuration) shows its link and avatar, and its `jobTitle`, `sameAs` and `alternateName` in the structured data.
   Another author shows only the name and the user icon, without a link; if the site has an `authors` [taxonomy](https://gohugo.io/content-management/taxonomies/), an author without a link links to its term page.
-* **authorLink**: {{< version 0.5.0 deleted >}} add the author to `params.authors` with its `link` and set `author` to its key (see [Deprecated Options](../theme-documentation-basics#deprecated-options)).
-* **authorAvatar**: {{< version 0.5.0 deleted >}} add the author to `params.authors` with its `avatar` and set `author` to its key (see [Deprecated Options](../theme-documentation-basics#deprecated-options)).
+* **authorLink**: {{< version 1.0.0 deleted >}} add the author to `params.authors` with its `link` and set `author` to its key (see [Deprecated Options](../theme-documentation-basics#deprecated-options)).
+* **authorAvatar**: {{< version 1.0.0 deleted >}} add the author to `params.authors` with its `avatar` and set `author` to its key (see [Deprecated Options](../theme-documentation-basics#deprecated-options)).
 * **description**: the description for the content.
 * **license**: the special license for this post.
 * **images**: page images for Open Graph and Twitter Cards.
@@ -357,18 +357,18 @@ seo:
 * **hiddenFromHomePage**: if `true`, the post will not be shown on the home page.
 * **hiddenFromSearch**: {{< version 0.2.0 >}} if `true`, the content will not be shown in the search results. With the search engine `hugo`, its text is still in the public index files (see [Search](../theme-documentation-basics#5-search)).
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} if `true`, the content asks search engines not to index it and is left out of the sitemap (see [Search Engines and robots.txt](../theme-documentation-basics#robots)).
-* **lightbox**: {{< version 0.4.5 >}} if `true`, the linked images of the content open in a lightbox: Markdown images with a title, and images of the [`image` shortcode](../theme-documentation-extended-shortcodes#image) that are linked (see its **linked** parameter). It loads only on pages with such images, so enabling it for the whole site costs nothing on other pages. It replaces [**lightgallery**](../theme-documentation-basics#deprecated-options) {{< version 0.5.0 deleted >}}.
+* **lightbox**: {{< version 0.4.5 >}} if `true`, the linked images of the content open in a lightbox: Markdown images with a title, and images of the [`image` shortcode](../theme-documentation-extended-shortcodes#image) that are linked (see its **linked** parameter). It loads only on pages with such images, so enabling it for the whole site costs nothing on other pages. It replaces [**lightgallery**](../theme-documentation-basics#deprecated-options) {{< version 1.0.0 deleted >}}.
 * **ruby**: {{< version 0.2.0 >}} if `true`, the content will enable the [ruby extended syntax](#ruby).
 * **fraction**: {{< version 0.2.0 >}} if `true`, the content will enable the [fraction extended syntax](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} if `true`, the content will enable the [Font Awesome extended syntax](#fontawesome).
 * **linkToMarkdown**: if `true`, the footer of the content will be shown the link to the original Markdown file.
-* **editURL**: {{< version 0.5.0 >}} the link to edit this post, instead of the one of the [site configuration](../theme-documentation-basics#edit-link). `false` shows none.
+* **editURL**: {{< version 1.0.0 >}} the link to edit this post, instead of the one of the [site configuration](../theme-documentation-basics#edit-link). `false` shows none.
 * **linkToCanonical**: {{< version 0.4.3 >}} if `true`, a post with `canonicalURL` shows "Originally published at" and a link to it under its title.
 * **rssFullText**: {{< version 0.2.4 >}} if `true`, the full text content will be shown in RSS.
 
 * **toc**: {{< version 0.2.9 changed >}} the same as the `params.page.toc` part in the [site configuration](../theme-documentation-basics#site-configuration), including `enable`, `keepStatic` (whether to keep the static table of contents in front of the content) and `auto`.
   `toc: true` shows it with the other options of the site configuration, and `toc: false` hides it.
-  {{< version 0.5.0 >}} Pages other than posts and [documentation](#documentation) show it only with `toc: true`, or `enable: true` in `toc`, in their front matter, or in the `cascade` of a section for all its pages. `params.page.toc.enable` applies only to posts and documentation.
+  {{< version 1.0.0 >}} Pages other than posts and [documentation](#documentation) show it only with `toc: true`, or `enable: true` in `toc`, in their front matter, or in the `cascade` of a section for all its pages. `params.page.toc.enable` applies only to posts and documentation.
 * **code**: {{< version 0.2.0 >}} the same as the `params.page.code` part in the [site configuration](../theme-documentation-basics#site-configuration), including `copy`, `icon`, `maxShownLines`, `lineNos` / `wrap` (see [Code Blocks](#code-blocks)) and `render.goat` / `render.mermaid` / `render.echarts` (see [Diagrams](#diagrams)).
 * **mermaid**: {{< version 0.4.2 >}} the same as the `params.page.mermaid` part in the [site configuration](../theme-documentation-basics#site-configuration), including `renderer` (see [Diagrams](#diagrams)).
 * **math**: {{< version 0.2.0 changed >}} the same as the `params.page.math` part in the [site configuration](../theme-documentation-basics#site-configuration).
@@ -549,7 +549,7 @@ The rendered output looks like this:
 echo "a long line that wraps instead of scrolling: the quick brown fox jumps over the lazy dog, the quick brown fox jumps over the lazy dog"
 ```
 
-{{< version 0.5.0 >}} The `title` option, such as a file name, replaces the language in the header. Keep it short: a long one is cut off at the end.
+{{< version 1.0.0 >}} The `title` option, such as a file name, replaces the language in the header. Keep it short: a long one is cut off at the end.
 
 ````markdown
 ```toml {title="hugo.toml"}
@@ -563,7 +563,7 @@ The rendered output looks like this:
 theme = "LoveIt"
 ```
 
-{{< version 0.5.0 >}} The header also shows an icon, chosen from the language and not from the title. To hide it, set `icon` to `false` under `[params.page.code]`, or under `code` in the front matter of the page.
+{{< version 1.0.0 >}} The header also shows an icon, chosen from the language and not from the title. To hide it, set `icon` to `false` under `[params.page.code]`, or under `code` in the front matter of the page.
 
 The [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) takes the same options in its options string, such as `"lineNos=true,wrap=true"`.
 In that string, write the `title` without quotes or commas, such as `"title=hugo.toml,lineNos=true"`.
@@ -600,7 +600,7 @@ If the button is still missing, include the LoveIt version, `hugo version` outpu
 
 ### Diagrams
 
-The `goat`, `mermaid` and {{< version 0.5.0 >}} `echarts` code blocks are rendered as diagrams by default.
+The `goat`, `mermaid` and {{< version 1.0.0 >}} `echarts` code blocks are rendered as diagrams by default.
 Set `goat = false`, `mermaid = false` or `echarts = false` under `[params.page.code.render]` in your [site configuration](../theme-documentation-basics#site-configuration)
 (or `code.render.goat` / `code.render.mermaid` / `code.render.echarts` in the front matter of a page) to turn the corresponding code block render hook off.
 The code block then falls back to a plain code block.
@@ -636,7 +636,7 @@ graph TD
 
 #### ECharts Charts
 
-{{< version 0.5.0 >}} See the [echarts shortcode](../theme-documentation-echarts-shortcode#code-block) for the syntax.
+{{< version 1.0.0 >}} See the [echarts shortcode](../theme-documentation-echarts-shortcode#code-block) for the syntax.
 
 ```echarts {height="20rem"}
 title:
@@ -980,7 +980,7 @@ This is related to **[an issue for Hugo](https://github.com/gohugoio/hugo/issues
 
 {{< admonition note >}}
 The escape syntax, ruby annotation, fraction, and Font Awesome extended syntaxes do not run inside code blocks, inline code, HTML attributes, `<script>`, `<style>`, `<svg>`, or math markup.
-{{< version 0.5.0 changed >}} The escape syntax `{?X}` no longer applies in code: write the characters as they are. In ordinary Markdown code blocks, use Hugo's native `{{</*/* name */*/>}}` comment syntax to show shortcodes (place such examples outside shortcodes that render their body again, such as `admonition`, which would run them).
+{{< version 1.0.0 changed >}} The escape syntax `{?X}` no longer applies in code: write the characters as they are. In ordinary Markdown code blocks, use Hugo's native `{{</*/* name */*/>}}` comment syntax to show shortcodes (place such examples outside shortcodes that render their body again, such as `admonition`, which would run them).
 {{< /admonition >}}
 
 Another example is:

@@ -205,7 +205,7 @@ test('drafts and prereleases block their own tag but do not compete for Latest',
   const releases = [
     { tag_name: 'v0.4.11', draft: true },
     { tag_name: 'v0.4.12', prerelease: true },
-    { tag_name: 'v0.5.0-rc.1' },
+    { tag_name: 'v1.0.0-rc.1' },
   ];
   assert.deepEqual(publication(tag, releases), { published: false, latest: true });
   for (const blocked of ['v0.4.11', 'v0.4.12']) {

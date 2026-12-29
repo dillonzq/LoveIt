@@ -14,7 +14,7 @@ test.after(() => rmSync(temporary, { recursive: true, force: true }));
 
 // A deprecation table of the test, in place of the one of the theme.
 const table = ['params.old.flag', 'params.old.text', 'params.oldTop']
-  .map(key => `- key: ${key}\n  since: 0.4.2\n  removal: 0.5.0\n  hint:\n    en: Remove it.\n    zh: 删除该配置.`).join('\n');
+  .map(key => `- key: ${key}\n  since: 0.4.2\n  removal: 1.0.0\n  hint:\n    en: Remove it.\n    zh: 删除该配置.`).join('\n');
 const ids = ['params-old-flag', 'params-old-text', 'params-oldtop'].map(key => `loveit-deprecated-${key}`);
 
 function site(name, config, files = {}) {
@@ -64,8 +64,8 @@ test('each deprecated key warns once per build', () => {
   const { status, output } = build(directory);
   assert.equal(status, 0, output);
   for (const id of ids) assert.equal(count(output, `'${id}'`), 1, `${id}\n${output}`);
-  assert.equal(count(output, 'is deprecated since v0.4.2 and will be removed in v0.5.0. Remove it.'), 3, output);
-  assert.equal(count(output, '已于 v0.4.2 弃用, 将在 v0.5.0 移除. 删除该配置.'), 3, output);
+  assert.equal(count(output, 'is deprecated since v0.4.2 and will be removed in v1.0.0. Remove it.'), 3, output);
+  assert.equal(count(output, '已于 v0.4.2 弃用, 将在 v1.0.0 移除. 删除该配置.'), 3, output);
   assert.equal(count(output, 'https://hugoloveit.com/theme-documentation-basics/#deprecated-options'), 3, output);
 
   // They are warnings: builds that panic on warnings fail unless ignoreLogs silences them.
@@ -90,11 +90,11 @@ test('search defaults to Fuse.js', () => {
 
 test('a deprecated value or type warns only when the key is set to it', () => {
   const table = [
-    '- key: params.mode\n  value: old\n  since: 0.4.2\n  removal: 0.5.0',
-    '- key: params.level\n  value: 3\n  since: 0.4.2\n  removal: 0.5.0',
+    '- key: params.mode\n  value: old\n  since: 0.4.2\n  removal: 1.0.0',
+    '- key: params.level\n  value: 3\n  since: 0.4.2\n  removal: 1.0.0',
     // A missing section or key never equals a value, not even false.
-    '- key: params.optional.flag\n  value: false\n  since: 0.4.2\n  removal: 0.5.0',
-    '- key: params.buttons\n  type: map\n  since: 0.4.2\n  removal: 0.5.0',
+    '- key: params.optional.flag\n  value: false\n  since: 0.4.2\n  removal: 1.0.0',
+    '- key: params.buttons\n  type: map\n  since: 0.4.2\n  removal: 1.0.0',
   ].join('\n');
   const files = { 'assets/data/deprecations.yml': table };
   for (const [name, config, warned] of [
@@ -109,7 +109,7 @@ test('a deprecated value or type warns only when the key is set to it', () => {
     for (const id of warned) assert.equal(count(output, `'loveit-deprecated-${id}'`), 1, `${name}\n${output}`);
   }
   // The value matches case-sensitively; the ID keeps its dots and is lowercase, as the documentation gives it.
-  const dotted = { 'assets/data/deprecations.yml': '- key: params.mode\n  value: V1.0\n  since: 0.4.2\n  removal: 0.5.0' };
+  const dotted = { 'assets/data/deprecations.yml': '- key: params.mode\n  value: V1.0\n  since: 0.4.2\n  removal: 1.0.0' };
   const other = build(site('value-dotted-other', '[params]\nmode = "v1.0"', dotted), '--panicOnWarning');
   assert.equal(other.status, 0, other.output);
   const loud = build(site('value-dotted', '[params]\nmode = "V1.0"', dotted), '--panicOnWarning');
@@ -123,7 +123,7 @@ test('a deprecated value or type warns only when the key is set to it', () => {
   // Values that do not compare reliably fail the build.
   for (const [name, value] of Object.entries({ null: 'null', map: '{ key: A }', list: '[a]' })) {
     const invalid = build(site(`value-${name}`, '[params]\nmode = "old"', {
-      'assets/data/deprecations.yml': `- key: params.mode\n  value: ${value}\n  since: 0.4.2\n  removal: 0.5.0`,
+      'assets/data/deprecations.yml': `- key: params.mode\n  value: ${value}\n  since: 0.4.2\n  removal: 1.0.0`,
     }));
     assert.notEqual(invalid.status, 0, name);
     assert.match(invalid.output, /the value of "params\.mode" must be a string, number or boolean/, name);
@@ -131,7 +131,7 @@ test('a deprecated value or type warns only when the key is set to it', () => {
 
   for (const replacement of ['params.newMode', '""']) {
     const both = site(`value-replacement-${replacement.length}`, '[params]\nmode = "old"', {
-      'assets/data/deprecations.yml': `- key: params.mode\n  value: old\n  replacement: ${replacement}\n  since: 0.4.2\n  removal: 0.5.0`,
+      'assets/data/deprecations.yml': `- key: params.mode\n  value: old\n  replacement: ${replacement}\n  since: 0.4.2\n  removal: 1.0.0`,
     });
     const failed = build(both);
     assert.notEqual(failed.status, 0, replacement);
@@ -165,13 +165,13 @@ test('language params follow Hugo merging and warn once', () => {
 
 test('the normalized configuration maps old keys to unset new keys', () => {
   const table = [
-    '- key: params.oldSection.someFlag\n  replacement: params.newSection.someFlag\n  since: 0.4.2\n  removal: 0.5.0',
-    '- key: params.oldTop\n  replacement: params.newTop\n  since: 0.4.2\n  removal: 0.5.0',
-    '- key: params.oldMap\n  replacement: params.newMap\n  since: 0.4.2\n  removal: 0.5.0',
-    '- key: params.oldBoth\n  replacement: params.newBoth\n  since: 0.4.2\n  removal: 0.5.0\n  hint:\n    en: Custom hint.\n    zh: 自定义提示.',
+    '- key: params.oldSection.someFlag\n  replacement: params.newSection.someFlag\n  since: 0.4.2\n  removal: 1.0.0',
+    '- key: params.oldTop\n  replacement: params.newTop\n  since: 0.4.2\n  removal: 1.0.0',
+    '- key: params.oldMap\n  replacement: params.newMap\n  since: 0.4.2\n  removal: 1.0.0',
+    '- key: params.oldBoth\n  replacement: params.newBoth\n  since: 0.4.2\n  removal: 1.0.0\n  hint:\n    en: Custom hint.\n    zh: 自定义提示.',
     // Paths through missing sections and non-map values are unset.
-    '- key: params.title.sub\n  replacement: params.newTitle\n  since: 0.4.2\n  removal: 0.5.0',
-    '- key: params.missing.key\n  since: 0.4.2\n  removal: 0.5.0',
+    '- key: params.title.sub\n  replacement: params.newTitle\n  since: 0.4.2\n  removal: 1.0.0',
+    '- key: params.missing.key\n  since: 0.4.2\n  removal: 1.0.0',
   ].join('\n');
   const show = '{{ $c := partialCached "function/config.html" .Site .Site.Language.Lang }}'
     + '{{ $c.newSection.someFlag }}|{{ $c.newsection.someflag }}|{{ $c.newSection.other }}|{{ $c.newTop }}|{{ $c.newtop }}'
@@ -201,7 +201,7 @@ test('the normalized configuration maps old keys to unset new keys', () => {
 
 test('a replacement under a section that does not exist fails the build', () => {
   const directory = site('absent-section', '[params]\noldFlag = true', {
-    'assets/data/deprecations.yml': '- key: params.oldFlag\n  replacement: params.absentSection.flag\n  since: 0.4.2\n  removal: 0.5.0',
+    'assets/data/deprecations.yml': '- key: params.oldFlag\n  replacement: params.absentSection.flag\n  since: 0.4.2\n  removal: 1.0.0',
   });
   const { status, output } = build(directory);
   assert.notEqual(status, 0);
@@ -210,11 +210,11 @@ test('a replacement under a section that does not exist fails the build', () => 
 
 test('deprecation keys and replacements must be keys under params', () => {
   for (const [name, entry] of Object.entries({
-    'bad-key': '- key: config.oldFlag\n  since: 0.4.2\n  removal: 0.5.0',
-    'empty-key': '- key: ""\n  replacement: params.newFlag\n  since: 0.4.2\n  removal: 0.5.0',
-    'missing-key': '- replacement: params.newFlag\n  since: 0.4.2\n  removal: 0.5.0',
-    'bad-replacement': '- key: params.oldFlag\n  replacement: config.newFlag\n  since: 0.4.2\n  removal: 0.5.0',
-    'empty-segment': '- key: params.oldFlag\n  replacement: params..newFlag\n  since: 0.4.2\n  removal: 0.5.0',
+    'bad-key': '- key: config.oldFlag\n  since: 0.4.2\n  removal: 1.0.0',
+    'empty-key': '- key: ""\n  replacement: params.newFlag\n  since: 0.4.2\n  removal: 1.0.0',
+    'missing-key': '- replacement: params.newFlag\n  since: 0.4.2\n  removal: 1.0.0',
+    'bad-replacement': '- key: params.oldFlag\n  replacement: config.newFlag\n  since: 0.4.2\n  removal: 1.0.0',
+    'empty-segment': '- key: params.oldFlag\n  replacement: params..newFlag\n  since: 0.4.2\n  removal: 1.0.0',
   })) {
     const directory = site(name, '[params]\noldFlag = true', { 'assets/data/deprecations.yml': entry });
     const { status, output } = build(directory);

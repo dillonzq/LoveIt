@@ -33,7 +33,7 @@ math:
 * 保持文章存放在 `content/posts` 目录, 例如: `content/posts/我的第一篇文章.md`
 * 保持其他页面存放在 `content` 目录, 例如: `content/about.md`
 * {{< version 0.4.5 >}} 使用相对路径链接到其他内容文件, 例如: `[关于](../about.md)`
-* {{< version 0.5.0 changed >}} 或者使用从首页开始的路径链接到它的页面, 例如: `[关于](/about/)`. 主题会加上网站所在的子目录和当前页面的语言, 除非目标页面设置了不同的 `url`
+* {{< version 1.0.0 changed >}} 或者使用从首页开始的路径链接到它的页面, 例如: `[关于](/about/)`. 主题会加上网站所在的子目录和当前页面的语言, 除非目标页面设置了不同的 `url`
 * 本地资源组织
 
 {{< admonition note "本地资源引用" >}}
@@ -47,7 +47,7 @@ math:
    引用资源的文件路径是相对于 assets 目录的.
 3. 将本地资源放在 **static** 目录中, 默认路径是 `/static`.
    引用资源的文件路径是相对于 static 目录的.
-   {{< version 0.5.0 changed >}} 以斜杠开头的路径, 例如 `/images/cover.jpg`, 在部署于子目录的网站中同样有效.
+   {{< version 1.0.0 changed >}} 以斜杠开头的路径, 例如 `/images/cover.jpg`, 在部署于子目录的网站中同样有效.
 
 引用的**优先级**符合以上的顺序.
 
@@ -84,7 +84,7 @@ Markdown 图片, `image` shortcode, 文章特色图片和首页头像都会这�
 
 ### 栏目页 {#section-pages}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `content` 下的每个顶层目录 (例如 `content/docs`) 都是一个栏目, 有自己的页面 `/docs/`, 除非其中有 `index.md`. 更深层的目录需要有 `_index.md` 才是栏目.
 栏目页会先显示 `_index.md` 的正文 (如果有), 再列出栏目中的页面. 列表有多页时, 只有第一页显示正文.
@@ -119,7 +119,7 @@ listStyle: "simple"
 
 ### 文档 {#documentation}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `content/docs` 中的页面有单独的布局: 页面旁边是所有页面的文档目录, 标题上方是面包屑导航, 页尾是上一页和下一页的链接. 在窄屏上, 用底部的按钮打开文档目录和本页目录.
 
@@ -161,7 +161,7 @@ next: "/docs/configuration"
 
 ### 首页模板 {#home-template}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `params.home.template` 决定首页的样子. 多语言网站可以在 `[languages.<语言代码>.params.home]` 中为每种语言分别设置:
 
@@ -195,7 +195,7 @@ next: "/docs/configuration"
 
 ### 落地页 {#landing-pages}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 落地页用来介绍产品或项目. 首页请在 `[params.home]` 中设置 `template = "landing"`; 栏目页和单个页面请在前置参数中设置 `layout: landing`.
 页面顶部是前置参数 `hero` 中的大标题, 描述, 图片和按钮, 下方是比其他页面更宽的正文. 正文可以用[卡片](../theme-documentation-extended-shortcodes#16-cards)和[选项卡](../theme-documentation-extended-shortcodes#14-tabs)等 shortcode 排版:
@@ -330,8 +330,8 @@ seo:
   每一项依次按 `params.authors` 中作者的键名, 网站作者的名字 `params.author.name`, `params.authors` 中作者的名字查找.
   在 [网站配置](../theme-documentation-basics#site-configuration) 中找到的作者会显示其链接和头像, 并在结构化数据中包含其 `jobTitle`, `sameAs` 和 `alternateName`.
   其他作者只显示名字和用户图标, 没有链接; 如果网站有 `authors` [分类](https://gohugo.io/content-management/taxonomies/), 没有链接的作者会链接到其分类页面.
-* **authorLink**: {{< version 0.5.0 deleted >}} 请在 `params.authors` 中添加该作者及其 `link`, 并将 `author` 设为其键名 (参见 [弃用的配置](../theme-documentation-basics#deprecated-options)).
-* **authorAvatar**: {{< version 0.5.0 deleted >}} 请在 `params.authors` 中添加该作者及其 `avatar`, 并将 `author` 设为其键名 (参见 [弃用的配置](../theme-documentation-basics#deprecated-options)).
+* **authorLink**: {{< version 1.0.0 deleted >}} 请在 `params.authors` 中添加该作者及其 `link`, 并将 `author` 设为其键名 (参见 [弃用的配置](../theme-documentation-basics#deprecated-options)).
+* **authorAvatar**: {{< version 1.0.0 deleted >}} 请在 `params.authors` 中添加该作者及其 `avatar`, 并将 `author` 设为其键名 (参见 [弃用的配置](../theme-documentation-basics#deprecated-options)).
 * **description**: 页面内容的描述.
 * **license**: 这篇文章特殊的许可.
 * **images**: 页面图片, 用于 Open Graph 和 Twitter Cards.
@@ -354,18 +354,18 @@ seo:
 * **hiddenFromHomePage**: 如果设为 `true`, 这篇文章将不会显示在首页上.
 * **hiddenFromSearch**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面将不会显示在搜索结果中. 使用搜索引擎 `hugo` 时, 它的文字仍然在公开的索引文件里 (参考 [搜索](../theme-documentation-basics#5-搜索)).
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} 如果设为 `true`, 这个页面会要求搜索引擎不要收录它, 并且不会出现在站点地图中 (参考 [搜索引擎和 robots.txt](../theme-documentation-basics#robots)).
-* **lightbox**: {{< version 0.4.5 >}} 如果设为 `true`, 内容中带链接的图片会在灯箱中打开: 有标题的 Markdown 图片, 以及 [`image` shortcode](../theme-documentation-extended-shortcodes#image) 中带链接的图片 (参考它的 **linked** 参数). 只有包含这类图片的页面才会加载灯箱, 因此为整个网站启用它不会增加其他页面的负担. 它取代了 [**lightgallery**](../theme-documentation-basics#deprecated-options) {{< version 0.5.0 deleted >}}.
+* **lightbox**: {{< version 0.4.5 >}} 如果设为 `true`, 内容中带链接的图片会在灯箱中打开: 有标题的 Markdown 图片, 以及 [`image` shortcode](../theme-documentation-extended-shortcodes#image) 中带链接的图片 (参考它的 **linked** 参数). 只有包含这类图片的页面才会加载灯箱, 因此为整个网站启用它不会增加其他页面的负担. 它取代了 [**lightgallery**](../theme-documentation-basics#deprecated-options) {{< version 1.0.0 deleted >}}.
 * **ruby**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [上标注释扩展语法](#ruby).
 * **fraction**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [分数扩展语法](#fraction).
 * **fontawesome**: {{< version 0.2.0 >}} 如果设为 `true`, 这个页面会使用 [Font Awesome 扩展语法](#fontawesome).
 * **linkToMarkdown**: 如果设为 `true`, 内容的页脚将显示指向原始 Markdown 文件的链接.
-* **editURL**: {{< version 0.5.0 >}} 编辑这篇文章的链接, 代替 [网站配置](../theme-documentation-basics#edit-link) 中的链接. `false` 表示不显示.
+* **editURL**: {{< version 1.0.0 >}} 编辑这篇文章的链接, 代替 [网站配置](../theme-documentation-basics#edit-link) 中的链接. `false` 表示不显示.
 * **linkToCanonical**: {{< version 0.4.3 >}} 如果设为 `true`, 设置了 `canonicalURL` 的文章会在标题下方显示 "原文发布于" 及指向它的链接.
 * **rssFullText**: {{< version 0.2.4 >}} 如果设为 `true`, 在 RSS 中将会显示全文内容.
 
 * **toc**: {{< version 0.2.9 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.toc` 部分相同, 包括 `enable`, `keepStatic` (是否保持使用正文前面的静态目录) 和 `auto`.
   `toc: true` 显示目录, 其他选项沿用网站配置; `toc: false` 不显示目录.
-  {{< version 0.5.0 >}} 文章和[文档](#documentation)以外的页面只有在前置参数中设置 `toc: true` 或 `toc` 的 `enable: true` 才显示目录, 也可以在栏目的 `cascade` 中为其下所有页面设置. `params.page.toc.enable` 只对文章和文档有效.
+  {{< version 1.0.0 >}} 文章和[文档](#documentation)以外的页面只有在前置参数中设置 `toc: true` 或 `toc` 的 `enable: true` 才显示目录, 也可以在栏目的 `cascade` 中为其下所有页面设置. `params.page.toc.enable` 只对文章和文档有效.
 * **code**: {{< version 0.2.0 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.code` 部分相同, 包括 `copy`, `icon`, `maxShownLines`, `lineNos` / `wrap` (见 [代码块](#code-blocks)) 以及 `render.goat` / `render.mermaid` / `render.echarts` (见 [图表](#diagrams)).
 * **mermaid**: {{< version 0.4.2 >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.mermaid` 部分相同, 包括 `renderer` (见 [图表](#diagrams)).
 * **math**: {{< version 0.2.0 changed >}} 和 [网站配置](../theme-documentation-basics#site-configuration) 中的 `params.page.math` 部分相同.
@@ -545,7 +545,7 @@ echo "这一行很长, 会自动换行而不是横向滚动"
 echo "这一行很长, 会自动换行而不是横向滚动: 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗, 敏捷的棕色狐狸跳过了懒狗"
 ```
 
-{{< version 0.5.0 >}} `title` 选项 (例如文件名) 会代替标题栏中的语言名. 标题应尽量简短, 过长时末尾会被截断.
+{{< version 1.0.0 >}} `title` 选项 (例如文件名) 会代替标题栏中的语言名. 标题应尽量简短, 过长时末尾会被截断.
 
 ````markdown
 ```toml {title="hugo.toml"}
@@ -559,7 +559,7 @@ theme = "LoveIt"
 theme = "LoveIt"
 ```
 
-{{< version 0.5.0 >}} 标题栏中还会显示一个图标, 它取决于语言而不是标题. 要隐藏它, 请在 `[params.page.code]` 下或者页面前置参数的 `code` 中将 `icon` 设置为 `false`.
+{{< version 1.0.0 >}} 标题栏中还会显示一个图标, 它取决于语言而不是标题. 要隐藏它, 请在 `[params.page.code]` 下或者页面前置参数的 `code` 中将 `icon` 设置为 `false`.
 
 [`highlight` shortcode](../theme-documentation-built-in-shortcodes#3-highlight) 在其选项字符串中接受同样的选项, 例如 `"lineNos=true,wrap=true"`.
 在该字符串中, `title` 不要加引号, 也不能包含逗号, 例如 `"title=hugo.toml,lineNos=true"`.
@@ -596,7 +596,7 @@ echo three
 
 ### 图表 {#diagrams}
 
-默认情况下, `goat`, `mermaid` 和 {{< version 0.5.0 >}} `echarts` 代码块会被渲染为图表.
+默认情况下, `goat`, `mermaid` 和 {{< version 1.0.0 >}} `echarts` 代码块会被渲染为图表.
 在 [网站配置](../theme-documentation-basics#site-configuration) 的 `[params.page.code.render]` 下设置 `goat = false`, `mermaid = false` 或 `echarts = false` (或者在页面前置参数中设置 `code.render.goat` / `code.render.mermaid` / `code.render.echarts`) 可以关闭对应的代码块渲染钩子,
 此时该代码块会回退为普通代码块.
 
@@ -631,7 +631,7 @@ graph TD
 
 #### ECharts 图表
 
-{{< version 0.5.0 >}} 语法见 [echarts shortcode](../theme-documentation-echarts-shortcode#code-block).
+{{< version 1.0.0 >}} 语法见 [echarts shortcode](../theme-documentation-echarts-shortcode#code-block).
 
 ```echarts {height="20rem"}
 title:
@@ -973,7 +973,7 @@ Hugo 不会读取主题中的 `markup` 配置, 所以需要在你自己的 [网�
 
 {{< admonition note >}}
 转义字符语法、上标注释、分数与 Font Awesome 扩展语法不会作用于代码块、行内代码、HTML 属性、`<script>`、`<style>`、`<svg>` 和数学公式内部.
-{{< version 0.5.0 changed >}} 转义字符语法 `{?X}` 不再作用于代码, 请直接书写原字符. 在普通 Markdown 代码块中展示 shortcode 示例请使用 Hugo 原生的 `{{</*/* name */*/>}}` 写法 (请将这类示例放在 `admonition` 等会二次渲染正文的 shortcode 之外, 否则其中的 shortcode 会被执行).
+{{< version 1.0.0 changed >}} 转义字符语法 `{?X}` 不再作用于代码, 请直接书写原字符. 在普通 Markdown 代码块中展示 shortcode 示例请使用 Hugo 原生的 `{{</*/* name */*/>}}` 写法 (请将这类示例放在 `admonition` 等会二次渲染正文的 shortcode 之外, 否则其中的 shortcode 会被执行).
 {{< /admonition >}}
 
 另一个例子是:

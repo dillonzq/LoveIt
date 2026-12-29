@@ -431,7 +431,7 @@ enableEmoji = true
 
   # {{< version 0.2.0 >}} Section 页面配置
   [params.section]
-    # {{< version 0.5.0 >}} section 页面列出页面的样式 ("archive", "summary", "simple", "cards" 或 "none")
+    # {{< version 1.0.0 >}} section 页面列出页面的样式 ("archive", "summary", "simple", "cards" 或 "none")
     listStyle = "archive"
     # section 页面每页列出的页面数量
     paginate = 20
@@ -499,7 +499,7 @@ enableEmoji = true
 
   # 首页配置
   [params.home]
-    # {{< version 0.5.0 >}} {{< link "../theme-documentation-content#home-template" "首页模板" >}}:
+    # {{< version 1.0.0 >}} {{< link "../theme-documentation-content#home-template" "首页模板" >}}:
     # "profile", "landing" 或你自己的模板名
     template = "profile"
     # {{< version 0.2.0 >}} RSS 条目数量
@@ -529,7 +529,7 @@ enableEmoji = true
     # 首页文章列表
     [params.home.posts]
       enable = true
-      # {{< version 0.5.0 >}} 首页和首页 RSS 列出的栏目
+      # {{< version 1.0.0 >}} 首页和首页 RSS 列出的栏目
       sections = ["posts"]
       # 首页每页显示文章数量
       paginate = 6
@@ -653,7 +653,7 @@ enableEmoji = true
     fontawesomeCSS = "auto"
     # 是否在文章页面显示原始 Markdown 文档链接
     linkToMarkdown = true
-    # {{< version 0.5.0 >}} 编辑文章或文档源文件的链接, 例如 "https://github.com/me/site/edit/main/{path}",
+    # {{< version 1.0.0 >}} 编辑文章或文档源文件的链接, 例如 "https://github.com/me/site/edit/main/{path}",
     # 其中 {path} 是文件在网站中的路径, 例如 "content/posts/hello.md"; "" 表示不显示
     editURL = ""
     # {{< version 0.4.3 >}} 是否在文章中显示 "原文发布于" 及指向前置参数 canonicalURL 的链接
@@ -677,7 +677,7 @@ enableEmoji = true
     [params.page.code]
       # 是否显示代码块的复制按钮
       copy = true
-      # {{< version 0.5.0 >}} 是否在代码块的标题栏中显示语言图标
+      # {{< version 1.0.0 >}} 是否在代码块的标题栏中显示语言图标
       icon = true
       # 代码行数超过此值时，默认折叠整个代码块
       maxShownLines = 50
@@ -692,7 +692,7 @@ enableEmoji = true
       goat = true
       # 是否渲染代码块中的 mermaid 图表
       mermaid = true
-      # {{< version 0.5.0 >}} 是否将 echarts 代码块渲染为图表
+      # {{< version 1.0.0 >}} 是否将 echarts 代码块渲染为图表
       echarts = true
     # {{< version 0.4.2 >}} Mermaid 图表配置
     [params.page.mermaid]
@@ -1038,7 +1038,7 @@ enableEmoji = true
 
 #### 二级菜单 {#submenus}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 用 `parent` 把菜单项放到另一个菜单项下面, 它的值是上级菜单项的 `identifier`:
 
@@ -1079,7 +1079,7 @@ enableEmoji = true
 
 #### 编辑链接 {#edit-link}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `params.page.editURL` 在文章和[文档](../theme-documentation-content#documentation)的页脚显示 "编辑此页" 链接:
 
@@ -1125,7 +1125,7 @@ enableEmoji = true
 打开指向某条评论的链接, 或者从 Gitalk, giscus 或 utterances 登录后返回时, 会立即加载.
 如果你自己的脚本使用评论系统的库, 例如 `twikoo` 或 `Waline`, 需要自行加载它.
 
-{{< version 0.5.0 deleted >}} 此前每个评论系统各自的 `enable` [不再有效](#deprecated-options): 请改为设置 `type`.
+{{< version 1.0.0 deleted >}} 此前每个评论系统各自的 `enable` [不再有效](#deprecated-options): 请改为设置 `type`.
 {{< /admonition >}}
 
 {{< admonition warning "关于评论系统" >}}
@@ -1372,7 +1372,7 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 
 ### 3.3 自定义样式 {#style-customization}
 
-{{< version 0.5.0 changed >}}
+{{< version 1.0.0 changed >}}
 
 把你的样式写在 **你的项目根目录** 的 `assets/css/custom.css` 中. 它们位于主题样式之后, 除了 Hugo 不需要其他工具.
 
@@ -1419,7 +1419,7 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 * 如果要替换主题的某一部分样式, 请把对应的 `.css` 文件复制到网站的相同路径.
 
 {{< admonition warning "已弃用: _override.scss 和 _custom.scss" >}}
-{{< version 0.5.0 deprecated >}} `assets/css/_override.scss` 和 `assets/css/_custom.scss` 仍然有效, 但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告, 0.6.0 将移除它们.
+{{< version 1.0.0 deprecated >}} `assets/css/_override.scss` 和 `assets/css/_custom.scss` 仍然有效, 但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告, 1.1.0 将移除它们.
 参见 [把样式从 Sass 迁移到 CSS](#migrate-from-sass).
 {{< /admonition >}}
 
@@ -1452,12 +1452,12 @@ Mastodon 账号分布在不同实例上，请填写完整的个人主页地址�
 ```
 
 把 `border-radius` 改为 `0` 可显示方形头像，改为 `50%` 则显示圆形头像。
-{{< version 0.5.0 >}} `--page-width` 和 `--page-max-width` 设置页面的宽度。上面的例子只改变文章和其他单页的宽度，要改变所有页面，请在 `:root` 上设置。落地页有自己的宽度，请在 `.page.landing` 上设置。
+{{< version 1.0.0 >}} `--page-width` 和 `--page-max-width` 设置页面的宽度。上面的例子只改变文章和其他单页的宽度，要改变所有页面，请在 `:root` 上设置。落地页有自己的宽度，请在 `.page.landing` 上设置。
 `--page-width` 只用于宽度超过 960px 的屏幕，页面旁边需要给目录留出位置。更窄的屏幕仍使用主题的响应式宽度。
 
 ### 3.4 自定义模板 {#template-customization}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 要在页面中加入自己的 HTML, 不需要复制主题的模板. 在 **你的项目根目录** 的 `layouts/_partials/custom/` 中创建下面的任意文件即可:
 
@@ -1568,14 +1568,14 @@ b { padding: 0.375rem 0.75rem; color: var(--single-link-color); font-family: var
 内容中的链接保持原样: 相对链接相对于页面的 `URL` 解析.
 主题的 shortcode 会渲染为 Markdown:
 `admonition` 变为以粗体标题开头的引用,
-{{< version 0.5.0 >}} `tabs` 变为各选项卡的粗体标题和内容,
-{{< version 0.5.0 >}} `cards` 变为带说明的链接列表,
-{{< version 0.5.0 >}} `steps` 变为其中的内容,
-{{< version 0.5.0 >}} `code` 变为带标题的围栏代码块,
-{{< version 0.5.0 >}} `icon` 变为它的 label, 没有时不输出,
+{{< version 1.0.0 >}} `tabs` 变为各选项卡的粗体标题和内容,
+{{< version 1.0.0 >}} `cards` 变为带说明的链接列表,
+{{< version 1.0.0 >}} `steps` 变为其中的内容,
+{{< version 1.0.0 >}} `code` 变为带标题的围栏代码块,
+{{< version 1.0.0 >}} `icon` 变为它的 label, 没有时不输出,
 `image` 变为 Markdown 图片, 标题 (caption) 在其后,
 `link` 和 `person` 变为 Markdown 链接,
-`highlight`, `mermaid`, {{< version 0.5.0 changed >}} `echarts` 和带 `code` 的 `typeit` 变为围栏代码块,
+`highlight`, `mermaid`, {{< version 1.0.0 changed >}} `echarts` 和带 `code` 的 `typeit` 变为围栏代码块,
 `bilibili`, `gist`, `mapbox`, `music` 和 `version` 变为链接,
 `raw`, `style` 和 `typeit` 保留其内容,
 `script` 不输出任何内容.
@@ -1869,13 +1869,13 @@ defaultContentLanguage = "zh-cn"
 {{< version 0.2.0 >}}
 
 基于 [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/), [Pagefind](https://pagefind.app/) 或 [Hugo 的内置搜索](https://gohugo.io/configuration/search/), **LoveIt** 主题支持搜索功能.
-{{< version 0.4.3 changed >}} Lunr.js 已移除; {{< version 0.5.0 deleted >}} `type = "lunr"` 不再有效.
+{{< version 0.4.3 changed >}} Lunr.js 已移除; {{< version 1.0.0 deleted >}} `type = "lunr"` 不再有效.
 
 ### 5.1 输出配置
 
 为了生成搜索功能所需要的 `index.json`, 请在你的 [网站配置](#site-configuration) 中添加 `JSON` 输出文件类型到 `outputs` 部分的 `home` 字段中.
 `fuse` 和 `algolia` 需要这个文件; `pagefind` 和 `hugo` 有自己的索引, 不需要它.
-{{< version 0.5.0 changed >}} 使用 `fuse` 时, 没有这个文件会使构建失败.
+{{< version 1.0.0 changed >}} 使用 `fuse` 时, 没有这个文件会使构建失败.
 {{< version 0.4.3 changed >}} 只有 `params.search.enable` 为 `true` 且 `type` 为 `"fuse"` 或 `"algolia"` 时, 这个文件才会列出页面; 否则它是一个空数组 `[]`.
 
 ```toml
@@ -1931,15 +1931,15 @@ defaultContentLanguage = "zh-cn"
 * `fuse` {{< version 0.4.0 >}} (默认 {{< version 0.4.3 >}}): 在浏览器中基于 `index.json` 做模糊搜索, 无需同步到任何服务, 也不需要语言库, 但首次搜索时要下载完整的 `index.json`
 * `algolia`: 高性能并且占用带宽低, 但需要同步 `index.json` 且有 `contentLength` 的限制
 * `pagefind` {{< version 0.4.0 >}}: 静态索引被切分成小块按需加载, 大型网站占用带宽也低, 无需同步到任何服务, 但每次构建后都要重新生成索引
-* `hugo` {{< version 0.5.0 >}} (实验性): 同样是切分成小块的静态索引, 由 Hugo 0.173.0 或更高版本自行生成, 但结果不显示匹配处的上下文. 在小型网站上, `fuse` 的下载量并不比它大
+* `hugo` {{< version 1.0.0 >}} (实验性): 同样是切分成小块的静态索引, 由 Hugo 0.173.0 或更高版本自行生成, 但结果不显示匹配处的上下文. 在小型网站上, `fuse` 的下载量并不比它大
 
-{{< version 0.2.3 >}} 使用 `fuse` 和 `algolia` 时, 页面内容按 `h2` 到 `h6` {{< version 0.5.0 changed >}} 标题切分来提高查询效果并且基本实现全文搜索.
+{{< version 0.2.3 >}} 使用 `fuse` 和 `algolia` 时, 页面内容按 `h2` 到 `h6` {{< version 1.0.0 changed >}} 标题切分来提高查询效果并且基本实现全文搜索.
 `contentLength` 用来限制每个部分的最大长度. 它和 `absoluteURL` 只对这两个引擎有效.
 
-{{< version 0.5.0 >}} 打开搜索结果会定位到匹配的小节. 如果文章标题包含查询内容而小节标题不包含, 或只有标签或分类匹配, 则打开页首.
+{{< version 1.0.0 >}} 打开搜索结果会定位到匹配的小节. 如果文章标题包含查询内容而小节标题不包含, 或只有标签或分类匹配, 则打开页首.
 同一个页面最多有三条结果.
 
-{{< version 0.5.0 >}} 设置了 `hiddenFromSearch` 的页面, 以及 Hugo 不列出的页面 (front matter 中的 `build.list`), 使用任何搜索引擎都搜不到.
+{{< version 1.0.0 >}} 设置了 `hiddenFromSearch` 的页面, 以及 Hugo 不列出的页面 (front matter 中的 `build.list`), 使用任何搜索引擎都搜不到.
 {{< /admonition >}}
 
 {{< admonition tip "关于 algolia 的使用技巧" >}}
@@ -1983,7 +1983,7 @@ npx pagefind --site public --output-subdir _pagefind --serve
 {{< /admonition >}}
 
 {{< admonition tip "关于 Hugo 内置搜索的使用技巧" >}}
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 [Hugo 的内置搜索](https://gohugo.io/configuration/search/) 是实验性功能, 它的配置可能会在之后的 Hugo 版本中改变.
 它需要 Hugo 0.173.0 或更高版本. Hugo 负责生成索引, 主题负责显示结果, 所以要在两处启用:
@@ -2095,7 +2095,7 @@ Hugo 不会删除旧的索引文件. 排除页面或关闭搜索时, 请先删�
 * **将 Hugo 升级到 0.146.0 或更新版本.** LoveIt 0.3.X 支持的是 Hugo 0.128.0 - 0.145.0.
 * **如果网站需要, 安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).**
   主题不再使用 LibSass 编译, 所以只安装 Hugo extended 版本不足以编译主题样式.
-  从 0.4.3 起, 只有自定义样式和 `style` shortcode 需要 Dart Sass; 从 0.5.0 起, 只有 [其中的 Sass 语法](#migrate-from-sass) 需要;
+  从 0.4.3 起, 只有自定义样式和 `style` shortcode 需要 Dart Sass; 从 1.0.0 起, 只有 [其中的 Sass 语法](#migrate-from-sass) 需要;
   你的构建服务 (Netlify, Vercel, GitHub Actions...) 上同样需要安装它.
 * **检查自定义样式.** `assets/css/_override.scss` 和 `assets/css/_custom.scss` 的用法不变,
   但它们现在由 Dart Sass 编译, 一些 LibSass 能接受的写法可能会产生警告或被拒绝.
@@ -2119,13 +2119,13 @@ Hugo 不会删除旧的索引文件. 排除页面或关闭搜索时, 请先删�
 
 ### 6.3 把样式从 Sass 迁移到 CSS {#migrate-from-sass}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
-从 LoveIt 0.5.0 起, 主题的样式是 CSS. 网站的 `assets/css/_override.scss`, `assets/css/_custom.scss` 以及复制到网站的 `assets/css/_variables.scss` 仍然有效, 但需要 Dart Sass, 并将在 0.6.0 失效.
+从 LoveIt 1.0.0 起, 主题的样式是 CSS. 网站的 `assets/css/_override.scss`, `assets/css/_custom.scss` 以及复制到网站的 `assets/css/_variables.scss` 仍然有效, 但需要 Dart Sass, 并将在 1.1.0 失效.
 
 **快捷方法.** 主题已经把这些文件编译成了 CSS:
 
-1. 使用 LoveIt 0.5.X 和 Dart Sass 运行 `hugo -e production` 构建网站.
+1. 使用 LoveIt 1.0.X 和 Dart Sass 运行 `hugo -e production` 构建网站.
 2. 把 `public/css/style.sass.min.css` 的内容复制到 `assets/css/custom.css`, 放在该文件已有的内容之前. 设置了 `params.fingerprint` 时, 文件名中还有一段哈希. 它包含你的 Sass 变量所改变的 CSS 变量 (包括派生的颜色), 然后是你的样式.
 3. 把所有 `@import` 规则移到 `custom.css` 的开头, 因为浏览器会忽略其他规则之后的 `@import`. 把 `url()` 相对路径所指的文件从 `static/` 移到 `assets/`, 例如从 `static/images/` 移到 `assets/images/`.
 4. 删除 `_override.scss`, `_custom.scss` 和 `_variables.scss`. 如果 [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) 中没有 Sass 语法, 也可以卸载 Dart Sass.
@@ -2153,7 +2153,7 @@ Hugo 不会删除旧的索引文件. 排除页面或关闭搜索时, 请先删�
 {{< version 0.4.2 >}}
 
 当网站配置使用了弃用的配置项时, `hugo` 每次构建会打印一次如下警告.
-弃用的配置项会在下一个次版本 (0.x.0) 中移除，LoveIt 只在提高支持的 Hugo 最低版本时发布次版本。
+弃用的配置项会在下一个次版本 (1.x.0) 中移除.
 除非使用 `--panicOnWarning` 构建, 否则构建不会失败.
 迁移期间如需让这类构建通过, 可将警告中的 ID 加入 `ignoreLogs`.
 
@@ -2165,26 +2165,26 @@ ignoreLogs = ['loveit-deprecated-params-old-option']
 
 配置项的值不是 `false` 或空字符串时才算使用, 因此从主题配置中复制的 `false` 默认值不会产生警告.
 
-目前没有弃用的配置项, 只有 [自定义样式的 Sass 文件](#migrate-from-sass) 和 [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) 中的 Sass 语法已弃用. {{< version 0.5.0 deleted >}} 下表中的配置项已移除, 不再有效, 也不再产生警告.
+目前没有弃用的配置项, 只有 [自定义样式的 Sass 文件](#migrate-from-sass) 和 [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) 中的 Sass 语法已弃用. {{< version 1.0.0 deleted >}} 下表中的配置项已移除, 不再有效, 也不再产生警告.
 从 0.4.X 升级之前, 请先用仍会对它们发出警告的 0.4.5 构建网站, 或者在配置和前置参数中查找它们.
 
 | 配置项 | 弃用于 | 移除于 | 处理方式 |
 |:-------|:------:|:------:|:---------|
-| `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 Polyfill 服务, 主题支持的浏览器也不需要它. |
-| `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
-| `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
-| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 0.5.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). |
-| `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | 删除该配置, 包括前置参数中的. 它已不起作用: 文章元信息不再显示 Waline 的评论数, 因为显示它需要在每次访问时加载 Waline. 评论区仍会显示评论数. |
-| `[params.page.share]` 表 (`enable` 和每个按钮的开关), 包括前置参数中的 `share` | 0.4.5 | 0.5.0 | 改为要按顺序显示的按钮列表: 在 `[params.page]` 中设置 `share = ["X", "Weibo"]`, 不显示按钮时设置 `share = []`. 在前置参数中使用 `share: [X, Weibo]` 这样的列表, 将 `share.enable: true` 改为 `share: true`, 将 `share.enable: false` 改为 `share: false`. |
-| `params.page.twemoji` | 0.4.5 | 0.5.0 | 删除该配置, 包括前置参数中的 (0.4.5 不会对前置参数中的发出警告). 主题不再包含 Twemoji, emoji 使用读者系统的字体显示. Windows 没有国旗 emoji, 大多数浏览器会显示国家代码的字母. |
-| `params.page.lightgallery`, 前置参数中的 `lightgallery` | 0.4.5 | 0.5.0 | 改名为 `lightbox`. 图片改用 PhotoSwipe 打开, 不再使用 lightGallery, 也不再有缩略图条和下载按钮. 在你自己的模板中, 请将类名 `lightgallery` 改为 `lightbox-link`, 将 `contentAssets` 标记 `lightgallery` 改为 `lightbox`, 并去掉 `data-sub-html`, 将每个链接单独放在一个 `<figure>` 中, 标题写在其中的 `<figcaption>` 里. |
-| `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 0.5.0 | 删除该配置. 它已不起作用: 主题改用自带的弹窗, 使用主题的颜色, 不再使用 Cookie Consent 库. 可以在 `assets/css/custom.css` 中通过类名 `consent` 设置样式. `type = "opt-in"` 请改为 `mode = "opt-in"`, 参见 [Cookie 许可](#cookie-consent). |
-| `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | 将其改为 `"fuse"`: Lunr.js 已移除, Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
-| `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | 删除该配置: 这两个服务都已停止, 保留它会显示一个没有图标的链接. |
-| `params.app.iconColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |
-| `params.app.tileColor` | 0.4.3 | 0.5.0 | 删除该配置以及 `static/` 中的 `browserconfig.xml` 和 `mstile-*.png`. 它已不起作用: 主题不再添加 `msapplication-TileColor` meta 标签, 因为只有 Internet Explorer 和旧版 Edge 会读取它来显示 Windows 磁贴. |
-| `params.page.authorLink`, 前置参数中的 `authorLink` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `link`, 例如 `params.authors.alice.link`, 并在前置参数中设置 `author: alice`. 该 `link` 相对于 `baseURL` 而不是页面解析: 相对于页面的 `authorLink` (例如 `profile/`) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 `posts/example/profile/`), 以保留 `baseURL` 的路径, 或者 URL. |
-| `params.page.authorAvatar`, 前置参数中的 `authorAvatar` | 0.4.3 | 0.5.0 | 改为在 `params.authors` 中添加该作者及其 `avatar`, 例如 `params.authors.alice.avatar`, 并在前置参数中设置 `author: alice`. 该 `avatar` 不会在页面资源中查找: 请将页面包中的头像移到 `assets/` 或 `static/` 下并写其路径, 或者使用 URL. |
+| `params.compatibility.polyfill` | 0.4.2 | 1.0.0 | 删除该配置. 它已不起作用: 主题不再加载 Polyfill 服务, 主题支持的浏览器也不需要它. |
+| `params.compatibility.objectFit` | 0.4.2 | 1.0.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
+| `params.cdn.autocompleteJS` | 0.4.2 | 1.0.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
+| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 1.0.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). |
+| `params.page.comment.waline.comment` | 0.4.4 | 1.0.0 | 删除该配置, 包括前置参数中的. 它已不起作用: 文章元信息不再显示 Waline 的评论数, 因为显示它需要在每次访问时加载 Waline. 评论区仍会显示评论数. |
+| `[params.page.share]` 表 (`enable` 和每个按钮的开关), 包括前置参数中的 `share` | 0.4.5 | 1.0.0 | 改为要按顺序显示的按钮列表: 在 `[params.page]` 中设置 `share = ["X", "Weibo"]`, 不显示按钮时设置 `share = []`. 在前置参数中使用 `share: [X, Weibo]` 这样的列表, 将 `share.enable: true` 改为 `share: true`, 将 `share.enable: false` 改为 `share: false`. |
+| `params.page.twemoji` | 0.4.5 | 1.0.0 | 删除该配置, 包括前置参数中的 (0.4.5 不会对前置参数中的发出警告). 主题不再包含 Twemoji, emoji 使用读者系统的字体显示. Windows 没有国旗 emoji, 大多数浏览器会显示国家代码的字母. |
+| `params.page.lightgallery`, 前置参数中的 `lightgallery` | 0.4.5 | 1.0.0 | 改名为 `lightbox`. 图片改用 PhotoSwipe 打开, 不再使用 lightGallery, 也不再有缩略图条和下载按钮. 在你自己的模板中, 请将类名 `lightgallery` 改为 `lightbox-link`, 将 `contentAssets` 标记 `lightgallery` 改为 `lightbox`, 并去掉 `data-sub-html`, 将每个链接单独放在一个 `<figure>` 中, 标题写在其中的 `<figcaption>` 里. |
+| `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 1.0.0 | 删除该配置. 它已不起作用: 主题改用自带的弹窗, 使用主题的颜色, 不再使用 Cookie Consent 库. 可以在 `assets/css/custom.css` 中通过类名 `consent` 设置样式. `type = "opt-in"` 请改为 `mode = "opt-in"`, 参见 [Cookie 许可](#cookie-consent). |
+| `params.search.type = "lunr"` | 0.4.3 | 1.0.0 | 将其改为 `"fuse"`: Lunr.js 已移除, Fuse.js 搜索同一个 `index.json`. 继承的类型是默认的 Fuse.js 时也可以直接删除; 否则语言级配置删除后会改用网站级的 `type`. 也可以改用 `"algolia"` 或 `"pagefind"`. |
+| `params.social.Skype`, `params.social.Vine` | 0.4.3 | 1.0.0 | 删除该配置: 这两个服务都已停止, 保留它会显示一个没有图标的链接. |
+| `params.app.iconColor` | 0.4.3 | 1.0.0 | 删除该配置以及 `static/` 中的 `safari-pinned-tab.svg`. 它已不起作用: 主题不再添加 `mask-icon` 链接, 因为 Safari 的固定标签页会显示网站图标. |
+| `params.app.tileColor` | 0.4.3 | 1.0.0 | 删除该配置以及 `static/` 中的 `browserconfig.xml` 和 `mstile-*.png`. 它已不起作用: 主题不再添加 `msapplication-TileColor` meta 标签, 因为只有 Internet Explorer 和旧版 Edge 会读取它来显示 Windows 磁贴. |
+| `params.page.authorLink`, 前置参数中的 `authorLink` | 0.4.3 | 1.0.0 | 改为在 `params.authors` 中添加该作者及其 `link`, 例如 `params.authors.alice.link`, 并在前置参数中设置 `author: alice`. 该 `link` 相对于 `baseURL` 而不是页面解析: 相对于页面的 `authorLink` (例如 `profile/`) 请改写为相对于网站根目录且不以斜杠开头的路径 (例如 `posts/example/profile/`), 以保留 `baseURL` 的路径, 或者 URL. |
+| `params.page.authorAvatar`, 前置参数中的 `authorAvatar` | 0.4.3 | 1.0.0 | 改为在 `params.authors` 中添加该作者及其 `avatar`, 例如 `params.authors.alice.avatar`, 并在前置参数中设置 `author: alice`. 该 `avatar` 不会在页面资源中查找: 请将页面包中的头像移到 `assets/` 或 `static/` 下并写其路径, 或者使用 URL. |
 
 ## 7 常见问题排查 {#troubleshooting}
 
@@ -2269,7 +2269,7 @@ GA4 的流量数据在 Google Analytics 中查看。`params.analytics.enable` �
     share = ["X", "Bluesky"]
   ```
 
-  {{< version 0.4.5 changed >}} 按钮按列表的顺序显示。{{< version 0.5.0 deleted >}} 旧版本的 `[params.page.share]` 表[不再有效](#deprecated-options)。
+  {{< version 0.4.5 changed >}} 按钮按列表的顺序显示。{{< version 1.0.0 deleted >}} 旧版本的 `[params.page.share]` 表[不再有效](#deprecated-options)。
 
 * 部署后，用无痕窗口分别打开图片地址和 PDF 链接，确认无需登录即可获取文件，且返回的内容不是 HTML 错误页。
   如果打不开，请检查文件名大小写和部署路径。求助时请附上公开地址、HTTP 状态码和报错信息。

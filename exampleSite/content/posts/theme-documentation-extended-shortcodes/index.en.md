@@ -36,7 +36,7 @@ With `{{</* */>}}`, the table of contents leaves the shortcode out, and the ID t
 
 ## 1 style
 
-{{< version 0.5.0 changed >}}
+{{< version 1.0.0 changed >}}
 
 `style` is a shortcode to insert custom style in your page.
 
@@ -63,7 +63,7 @@ This is a **right-aligned** paragraph.
 {{< /style >}}
 
 {{< admonition warning "Deprecated: Sass syntax" >}}
-{{< version 0.5.0 deprecated >}} Sass syntax that is not CSS, such as `$variables`, `&-suffix`, `//` comments and `mix()`, still works in most cases, with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 0.6.0 removes it.
+{{< version 1.0.0 deprecated >}} Sass syntax that is not CSS, such as `$variables`, `&-suffix`, `//` comments and `mix()`, still works in most cases, with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 1.1.0 removes it.
 Put `@keyframes` and `@font-face` in [`assets/css/custom.css`](../theme-documentation-basics#style-customization). Sums such as `10px + 5px` need `calc()`.
 {{< /admonition >}}
 
@@ -458,7 +458,7 @@ This renders as {{< person "https://dillonzq.com/" Dillon "author of the LoveIt 
 
 ## 14 tabs
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 The `tabs` shortcode shows versions of the same content in tabs, such as the commands for each operating system. Each `tab` shortcode in it is a tab.
 
@@ -555,7 +555,7 @@ Keep in mind:
 
 ## 15 button
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `button` is a shortcode to insert a link that looks like a button.
 
@@ -595,7 +595,7 @@ In lists of posts, the buttons in a summary show as plain links.
 
 ## 16 cards
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 The `cards` shortcode shows links as a grid of cards, such as the entry points of your documentation. Each `card` shortcode in it is a card. A `card` shortcode on its own is as wide as the text.
 
@@ -675,7 +675,7 @@ To list the pages of a section as cards, use its [list style](../theme-documenta
 
 ## 17 steps
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 The `steps` shortcode numbers the headings in it, for instructions to follow one by one. Each level 3 heading is a step. Headings of other levels have no number.
 
@@ -805,7 +805,7 @@ Keep in mind:
 
 ## 18 code
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 The `code` shortcode shows a file of your site, or some of its lines, as a [code block](../theme-documentation-content#code-blocks). The code in your documentation then stays the same as the file.
 
@@ -869,7 +869,7 @@ To show files from outside your site, such as the `examples/` directory next to 
 
 ## 19 video
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `video` is a shortcode to insert a video file, played by the browser itself without scripts. For videos on a platform, use [`bilibili`](#9-bilibili) or Hugo's [`youtube`](../theme-documentation-built-in-shortcodes#8-youtube) and [`vimeo`](../theme-documentation-built-in-shortcodes#7-vimeo).
 
@@ -919,7 +919,7 @@ In lists of posts, RSS feeds and Markdown, the video is a link to the file.
 
 ## 20 icon
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `icon` is a shortcode to insert an icon in the text, with the size and color of the text around it.
 

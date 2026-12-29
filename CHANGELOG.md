@@ -4,11 +4,13 @@ All notable changes to LoveIt are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-Before 1.0.0, a minor version (0.x.0) is released only when the minimum
-supported Hugo version rises; every other release is a patch version (0.x.y).
-Either kind may contain breaking changes; they are listed under **Changed** or
-**Removed** with what to do when upgrading. Deprecated options are removed in
-the next minor version.
+From 1.0.0 on, a patch version (1.x.y) only fixes bugs. A minor version (1.x.0)
+adds features, and may raise the minimum supported Hugo version or remove what an
+earlier version deprecated. Other breaking changes wait for the next major version.
+What to do when upgrading is listed under **Changed** or **Removed**.
+
+Versions before 1.0.0 may contain breaking changes. Their entries and warnings
+name 0.5.0 as the next minor version, which became 1.0.0.
 
 This file starts at 0.4.0. Older releases are described on the
 [GitHub Releases](https://github.com/dillonzq/LoveIt/releases) page.
@@ -103,7 +105,7 @@ This file starts at 0.4.0. Older releases are described on the
 - Sass syntax in the `style` shortcode, which now takes CSS with nested rules and
   needs no Dart Sass otherwise.
 - `assets/css/_override.scss`, `assets/css/_custom.scss` and copies of
-  `assets/css/_variables.scss`, which work until 0.6.0: use `assets/css/custom.css`. See
+  `assets/css/_variables.scss`, which work until 1.1.0: use `assets/css/custom.css`. See
   [Migrate Styles from Sass to CSS](https://hugoloveit.com/theme-documentation-basics/#migrate-from-sass).
 
 ### Removed

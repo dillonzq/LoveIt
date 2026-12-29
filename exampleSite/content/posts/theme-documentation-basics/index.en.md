@@ -426,7 +426,7 @@ enableEmoji = true
 
   # {{< version 0.2.0 >}} Section page config
   [params.section]
-    # {{< version 0.5.0 >}} how a section page lists its pages ("archive", "summary", "simple", "cards" or "none")
+    # {{< version 1.0.0 >}} how a section page lists its pages ("archive", "summary", "simple", "cards" or "none")
     listStyle = "archive"
     # number of pages listed on each section page
     paginate = 20
@@ -494,7 +494,7 @@ enableEmoji = true
 
   # Home page config
   [params.home]
-    # {{< version 0.5.0 >}} {{< link "../theme-documentation-content#home-template" "template of the home page" >}}:
+    # {{< version 1.0.0 >}} {{< link "../theme-documentation-content#home-template" "template of the home page" >}}:
     # "profile", "landing" or the name of your own
     template = "profile"
     # {{< version 0.2.0 >}} number of RSS items
@@ -524,7 +524,7 @@ enableEmoji = true
     # Home page posts
     [params.home.posts]
       enable = true
-      # {{< version 0.5.0 >}} sections listed on the home page and in its RSS feed
+      # {{< version 1.0.0 >}} sections listed on the home page and in its RSS feed
       sections = ["posts"]
       # number of posts listed on each home page
       paginate = 6
@@ -651,7 +651,7 @@ enableEmoji = true
     fontawesomeCSS = "auto"
     # whether to show link to Raw Markdown content of the content
     linkToMarkdown = true
-    # {{< version 0.5.0 >}} link to edit the source file of a post or a page of a documentation, such as "https://github.com/me/site/edit/main/{path}",
+    # {{< version 1.0.0 >}} link to edit the source file of a post or a page of a documentation, such as "https://github.com/me/site/edit/main/{path}",
     # where {path} is the path of the file in the site, such as "content/posts/hello.md"; "" shows none
     editURL = ""
     # {{< version 0.4.3 >}} whether to show "Originally published at" with a link to canonicalURL in the front matter of a post
@@ -688,7 +688,7 @@ enableEmoji = true
     [params.page.code]
       # whether to show the copy button of the code block
       copy = true
-      # {{< version 0.5.0 >}} whether to show the icon of the language in the header of code blocks
+      # {{< version 1.0.0 >}} whether to show the icon of the language in the header of code blocks
       icon = true
       # collapse the whole block by default if it has more lines than this
       maxShownLines = 50
@@ -703,7 +703,7 @@ enableEmoji = true
       goat = true
       # whether to render mermaid diagrams in code blocks
       mermaid = true
-      # {{< version 0.5.0 >}} whether to render echarts code blocks as charts
+      # {{< version 1.0.0 >}} whether to render echarts code blocks as charts
       echarts = true
     # {{< version 0.4.2 >}} Mermaid diagram config
     [params.page.mermaid]
@@ -1040,7 +1040,7 @@ The following sections explain how to configure individual features.
 
 #### Submenus {#submenus}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 Set `parent` to the `identifier` of another menu entry to put an entry under it:
 
@@ -1081,7 +1081,7 @@ Use `hugo server -e production` for a local preview. See also [troubleshooting p
 
 #### Edit link {#edit-link}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 `params.page.editURL` shows an "Edit this page" link in the footer of posts and [documentation](../theme-documentation-content#documentation):
 
@@ -1128,7 +1128,7 @@ downloads none of it. It loads at once for a link to one comment, and when the r
 to Gitalk, giscus or utterances. A script of your own that uses the library of a comment system, such as `twikoo` or `Waline`,
 needs to load it itself.
 
-{{< version 0.5.0 deleted >}} The `enable` that each comment system used to have [no longer works](#deprecated-options): set `type` instead.
+{{< version 1.0.0 deleted >}} The `enable` that each comment system used to have [no longer works](#deprecated-options): set `type` instead.
 {{< /admonition >}}
 
 {{< admonition warning "Notes about comment systems" >}}
@@ -1376,7 +1376,7 @@ The `theme-color` meta tag comes from `themeColor` (`themeColorDark` in the dark
 
 ### 3.3 Style Customization {#style-customization}
 
-{{< version 0.5.0 changed >}}
+{{< version 1.0.0 changed >}}
 
 Put your styles in `assets/css/custom.css` of **your project root directory**. They follow the styles of the theme and need no other tool than Hugo.
 
@@ -1423,7 +1423,7 @@ A fixed color applies to both themes. Add a `[theme=dark]` rule to give the dark
 * To replace a part of the theme styles instead, copy its `.css` file to the same path in your site.
 
 {{< admonition warning "Deprecated: _override.scss and _custom.scss" >}}
-{{< version 0.5.0 deprecated >}} `assets/css/_override.scss` and `assets/css/_custom.scss` still work, with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 0.6.0 removes them.
+{{< version 1.0.0 deprecated >}} `assets/css/_override.scss` and `assets/css/_custom.scss` still work, with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 1.1.0 removes them.
 See [Migrate Styles from Sass to CSS](#migrate-from-sass).
 {{< /admonition >}}
 
@@ -1457,12 +1457,12 @@ The avatar defaults to `6rem` with the post list and `8rem` without it. This sel
 ```
 
 Use `border-radius: 0` for square corners or `50%` for a circle.
-{{< version 0.5.0 >}} `--page-width` and `--page-max-width` set the width of the pages. Here only posts and other single pages get the new width; set the variables on `:root` for all pages. Landing pages have widths of their own: set them on `.page.landing`.
+{{< version 1.0.0 >}} `--page-width` and `--page-max-width` set the width of the pages. Here only posts and other single pages get the new width; set the variables on `:root` for all pages. Landing pages have widths of their own: set them on `.page.landing`.
 `--page-width` applies to screens wider than 960px, where the table of contents needs the room beside the page. Smaller screens keep the responsive widths of the theme.
 
 ### 3.4 Template Customization {#template-customization}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 To add your own HTML to the pages without copying a template of the theme, create any of these files in `layouts/_partials/custom/` of **your project root directory**:
 
@@ -1573,14 +1573,14 @@ To change the content, copy `layouts/home.llms.txt` of the theme to `layouts/hom
 Links in the content stay as written: relative links resolve against the `URL` of the page.
 The shortcodes of the theme are rendered as Markdown:
 `admonition` becomes a quote with its title in bold,
-{{< version 0.5.0 >}} `tabs` the title of each tab in bold with its content after it,
-{{< version 0.5.0 >}} `cards` a list of links with their descriptions,
-{{< version 0.5.0 >}} `steps` its content,
-{{< version 0.5.0 >}} `code` a fenced code block with its title,
-{{< version 0.5.0 >}} `icon` its label, if any,
+{{< version 1.0.0 >}} `tabs` the title of each tab in bold with its content after it,
+{{< version 1.0.0 >}} `cards` a list of links with their descriptions,
+{{< version 1.0.0 >}} `steps` its content,
+{{< version 1.0.0 >}} `code` a fenced code block with its title,
+{{< version 1.0.0 >}} `icon` its label, if any,
 `image` a Markdown image with the caption after it,
 `link` and `person` a Markdown link,
-`highlight`, `mermaid`, {{< version 0.5.0 changed >}} `echarts` and `typeit` with `code` a fenced code block,
+`highlight`, `mermaid`, {{< version 1.0.0 changed >}} `echarts` and `typeit` with `code` a fenced code block,
 `bilibili`, `gist`, `mapbox`, `music` and `version` a link,
 `raw`, `style` and `typeit` their content,
 and `script` leaves nothing.
@@ -1873,13 +1873,13 @@ By the way, as these translations could be used by other people, please take the
 {{< version 0.2.0 >}}
 
 Based on [Fuse.js](https://fusejs.io/), [algolia](https://www.algolia.com/), [Pagefind](https://pagefind.app/) or the [search of Hugo](https://gohugo.io/configuration/search/), searching is supported in **LoveIt** theme.
-{{< version 0.4.3 changed >}} Lunr.js was removed; {{< version 0.5.0 deleted >}} `type = "lunr"` no longer works.
+{{< version 0.4.3 changed >}} Lunr.js was removed; {{< version 1.0.0 deleted >}} `type = "lunr"` no longer works.
 
 ### 5.1 Output Configuration
 
 In order to generate `index.json` for searching, add `JSON` output file type to the `home` of the `outputs` part in your [site configuration](#site-configuration).
 `fuse` and `algolia` need this file; `pagefind` and `hugo` have their own index and do not.
-{{< version 0.5.0 changed >}} With `fuse`, the build fails without this file.
+{{< version 1.0.0 changed >}} With `fuse`, the build fails without this file.
 {{< version 0.4.3 changed >}} The file lists the pages only while `params.search.enable` is `true` and `type` is `"fuse"` or `"algolia"`; otherwise it is an empty array `[]`.
 
 ```toml
@@ -1937,16 +1937,16 @@ The following is a comparison of the search engines:
 * `algolia`: high performance and low bandwidth, but need to synchronize `index.json` and limit for `contentLength`
 * `pagefind` {{< version 0.4.0 >}}: a static index split into small chunks, so low bandwidth even on large sites and no service to synchronize,
   but the index must be generated after every build
-* `hugo` {{< version 0.5.0 >}} (experimental): a static index split into small chunks, too, which Hugo 0.173.0 or later generates itself,
+* `hugo` {{< version 1.0.0 >}} (experimental): a static index split into small chunks, too, which Hugo 0.173.0 or later generates itself,
   but results do not show the text around the match. On small sites, `fuse` downloads no more than this
 
-{{< version 0.2.3 >}} With `fuse` and `algolia`, the content of the page is separated by its headings, from `h2` to `h6` {{< version 0.5.0 changed >}}, to improve query performance and basically implement full-text search.
+{{< version 0.2.3 >}} With `fuse` and `algolia`, the content of the page is separated by its headings, from `h2` to `h6` {{< version 1.0.0 changed >}}, to improve query performance and basically implement full-text search.
 `contentLength` is used to limit the max index length of each part. It and `absoluteURL` apply only to these engines.
 
-{{< version 0.5.0 >}} A result opens the page at the matching section. It opens the top of the page when the page title contains your query and the section heading does not, or when only the tags or categories match.
+{{< version 1.0.0 >}} A result opens the page at the matching section. It opens the top of the page when the page title contains your query and the section heading does not, or when only the tags or categories match.
 A page has up to three results.
 
-{{< version 0.5.0 >}} No engine finds pages with `hiddenFromSearch`, or those that Hugo does not list (`build.list` in their front matter).
+{{< version 1.0.0 >}} No engine finds pages with `hiddenFromSearch`, or those that Hugo does not list (`build.list` in their front matter).
 {{< /admonition >}}
 
 {{< admonition tip "Tips about algolia" >}}
@@ -1992,7 +1992,7 @@ On a multihost site, preview one language at a time, for example with `npx pagef
 {{< /admonition >}}
 
 {{< admonition tip "Tips about the search of Hugo" >}}
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
 The [search of Hugo](https://gohugo.io/configuration/search/) is experimental: its configuration may change in later versions of Hugo.
 It needs Hugo 0.173.0 or later and is enabled in two places, as Hugo builds the index and the theme shows the results:
@@ -2104,7 +2104,7 @@ Check the following when you upgrade from **LoveIt 0.3.X** to **0.4.X**.
 * **Upgrade Hugo to 0.146.0 or later.** LoveIt 0.3.X supported Hugo 0.128.0 - 0.145.0.
 * **Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) if your site needs it.**
   The theme no longer compiles with LibSass, so the extended edition of Hugo alone is not enough to compile its styles.
-  Since 0.4.3, Dart Sass is needed only for custom styles and the `style` shortcode, and since 0.5.0 only for [Sass syntax in them](#migrate-from-sass);
+  Since 0.4.3, Dart Sass is needed only for custom styles and the `style` shortcode, and since 1.0.0 only for [Sass syntax in them](#migrate-from-sass);
   install it on your build service (Netlify, Vercel, GitHub Actions...) as well.
 * **Check your custom styles.** `assets/css/_override.scss` and `assets/css/_custom.scss` work as before,
   but they are now compiled by Dart Sass, which may warn about or reject syntax that LibSass accepted.
@@ -2128,13 +2128,13 @@ Check the following when you upgrade from **LoveIt 0.3.X** to **0.4.X**.
 
 ### 6.3 Migrate Styles from Sass to CSS {#migrate-from-sass}
 
-{{< version 0.5.0 >}}
+{{< version 1.0.0 >}}
 
-The theme styles are CSS since LoveIt 0.5.0. `assets/css/_override.scss`, `assets/css/_custom.scss` and a copy of `assets/css/_variables.scss` in your site still work, but they need Dart Sass and stop working in 0.6.0.
+The theme styles are CSS since LoveIt 1.0.0. `assets/css/_override.scss`, `assets/css/_custom.scss` and a copy of `assets/css/_variables.scss` in your site still work, but they need Dart Sass and stop working in 1.1.0.
 
 **The quick way.** The theme already compiles these files to CSS:
 
-1. Build your site with LoveIt 0.5.X and Dart Sass by running `hugo -e production`.
+1. Build your site with LoveIt 1.0.X and Dart Sass by running `hugo -e production`.
 2. Copy `public/css/style.sass.min.css` to `assets/css/custom.css`, before anything already in that file. With `params.fingerprint`, the name also has a hash. It holds the CSS variables that your Sass variables change, with the shades derived from them, and then your styles.
 3. Move all `@import` rules to the top of `custom.css`, as browsers ignore them after other rules. Move the files of relative `url()` paths from `static/` to `assets/`, such as `static/images/` to `assets/images/`.
 4. Delete `_override.scss`, `_custom.scss` and `_variables.scss`, and Dart Sass if no [`style` shortcode](../theme-documentation-extended-shortcodes#1-style) has Sass syntax.
@@ -2162,7 +2162,7 @@ The same goes for their `-dark` variables, on `[theme=dark]`. Copies of other `.
 {{< version 0.4.2 >}}
 
 When your site configuration uses a deprecated option, `hugo` prints a warning once per build like the one below.
-Deprecated options are removed in the next minor version (0.x.0), which LoveIt releases only when it raises the minimum supported Hugo version.
+Deprecated options are removed in the next minor version (1.x.0).
 The build does not fail unless you build with `--panicOnWarning`.
 To keep such a build passing while you migrate, add the ID from the warning to `ignoreLogs`.
 
@@ -2175,26 +2175,26 @@ ignoreLogs = ['loveit-deprecated-params-old-option']
 An option counts as used when it is set to a value other than `false` or an empty string,
 so the `false` defaults copied from the theme configuration do not warn.
 
-No option is deprecated at present, only [the Sass files for custom styles](#migrate-from-sass) and Sass syntax in the [`style` shortcode](../theme-documentation-extended-shortcodes#1-style). {{< version 0.5.0 deleted >}} The options below were removed, so they no longer work or warn.
+No option is deprecated at present, only [the Sass files for custom styles](#migrate-from-sass) and Sass syntax in the [`style` shortcode](../theme-documentation-extended-shortcodes#1-style). {{< version 1.0.0 deleted >}} The options below were removed, so they no longer work or warn.
 Before you upgrade from 0.4.X, build your site with 0.4.5, which still warns about them, or look for them in your configuration and front matter.
 
 | Option | Deprecated in | Removed in | What to do |
 |:-------|:-------------:|:----------:|:-----------|
-| `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
-| `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
-| `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
-| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 0.5.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). |
-| `params.page.comment.waline.comment` | 0.4.4 | 0.5.0 | Remove it, also from front matter. It has no effect: the post meta no longer shows the comment count of Waline, which would load Waline on every visit. The comments still show it. |
-| `[params.page.share]` table (`enable` and a switch per button), also as `share` in front matter | 0.4.5 | 0.5.0 | Replace it with a list of the buttons to show, in order: `share = ["X", "Weibo"]` in `[params.page]`, or `share = []` for none. In front matter, use a list such as `share: [X, Weibo]`, `share: true` instead of `share.enable: true`, or `share: false` instead of `share.enable: false`. |
-| `params.page.twemoji` | 0.4.5 | 0.5.0 | Remove it, also from front matter, where 0.4.5 does not warn about it. The theme no longer includes Twemoji, and emoji show in the font of the reader's system. Windows has no flag emoji: most browsers there show the letters of the country code instead. |
-| `params.page.lightgallery`, `lightgallery` in front matter | 0.4.5 | 0.5.0 | Rename it to `lightbox`. The images open in PhotoSwipe instead of lightGallery, without the thumbnail strip and the download button. In your own templates, rename the class `lightgallery` to `lightbox-link` and the `contentAssets` flag `lightgallery` to `lightbox`, and replace `data-sub-html` with a `<figure>` around each link, with the caption in its `<figcaption>`. |
-| `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 0.5.0 | Remove it. It has no effect: the theme has its own dialog instead of the Cookie Consent library, in the colors of the theme. Style it in `assets/css/custom.css` with the class `consent`. For `type = "opt-in"`, set `mode = "opt-in"` instead, see [Cookie consent](#cookie-consent). |
-| `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, and Fuse.js searches the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
-| `params.social.Skype`, `params.social.Vine` | 0.4.3 | 0.5.0 | Remove it: both services shut down, and the key now shows a link without an icon. |
-| `params.app.iconColor` | 0.4.3 | 0.5.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |
-| `params.app.tileColor` | 0.4.3 | 0.5.0 | Remove it, and `browserconfig.xml` and `mstile-*.png` from `static/`. It has no effect: the theme no longer adds the `msapplication-TileColor` meta tag, because only Internet Explorer and the legacy Edge read it for the tiles of Windows. |
-| `params.page.authorLink`, `authorLink` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `link`, such as `params.authors.alice.link`, and set `author: alice` in the front matter. That `link` resolves against `baseURL`, not the page: write a page-relative `authorLink`, such as `profile/`, as a path relative to the site root without a leading slash, such as `posts/example/profile/`, so that it keeps the path of `baseURL`, or as a URL. |
-| `params.page.authorAvatar`, `authorAvatar` in front matter | 0.4.3 | 0.5.0 | Add the author to `params.authors` with its `avatar`, such as `params.authors.alice.avatar`, and set `author: alice` in the front matter. That `avatar` is not looked up in the page resources: move an avatar of a page bundle under `assets/` or `static/` and write its path there, or use a URL. |
+| `params.compatibility.polyfill` | 0.4.2 | 1.0.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
+| `params.compatibility.objectFit` | 0.4.2 | 1.0.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
+| `params.cdn.autocompleteJS` | 0.4.2 | 1.0.0 | Remove it. Search no longer uses autocomplete.js. |
+| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 1.0.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). |
+| `params.page.comment.waline.comment` | 0.4.4 | 1.0.0 | Remove it, also from front matter. It has no effect: the post meta no longer shows the comment count of Waline, which would load Waline on every visit. The comments still show it. |
+| `[params.page.share]` table (`enable` and a switch per button), also as `share` in front matter | 0.4.5 | 1.0.0 | Replace it with a list of the buttons to show, in order: `share = ["X", "Weibo"]` in `[params.page]`, or `share = []` for none. In front matter, use a list such as `share: [X, Weibo]`, `share: true` instead of `share.enable: true`, or `share: false` instead of `share.enable: false`. |
+| `params.page.twemoji` | 0.4.5 | 1.0.0 | Remove it, also from front matter, where 0.4.5 does not warn about it. The theme no longer includes Twemoji, and emoji show in the font of the reader's system. Windows has no flag emoji: most browsers there show the letters of the country code instead. |
+| `params.page.lightgallery`, `lightgallery` in front matter | 0.4.5 | 1.0.0 | Rename it to `lightbox`. The images open in PhotoSwipe instead of lightGallery, without the thumbnail strip and the download button. In your own templates, rename the class `lightgallery` to `lightbox-link` and the `contentAssets` flag `lightgallery` to `lightbox`, and replace `data-sub-html` with a `<figure>` around each link, with the caption in its `<figcaption>`. |
+| `params.cookieconsent.palette`, `position`, `theme`, `type` | 0.4.5 | 1.0.0 | Remove it. It has no effect: the theme has its own dialog instead of the Cookie Consent library, in the colors of the theme. Style it in `assets/css/custom.css` with the class `consent`. For `type = "opt-in"`, set `mode = "opt-in"` instead, see [Cookie consent](#cookie-consent). |
+| `params.search.type = "lunr"` | 0.4.3 | 1.0.0 | Set it to `"fuse"`: Lunr.js was removed, and Fuse.js searches the same `index.json`. Removing it also works where the inherited type is Fuse.js, the default; a language-level setting would otherwise fall back to the site-level `type`. Or choose `"algolia"` or `"pagefind"`. |
+| `params.social.Skype`, `params.social.Vine` | 0.4.3 | 1.0.0 | Remove it: both services shut down, and the key now shows a link without an icon. |
+| `params.app.iconColor` | 0.4.3 | 1.0.0 | Remove it, and `safari-pinned-tab.svg` from `static/`. It has no effect: the theme no longer adds the `mask-icon` link, because pinned tabs of Safari show the favicon. |
+| `params.app.tileColor` | 0.4.3 | 1.0.0 | Remove it, and `browserconfig.xml` and `mstile-*.png` from `static/`. It has no effect: the theme no longer adds the `msapplication-TileColor` meta tag, because only Internet Explorer and the legacy Edge read it for the tiles of Windows. |
+| `params.page.authorLink`, `authorLink` in front matter | 0.4.3 | 1.0.0 | Add the author to `params.authors` with its `link`, such as `params.authors.alice.link`, and set `author: alice` in the front matter. That `link` resolves against `baseURL`, not the page: write a page-relative `authorLink`, such as `profile/`, as a path relative to the site root without a leading slash, such as `posts/example/profile/`, so that it keeps the path of `baseURL`, or as a URL. |
+| `params.page.authorAvatar`, `authorAvatar` in front matter | 0.4.3 | 1.0.0 | Add the author to `params.authors` with its `avatar`, such as `params.authors.alice.avatar`, and set `author: alice` in the front matter. That `avatar` is not looked up in the page resources: move an avatar of a page bundle under `assets/` or `static/` and write its path there, or use a URL. |
 
 ## 7 Troubleshooting {#troubleshooting}
 
@@ -2281,7 +2281,7 @@ Add `images: ["card.jpg"]` to the YAML front matter and `[Download the PDF](guid
     share = ["X", "Bluesky"]
   ```
 
-  {{< version 0.4.5 changed >}} The buttons are shown in the order of the list. {{< version 0.5.0 deleted >}} The `[params.page.share]` table of earlier versions [no longer works](#deprecated-options).
+  {{< version 0.4.5 changed >}} The buttons are shown in the order of the list. {{< version 1.0.0 deleted >}} The `[params.page.share]` table of earlier versions [no longer works](#deprecated-options).
 
 * Open the image URL and the PDF link in a private window after deployment. Check that each serves the file without a login or an HTML error page.
   If either fails, check filename case and the deployment path. Include the public URL, HTTP status and error message when asking for help.
