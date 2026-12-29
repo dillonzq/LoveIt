@@ -140,6 +140,12 @@ git commit -m "Add LoveIt as a submodule"
 | 0.3.X(过时)     | 0.128.0 - 0.145.0 |
 | 0.2.X(过时)     | 0.68.0 - 0.127.0  |
 
+master 分支支持以下版本及更新的浏览器:
+
+| Chrome | Edge | Firefox | Safari (macOS, iOS 和 iPadOS) |
+|:------:|:----:|:-------:|:-----------------------------:|
+|  131   | 131  |   132   |              18               |
+
 {{< /admonition >}}
 
 ### 2.3 基础配置 {#basic-configuration}

@@ -139,6 +139,12 @@ to one this theme supports: older Hugo versions report the same `found no layout
 | 0.3.X(Outdated)          |    0.128.0 - 0.145.0    |
 | 0.2.X(Outdated)          |    0.68.0 - 0.127.0     |
 
+The master branch supports these browsers and later versions:
+
+| Chrome | Edge | Firefox | Safari (macOS, iOS and iPadOS) |
+|:------:|:----:|:-------:|:------------------------------:|
+|  131   | 131  |   132   |               18               |
+
 {{< /admonition >}}
 
 ### 2.3 Basic Configuration {#basic-configuration}

@@ -324,6 +324,18 @@ the `custom.css` of a site, theme persistence, mobile navigation, the skip link 
 motion. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chrome
 executable.
 
+They run in Chromium by default. CI also runs them in Firefox and WebKit:
+
+```sh
+npx --no-install playwright install firefox webkit
+npm run test:browser -- --browser=firefox
+npm run test:browser -- --browser=webkit
+```
+
+These are current versions, and WebKit is not quite Safari. Check changes that rely
+on newer browser features in the oldest supported browsers ([README](../README.md#compatibility))
+and in Safari on an iPhone or in its simulator.
+
 Hugo, npm and Ruby dependencies are cached in the reusable CI workflow. The
 existing `ci-gate` remains the required aggregate check. Build logs and test
 reports are uploaded even on failure.

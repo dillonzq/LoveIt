@@ -171,6 +171,12 @@ Development uses `.hvm` to pin Hugo and npm to provide Dart Sass. Run `npm run b
 | 0.3.X(Outdated)          |    0.128.0 - 0.145.0    |
 | 0.2.X(Outdated)          |    0.68.0 - 0.127.0     |
 
+The master branch supports these browsers and later versions:
+
+| Chrome | Edge | Firefox | Safari (macOS, iOS and iPadOS) |
+|:------:|:----:|:-------:|:------------------------------:|
+|  131   | 131  |   132   |               18               |
+
 ## Multilingual and i18n
 
 LoveIt supports the following languages:

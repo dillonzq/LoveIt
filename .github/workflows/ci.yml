@@ -26,6 +26,25 @@ jobs:
       hugo_version: ${{ matrix.hugo_version }}
       hugo_env: ${{ matrix.hugo_env }}
 
+  # build-and-validate runs the same tests in Chromium.
+  browsers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:browser -- --browser=${{ matrix.browser }}
+        env:
+          HVM_GITHUB_TOKEN: ${{ github.token }}
+
   metrics:
     uses: ./.github/workflows/metrics.yml
     permissions:
@@ -37,15 +56,17 @@ jobs:
 
   ci-gate:
     runs-on: ubuntu-latest
-    needs: [ build-and-validate, metrics ]
+    needs: [ build-and-validate, browsers, metrics ]
     if: always()
     steps:
       - env:
           BUILD: ${{ needs.build-and-validate.result }}
+          BROWSERS: ${{ needs.browsers.result }}
           METRICS: ${{ needs.metrics.result }}
         run: |
           echo "build-and-validate result: $BUILD"
+          echo "browsers result: $BROWSERS"
           echo "metrics result: $METRICS"
-          if [ "$BUILD" != "success" ] || [ "$METRICS" != "success" ]; then
+          if [ "$BUILD" != "success" ] || [ "$BROWSERS" != "success" ] || [ "$METRICS" != "success" ]; then
             exit 1
           fi

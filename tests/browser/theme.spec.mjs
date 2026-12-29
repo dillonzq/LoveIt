@@ -1,6 +1,20 @@
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 
+// Only WebKit shows scrollbars that take up room here, and its media queries leave them out.
+const scrollbarWidth = page => page.evaluate(() => window.innerWidth - document.documentElement.clientWidth);
+
+// Only Chromium lets a page read the clipboard without asking, so this pastes it.
+async function readClipboard(page) {
+  await page.evaluate(() => document.body.append(Object.assign(document.createElement('textarea'), { id: 'paste' })));
+  const field = page.locator('#paste');
+  await field.focus();
+  await page.keyboard.press('ControlOrMeta+V');
+  const text = await field.inputValue();
+  await field.evaluate(element => element.remove());
+  return text;
+}
+
 async function openSearch(page, engine, language = '') {
   await page.goto(`/${engine}/blog/${language}`);
   await page.locator('#search-toggle-desktop').click();
@@ -453,7 +467,7 @@ test('desktop: the search bar grows out of the header button and shrinks back in
   expect(opening.middle.width).toBeGreaterThan(closed.width + 10);
   expect(opening.middle.width).toBeLessThan(400);
   // Rounding can match a frame before the toggle reaches its final position.
-  await expect.poll(async () => (await bar.boundingBox()).width).toBe(408);
+  await expect.poll(async () => (await bar.boundingBox()).width).toBeCloseTo(408, 3);
   const open = await bar.boundingBox();
   expect(Math.round(open.y)).toBe(Math.round(closed.y));
   expect(open.x + open.width).toBeLessThan(themeSwitch.x);
@@ -1055,7 +1069,7 @@ test('mobile: submenus fold in place, with the one around the page open', async 
   await page.locator('#header-mobile .header-title a').evaluate(element => { element.textContent = 'A title that is much too long for a phone'; });
   const boxes = [];
   for (const selector of ['.header-title', '.theme-switch', '.language', '.menu-toggle']) boxes.push(await page.locator('#header-mobile ' + selector).boundingBox());
-  for (let i = 1; i < boxes.length; i++) expect(boxes[i].x).toBeGreaterThanOrEqual(boxes[i - 1].x + boxes[i - 1].width);
+  for (let i = 1; i < boxes.length; i++) expect(boxes[i].x).toBeGreaterThanOrEqual(boxes[i - 1].x + boxes[i - 1].width - 0.01);
   expect(boxes.at(-1).x + boxes.at(-1).width).toBeLessThanOrEqual(320);
 
   // The menu scrolls to entries below the screen.
@@ -1088,11 +1102,13 @@ for (const { language, dir } of [{ language: '', dir: 'ltr' }, { language: 'ar/'
     const article = await box('article.page');
     if (rtl) expect(tocBox.x + tocBox.width).toBeLessThanOrEqual(article.x);
     else expect(tocBox.x).toBeGreaterThanOrEqual(article.x + article.width);
-    // Each header link is one box in menu order, even with Latin names on a right-to-left page.
+    // Each header link is one piece in menu order, even with Latin names on a right-to-left page,
+    // where Firefox gives the space around the name a box of its own.
     const items = page.locator('#header-desktop a.menu-item');
     const xs = [];
     for (const item of await items.all()) {
-      expect(await item.evaluate(el => el.getClientRects().length)).toBe(1);
+      const gap = await item.evaluate(el => el.getBoundingClientRect().width - [...el.getClientRects()].reduce((sum, { width }) => sum + width, 0));
+      expect(gap).toBeCloseTo(0, 1);
       xs.push((await item.boundingBox()).x);
     }
     expect(xs.length).toBeGreaterThan(1);
@@ -1111,7 +1127,7 @@ for (const { language, dir } of [{ language: '', dir: 'ltr' }, { language: 'ar/'
     expect(rtl ? icon.x > input.x + input.width / 2 : icon.x < input.x + input.width / 2).toBe(true);
     expect(rtl ? clear.x < input.x + input.width / 2 : clear.x > input.x + input.width / 2).toBe(true);
     // The results drop down at the header's end edge: 1rem from the viewport at 1280px.
-    expect(Math.round(rtl ? dropdown.x : 1280 - dropdown.x - dropdown.width)).toBe(17);
+    expect(Math.round(rtl ? dropdown.x : 1280 - dropdown.x - dropdown.width)).toBe(17 + await scrollbarWidth(page));
   });
 }
 
@@ -1211,7 +1227,8 @@ for (const { width, path } of [{ width: 390, path: 'long-toc/' }, { width: 820, 
   });
 }
 
-test('a finger pulls down the sheet of the TOC to close it, but first scrolls its list', async ({ browser }) => {
+test('a finger pulls down the sheet of the TOC to close it, but first scrolls its list', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Playwright only sends the moves of a finger to Chromium');
   const context = await browser.newContext({ viewport: { width: 390, height: 600 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await page.goto('/fuse/blog/long-toc/');
@@ -1776,7 +1793,7 @@ test('Twikoo keeps the sort order and icons of the comments on a narrow screen',
   const right = selector => page.locator(selector).evaluate(element => element.getBoundingClientRect().right);
   // They end where the comments do, on the line of the count or below it.
   expect(await right('#tcomment .tk-comments-actions')).toBeCloseTo(await right('#tcomment .tk-comments-title'), 0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320 - await scrollbarWidth(page));
 });
 
 test('Twikoo controls have accessible names, also in reply forms', async ({ page }) => {
@@ -2827,9 +2844,7 @@ test('Open Graph and Twitter Cards use the theme images and publish local ones',
   }
 });
 
-test('copy buttons copy code verbatim and unknown languages keep the code block style', async ({ browser }) => {
-  const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
-  const page = await context.newPage();
+test('copy buttons copy code verbatim and unknown languages keep the code block style', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/fuse/blog/code-blocks/');
@@ -2847,19 +2862,16 @@ test('copy buttons copy code verbatim and unknown languages keep the code block 
     const copy = block.getByRole('button', { name: 'Copy to clipboard' });
     await copy.focus();
     await page.keyboard.press('Enter');
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text);
     await expect(block).toHaveClass(/\bcopied\b/);
     await expect(block.getByRole('status')).toHaveText('Copy to clipboard: Success');
+    expect(await readClipboard(page)).toBe(text);
   }
   await expect(blocks.first()).not.toHaveClass(/\bcopied\b/, { timeout: 5_000 });
   await expect(page.locator('script[src*="clipboard"]')).toHaveCount(0);
   expect(errors).toEqual([]);
-  await context.close();
 });
 
-test('keyboard users can expand a collapsed code block and copy it', async ({ browser }) => {
-  const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
-  const page = await context.newPage();
+test('keyboard users can expand a collapsed code block and copy it', async ({ page }) => {
   await page.goto('/fuse/blog/code-collapsed/');
   const block = page.locator('.code-block');
   const toggle = block.locator('> summary');
@@ -2888,8 +2900,8 @@ test('keyboard users can expand a collapsed code block and copy it', async ({ br
   await page.keyboard.press('Tab');
   await expect(copy).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('echo one\necho two\necho three');
-  await context.close();
+  await expect(block.getByRole('status')).toHaveText('Copy to clipboard: Success');
+  expect(await readClipboard(page)).toBe('echo one\necho two\necho three');
 });
 
 test('line numbers and wrapping follow the site, page and block options and readers can toggle them', async ({ page }) => {
@@ -3321,13 +3333,15 @@ test('cards in the content are links as a whole and do not look like links in th
   await expect(page).toHaveURL(/\/typed\/$/);
 });
 
-test('steps number the headings of their level, also around nested steps and in a list item', async ({ page }) => {
+test('steps number the headings of their level, also around nested steps and in a list item', async ({ page, browserName }) => {
   await page.goto('/fuse/blog/steps/');
-  // Only the accessibility tree has the numbers.
-  const { nodes } = await (await page.context().newCDPSession(page)).send('Accessibility.getFullAXTree');
-  const text = node => node.role.value === 'StaticText' ? [node.name.value] : node.childIds.flatMap(id => text(nodes.find(child => child.nodeId === id)));
-  const headings = nodes.filter(node => node.role?.value === 'heading').map(node => text(node).join(' '));
-  expect(headings).toEqual(expect.arrayContaining(['1 Install', '1 Download', 'Detail', '2 Check', '2 Finish', '1 Inside', 'y Listed', 'z Last']));
+  // Only the accessibility tree has the numbers, and only Chromium gives it to a test.
+  if (browserName === 'chromium') {
+    const { nodes } = await (await page.context().newCDPSession(page)).send('Accessibility.getFullAXTree');
+    const text = node => node.role.value === 'StaticText' ? [node.name.value] : node.childIds.flatMap(id => text(nodes.find(child => child.nodeId === id)));
+    const headings = nodes.filter(node => node.role?.value === 'heading').map(node => text(node).join(' '));
+    expect(headings).toEqual(expect.arrayContaining(['1 Install', '1 Download', 'Detail', '2 Check', '2 Finish', '1 Inside', 'y Listed', 'z Last']));
+  }
   await expect(page.locator('li', { hasText: 'Still in the item' }).locator('.loveit-steps')).toHaveCount(1);
   expect((await new AxeBuilder({ page }).include('.loveit-steps').analyze()).violations).toEqual([]);
 });
@@ -3442,8 +3456,9 @@ for (const { name, width, ordered } of targetSizeCases) {
 
 test('every level of a deep numbered auto TOC keeps a 24×24 CSS px visible target', async ({ page }) => {
   // Just above the 960 px breakpoint the auto TOC is at its narrowest.
-  await page.setViewportSize({ width: 961, height: 800 });
   await page.goto('/fuse/blog/headings/');
+  await page.setViewportSize({ width: 961 + await scrollbarWidth(page), height: 800 });
+  await page.reload();
   await expect(page.locator('#toc-auto')).toBeVisible();
   // A numbered TOC (markup.tableOfContents.ordered) of headings h2 to h6 nests five <ol>.
   await page.evaluate(() => {

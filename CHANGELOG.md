@@ -64,6 +64,8 @@ This file starts at 0.4.0. Older releases are described on the
 ### Changed
 
 - **Hugo 0.163.0** or later is required.
+- The theme supports **Chrome and Edge 131, Firefox 132, Safari 18** and later. Older
+  browsers may still work, but this is no longer a goal.
 - The theme styles are plain CSS instead of Sass and look the same. Copies of
   theme `.scss` files in your site no longer apply, and the build warns about
   them: move your changes to `assets/css/custom.css`.
