@@ -29,7 +29,7 @@ and locked versions in production and development. Nightly probes latest and
 records the actual version. Scheduled Nightly runs, and manual runs of `latest`
 on the default branch, maintain one issue titled "Nightly build against the
 latest Hugo is failing": a failure opens it or comments on it, and a later such
-run that passes in both environments closes it. Runs in which either build was
+run that passes closes it. Runs in which a build or a browser test was
 cancelled or skipped, and manual runs of other versions or branches, leave it
 alone.
 
@@ -332,7 +332,8 @@ the `custom.css` of a site, theme persistence, mobile navigation, the skip link 
 motion. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chrome
 executable.
 
-They run in Chromium by default. CI and Nightly also run them in Firefox and WebKit:
+They run in Chromium by default. CI and Nightly also run them in Firefox and WebKit
+(`.github/workflows/browsers.yml`):
 
 ```sh
 npx --no-install playwright install firefox webkit

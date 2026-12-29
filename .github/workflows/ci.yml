@@ -26,12 +26,12 @@ jobs:
       hugo_version: ${{ matrix.hugo_version }}
       hugo_env: ${{ matrix.hugo_env }}
 
-  # build-and-validate runs the same tests in the current Chromium.
   browsers:
     strategy:
       fail-fast: false
       matrix:
         include:
+          - browser: chromium
           - browser: firefox
           - browser: webkit
           # The oldest supported: Chromium 131, Firefox 132 and WebKit 18.0

@@ -60,19 +60,15 @@ jobs:
           bundler-cache: true
       - name: Validate HTML
         run: npm run htmlproofer
-      - name: Browser regression tests
-        if: inputs.hugo_env == 'production'
+      # The whole suite runs in browsers.yml.
+      - name: Browser tests of what the minimum Hugo renders differently
+        if: inputs.hugo_env == 'production' && inputs.hugo_version == 'minimum'
         env:
           HVM_GITHUB_TOKEN: ${{ github.token }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/browser.json
-        shell: bash
         run: |
           npx --no-install playwright install --with-deps chromium
-          if [[ "$LOVEIT_HUGO_VERSION" == minimum ]]; then
-            npm run test:browser -- --grep 'Mermaid|Pele|Chinese|content shortcodes|passthrough math'
-          else
-            npm run test:browser
-          fi
+          npm run test:browser -- --grep 'Mermaid|Pele|Chinese|content shortcodes|passthrough math'
       - name: Name check artifacts
         if: always()
         id: artifact
