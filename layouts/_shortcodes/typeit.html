@@ -35,3 +35,4 @@
 <div class="typeit">
     {{- printf `<%v %v></%v>` $tag $attrs $tag | safeHTML -}}
 </div>
+{{- /* No line break in the output, which would end a heading with {{% typeit %}} */ -}}

@@ -120,6 +120,8 @@ This file starts at 0.4.0. Older releases are described on the
 
 - The table of contents of a post no longer loses its scroll position.
 - The table of contents no longer shows `HAHAHUGOSHORTCODE…` for shortcodes in headings.
+- `{{% typeit %}}`, `{{% person %}}`, `{{% style %}}` and `{{% raw %}}` in headings no longer cut the
+  heading off, add `8201` to its ID or repeat IDs in the table of contents.
 - Menu entries with a `url` such as `/about/` open the right page in every
   language of a site in a subdirectory.
 - Links such as `/docs/`, in Markdown or the `link` shortcode, open the page on a
