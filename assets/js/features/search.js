@@ -303,6 +303,11 @@ export default function initSearch(theme) {
                 event.preventDefault();
                 go(options()[Math.max(active, 0)], newTab);
             }
+        } else if (event.key === 'Escape') {
+            // In WebKit 18.0, Esc in a text field does not close the dialog.
+            event.preventDefault();
+            if (closing) $dialog.close();
+            else dismiss();
         }
     }, false);
     $results.addEventListener('click', event => {
@@ -317,7 +322,7 @@ export default function initSearch(theme) {
     $dialog.addEventListener('click', event => {
         if (pressedBackdrop && event.target === $dialog) dismiss();
     }, false);
-    // Esc animates like the other ways out; a repeated Esc may close at once.
+    // Esc outside the field animates like the other ways out too; a repeated Esc may close at once.
     $dialog.addEventListener('cancel', event => {
         if (!event.cancelable) return;
         event.preventDefault();

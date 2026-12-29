@@ -29,7 +29,7 @@ and locked versions in production and development. Nightly probes latest and
 records the actual version. Scheduled Nightly runs, and manual runs of `latest`
 on the default branch, maintain one issue titled "Nightly build against the
 latest Hugo is failing": a failure opens it or comments on it, and a later such
-run that passes in both environments closes it. Runs in which either build was
+run that passes closes it. Runs in which a build or a browser test was
 cancelled or skipped, and manual runs of other versions or branches, leave it
 alone.
 
@@ -330,11 +330,36 @@ mocked Algolia. They cover subpaths, hidden pages, literal HTML/regex characters
 concurrent index loads, stale responses, Mermaid, custom math delimiters,
 the `custom.css` of a site, theme persistence, mobile navigation, the skip link and reduced
 motion. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chrome
-executable.
+executable, and unset it for the other browsers.
+
+They run in Chromium by default. CI and Nightly also run them in Firefox and WebKit
+(`.github/workflows/browsers.yml`):
+
+```sh
+npx --no-install playwright install firefox webkit
+npm run test:browser -- --browser=firefox
+npm run test:browser -- --browser=webkit
+```
+
+These are current versions. CI also runs the tests in Chromium 131, Firefox 132 and
+WebKit 18.0, the oldest supported browsers
+([README](../README.md#compatibility)). Playwright 1.49.1 comes with the first two and
+1.48.2 with the last one; both need Node.js 20 and Ubuntu 24.04 or older:
+
+```sh
+npm install --no-save @playwright/test@1.49.1
+npx --no-install playwright install firefox
+npm run test:browser -- --browser=firefox
+npm ci # back to the locked version
+```
+
+A check of something these browsers lack asks for the feature, not for a version.
+WebKit is not quite Safari: check changes that rely on newer browser features in Safari
+on an iPhone or in its simulator too.
 
 Hugo, npm and Ruby dependencies are cached in the reusable CI workflow. The
 existing `ci-gate` remains the required aggregate check. Build logs and test
-reports are uploaded even on failure.
+reports are uploaded even on failure, and the traces of failed browser tests too.
 
 For performance work, compare the same Hugo version, content and environment
 with separate cold caches and repeated warm builds. Template cumulative times

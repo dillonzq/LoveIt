@@ -66,6 +66,8 @@ This file starts at 0.4.0. Older releases are described on the
 ### Changed
 
 - **Hugo 0.163.0** or later is required.
+- The theme supports **Chrome and Edge 131, Firefox 132, Safari 18** and later. Older
+  browsers may still work, but this is no longer a goal.
 - The theme styles are plain CSS instead of Sass and look the same. Copies of
   theme `.scss` files in your site no longer apply, and the build warns about
   them: move your changes to `assets/css/custom.css`.
@@ -128,6 +130,8 @@ This file starts at 0.4.0. Older releases are described on the
   system, such as `## Giscus`.
 - The cookie consent dialog opens on pages with a `## Consent` heading.
 - RSS feeds keep the text between two images with captions in the same paragraph.
+- Pages with Pele diagrams and math no longer freeze in Safari 18.0, and Esc closes
+  the search there.
 - Search says when it could not be loaded, and highlights single words of the query.
 - Pagefind results show the date, and leave out pages with `build.list: never`.
 

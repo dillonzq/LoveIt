@@ -26,6 +26,26 @@ jobs:
       hugo_version: ${{ matrix.hugo_version }}
       hugo_env: ${{ matrix.hugo_env }}
 
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+          - browser: firefox
+          - browser: webkit
+          # The oldest supported: Chromium 131, Firefox 132 and WebKit 18.0
+          - browser: chromium
+            playwright: 1.49.1
+          - browser: firefox
+            playwright: 1.49.1
+          - browser: webkit
+            playwright: 1.48.2
+    uses: ./.github/workflows/browsers.yml
+    with:
+      browser: ${{ matrix.browser }}
+      playwright: ${{ matrix.playwright }}
+
   metrics:
     uses: ./.github/workflows/metrics.yml
     permissions:
@@ -37,15 +57,17 @@ jobs:
 
   ci-gate:
     runs-on: ubuntu-latest
-    needs: [ build-and-validate, metrics ]
+    needs: [ build-and-validate, browsers, metrics ]
     if: always()
     steps:
       - env:
           BUILD: ${{ needs.build-and-validate.result }}
+          BROWSERS: ${{ needs.browsers.result }}
           METRICS: ${{ needs.metrics.result }}
         run: |
           echo "build-and-validate result: $BUILD"
+          echo "browsers result: $BROWSERS"
           echo "metrics result: $METRICS"
-          if [ "$BUILD" != "success" ] || [ "$METRICS" != "success" ]; then
+          if [ "$BUILD" != "success" ] || [ "$BROWSERS" != "success" ] || [ "$METRICS" != "success" ]; then
             exit 1
           fi

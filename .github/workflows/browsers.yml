@@ -1,0 +1,50 @@
+name: Browser tests
+
+on:
+  workflow_call:
+    inputs:
+      browser:
+        type: string
+        required: true
+      # Playwright drives only the browsers of its own release: an older browser
+      # needs the release that came with it. Empty for the locked one.
+      playwright:
+        type: string
+        default: ""
+      hugo_version:
+        type: string
+        default: locked
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # The old releases know no later Ubuntu, and print nothing in Node.js 24.
+    runs-on: ${{ inputs.playwright && 'ubuntu-24.04' || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_VERSION: ${{ inputs.playwright }}
+      BROWSER: ${{ inputs.browser }}
+      LOVEIT_HUGO_VERSION: ${{ inputs.hugo_version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.playwright && '20' || '' }}
+          node-version-file: ${{ !inputs.playwright && '.nvmrc' || '' }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - if: inputs.playwright
+        run: npm install --no-save --ignore-scripts "@playwright/test@$PLAYWRIGHT_VERSION"
+      - run: npx --no-install playwright install --with-deps "$BROWSER"
+      - run: npm run test:browser -- --browser="$BROWSER"
+        env:
+          HVM_GITHUB_TOKEN: ${{ github.token }}
+      # The traces of the failed tests
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-${{ inputs.browser }}-${{ inputs.playwright || 'locked' }}
+          path: test-results/
+          if-no-files-found: ignore

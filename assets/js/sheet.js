@@ -18,6 +18,8 @@ export function initSheet($sheet, $list, button, getCurrent) {
     document.addEventListener('focusin', ({ target }) => {
         if (!target.matches(button) && !$sheet.contains(target) && !target.contains($sheet) && isOpen($sheet)) $sheet.hidePopover();
     });
+    // Before iOS 18.3, a tap outside closes a popover only if the document listens for presses (https://webkit.org/b/267688).
+    document.addEventListener('pointerdown', () => {});
     closeOnSwipe($sheet, $list);
 }
 
