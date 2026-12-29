@@ -1,7 +1,10 @@
 ---
-weight: 5
+weight: 205
 title: "统计与 Cookie 许可"
+description: "配置网站统计服务与 Cookie 许可弹窗."
 ---
+
+网站统计服务 (Google Analytics, Fathom, Plausible, Yandex Metrica 和 GoatCounter) 在 `hugo.toml` 的 `[params.analytics]` 下配置. 统计脚本仅在 `production` [运行环境](/docs/getting-started/deployment/#environments)中生效, 完整配置项见 [完整配置清单](/docs/configuration/reference/).
 
 ## Cookie 许可 {#cookie-consent}
 

@@ -1,6 +1,7 @@
 ---
-weight: 1
+weight: 501
 title: "Styles"
+description: "Customize theme colors, fonts, avatar size, and page width in assets/css/custom.css."
 ---
 
 {{< version 1.0.0 changed >}}
@@ -51,7 +52,7 @@ A fixed color applies to both themes. Add a `[theme=dark]` rule to give the dark
 
 {{< admonition warning "Deprecated: _override.scss and _custom.scss" >}}
 {{< version 1.0.0 deprecated >}} `assets/css/_override.scss` and `assets/css/_custom.scss` still work, with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) and a warning, until 1.1.0 removes them.
-See [Migrate Styles from Sass to CSS](/docs/upgrade/sass-to-css/).
+See [Migrate from Sass to CSS](/docs/upgrade/sass-to-css/).
 {{< /admonition >}}
 
 ## Home page avatar and post width {#avatar-and-width}

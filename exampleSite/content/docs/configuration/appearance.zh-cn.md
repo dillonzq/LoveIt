@@ -1,7 +1,10 @@
 ---
-weight: 2
+weight: 202
 title: "外观"
+description: "设置网站图标, 网页应用清单配色和首页社交链接."
 ---
+
+设置网站图标, 以及首页的社交链接. 要修改颜色, 字体, 头像尺寸或页面宽度, 请参见 [样式](/docs/customization/styles/).
 
 ## 网站图标, 网站清单 {#favicons}
 

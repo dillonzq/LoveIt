@@ -1,8 +1,11 @@
 ---
-weight: 2
+weight: 102
 title: "第一个网站"
+description: "在 hugo.toml 中完成基础配置, 创建第一篇文章并在本地预览网站."
 lightbox: true
 ---
+
+在 `hugo.toml` 中配置主题, 创建第一篇文章, 并启动本地预览服务器.
 
 ## 基础配置 {#basic-configuration}
 

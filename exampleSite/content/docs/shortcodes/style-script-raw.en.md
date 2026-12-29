@@ -1,9 +1,12 @@
 ---
-weight: 17
+weight: 417
 title: "style, script, raw"
+description: "Insert scoped CSS styles, page-level JavaScript, or unescaped raw HTML and Markdown in a page."
 math:
   enable: true
 ---
+
+Use `style`, `script`, and `raw` to add scoped CSS, page-level JavaScript, or unescaped HTML and Markdown directly inside content files.
 
 ## style {#style}
 

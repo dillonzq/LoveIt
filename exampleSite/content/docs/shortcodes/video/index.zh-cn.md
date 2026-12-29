@@ -1,6 +1,7 @@
 ---
-weight: 8
+weight: 408
 title: "video"
+description: "使用浏览器原生播放器嵌入本地或远程视频文件, 无需额外脚本."
 ---
 
 {{< version 1.0.0 >}}

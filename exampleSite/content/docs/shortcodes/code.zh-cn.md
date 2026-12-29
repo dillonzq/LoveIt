@@ -1,6 +1,7 @@
 ---
-weight: 12
+weight: 412
 title: "code"
+description: "将网站中的文件或指定行范围显示为语法高亮代码块."
 ---
 
 {{< version 1.0.0 >}}

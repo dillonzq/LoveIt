@@ -1,7 +1,10 @@
 ---
-weight: 7
+weight: 307
 title: "Markdown"
+description: "使用标准 Markdown 以及 LoveIt 提供的提示块, emoji, 字符注音, 分数, 图标和转义等扩展语法."
 ---
+
+使用标准 Markdown 以及 LoveIt 扩展的提示块, emoji, 字符注音, 分数, Font Awesome 图标和转义字符语法.
 
 ## Markdown 基本语法 {#basic-markdown-syntax}
 

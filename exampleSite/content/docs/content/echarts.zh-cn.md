@@ -1,6 +1,7 @@
 ---
-weight: 11
+weight: 311
 title: "ECharts"
+description: "使用代码块或 echarts shortcode, 以 JSON, YAML 或 TOML 配置嵌入交互式 ECharts 图表."
 code:
   maxShownLines: 70
 ---

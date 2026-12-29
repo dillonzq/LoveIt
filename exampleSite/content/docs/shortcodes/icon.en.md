@@ -1,6 +1,7 @@
 ---
-weight: 14
+weight: 414
 title: "icon"
+description: "Insert inline Font Awesome icons matching the size and color of surrounding text."
 ---
 
 {{< version 1.0.0 >}}

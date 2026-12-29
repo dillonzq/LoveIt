@@ -1,6 +1,7 @@
 ---
-weight: 5
-title: "Documentation"
+weight: 305
+title: "Documentation Layout"
+description: "Use the docs layout with a sidebar page tree, breadcrumbs, and previous/next page links."
 ---
 
 {{< version 1.0.0 >}}

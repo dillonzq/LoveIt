@@ -1,6 +1,7 @@
 ---
-weight: 3
+weight: 403
 title: "button"
+description: "插入主要或次要按钮样式的链接, 支持附带图标."
 ---
 
 {{< version 1.0.0 >}}

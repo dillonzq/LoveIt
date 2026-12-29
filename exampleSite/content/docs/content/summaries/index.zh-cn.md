@@ -1,6 +1,7 @@
 ---
-weight: 3
+weight: 303
 title: "内容摘要"
+description: "通过自动截取, 手动分隔符, 前置参数或描述来控制文章摘要."
 lightbox: true
 ---
 

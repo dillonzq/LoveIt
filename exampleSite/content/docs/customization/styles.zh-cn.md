@@ -1,6 +1,7 @@
 ---
-weight: 1
+weight: 501
 title: "样式"
+description: "在 assets/css/custom.css 中自定义主题颜色, 字体, 首页头像尺寸和页面宽度."
 ---
 
 {{< version 1.0.0 changed >}}
@@ -51,7 +52,7 @@ title: "样式"
 
 {{< admonition warning "已弃用: _override.scss 和 _custom.scss" >}}
 {{< version 1.0.0 deprecated >}} `assets/css/_override.scss` 和 `assets/css/_custom.scss` 仍然有效, 但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会产生警告, 1.1.0 将移除它们.
-参见 [把样式从 Sass 迁移到 CSS](/docs/upgrade/sass-to-css/).
+参见 [从 Sass 迁移到 CSS](/docs/upgrade/sass-to-css/).
 {{< /admonition >}}
 
 ## 首页头像和文章宽度 {#avatar-and-width}

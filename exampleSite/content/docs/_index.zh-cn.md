@@ -1,5 +1,6 @@
 ---
 title: "文档"
+description: "安装, 配置, 自定义和升级 LoveIt Hugo 主题."
 aliases:
   - /categories/documentation/
   - /tags/configuration/

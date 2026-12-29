@@ -1,6 +1,7 @@
 ---
-weight: 16
+weight: 416
 title: "typeit"
+description: "Animate text, headings, or code blocks with a typing effect."
 ---
 
 The `typeit` shortcode provides typing animation.

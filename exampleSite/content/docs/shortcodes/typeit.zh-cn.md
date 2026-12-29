@@ -1,6 +1,7 @@
 ---
-weight: 16
+weight: 416
 title: "typeit"
+description: "为文字, 标题或代码块添加打字机动画效果."
 ---
 
 `typeit` shortcode 提供了打字动画.

@@ -1,5 +1,6 @@
 ---
 title: "Documentation"
+description: "Install, configure, customize, and upgrade the LoveIt Hugo theme."
 aliases:
   - /categories/documentation/
   - /tags/configuration/

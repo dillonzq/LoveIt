@@ -1,6 +1,7 @@
 ---
-weight: 5
-title: "文档"
+weight: 305
+title: "文档布局"
+description: "使用带侧边目录树, 面包屑导航和上下页翻页链接的文档布局."
 ---
 
 {{< version 1.0.0 >}}

@@ -1,6 +1,7 @@
 ---
-weight: 12
+weight: 412
 title: "code"
+description: "Display a site file or selected line range as a highlighted code block."
 ---
 
 {{< version 1.0.0 >}}

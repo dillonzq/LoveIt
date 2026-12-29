@@ -1,6 +1,7 @@
 ---
-weight: 1
+weight: 401
 title: "Usage and Built-in Shortcodes"
+description: "Use Hugo built-in shortcodes (figure, gist, highlight, media embeds, ref) and write shortcodes in headings."
 lightbox: true
 ---
 

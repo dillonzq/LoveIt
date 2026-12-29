@@ -1,6 +1,7 @@
 ---
-weight: 2
+weight: 502
 title: "Templates"
+description: "Inject custom HTML into head, content, and footer slots using partials in layouts/_partials/custom/."
 ---
 
 {{< version 1.0.0 >}}

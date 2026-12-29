@@ -1,6 +1,7 @@
 ---
-weight: 14
+weight: 414
 title: "icon"
+description: "在文字中插入与周围字号和颜色一致的 Font Awesome 图标."
 ---
 
 {{< version 1.0.0 >}}

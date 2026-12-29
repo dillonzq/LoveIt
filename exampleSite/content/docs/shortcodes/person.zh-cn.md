@@ -1,6 +1,7 @@
 ---
-weight: 15
+weight: 415
 title: "person"
+description: "以 h-card 微格式插入指向个人主页的链接."
 ---
 
 `person` shortcode 用来在你的页面中以 [h-card](https://microformats.org/wiki/h-card) 的格式插入个人网站链接.

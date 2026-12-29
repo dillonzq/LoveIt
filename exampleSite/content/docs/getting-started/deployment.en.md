@@ -1,7 +1,10 @@
 ---
-weight: 3
+weight: 103
 title: "Deployment"
+description: "Build the site for hosting and control which features run in each Hugo environment."
 ---
+
+Build static files for deployment and check how Hugo environments enable production features such as comments, CDN, and analytics.
 
 ## Build the Website {#build}
 

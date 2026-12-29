@@ -1,6 +1,7 @@
 ---
-weight: 10
+weight: 410
 title: "bilibili"
+description: "通过 BV 号和可选分 P 参数嵌入响应式的哔哩哔哩视频播放器."
 ---
 
 {{< version 0.2.0 changed >}}

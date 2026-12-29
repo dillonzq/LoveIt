@@ -1,15 +1,16 @@
 ---
-weight: 1
+weight: 601
 title: "Upgrade the Theme"
+description: "Update or roll back LoveIt with Hugo Modules, Git submodule, Git clone, or release archives."
 ---
 
-This section explains how to upgrade the theme and what to check when you upgrade to a new version.
+Follow these steps to upgrade the theme and check what changed in the new version.
 If you skip versions, follow the guide of every version between yours and the new one.
 
-Before you upgrade, read the guides below and the [changelog](https://github.com/dillonzq/LoveIt/blob/master/CHANGELOG.md).
+Before you upgrade, read the [upgrade guides](/docs/upgrade/) and the [changelog](https://github.com/dillonzq/LoveIt/blob/master/CHANGELOG.md).
 Record the current theme version and commit or back up your content, configuration and custom files.
 If you edited `themes/LoveIt` directly, save those changes first and move style and template overrides into your site's `assets/` and `layouts/`.
-The commands update the theme. Apply configuration changes from the [migration guide](/docs/upgrade/upgrade-the-theme/) by hand.
+The commands update the theme. Apply configuration changes from the [upgrade guides](/docs/upgrade/) by hand.
 
 Use the method you installed the theme with:
 

@@ -1,6 +1,7 @@
 ---
-weight: 13
+weight: 413
 title: "link"
+description: "插入支持附加属性和本地资源引用的链接, 也可在代码块内使用."
 ---
 
 {{< version 0.2.0 >}}

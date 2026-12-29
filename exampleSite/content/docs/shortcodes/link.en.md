@@ -1,6 +1,7 @@
 ---
-weight: 13
+weight: 413
 title: "link"
+description: "Insert links with extra attributes, local resource lookup, or inside code blocks."
 ---
 
 {{< version 0.2.0 >}}

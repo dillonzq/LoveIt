@@ -1,6 +1,7 @@
 ---
-weight: 3
+weight: 203
 title: "Search"
+description: "Enable site search with Fuse.js, Algolia, Pagefind, or Hugo built-in search."
 ---
 
 {{< version 0.2.0 >}}

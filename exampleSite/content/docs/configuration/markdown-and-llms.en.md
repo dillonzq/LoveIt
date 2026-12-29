@@ -1,6 +1,7 @@
 ---
-weight: 8
+weight: 208
 title: "Markdown Output and llms.txt"
+description: "Publish Markdown versions of pages alongside llms.txt and llms-full.txt indexes."
 ---
 
 {{< version 0.4.2 >}}

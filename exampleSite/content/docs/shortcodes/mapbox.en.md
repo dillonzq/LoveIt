@@ -1,6 +1,7 @@
 ---
-weight: 11
+weight: 411
 title: "mapbox"
+description: "Embed interactive maps rendered with Mapbox GL JS and light or dark map styles."
 ---
 
 {{< version 0.2.0 >}}

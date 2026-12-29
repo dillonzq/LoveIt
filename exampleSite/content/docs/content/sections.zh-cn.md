@@ -1,6 +1,7 @@
 ---
-weight: 4
+weight: 304
 title: "栏目页"
+description: "选择栏目页的列表样式, 排序方式以及首页展示的栏目."
 ---
 
 {{< version 1.0.0 >}}

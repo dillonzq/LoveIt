@@ -1,6 +1,7 @@
 ---
-weight: 9
+weight: 309
 title: "Diagrams"
+description: "Render GoAT ASCII diagrams, Mermaid diagrams, and ECharts charts directly from fenced code blocks."
 ---
 
 The `goat`, `mermaid` and {{< version 1.0.0 >}} `echarts` code blocks are rendered as diagrams by default.

@@ -1,7 +1,10 @@
 ---
-weight: 1
+weight: 201
 title: "Menus"
+description: "Configure top-level navigation items and dropdown submenus in hugo.toml."
 ---
+
+Define navigation items under `[menu]` (`[[menu.main]]`) in `hugo.toml`, or per language under `[languages.<code>.menu]` on a [multilingual site](/docs/configuration/multilingual/#language-configuration). See [Basic Configuration](/docs/getting-started/first-site/#basic-configuration) for a starter menu.
 
 ## Submenus {#submenus}
 

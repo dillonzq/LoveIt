@@ -1,9 +1,12 @@
 ---
-weight: 17
+weight: 417
 title: "style, script, raw"
+description: "在页面中插入局部 CSS 样式, 页面级 JavaScript 或不经转义的原始 HTML 与 Markdown."
 math:
   enable: true
 ---
+
+使用 `style`, `script` 和 `raw` 在内容文件中直接插入局部 CSS 样式, 页面级 JavaScript 或不经转义的原始 HTML 与 Markdown.
 
 ## style {#style}
 

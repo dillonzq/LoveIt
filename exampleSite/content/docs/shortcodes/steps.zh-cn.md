@@ -1,6 +1,7 @@
 ---
-weight: 6
+weight: 406
 title: "steps"
+description: "为块内的标题自动编号, 用来展示一组有序步骤."
 ---
 
 {{< version 1.0.0 >}}

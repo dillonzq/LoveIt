@@ -1,6 +1,7 @@
 ---
-weight: 1
+weight: 101
 title: "安装"
+description: "查看环境要求, 创建 Hugo 项目并安装 LoveIt 主题."
 ---
 
 以下步骤会创建一个使用本主题的新网站. 如果你刚接触 Hugo, 请先阅读它的 [快速入门文档](https://gohugo.io/getting-started/quick-start/).
@@ -72,7 +73,7 @@ hugo mod get github.com/dillonzq/LoveIt
 ```
 
 请把 `go.mod` 和 `go.sum` 随网站一起提交.
-下面的 [基础配置](/docs/getting-started/first-site/#basic-configuration) 通过 `theme = "github.com/dillonzq/LoveIt"` 使用主题.
+[基础配置](/docs/getting-started/first-site/#basic-configuration) 通过 `theme = "github.com/dillonzq/LoveIt"` 使用主题.
 
 下面几种方式则把主题放在 `themes/LoveIt` 目录中.
 使用它们时, 请在基础配置中设置 `theme = "LoveIt"`.

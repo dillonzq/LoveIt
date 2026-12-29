@@ -1,6 +1,7 @@
 ---
-weight: 2
+weight: 602
 title: "Upgrade from 0.3.X to 0.4.X"
+description: "Required steps, behavior changes, and new features when upgrading from LoveIt 0.3.X to 0.4.X."
 ---
 
 {{< version 0.4.0 >}}
@@ -30,6 +31,6 @@ Check the following when you upgrade from **LoveIt 0.3.X** to **0.4.X**.
 ## What Is New {#new}
 
 * [Fuse.js and Pagefind](/docs/configuration/search/) search engines
-* [Content-Security-Policy](/docs/configuration/reference/) meta tag (`[params.security]`)
+* [Content-Security-Policy](/docs/configuration/cdn-and-csp/#csp) meta tag (`[params.security]`)
 * Server-side rendering of mathematical formulas, Markdown table and blockquote alert render hooks
 * Extra text below the subtitle of the home page profile (`extra` in `[params.home.profile]`)

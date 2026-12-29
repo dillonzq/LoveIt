@@ -1,6 +1,7 @@
 ---
-weight: 6
+weight: 206
 title: "Multilingual and i18n"
+description: "Set up multiple languages, hreflang links, language-specific menus, and custom translation strings."
 lightbox: true
 ---
 

@@ -1,7 +1,10 @@
 ---
-weight: 9
-title: "CDN 与内容安全策略"
+weight: 209
+title: "CDN 与 CSP"
+description: "通过 CDN 加载主题内置的第三方库, 并配置 Content-Security-Policy meta 标签."
 ---
+
+在 `[params.cdn]` 中切换第三方库的 CDN 来源, 或在 `[params.security]` 中通过 `Content-Security-Policy` meta 标签限制页面允许加载的资源来源.
 
 ## CDN {#cdn}
 
@@ -21,7 +24,7 @@ title: "CDN 与内容安全策略"
 可以在你的项目下相同路径存放你自己的数据文件: `assets/data/cdn/`.
 如果 `data` 指定的文件不存在, 构建时会输出警告, 并使用主题自带的本地文件.
 
-## Content-Security-Policy {#csp}
+## Content-Security-Policy (CSP) {#csp}
 
 {{< version 0.4.4 >}}
 

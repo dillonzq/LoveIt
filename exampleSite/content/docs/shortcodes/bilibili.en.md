@@ -1,6 +1,7 @@
 ---
-weight: 10
+weight: 410
 title: "bilibili"
+description: "Embed a responsive Bilibili video player by BV ID and optional page number."
 ---
 
 {{< version 0.2.0 changed >}}

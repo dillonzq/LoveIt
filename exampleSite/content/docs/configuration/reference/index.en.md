@@ -1,6 +1,7 @@
 ---
-weight: 11
+weight: 211
 title: "Complete Configuration"
+description: "Reference hugo.toml showing every theme option alongside Hugo global settings."
 lightbox: true
 ---
 
@@ -759,7 +760,7 @@ enableEmoji = true
 ```
 
 {{< admonition >}}
-The following sections explain how to configure individual features.
+See the other pages under [Configuration](/docs/configuration/) for individual features.
 {{< /admonition >}}
 
 ![Complete configuration preview](complete-configuration-preview.png "Complete configuration preview")

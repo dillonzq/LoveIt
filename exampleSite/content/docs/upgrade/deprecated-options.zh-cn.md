@@ -1,6 +1,7 @@
 ---
-weight: 4
+weight: 604
 title: "弃用的配置"
+description: "查看已弃用和已移除的主题配置项及对应的替换方式."
 ---
 
 {{< version 0.4.2 >}}
@@ -26,7 +27,7 @@ ignoreLogs = ['loveit-deprecated-params-old-option']
 | `params.compatibility.polyfill` | 0.4.2 | 1.0.0 | 删除该配置. 它已不起作用: 主题不再加载 Polyfill 服务, 主题支持的浏览器也不需要它. |
 | `params.compatibility.objectFit` | 0.4.2 | 1.0.0 | 删除该配置. 它已不起作用: 主题不再加载 object-fit-images, 主题支持的浏览器原生支持 `object-fit`. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 1.0.0 | 删除该配置. 搜索不再使用 autocomplete.js. |
-| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 1.0.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统 (见 "每个页面一个评论系统"). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 "关于评论系统"). |
+| `params.page.comment.<name>.enable` (任一评论系统) | 0.4.3 | 1.0.0 | 改为设置 `params.page.comment.type = "<name>"` 并删除该配置; 前置参数中的 `comment.<name>.enable: true` 改为 `comment.type: <name>`, 删除 `comment.<name>.enable: false` (页面不需要评论时设置 `comment: false`, 要显示其他评论系统时设置 `comment.type`). 每个页面只显示一个评论系统 (见 [每个页面一个评论系统](/docs/configuration/comments/#one-system)). Valine, Facebook 评论和 Commento 已移除, 请将其 `enable` 改为用 `type` 设置其他评论系统 (见 [关于评论系统](/docs/configuration/comments/#choose)). |
 | `params.page.comment.waline.comment` | 0.4.4 | 1.0.0 | 删除该配置, 包括前置参数中的. 它已不起作用: 文章元信息不再显示 Waline 的评论数, 因为显示它需要在每次访问时加载 Waline. 评论区仍会显示评论数. |
 | `[params.page.share]` 表 (`enable` 和每个按钮的开关), 包括前置参数中的 `share` | 0.4.5 | 1.0.0 | 改为要按顺序显示的按钮列表: 在 `[params.page]` 中设置 `share = ["X", "Weibo"]`, 不显示按钮时设置 `share = []`. 在前置参数中使用 `share: [X, Weibo]` 这样的列表, 将 `share.enable: true` 改为 `share: true`, 将 `share.enable: false` 改为 `share: false`. |
 | `params.page.twemoji` | 0.4.5 | 1.0.0 | 删除该配置, 包括前置参数中的 (0.4.5 不会对前置参数中的发出警告). 主题不再包含 Twemoji, emoji 使用读者系统的字体显示. Windows 没有国旗 emoji, 大多数浏览器会显示国家代码的字母. |

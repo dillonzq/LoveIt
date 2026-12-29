@@ -1,6 +1,7 @@
 ---
-weight: 10
+weight: 310
 title: "Mermaid"
+description: "Draw flowcharts, sequence diagrams, and other Mermaid diagrams with code blocks or the mermaid shortcode."
 ---
 
 {{< version 0.4.2 changed >}}

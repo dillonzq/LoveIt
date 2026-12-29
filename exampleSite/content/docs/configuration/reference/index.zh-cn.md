@@ -1,6 +1,7 @@
 ---
-weight: 11
+weight: 211
 title: "完整配置清单"
+description: "包含全部主题参数和 Hugo 全局设置的完整 hugo.toml 参考示例。"
 lightbox: true
 ---
 
@@ -753,7 +754,7 @@ enableEmoji = true
 ```
 
 {{< admonition >}}
-请注意, 本文档其他部分将详细解释其中一些参数.
+各项功能的详细配置见[配置](/docs/configuration/)下的其他页面。
 {{< /admonition >}}
 
 ![完整配置下的预览](complete-configuration-preview.zh-cn.png "完整配置下的预览")

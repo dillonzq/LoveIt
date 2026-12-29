@@ -1,6 +1,7 @@
 ---
-weight: 7
+weight: 407
 title: "image"
+description: "嵌入经过处理且支持懒加载的图片, 可配置标题, 链接与灯箱预览."
 lightbox: true
 ---
 

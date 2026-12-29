@@ -1,6 +1,7 @@
 ---
-weight: 2
+weight: 602
 title: "从 0.3.X 升级到 0.4.X"
+description: "从 LoveIt 0.3.X 升级到 0.4.X 时的必做事项, 行为变化和新增功能."
 ---
 
 {{< version 0.4.0 >}}
@@ -30,6 +31,6 @@ title: "从 0.3.X 升级到 0.4.X"
 ## 新增功能 {#new}
 
 * [Fuse.js 和 Pagefind](/docs/configuration/search/) 搜索引擎
-* [Content-Security-Policy](/docs/configuration/reference/) meta 标签 (`[params.security]`)
+* [Content-Security-Policy](/docs/configuration/cdn-and-csp/#csp) meta 标签 (`[params.security]`)
 * 数学公式的服务端渲染, Markdown 表格和引用块提示 (alert) 的渲染钩子
 * 首页个人信息副标题下方的额外文本 (`[params.home.profile]` 中的 `extra`)

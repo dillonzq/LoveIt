@@ -1,6 +1,7 @@
 ---
-weight: 4
+weight: 404
 title: "cards"
+description: "Display links in a responsive grid of cards with icons, images, and descriptions."
 ---
 
 {{< version 1.0.0 >}}

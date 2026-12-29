@@ -1,6 +1,7 @@
 ---
-weight: 10
+weight: 210
 title: "编辑链接"
+description: "使用 params.page.editURL 在文章和文档页脚显示编辑此页链接."
 ---
 
 {{< version 1.0.0 >}}

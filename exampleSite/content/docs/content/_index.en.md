@@ -1,6 +1,7 @@
 ---
 weight: 3
 title: "Content"
+description: "Organize files and resources, configure page layouts, and write Markdown, code, diagrams, and math."
 ---
 
-Find out how to create and organize your content quickly and intuitively in **LoveIt** theme.
+Organize posts and assets, set page front matter and layouts, and write Markdown, code blocks, diagrams, and formulas.

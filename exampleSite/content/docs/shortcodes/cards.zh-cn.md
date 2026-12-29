@@ -1,6 +1,7 @@
 ---
-weight: 4
+weight: 404
 title: "cards"
+description: "以响应式卡片网格展示链接, 支持图标, 图片和说明文字."
 ---
 
 {{< version 1.0.0 >}}

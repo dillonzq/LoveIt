@@ -1,7 +1,10 @@
 ---
-weight: 7
+weight: 207
 title: "SEO 与分享"
+description: "控制搜索引擎抓取, robots.txt, JSON-LD 结构化数据和社交分享图片."
 ---
+
+控制搜索引擎对网站的抓取与收录, 自定义 JSON-LD 结构化数据, 并设置社交分享卡片使用的图片.
 
 ## 搜索引擎和 robots.txt {#robots}
 

@@ -1,6 +1,7 @@
 ---
-weight: 4
+weight: 604
 title: "Deprecated Options"
+description: "Check deprecated and removed theme options and how to replace them."
 ---
 
 {{< version 0.4.2 >}}
@@ -27,7 +28,7 @@ Before you upgrade from 0.4.X, build your site with 0.4.5, which still warns abo
 | `params.compatibility.polyfill` | 0.4.2 | 1.0.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
 | `params.compatibility.objectFit` | 0.4.2 | 1.0.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
 | `params.cdn.autocompleteJS` | 0.4.2 | 1.0.0 | Remove it. Search no longer uses autocomplete.js. |
-| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 1.0.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system (see "One comment system per page"). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see "Notes about comment systems"). |
+| `params.page.comment.<name>.enable` (any comment system) | 0.4.3 | 1.0.0 | Set `params.page.comment.type = "<name>"` and remove it; in front matter, `comment.<name>.enable: true` becomes `comment.type: <name>`, and `comment.<name>.enable: false` is removed (with `comment: false` if the page should have no comments, or `comment.type` set to another comment system). A page shows one comment system (see [One comment system per page](/docs/configuration/comments/#one-system)). Valine, Facebook comments and Commento were removed, so instead of their `enable`, set `type` to another comment system (see [Notes about comment systems](/docs/configuration/comments/#choose)). |
 | `params.page.comment.waline.comment` | 0.4.4 | 1.0.0 | Remove it, also from front matter. It has no effect: the post meta no longer shows the comment count of Waline, which would load Waline on every visit. The comments still show it. |
 | `[params.page.share]` table (`enable` and a switch per button), also as `share` in front matter | 0.4.5 | 1.0.0 | Replace it with a list of the buttons to show, in order: `share = ["X", "Weibo"]` in `[params.page]`, or `share = []` for none. In front matter, use a list such as `share: [X, Weibo]`, `share: true` instead of `share.enable: true`, or `share: false` instead of `share.enable: false`. |
 | `params.page.twemoji` | 0.4.5 | 1.0.0 | Remove it, also from front matter, where 0.4.5 does not warn about it. The theme no longer includes Twemoji, and emoji show in the font of the reader's system. Windows has no flag emoji: most browsers there show the letters of the country code instead. |

@@ -1,6 +1,7 @@
 ---
-weight: 2
+weight: 302
 title: "前置参数"
+description: "在前置参数中设置页面元信息, 作者, 特色图片与单页选项."
 ---
 
 **Hugo** 允许你在内容文件开头添加 `yaml`, `toml` 或者 `json` 格式的前置参数.

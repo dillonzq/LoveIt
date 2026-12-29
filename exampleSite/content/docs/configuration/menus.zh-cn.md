@@ -1,7 +1,10 @@
 ---
-weight: 1
+weight: 201
 title: "菜单"
+description: "在 hugo.toml 中配置顶层导航项与多级下拉子菜单."
 ---
+
+导航菜单在 `hugo.toml` 的 `[menu]` (`[[menu.main]]`) 下定义, [多语言网站](/docs/configuration/multilingual/#language-configuration)则在 `[languages.<语言代码>.menu]` 中分别配置. 基础菜单示例见 [基础配置](/docs/getting-started/first-site/#basic-configuration).
 
 ## 二级菜单 {#submenus}
 

@@ -1,6 +1,7 @@
 ---
-weight: 1
+weight: 401
 title: "用法与内置 Shortcode"
+description: "使用 Hugo 内置 shortcode (figure, gist, highlight, 媒体嵌入, ref) 以及在标题中使用 shortcode."
 lightbox: true
 ---
 

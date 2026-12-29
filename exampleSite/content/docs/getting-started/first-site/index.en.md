@@ -1,8 +1,11 @@
 ---
-weight: 2
+weight: 102
 title: "Your First Site"
+description: "Add basic configuration in hugo.toml, create your first post, and preview the site locally."
 lightbox: true
 ---
+
+Configure the theme in `hugo.toml`, create your first post, and start the local preview server.
 
 ## Basic Configuration {#basic-configuration}
 

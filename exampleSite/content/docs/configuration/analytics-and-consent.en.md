@@ -1,7 +1,10 @@
 ---
-weight: 5
+weight: 205
 title: "Analytics and Cookie Consent"
+description: "Configure web analytics services and the cookie consent dialog."
 ---
+
+Configure analytics services (Google Analytics, Fathom, Plausible, Yandex Metrica, or GoatCounter) under `[params.analytics]` in `hugo.toml`. Analytics scripts load only in the `production` [environment](/docs/getting-started/deployment/#environments); see [Complete Configuration](/docs/configuration/reference/) for all available fields.
 
 ## Cookie consent {#cookie-consent}
 

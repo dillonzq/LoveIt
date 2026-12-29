@@ -1,6 +1,7 @@
 ---
-weight: 3
-title: "把样式从 Sass 迁移到 CSS"
+weight: 603
+title: "从 Sass 迁移到 CSS"
+description: "将已弃用的 Sass 自定义样式 (_override.scss 和 _custom.scss) 迁移到 assets/css/custom.css."
 ---
 
 {{< version 1.0.0 >}}

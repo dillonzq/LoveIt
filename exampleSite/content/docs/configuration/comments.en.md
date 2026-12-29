@@ -1,7 +1,10 @@
 ---
-weight: 4
+weight: 204
 title: "Comments"
+description: "Enable and choose a comment system under params.page.comment."
 ---
+
+Configure comments under `[params.page.comment]` in `hugo.toml`; comments load only in the `production` [environment](/docs/getting-started/deployment/#environments). See [Complete Configuration](/docs/configuration/reference/) for the full options of each comment system.
 
 ## One comment system per page {#one-system}
 

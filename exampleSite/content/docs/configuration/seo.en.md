@@ -1,7 +1,10 @@
 ---
-weight: 7
+weight: 207
 title: "SEO and Sharing"
+description: "Control crawler indexing, robots.txt, JSON-LD structured data, and social sharing images."
 ---
+
+Control how search engines index your site, customize JSON-LD structured data, and choose images for social sharing cards.
 
 ## Search Engines and robots.txt {#robots}
 

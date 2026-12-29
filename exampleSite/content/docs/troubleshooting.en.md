@@ -1,7 +1,10 @@
 ---
-weight: 7
+weight: 701
 title: "Troubleshooting"
+description: "Diagnose common issues with languages, menus, Git info, comments, analytics, share images, and links."
 ---
+
+Use these minimal examples and checklists to diagnose common configuration, display, and deployment issues:
 
 * [Wrong language, missing menu or missing commit link](#language-menu-git)
 * [Change the home page avatar or post width](/docs/customization/styles/#avatar-and-width)

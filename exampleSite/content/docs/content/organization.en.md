@@ -1,6 +1,7 @@
 ---
-weight: 1
+weight: 301
 title: "Contents Organization"
+description: "Structure content directories, link between pages, and reference local resources and responsive images."
 ---
 
 A few suggestions to help you get a good looking site quickly:

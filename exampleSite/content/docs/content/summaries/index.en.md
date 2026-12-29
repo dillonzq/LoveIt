@@ -1,6 +1,7 @@
 ---
-weight: 3
+weight: 303
 title: "Content Summaries"
+description: "Control post summaries with automatic splitting, manual dividers, front matter, or descriptions."
 lightbox: true
 ---
 

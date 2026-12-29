@@ -1,6 +1,7 @@
 ---
-weight: 3
+weight: 403
 title: "button"
+description: "Insert a link styled as a primary or secondary button with an optional icon."
 ---
 
 {{< version 1.0.0 >}}

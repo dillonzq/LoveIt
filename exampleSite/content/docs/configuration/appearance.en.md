@@ -1,7 +1,10 @@
 ---
-weight: 2
+weight: 202
 title: "Appearance"
+description: "Set up favicons, web app manifest colors, and home page social links."
 ---
+
+Add your own site icons, and list your profiles on the home page. To customize colors, fonts, avatar size, or page width, see [Styles](/docs/customization/styles/).
 
 ## Favicons, Manifest {#favicons}
 

@@ -1,6 +1,7 @@
 ---
-weight: 2
+weight: 302
 title: "Front Matter"
+description: "Set per-page metadata, authors, featured images, and page options in front matter."
 ---
 
 **Hugo** allows you to add front matter in `yaml`, `toml` or `json` to your content files.

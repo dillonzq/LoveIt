@@ -1,6 +1,7 @@
 ---
-weight: 10
+weight: 310
 title: "Mermaid"
+description: "使用代码块或 mermaid shortcode 绘制流程图, 时序图等 Mermaid 图表."
 ---
 
 {{< version 0.4.2 changed >}}

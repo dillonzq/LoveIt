@@ -1,6 +1,7 @@
 ---
-weight: 9
+weight: 409
 title: "music"
+description: "嵌入响应式音乐播放器, 播放本地音频或通过 Meting API 播放音乐平台歌曲."
 ---
 
 `music` shortcode 提供了一个响应式音乐播放器, 可以播放本地音乐, 也可以播放网易云音乐, QQ 音乐等平台的歌曲.

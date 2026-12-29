@@ -1,7 +1,10 @@
 ---
-weight: 7
+weight: 307
 title: "Markdown"
+description: "Write standard Markdown along with LoveIt's extended syntax for alerts, emoji, ruby, fractions, icons, and escapes."
 ---
+
+Use standard Markdown plus LoveIt's extended syntax for blockquote alerts, emoji, ruby annotations, fractions, Font Awesome icons, and escape characters.
 
 ## Basic Markdown Syntax {#basic-markdown-syntax}
 

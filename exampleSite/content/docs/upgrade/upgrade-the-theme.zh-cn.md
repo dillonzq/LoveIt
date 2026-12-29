@@ -1,15 +1,16 @@
 ---
-weight: 1
+weight: 601
 title: "升级主题"
+description: "通过 Hugo 模块, Git 子模块, Git 克隆或发布压缩包升级或回退 LoveIt 主题."
 ---
 
-本节介绍如何升级主题, 以及升级到新版本时需要检查的内容.
+按以下步骤升级主题, 并检查新版本的变更.
 如果跳过了若干版本, 请依次按照从你的版本到新版本之间每个版本的指南处理.
 
-升级之前, 请阅读下面的指南和 [更新日志](https://github.com/dillonzq/LoveIt/blob/master/CHANGELOG.md).
+升级之前, 请阅读[升级栏目](/docs/upgrade/)中的迁移指南和[更新日志](https://github.com/dillonzq/LoveIt/blob/master/CHANGELOG.md).
 记录当前主题版本，提交或备份网站的内容、配置和自定义文件。
 如果直接修改过 `themes/LoveIt`，请先保存这些改动，把样式和模板覆盖文件移到网站自己的 `assets/` 和 `layouts/` 中。
-升级命令只更新主题，配置变更需要按[迁移指南](/docs/upgrade/upgrade-the-theme/)手动处理。
+升级命令只更新主题，配置变更需要按[迁移指南](/docs/upgrade/)手动处理。
 
 然后按照安装方式切换到最新发布版本：
 

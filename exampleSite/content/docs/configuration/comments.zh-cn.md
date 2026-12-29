@@ -1,7 +1,10 @@
 ---
-weight: 4
+weight: 204
 title: "评论"
+description: "在 params.page.comment 中启用并选择页面的评论系统."
 ---
+
+评论系统在 `hugo.toml` 的 `[params.page.comment]` 下配置, 仅在 `production` [运行环境](/docs/getting-started/deployment/#environments)中加载. 各评论系统的完整选项见 [完整配置清单](/docs/configuration/reference/).
 
 ## 每个页面一个评论系统 {#one-system}
 

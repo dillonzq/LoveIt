@@ -1,6 +1,7 @@
 ---
-weight: 5
+weight: 405
 title: "tabs"
+description: "Organize alternative content variants into synchronized, switchable tabs."
 ---
 
 {{< version 1.0.0 >}}

@@ -1,6 +1,7 @@
 ---
-weight: 12
+weight: 312
 title: "Mathematical Formulas"
+description: "Render inline and block math formulas with KaTeX, mhchem chemistry notation, Copy-tex, or server-side rendering."
 math:
   enable: true
 ---

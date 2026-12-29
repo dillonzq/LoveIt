@@ -1,7 +1,10 @@
 ---
-weight: 7
+weight: 701
 title: "常见问题排查"
+description: "排查语言、菜单、Git 提交链接、评论、统计、分享图片和文件链接等常见问题。"
 ---
+
+使用以下最小示例和排查步骤定位常见的配置、显示与部署问题：
 
 * [语言不对、菜单缺失或看不到提交链接](#language-menu-git)
 * [调整首页头像和文章宽度](/docs/customization/styles/#avatar-and-width)

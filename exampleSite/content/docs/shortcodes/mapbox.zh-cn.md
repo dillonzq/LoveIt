@@ -1,6 +1,7 @@
 ---
-weight: 11
+weight: 411
 title: "mapbox"
+description: "使用 Mapbox GL JS 嵌入支持浅色与深色样式的交互式地图."
 ---
 
 {{< version 0.2.0 >}}

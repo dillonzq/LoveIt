@@ -1,7 +1,10 @@
 ---
-weight: 9
-title: "CDN and Content Security Policy"
+weight: 209
+title: "CDN and CSP"
+description: "Load bundled libraries from a CDN and configure a Content-Security-Policy meta tag."
 ---
+
+Switch bundled third-party libraries to a CDN under `[params.cdn]`, or restrict allowed resource origins with a `Content-Security-Policy` meta tag under `[params.security]`.
 
 ## CDN {#cdn}
 
@@ -21,7 +24,7 @@ The default CDN data files are located in the `assets/data/cdn/` directory of th
 You can store your own data file in the same path under your project: `assets/data/cdn/`.
 If `data` names a file that does not exist, the build prints a warning and the bundled local files are used.
 
-## Content-Security-Policy {#csp}
+## Content-Security-Policy (CSP) {#csp}
 
 {{< version 0.4.4 >}}
 

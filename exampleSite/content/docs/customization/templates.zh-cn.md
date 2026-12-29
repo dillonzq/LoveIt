@@ -1,6 +1,7 @@
 ---
-weight: 2
+weight: 502
 title: "模板"
+description: "在 layouts/_partials/custom/ 中添加自定义模板片段, 向页头, 正文和页脚插入 HTML."
 ---
 
 {{< version 1.0.0 >}}

@@ -1,6 +1,7 @@
 ---
-weight: 12
+weight: 312
 title: "数学公式"
+description: "使用 KaTeX, mhchem 化学公式, Copy-tex 或服务端渲染编写行内与块级数学公式."
 math:
   enable: true
 ---

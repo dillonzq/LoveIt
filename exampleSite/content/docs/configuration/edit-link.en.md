@@ -1,6 +1,7 @@
 ---
-weight: 10
+weight: 210
 title: "Edit Link"
+description: "Add an \"Edit this page\" link to post and documentation footers with params.page.editURL."
 ---
 
 {{< version 1.0.0 >}}

@@ -1,6 +1,7 @@
 ---
-weight: 4
+weight: 304
 title: "Section Pages"
+description: "Choose section list styles, page ordering, and which sections appear on the home page."
 ---
 
 {{< version 1.0.0 >}}

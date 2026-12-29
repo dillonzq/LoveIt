@@ -1,6 +1,7 @@
 ---
-weight: 2
+weight: 402
 title: "admonition"
+description: "Insert callout banners in 13 types with optional titles and collapsible state."
 ---
 
 {{< version 0.4.0 changed >}}

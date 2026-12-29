@@ -1,6 +1,7 @@
 ---
-weight: 3
+weight: 203
 title: "搜索"
+description: "使用 Fuse.js, Algolia, Pagefind 或 Hugo 内置搜索为网站启用站内搜索."
 ---
 
 {{< version 0.2.0 >}}

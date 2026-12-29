@@ -1,6 +1,7 @@
 ---
-weight: 9
+weight: 409
 title: "music"
+description: "Embed a responsive music player for local audio files or music platform tracks via Meting API."
 ---
 
 The `music` shortcode embeds a responsive music player for local music and songs from platforms such as NetEase Cloud Music and QQ Music.

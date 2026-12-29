@@ -1,6 +1,7 @@
 ---
-weight: 11
+weight: 311
 title: "ECharts"
+description: "Embed interactive ECharts visualizations with JSON, YAML, or TOML options via code blocks or the echarts shortcode."
 code:
   maxShownLines: 70
 ---

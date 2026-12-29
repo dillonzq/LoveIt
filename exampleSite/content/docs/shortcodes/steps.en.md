@@ -1,6 +1,7 @@
 ---
-weight: 6
+weight: 406
 title: "steps"
+description: "Number headings inside a block to display a sequence of steps."
 ---
 
 {{< version 1.0.0 >}}

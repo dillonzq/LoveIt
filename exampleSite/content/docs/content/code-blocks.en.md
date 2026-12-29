@@ -1,6 +1,7 @@
 ---
-weight: 8
+weight: 308
 title: "Code Blocks"
+description: "Configure code block line numbers, word wrapping, titles, icons, and the copy button."
 ---
 
 {{< version 0.4.2 >}} The header of a code block has two buttons that let readers show or hide the line numbers and wrap or unwrap long lines.

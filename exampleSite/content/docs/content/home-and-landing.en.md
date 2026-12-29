@@ -1,7 +1,10 @@
 ---
-weight: 6
+weight: 306
 title: "Home Page and Landing Pages"
+description: "Switch between the profile and landing home page templates, compose custom home templates, and build landing pages."
 ---
+
+Choose a template for the home page, or put one together from the parts of the theme. Any page can be a landing page, with a large title, a description and buttons at the top.
 
 ## Home Page Template {#home-template}
 

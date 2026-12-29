@@ -1,6 +1,7 @@
 ---
-weight: 3
-title: "Migrate Styles from Sass to CSS"
+weight: 603
+title: "Migrate from Sass to CSS"
+description: "Convert deprecated Sass style overrides (_override.scss and _custom.scss) to assets/css/custom.css."
 ---
 
 {{< version 1.0.0 >}}

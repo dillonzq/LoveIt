@@ -1,6 +1,7 @@
 ---
-weight: 9
+weight: 309
 title: "图表"
+description: "使用围栏代码块直接渲染 GoAT ASCII 图表, Mermaid 图表和 ECharts 图表."
 ---
 
 默认情况下, `goat`, `mermaid` 和 {{< version 1.0.0 >}} `echarts` 代码块会被渲染为图表.

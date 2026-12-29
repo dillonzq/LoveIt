@@ -1,6 +1,7 @@
 ---
-weight: 6
+weight: 206
 title: "多语言和 i18n"
+description: "配置多语言网站, hreflang 链接, 分语言菜单和自定义翻译字符串."
 lightbox: true
 ---
 

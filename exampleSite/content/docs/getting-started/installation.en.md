@@ -1,6 +1,7 @@
 ---
-weight: 1
+weight: 101
 title: "Installation"
+description: "Check version requirements, create a Hugo project, and install the LoveIt theme."
 ---
 
 These steps create a new site with the theme. If you are new to Hugo, read its [quick start](https://gohugo.io/getting-started/quick-start/) first.
@@ -71,7 +72,7 @@ hugo mod get github.com/dillonzq/LoveIt
 ```
 
 Commit `go.mod` and `go.sum` with your site.
-The [basic configuration](/docs/getting-started/first-site/#basic-configuration) below uses the theme with `theme = "github.com/dillonzq/LoveIt"`.
+The [basic configuration](/docs/getting-started/first-site/#basic-configuration) uses the theme with `theme = "github.com/dillonzq/LoveIt"`.
 
 The following methods put the theme in the `themes/LoveIt` directory instead.
 With them, set `theme = "LoveIt"` in the basic configuration.

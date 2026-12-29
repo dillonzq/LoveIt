@@ -1,6 +1,7 @@
 ---
-weight: 8
+weight: 208
 title: "Markdown 输出和 llms.txt"
+description: "为每个页面发布 Markdown 版本, 并生成 llms.txt 与 llms-full.txt 索引."
 ---
 
 {{< version 0.4.2 >}}

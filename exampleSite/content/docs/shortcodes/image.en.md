@@ -1,6 +1,7 @@
 ---
-weight: 7
+weight: 407
 title: "image"
+description: "Embed processed, lazy-loaded images with optional captions, links, and lightbox support."
 lightbox: true
 ---
 
