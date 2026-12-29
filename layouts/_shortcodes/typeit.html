@@ -35,4 +35,5 @@
 <div class="typeit">
     {{- printf `<%v %v></%v>` $tag $attrs $tag | safeHTML -}}
 </div>
-{{- /* No line break in the output, which would end a heading with {{% typeit %}} */ -}}
+{{- /* A line break ends the HTML block for Markdown on the next line, but would also end a heading with {{% typeit %}}. */ -}}
+{{- if eq .Position.ColumnNumber 1 }}{{ "\n" }}{{ end -}}
