@@ -66,10 +66,21 @@
 }
 
 /* A mark at the start of the TOC, as tall as the text of the entry, shows the section being read at any
-   level: all entries end where the container does. */
+   level: --toc-start is how far the entries of a list are indented. */
 div#toc-auto .toc-content {
   --toc-mark-inset: .5rem;
-  container-type: inline-size;
+
+  li {
+    --toc-start: var(--toc-end, 0rem);
+  }
+
+  ul ul {
+    --toc-end: calc(var(--toc-start) + .875rem);
+  }
+
+  ol ol {
+    --toc-end: calc(var(--toc-start) + 1.5rem);
+  }
 
   a {
     position: relative;
@@ -77,18 +88,16 @@ div#toc-auto .toc-content {
 
   /* The mark is beside the numbers of an ordered TOC. */
   #TableOfContents > ol {
-    padding-inline-start: calc(2rem - var(--toc-mark-inset));
+    --toc-end: calc(2rem - var(--toc-mark-inset));
+    padding-inline-start: var(--toc-end);
   }
 
   a.active::before {
     content: "";
     position: absolute;
     inset-block: var(--toc-mark-block, .125rem);
-    inset-inline-end: 0;
-    box-sizing: border-box;
-    width: calc(100cqw + var(--toc-mark-inset));
+    inset-inline-start: calc(0rem - var(--toc-start) - var(--toc-mark-inset));
     border-inline-start: .25rem solid var(--content-mark-color);
-    pointer-events: none;
   }
 }
 
@@ -180,14 +189,14 @@ div#toc-auto .toc-content {
     .toc-content {
       padding-inline-start: .5rem;
 
-      /* A line along the entries carries the mark. */
+      /* A line along the entries carries the mark, and ends where the first and the last mark do. */
       #TableOfContents {
         position: relative;
 
         &::before {
           content: "";
           position: absolute;
-          inset-block: 0;
+          inset-block: .125rem;
           inset-inline-start: -.5rem;
           border-inline-start: .25rem solid var(--global-border-color);
         }
