@@ -232,14 +232,6 @@
       list-style-type: disc;
     }
 
-    ruby {
-      background: var(--code-background-color);
-
-      rt {
-        color: var(--global-font-secondary-color);
-      }
-    }
-
     .table-wrapper {
       overflow-x: auto;
       margin: 1rem 0;

@@ -1,5 +1,5 @@
 ---
-weight: 416
+weight: 417
 title: "typeit"
 description: "Animate text, headings, or code blocks with a typing effect."
 ---

@@ -145,6 +145,7 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 * 支持**卡片** shortcode
 * 支持**步骤** shortcode
 * 支持**图标** shortcode
+* 支持**注音** shortcode
 * 支持**引用代码文件** shortcode
 * 支持**自定义样式**的 shortcode
 * 支持**自定义脚本**的 shortcode

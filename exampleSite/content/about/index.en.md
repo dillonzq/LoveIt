@@ -132,6 +132,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 * :(fas fa-table-cells-large): **Cards** shortcode
 * :(fas fa-list-ol): **Steps** shortcode
 * :(fas fa-icons): **Icon** shortcode
+* :(fas fa-language): **Ruby annotation** shortcode
 * :(far fa-file-code): **Code file** shortcode
 * :(fab fa-css3): **Custom style** shortcode
 * :(fab fa-js-square): **Custom script** shortcode

@@ -48,15 +48,15 @@ description: "使用标准 Markdown 以及 LoveIt 提供的提示块、emoji、�
 
 ### 字符注音或者注释 {#ruby}
 
-按以下格式编写**字符注音**：
+可用下方语法或 [`ruby` shortcode](/docs/shortcodes/ruby/) 编写**字符注音**：
 
 ```markdown
-[Hugo]^(一个开源的静态网站生成工具)
+[漢字]^(かんじ)
 ```
 
 效果：
 
-[Hugo]^(一个开源的静态网站生成工具)
+[漢字]^(かんじ)
 
 ### 分数 {#fraction}
 
