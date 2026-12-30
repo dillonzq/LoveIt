@@ -197,7 +197,7 @@ the lightbox:
 ```
 
 `layouts/_partials/assets.html` reads these flags (`lightbox`, `mermaid`,
-`echarts`, `mapbox`, `music`). A site's own render hook or template that writes
+`echarts`, `map`, `music`). A site's own render hook or template that writes
 `<a class="lightbox-link" href="...">` must set the flag too, else the page does
 not load the lightbox and the links stay plain image links. The lightbox shows
 the `<figcaption>` of the figure around the link and, below it, the link's

@@ -21,4 +21,10 @@
 # it equals that value. Each used key is warned about once per build.
 # The upgrade notes for every key are in the "Deprecated Options" section of the documentation.
 
-[]
+- key: params.page.mapbox
+  type: map
+  since: 1.0.0
+  removal: 1.1.0
+  hint:
+    en: Remove it if your site has no maps. Otherwise move your own settings to params.page.map, without accessToken.
+    zh: 网站没有地图时直接删除. 否则请将自己的设置移到 params.page.map, 不需要 accessToken.

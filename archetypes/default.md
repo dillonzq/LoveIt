@@ -32,7 +32,7 @@ code:
 math:
   enable: false
   # ...
-mapbox:
+map:
   # ...
 share: true
 comment:

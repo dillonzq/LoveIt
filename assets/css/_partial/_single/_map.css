@@ -1,0 +1,83 @@
+/* A map (plugin/map.html): a link to its place, and the map over it once it has loaded. assets/js/features/map.js
+   adds .loveit-map-view and the classes .is-loaded, .is-failed, .is-dark (a dark style) and .is-printed. */
+.loveit-map {
+  position: relative;
+  width: var(--map-width, 100%);
+  max-width: 100%;
+  margin: 1rem 0;
+
+  /* Room for the map, so that the page does not move when it loads. Without it, only the link remains. */
+  @media screen and (scripting: enabled) {
+    &:not(.is-failed) {
+      height: var(--map-height, 20rem);
+    }
+
+    /* Hidden with the focus on it, the link would lose the place of the keyboard. */
+    &.is-loaded > a:not(:focus) {
+      visibility: hidden;
+    }
+
+    > a:focus {
+      position: relative;
+      z-index: 1;
+      background: var(--global-background-color);
+    }
+  }
+
+  > .loveit-map-view {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    border-radius: var(--radius-medium);
+
+    &:fullscreen {
+      border-radius: 0;
+    }
+  }
+
+  &:not(.is-loaded) > .loveit-map-view {
+    visibility: hidden;
+  }
+
+  .maplibregl-canvas:focus-visible {
+    outline: 2px solid var(--single-link-color);
+    outline-offset: -2px;
+  }
+
+  /* The background is light in both themes. */
+  .maplibregl-ctrl-attrib,
+  .maplibregl-ctrl-attrib a,
+  .maplibregl-ctrl-attrib a:hover {
+    color: rgba(0, 0, 0, .75);
+  }
+
+  /* _reduced-motion.css removes the delay that keeps the hints to zoom and move the map readable. */
+  .maplibregl-cooperative-gesture-screen:not(.maplibregl-show) {
+    transition-delay: 1s !important;
+  }
+
+  @media print {
+    &.is-printed {
+      height: var(--map-height, 20rem);
+
+      > a {
+        display: none;
+      }
+    }
+
+    &:not(.is-printed) > .loveit-map-view,
+    .maplibregl-ctrl-group,
+    .maplibregl-ctrl-attrib-button {
+      display: none;
+    }
+
+    .maplibregl-ctrl-attrib::details-content {
+      content-visibility: visible;
+    }
+
+    /* A light style cannot load in time for printing. */
+    &.is-dark .maplibregl-canvas {
+      filter: invert(1) hue-rotate(180deg);
+    }
+  }
+}

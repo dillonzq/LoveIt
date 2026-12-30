@@ -436,21 +436,19 @@ enableEmoji = true
       # but layout differs from Mermaid and HTML labels/click callbacks are unsupported
       # "mermaid": the {{< link "https://mermaid.js.org" Mermaid >}} library
       renderer = "pele"
-    # {{< version 0.2.0 >}} {{< link "https://docs.mapbox.com/mapbox-gl-js" "Mapbox GL JS" >}}
-    [params.page.mapbox]
-      # Mapbox GL JS access token
-      accessToken = ""
-      # Light theme map style
-      lightStyle = "mapbox://styles/mapbox/light-v11?optimize=true"
+    # {{< version 1.0.0 >}} Map shortcode ({{< link "https://maplibre.org/maplibre-gl-js/docs/" "MapLibre GL JS" >}})
+    [params.page.map]
+      # Light theme map style: a URL, or a file in assets/ or static/
+      lightStyle = "https://tiles.openfreemap.org/styles/positron"
       # Dark theme map style
-      darkStyle = "mapbox://styles/mapbox/dark-v11?optimize=true"
-      # Add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#navigationcontrol" NavigationControl >}}
+      darkStyle = "https://tiles.openfreemap.org/styles/dark"
+      # Add {{< link "https://maplibre.org/maplibre-gl-js/docs/API/classes/NavigationControl/" NavigationControl >}}
       navigation = true
-      # Add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#geolocatecontrol" GeolocateControl >}}
+      # Add {{< link "https://maplibre.org/maplibre-gl-js/docs/API/classes/GeolocateControl/" GeolocateControl >}}
       geolocate = true
-      # Add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#scalecontrol" ScaleControl >}}
+      # Add {{< link "https://maplibre.org/maplibre-gl-js/docs/API/classes/ScaleControl/" ScaleControl >}}
       scale = true
-      # Add {{< link "https://docs.mapbox.com/mapbox-gl-js/api#fullscreencontrol" FullscreenControl >}}
+      # Add {{< link "https://maplibre.org/maplibre-gl-js/docs/API/classes/FullscreenControl/" FullscreenControl >}}
       fullscreen = true
     # {{< version 0.4.0 >}} Music shortcode (platform tracks via {{< link "https://github.com/metowolf/Meting" "Meting" >}} API)
     [params.page.music]

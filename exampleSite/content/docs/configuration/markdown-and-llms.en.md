@@ -52,7 +52,7 @@ Theme shortcodes convert to Markdown as follows:
 * `image`: Markdown image followed by its caption
 * `link` and `person`: Markdown link
 * `highlight`, `mermaid`, {{< version 1.0.0 changed >}} `echarts`, and `typeit` with `code`: fenced code block
-* `bilibili`, `gist`, `mapbox`, `music`, and `version`: link
+* `bilibili`, `gist`, `map`, `music`, and `version`: link
 * `raw`, `style`, and `typeit`: inner content
 * `script`: empty output
 

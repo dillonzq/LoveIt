@@ -1,0 +1,87 @@
+{{- /*
+    A map, drawn by assets/js/features/map.js when the reader gets near it. Until then, and without
+    it (no scripts, RSS feeds, no WebGL 2 or a style that fails), a link to OpenStreetMap.
+
+    Options:
+    - Shortcode: the map or mapbox shortcode.
+    - Mapbox: whether it is the deprecated mapbox shortcode, which also reads params.page.mapbox.
+*/ -}}
+{{- $shortcode := .Shortcode -}}
+{{- $named := $shortcode.IsNamedParams -}}
+{{- $page := $shortcode.Page -}}
+
+{{- /* "map:" without keys, as archetypes/default.md writes it, keeps the site configuration. */ -}}
+{{- $params := partial "function/params.html" $page -}}
+{{- $config := dict -}}
+{{- range cond .Mapbox (slice "map" "mapbox") (slice "map") -}}
+    {{- $value := index $params . -}}
+    {{- if not (reflect.IsMap $value) -}}
+        {{- $value = index site.Params.page . -}}
+    {{- end -}}
+    {{- if reflect.IsMap $value -}}
+        {{- $config = merge $config $value -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $lng := cond $named ($shortcode.Get "lng") ($shortcode.Get 0) -}}
+{{- $lat := cond $named ($shortcode.Get "lat") ($shortcode.Get 1) -}}
+{{- $zoom := cond $named ($shortcode.Get "zoom") ($shortcode.Get 2) -}}
+{{- /* Not "default", which replaces 0 too */ -}}
+{{- if eq $zoom nil "" -}}
+    {{- $zoom = 10 -}}
+{{- end -}}
+{{- $marked := cond $named ($shortcode.Get "marked") ($shortcode.Get 3) | partial "function/bool.html" | ne false -}}
+{{- $lightStyle := cond $named ($shortcode.Get "light-style") ($shortcode.Get 4) | default $config.lightStyle -}}
+{{- $darkStyle := cond $named ($shortcode.Get "dark-style") ($shortcode.Get 5) | default $config.darkStyle | default $lightStyle -}}
+{{- /* Only a size of its own: a Content-Security-Policy can refuse inline styles. */ -}}
+{{- $size := "" -}}
+{{- if $named -}}
+    {{- range $name := slice "width" "height" -}}
+        {{- with $shortcode.Get $name -}}
+            {{- $size = printf "%s--map-%s: %v;" $size $name . -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if or (eq $lng nil "") (eq $lat nil "") -}}
+    {{- warnidf "loveit-map-center" "The %s shortcode needs both lng and lat. The map is not shown: %s\n%s shortcode 需要 lng 和 lat. 地图不会显示: %s\n" $shortcode.Name $shortcode.Position $shortcode.Name $shortcode.Position -}}
+{{- else -}}
+    {{- $options := dict "lng" $lng "lat" $lat "zoom" $zoom "marked" $marked -}}
+
+    {{- /* The controls: the shortcode turns them on or off, but mapbox could only turn them off. */ -}}
+    {{- range slice "navigation" "geolocate" "scale" "fullscreen" -}}
+        {{- $on := index $config . | default false -}}
+        {{- if $named -}}
+            {{- $value := $shortcode.Get . | partial "function/bool.html" -}}
+            {{- if or (eq $value false) (and (eq $value true) (not $.Mapbox)) -}}
+                {{- $on = $value -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $options = dict . $on | merge $options -}}
+    {{- end -}}
+
+    {{- /* The styles: a URL, or a file of the page or the site. Until 1.1.0, those of Mapbox, which need its */ -}}
+    {{- /* library, become similar ones of OpenFreeMap. The warning leaves out the URL: it can have a token. */ -}}
+    {{- $openFreeMap := "https://tiles.openfreemap.org/styles/" -}}
+    {{- $similar := dict "light" "positron" "dark" "dark" "navigation-night" "dark" "navigation-day" "bright" "streets" "liberty" "outdoors" "liberty" "standard" "liberty" -}}
+    {{- range slice (slice "lightStyle" $lightStyle "positron") (slice "darkStyle" $darkStyle "dark") -}}
+        {{- $style := index . 1 | default (printf "%s%s" $openFreeMap (index . 2)) -}}
+        {{- if findRE `(?i)^(mapbox://|(https?:)?//api\.mapbox\.com[:/])` $style -}}
+            {{- $name := replaceRE `^mapbox://styles/mapbox/([a-z-]+?)(-v\d+)?/?(\?.*)?$` "$1" $style | index $similar -}}
+            {{- if not $.Mapbox | or (not $name) -}}
+                {{- warnidf "loveit-map-mapbox-style" "The map no longer uses Mapbox. A style of OpenFreeMap replaces that of Mapbox: %s\n地图不再使用 Mapbox. 已用 OpenFreeMap 的样式代替 Mapbox 的样式: %s\n" $shortcode.Position $shortcode.Position -}}
+            {{- end -}}
+            {{- $style = $name | default (index . 2) | printf "%s%s" $openFreeMap -}}
+        {{- else -}}
+            {{- with dict "Path" $style "Resources" $page.Resources | partial "function/resource.html" -}}
+                {{- $style = .RelPermalink -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $options = dict (index . 0) $style | merge $options -}}
+    {{- end -}}
+
+    {{- $id := dict "Content" $options "Page" $page "Key" (partial "function/shortcode-key.html" $shortcode | printf "%s-%s" $shortcode.Name) | partial "function/id.html" -}}
+    {{- $link := printf "https://www.openstreetmap.org/?mlat=%v&mlon=%v#map=%v/%v/%v" $lat $lng $zoom $lat $lng -}}
+    <div class="loveit-map{{ if .Mapbox }} mapbox{{ end }}" id="{{ $id }}"{{ with $size }} style="{{ . | safeCSS }}"{{ end }}><a href="{{ $link }}" target="_blank" rel="noopener noreferrer">{{ $lat }}, {{ $lng }}</a></div>
+    {{- $page.Store.SetInMap "contentAssets" "map" true -}}
+{{- end -}}

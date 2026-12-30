@@ -96,7 +96,7 @@ theme-documentation-extended-shortcodes:
     "/docs/shortcodes/admonition/": ["4-admonition"]
     "/docs/content/mermaid/": ["5-mermaid"]
     "/docs/content/echarts/": ["6-echarts"]
-    "/docs/shortcodes/mapbox/": ["7-mapbox"]
+    "/docs/shortcodes/map/": ["7-mapbox"]
     "/docs/shortcodes/music/": ["8-music"]
     "/docs/shortcodes/bilibili/": ["9-bilibili"]
     "/docs/shortcodes/typeit/": ["10-typeit"]
@@ -142,7 +142,7 @@ theme-documentation-echarts-shortcode:
   sections:
     "/docs/content/echarts/#code-block": ["code-block"]
 theme-documentation-mapbox-shortcode:
-  to: /docs/shortcodes/mapbox/
+  to: /docs/shortcodes/map/
 theme-documentation-music-shortcode:
   to: /docs/shortcodes/music/
   sections:

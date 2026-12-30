@@ -1,1 +1,1 @@
-{{- partial "markdown/shortcodes/mapbox.md" . -}}
+{{- partial "markdown/shortcodes/map.md" . -}}

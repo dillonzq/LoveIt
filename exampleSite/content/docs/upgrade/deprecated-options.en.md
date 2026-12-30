@@ -19,7 +19,12 @@ ignoreLogs = ['loveit-deprecated-params-old-option']
 
 An option counts as used only when set to something other than `false` or an empty string, so copied `false` defaults from the theme do not warn.
 
-No configuration options are currently deprecated—only [Sass custom style files](/docs/upgrade/sass-to-css/) and Sass syntax in the [`style` shortcode](/docs/shortcodes/style-script-raw/#style). {{< version 1.0.0 deleted >}} The options below were removed and no longer work or warn.
+{{< version 1.0.0 >}} These are deprecated and still work:
+
+* `params.page.mapbox` and the `mapbox` shortcode: use [`map`](/docs/shortcodes/map/#mapbox) instead. If your configuration has `[params.page.mapbox]` but your site has no maps, remove it.
+* [Sass custom style files](/docs/upgrade/sass-to-css/) and Sass syntax in the [`style` shortcode](/docs/shortcodes/style-script-raw/#style).
+
+{{< version 1.0.0 deleted >}} The options below were removed and no longer work or warn.
 Before upgrading from 0.4.X, build with 0.4.5 (which still warns about them) or search your configuration and front matter.
 
 | Option | Deprecated in | Removed in | What to do |

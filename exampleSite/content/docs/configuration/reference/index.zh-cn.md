@@ -434,21 +434,19 @@ enableEmoji = true
       copyTex = true
       # KaTeX 插件 mhchem
       mhchem = true
-    # {{< version 0.2.0 >}} {{< link "https://docs.mapbox.com/mapbox-gl-js" "Mapbox GL JS" >}} 配置
-    [params.page.mapbox]
-      # Mapbox GL JS 的 access token
-      accessToken = ""
-      # 浅色主题的地图样式
-      lightStyle = "mapbox://styles/mapbox/light-v11?optimize=true"
+    # {{< version 1.0.0 >}} map shortcode 的配置（{{< link "https://maplibre.org/maplibre-gl-js/docs/" "MapLibre GL JS" >}}）
+    [params.page.map]
+      # 浅色主题的地图样式：网址，或 assets/、static/ 中的文件
+      lightStyle = "https://tiles.openfreemap.org/styles/positron"
       # 深色主题的地图样式
-      darkStyle = "mapbox://styles/mapbox/dark-v11?optimize=true"
-      # 是否添加 {{< link "https://docs.mapbox.com/mapbox-gl-js/api#navigationcontrol" NavigationControl >}}
+      darkStyle = "https://tiles.openfreemap.org/styles/dark"
+      # 是否添加 {{< link "https://maplibre.org/maplibre-gl-js/docs/API/classes/NavigationControl/" NavigationControl >}}
       navigation = true
-      # 是否添加 {{< link "https://docs.mapbox.com/mapbox-gl-js/api#geolocatecontrol" GeolocateControl >}}
+      # 是否添加 {{< link "https://maplibre.org/maplibre-gl-js/docs/API/classes/GeolocateControl/" GeolocateControl >}}
       geolocate = true
-      # 是否添加 {{< link "https://docs.mapbox.com/mapbox-gl-js/api#scalecontrol" ScaleControl >}}
+      # 是否添加 {{< link "https://maplibre.org/maplibre-gl-js/docs/API/classes/ScaleControl/" ScaleControl >}}
       scale = true
-      # 是否添加 {{< link "https://docs.mapbox.com/mapbox-gl-js/api#fullscreencontrol" FullscreenControl >}}
+      # 是否添加 {{< link "https://maplibre.org/maplibre-gl-js/docs/API/classes/FullscreenControl/" FullscreenControl >}}
       fullscreen = true
     # {{< version 0.4.0 >}} music shortcode 的配置，平台歌曲通过 {{< link "https://github.com/metowolf/Meting" "Meting" >}} API 获取
     [params.page.music]

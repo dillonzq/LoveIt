@@ -22,7 +22,7 @@
   .page-nav a,
   .link-button,
   .details > summary,
-  .single .content details > summary {
+  .single .content details:not(.maplibregl-ctrl-attrib) > summary {
     -webkit-tap-highlight-color: transparent;
 
     &:active {
