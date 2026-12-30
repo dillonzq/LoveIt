@@ -76,7 +76,7 @@ Typed *text*
 
 {{< bilibili BV1Sx411T7QQ 2 >}}
 
-{{< mapbox 121.485 31.233 12 >}}
+{{< map 121.485 31.233 12 >}}
 
 {{< gist spf13 7896402 "img.html" >}}
 
@@ -109,8 +109,7 @@ function site(name, config, files = content) {
     config,
     // The raw shortcode and the link in the admonition write HTML.
     '[markup.goldmark.renderer]\nunsafe = true',
-    // The mapbox shortcode warns without an access token.
-    '[params]\ndescription = "Notes"\n[params.page.mapbox]\naccessToken = "test"',
+    '[params]\ndescription = "Notes"',
     '[languages.en]\nweight = 1',
     '[languages.zh-cn]\nweight = 2',
   ].join('\n'));

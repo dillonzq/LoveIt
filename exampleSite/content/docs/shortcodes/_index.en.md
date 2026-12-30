@@ -25,7 +25,7 @@ LoveIt provides extended shortcodes on top of Hugo's built-in shortcodes.
 * [`video`](/docs/shortcodes/video/): Embed local or remote video files using the browser's native player.
 * [`music`](/docs/shortcodes/music/): Play local audio files or tracks from music platforms via Meting API.
 * [`bilibili`](/docs/shortcodes/bilibili/): Embed a responsive Bilibili video player.
-* [`mapbox`](/docs/shortcodes/mapbox/): Render interactive maps with Mapbox GL JS.
+* [`map`](/docs/shortcodes/map/): Render interactive maps with MapLibre GL JS.
 
 ## Diagrams and Charts
 

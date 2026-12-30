@@ -52,7 +52,7 @@ description: "为每个页面发布 Markdown 版本，并生成 llms.txt 与 llm
 * `image`：Markdown 图片及后附标题（caption）
 * `link` 和 `person`：Markdown 链接
 * `highlight`、`mermaid`、{{< version 1.0.0 changed >}} `echarts` 及带 `code` 的 `typeit`：围栏代码块
-* `bilibili`、`gist`、`mapbox`、`music` 和 `version`：链接
+* `bilibili`、`gist`、`map`、`music` 和 `version`：链接
 * `raw`、`style` 和 `typeit`：内部内容
 * `script`：不输出内容
 

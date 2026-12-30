@@ -9,7 +9,7 @@
 | [Fuse.js](https://github.com/krisk/Fuse)                                            | fuse              |   7.5.0 | Apache-2.0                              |
 | [Gitalk](https://github.com/gitalk/gitalk)                                          | gitalk            |   1.8.0 | MIT                                     |
 | [KaTeX](https://github.com/KaTeX/KaTeX)                                             | katex             |  0.19.1 | MIT                                     |
-| [Mapbox GL JS](https://github.com/mapbox/mapbox-gl-js)                              | mapbox-gl         |  3.37.1 | **Proprietary (Mapbox ToS)**            |
+| [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js)                        | maplibre-gl       |  6.23.1 | BSD-3-Clause                            |
 | [Mermaid](https://github.com/mermaid-js/mermaid)                                    | mermaid           |  12.4.1 | MIT                                     |
 | [Pele](https://github.com/obsidianmd/pele)                                          | pele              |  1.13.0 | MIT                                     |
 | [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)                              | photoswipe        |   5.4.4 | MIT                                     |
@@ -19,16 +19,9 @@
 
 Licenses are SPDX identifiers taken from each library's published package and
 the license header of the bundled file. LoveIt itself is MIT-licensed, but every
-library keeps its own license. Rows in **bold** are not permissive; check them
-before you enable the feature that loads them.
+library keeps its own license.
 
-## Licenses to check
-
-### Mapbox GL JS
-
-Since v2.0, Mapbox GL JS is not open source. Its use is governed by the
-[Mapbox Terms of Service](https://www.mapbox.com/legal/tos/) and needs a Mapbox
-access token. It loads only on pages that use the `mapbox` shortcode.
+## Notes
 
 ### Font Awesome icons
 

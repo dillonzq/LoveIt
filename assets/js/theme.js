@@ -40,7 +40,7 @@ const features = [
     { name: 'mermaid', when: theme => theme.config.mermaid || (typeof mermaid !== 'undefined' && document.querySelector('.mermaid')), load: () => optional('mermaid') },
     { name: 'echarts', when: theme => theme.config.echarts, load: () => optional('echarts') },
     { name: 'typeit', when: theme => theme.config.typeit, load: () => optional('typeit') },
-    { name: 'mapbox', when: theme => theme.config.mapbox, load: () => optional('mapbox') },
+    { name: 'map', when: theme => theme.config.map, load: () => optional('map') },
     { name: 'music', when: theme => theme.config.music, load: () => optional('music') },
     { name: 'docs-nav', when: () => document.getElementById('loveit:docs-nav'), load: () => ({ default: initDocsNav }) },
     { name: 'toc', when: () => document.querySelector('#toc-auto #TableOfContents'), load: () => ({ default: initToc }) },

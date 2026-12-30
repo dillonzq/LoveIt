@@ -54,6 +54,8 @@ This file starts at 0.4.0. Older releases are described on the
   which shows a file as a code block.
 - [`video`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#19-video) shortcode for video files.
 - [`icon`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#20-icon) shortcode.
+- [`map`](https://hugoloveit.com/docs/shortcodes/map/) shortcode, set by `params.page.map`, for
+  maps by MapLibre GL JS and OpenFreeMap, which need no access token.
 - `title` option of code blocks, such as `{title="hugo.toml"}`, shown in the header
   instead of the language.
 - `params.page.editURL`, an
@@ -122,6 +124,10 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Deprecated
 
+- The `mapbox` shortcode and `params.page.mapbox`: use `map`. Until 1.1.0, `mapbox` shows the
+  same maps, with similar styles in place of those of Mapbox. If your site has no maps, remove
+  `[params.page.mapbox]`. See
+  [From mapbox to map](https://hugoloveit.com/docs/shortcodes/map/#mapbox).
 - Sass syntax in the `style` shortcode, which now takes CSS with nested rules and
   needs no Dart Sass otherwise.
 - `assets/css/_override.scss`, `assets/css/_custom.scss` and copies of
@@ -130,6 +136,8 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Removed
 
+- Mapbox GL JS, with the global `mapboxgl`, the `.mapboxgl-*` classes, the `mapboxGLJS` and
+  `mapboxGLCSS` keys of CDN data files and the `mapbox` flag of `contentAssets`.
 - The `function/sites.html` partial: use `hugo.Sites` in your copies of
   `_partials/header.html`, `_partials/init.html` and `_partials/head/hreflang.html`.
 - All options deprecated in 0.4.X, which no longer work or warn. Fix the warnings

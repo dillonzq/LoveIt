@@ -19,7 +19,12 @@ ignoreLogs = ['loveit-deprecated-params-old-option']
 
 只有当配置项的值不是 `false` 或空字符串时才视为已使用，因此从主题配置复制的 `false` 默认值不会触发警告。
 
-目前没有处于弃用期的配置项，仅[自定义样式的 Sass 文件](/docs/upgrade/sass-to-css/)和 [`style` shortcode](/docs/shortcodes/style-script-raw/#style) 中的 Sass 语法已弃用。{{< version 1.0.0 deleted >}} 下表中的配置项已移除，不再生效也不再警告。
+{{< version 1.0.0 >}} 以下内容已弃用，目前仍可使用：
+
+* `params.page.mapbox` 和 `mapbox` shortcode：改用 [`map`](/docs/shortcodes/map/#mapbox)。网站没有地图，但配置中有 `[params.page.mapbox]` 时，直接删除这一段。
+* [自定义样式的 Sass 文件](/docs/upgrade/sass-to-css/)和 [`style` shortcode](/docs/shortcodes/style-script-raw/#style) 中的 Sass 语法。
+
+{{< version 1.0.0 deleted >}} 下表中的配置项已移除，不再生效也不再警告。
 从 0.4.X 升级前，可先用 0.4.5 构建以查看警告，或在网站配置和前置参数中直接排查。
 
 | 配置项 | 弃用于 | 移除于 | 处理方式 |

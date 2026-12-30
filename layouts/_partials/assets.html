@@ -222,16 +222,29 @@
     {{- $config = dict "lightTheme" $lightTheme "darkTheme" $darkTheme | dict "echarts" | merge $config -}}
 {{- end -}}
 
-{{- /* Mapbox GL */ -}}
-{{- if or $contentAssets.mapbox $this.mapbox -}}
-    {{- $source := $cdn.mapboxGLCSS | default "lib/mapbox-gl/mapbox-gl.min.css" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
-    {{- $source := $cdn.mapboxGLJS | default "lib/mapbox-gl/mapbox-gl.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
+{{- /* MapLibre GL, which assets/js/features/map.js loads when the reader gets near a map */ -}}
+{{- if or $contentAssets.map $this.map -}}
+    {{- $map := dict "js" $cdn.maplibreGLJS "css" $cdn.maplibreGLCSS -}}
+    {{- $files := dict "css" "maplibre-gl.css" -}}
+    {{- if not $cdn.maplibreGLJS -}}
+        {{- /* The library finds the worker next to itself by name, which the fingerprint changes. */ -}}
+        {{- $files = dict "js" "maplibre-gl.mjs" "worker" "maplibre-gl-worker.mjs" | merge $files -}}
+    {{- end -}}
+    {{- range $key, $file := $files -}}
+        {{- if not (index $map $key) -}}
+            {{- /* .js: module scripts need a JavaScript MIME type, which not every host maps for .mjs. */ -}}
+            {{- $resource := printf "lib/maplibre-gl/%s" $file | resources.Get | resources.Copy (printf "lib/maplibre-gl/%s" (replaceRE `\.mjs$` ".js" $file)) -}}
+            {{- with $fingerprint -}}
+                {{- $resource = $resource | fingerprint . -}}
+            {{- end -}}
+            {{- $map = dict $key $resource.RelPermalink | merge $map -}}
+            {{- (resources.Get "lib/maplibre-gl/LICENSE.txt").Publish -}}
+        {{- end -}}
+    {{- end -}}
     {{- $locale := dict "NavigationControl.ZoomIn" (T "zoomIn") "NavigationControl.ZoomOut" (T "zoomOut") -}}
-    {{- $locale = dict "ScrollZoomBlocker.CtrlMessage" (T "mapZoomHint" (dict "Key" "Ctrl")) "ScrollZoomBlocker.CmdMessage" (T "mapZoomHint" (dict "Key" "⌘")) | merge $locale -}}
-    {{- $locale = dict "TouchPanBlocker.Message" (T "mapMoveHint") | merge $locale -}}
-    {{- $config = dict "accessToken" (partial "function/mapbox.html" .).accessToken "locale" $locale | dict "mapbox" | merge $config -}}
+    {{- $locale = dict "CooperativeGesturesHandler.WindowsHelpText" (T "mapZoomHint" (dict "Key" "Ctrl")) "CooperativeGesturesHandler.MacHelpText" (T "mapZoomHint" (dict "Key" "⌘")) | merge $locale -}}
+    {{- $locale = dict "CooperativeGesturesHandler.MobileHelpText" (T "mapMoveHint") | merge $locale -}}
+    {{- $config = dict "locale" $locale | merge $map | dict "map" | merge $config -}}
 {{- end -}}
 
 {{- /* Music */ -}}
@@ -315,7 +328,7 @@
 
 {{- /* Preload the modules of the optional features this page starts (the "when" of each in */ -}}
 {{- /* assets/js/theme.js), so that they download beside the theme script and not after it runs. */ -}}
-{{- $used := dict "tabs" $contentAssets.tabs "lightbox" $config.lightbox "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "mapbox" $config.mapbox "music" $config.music "consent" $config.cookieconsent -}}
+{{- $used := dict "tabs" $contentAssets.tabs "lightbox" $config.lightbox "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "map" $config.map "music" $config.music "consent" $config.cookieconsent -}}
 {{- range $name, $value := $used -}}
     {{- with and $value (index $modules $name) -}}
         <link rel="modulepreload" href="{{ . }}">

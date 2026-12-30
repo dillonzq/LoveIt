@@ -136,7 +136,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * Extended Markdown syntax for **[Font Awesome](https://fontawesome.com/) icons**
 * Extended Markdown syntax for **ruby annotation**
 * Extended Markdown syntax for **fraction**
-* **Mapbox** shortcode supported by [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
+* **map** shortcode supported by [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/)
 * **Music player** shortcode for local music and, through a [Meting](https://github.com/metowolf/Meting) API, songs from platforms such as NetEase Cloud Music
 * **Bilibili player** shortcode
 * **Video** shortcode for video files
@@ -233,9 +233,7 @@ Before opening a pull request, read the [contributing guide](CONTRIBUTING.md). R
 
 LoveIt is licensed under the **MIT** license. Check the [LICENSE file](https://github.com/dillonzq/LoveIt/blob/master/LICENSE) for details.
 
-The MIT license covers the theme's own code only. Bundled third-party libraries keep their own licenses, listed in [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md). One of them is not permissive:
-
-* [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) is proprietary and follows the Mapbox Terms of Service.
+The MIT license covers the theme's own code only. Bundled third-party libraries keep their own licenses, listed in [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md).
 
 ## Star History
 
@@ -264,7 +262,7 @@ We also thank the authors of the following projects used in LoveIt:
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)
 * [ECharts](https://echarts.apache.org/)
-* [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
+* [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/)
 * [Meting](https://github.com/metowolf/Meting)
 * [Gitalk](https://github.com/gitalk/gitalk)
 * [Waline](https://waline.js.org/)

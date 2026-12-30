@@ -155,6 +155,47 @@ test('the lightbox follows the front matter, then the site configuration', () =>
   }
 });
 
+test('maps read params.page.map, and mapbox its old settings too, with similar styles', () => {
+  const free = name => `https://tiles.openfreemap.org/styles/${name}`;
+  const posts = {
+    plain: ['', '{{< map 1 2 >}}'],
+    empty: ['map:\n', '{{< map lng=1 lat=0 zoom=0 navigation=false scale=true dark-style="/dark.json" >}}'],
+    matter: ['map:\n  geolocate: false\n  lightStyle: light.json?v=2\n', '{{< map 1 2 >}}'],
+    old: ['', '{{< mapbox lng=1 lat=2 scale=true navigation=true light-style="mapbox://styles/mapbox/streets-v12?optimize=true" >}}'],
+    unknown: ['', '{{< mapbox 1 2 3 false "mapbox://styles/someone/abc" >}}'],
+    renamed: ['', '{{< map 1 2 3 false "https://API.mapbox.com:443/styles/v1/mapbox/light-v11?access_token=secret" >}}'],
+  };
+  const files = {
+    'static/dark.json': '{}',
+    'assets/light.json': '{}',
+    ...Object.fromEntries(Object.entries(posts).map(([name, [matter, text]]) => [`content/posts/${name}.en.md`, `---\ntitle: ${name}\n${matter}---\n\n${text}\n`])),
+  };
+  const directory = site('map', '[params.page.map]\nscale = false\n[params.page.mapbox]\naccessToken = "secret"\nnavigation = false\ndarkStyle = "mapbox://styles/mapbox/navigation-night-v1"', files);
+  const { status, output } = build(directory, '--baseURL', 'https://example.org/blog/');
+  assert.equal(status, 0, output);
+  const all = { lng: 1, lat: 2, zoom: 10, marked: true, lightStyle: free('positron'), darkStyle: free('dark'), navigation: true, geolocate: true, scale: false, fullscreen: true };
+  for (const [name, options] of Object.entries({
+    plain: {},
+    empty: { lat: 0, zoom: 0, navigation: false, scale: true, darkStyle: '/blog/dark.json' },
+    matter: { geolocate: false, lightStyle: '/blog/light.json?v=2' },
+    // The old shortcode can only turn the controls off.
+    old: { navigation: false, lightStyle: free('liberty') },
+    unknown: { navigation: false, zoom: 3, marked: false },
+    renamed: { zoom: 3, marked: false },
+  })) {
+    const html = page(directory, `posts/${name}/index.html`);
+    const { data, map } = JSON.parse(html.match(/window\.config=(\{.*?\});if\(/s)[1]);
+    assert.deepEqual(Object.values(data), [{ ...all, ...options }], name);
+    assert.match(map.js, /maplibre-gl/, name);
+    assert.doesNotMatch(html, /secret|--map-/, name);
+  }
+  assert.equal(page(directory, 'posts/post-1/index.html').includes('maplibre-gl'), false);
+  for (const [id, times] of [['loveit-deprecated-params-page-mapbox', 1], ['loveit-deprecated-mapbox-shortcode', 1], ['loveit-map-mapbox-style', 2]]) {
+    assert.equal(count(output, `'${id}'`), times, `${id}\n${output}`);
+  }
+  assert.doesNotMatch(output, /secret/);
+});
+
 test('language params follow Hugo merging and warn once', () => {
   const directory = site('language', '[languages.zh-cn.params.old]\nflag = true', { 'assets/data/deprecations.yml': table });
   const { status, output } = build(directory);

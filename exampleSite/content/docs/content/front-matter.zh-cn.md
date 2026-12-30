@@ -64,7 +64,7 @@ mermaid:
 math:
   enable: false
   # ...
-mapbox:
+map:
   # ...
 share: true
 comment:
@@ -134,7 +134,7 @@ seo:
 * **code**：{{< version 0.2.0 >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.code`，含 `copy`、`icon`、`maxShownLines`、`lineNos`/`wrap`（[代码块](/docs/content/code-blocks/)）及 `render.goat`/`render.mermaid`/`render.echarts`（[图表](/docs/content/diagrams/)）。
 * **mermaid**：{{< version 0.4.2 >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.mermaid`，含 `renderer`（[图表](/docs/content/diagrams/)）。
 * **math**：{{< version 0.2.0 changed >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.math`。
-* **mapbox**：{{< version 0.2.0 >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.mapbox`。
+* **map**：{{< version 1.0.0 >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.map`。
 * **share**：同[网站配置](/docs/configuration/reference/)中的 `params.page.share`。{{< version 0.4.5 >}} 支持按钮列表（如 `share: [X, Email]`）、`share: true` 或 `share: false`。
 * **comment**：{{< version 0.2.0 changed >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.comment`。{{< version 0.4.2 >}} 用 `comment.mastodon.url` 指定 [Mastodon 评论](/docs/configuration/comments/#mastodon)的源帖。{{< version 0.4.3 >}} `comment.type` 切换评论系统，`comment: true` 强制显示，`comment: false` 隐藏。
 * **library**：{{< version 0.2.7 >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.library`。

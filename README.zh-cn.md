@@ -136,7 +136,7 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 * 支持 **[Font Awesome](https://fontawesome.com/) 图标**的扩展 Markdown 语法
 * 支持**上标注释**的扩展 Markdown 语法
 * 支持**分数**的扩展 Markdown 语法
-* 支持基于 [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 的 **Mapbox** shortcode
+* 支持基于 [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) 的 **map** shortcode
 * 支持**音乐播放器** shortcode, 可以播放本地音乐, 也可以通过 [Meting](https://github.com/metowolf/Meting) API 播放网易云音乐等平台的歌曲
 * 支持 **Bilibili 视频** shortcode
 * 支持**视频文件** shortcode
@@ -233,9 +233,7 @@ LoveIt 支持下列语言:
 
 LoveIt 根据 **MIT** 许可协议授权。 更多信息请查看 [LICENSE 文件](https://github.com/dillonzq/LoveIt/blob/master/LICENSE)。
 
-MIT 许可协议只适用于主题自身的代码。主题打包的第三方库各自保留原有的许可证，详见 [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md)。其中有一个库不是宽松许可证：
-
-* [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 不是开源软件，使用时须遵守 Mapbox 服务条款。
+MIT 许可协议只适用于主题自身的代码。主题打包的第三方库各自保留原有的许可证，详见 [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md)。
 
 ## 星标趋势
 
@@ -264,7 +262,7 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)
 * [ECharts](https://echarts.apache.org/)
-* [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
+* [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/)
 * [Meting](https://github.com/metowolf/Meting)
 * [Gitalk](https://github.com/gitalk/gitalk)
 * [Waline](https://waline.js.org/)

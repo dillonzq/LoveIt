@@ -25,7 +25,7 @@ LoveIt 在 Hugo 内置 shortcode 基础上提供了多个扩展 shortcode。
 * [`video`](/docs/shortcodes/video/)：使用浏览器原生播放器嵌入本地或远程视频文件。
 * [`music`](/docs/shortcodes/music/)：播放本地音频文件，或通过 Meting API 播放音乐平台歌曲。
 * [`bilibili`](/docs/shortcodes/bilibili/)：嵌入响应式的哔哩哔哩视频播放器。
-* [`mapbox`](/docs/shortcodes/mapbox/)：使用 Mapbox GL JS 渲染交互式地图。
+* [`map`](/docs/shortcodes/map/)：使用 MapLibre GL JS 渲染交互式地图。
 
 ## 图表
 

@@ -64,7 +64,7 @@ mermaid:
 math:
   enable: false
   # ...
-mapbox:
+map:
   # ...
 share: true
 comment:
@@ -134,7 +134,7 @@ seo:
 * **code**: {{< version 0.2.0 >}} Matches `params.page.code` in [site configuration](/docs/configuration/reference/): `copy`, `icon`, `maxShownLines`, `lineNos`/`wrap` ([Code Blocks](/docs/content/code-blocks/)), and `render.goat`/`render.mermaid`/`render.echarts` ([Diagrams](/docs/content/diagrams/)).
 * **mermaid**: {{< version 0.4.2 >}} Matches `params.page.mermaid` in [site configuration](/docs/configuration/reference/), including `renderer` ([Diagrams](/docs/content/diagrams/)).
 * **math**: {{< version 0.2.0 changed >}} Matches `params.page.math` in [site configuration](/docs/configuration/reference/).
-* **mapbox**: {{< version 0.2.0 >}} Matches `params.page.mapbox` in [site configuration](/docs/configuration/reference/).
+* **map**: {{< version 1.0.0 >}} Matches `params.page.map` in [site configuration](/docs/configuration/reference/).
 * **share**: Matches `params.page.share` in [site configuration](/docs/configuration/reference/). {{< version 0.4.5 >}} Accepts a button list (e.g. `share: [X, Email]`), `share: true`, or `share: false`.
 * **comment**: {{< version 0.2.0 changed >}} Matches `params.page.comment` in [site configuration](/docs/configuration/reference/). {{< version 0.4.2 >}} Set `comment.mastodon.url` for [Mastodon comments](/docs/configuration/comments/#mastodon). {{< version 0.4.3 >}} Use `comment.type` to pick a provider, `comment: true` to force on, or `comment: false` to hide.
 * **library**: {{< version 0.2.7 >}} Matches `params.page.library` in [site configuration](/docs/configuration/reference/).

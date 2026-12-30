@@ -68,7 +68,7 @@
 
     /* Their libraries load only on the page of the post. */
     .echarts,
-    .mapbox {
+    .loveit-map {
       display: none;
     }
 

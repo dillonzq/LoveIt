@@ -57,3 +57,16 @@ security:
 
 meta 标签只能收紧策略。若托管服务同时发送 `Content-Security-Policy` 响应头，浏览器会同时执行两者，页面无法放开响应头禁止的内容。
 策略须允许网站实际加载的资源，包括 CDN、统计和评论系统。
+
+使用 [`map` shortcode](/docs/shortcodes/map/) 及其默认样式时，须允许 OpenFreeMap 和地图库的 worker：
+
+```toml
+[params.security.contentSecurityPolicy]
+  connect-src = ["'self'", "https://tiles.openfreemap.org"]
+  img-src = ["'self'", "data:", "blob:"]
+  worker-src = ["'self'"]
+```
+
+使用 CDN 时，还须将 CDN 域名加入 `script-src` 和 `style-src`，并将 `worker-src` 设为 `blob:` 和该域名。
+
+为单张地图设置 `width` 或 `height` 时，须在 `style-src` 中加入 `'self'` 和 `'unsafe-inline'`。

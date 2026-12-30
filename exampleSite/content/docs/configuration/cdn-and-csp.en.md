@@ -57,3 +57,16 @@ That page gets `connect-src 'self' https://api.example.com; default-src 'self'; 
 
 A meta tag can only tighten a policy. If your host also sends a `Content-Security-Policy` header, browsers enforce both and pages cannot allow what the header blocks.
 Allow every origin your site uses, including CDNs, analytics, and comment systems.
+
+For the [`map` shortcode](/docs/shortcodes/map/) with its default styles, allow OpenFreeMap and the worker of the map library:
+
+```toml
+[params.security.contentSecurityPolicy]
+  connect-src = ["'self'", "https://tiles.openfreemap.org"]
+  img-src = ["'self'", "data:", "blob:"]
+  worker-src = ["'self'"]
+```
+
+With a CDN, also add its origin to `script-src` and `style-src`, and use `worker-src blob:` with that origin.
+
+Maps with a `width` or `height` of their own also need `'self'` and `'unsafe-inline'` in `style-src`.

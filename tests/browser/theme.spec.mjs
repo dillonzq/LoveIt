@@ -1630,6 +1630,104 @@ test('ECharts loads near the viewport, and printing draws the charts further dow
   expect(errors).toEqual([]);
 });
 
+const place = { type: 'Point', coordinates: [121.485, 31.233] };
+// A map in the styles of the page, with a dot in its middle, which the dark style loads from
+// place.json. "status" has the response of each style.
+async function openMap(page, status = {}) {
+  const requests = [];
+  page.on('request', request => { if (/maplibre-gl|openfreemap/.test(request.url())) requests.push(request.url().split('/').at(-1).replace(/\?.*/, '')); });
+  await page.route('https://tiles.openfreemap.org/styles/*', route => {
+    const name = route.request().url().split('/').at(-1);
+    const data = name === 'dark' ? 'https://tiles.openfreemap.org/place.json' : place;
+    const style = {
+      version: 8,
+      sources: { place: { type: 'geojson', data, attribution: '© Map data' } },
+      layers: [
+        { id: 'background', type: 'background', paint: { 'background-color': name === 'dark' ? '#000' : '#fff' } },
+        { id: 'dot', type: 'circle', source: 'place', paint: { 'circle-radius': 20 } },
+      ],
+    };
+    return route.fulfill({ status: status[name] ?? 200, json: style, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto('/fuse/blog/map/');
+  await expect(page.locator('.toc-button')).toHaveAttribute('aria-expanded', 'true');
+  await page.waitForTimeout(300);
+  // Nothing until the reader gets near it.
+  expect(requests).toEqual([]);
+  const map = page.locator('.loveit-map');
+  await map.scrollIntoViewIfNeeded();
+  const switchTo = async theme => {
+    for (let i = 0; i < 3 && await page.locator('body').getAttribute('theme') !== theme; i++) await page.locator('#header-desktop .theme-switch').click();
+    await expect(page.locator('body')).toHaveAttribute('theme', theme);
+  };
+  const height = () => map.evaluate(element => element.offsetHeight);
+  // Firefox has no WebGL 2 without a graphics card.
+  const supported = await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
+  return { requests, map, link: map.locator('> a'), switchTo, height, supported };
+}
+
+test('a map loads near the viewport, follows the theme and prints, else the page links to its place', async ({ page }) => {
+  const { requests, map, link, switchTo, height, supported } = await openMap(page);
+  await expect(link).toHaveAttribute('href', 'https://www.openstreetmap.org/?mlat=31.233&mlon=121.485#map=12/31.233/121.485');
+  if (!supported) {
+    await expect(map).toHaveClass(/is-failed/);
+    await expect(link).toBeVisible();
+    expect(await height()).toBeLessThan(60);
+    return;
+  }
+  await expect(map).toHaveClass(/is-loaded/);
+  await expect(link).toBeHidden();
+  expect(await height()).toBeGreaterThan(300);
+  // The attribution is a <details>, which does not look like those of the content.
+  const attribution = map.locator('.maplibregl-ctrl-attrib');
+  await expect(attribution).toContainText('© Map data');
+  expect(await attribution.locator('summary').evaluate(element => getComputedStyle(element, '::after').content)).toBe('none');
+
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/place.json', async route => {
+    await held;
+    await route.fulfill({ json: place, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await switchTo('dark');
+  await expect.poll(() => requests).toContain('place.json');
+  await page.emulateMedia({ media: 'print' });
+  const print = () => page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  // Not ready for the printer while its style loads
+  await print();
+  await expect(link).toBeVisible();
+  expect(await height()).toBeLessThan(60);
+  release();
+  await expect(async () => {
+    await print();
+    await expect(map).toHaveClass(/is-printed/, { timeout: 100 });
+  }).toPass();
+  await expect(link).toBeHidden();
+  expect(await height()).toBeGreaterThan(300);
+});
+
+test('a map whose style or worker fails shows its link, and comes back with the other theme', async ({ page }) => {
+  const { map, link, switchTo, height, supported } = await openMap(page, { dark: 404 });
+  test.skip(!supported, 'No WebGL 2');
+  await expect(map).toHaveClass(/is-loaded/);
+  await switchTo('dark');
+  await expect(map).toHaveClass(/is-failed/);
+  await expect(link).toBeVisible();
+  expect(await height()).toBeLessThan(60);
+  await switchTo('light');
+  await expect(map).toHaveClass(/is-loaded/);
+  await expect(link).toBeHidden();
+
+  await page.route('**/maplibre-gl-worker*', route => route.abort());
+  const failed = page.waitForEvent('requestfailed', request => request.url().includes('maplibre-gl-worker'));
+  await page.reload();
+  await expect(page.locator('.toc-button')).toHaveAttribute('aria-expanded', 'true');
+  await map.scrollIntoViewIfNeeded();
+  await failed;
+  // The map covers the link only when it has loaded.
+  await link.click({ trial: true });
+});
+
 test('Waline loads its UMD build, renders comments and the page views, and follows the dark theme', async ({ page }) => {
   const errors = [];
   const requests = [];
