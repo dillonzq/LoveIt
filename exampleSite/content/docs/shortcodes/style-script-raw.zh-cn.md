@@ -1,5 +1,5 @@
 ---
-weight: 417
+weight: 418
 title: "style, script, raw"
 description: "在页面中插入局部 CSS 样式、页面级 JavaScript 或不经转义的原始 HTML 与 Markdown。"
 math:

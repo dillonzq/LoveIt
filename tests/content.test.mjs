@@ -133,3 +133,9 @@ test('shortcodes in headings keep the heading whole and IDs unique', () => {
   const ids = [...html.matchAll(/ id="?([^"\s>]+)/g)].map(match => match[1]);
   assert.deepEqual(ids.filter((id, index) => ids.indexOf(id) !== index), []);
 });
+
+test('the ruby shortcode shows plain text on one line and needs both parameters', () => {
+  const { content } = render('## {{% ruby `漢\n字` "kan<ji" %}} A');
+  includes(content, ['<ruby>漢 字<rp>(</rp><rt>kan&lt;ji</rt><rp>)</rp></ruby> A</span></h2>']);
+  assert.throws(() => render('{{< ruby "漢字" >}}'), /The ruby shortcode needs two parameters/);
+});

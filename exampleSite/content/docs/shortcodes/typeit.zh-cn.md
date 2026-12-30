@@ -1,5 +1,5 @@
 ---
-weight: 416
+weight: 417
 title: "typeit"
 description: "为文字、标题或代码块添加打字机动画效果。"
 ---

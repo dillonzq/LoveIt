@@ -51,14 +51,6 @@
       }
     }
   }
-
-  ruby {
-    background: var(--code-background-color);
-
-    rt {
-      color: var(--global-font-secondary-color);
-    }
-  }
 }
 
 #toc-static .toc-content {

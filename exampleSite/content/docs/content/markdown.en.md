@@ -48,15 +48,15 @@ See the [emoji support page](/emoji-support/).
 
 ### Ruby Annotation {#ruby}
 
-Write **ruby annotations** like this:
+Write **ruby annotations** with the syntax below or the [`ruby` shortcode](/docs/shortcodes/ruby/):
 
 ```markdown
-[Hugo]^(An open-source static site generator)
+[漢字]^(かんじ)
 ```
 
 Output:
 
-[Hugo]^(An open-source static site generator)
+[漢字]^(かんじ)
 
 ### Fraction {#fraction}
 
