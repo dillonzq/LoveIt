@@ -2,6 +2,7 @@
 title: 'Raw Font Awesome icon'
 date: 2024-12-28
 hiddenFromHomePage: true
+fontawesomeCSS: true
 ---
 
 The only Font Awesome icon on this page is HTML that the raw shortcode inserts after load.

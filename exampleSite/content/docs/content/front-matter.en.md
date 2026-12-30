@@ -40,6 +40,7 @@ lightbox: true
 ruby: true
 fraction: true
 fontawesome: true
+fontawesomeCSS: false
 linkToMarkdown: true
 linkToCanonical: true
 rssFullText: false
@@ -122,6 +123,7 @@ seo:
 * **ruby**: {{< version 0.2.0 >}} Enable [ruby syntax](/docs/content/markdown/#ruby) when `true`.
 * **fraction**: {{< version 0.2.0 >}} Enable [fraction syntax](/docs/content/markdown/#fraction) when `true`.
 * **fontawesome**: {{< version 0.2.0 >}} Enable [Font Awesome syntax](/docs/content/markdown/#fontawesome) when `true`.
+* **fontawesomeCSS**: {{< version 0.4.2 >}} {{< version 1.0.0 changed >}} Load the Font Awesome stylesheet and webfonts when `true`, for [icons that cannot be inlined](/docs/content/markdown/#fontawesome).
 * **linkToMarkdown**: Show a Markdown link in the footer when `true`.
 * **editURL**: {{< version 1.0.0 >}} Override the [site edit link](/docs/configuration/edit-link/), or set `false` to hide it.
 * **linkToCanonical**: {{< version 0.4.3 >}} Show "Originally published at" for `canonicalURL` when `true`.

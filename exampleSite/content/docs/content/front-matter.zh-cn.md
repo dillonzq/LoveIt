@@ -40,6 +40,7 @@ lightbox: true
 ruby: true
 fraction: true
 fontawesome: true
+fontawesomeCSS: false
 linkToMarkdown: true
 linkToCanonical: true
 rssFullText: false
@@ -122,6 +123,7 @@ seo:
 * **ruby**：{{< version 0.2.0 >}} 设为 `true` 时启用[字符注音语法](/docs/content/markdown/#ruby)。
 * **fraction**：{{< version 0.2.0 >}} 设为 `true` 时启用[分数语法](/docs/content/markdown/#fraction)。
 * **fontawesome**：{{< version 0.2.0 >}} 设为 `true` 时启用 [Font Awesome 语法](/docs/content/markdown/#fontawesome)。
+* **fontawesomeCSS**：{{< version 0.4.2 >}} {{< version 1.0.0 changed >}} 设为 `true` 时加载 Font Awesome 样式和字体，用于[无法内联的图标](/docs/content/markdown/#fontawesome)。
 * **linkToMarkdown**：设为 `true` 时在页脚显示 Markdown 链接。
 * **editURL**：{{< version 1.0.0 >}} 覆盖[网站配置](/docs/configuration/edit-link/)中的编辑链接，设为 `false` 则隐藏。
 * **linkToCanonical**：{{< version 0.4.3 >}} 设为 `true` 时为 `canonicalURL` 显示“原文发布于”链接。

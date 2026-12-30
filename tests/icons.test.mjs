@@ -81,9 +81,8 @@ const posts = {
   span: 'Go <span class="fas fa-rocket"></span> now',
   unknown: ':(fas fa-no-such-icon):',
   'other-style': ':(far fa-rocket):',
-  // Inserted by a script after load.
+  // Inserted by a script after load, as it is.
   raw: `{{< raw >}}${rocket}{{< /raw >}}`,
-  typeit: `{{< typeit >}}Go ${rocket}{{< /typeit >}}`,
 };
 
 let count = 0;
@@ -115,7 +114,7 @@ const content = html => html.match(/<div class="?content"?>(.*?)<\/div>/s)[1];
 // The path of an icon in its sprite.
 const shape = (style, name) => sprites[style].match(new RegExp(`<symbol id="${name}"[^>]*>\\s*<path[^>]* d="([^"]+)"`))[1];
 
-test('icons in content are inline SVG and only the others load the webfont', () => {
+test('icons in content are inline SVG, and only fontawesomeCSS loads the webfont', () => {
   const read = build('', {
     ...posts,
     legacy: ':(far fa-file-archive):',
@@ -125,17 +124,18 @@ test('icons in content are inline SVG and only the others load the webfont', () 
     // Without the extended syntax, HTML is still converted.
     off: ['fontawesome: false\n', `:(fas fa-anchor): ${rocket}`],
     mixed: ':(fas fa-rocket): and :(fas fa-spinner fa-spin):',
+    typeit: `{{< typeit >}}Go ${rocket}{{< /typeit >}}`,
+    on: ['fontawesomeCSS: true\n', posts.spin],
+    auto: ['fontawesomeCSS: auto\n', posts.spin],
   });
   for (const name of ['syntax', 'long-style', 'fixed', 'html', 'shortcode', 'unquoted', 'named', 'quoted', 'hidden', 'off']) {
     const html = read(`posts/${name}`);
     assert.ok(content(html).includes(shape('solid', 'rocket')), name);
     assert.doesNotMatch(content(html), /<i\b/, name);
-    assert.ok(!loadsFont(html), name);
   }
   assert.ok(content(read('posts/digit')).includes(shape('solid', '1')));
   // The sprites name the icon "file-zipper".
   assert.ok(content(read('posts/legacy')).includes(shape('regular', 'file-zipper')));
-  assert.ok(!loadsFont(read('posts/legacy')));
   assert.match(content(read('posts/named')), /<svg class="icon my-icon" viewBox="0 0 \d+ \d+" [^>]*role="img" aria-label="Launch &amp; go"/);
   assert.match(content(read('posts/hidden')), /<svg class="?icon"? [^>]*aria-hidden="?true"?/);
   assert.doesNotMatch(content(read('posts/hidden')), /aria-label/);
@@ -143,9 +143,9 @@ test('icons in content are inline SVG and only the others load the webfont', () 
   // The attribution that the CC BY 4.0 license of the icons asks for.
   assert.match(content(read('posts/syntax')), /<!--! Font Awesome Free \S+ by @fontawesome - https:\/\/fontawesome\.com License - https:\/\/fontawesome\.com\/license\/free /);
 
-  for (const name of ['spin', 'size', 'shortcode-spin', 'attribute', 'span', 'unknown', 'other-style', 'raw', 'typeit', 'mixed']) {
-    assert.ok(loadsFont(read(`posts/${name}`)), name);
-  }
+  for (const name of ['spin', 'size', 'shortcode-spin', 'attribute', 'span', 'unknown', 'other-style', 'raw', 'mixed', 'auto']) assert.ok(!loadsFont(read(`posts/${name}`)), name);
+  assert.ok(loadsFont(read('posts/on')));
+  assert.ok(read('posts/typeit').includes(shape('solid', 'rocket')));
   const mixed = content(read('posts/mixed'));
   assert.ok(mixed.includes(shape('solid', 'rocket')));
   assert.match(mixed, /<i class="fas fa-spinner fa-spin" aria-hidden="true"><\/i>/);
@@ -175,28 +175,22 @@ test('icons in image captions are inline SVG', () => {
   const credit = icon => `By <i class='fas fa-${icon}'></i> Alice`;
   const featured = icon => `featuredImage: /photo.jpg\nfeaturedImageCaption: "${credit(icon)}"\n`;
     const image = `![Photo](/photo.jpg "${credit('camera')}")`;
-  const title = `{{< image src="/photo.jpg" title="${credit('camera')}" caption="Downtown" >}}`;
   const read = build('lightbox = true', {
     featured: [featured('camera'), ':(fas fa-rocket):'],
-    'featured-spin': [featured('camera fa-spin'), 'Text.'],
-    // The caption inserts its icon after load, and the content has only an inline one.
-    'featured-raw': ["featuredImage: /photo.jpg\nfeaturedImageCaption: '{{< raw >}}<i class=\"fas fa-camera\"></i>{{< /raw >}}'\n", rocket],
-    // Without a featured image, its caption is not shown.
-    orphan: [featured('camera fa-spin').replace(/.*\n/, ''), 'Text.'],
     lightbox: image,
-    title: `${title}\n\n:(fas fa-rocket):`,
-    plain: '![Photo](/photo.jpg "By Alice")',
   });
   const camera = shape('solid', 'camera');
   const figcaption = html => html.match(/<figcaption class="[\w-]+">(.*?)<\/figcaption>/s)[1];
   for (const name of ['featured', 'lightbox']) assert.ok(figcaption(read(`posts/${name}`)).includes(camera), name);
-  for (const name of ['featured-spin', 'featured-raw']) assert.ok(loadsFont(read(`posts/${name}`)), name);
-  for (const name of ['featured', 'orphan', 'lightbox', 'title', 'plain']) assert.ok(!loadsFont(read(`posts/${name}`)), name);
 });
 
 test('icons in configured HTML are inline SVG', () => {
   const config = (icon, typeit = false) => [
     `license = '${icon('gavel')}'`,
+    `fontawesomeCSS = ${typeit}`,
+    '[params.header.title]',
+    `typeit = ${typeit}`,
+    `name = '${icon('leaf')}'`,
     '[params.footer]',
     `custom = '''${icon('rocket')}<script>window.icon = '${icon('anchor')}';</script>'''`,
     `license = '${icon('scale-balanced')}'`,
@@ -221,17 +215,14 @@ test('icons in configured HTML are inline SVG', () => {
     const html = read(page === 'home' ? '' : page);
     for (const name of icons) assert.ok(html.includes(shape('solid', name)), `${page}: ${name}`);
     assert.ok(html.includes(`<script>window.icon = '<i class="fas fa-anchor"></i>';</script>`), page);
-    assert.ok(!loadsFont(html), page);
   }
 
-  // The typing animation types the subtitle as it is configured.
-  const typed = build(config(name => `<i class="fas fa-${name}"></i>`, true), plain);
-  assert.ok(loadsFont(typed('')));
-  assert.ok(!loadsFont(typed('posts/plain')));
-
-  // A modifier keeps the icon on the webfont, on every page for the footer.
-  const spinning = build(config(name => `<i class="fas fa-${name} fa-spin"></i>`), plain);
-  for (const page of ['', 'posts/plain']) assert.ok(loadsFont(spinning(page)), page || 'home');
+  // The typing animation types inline SVG too, also in both headers.
+  const typed = build(config(name => `<i class="fas fa-${name}"></i>`, true), { ...plain, off: ['fontawesomeCSS: false\n', 'Text.'] });
+  assert.ok(typed('').includes(shape('solid', 'star')));
+  assert.equal(typed('').split(shape('solid', 'leaf')).length, 3);
+  // A page overrides the site.
+  assert.deepEqual(['', 'posts/plain', 'posts/off'].map(page => loadsFont(typed(page))), [true, true, false]);
 });
 
 test('the icon shortcode has a label, stays out of the TOC and warns about unknown icons', () => {

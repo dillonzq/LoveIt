@@ -368,10 +368,9 @@ enableEmoji = true
     fraction = true
     # {{< version 0.2.0 >}} 启用 Font Awesome 扩展语法
     fontawesome = true
-    # {{< version 0.4.2 >}} Font Awesome 样式与字体加载策略 ["auto", true, false]
-    # "auto"：仅在含无法内联为 SVG 的图标（如 "fas fa-spinner fa-spin"）时加载；
-    # true：始终加载，适用于自己的布局或脚本添加了 Font Awesome 类的情况；false：从不加载
-    fontawesomeCSS = "auto"
+    # {{< version 0.4.2 >}} {{< version 1.0.0 changed >}} 加载 Font Awesome 样式和字体，用于无法内联为 SVG 的图标
+    # （如 "fas fa-spinner fa-spin"），以及自己的布局或脚本添加的 Font Awesome 类
+    fontawesomeCSS = false
     # 在页脚显示 Markdown 版本链接
     linkToMarkdown = true
     # {{< version 1.0.0 >}} 源文件编辑链接模板，如 "https://github.com/me/site/edit/main/{path}"；

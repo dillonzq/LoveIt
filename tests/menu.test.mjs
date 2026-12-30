@@ -12,14 +12,14 @@ const entries = [
   { identifier: 'more', name: 'More', url: '#' },
   { parent: 'more', name: 'Friends', url: '/friends/' },
   { identifier: 'spin', parent: 'more', name: 'Spin', url: '/spin/' },
-  { identifier: 'deep', parent: 'spin', name: 'Deep', url: '/deep/', pre: "<i class='fas fa-spinner fa-spin'></i>" },
+  { identifier: 'deep', parent: 'spin', name: 'Deep', url: '/deep/' },
   { parent: 'deep', name: 'Deeper', url: '/deeper/' },
   { identifier: 'docs', name: 'Docs', pageRef: '/docs' },
   { identifier: 'guides', parent: 'docs', name: 'Guides' },
   { parent: 'guides', name: 'Install', pageRef: '/docs/install' },
 ];
 
-test('submenus: links, current entries, icons and the depth warning', t => {
+test('submenus: links, current entries and the depth warning', t => {
   const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-menu-'));
   t.after(() => rmSync(site, { recursive: true, force: true }));
   for (const file of ['docs/_index', 'docs/install', 'friends', 'friends.zh-cn']) {
@@ -46,7 +46,6 @@ test('submenus: links, current entries, icons and the depth warning', t => {
   assert.doesNotMatch(header(home, 'desktop'), /href="[^"]*#"/);
   assert.doesNotMatch(home, /Deeper/);
   assert.match(home, /<div class="home-avatar"><a href="\/blog\/friends\/" title="Friends"/);
-  assert.match(home, /fontawesome-free\/css\/all\.min\.css/);
   assert.match(header(home, 'desktop'), /<a class="menu-link" href="\/blog\/docs\/" title="docs\/_index">\s*Docs\s*<\/a><details><summary class="link-like" aria-label="Docs"><\/summary>/);
 
   assert.deepEqual(active(header(read('friends'), 'desktop')), ['More', 'Friends']);

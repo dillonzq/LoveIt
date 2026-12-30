@@ -18,7 +18,7 @@
     {{- $content = split $content "\n" -}}
     {{- $classList = $classList | append "highlight" -}}
 {{- else -}}
-    {{- $content = $content | .Page.RenderString -}}
+    {{- $content = $content | .Page.RenderString | partial "function/icons.html" -}}
 {{- end -}}
 
 {{- /* trim the newline */ -}}

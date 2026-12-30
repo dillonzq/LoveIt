@@ -370,10 +370,9 @@ enableEmoji = true
     fraction = true
     # {{< version 0.2.0 >}} Enable Font Awesome extended syntax
     fontawesome = true
-    # {{< version 0.4.2 >}} Load Font Awesome CSS/webfonts ["auto", true, false]
-    # "auto": only when icons cannot be inlined (e.g. "fas fa-spinner fa-spin");
-    # true: always, e.g. when your own layouts or scripts add Font Awesome classes; false: never
-    fontawesomeCSS = "auto"
+    # {{< version 0.4.2 >}} {{< version 1.0.0 changed >}} Load Font Awesome CSS/webfonts, for icons that cannot be inlined
+    # (e.g. "fas fa-spinner fa-spin") or that your own layouts or scripts add
+    fontawesomeCSS = false
     # Show link to page Markdown output
     linkToMarkdown = true
     # {{< version 1.0.0 >}} Edit link template, e.g. "https://github.com/me/site/edit/main/{path}";

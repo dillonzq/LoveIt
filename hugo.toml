@@ -403,13 +403,11 @@
     # whether to enable the fontawesome extended syntax
     # 是否使用 fontawesome 扩展语法
     fontawesome = true
-    # when to load the Font Awesome stylesheet and webfonts ["auto", true, false]
-    # "auto": only on pages whose content or configured HTML (menu, footer...) uses Font Awesome classes,
-    # the theme's own icons are inline SVG; true: always, e.g. for your own layouts that use them; false: never
-    # 何时加载 Font Awesome 样式和字体 ["auto", true, false]
-    # "auto": 仅在内容或配置的 HTML (菜单, 页脚...) 使用 Font Awesome 类的页面加载, 主题自身图标为内联 SVG;
-    # true: 总是加载, 例如你自己的布局使用了它; false: 从不加载
-    fontawesomeCSS = "auto"
+    # whether to load the Font Awesome stylesheet and webfonts, for icons that cannot be inline SVG,
+    # such as "fas fa-spinner fa-spin", and for your own layouts or scripts that add Font Awesome classes
+    # 是否加载 Font Awesome 样式和字体, 用于无法内联为 SVG 的图标 (例如 "fas fa-spinner fa-spin"),
+    # 以及你自己的布局或脚本添加的 Font Awesome 类
+    fontawesomeCSS = false
     # whether to show link to Raw Markdown content of the content
     # 是否显示原始 Markdown 文档内容的链接
     linkToMarkdown = true
