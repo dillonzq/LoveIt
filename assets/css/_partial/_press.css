@@ -1,0 +1,52 @@
+/* What a finger presses turns gray instead of the blue rectangle of the browser. */
+:root {
+  --press-color: rgba(128, 128, 128, .25);
+  /* For links in the text and all that has no shape of its own */
+  -webkit-tap-highlight-color: var(--press-color);
+}
+
+/* Buttons show it in their own shape. In Safari, :active needs the listener in assets/js/core.js. */
+@media (hover: none) and (scripting: enabled) {
+  /* Icons */
+  .fixed-button,
+  .header-tools .menu-item,
+  .menu-toggle,
+  .toc-header button,
+  .docs-nav summary:empty,
+  .code-tools button,
+  .post-info-share a,
+  /* Rows and blocks */
+  #menu-mobile :is(a, summary, .search-toggle),
+  .toc-content :is(a, summary),
+  .loveit-tabs [role=tab],
+  .page-nav a,
+  .link-button,
+  .details > summary,
+  .single .content details > summary {
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      box-shadow: inset 0 0 0 100vmax var(--press-color);
+    }
+  }
+
+  .fixed-button,
+  .header-tools .menu-item,
+  .menu-toggle,
+  .toc-header button,
+  nav#loveit\:docs-nav .toc-content summary:empty,
+  .code-tools button,
+  .post-info-share a {
+    &:active {
+      border-radius: 50%;
+    }
+  }
+
+  #menu-mobile :is(a, summary):active {
+    border-radius: var(--radius-medium);
+  }
+
+  .loveit-tabs [role=tab]:active {
+    border-radius: var(--radius-medium) var(--radius-medium) 0 0;
+  }
+}

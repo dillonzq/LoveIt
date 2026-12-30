@@ -48,6 +48,8 @@ export default class Theme {
     }
 
     initSubMenus() {
+        // Safari on phones shows :active (_partial/_press.css) only on pages that listen for touches.
+        document.addEventListener('touchstart', () => {}, { passive: true });
         for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, event => this.closeSubMenus(event.target));
         document.addEventListener('keydown', event => {
             const $summary = event.key === 'Escape' && document.querySelector('#header-desktop .menu-parent details[open] > summary');
@@ -159,6 +161,29 @@ export default class Theme {
             }
             $viewComments.href = `#${id}`;
             $viewComments.hidden = false;
+            // Not needed while the comments are on the screen
+            new IntersectionObserver(entries => {
+                $viewComments.classList.toggle('is-reached', entries.at(-1).isIntersecting);
+            }).observe($comments.querySelector('.comment') || $comments);
+            // What loads on the way, such as charts, moves the comments further down: scroll on to them,
+            // for a few seconds and until the reader does something else.
+            $viewComments.addEventListener('click', event => {
+                // Opens in another tab, for example
+                if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                const $target = document.getElementById(id);
+                const getTop = () => Math.round($target.getBoundingClientRect().top + window.scrollY);
+                let top = getTop();
+                const observer = new ResizeObserver(() => {
+                    // Not when only the comments themselves grow
+                    if (getTop() === top) return;
+                    top = getTop();
+                    $target.scrollIntoView();
+                });
+                observer.observe(document.body);
+                const stop = () => observer.disconnect();
+                for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(type, stop, { passive: true, once: true });
+                window.setTimeout(stop, 5000);
+            });
         }
         const $fixedButtons = document.querySelector('div#fixed-buttons');
         const ACCURACY = 20, MINIMUM = 100;

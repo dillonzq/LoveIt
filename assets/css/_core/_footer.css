@@ -1,5 +1,5 @@
-footer {
-  height: 2rem;
+/* The footer of the site, not a <footer> in its pages */
+:where(.wrapper) > footer {
   width: 100%;
   text-align: center;
   line-height: 1.25rem;

@@ -10,6 +10,8 @@ export default function initToc(theme) {
     const $tocCore = $toc.querySelector('#TableOfContents');
     const $tocContentAuto = $toc.querySelector('.toc-content');
     const $content = document.querySelector(PAGE_CONTENT);
+    const $page = document.getElementsByClassName('page')[0];
+    const $main = $page.closest('main');
     const $button = document.querySelector('.toc-button');
     const $tocLinkElements = $tocCore.querySelectorAll('a:first-child');
     const $tocLiElements = $tocCore.getElementsByTagName('li');
@@ -28,16 +30,20 @@ export default function initToc(theme) {
         $targetTocLinks = $tocTargets.map(([$tocLink]) => $tocLink);
     };
 
+    // Where a link to a heading stops, from the top of the screen.
+    const getStop = () => parseFloat(window.getComputedStyle($headerLinkElements[0]).scrollMarginTop);
+
     // Highlights the section being read and returns its index: the last one whose heading is where
-    // a link to it stops (scroll-margin-top) or above, or the first one.
+    // a link to it stops or above. Before the first heading it is -1, and no section is highlighted.
     const highlight = () => {
         if (!$headerLinkElements.length) return -1;
-        const line = parseFloat(window.getComputedStyle($headerLinkElements[0]).scrollMarginTop) + 12;
+        const line = getStop() + 12;
         const next = $headerLinkElements.findIndex($heading => $heading.getBoundingClientRect().top > line);
-        const activeTocIndex = next === -1 ? $headerLinkElements.length - 1 : Math.max(0, next - 1);
+        const activeTocIndex = next === -1 ? $headerLinkElements.length - 1 : next - 1;
         // Read no layout until the active section is open again: closed, a scrolled TOC would return to its top.
         forEach($tocLinkElements, $tocLink => { $tocLink.classList.remove('active'); });
         forEach($tocLiElements, $tocLi => { $tocLi.classList.remove('has-active'); });
+        if (activeTocIndex === -1) return -1;
         $targetTocLinks[activeTocIndex].classList.add('active');
         let $parent = $targetTocLinks[activeTocIndex].parentElement;
         while ($parent !== $tocCore) {
@@ -45,6 +51,21 @@ export default function initToc(theme) {
             $parent = $parent.parentElement.parentElement;
         }
         return activeTocIndex;
+    };
+
+    // Leaves room above the footer for the last heading to scroll up to where its link stops, so that the
+    // last sections are highlighted too. A page that fits on the screen gets none. The minimum height of
+    // <main> (_partial/_single/_toc.css) only counts when the content is shorter.
+    const makeRoom = () => {
+        const $last = $headerLinkElements.at(-1);
+        if (!$last) return;
+        const main = $main.getBoundingClientRect();
+        const { clientHeight, scrollHeight } = document.documentElement;
+        const below = scrollHeight - window.scrollY - main.bottom;
+        const scrolls = $page.getBoundingClientRect().bottom + window.scrollY + below > clientHeight;
+        const height = $last.getBoundingClientRect().top - main.top - getStop() + clientHeight - below;
+        if (scrolls) $main.style.setProperty('--main-min-height', `${Math.ceil(height)}px`);
+        else $main.style.removeProperty('--main-min-height');
     };
 
     // The scroll handler of the current placement; each placement measures the page anew.
@@ -60,11 +81,13 @@ export default function initToc(theme) {
         else $button?.removeAttribute('aria-expanded');
         if (beside && isOpen($toc)) $toc.hidePopover();
         if (beside && !hidden) {
+            makeRoom();
             onScroll = isDocs ? follow() : placeBeside();
             onScroll();
             theme.scrollEventSet.add(onScroll);
         } else {
             $toc.removeAttribute('style');
+            $main.style.removeProperty('--main-min-height');
         }
     };
 
@@ -80,7 +103,8 @@ export default function initToc(theme) {
             // leaving the page scroll alone and the reader free to browse the TOC otherwise.
             if (activeTocIndex !== lastActiveTocIndex) {
                 lastActiveTocIndex = activeTocIndex;
-                if (activeTocIndex !== -1 && $tocContentAuto.scrollHeight > $tocContentAuto.clientHeight) {
+                if (activeTocIndex === -1) $tocContentAuto.scrollTop = 0;
+                else if ($tocContentAuto.scrollHeight > $tocContentAuto.clientHeight) {
                     const box = $tocContentAuto.getBoundingClientRect();
                     const link = $targetTocLinks[activeTocIndex].getBoundingClientRect();
                     if (link.top < box.top) $tocContentAuto.scrollTop += Math.floor(link.top - box.top);
@@ -91,7 +115,7 @@ export default function initToc(theme) {
     };
 
     const placeBeside = () => {
-        const rect = document.getElementsByClassName('page')[0].getBoundingClientRect();
+        const rect = $page.getBoundingClientRect();
         // The TOC sits beside the page on its inline-end side: right in LTR, left in RTL.
         const gap = 20;
         const width = rect.left - 2 * gap;
@@ -129,7 +153,11 @@ export default function initToc(theme) {
             try { window.localStorage.setItem('toc', hidden ? 'hidden' : 'shown'); } catch {}
             place();
         });
-        initSheet($toc, $tocContentAuto, '.toc-button', () => $targetTocLinks[highlight()]);
+        initSheet($toc, $tocContentAuto, '.toc-button', () => {
+            const $link = $targetTocLinks[highlight()];
+            if (!$link) $tocContentAuto.scrollTop = 0;
+            return $link;
+        });
         // Closes when the reader follows a link.
         $toc.addEventListener('click', ({ target }) => {
             if (target.closest('a') && isOpen($toc)) $toc.hidePopover();
@@ -139,7 +167,11 @@ export default function initToc(theme) {
     place();
     theme.resizeEventSet.add(place);
     // Folding a block moves the headings below it without a scroll.
-    new ResizeObserver(() => onScroll?.()).observe(document.getElementsByClassName('page')[0]);
+    new ResizeObserver(() => {
+        if (!onScroll) return;
+        makeRoom();
+        onScroll();
+    }).observe($page);
     // The theme starts before the DOMContentLoaded handlers of later scripts, which can change
     // the header, and before images and web fonts have loaded: place the TOC again then.
     if (document.readyState !== 'complete') window.addEventListener('load', place, { once: true });

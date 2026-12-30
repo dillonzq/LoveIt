@@ -413,6 +413,6 @@ other = "Trang trước"
 [nextPage]
 other = "Trang sau"
 
-[docsPager]
+[pageNav]
 other = "Trang trước và trang sau"
 # === partials/docs ===

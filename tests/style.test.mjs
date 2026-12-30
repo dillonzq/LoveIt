@@ -200,7 +200,7 @@ test('the defaults of the Sass variables are those of the theme styles', async (
   // Without comments, which can end the declarations of a block early.
   const css = ['_core/_variables.css', '_core/_base.css', '_partial/_single/_comment.css'].map(source).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
   const light = properties(css, ':root');
-  const colors = object => Object.fromEntries(Object.entries(object).filter(([name]) => !/^--(page|hero)-/.test(name))
+  const colors = object => Object.fromEntries(Object.entries(object).filter(([name]) => !/^--(page|hero|content|radius|floating)-/.test(name))
     .map(([name, value]) => [name, normalize(value.replace(/^var\((.*)\)$/, (_, other) => object[other] ?? light[other]))]).sort());
   for (const [selector, computed] of [
     [':root', '.root'],

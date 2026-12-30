@@ -1,0 +1,19 @@
+{{- /*
+    The links to the pages before and after a page.
+
+    Options:
+    - Prev, Next: these pages, or false.
+    - LinkTitle: true to show their linkTitle instead of their title.
+    - Class: an extra class.
+*/ -}}
+{{- $name := dict "LinkTitle" .LinkTitle -}}
+{{- if or .Prev .Next -}}
+    <nav class="page-nav{{ with .Class }} {{ . }}{{ end }}" aria-label="{{ T "pageNav" }}">
+        {{- with .Prev -}}
+            <a href="{{ .RelPermalink }}" class="prev" rel="prev"><small>{{ dict "Class" "fas fa-angle-left" | partial "plugin/icon.html" }}{{ T "previousPage" }}</small>{{ merge $name (dict "Page" .) | partial "function/schema-name.html" | htmlEscape | emojify | safeHTML }}</a>
+        {{- end -}}
+        {{- with .Next -}}
+            <a href="{{ .RelPermalink }}" class="next" rel="next"><small>{{ T "nextPage" }}{{ dict "Class" "fas fa-angle-right" | partial "plugin/icon.html" }}</small>{{ merge $name (dict "Page" .) | partial "function/schema-name.html" | htmlEscape | emojify | safeHTML }}</a>
+        {{- end -}}
+    </nav>
+{{- end -}}

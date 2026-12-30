@@ -48,10 +48,12 @@
     {{- $result -}}
 {{- else -}}
     {{- $open := le $lines $maxShownLines -}}
+    {{- /* Line numbers have room for two digits. The styles need to know if the last one has more. */ -}}
+    {{- $digits := split (strings.TrimRight "\n" $content) "\n" | len | add $lineNoStart -1 | string | len -}}
     {{- $id := "" -}}
     {{- with .Id -}}{{- $id = strings.TrimSpace (string .) -}}{{- end -}}
     {{- $classes := slice "details" "code-block" -}}
-    {{- if $lineNos -}}{{- $classes = $classes | append "code-line-numbers" -}}{{- end -}}
+    {{- if and $lineNos (not $inline) -}}{{- $classes = $classes | append "code-line-numbers" -}}{{- end -}}
     {{- if $wrap -}}{{- $classes = $classes | append "code-wrap" -}}{{- end -}}
     {{- /* Keep author classes from contradicting the theme's own state classes. */ -}}
     {{- $reservedClasses := slice "details" "code-block" "code-wrap" "code-line-numbers" "copied" "copy-failed" -}}
@@ -64,7 +66,7 @@
     {{- end -}}
     {{- /* CSS resets code-block to 0 by default; only a custom lineNoStart emits an inline style */ -}}
     {{- /* (which falls back to starting at 1 under a strict style-src-attr 'none' CSP). */ -}}
-<details{{ with $id }} id="{{ . }}"{{ end }} class="{{ delimit $classes " " }}"{{ if ne $lineNoStart 1 }} style="counter-reset: code-block {{ sub $lineNoStart 1 }}"{{ end }}{{ if $open }} open{{ end }}>
+<details{{ with $id }} id="{{ . }}"{{ end }} class="{{ delimit $classes " " }}"{{ if ne $lineNoStart 1 }} style="counter-reset: code-block {{ sub $lineNoStart 1 }}"{{ end }}{{ if gt $digits 2 }} data-digits="{{ $digits }}"{{ end }}{{ if $open }} open{{ end }}>
     {{- /* The label is drawn from aria-label via CSS attr(), so the visible and accessible */}}
     {{- /* names match (WCAG 2.5.3) without leaking into page text. */}}
     <summary class="code-header{{ with $langClass }} language-{{ . }}{{ end }}" aria-label="{{ $label }}">{{ if $icon }}{{ partialCached "function/code-icon.html" $langLabel $langLabel | partial "plugin/icon.html" }}{{ end }}</summary>

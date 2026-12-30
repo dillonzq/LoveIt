@@ -73,7 +73,7 @@
     > p:has(> a.link-button + a.link-button):not(:has(> :not(a.link-button))) > a.link-button,
     &:has(> a.link-button) > a.link-button {
       padding: .75rem 1.625rem;
-      border-radius: .75rem;
+      border-radius: var(--radius-large);
       font-size: 1.0625rem;
     }
 
@@ -87,7 +87,7 @@
     > .code-block {
       max-width: 48rem;
       margin-inline: auto;
-      border-radius: .75rem;
+      border-radius: var(--radius-large);
       overflow: clip;
     }
   }
@@ -101,7 +101,7 @@
 
   > .content .card,
   > .single > .content .card {
-    border-radius: 1rem;
+    border-radius: var(--radius-large);
 
     .card-body {
       padding: 1.625rem;
@@ -128,7 +128,7 @@
         width: 3rem;
         height: 3rem;
         padding: .8125rem;
-        border-radius: .875rem;
+        border-radius: var(--radius-large);
         font-size: 1.375rem;
         line-height: 1;
         background: color-mix(in srgb, currentColor 11%, transparent);
@@ -176,10 +176,6 @@
     height: min(26rem, 50%);
     transform: scale(-1);
     opacity: .7;
-  }
-
-  > footer {
-    height: auto;
   }
 }
 

@@ -10,7 +10,7 @@
   margin-inline-end: .5rem;
   padding: .35rem 1rem;
   border: 1px solid var(--single-link-color);
-  border-radius: .5rem;
+  border-radius: var(--radius-medium);
   font-weight: 500;
   line-height: 1.5;
   text-align: center;

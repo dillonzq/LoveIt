@@ -7,7 +7,7 @@
   --step-color: var(--global-background-color);
   --step-background-color: var(--single-link-color);
   position: relative;
-  margin-block: .75rem;
+  margin-block: 1rem;
   padding-inline-start: calc(var(--step-size) + .75rem);
   counter-reset: loveit-step var(--step-start);
 
@@ -37,27 +37,23 @@
 
   /* The headings look like those outside steps (_page/_single.css). */
   > h2 {
-    font-size: 1.5rem;
+    font-size: 1.625rem;
   }
 
   > h3 {
-    font-size: 1.375rem;
+    font-size: 1.3125rem;
   }
 
   > h4 {
-    font-size: 1.25rem;
-  }
-
-  > h5 {
     font-size: 1.125rem;
   }
 
-  > h6 {
+  > :is(h5, h6) {
     font-size: 1rem;
   }
 
-  > :is(h2, h3, h4) code {
-    font-size: calc(1em - .25rem);
+  > :is(h2, h3, h4, h5, h6) code {
+    font-size: .875em;
   }
 
   > :is(h2, h3, h4, h5, h6) > .header-mark {
@@ -88,7 +84,7 @@
     &::before,
     > .header-mark {
       position: absolute;
-      top: calc((var(--global-line-height) - var(--step-size)) / 2);
+      top: calc((1lh - var(--step-size)) / 2);
       inset-inline-start: calc(-1 * var(--step-size) - .75rem);
       box-sizing: border-box;
       width: var(--step-size);

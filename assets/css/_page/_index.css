@@ -1,4 +1,6 @@
 .page {
+  /* Its height counts the margins at its ends, for assets/js/features/toc.js. */
+  display: flow-root;
   position: relative;
   max-width: var(--page-max-width);
   width: var(--page-width);

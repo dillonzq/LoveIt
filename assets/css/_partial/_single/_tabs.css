@@ -1,14 +1,16 @@
 .single .content .loveit-tabs {
-  margin: .75rem 0;
+  margin: 1rem 0;
 
   > .tab {
     margin: 0;
+    overflow: visible;
     background: none;
+    border-radius: 0;
   }
 
   > .tab-content,
   > .tab > .tab-content {
-    padding-block: .5rem;
+    padding-block: .75rem;
     /* With reduced motion every change is a very short transition: tabs.js would measure before its end. */
     transition-property: none;
 
@@ -19,6 +21,8 @@
 
         > .code-block {
           margin: 0;
+          border-start-start-radius: 0;
+          border-start-end-radius: 0;
         }
       }
 

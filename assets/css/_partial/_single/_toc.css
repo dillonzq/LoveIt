@@ -33,7 +33,7 @@
       display: block;
       min-block-size: 24px;
       padding: .125rem .5rem;
-      border-radius: .25rem;
+      border-radius: var(--radius-small);
       overflow-wrap: anywhere;
 
       &:focus-visible {
@@ -63,6 +63,33 @@
 
 #toc-static .toc-content {
   padding: .4rem .5rem;
+}
+
+/* A mark at the start of the TOC, as tall as the text of the entry, shows the section being read at any
+   level: all entries end where the container does. */
+div#toc-auto .toc-content {
+  --toc-mark-inset: .5rem;
+  container-type: inline-size;
+
+  a {
+    position: relative;
+  }
+
+  /* The mark is beside the numbers of an ordered TOC. */
+  #TableOfContents > ol {
+    padding-inline-start: calc(2rem - var(--toc-mark-inset));
+  }
+
+  a.active::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--toc-mark-block, .125rem);
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    width: calc(100cqw + var(--toc-mark-inset));
+    border-inline-start: .25rem solid var(--content-mark-color);
+    pointer-events: none;
+  }
 }
 
 /* Over the styles that browsers give a popover. */
@@ -110,7 +137,7 @@
     color: var(--global-font-secondary-color);
     background: none;
     border: 0;
-    border-radius: .5rem;
+    border-radius: var(--radius-medium);
     cursor: pointer;
 
     &:focus-visible {
@@ -122,6 +149,11 @@
 
 /* ========== Beside the page ========== */
 @media only screen and (min-width: 960.02px) {
+  /* assets/js/features/toc.js sets it to let the last heading scroll to the top. */
+  main {
+    min-height: var(--main-min-height, auto);
+  }
+
   div#toc-auto {
     display: flex;
     position: fixed;
@@ -141,7 +173,25 @@
 
     /* The title stands on the same line as that of the page. */
     .toc-header {
-      padding-block-start: .5625rem;
+      padding-block: .875rem .75rem;
+      padding-inline-start: 0;
+    }
+
+    .toc-content {
+      padding-inline-start: .5rem;
+
+      /* A line along the entries carries the mark. */
+      #TableOfContents {
+        position: relative;
+
+        &::before {
+          content: "";
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: -.5rem;
+          border-inline-start: .25rem solid var(--global-border-color);
+        }
+      }
     }
 
     /* Only the section being read is open. */
@@ -149,7 +199,8 @@
       display: none;
     }
 
-    .toc-content:not(.always-active) .has-active > ul {
+    /* A page that starts with a lower heading has its list in an entry without a link. */
+    .toc-content:not(.always-active) :is(.has-active, li:not(:has(> a))) > ul {
       display: block;
     }
 
@@ -175,6 +226,8 @@
     inset: auto 0 0;
     width: auto;
     max-width: 40rem;
+    /* A sheet of a few entries is still easy to reach and to pull down. */
+    min-height: 40dvh;
     max-height: 70dvh;
     margin-inline: auto;
     background: var(--global-background-color);
@@ -188,8 +241,9 @@
       max-height: 90dvh;
     }
 
+    /* As the page behind the search (_partial/_mask.css) */
     &::backdrop {
-      background: rgba(0, 0, 0, .3);
+      background: rgba(0, 0, 0, .25);
       opacity: 0;
       transition: opacity .25s ease, display .25s allow-discrete, overlay .25s allow-discrete;
     }
@@ -203,9 +257,13 @@
       }
     }
 
+    /* A background of its own sets the title off from the entries that scroll under it, as that of the
+       header does with the page. */
     .toc-header {
       padding-block: .375rem 0;
       padding-inline: 1rem .375rem;
+      background: var(--header-background-color);
+      border-radius: inherit;
 
       /* A finger can pull the sheet down to close it. */
       @media (pointer: coarse) and (scripting: enabled) {
@@ -234,11 +292,10 @@
       padding: .5rem;
       padding-bottom: calc(.5rem + env(safe-area-inset-bottom));
       font-size: .9375rem;
-      /* Entries fade out as they scroll under the title. */
-      mask-image: linear-gradient(transparent, #000 .5rem);
 
       a {
-        padding-block: .625rem;
+        --toc-mark-block: .5rem;
+        padding-block: .5rem;
       }
     }
 
@@ -259,6 +316,12 @@
 
     .wrapper, #fixed-buttons * {
       pointer-events: none;
+    }
+
+    /* Not backdrop-filter: Firefox and Safari do not blur behind a ::backdrop. Nor on .wrapper, which would
+       then hold the fixed header. The sheet itself is in the top layer, out of reach of these. */
+    header, .page, .wrapper > footer, div#fixed-buttons {
+      filter: blur(1.5px);
     }
 
     :is(#toc-auto, #loveit\:docs-nav) {

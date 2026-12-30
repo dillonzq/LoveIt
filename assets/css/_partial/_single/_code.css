@@ -7,15 +7,19 @@
     line-break: anywhere;
     font-size: var(--code-font-size);
     font-family: var(--code-font-family);
+    line-height: 1.5;
     color: var(--code-color);
+    border-radius: var(--radius-small);
   }
 
   pre {
     margin: 0;
-    padding: 8px;
+    padding: .5rem 1rem;
     overflow-x: auto;
     font-size: var(--code-font-size);
+    line-height: 1.25rem;
     color: var(--code-block-color);
+    border-radius: var(--radius-medium);
     tab-size: 4;
 
     code {
@@ -24,7 +28,9 @@
       min-width: 100%;
       max-width: none;
       padding: 0;
+      line-height: inherit;
       color: inherit;
+      border-radius: 0;
       overflow-wrap: normal;
       line-break: auto;
     }
@@ -94,16 +100,30 @@
     line-height: 1.25rem;
     counter-reset: code-block 0;
 
+    /* The block has the round corners, which would cut a focus ring outside of the code. */
+    pre {
+      border-radius: 0;
+      outline-offset: -2px;
+    }
+
     .code-header {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      padding-block: .125rem;
+      /* In line with the code */
+      padding-inline-start: 1rem;
       font-family: var(--global-font-family);
+      font-size: .8125rem;
       color: var(--code-info-color);
       background: var(--code-header-background-color);
 
       &::before {
         content: attr(aria-label);
+      }
+
+      &::after {
+        top: .625rem;
       }
 
       /* The icon of the language, its only element. */
@@ -114,7 +134,7 @@
       > .icon {
         position: absolute;
         inset-block: 0;
-        inset-inline-start: .625rem;
+        inset-inline-start: 1rem;
         margin-block: auto;
       }
     }
@@ -132,6 +152,7 @@
       top: 0;
       inset-inline-end: 1.75rem;
       font-family: var(--global-font-family);
+      font-size: .875rem;
       line-height: 1.5rem;
       color: var(--code-info-color);
 
@@ -146,8 +167,10 @@
       }
 
       .line-numbers-toggle, .wrap-toggle, .copy {
-        padding: .25rem .4rem;
+        padding: .125rem .4375rem;
         color: inherit;
+        /* The block would cut a focus ring outside. */
+        outline-offset: -2px;
 
         &:hover {
           color: var(--global-link-hover-color);
@@ -179,18 +202,51 @@
       min-width: 100%;
     }
 
+    /* The numbers have a column of their own, which stays while the code scrolls. */
     &.code-line-numbers {
+      pre {
+        padding-inline-start: 0;
+      }
+
       span.line::before {
         display: inline-block;
         flex-shrink: 0;
+        position: sticky;
+        inset-inline-start: 0;
+        /* Over the code while it flashes after a copy */
+        z-index: 1;
         counter-increment: code-block;
         content: counter(code-block);
-        min-width: 4ch;
+        box-sizing: content-box;
+        min-width: 2ch;
+        padding-inline: .5rem;
         text-align: end;
         text-wrap: nowrap;
-        box-sizing: border-box;
-        margin-inline-end: 1rem;
+        margin-inline-end: .75rem;
         color: var(--code-line-number-color);
+        background: var(--code-background-color);
+        border-inline-end: 1px solid var(--content-divider-color);
+      }
+
+      span.line.hl::before {
+        background: var(--code-hl-background-color);
+      }
+
+      /* As wide as the last number */
+      &[data-digits] span.line::before {
+        min-width: 6ch;
+      }
+
+      &[data-digits="3"] span.line::before {
+        min-width: 3ch;
+      }
+
+      &[data-digits="4"] span.line::before {
+        min-width: 4ch;
+      }
+
+      &[data-digits="5"] span.line::before {
+        min-width: 5ch;
       }
     }
 

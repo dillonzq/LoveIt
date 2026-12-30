@@ -32,6 +32,8 @@ description: "在 assets/css/custom.css 中自定义主题颜色、字体、首�
 }
 ```
 
+{{< version 1.0.0 >}} `--content-line-height` 设置正文行高。`--radius-small`、`--radius-medium` 和 `--radius-large` 分别设置行内代码、卡片和代码块等区块、浮动面板的圆角，设为 `0` 即为直角。
+
 固定颜色会同时作用于浅色和深色主题。如需为深色主题指定不同颜色，添加 `[theme=dark]` 规则：
 
 ```css

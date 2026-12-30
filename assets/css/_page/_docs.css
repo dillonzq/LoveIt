@@ -24,33 +24,50 @@
   margin-top: .375rem;
 }
 
-/* ========== The page tree: the entries look like those of the TOC (_partial/_single/_toc.css) ========== */
+/* ========== The page tree: a list like the TOC (_partial/_single/_toc.css), with lines beside open sections ========== */
 .docs-nav {
   .docs-nav-root {
     display: block;
-    padding: .125rem .5rem;
+    padding: .25rem .5rem;
     font-weight: bold;
   }
 
   .toc-content {
     li {
       position: relative;
+      margin-block-start: .25rem;
     }
 
-    /* A TOC has no gray backgrounds. */
-    [aria-current] {
-      background: var(--code-background-color);
+    li > a, summary {
+      padding-block: .25rem;
     }
 
     /* On touch screens, the last link that was touched would keep it. */
     @media (hover: hover) {
       :is(a, summary):hover {
+        color: var(--global-font-color);
         background: var(--code-background-color);
       }
     }
 
-    ul ul {
-      padding-inline-start: 1rem;
+    a[aria-current] {
+      color: var(--single-link-color);
+      background: color-mix(in srgb, var(--single-link-color) 10%, transparent);
+    }
+
+    /* The line below the first letter of the section is as long as the backgrounds of the entries. */
+    details > ul {
+      position: relative;
+      margin-inline-start: .75rem;
+      padding-inline-start: .6875rem;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        border-inline-start: 1px solid var(--table-border-color);
+      }
     }
   }
 
@@ -58,7 +75,7 @@
   summary {
     cursor: pointer;
     list-style: none;
-    border-radius: .25rem;
+    border-radius: var(--radius-small);
 
     &::-webkit-details-marker {
       display: none;
@@ -66,7 +83,6 @@
 
     &:not(:empty) {
       position: relative;
-      padding-block: .125rem;
       padding-inline: .5rem 2.25rem;
       overflow-wrap: anywhere;
     }
@@ -96,10 +112,22 @@
     /* Beside the link of the section. Without a link, the summary holds the name. */
     &:empty {
       position: absolute;
-      top: 0;
-      inset-inline-end: 0;
-      width: 2rem;
-      height: 1.75rem;
+      top: .25rem;
+      inset-inline-end: .25rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      padding: 0;
+
+      &::after {
+        inset-inline-end: .5625rem;
+      }
+
+      /* It shows on the background of the current entry too. */
+      @media (hover: hover) {
+        &:hover {
+          background: color-mix(in srgb, currentColor 14%, transparent);
+        }
+      }
     }
 
     &:focus-visible {
@@ -111,27 +139,11 @@
   .docs-nav-group > a {
     padding-inline-end: 2.25rem;
   }
-
-  /* The sections at the top are headings of their pages. */
-  .toc-content > ul > .docs-nav-group {
-    margin-block-start: 1rem;
-
-    > a, > details > summary {
-      font-weight: bold;
-    }
-
-    + li:not(.docs-nav-group) {
-      margin-block-start: 1rem;
-    }
-
-    > details > ul {
-      padding-inline-start: 0;
-    }
-  }
 }
 
 /* ========== Three columns, or two ========== */
 @media only screen and (min-width: 960.02px) {
+  /* The title of the site lines up with the entries of the page tree: --header-inset has the same widths. */
   .wrapper:has(> .docs-nav) {
     display: grid;
     grid-template: auto 1fr auto / minmax(1rem, 1fr) 16rem minmax(0, 68rem) minmax(1rem, 1fr);
@@ -205,27 +217,56 @@
       max-height: 90dvh;
     }
 
-    .docs-nav-root, summary:not(:empty) {
-      padding-block: .625rem;
-    }
-
     .docs-nav-group > a, summary:not(:empty) {
-      padding-inline-end: 2.75rem;
+      padding-inline-end: 2.5rem;
     }
 
-    summary:empty {
-      width: 2.75rem;
-      height: 2.75rem;
+    .toc-content li {
+      margin-block-start: 0;
+    }
+
+    /* With transparent borders, a finger has more room than the backgrounds and focus rings show, which are
+       as high as beside the page. Forced colors show the borders, and the outline instead of the shadow. */
+    .toc-content :is(.docs-nav-root, li > a, summary) {
+      padding-block: .25rem;
+      border: solid transparent;
+      border-width: .25rem 0;
+      border-radius: var(--radius-small) / calc(var(--radius-small) + .25rem);
+      background-clip: padding-box;
+
+      &:focus-visible {
+        outline-color: transparent;
+        box-shadow: inset 0 0 0 2px var(--single-link-color);
+      }
+
+      @media (forced-colors: active) {
+        border-color: Canvas;
+      }
+    }
+
+    .toc-content summary:empty {
+      top: 0;
+      inset-inline-end: 0;
+      box-sizing: border-box;
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0;
+      border-width: .5rem;
+      border-radius: calc(var(--radius-small) + .5rem);
+
+      &:focus-visible {
+        outline-offset: calc(-.5rem - 2px);
+      }
     }
 
     summary::after {
-      inset-inline-end: 1.1875rem;
+      inset-inline-end: 1.0625rem;
       width: .4375rem;
       height: .4375rem;
     }
 
-    .toc-content > ul > .docs-nav-group {
-      margin-block-start: .5rem;
+    summary:empty::after {
+      inset-inline-end: .5625rem;
     }
   }
 
@@ -268,28 +309,6 @@
   margin-inline-end: .5rem;
 }
 
-.toc-page {
-  display: none;
-}
-
-@media only screen and (max-width: 960px) {
-  .docs .toc-title {
-    flex: none;
-  }
-
-  .toc-page {
-    display: block;
-    flex: 1;
-    min-width: 0;
-    margin-inline-start: .625rem;
-    font-size: .875rem;
-    color: var(--global-font-secondary-color);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
 /* Two columns: the button opens the TOC as a card beside the capsule. */
 @media only screen and (min-width: 960.02px) and (max-width: 1280px) {
   .docs div#toc-auto {
@@ -303,12 +322,17 @@
     max-height: min(36rem, calc(100vh - var(--docs-top) - 3rem));
     padding: .5rem;
     visibility: visible;
-    background: var(--search-dropdown-background-color);
-    border-radius: .75rem;
-    box-shadow: 0 0 0 1px rgba(128, 128, 128, .25), 0 1px 2px rgba(0, 0, 0, .08), 0 .5rem 1.5rem rgba(0, 0, 0, .16);
+    background: var(--floating-background-color);
+    border-radius: var(--radius-large);
+    box-shadow: var(--floating-shadow);
 
     &:popover-open {
       display: flex;
+    }
+
+    /* The card has an edge of its own. */
+    #TableOfContents::before {
+      display: none;
     }
 
     .toc-title {
@@ -317,13 +341,18 @@
 
     .toc-header {
       padding-block: 0;
-      padding-inline-end: 0;
+      padding-inline: .5rem 0;
 
       button {
         display: grid;
         width: 2.25rem;
         height: 2.25rem;
       }
+    }
+
+    .toc-content {
+      --toc-mark-inset: 0rem;
+      padding-inline-start: 0;
     }
 
     .toc-content:not(.always-active) ul ul {
@@ -344,11 +373,16 @@
     display: none;
   }
 
-  /* Pages without a TOC have the same width. */
+  /* Pages without a TOC have the same width. The TOC stays in place beside the room below the page too. */
   .docs {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 14rem;
     gap: 3rem;
+    min-height: var(--main-min-height, auto);
+  }
+
+  .docs .page {
+    align-self: start;
   }
 
   .docs div#toc-auto {
@@ -361,8 +395,9 @@
     margin-top: calc(var(--docs-top) + 1.375rem);
     visibility: visible;
 
+    /* The first entry stands on the same line as that of the page tree. */
     .toc-header {
-      padding-block: .25rem;
+      padding-block: .25rem .5rem;
     }
 
     .toc-title {
@@ -467,61 +502,8 @@
   margin-inline-end: auto;
 }
 
-.docs-pager {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: .75rem;
-  margin-block: 1rem 2rem;
-
-  a {
-    display: flex;
-    flex-direction: column;
-    gap: .125rem;
-    padding: .75rem 1rem;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--single-link-color);
-    background: var(--code-background-color);
-    border-radius: .5rem;
-    overflow-wrap: anywhere;
-
-    &:hover {
-      color: var(--single-link-hover-color);
-    }
-  }
-
-  small {
-    font-size: .8125rem;
-    font-weight: normal;
-    color: var(--global-font-secondary-color);
-  }
-
-  .prev :is(.icon, i) {
-    margin-inline: 0 .375rem;
-  }
-
-  .next :is(.icon, i) {
-    margin-inline: .375rem 0;
-  }
-
-  .prev {
-    align-items: start;
-  }
-
-  [dir=rtl] & :is(.icon, i) {
-    scale: -1 1;
-  }
-
-  .next {
-    grid-column: 2;
-    align-items: end;
-    text-align: end;
-  }
-}
-
 @media print {
-  nav#loveit\:docs-nav,
-  .docs-pager {
+  nav#loveit\:docs-nav {
     display: none;
   }
 }

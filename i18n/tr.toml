@@ -413,6 +413,6 @@ other = "Önceki"
 [nextPage]
 other = "Sonraki"
 
-[docsPager]
+[pageNav]
 other = "Önceki ve sonraki sayfalar"
 # === partials/docs ===

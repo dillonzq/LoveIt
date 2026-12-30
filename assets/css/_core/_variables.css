@@ -25,6 +25,19 @@
   --page-width: 64%;
   --page-max-width: 1080px;
 
+  /* Of the text of a page, not of menus and lists */
+  --content-line-height: var(--global-line-height);
+
+  /* Corners: of inline code and entries of menus; of blocks such as cards, buttons, code and images;
+     and of panels over the page. */
+  --radius-small: .25rem;
+  --radius-medium: .5rem;
+  --radius-large: .75rem;
+
+  /* Panels over the page, such as the capsule of buttons. They have no edge: in the dark theme, where a
+     shadow barely shows, their background is lighter than the page. */
+  --floating-shadow: 0 0 .1875rem rgba(0, 0, 0, .14), 0 .25rem 1rem rgba(0, 0, 0, .14);
+
   /* These keep their light color in the dark theme too, as <body> gets the dark ones: the border of
      the skip link, and the preview of Gitalk, which has only a light theme. */
   --skip-link-border-color: var(--global-link-hover-color);
@@ -101,8 +114,11 @@
   --table-background-color: #fff;
   --table-thead-color: #ededed;
   --table-border-color: #e8e8e8;
-  --blockquote-color: #6bd6fd;
-  --blockquote-background-color: rgba(107, 214, 253, 0.2);
+  --content-divider-color: #d4d4da;
+  /* The section being read, in the TOC */
+  --content-mark-color: var(--single-link-hover-color);
+  --blockquote-color: #c4c4cc;
+  --blockquote-background-color: rgba(196, 196, 204, 0.2);
   /* The footnote, or the reference back in the text, that a link just jumped to. */
   --footnote-target-background-color: var(--selection-color);
   --toc-title-background-color: #e6e6e6;
@@ -111,6 +127,7 @@
   --pagination-link-hover-color: #000;
   /* The *emphasis* in the title of a hero and, with --single-link-color, the light behind a landing page. */
   --hero-accent-color: #c62f6c;
+  --floating-background-color: var(--global-background-color);
 
   /* Code */
   --code-color: #c0392b;
@@ -198,15 +215,18 @@
   --table-background-color: #17191d;
   --table-thead-color: #22252b;
   --table-border-color: #343942;
-  --blockquote-color: #59c5ec;
+  --content-divider-color: #404249;
+  --content-mark-color: #f27ba3;
+  --blockquote-color: #6e717a;
   /* A lighter tint keeps text in nested quotes readable in the dark theme. */
-  --blockquote-background-color: rgba(89, 197, 236, 0.12);
+  --blockquote-background-color: rgba(110, 113, 122, 0.12);
   --footnote-target-background-color: rgba(50, 112, 194, 0.2);
   --toc-title-background-color: #292e35;
   --toc-title-open-background-color: #25292f;
   --diagram-surface-color: var(--search-background-color);
   --pagination-link-hover-color: #fff;
   --hero-accent-color: #ff7a9f;
+  --floating-background-color: #2a2c31;
 
   /* Code */
   --code-color: #E5BF78;
@@ -283,14 +303,17 @@
     --table-background-color: #17191d;
     --table-thead-color: #22252b;
     --table-border-color: #343942;
-    --blockquote-color: #59c5ec;
-    --blockquote-background-color: rgba(89, 197, 236, 0.12);
+    --content-divider-color: #404249;
+    --content-mark-color: #f27ba3;
+    --blockquote-color: #6e717a;
+    --blockquote-background-color: rgba(110, 113, 122, 0.12);
     --footnote-target-background-color: rgba(50, 112, 194, 0.2);
     --toc-title-background-color: #292e35;
     --toc-title-open-background-color: #25292f;
     --diagram-surface-color: var(--search-background-color);
     --pagination-link-hover-color: #fff;
     --hero-accent-color: #ff7a9f;
+    --floating-background-color: #2a2c31;
 
     --code-color: #E5BF78;
     --code-block-color: #b0b9c6;
