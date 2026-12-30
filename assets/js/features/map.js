@@ -19,7 +19,7 @@ const localize = style => {
     const isName = label => {
         const text = JSON.stringify(label);
         const rest = text.replace(/\["(get|has)","name([:_][\w-]+)?"\]/g, '');
-        return text === '"{name}"' || (rest !== text && !/\p{L}/u.test(rest.replace(/\["(case|coalesce|concat|to-string)"|\\n/g, '')));
+        return text === '"{name}"' || (rest !== text && /^[[\],"\s]*$/.test(rest.replace(/\["(case|coalesce|concat|to-string)"|\\n/g, '')));
     };
     const layers = style.layers.map(layer => {
         const label = layer.layout?.['text-field'];
