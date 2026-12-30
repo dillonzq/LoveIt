@@ -29,7 +29,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--table-border-color);
-  border-radius: .5rem;
+  border-radius: var(--radius-medium);
   transition: border-color 0.2s ease;
   break-inside: avoid;
 

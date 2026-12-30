@@ -411,6 +411,6 @@ other = "上一页"
 [nextPage]
 other = "下一页"
 
-[docsPager]
-other = "文档翻页"
+[pageNav]
+other = "上一页和下一页"
 # === partials/docs ===

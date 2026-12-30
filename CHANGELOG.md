@@ -71,9 +71,21 @@ This file starts at 0.4.0. Older releases are described on the
 - **Hugo 0.163.0** or later is required.
 - The theme supports **Chrome and Edge 131, Firefox 132, Safari 18** and later. Older
   browsers may still work, but this is no longer a goal.
-- The theme styles are plain CSS instead of Sass and look the same. Copies of
+- The theme styles are plain CSS instead of Sass. Copies of
   theme `.scss` files in your site no longer apply, and the build warns about
   them: move your changes to `assets/css/custom.css`.
+- A refreshed look: larger titles and more space in the text, round corners on code,
+  admonitions, tables and images, and titles of lists and pages on the left instead of
+  the right. The header of code is lower, and quotes are gray instead of blue.
+  `--content-line-height` and `--radius-small`, `--radius-medium` and `--radius-large`
+  adjust it.
+- The line numbers of code stay in place while long lines scroll.
+- The end of a post looks like that of the documentation layout, and no longer links
+  back and to the home page. On wide screens, the header is as wide as that layout.
+- The button to the comments hides while they are on the screen, and reaches them when
+  charts or images load on the way.
+- On touch screens, buttons turn gray in their own shape while pressed, instead of
+  showing the blue rectangle of the browser.
 - On phones, the theme and language buttons are in the header instead of the menu,
   whose entries are no longer centered. Those with only an icon show their `title`.
 - `@extend` in `_custom.scss` no longer finds the selectors of the theme, nor do
@@ -89,7 +101,9 @@ This file starts at 0.4.0. Older releases are described on the
   their body again, such as `admonition`.
 - Pages other than posts with `toc.enable: true`, which the archetype of the theme
   used to add, show a table of contents.
-- The table of contents has a new look and, on wide screens, stays below the header.
+- The table of contents has a new look, with a red mark at the section being read once
+  the first heading is reached, and stays below the header on wide screens. There, a page
+  with short last sections gets blank space at its end so that the mark reaches them all.
   A button next to those to the comments and the top hides it, or opens it on narrow
   screens. If your site has its own copy of `baseof.html`, update it, or the TOC cannot
   be opened there. `#toc-static` only exists with `toc.keepStatic`: use `#toc-auto` in

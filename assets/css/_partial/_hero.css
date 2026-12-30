@@ -87,7 +87,7 @@
     /* The gap replaces the margins of buttons in text. */
     margin: 0;
     padding: .75rem 1.625rem;
-    border-radius: .75rem;
+    border-radius: var(--radius-large);
     font-size: 1.0625rem;
   }
 
@@ -96,7 +96,7 @@
     height: auto;
     max-width: min(100%, 60rem);
     max-height: 42rem;
-    border-radius: .75rem;
+    border-radius: var(--radius-large);
     animation: hero-rise .8s cubic-bezier(.2, .8, .3, 1) backwards;
   }
 }

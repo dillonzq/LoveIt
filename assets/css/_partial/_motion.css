@@ -16,6 +16,15 @@ header.is-hidden {
 @media (prefers-reduced-motion: no-preference) {
   .title-pulse {
     animation: title-pulse 0.6s ease-in-out both;
+
+    /* From the start of the line, where the title is. On narrow screens, that would widen the page. */
+    @media only screen and (min-width: 680.02px) {
+      transform-origin: 0 50%;
+
+      [dir=rtl] & {
+        transform-origin: 100% 50%;
+      }
+    }
   }
 
   .title-flip-in {

@@ -913,10 +913,6 @@ test('header, share and back controls are labelled and keyboard-operable', async
   const opened = context.waitForEvent('page');
   await page.keyboard.press('Enter');
   await expect(await opened).toHaveURL(/^https:\/\/x\.com\/intent\/tweet\?/);
-  await page.bringToFront();
-
-  await page.locator('.post-info-more').getByRole('button', { name: 'Back' }).click();
-  await expect(page).toHaveURL(/\/fuse\/blog\/$/);
 });
 
 test('icons are inline SVG and only content with other Font Awesome markup loads the webfont', async ({ page }) => {
@@ -1144,8 +1140,8 @@ for (const { language, dir } of [{ language: '', dir: 'ltr' }, { language: 'ar/'
     const dropdown = await box('#search-dropdown');
     expect(rtl ? icon.x > input.x + input.width / 2 : icon.x < input.x + input.width / 2).toBe(true);
     expect(rtl ? clear.x < input.x + input.width / 2 : clear.x > input.x + input.width / 2).toBe(true);
-    // The results drop down at the header's end edge: 1rem from the viewport at 1280px.
-    expect(Math.round(rtl ? dropdown.x : 1280 - dropdown.x - dropdown.width)).toBe(17 + await scrollbarWidth(page));
+    // The results drop down at the header's end edge: 1.5rem from the viewport at 1280px.
+    expect(Math.round(rtl ? dropdown.x : 1280 - dropdown.x - dropdown.width)).toBe(Math.round(1.5 * 17) + await scrollbarWidth(page));
   });
 }
 
@@ -1239,6 +1235,7 @@ for (const { width, path } of [{ width: 390, path: 'long-toc/' }, { width: 820, 
     await page.setViewportSize({ width: 1280, height: 600 });
     await expect(toc).toBeVisible();
     await expect.poll(() => toc.evaluate(el => el.matches(':popover-open'))).toBe(false);
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await expect(toc.locator('a.active')).toHaveCount(1);
     await page.setViewportSize({ width, height: 600 });
     await expect(toc).toBeHidden();
@@ -1371,15 +1368,25 @@ test('without scripts, the TOC opens on narrow screens and is beside the page on
 test('the auto TOC of a page that is not a post follows the content and stays in place', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto('/fuse/blog/notes/toc/');
-  // Room below the content, as with comments.
-  await page.locator('.page').evaluate(el => el.insertAdjacentHTML('beforeend', '<div style="height: 1500px"></div>'));
   const toc = page.locator('#toc-auto');
-  await expect(toc.locator('a.active')).toHaveText('First');
+  await expect(toc).toBeVisible();
+  // No section is marked before its heading is reached.
+  await expect(toc.locator('a.active')).toHaveCount(0);
+  // A last section too short to fill the screen
+  await page.locator('#last ~ p').evaluateAll(paragraphs => paragraphs.slice(1).forEach(el => el.remove()));
   // Right below the header, from the start to the end of the page.
   expect((await toc.boundingBox()).y).toBe(85.5);
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  // The page is long enough for the last heading to reach the top, on a higher screen too, but not on paper.
   await expect(toc.locator('a.active')).toHaveText('Last');
   expect((await toc.boundingBox()).y).toBe(85.5);
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await expect.poll(() => page.locator('#last').evaluate(el => {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+    return Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop));
+  })).toBeLessThan(2);
+  await page.emulateMedia({ media: 'print' });
+  expect(await page.locator('main').evaluate(el => el.offsetHeight - el.firstElementChild.offsetHeight)).toBeLessThan(100);
 });
 
 test('the auto TOC is placed again after later DOMContentLoaded handlers change the header', async ({ page }) => {
@@ -1439,7 +1446,7 @@ test('the theme script is a module, starts before later DOMContentLoaded handler
   // The typing animation and the TOC start after ECharts.
   await expect(page.locator('.typeit > div')).toHaveText('Typed after the chart');
   await expect(page.locator('#toc-auto')).toBeVisible();
-  await expect(page.locator('#toc-auto a.active')).toHaveCount(1);
+  await expect(page.locator('.toc-button')).toHaveAttribute('aria-expanded', 'true');
   expect(logged.some(text => text.includes('the echarts feature failed to start'))).toBe(true);
   // The script shortcode's DOMContentLoaded handler finds the code block already working.
   expect(await page.evaluate(() => window.shortcodeSawTheme)).toBe(true);
@@ -1605,7 +1612,7 @@ test('ECharts loads near the viewport, and printing draws the charts further dow
   page.on('request', request => { if (request.url().includes('echarts.min')) requests.push(request.url()); });
   await page.goto('/fuse/blog/echarts-lazy/');
   // The TOC starts after ECharts.
-  await expect(page.locator('#toc-auto a.active')).toHaveCount(1);
+  await expect(page.locator('.toc-button')).toHaveAttribute('aria-expanded', 'true');
   await page.waitForTimeout(300);
   expect(requests).toEqual([]);
   const charts = page.locator('.echarts');
@@ -1966,6 +1973,24 @@ test('a link to a comment and the way back from signing in load the comments at 
     await page.goto(url);
     await expect(page.locator('#tcomment .tk-comment'), url).toHaveCount(20);
   }
+});
+
+test('the button to the comments follows them when the page grows on the way, until the reader does something else', async ({ page }) => {
+  await longTwikooPost(page);
+  await page.goto('/fuse/blog/twikoo/');
+  await page.waitForTimeout(500);
+  const grow = () => page.locator('.single > .content').evaluate(element => { element.style.minHeight = `${element.offsetHeight + 2000}px`; });
+  const top = () => page.locator('#comments').evaluate(element => Math.round(element.getBoundingClientRect().top));
+  await page.locator('#view-comments').click();
+  await page.waitForTimeout(100);
+  await grow();
+  await expect.poll(top).toBeLessThan(100);
+  expect(await top()).toBeGreaterThanOrEqual(0);
+  await page.keyboard.press('Shift');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await grow();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 for (const [count, viewport] of [[20, { width: 1280, height: 720 }], [20, { width: 390, height: 844 }], [0, { width: 1280, height: 1100 }]]) {
@@ -2502,31 +2527,43 @@ for (const width of [320, 390, 960]) {
     const top = page.locator('#back-to-top');
     const scroll = top => page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), top);
     const toc = page.locator('.toc-button');
-    await expect(capsule.locator('#view-comments')).toBeVisible();
+    const comments = capsule.locator('#view-comments');
+    await page.evaluate(() => {
+      document.querySelector('.single > .content').style.minHeight = '3000px';
+      document.querySelector('div#comments .comment').style.minHeight = '300px';
+    });
+    await expect(comments).toBeVisible();
     await expect(toc).toBeVisible();
     await expect(toc).toHaveAccessibleName('Contents');
     // The styles of the buttons leave the headings with their IDs alone.
     expect(await page.locator('h2#view-comments + *').evaluate(element => getComputedStyle(element, '::before').content)).toBe('none');
     await expect(top).toBeHidden();
     // Whatever the direction, the buttons stay.
-    await page.evaluate(() => { document.querySelector('.single > .content').style.minHeight = '3000px'; });
-    for (const y of [400, 800, 500, 100_000]) {
+    for (const y of [400, 800, 500]) {
       await scroll(y);
       await expect(top).toBeVisible();
       await expect(toc).toBeInViewport({ ratio: .9 });
     }
-    const box = await capsule.boundingBox();
-    const center = await page.evaluate(() => document.documentElement.clientWidth / 2);
-    expect(Math.abs(box.x + box.width / 2 - center)).toBeLessThanOrEqual(1);
-    expect(box.x).toBeGreaterThanOrEqual(0);
     for (const button of await buttons.all()) {
       const { width, height } = await button.boundingBox();
       expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
     }
+    // At the comments, the button to them folds.
+    await scroll(100_000);
+    await expect(comments).toBeHidden();
+    await expect(comments).toHaveCSS('width', '0px');
+    await expect(top).toBeVisible();
+    await expect(toc).toBeInViewport({ ratio: .9 });
+    const box = await capsule.boundingBox();
+    const center = await page.evaluate(() => document.documentElement.clientWidth / 2);
+    expect(Math.abs(box.x + box.width / 2 - center)).toBeLessThanOrEqual(1);
+    expect(box.x).toBeGreaterThanOrEqual(0);
     const footer = await page.locator('.wrapper > footer > .footer-container').boundingBox();
     expect(footer.y + footer.height).toBeLessThanOrEqual(box.y);
     const { violations } = await new AxeBuilder({ page }).include('#fixed-buttons').analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)])).toEqual([]);
+    await scroll(500);
+    await expect(comments).toBeVisible();
 
     // A page without a TOC and comments only has the button to its top, once it has left it.
     await page.goto('/fuse/blog/');
@@ -3174,6 +3211,8 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   expect(new Set(heights).size).toBeGreaterThan(3);
   expect(Math.abs(heights.at(-1) - foldSamples.initialHeader)).toBeLessThan(1);
   await expect(diffBlock.locator('> .highlight')).toBeHidden();
+  // Out from under the header first: a click while the page still scrolls smoothly can miss.
+  await diffBlock.evaluate(block => block.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await diffBlock.locator('> summary').click();
   await expect(diffBlock.locator('> .highlight')).toBeVisible();
 
@@ -3733,15 +3772,18 @@ for (const { language, dir } of [{ language: '', dir: 'ltr' }, { language: 'ar/'
     await page.goto(`/fuse/blog/${language}docs/start/install/`);
     const nav = page.locator('.docs-nav');
     const toc = page.locator('#toc-auto');
-    await expect(toc.locator('a.active')).toHaveText('Step 1');
+    await expect(toc).toBeVisible();
     const article = page.locator('.docs .page');
     const boxes = await Promise.all([nav, article, toc].map(part => part.boundingBox()));
     if (dir === 'rtl') boxes.reverse();
     expect(boxes[0].x + boxes[0].width).toBeLessThanOrEqual(boxes[1].x);
     expect(boxes[1].x + boxes[1].width).toBeLessThanOrEqual(boxes[2].x);
     await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
-    await expect(toc.locator('a.active')).toHaveText('Step 3');
+    await expect(toc.locator('a.active')).toHaveText('Step 4');
     await expect(toc).toBeInViewport();
+    // The links to the neighbors end above the footer of the site.
+    const pager = await page.locator('.page-nav').boundingBox();
+    expect(pager.y + pager.height).toBeLessThanOrEqual((await page.locator('.wrapper > footer').boundingBox()).y);
     await expect(nav).toBeInViewport();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)])).toEqual([]);

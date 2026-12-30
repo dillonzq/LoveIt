@@ -8,7 +8,7 @@
   color: var(--global-font-color);
   background-color: var(--global-background-color);
   border: 2px solid var(--skip-link-border-color);
-  border-radius: 4px;
+  border-radius: var(--radius-small);
   transform: translateY(calc(-100% - 1rem));
 
   &:focus {

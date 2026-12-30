@@ -1,16 +1,15 @@
 /* The posts of the home page and of the sections with the list style "summary". "data-home" alone: a site with
    its own copy of layouts/home.html. */
 :is(.home[data-home=posts], .home-posts, .archive) .summary {
-  padding-top: 1rem;
-  padding-bottom: .8rem;
+  padding-block: 1.5rem 1.25rem;
   color: var(--global-font-color);
-  border-bottom: 1px dashed var(--global-border-color);
+  border-bottom: 1px solid var(--content-divider-color);
 
   .featured-image-preview {
     width: 100%;
     padding: 30% 0 0;
     position: relative;
-    margin: 0.6rem auto;
+    margin: 0 auto 1rem;
     transition: transform 0.4s ease;
 
     img {
@@ -20,6 +19,7 @@
       left: 0;
       top: 0;
       object-fit: cover;
+      border-radius: var(--radius-medium);
     }
 
     @media (hover: hover) {
@@ -32,14 +32,14 @@
   .single-title {
     font-size: 1.25rem;
     line-height: 140%;
-    margin: 0.4rem 0;
+    margin: 0 0 .375rem;
   }
 
   .content {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
-    margin-top: .3rem;
+    margin-top: .5rem;
     width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -97,7 +97,7 @@
 
       /* line-clamp does not constrain nested blocks or scroll containers, so cap previews to 3 lines. */
       > :not(.code-header, .code-tools) {
-        max-height: calc(3 * 1.25rem + 8px);
+        max-height: calc(3 * 1.25rem + .5rem);
         overflow: hidden;
       }
     }
@@ -126,7 +126,7 @@
   }
 
   .post-footer {
-    margin-top: .4rem;
+    margin-top: .625rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -145,7 +145,7 @@
     }
 
     .post-tags {
-      padding: 0;
+      max-width: 65%;
 
       a, a::before, a::after, .link-like {
         text-decoration: none;

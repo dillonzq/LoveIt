@@ -2,8 +2,10 @@
    warnings of Mastodon comments (class "details"), and those that authors write in the content.
    These rules have no specificity, so each kind and the CSS of a site override them. */
 :where(.details, .single .content details) {
-  margin: .75rem 0;
+  margin: 1rem 0;
+  overflow: clip;
   background: var(--code-background-color);
+  border-radius: var(--radius-medium);
 
   > :where(summary) {
     display: block;

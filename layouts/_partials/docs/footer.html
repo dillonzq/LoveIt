@@ -32,16 +32,7 @@
                     {{- $edit -}}
                 </div>
             {{- end -}}
-            {{- if or $prev $next -}}
-                <nav class="docs-pager" aria-label="{{ T "docsPager" }}">
-                    {{- with $prev -}}
-                        <a href="{{ .RelPermalink }}" class="prev" rel="prev"><small>{{ dict "Class" "fas fa-angle-left" | partial "plugin/icon.html" }}{{ T "previousPage" }}</small>{{ partial "function/docs-name.html" . }}</a>
-                    {{- end -}}
-                    {{- with $next -}}
-                        <a href="{{ .RelPermalink }}" class="next" rel="next"><small>{{ T "nextPage" }}{{ dict "Class" "fas fa-angle-right" | partial "plugin/icon.html" }}</small>{{ partial "function/docs-name.html" . }}</a>
-                    {{- end -}}
-                </nav>
-            {{- end -}}
+            {{- dict "Prev" $prev "Next" $next "LinkTitle" true | partial "plugin/page-nav.html" -}}
         </footer>
     {{- end -}}
 {{- end -}}

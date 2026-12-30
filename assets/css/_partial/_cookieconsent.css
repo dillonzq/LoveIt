@@ -14,7 +14,7 @@
   padding: 0;
   overflow: auto;
   border: 1px solid var(--global-border-color);
-  border-radius: 14px;
+  border-radius: var(--radius-large);
   font-size: .875rem;
   line-height: 1.6;
   color: var(--global-font-color);
@@ -229,7 +229,7 @@ html:has(.consent[open]:not(.consent-settings)) {
     margin: .5rem 0 0;
     padding: 0;
     border: 1px solid var(--global-border-color);
-    border-radius: 9px;
+    border-radius: var(--radius-medium);
     list-style: none;
   }
 
@@ -264,7 +264,7 @@ html:has(.consent[open]:not(.consent-settings)) {
   padding: .45rem .8rem;
   border: 1px solid var(--single-link-color);
   border-color: color-mix(in srgb, var(--single-link-color) 45%, transparent);
-  border-radius: 9px;
+  border-radius: var(--radius-medium);
   font: inherit;
   font-weight: 600;
   color: var(--global-font-color);

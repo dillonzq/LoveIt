@@ -32,6 +32,8 @@ Theme colors, fonts, and some sizes are CSS variables listed in `assets/css/_cor
 }
 ```
 
+{{< version 1.0.0 >}} `--content-line-height` sets the line height of page text. `--radius-small`, `--radius-medium`, and `--radius-large` set the round corners of inline code, blocks such as cards and code blocks, and floating panels. Set them to `0` for square corners.
+
 A fixed color applies to both themes. Add a `[theme=dark]` rule to set a separate dark-theme color:
 
 ```css

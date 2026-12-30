@@ -1,106 +1,83 @@
 {{- $params := .Scratch.Get "params" -}}
 
 <div class="post-footer" id="post-footer">
-    <div class="post-info">
-        <div class="post-info-line">
-            <div class="post-info-mod">
-                <span>
-                    {{- with .Site.Params.dateformat | default "2006-01-02" | .Lastmod.Format -}}
-                        {{- dict "Date" . | T "updatedOnDate" -}}
-                        {{- if $.Site.Params.gitRepo -}}
-                            {{- with $.GitInfo -}}
-                                &nbsp;<a class="git-hash" href="{{ printf `%v/commit/%v` $.Site.Params.gitRepo .Hash }}" target="_blank" title="commit by {{ .AuthorName }}({{ .AuthorEmail }}) {{ .Hash }}: {{ .Subject }}">
-                                    {{ dict "Class" "fas fa-hashtag" | partial "plugin/icon.html" }}{{- .AbbreviatedHash -}}
-                                </a>
-                            {{- end -}}
-                        {{- end -}}
-                    {{- end -}}
-                </span>
-            </div>
-            {{- /* The comment system counts the views when it starts, as the reader gets near the comments. */ -}}
-            {{- /* Waline: assets/js/features/comment/waline.js shows the count. Twikoo counts where */ -}}
-            {{- /* #twikoo_visitors is on the page: assets/js/features/comment/twikoo.js. */ -}}
-            {{- $comment := .Scratch.Get "comment" | default dict -}}
-            {{- if in (slice "waline" "twikoo") $comment.type -}}
-                {{- $system := index $comment $comment.type | default dict -}}
-                {{- if eq $system.pageview true -}}
-                    <div class="post-info-mod">
-                        <span class="{{ $comment.type }}-pageview" hidden>
-                            {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span{{ if eq $comment.type "twikoo" }} id="twikoo_visitors"{{ end }} data-count></span>&nbsp;{{ T "views" -}}
-                        </span>
-                    </div>
-                {{- end -}}
-            {{- end -}}
-            {{- if eq .Site.Params.analytics.enable true -}}
-            <div id="page-views" class="post-info-mod">
-            </div>
-            {{- end -}}
-            {{- with $params.license | string -}}
-            <div class="post-info-license">
-                <span>
-                    {{- partialCached "function/icons.html" . . | safeHTML -}}
-                </span>
-            </div>
-            {{- end -}}
-        </div>
-        <div class="post-info-line">
-            <div class="post-info-md">
-                {{- if $params.linktomarkdown -}}
-                    {{- with .OutputFormats.Get "markdown" -}}
-                        <span>
-                            <a class="link-to-markdown" href="{{ .RelPermalink }}" target="_blank">
-                                {{- T "readMarkdown" -}}
-                            </a>
-                        </span>
-                    {{- end -}}
-                {{- end -}}
-                {{- with partial "single/edit-link.html" . -}}
-                    <span>{{ . }}</span>
-                {{- end -}}
-            </div>
-            <div class="post-info-share">
-                <span>
-                    {{- partial "plugin/share.html" . -}}
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <div class="post-info-more">
+    {{- with .Params.tags -}}
         <section class="post-tags">
-            {{- with .Params.tags -}}
-                {{ dict "Class" "fas fa-tags" | partial "plugin/icon.html" }}&nbsp;
-                {{- range $index, $value := . -}}
-                    {{- if gt $index 0 }},&nbsp;{{ end -}}
-                    {{- $tag := partialCached "function/path.html" $value $value | printf "/tags/%v" | $.Site.GetPage -}}
-                    <a href="{{ $tag.RelPermalink }}">{{ $tag.Title }}</a>
-                {{- end -}}
+            {{ dict "Class" "fas fa-tags" | partial "plugin/icon.html" }}&nbsp;
+            {{- range $index, $value := . -}}
+                {{- if gt $index 0 }},&nbsp;{{ end -}}
+                {{- $tag := partialCached "function/path.html" $value $value | printf "/tags/%v" | $.Site.GetPage -}}
+                <a href="{{ $tag.RelPermalink }}">{{ $tag.Title }}</a>
             {{- end -}}
         </section>
-        <section>
-            <span><button type="button" class="link-like" onclick="window.history.back();">{{ T "back" }}</button></span>&nbsp;|&nbsp;<span><a href="{{ .Site.Home.RelPermalink }}">{{ T "home" }}</a></span>
-        </section>
+    {{- end -}}
+    {{- with partial "plugin/share.html" . | string | strings.TrimSpace -}}
+        <div class="post-info-share">
+            {{- . | safeHTML -}}
+        </div>
+    {{- end -}}
+    <div class="post-info">
+        {{- with .Site.Params.dateformat | default "2006-01-02" | .Lastmod.Format -}}
+            <span class="post-info-mod">
+                {{- dict "Date" . | T "updatedOnDate" -}}
+                {{- if $.Site.Params.gitRepo -}}
+                    {{- with $.GitInfo -}}
+                        &nbsp;<a class="git-hash" href="{{ printf `%v/commit/%v` $.Site.Params.gitRepo .Hash }}" target="_blank" title="commit by {{ .AuthorName }}({{ .AuthorEmail }}) {{ .Hash }}: {{ .Subject }}">
+                            {{- dict "Class" "fas fa-hashtag" | partial "plugin/icon.html" }}{{- .AbbreviatedHash -}}
+                        </a>
+                    {{- end -}}
+                {{- end -}}
+            </span>
+        {{- end -}}
+        {{- /* The comment system counts the views when it starts, as the reader gets near the comments. */ -}}
+        {{- /* Waline: assets/js/features/comment/waline.js shows the count. Twikoo counts where */ -}}
+        {{- /* #twikoo_visitors is on the page: assets/js/features/comment/twikoo.js. */ -}}
+        {{- $comment := .Scratch.Get "comment" | default dict -}}
+        {{- if in (slice "waline" "twikoo") $comment.type -}}
+            {{- $system := index $comment $comment.type | default dict -}}
+            {{- if eq $system.pageview true -}}
+                <span class="{{ $comment.type }}-pageview" hidden>
+                    {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span{{ if eq $comment.type "twikoo" }} id="twikoo_visitors"{{ end }} data-count></span>&nbsp;{{ T "views" -}}
+                </span>
+            {{- end -}}
+        {{- end -}}
+        {{- if eq .Site.Params.analytics.enable true -}}
+            <div id="page-views" class="post-info-mod"></div>
+        {{- end -}}
+        {{- with $params.license | string -}}
+            <span class="post-info-license">
+                {{- partialCached "function/icons.html" . . | safeHTML -}}
+            </span>
+        {{- end -}}
+        {{- $markdown := "" -}}
+        {{- if $params.linktomarkdown -}}
+            {{- with .OutputFormats.Get "markdown" -}}
+                {{- $markdown = .RelPermalink -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $edit := partial "single/edit-link.html" . -}}
+        {{- if or $markdown $edit -}}
+            <span class="post-info-md">
+                {{- with $markdown -}}
+                    <a class="link-to-markdown" href="{{ . }}" target="_blank">{{ T "readMarkdown" }}</a>
+                {{- end -}}
+                {{- $edit -}}
+            </span>
+        {{- end -}}
     </div>
 
-    <div class="post-nav">
-        {{- $prevPage := false -}}
-        {{- $nextPage := false -}}
-        {{- if or (.Params.prev) (.Params.next) -}}
-            {{- with .Params.prev -}}
-                {{- $prevPage = $.Site.GetPage . -}}
-            {{- end -}}
-            {{- with .Params.next -}}
-                {{- $nextPage = $.Site.GetPage . -}}
-            {{- end -}}
-        {{- else -}}
-            {{- $prevPage = .PrevInSection -}}
-            {{- $nextPage = .NextInSection -}}
+    {{- $prevPage := false -}}
+    {{- $nextPage := false -}}
+    {{- if or (.Params.prev) (.Params.next) -}}
+        {{- with .Params.prev -}}
+            {{- $prevPage = $.Site.GetPage . -}}
         {{- end -}}
-        {{- with $prevPage -}}
-            <a href="{{ .RelPermalink }}" class="prev" rel="prev" title="{{ .Title }}">{{ dict "Class" "fas fa-angle-left" | partial "plugin/icon.html" }}{{ .Title | emojify }}</a>
+        {{- with .Params.next -}}
+            {{- $nextPage = $.Site.GetPage . -}}
         {{- end -}}
-        {{ with $nextPage }}
-            <a href="{{ .RelPermalink }}" class="next" rel="next" title="{{ .Title }}">{{ .Title | emojify }}{{ dict "Class" "fas fa-angle-right" | partial "plugin/icon.html" }}</a>
-        {{- end -}}
-    </div>
+    {{- else -}}
+        {{- $prevPage = .PrevInSection -}}
+        {{- $nextPage = .NextInSection -}}
+    {{- end -}}
+    {{- dict "Prev" $prevPage "Next" $nextPage "Class" "post-nav" | partial "plugin/page-nav.html" -}}
 </div>

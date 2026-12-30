@@ -65,6 +65,6 @@
 
     {{- /* Auto TOC */ -}}
     {{- with $toc -}}
-        {{- partial "single/toc-auto.html" (merge . (dict "Title" (T "onThisPage") "Name" (partial "function/docs-name.html" $))) -}}
+        {{- partial "single/toc-auto.html" (merge . (dict "Title" (T "onThisPage") "Icon" true)) -}}
     {{- end -}}
 </div>
