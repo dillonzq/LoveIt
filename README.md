@@ -1,5 +1,8 @@
 <h1 align="center">
-  <img src="exampleSite/assets/images/loveit-animated.svg" alt="LoveIt Theme | Hugo" width="560">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="exampleSite/assets/images/loveit-animated.svg#dark">
+    <img src="exampleSite/assets/images/loveit-animated.svg" alt="LoveIt Theme | Hugo" width="560">
+  </picture>
 </h1>
 
 <div align="center">
