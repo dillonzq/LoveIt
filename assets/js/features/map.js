@@ -15,17 +15,15 @@ const getNameFields = () => {
 const localize = style => {
     const fields = getNameFields();
     if (!fields.length) return style;
+    // Only reads names, and picks or joins them.
     const isName = label => {
-        if (label === '{name}') return true;
-        if (!Array.isArray(label)) return false;
         const text = JSON.stringify(label);
-        const reads = [...text.matchAll(/\["(?:get|has)",([^\]]*)/g)];
-        return reads.length > 0 && reads.every(([, field]) => /^"name([:_][\w-]+)?"$/.test(field))
-            && !/\["(zoom|format|image|feature-state)"/.test(text);
+        const rest = text.replace(/\["(get|has)","name([:_][\w-]+)?"\]/g, '');
+        return text === '"{name}"' || (rest !== text && !/\p{L}/u.test(rest.replace(/\["(case|coalesce|concat|to-string)"|\\n/g, '')));
     };
     const layers = style.layers.map(layer => {
         const label = layer.layout?.['text-field'];
-        if (!isName(label)) return layer;
+        if (!label || !isName(label)) return layer;
         const original = label === '{name}' ? ['get', 'name'] : label;
         return { ...layer, layout: { ...layer.layout, 'text-field': ['coalesce', ...fields.map(field => ['get', field]), original] } };
     });
@@ -56,10 +54,13 @@ export default function initMap(theme) {
     const start = ($map, maplibre) => {
         const { lng, lat, zoom, lightStyle, darkStyle, marked, navigation, geolocate, scale, fullscreen } = theme.data[$map.id];
         let map, $view, style;
+        let camera = { center: [lng, lat], zoom };
         // Whether the style has loaded: only then can another one replace it.
         let ready = false;
 
         const remove = () => {
+            // The next map shows what the reader has moved this one to.
+            if (map) camera = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
             // Without this, a style that is still loading would start in the removed map.
             map?.setStyle(null, { diff: false, transformStyle: undefined });
             map?.remove();
@@ -80,8 +81,7 @@ export default function initMap(theme) {
             $map.append($view);
             const current = map = new maplibre.Map({
                 container: $view,
-                center: [lng, lat],
-                zoom,
+                ...camera,
                 minZoom: 0,
                 style,
                 transformStyle: (_previous, next) => localize(next),

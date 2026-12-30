@@ -73,9 +73,7 @@
             {{- end -}}
             {{- $style = $name | default (index . 2) | printf "%s%s" $openFreeMap -}}
         {{- else -}}
-            {{- with dict "Path" $style "Resources" $page.Resources | partial "function/resource.html" -}}
-                {{- $style = .RelPermalink -}}
-            {{- end -}}
+            {{- $style = dict "Path" $style "Page" $page | partial "function/link-url.html" -}}
         {{- end -}}
         {{- $options = dict (index . 0) $style | merge $options -}}
     {{- end -}}

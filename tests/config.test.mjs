@@ -160,7 +160,7 @@ test('maps read params.page.map, and mapbox its old settings too, with similar s
   const posts = {
     plain: ['', '{{< map 1 2 >}}'],
     empty: ['map:\n', '{{< map lng=1 lat=0 zoom=0 navigation=false scale=true dark-style="/dark.json" >}}'],
-    matter: ['map:\n  geolocate: false\n  lightStyle: light.json\n', '{{< map 1 2 >}}'],
+    matter: ['map:\n  geolocate: false\n  lightStyle: light.json?v=2\n', '{{< map 1 2 >}}'],
     old: ['', '{{< mapbox lng=1 lat=2 scale=true navigation=true light-style="mapbox://styles/mapbox/streets-v12?optimize=true" >}}'],
     unknown: ['', '{{< mapbox 1 2 3 false "mapbox://styles/someone/abc" >}}'],
     renamed: ['', '{{< map 1 2 3 false "https://API.mapbox.com:443/styles/v1/mapbox/light-v11?access_token=secret" >}}'],
@@ -177,7 +177,7 @@ test('maps read params.page.map, and mapbox its old settings too, with similar s
   for (const [name, options] of Object.entries({
     plain: {},
     empty: { lat: 0, zoom: 0, navigation: false, scale: true, darkStyle: '/blog/dark.json' },
-    matter: { geolocate: false, lightStyle: '/blog/light.json' },
+    matter: { geolocate: false, lightStyle: '/blog/light.json?v=2' },
     // The old shortcode can only turn the controls off.
     old: { navigation: false, lightStyle: free('liberty') },
     unknown: { navigation: false, zoom: 3, marked: false },
