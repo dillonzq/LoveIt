@@ -10,7 +10,17 @@ math:
   enable: true
 ---
 
-{{< style "text-align: center; a img { height: 1.25rem; vertical-align: middle; }" >}}
+{{< style `
+text-align: center;
+a img { height: 1.25rem; vertical-align: middle; }
+img[src*="loveit-animated"] {
+  [theme=dark] & { content: url("../images/loveit-animated.svg#dark"); }
+  /* Without scripts, the page has no theme attribute and follows the system. */
+  @media screen and (prefers-color-scheme: dark) {
+    body:not([theme]) & { content: url("../images/loveit-animated.svg#dark"); }
+  }
+}
+` >}}
 {{< image src="/images/loveit-animated.svg" alt="LoveIt 主题 | Hugo" width="560" height="174" linked=false >}}
 
 **写下所想，读到所爱。**<br>
