@@ -22,7 +22,6 @@ const bylineAuthors = html => [...byline(html).matchAll(/<(a|span)\b([^>]*)>(.*?
   tag,
 }));
 const authorLinks = html => [...html.matchAll(/<link rel="?author"? href=(?:"([^"]*)"|([^\s>]*))/g)].map(match => match[1] ?? match[2]);
-const fontawesome = html => /fontawesome-free\/css\/all\.min\.css/.test(html);
 
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>';
 
@@ -114,9 +113,8 @@ test('authors of the site configuration and of the front matter', () => {
     'nameless.md': 'author: Dan\n',
     'empty-table.md': 'author: Erin\n',
     'site.md': '',
-    // A Font Awesome icon in an author name is inlined; one with a modifier loads Font Awesome.
+    // A Font Awesome icon in an author name is inlined.
     'icon.md': 'authors: [alice, \'<i class="fab fa-github"></i> Dev\']\n',
-    'spinning-icon.md': 'authors: [alice, \'<i class="fab fa-github fa-spin"></i> Dev\']\n',
   });
   const { status, output } = build(directory, '--panicOnWarning');
   assert.equal(status, 0, output);
@@ -161,19 +159,13 @@ test('authors of the site configuration and of the front matter', () => {
   assert.deepEqual(schema(sitePage).author, sitePerson);
   assert.equal(schema(sitePage).publisher.name, 'Site Author');
 
-  assert.ok(!fontawesome(page('icon')), 'icon');
   assert.match(byline(page('icon')), /<svg[^>]*>.*<svg[^>]*>.* Dev/s);
-  assert.ok(fontawesome(page('spinning-icon')), 'spinning icon');
-  assert.ok(!fontawesome(page('several')), 'several');
 
   // The summaries on the home page show the authors too, and lazy-load the avatars.
   const home = read(directory, 'index.html');
   const summary = home.split('<article').find(article => /href="?\/blog\/posts\/several\/"?/.test(article));
   assert.deepEqual(bylineAuthors(summary).map(author => author.name), ['Alice', 'Site Author', 'Guest', 'Bob']);
   assert.match(byline(summary), /<img [^>]*loading="?lazy"?/);
-  // Of the home page, only the page that lists the post with the spinning icon.
-  assert.ok(!fontawesome(home), 'home');
-  assert.ok(fontawesome(read(directory, 'page/2/index.html')), 'home, page 2');
 });
 
 test('an "authors" taxonomy links the authors without a link of their own', () => {

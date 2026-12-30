@@ -38,4 +38,4 @@ Gone camping! {{< icon "fas fa-campground" >}} Be back soon.
 | ------- | --------- |
 | Search  | {{< icon name="fas fa-check" label="Yes" >}} |
 
-Icons render as inline SVG and are excluded from the table of contents. Only icons using [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics) (such as `fa-spin` or `fa-2x`) load Font Awesome's stylesheet and webfonts.
+Icons render as inline SVG and are excluded from the table of contents. Icons using [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics) (such as `fa-spin` or `fa-2x`) show only with [`fontawesomeCSS: true`](/docs/content/markdown/#fontawesome).

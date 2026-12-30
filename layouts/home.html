@@ -1,5 +1,5 @@
 {{- define "paginate" -}}
-    {{- /* Before the head, which needs to know the pager and the icons of the template. */ -}}
+    {{- /* Before the head, which needs to know the pager of the template. */ -}}
     {{- .Scratch.Set "loveit.body" (partial "home/template.html" .) -}}
     {{- if not (or (.Scratch.Get "loveit.pager") (.Scratch.Get "loveit.schemaType")) -}}
         {{- .Scratch.Set "loveit.schemaType" "WebPage" -}}

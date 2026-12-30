@@ -90,14 +90,13 @@ test('params.home.template chooses the template of the home page', () => {
   const layout = build({ ...files, 'content/_index.md': files['content/_index.md'].replace('hero:', 'layout: landing\nhero:') }, home('profile'));
   assert.equal(layout.read('index.html'), landingPage.read('index.html'));
 
-  // The head knows the pager and the icons of a template of the site.
-  const own = build({ ...files, 'layouts/_partials/home/templates/mine.html': '{{ partial "home/hero.html" . }}<i class="fas fa-spinner fa-spin"></i>{{ partial "home/posts.html" . }}' }, home('mine'));
+  // The head knows the pager of a template of the site.
+  const own = build({ ...files, 'layouts/_partials/home/templates/mine.html': '{{ partial "home/hero.html" . }}{{ partial "home/posts.html" . }}' }, home('mine'));
   assert.equal(own.status, 0, own.output);
   const second = own.read('page/2/index.html');
   assert.equal(text(second, 'hero-title'), 'Write <em>it</em>');
   assert.equal(new Set(second.match(/\/posts\/(?:one|two)\//g)).size, 1);
   assert.match(second, /<link rel="canonical" href="https:\/\/example\.org\/blog\/page\/2\/"/);
-  assert.match(second, /<link[^>]*(?:fontawesome|all\.min\.css)/i);
   assert.ok(types(second).includes('CollectionPage'));
 
   const unknown = build(files, home('typo'));
@@ -117,17 +116,6 @@ test('a hero falls back to the texts of the page', () => {
   assert.equal(text(read('plain/index.html'), 'hero-description'), 'Not *Markdown*');
   assert.equal(text(read('bare/index.html'), 'hero-description'), undefined);
   assert.doesNotMatch(read('plain/index.html'), /hero-buttons|hero-image|class="content"/);
-});
-
-test('landing pages load Font Awesome only for what they show', () => {
-  const { status, output, read } = build({
-    'content/_index.md': landing('Home', 'hero:\n  title: Plain'),
-    'content/spin.md': landing('Spin', 'hero:\n  buttons: [{ text: Go, href: /, icon: fas fa-spinner fa-spin }]'),
-  }, { home: { profile: { enable: true, title: '<i class="fas fa-spinner fa-spin"></i>' } } });
-  assert.equal(status, 0, output);
-  const loads = file => /<link[^>]*(?:fontawesome|all\.min\.css)/i.test(read(file));
-  assert.equal(loads('index.html'), false);
-  assert.equal(loads('spin/index.html'), true);
 });
 
 test('mistakes in the hero name the file', () => {

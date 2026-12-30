@@ -16,6 +16,7 @@
                         {{- $name = cond .typeit ($.Site.Title | htmlEscape) $.Site.Title -}}
                     {{- end -}}
                     {{- if .typeit -}}
+                        {{- $name = partialCached "function/icons.html" (string $name) (string $name) -}}
                         {{- $id := dict "Content" $name "Scratch" $.Scratch | partial "function/id.html" -}}
                         <span id="{{ $id }}" class="typeit"></span>
                         {{- dict $id (slice $id) | dict "typeitMap" | merge ($.Scratch.Get "this") | $.Scratch.Set "this" -}}
@@ -89,6 +90,7 @@
                             {{- $name = cond .typeit ($.Site.Title | htmlEscape) $.Site.Title -}}
                         {{- end -}}
                         {{- if .typeit -}}
+                            {{- $name = partialCached "function/icons.html" (string $name) (string $name) -}}
                             {{- $id := dict "Content" $name "Scratch" $.Scratch | partial "function/id.html" -}}
                             <span id="{{ $id }}" class="typeit"></span>
                             {{- dict $id (slice $id) | dict "typeitMap" | merge ($.Scratch.Get "this") | $.Scratch.Set "this" -}}

@@ -38,4 +38,4 @@ description: "在文字中插入与周围字号和颜色一致的 Font Awesome �
 | ---- | -------- |
 | 搜索 | {{< icon name="fas fa-check" label="是" >}} |
 
-图标会内联为 SVG，不显示在目录中。只有使用 `fa-spin`、`fa-2x` 等 [Font Awesome 修饰类](https://docs.fontawesome.com/web/style/basics)时，才会加载 Font Awesome 样式和字体。
+图标会内联为 SVG，不显示在目录中。使用 `fa-spin`、`fa-2x` 等 [Font Awesome 修饰类](https://docs.fontawesome.com/web/style/basics)的图标，只有设置 [`fontawesomeCSS: true`](/docs/content/markdown/#fontawesome) 后才会显示。

@@ -2,9 +2,10 @@
 title: 'Font Awesome content'
 date: 2024-12-29
 tags: ['icons']
+fontawesomeCSS: true
 ---
 
-The :(fas fa-anchor): in the summary of this post is inline SVG, so the home page does not load the webfont.
+The :(fas fa-anchor): in the summary of this post is inline SVG, so it shows on the home page without the webfont.
 
 <!--more-->
 

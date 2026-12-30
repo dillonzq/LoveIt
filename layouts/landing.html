@@ -8,14 +8,8 @@
 
 {{- define "paginate" -}}
     {{- .Scratch.Set "loveit.schemaType" "WebPage" -}}
-    {{- .Scratch.Set "loveit.body" (partial "landing.html" .) -}}
 {{- end -}}
 
 {{- define "content" -}}
-    {{- /* A site's base template can have no paginate block. */ -}}
-    {{- with .Scratch.Get "loveit.body" -}}
-        {{- . -}}
-    {{- else -}}
-        {{- partial "landing.html" . -}}
-    {{- end -}}
+    {{- partial "landing.html" . -}}
 {{- end -}}

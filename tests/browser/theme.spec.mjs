@@ -915,7 +915,7 @@ test('header, share and back controls are labelled and keyboard-operable', async
   await expect(await opened).toHaveURL(/^https:\/\/x\.com\/intent\/tweet\?/);
 });
 
-test('icons are inline SVG and only content with other Font Awesome markup loads the webfont', async ({ page }) => {
+test('icons are inline SVG and only pages with fontawesomeCSS load the webfont', async ({ page }) => {
   const fontBytes = {};
   const iconRequests = [];
   page.on('requestfinished', async request => {
@@ -959,7 +959,7 @@ test('icons are inline SVG and only content with other Font Awesome markup loads
   const { violations } = await new AxeBuilder({ page }).include('.single > .content').withRules(['svg-img-alt', 'label']).analyze();
   expect(violations).toEqual([]);
 
-  // HTML that the raw shortcode inserts after load still gets the webfont.
+  // The webfont also shows HTML that the raw shortcode inserts after load.
   await page.goto('/fuse/blog/raw-icon/');
   await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
   await expect(page.locator('.single > .content i.fas.fa-anchor')).toBeVisible();

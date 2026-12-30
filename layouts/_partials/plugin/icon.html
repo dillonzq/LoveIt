@@ -1,6 +1,6 @@
 {{- /* Icon rendered at build time as inline SVG (or an image for remote or unscalable files); */ -}}
-{{- /* see function/icon.html for the options. A Class that cannot be inlined falls back to the */ -}}
-{{- /* Font Awesome webfont, which function/fontawesome-css.html then loads for configured icons. */ -}}
+{{- /* see function/icon.html for the options. A Class that cannot be inlined falls back to an */ -}}
+{{- /* icon font: Font Awesome, which loads with fontawesomeCSS = true (head/link.html), or one of the site. */ -}}
 {{- $key := printf "%v|%v|%v|%v|%v" .Class .Simpleicons .Prefix .Src .Label -}}
 {{- with partialCached "function/icon.html" . $key -}}
     {{- safeHTML . -}}
