@@ -20,7 +20,7 @@
             {{- /* An icon that is explicitly hidden stays hidden, whatever its label. */ -}}
             {{- $label := cond (eq (index $attributes "aria-hidden") "true") "" (index $attributes "aria-label") -}}
             {{- with partial "plugin/icon.html" (dict "Class" $attributes.class "Label" $label) -}}
-                {{- if hasPrefix . "<svg" -}}
+                {{- if not (hasPrefix . "<i ") -}}
                     {{- $html = replace $html $tag . -}}
                 {{- end -}}
             {{- end -}}

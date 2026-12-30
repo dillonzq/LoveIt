@@ -1,6 +1,7 @@
 {{- /* Icon markup built at build time, or "" when it cannot be (plugin/icon.html then falls back). */ -}}
 {{- /* Class: Font Awesome classes such as "fab fa-github" (legacy names work) */ -}}
 {{- /*        and theme classes kept on the SVG; size, animation and other fa-* modifiers are not supported. */ -}}
+{{- /*        or "library:name", the file assets/icons/<library>/<name>.svg. */ -}}
 {{- /* Simpleicons (with an optional Prefix) or Src: an SVG resource, inlined when local. */ -}}
 {{- /* Label: accessible name; without it the icon is decorative and hidden from assistive technology. */ -}}
 {{- /* Templates call plugin/icon.html, which caches the result. */ -}}
@@ -8,7 +9,15 @@
 {{- $resource := false -}}
 {{- $remote := "" -}}
 {{- $classes := slice "icon" -}}
-{{- with .Class -}}
+{{- /* The first "library:name" that has a file, also one of the bundled libraries; the others are classes. */ -}}
+{{- range findRE `[\w-]+:[^\s:/.][^\s:.]*` (.Class | default "" | string) -}}
+    {{- $resource = or (printf "icons/%s.svg" (replace . ":" "/") | resources.Get) (printf "lib/%s.svg" (replace . ":" "/icons/") | resources.Get) -}}
+    {{- if $resource -}}
+        {{- $classes = split $.Class " " | complement (slice . "") | append $classes -}}
+        {{- break -}}
+    {{- end -}}
+{{- end -}}
+{{- with and (not $resource) .Class -}}
     {{- $styles := dict "fa" "solid" "fas" "solid" "fa-solid" "solid" "far" "regular" "fa-regular" "regular" "fab" "brands" "fa-brands" "brands" -}}
     {{- $style := "" -}}
     {{- $names := slice -}}
@@ -54,11 +63,13 @@
 {{- end -}}
 {{- $markup := "" -}}
 {{- with $resource -}}
-    {{- $source = .Content -}}
+    {{- /* On one line: a line break would end a heading with {{% icon %}}. */ -}}
+    {{- $source = .Content | replaceRE `\s*\n\s*` " " -}}
 {{- end -}}
 {{- if or $source $resource -}}
     {{- $open := index (findRE `<svg\b[^>]*>` $source 1) 0 | default "" -}}
-    {{- if findRE `\sviewBox\s*=` $open 1 -}}
+    {{- /* IDs and styles inside an inline SVG apply to the whole page, so an image keeps them apart. */ -}}
+    {{- if and (findRE `\sviewBox\s*=` $open 1) (not (findRE `<style\b|url\(\s*["']?#|href\s*=\s*["']#` $source 1)) -}}
         {{- /* Keep the root's presentation (viewBox, fill, stroke, style...) and classes; the theme sets */ -}}
         {{- /* size and accessibility, and fills with the text color unless the root sets a fill. */ -}}
         {{- with findRESubmatch `\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')` $open 1 -}}
@@ -70,14 +81,14 @@
         {{- end -}}
         {{- /* Keep the Font Awesome license comment (minified output drops it); drop titles, Label names the icon. */ -}}
         {{- $inner := replaceRE `(?s)^.*?<svg\b[^>]*>` "" $source 1 | replaceRE `(?s)</svg>\s*$` "" | replaceRE `(?s)<title\b.*?</title>` "" -}}
-        {{- if $.Class -}}
+        {{- if not $resource -}}
             {{- /* Font Awesome paths repeat the root's fill. */ -}}
             {{- $inner = replaceRE `\s+fill="currentColor"` "" $inner -}}
         {{- end -}}
         {{- /* The size attributes keep the icon small where the theme's CSS does not apply (feed readers). */ -}}
         {{- $markup = printf `<svg class="%v" %v width="1.25em" height="1em" %v>%v</svg>` $class $attrs $a11y (strings.TrimSpace $inner) -}}
     {{- else -}}
-        {{- /* No viewBox to scale by: publish the file and show it as an image. */ -}}
+        {{- /* No viewBox to scale by, or IDs and styles: publish the file and show it as an image. */ -}}
         {{- $markup = printf `<img class="%v" src="%v" alt="%v"%v>` $class $resource.RelPermalink $label (cond (eq $label "") ` aria-hidden="true"` "") -}}
     {{- end -}}
 {{- else -}}

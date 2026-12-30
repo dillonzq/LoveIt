@@ -3,7 +3,7 @@
 {{- $name := cond .IsNamedParams (.Get "name") (delimit .Params " ") | default "" | string | strings.TrimSpace -}}
 {{- $label := cond .IsNamedParams (.Get "label") "" -}}
 {{- $icon := dict "Class" $name "Label" $label | partial "plugin/icon.html" -}}
-{{- if and (not (hasPrefix $icon "<svg")) (not (partialCached "function/icon-known.html" $name $name)) -}}
+{{- if and (hasPrefix ($icon | default "<i ") "<i ") (not (partialCached "function/icon-known.html" $name $name)) -}}
     {{- warnidf "loveit-icon" "Unknown icon %q of the icon shortcode: %s\nicon shortcode 中未知的图标 %[1]q: %[2]s" $name .Position -}}
 {{- end -}}
 {{- $icon -}}

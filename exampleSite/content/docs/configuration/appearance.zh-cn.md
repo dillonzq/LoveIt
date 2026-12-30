@@ -46,6 +46,16 @@ Mastodon 实例各异，需填完整主页地址。
   title = "Mastodon"
 ```
 
+{{< version 1.0.0 >}} 设置 `icon` 可更换图标，也可添加主题没有的链接。可填 Font Awesome 类名，也可使用[其他图标库](/docs/shortcodes/icon/#other-libraries)：
+
+```toml
+[params.social.Kofi]
+  id = "example"
+  prefix = "https://ko-fi.com/"
+  title = "Ko-fi"
+  icon = "simple-icons:kofi"
+```
+
 {{< version 0.4.5 >}} 在 `params.home.profile.social` 中列出名称，可控制显示的链接和顺序。
 未列出或未在 `[params.social]` 中填写账号的链接不会显示。
 

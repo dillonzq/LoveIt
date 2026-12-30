@@ -59,6 +59,6 @@
         {{- end -}}
     {{- end -}}
     {{- with .Entry -}}
-        {{- partialCached "function/icons.html" (string .Pre) (string .Pre) | safeHTML }}{{ $space }}{{ $name }}{{ $space }}{{ partialCached "function/icons.html" (string .Post) (string .Post) | safeHTML -}}
+        {{- partialCached "function/icons.html" (string .Pre) (string .Pre) | safeHTML }}{{ with .Params.icon }}{{ dict "Class" . "Position" (printf "menu %q" ($.Entry.KeyName | default $.Entry.Title)) | partial "plugin/icon.html" }} {{ end }}{{ $space }}{{ $name }}{{ $space }}{{ partialCached "function/icons.html" (string .Post) (string .Post) | safeHTML -}}
     {{- end -}}
 {{- end -}}

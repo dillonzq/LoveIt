@@ -1,7 +1,7 @@
 ---
 weight: 414
 title: "icon"
-description: "Insert inline Font Awesome icons matching the size and color of surrounding text."
+description: "Insert inline icons of Font Awesome or another library, matching the size and color of surrounding text."
 ---
 
 {{< version 1.0.0 >}}
@@ -14,7 +14,9 @@ The `icon` shortcode accepts these named parameters:
 
     [Font Awesome](https://fontawesome.com/search?ic=free) icon classes, such as `fas fa-star`. You may append custom classes, such as `fas fa-star my-icon`.
 
-    The build warns on unknown Font Awesome names. Classes from other icon fonts you load yourself (such as `bi bi-star`) work, but cannot be validated at build time.
+    For other icons, use `library:name`, such as `lucide:house`. See [Other Icon Libraries](#other-libraries).
+
+    The build warns on unknown names. Classes from other icon fonts you load yourself (such as `bi bi-star`) work, but cannot be validated at build time.
 
 * **label** *[optional]*
 
@@ -39,3 +41,33 @@ Gone camping! {{< icon "fas fa-campground" >}} Be back soon.
 | Search  | {{< icon name="fas fa-check" label="Yes" >}} |
 
 Icons render as inline SVG and are excluded from the table of contents. Icons using [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics) (such as `fa-spin` or `fa-2x`) show only with [`fontawesomeCSS: true`](/docs/content/markdown/#fontawesome).
+
+## Other Icon Libraries {#other-libraries}
+
+Save an SVG file of any library, such as [Lucide](https://lucide.dev/icons/), in `assets/icons/<library>/` of your site. `assets/icons/lucide/house.svg` is then the icon `lucide:house`.
+[Simple Icons](https://simpleicons.org/) come with the theme and need no files, such as `simple-icons:gitea`.
+
+Use the name wherever you set an icon, such as `{{</* icon "lucide:house" */>}}` (with quotes) or [menu entries](/docs/configuration/menus/#icons). HTML such as `<i class="lucide:house"></i>` works too, but unknown names do not warn there.
+
+Restart `hugo server` after adding a file that was missing.
+
+To use a whole library without copying files, import it as a [Hugo Module](https://gohugo.io/hugo-modules/use-modules/), such as Lucide in `hugo.toml`:
+
+```toml
+[module]
+  [[module.imports]]
+    path = "github.com/lucide-icons/lucide"
+    ignoreConfig = true
+    [[module.imports.mounts]]
+      source = "icons"
+      target = "assets/icons/lucide"
+      files = ["*.svg"]
+```
+
+Then get a [release](https://github.com/lucide-icons/lucide/releases) by its number, not with `@latest`:
+
+```bash
+hugo mod get github.com/lucide-icons/lucide@1.96.0
+```
+
+An SVG of your own needs a `viewBox`, and `currentColor` to match the text color. Files with gradients or `<style>` show as images, which RSS feeds leave out.

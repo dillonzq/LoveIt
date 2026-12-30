@@ -29,6 +29,6 @@
 -}}
 {{- with .Icon -}}
     {{- /* A space between the icon and the text of a plain link, as in summaries */ -}}
-    {{- $options = merge $options (dict "Icon" (dict "Class" .) "Content" (printf " %s" $options.Content)) -}}
+    {{- $options = merge $options (dict "Icon" (dict "Class" . "Position" $.Position) "Content" (printf " %s" $options.Content)) -}}
 {{- end -}}
 {{- partial "plugin/a.html" $options -}}

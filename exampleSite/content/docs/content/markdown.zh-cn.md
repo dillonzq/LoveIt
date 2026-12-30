@@ -79,7 +79,7 @@ description: "使用标准 Markdown 以及 LoveIt 提供的提示块、emoji、�
 ### Font Awesome {#fontawesome}
 
 主题使用 [Font Awesome](https://fontawesome.com/) 图标库。
-可用下方语法或 [`icon` shortcode](/docs/shortcodes/icon/) 插入图标。
+可用下方语法或 [`icon` shortcode](/docs/shortcodes/icon/) 插入图标，后者也支持[其他图标库](/docs/shortcodes/icon/#other-libraries)。
 
 在 [Font Awesome 网站](https://fontawesome.com/icons?d=gallery)查找图标的 `class`。
 

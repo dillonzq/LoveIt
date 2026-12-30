@@ -36,7 +36,7 @@ LoveIt provides extended shortcodes on top of Hugo's built-in shortcodes.
 
 * [`code`](/docs/shortcodes/code/): Display a file from your site or selected lines as a code block.
 * [`link`](/docs/shortcodes/link/): Insert links with extra attributes, local resource lookup, or inside code blocks.
-* [`icon`](/docs/shortcodes/icon/): Insert inline Font Awesome icons matching surrounding text.
+* [`icon`](/docs/shortcodes/icon/): Insert inline icons matching surrounding text.
 * [`person`](/docs/shortcodes/person/): Link to a personal webpage with h-card microformat markup.
 * [`typeit`](/docs/shortcodes/typeit/): Animate text or code with a typing effect.
 * [`style, script, raw`](/docs/shortcodes/style-script-raw/): Insert scoped CSS, page-level JavaScript, or unescaped raw HTML and Markdown.

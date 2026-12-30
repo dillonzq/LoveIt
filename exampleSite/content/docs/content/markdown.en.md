@@ -79,7 +79,7 @@ Output:
 ### Font Awesome {#fontawesome}
 
 LoveIt uses [Font Awesome](https://fontawesome.com/) icons.
-Insert them with the syntax below or the [`icon` shortcode](/docs/shortcodes/icon/).
+Insert them with the syntax below or the [`icon` shortcode](/docs/shortcodes/icon/), which also takes icons of [other libraries](/docs/shortcodes/icon/#other-libraries).
 
 Find icon `class` names on the [Font Awesome website](https://fontawesome.com/icons?d=gallery).
 
