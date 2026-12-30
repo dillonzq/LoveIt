@@ -49,7 +49,7 @@
 {{- else -}}
     {{- $open := le $lines $maxShownLines -}}
     {{- /* Line numbers have room for two digits. The styles need to know if the last one has more. */ -}}
-    {{- $digits := split (strings.TrimRight "\n" $content) "\n" | len | add $lineNoStart -1 | string | len -}}
+    {{- $digits := split (strings.TrimSuffix "\n" $content) "\n" | len | add $lineNoStart -1 | string | len -}}
     {{- $id := "" -}}
     {{- with .Id -}}{{- $id = strings.TrimSpace (string .) -}}{{- end -}}
     {{- $classes := slice "details" "code-block" -}}

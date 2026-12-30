@@ -23,7 +23,7 @@
                 {{- if $.Site.Params.gitRepo -}}
                     {{- with $.GitInfo -}}
                         &nbsp;<a class="git-hash" href="{{ printf `%v/commit/%v` $.Site.Params.gitRepo .Hash }}" target="_blank" title="commit by {{ .AuthorName }}({{ .AuthorEmail }}) {{ .Hash }}: {{ .Subject }}">
-                            {{ dict "Class" "fas fa-hashtag" | partial "plugin/icon.html" }}{{- .AbbreviatedHash -}}
+                            {{- dict "Class" "fas fa-hashtag" | partial "plugin/icon.html" }}{{- .AbbreviatedHash -}}
                         </a>
                     {{- end -}}
                 {{- end -}}

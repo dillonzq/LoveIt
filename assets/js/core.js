@@ -181,7 +181,8 @@ export default class Theme {
                 });
                 observer.observe(document.body);
                 const stop = () => observer.disconnect();
-                for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(type, stop, { passive: true, once: true });
+                // The window loses the focus to comments in an iframe.
+                for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'blur']) window.addEventListener(type, stop, { passive: true, once: true });
                 window.setTimeout(stop, 5000);
             });
         }

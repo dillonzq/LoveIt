@@ -1235,6 +1235,7 @@ for (const { width, path } of [{ width: 390, path: 'long-toc/' }, { width: 820, 
     await page.setViewportSize({ width: 1280, height: 600 });
     await expect(toc).toBeVisible();
     await expect.poll(() => toc.evaluate(el => el.matches(':popover-open'))).toBe(false);
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await expect(toc.locator('a.active')).toHaveCount(1);
     await page.setViewportSize({ width, height: 600 });
     await expect(toc).toBeHidden();
@@ -2527,7 +2528,10 @@ for (const width of [320, 390, 960]) {
     const scroll = top => page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), top);
     const toc = page.locator('.toc-button');
     const comments = capsule.locator('#view-comments');
-    await page.evaluate(() => { document.querySelector('.single > .content').style.minHeight = '3000px'; });
+    await page.evaluate(() => {
+      document.querySelector('.single > .content').style.minHeight = '3000px';
+      document.querySelector('div#comments .comment').style.minHeight = '300px';
+    });
     await expect(comments).toBeVisible();
     await expect(toc).toBeVisible();
     await expect(toc).toHaveAccessibleName('Contents');
@@ -3207,6 +3211,8 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   expect(new Set(heights).size).toBeGreaterThan(3);
   expect(Math.abs(heights.at(-1) - foldSamples.initialHeader)).toBeLessThan(1);
   await expect(diffBlock.locator('> .highlight')).toBeHidden();
+  // Out from under the header first: a click while the page still scrolls smoothly can miss.
+  await diffBlock.evaluate(block => block.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await diffBlock.locator('> summary').click();
   await expect(diffBlock.locator('> .highlight')).toBeVisible();
 

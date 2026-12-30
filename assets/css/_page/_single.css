@@ -304,7 +304,7 @@
         border: 1px solid var(--table-border-color);
 
         @media only screen and (max-width: 1280px) {
-          padding: .375rem .625rem;
+          padding: .375rem .5rem;
         }
       }
     }

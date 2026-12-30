@@ -47,6 +47,12 @@
         }
       }
 
+      /* Next to text of nearly the same lightness, color alone does not show the link. */
+      .git-hash {
+        text-decoration: underline;
+        text-underline-offset: .2em;
+      }
+
       /* The count of views, until a script shows it */
       #page-views:empty {
         display: none;
