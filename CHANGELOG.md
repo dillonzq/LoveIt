@@ -94,7 +94,8 @@ This file starts at 0.4.0. Older releases are described on the
   now `false` by default; `"auto"` no longer applies. Most icons are inline SVG and still show,
   but not those with modifiers such as `fa-spin`, with attributes such as `style`, or in the
   `raw` shortcode. The build does not warn about them. See
-  [Font Awesome](https://hugoloveit.com/docs/content/markdown/#fontawesome).
+  [Font Awesome](https://hugoloveit.com/docs/content/markdown/#fontawesome). Update your
+  own copy of `_partials/head/link.html`, or the build fails.
 - Section pages show the content of their `_index.md` file.
 - The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON`
   in the `home` list of `[outputs]`, instead of showing a search without results.
