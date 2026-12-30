@@ -70,4 +70,4 @@ Then get a [release](https://github.com/lucide-icons/lucide/releases) by its num
 hugo mod get github.com/lucide-icons/lucide@1.96.0
 ```
 
-An SVG of your own needs a `viewBox`, and `currentColor` to match the text color. Files with gradients or `<style>` show as images, which RSS feeds leave out.
+An SVG of your own needs a `viewBox`, and `currentColor` to match the text color. Files with gradients or `<style>` show as images, which keep their own colors and which RSS feeds leave out.

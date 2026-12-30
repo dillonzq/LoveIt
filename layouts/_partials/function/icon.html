@@ -69,7 +69,7 @@
 {{- if or $source $resource -}}
     {{- $open := index (findRE `<svg\b[^>]*>` $source 1) 0 | default "" -}}
     {{- /* IDs and styles inside an inline SVG apply to the whole page, so an image keeps them apart. */ -}}
-    {{- if and (findRE `\sviewBox\s*=` $open 1) (not (findRE `<style\b|url\(\s*["']?#|href\s*=\s*["']#` $source 1)) -}}
+    {{- if and (findRE `\sviewBox\s*=` $open 1) (not (findRE `<style\b|url\([^)]*#|href\s*=\s*["']#` $source 1)) -}}
         {{- /* Keep the root's presentation (viewBox, fill, stroke, style...) and classes; the theme sets */ -}}
         {{- /* size and accessibility, and fills with the text color unless the root sets a fill. */ -}}
         {{- with findRESubmatch `\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')` $open 1 -}}

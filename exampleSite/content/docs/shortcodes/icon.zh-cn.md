@@ -70,4 +70,4 @@ description: "在文字中插入与周围字号和颜色一致的图标，支持
 hugo mod get github.com/lucide-icons/lucide@1.96.0
 ```
 
-自制的 SVG 需要有 `viewBox`，颜色用 `currentColor` 才能跟随文字。含渐变或 `<style>` 的文件会显示为图片，不出现在 RSS 中。
+自制的 SVG 需要有 `viewBox`，颜色用 `currentColor` 才能跟随文字。含渐变或 `<style>` 的文件会显示为图片，保留自身颜色，且不出现在 RSS 中。
