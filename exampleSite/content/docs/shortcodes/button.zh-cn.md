@@ -22,7 +22,7 @@ description: "插入主要或次要按钮样式的链接，支持附带图标。
 
 * **icon** *[可选]*
 
-    文字前的 [Font Awesome](https://fontawesome.com/icons) 图标，例如 `fas fa-download`（仅支持命名参数）。
+    文字前的 [Font Awesome](https://fontawesome.com/icons) 图标，例如 `fas fa-download`，也可使用[其他图标库](/docs/shortcodes/icon/#other-libraries)（仅支持命名参数）。
 
 一个 `button` 示例：
 

@@ -18,7 +18,8 @@
 {{- if not $title -}}
     {{- errorf "The card shortcode needs a title, or the link to a page of the site as its href: %s\ncard shortcode 需要标题, 或者以站内页面的链接作为 href: %[1]s" .Position -}}
 {{- else -}}
-    {{- $options := dict "Title" $title "Description" $description "Icon" (.Get "icon") "Image" (.Get "image") "Alt" (.Get "alt") "Resources" .Page.Resources -}}
+    {{- /* Hugo gives the first line as the position of a nested shortcode. */ -}}
+    {{- $options := dict "Title" $title "Description" $description "Icon" (.Get "icon") "Image" (.Get "image") "Alt" (.Get "alt") "Resources" .Page.Resources "Position" (.Parent | default .).Position -}}
     {{- with .Get "href" -}}
         {{- $options = dict "Path" . "Page" $.Page | partial "function/link-url.html" | dict "Destination" | merge $options -}}
     {{- end -}}

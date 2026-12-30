@@ -32,7 +32,7 @@ The `card` shortcode accepts these named parameters:
 
 * **icon** *[optional]*
 
-    [Font Awesome](https://fontawesome.com/) classes for an icon before the title, such as `fas fa-download`.
+    [Font Awesome](https://fontawesome.com/) classes for an icon before the title, such as `fas fa-download`, or an icon of [another library](/docs/shortcodes/icon/#other-libraries).
 
 * **image** *[optional]*
 

@@ -6,6 +6,22 @@ description: "Configure navigation items and dropdown submenus in hugo.toml."
 
 Define menus under `[menu]` (`[[menu.main]]`) in `hugo.toml`. For [multilingual sites](/docs/configuration/multilingual/#language-configuration), configure each language under `[languages.<code>.menu]`. See [Basic Configuration](/docs/getting-started/first-site/#basic-configuration) for a starter example.
 
+## Icons {#icons}
+
+{{< version 1.0.0 >}}
+
+Set `icon` in the `params` of an entry to show an icon before its name. It takes [Font Awesome](https://fontawesome.com/search?ic=free) classes, or an icon of [another library](/docs/shortcodes/icon/#other-libraries):
+
+```toml
+[[menu.main]]
+  name = "Home"
+  pageRef = "/"
+  [menu.main.params]
+    icon = "fas fa-house"
+```
+
+For an icon alone, set `identifier`, `title` and `url` instead of `name` and `pageRef`.
+
 ## Submenus {#submenus}
 
 {{< version 1.0.0 >}}

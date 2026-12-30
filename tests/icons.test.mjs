@@ -86,12 +86,16 @@ const posts = {
 };
 
 let count = 0;
-function build(config, contents) {
+function build(config, contents, files = {}) {
   const directory = path.join(temporary, String(count++));
   mkdirSync(path.join(directory, 'content/posts'), { recursive: true });
   for (const [name, content] of Object.entries(contents)) {
     const [frontMatter, body] = Array.isArray(content) ? content : ['', content];
     writeFileSync(path.join(directory, `content/posts/${name}.md`), `---\ntitle: ${name}\ndate: 2025-01-01\n${frontMatter}---\n\n${body}\n`);
+  }
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(directory, name)), { recursive: true });
+    writeFileSync(path.join(directory, name), content);
   }
   writeFileSync(path.join(directory, 'hugo.toml'), [
     'baseURL = "https://example.org/"',
@@ -234,4 +238,34 @@ test('the icon shortcode has a label, stays out of the TOC and warns about unkno
   for (const name of ['far fa-rocket', 'fas fa-no-such-icon fa-spin', 'fa-star', 'star', 'lucide:house']) {
     assert.throws(() => build('', { wrong: `{{< icon "${name}" >}}` }), new RegExp(`Unknown icon "${name}" .*wrong\\.md:6:1`), name);
   }
+});
+
+test('icons of other libraries are read from assets/icons, and missing ones warn', () => {
+  const svg = inner => `<svg\n  class="my-house"\n  viewBox="0 0 24 24"\n>\n  ${inner}\n</svg>\n`;
+  const files = {
+    'assets/icons/my/house.svg': svg('<path d="M1 1" />'),
+    'assets/icons/my/gradient.svg': svg('<linearGradient id="a" /><path fill="url(#a)" />'),
+  };
+  const config = (menu, social) => `[[menus.main]]\nname = "Home"\nurl = "/"\n[menus.main.params]\nicon = "${menu}"\n[params.social.Mine]\nid = "me"\ntitle = "Mine"\nicon = "${social}"\n[params.home.profile]\nenable = true`;
+  const read = build(config('my:house', 'simple-icons:gitea'), {
+    heading: '## {{% icon "my:house" %}} Title',
+    button: '{{< button href="/" icon="my:house" >}}Go{{< /button >}}',
+    card: '{{< card title="Go" icon="my:house" >}}',
+    // Classes with a colon are no icons.
+    html: '<i class="md:hidden my:house"></i> <i class="md:hidden"></i>',
+    // Its ID would clash with those of other icons.
+    gradient: '{{< icon "my:gradient" >}}',
+  }, files);
+  const house = /<svg class="[\w: -]*icon my-house"/;
+  assert.match(content(read('posts/heading')), /<h2[^>]*>.*<svg class="icon my-house".*Title.*<\/h2>/);
+  for (const name of ['button', 'card', 'html']) assert.match(content(read(`posts/${name}`)), house, name);
+  assert.match(content(read('posts/html')), /<i class="?md:hidden"?><\/i>/);
+  assert.match(content(read('posts/gradient')), /<img class="?icon"? src="?\/icons\/my\/gradient\.svg"?/);
+  const home = read('');
+  assert.match(home.match(/<header class="desktop".*?<\/header>/s)[0], house);
+  assert.match(home, /<svg class="?icon"? [^>]*aria-label="?Mine"?/);
+
+  assert.throws(() => build(config('my:nope', 'my:house'), {}, files), /Unknown icon "my:nope".*menu "Home"/);
+  assert.throws(() => build(config('my:house', 'my:nope'), {}, files), /Unknown icon "my:nope".*params\.social\.mine/);
+  assert.throws(() => build('', { wrong: '{{< cards >}}\n{{< card title="Go" icon="my:nope" >}}\n{{< /cards >}}' }, files), /Unknown icon "my:nope".*wrong\.md:6:1/);
 });

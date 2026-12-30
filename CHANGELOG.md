@@ -56,6 +56,9 @@ This file starts at 0.4.0. Older releases are described on the
 - [`icon`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#20-icon) shortcode.
 - [`map`](https://hugoloveit.com/docs/shortcodes/map/) shortcode, set by `params.page.map`, for
   maps by MapLibre GL JS and OpenFreeMap, which need no access token.
+- Icons of [other libraries](https://hugoloveit.com/docs/shortcodes/icon/#other-libraries),
+  such as `lucide:house` from `assets/icons/lucide/house.svg`, and `params.icon` for
+  menu entries.
 - `title` option of code blocks, such as `{title="hugo.toml"}`, shown in the header
   instead of the language.
 - `params.page.editURL`, an

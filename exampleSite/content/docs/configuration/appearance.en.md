@@ -46,6 +46,16 @@ To customize fields such as the tooltip, replace the `Mastodon` line with a tabl
   title = "Mastodon"
 ```
 
+{{< version 1.0.0 >}} Set `icon` to change the icon, or to add a link the theme does not have. It takes Font Awesome classes, or an icon of [another library](/docs/shortcodes/icon/#other-libraries):
+
+```toml
+[params.social.Kofi]
+  id = "example"
+  prefix = "https://ko-fi.com/"
+  title = "Ko-fi"
+  icon = "simple-icons:kofi"
+```
+
 {{< version 0.4.5 >}} List link names in `params.home.profile.social` to control which links appear and in what order.
 Unlisted links or entries without an account in `[params.social]` are hidden.
 

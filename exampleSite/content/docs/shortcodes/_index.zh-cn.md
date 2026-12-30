@@ -36,7 +36,7 @@ LoveIt 在 Hugo 内置 shortcode 基础上提供了多个扩展 shortcode。
 
 * [`code`](/docs/shortcodes/code/)：把网站中的文件或指定行显示为代码块。
 * [`link`](/docs/shortcodes/link/)：插入支持附加属性和本地资源引用的链接，也可用于代码块内。
-* [`icon`](/docs/shortcodes/icon/)：在文字中插入与周围字号和颜色一致的 Font Awesome 图标。
+* [`icon`](/docs/shortcodes/icon/)：在文字中插入 Font Awesome 或其他图标库的图标。
 * [`person`](/docs/shortcodes/person/)：以 h-card 微格式插入个人主页链接。
 * [`typeit`](/docs/shortcodes/typeit/)：为文字或代码添加打字机动画效果。
 * [`style, script, raw`](/docs/shortcodes/style-script-raw/)：插入局部 CSS 样式、页面级 JavaScript 或不经转义的原始 HTML 与 Markdown。

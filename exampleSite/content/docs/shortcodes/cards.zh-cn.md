@@ -32,7 +32,7 @@ description: "以响应式卡片网格展示链接，支持图标、图片和说
 
 * **icon** *[可选]*
 
-    标题前的 [Font Awesome](https://fontawesome.com/) 图标类名，例如 `fas fa-download`。
+    标题前的 [Font Awesome](https://fontawesome.com/) 图标类名，例如 `fas fa-download`，也可使用[其他图标库](/docs/shortcodes/icon/#other-libraries)。
 
 * **image** *[可选]*
 

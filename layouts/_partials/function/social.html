@@ -33,8 +33,9 @@
                 {{- $social = dict "Newtab" . | merge $social -}}
             {{- end -}}
             {{- with $value.icon -}}
+                {{- $icon := cond (reflect.IsMap .) . (dict "class" .) -}}
                 {{- /* Every key is set: merge keeps the others of the default icon, and changes those of the configuration to lowercase. */ -}}
-                {{- $social = dict "Class" .class "Simpleicons" .simpleicons "Src" .src | dict "Icon" | merge $social -}}
+                {{- $social = dict "Class" $icon.class "Simpleicons" $icon.simpleicons "Src" $icon.src "Position" (printf "params.social.%s" $key) | dict "Icon" | merge $social -}}
             {{- end -}}
             {{- with $value.rel -}}
                 {{- $social = dict "Rel" . | merge $social -}}
