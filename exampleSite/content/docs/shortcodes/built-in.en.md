@@ -196,7 +196,7 @@ The most useful parameters, all named:
 
 * **alt** *[optional]*
 
-    Alternate text of the image. It is empty by default, so describe where the code leads.
+    Alternate text of the image. Without it, the image has no `alt` attribute, so describe where the code leads.
 
 * **scale** *[optional]*
 
