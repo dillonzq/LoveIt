@@ -10,7 +10,7 @@ lightbox: true
 The `image` shortcode replaces [`figure`](/docs/shortcodes/built-in/#figure) with Hugo [image processing](/docs/content/organization/), native lazy loading, and [lightbox](/docs/content/front-matter/) support.
 
 {{< admonition tip >}}
-{{< version 0.2.10 >}} Full [local resource references](/docs/content/organization/) are supported.
+{{< version 0.2.10 >}} [Local resource references](/docs/content/organization/) are fully supported.
 {{< /admonition >}}
 
 The `image` shortcode accepts these named parameters:

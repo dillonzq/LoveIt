@@ -1,7 +1,7 @@
 ---
 weight: 401
 title: "Usage and Built-in Shortcodes"
-description: "Use Hugo built-in shortcodes (figure, gist, highlight, media embeds, ref) and write shortcodes in headings."
+description: "Use Hugo's built-in shortcodes (details, figure, highlight, qr, media embeds, ref) and write shortcodes in headings."
 lightbox: true
 ---
 
@@ -16,6 +16,48 @@ Inside headings, use `{{%/* */%}}` notation (requires `markup.goldmark.renderer.
 ```
 
 With `{{</* */>}}`, the table of contents omits the shortcode and the auto-generated heading ID changes on edits; set an explicit ID such as `{#about-hugo}` instead.
+
+## details {#details}
+
+[Documentation of `details`](https://gohugo.io/shortcodes/details/)
+
+The `details` shortcode folds Markdown content under a title. The theme styles it like its other folding blocks and unfolds it in print. For a colored block with an icon, use [`admonition`](/docs/shortcodes/admonition/).
+
+The most useful parameters, all named:
+
+* **summary** *[optional]*
+
+    Title of the block, with Markdown support. Default is `Details` in every language.
+
+* **open** *[optional]*
+
+    Whether the block is expanded by default. Default is `false`.
+
+* **name** *[optional]*
+
+    Blocks with the same name form a group in which only one can be open at a time.
+
+Example `details` input:
+
+```markdown
+{{</* details summary="Do I need Dart Sass?" name="faq" open=true */>}}
+Only if you still use deprecated Sass styles. See [Installation](/docs/getting-started/installation/).
+{{</* /details */>}}
+
+{{</* details summary="Can I use LoveIt for documentation?" name="faq" */>}}
+Yes. See [Documentation Layout](/docs/content/documentation/).
+{{</* /details */>}}
+```
+
+The rendered output looks like this:
+
+{{< details summary="Do I need Dart Sass?" name="faq" open=true >}}
+Only if you still use deprecated Sass styles. See [Installation](/docs/getting-started/installation/).
+{{< /details >}}
+
+{{< details summary="Can I use LoveIt for documentation?" name="faq" >}}
+Yes. See [Documentation Layout](/docs/content/documentation/).
+{{< /details >}}
 
 ## figure {#figure}
 
@@ -133,12 +175,50 @@ The rendered output looks like this:
 Example `param` input:
 
 ```markdown
-{{</* param author */>}}
+{{</* param gitRepo */>}}
 ```
 
 The rendered output looks like this:
 
-{{< param author >}}
+{{< param gitRepo >}}
+
+## qr {#qr}
+
+[Documentation of `qr`](https://gohugo.io/shortcodes/qr/)
+
+The `qr` shortcode turns text, such as a link, into a QR code image when the site is built. No script or online service is needed.
+
+The most useful parameters, all named:
+
+* **text** *[required]*
+
+    Text to encode. It can also go between the opening and closing tags.
+
+* **alt** *[optional]*
+
+    Alternate text of the image. It is empty by default, so describe where the code leads.
+
+* **scale** *[optional]*
+
+    Width of each module (small square) in pixels. Must be an integer of at least `2`. Default is `4`.
+
+* **level** *[optional]*
+
+    Error correction level: `low`, `medium`, `quartile` or `high`. Default is `medium`. Higher levels allow the code to withstand more damage but may require more modules.
+
+* **fgColor**, **bgColor** *[optional]*
+
+    Foreground and background colors, such as `#000080`. They need Hugo 0.170.1 or later, and older versions ignore them.
+
+Example `qr` input. Without a closing tag, end the shortcode with `/>}}`:
+
+```markdown
+{{</* qr text="https://hugoloveit.com" alt="QR code of the LoveIt website" /*/>}}
+```
+
+The rendered output looks like this:
+
+{{< qr text="https://hugoloveit.com" alt="QR code of the LoveIt website" />}}
 
 ## x {#x}
 
@@ -154,6 +234,8 @@ The rendered output looks like this:
 
 {{< x user=GoHugoIO id=917359331535966209 >}}
 
+`x_simple` takes the same parameters and shows the post as a plain quote, without loading a script from X.
+
 ## vimeo {#vimeo}
 
 [Documentation of `vimeo`](https://gohugo.io/shortcodes/vimeo/)
@@ -167,6 +249,8 @@ Example `vimeo` input:
 The rendered output looks like this:
 
 {{< vimeo 146022717 >}}
+
+`vimeo_simple` is used the same way. It shows a thumbnail that links to the video on Vimeo instead of loading the player.
 
 ## youtube {#youtube}
 
@@ -186,6 +270,22 @@ The rendered output looks like this:
 
 [Documentation of `ref`](https://gohugo.io/shortcodes/ref/)
 
+The `ref` shortcode works like [`relref`](#relref) but inserts the absolute URL, for places that need the full address.
+
 ## relref {#relref}
 
 [Documentation of `relref`](https://gohugo.io/shortcodes/relref/)
+
+The `relref` shortcode inserts the relative URL of a page on your site. A Markdown link such as `[ruby](/docs/shortcodes/ruby/)` is usually enough, since the theme [adds the subdirectory and language](/docs/content/organization/). Use `relref` to make the build fail when the page does not exist, or to link to another language.
+
+Example `relref` input. Keep the `{{</* */>}}` notation here: with `{{%/* */%}}`, the theme can change a link to another language back to the current one.
+
+```markdown
+* [Ruby annotations]({{</* relref "/docs/shortcodes/ruby" */>}})
+* [The same page in Chinese]({{</* relref path="/docs/shortcodes/ruby" lang="zh-cn" */>}})
+```
+
+The rendered output looks like this:
+
+* [Ruby annotations]({{< relref "/docs/shortcodes/ruby" >}})
+* [The same page in Chinese]({{< relref path="/docs/shortcodes/ruby" lang="zh-cn" >}})

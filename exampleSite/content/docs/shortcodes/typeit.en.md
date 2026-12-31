@@ -26,11 +26,11 @@ The `typeit` shortcode accepts these named parameters:
 
 * **group** *[optional]*
 
-    Group name whose elements type sequentially; see [Group Content](#group-content).
+    Group name. Blocks in the same group are typed one after another; see [Group Content](#group-content).
 
 ## Simple Content {#simple-content}
 
-Simple `Markdown` content is supported, **without** rich block elements such as images.
+Supports simple `Markdown` content, but **not** rich block elements such as images.
 
 Example `typeit` input:
 
@@ -90,7 +90,7 @@ public class HelloWorld {
 
 ## Group Content {#group-content}
 
-Typing animations start simultaneously by default. Assign the same `group` name to play a sequence of `typeit` blocks one after another.
+By default, all typing animations start at the same time. To play several `typeit` blocks one after another, give them the same `group` name.
 
 Example with `group`:
 

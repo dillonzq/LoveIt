@@ -1,18 +1,18 @@
 ---
 weight: 409
 title: "music"
-description: "Embed a responsive music player for local audio files or music platform tracks via Meting API."
+description: "Embed a responsive music player for local audio files, or for tracks from music platforms through a Meting API."
 ---
 
 The `music` shortcode embeds a responsive music player for local audio files and tracks from platforms such as NetEase Cloud Music and QQ Music.
 
 {{< version 0.4.5 changed >}} The player is built into the theme; APlayer and MetingJS are no longer used.
 
-Three input modes are supported: local audio URLs, automatic platform URL detection, and explicit server/type/ID parameters. The latter two fetch tracks, covers, and lyrics through a [Meting](https://github.com/metowolf/Meting) API. Unplayable tracks are skipped; if none can play, the player falls back to a link to NetEase Cloud Music or QQ Music.
+Three input modes are supported: local audio URLs, automatic platform URL detection, and explicit server/type/ID parameters. The last two fetch tracks, covers, and lyrics through a [Meting](https://github.com/metowolf/Meting) API. Unplayable tracks are skipped; if none can play, the player falls back to a link to NetEase Cloud Music or QQ Music.
 
 ## Custom Music URL {#custom-music-url}
 
-{{< version 0.2.10 >}} Full [local resource references](/docs/content/organization/) are supported.
+{{< version 0.2.10 >}} [Local resource references](/docs/content/organization/) are fully supported.
 
 Named parameters for custom audio:
 
@@ -36,7 +36,7 @@ Named parameters for custom audio:
 
     {{< version 0.4.5 >}} URL of a UTF-8 LRC lyrics file. External hosts must allow cross-origin requests (CORS).
 
-Example `music` input by custom music URL:
+Example `music` input with a custom music URL:
 
 ```markdown
 {{</* music url="/music/Wavelength.mp3" name=Wavelength artist=oldmanyoung cover="/images/Wavelength.jpg" */>}}
@@ -54,7 +54,7 @@ Named parameter for automatic platform detection:
 
     Platform track or playlist URL. Supports `netease` and `tencent`; other URLs render as plain links.
 
-Example `music` input by music platform URL automatic identification:
+Example `music` input with a platform URL to identify:
 
 ```markdown
 {{</* music auto="https://music.163.com/#/playlist?id=60198" */>}}
@@ -86,7 +86,7 @@ Named parameters for explicit platform lookup:
 
     Song ID, playlist ID, album ID, search keyword, or artist ID.
 
-Example `music` input by custom music platform:
+Example `music` input with a custom platform, type and ID:
 
 ```markdown
 {{</* music server="netease" type="song" id="1868553" */>}}
@@ -100,7 +100,7 @@ The rendered output looks like this:
 
 ## Other Parameters {#other-parameters}
 
-The following options must be passed as named parameters (never positional). All apply to all three modes, except `api` (which does not apply to custom music URLs):
+Pass these parameters by name, not by position. They apply to all three modes, except `api`, which does not apply to custom music URLs:
 
 * **api** *[optional]*
 

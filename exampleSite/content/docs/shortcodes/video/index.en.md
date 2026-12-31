@@ -1,7 +1,7 @@
 ---
 weight: 408
 title: "video"
-description: "Embed local or remote video files played by the browser's native player without scripts."
+description: "Embed local or remote video files with the browser's native player, without scripts."
 ---
 
 {{< version 1.0.0 >}}

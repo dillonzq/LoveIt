@@ -1,7 +1,7 @@
 ---
 weight: 416
 title: "person"
-description: "Link to a personal webpage marked up with h-card microformat attributes."
+description: "Link to a personal webpage with h-card microformat markup."
 ---
 
 The `person` shortcode inserts a link to a personal webpage marked up as an [h-card](https://microformats.org/wiki/h-card).

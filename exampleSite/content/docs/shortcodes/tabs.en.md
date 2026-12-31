@@ -1,12 +1,12 @@
 ---
 weight: 405
 title: "tabs"
-description: "Organize alternative content variants into synchronized, switchable tabs."
+description: "Show different versions of the same content in tabs that can switch together."
 ---
 
 {{< version 1.0.0 >}}
 
-The `tabs` shortcode groups alternative versions of content into tabs, such as commands per operating system. Each nested `tab` defines one tab.
+The `tabs` shortcode shows different versions of the same content as tabs, such as the commands for each operating system. Each nested `tab` defines one tab.
 
 *Tab content supports Markdown and other shortcodes.*
 
@@ -14,11 +14,11 @@ The `tabs` shortcode accepts these named parameters:
 
 * **group** *[optional]*
 
-    Tabs with the same `group` on a page synchronize and switch together to matching titles.
+    `tabs` blocks with the same `group` on a page switch together to the tab with the same title.
 
 * **label** *[optional]*
 
-    Accessible label for screen readers.
+    Name of the tab group, read by screen readers.
 
 The `tab` shortcode accepts these named parameters:
 

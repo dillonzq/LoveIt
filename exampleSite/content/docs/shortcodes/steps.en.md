@@ -129,5 +129,5 @@ Keep in mind:
 * Set `markup.goldmark.renderer.unsafe = true`, or step numbers disappear and nested shortcode output is lost.
 * Leave a blank line after nested shortcodes inside steps so following Markdown renders properly.
 * If steps inside a `tab` or `admonition` duplicate a heading elsewhere on the page, give each a unique ID such as `### Install {#install-linux}`.
-* Step numbers do not appear in the table of contents, RSS feeds, or Markdown output; reference steps by heading rather than number.
+* Step numbers do not appear in the table of contents, RSS feeds, or Markdown output; refer to steps by heading rather than number.
 * Keep non-step text outside `steps`. If a post starts with steps, place `<!--more-->` before them.

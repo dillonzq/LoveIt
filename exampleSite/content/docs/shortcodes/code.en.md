@@ -1,22 +1,22 @@
 ---
 weight: 412
 title: "code"
-description: "Display a site file or selected line range as a highlighted code block."
+description: "Show a file from your site, or some of its lines, as a highlighted code block."
 ---
 
 {{< version 1.0.0 >}}
 
-The `code` shortcode embeds a site file (or a slice of its lines) as a [code block](/docs/content/code-blocks/), keeping documentation in sync with source files.
+The `code` shortcode shows a file from your site, or some of its lines, as a [code block](/docs/content/code-blocks/), so your documentation stays in sync with the source.
 
 The `code` shortcode accepts these named parameters:
 
 * **file** *[required]*
 
-    Path in the [page bundle](/docs/content/organization/), falling back to `assets/`. Place HTML and Markdown files in `assets/`. Note that files in a page bundle are published with your site, including lines you do not display.
+    Path in the [page bundle](/docs/content/organization/), falling back to `assets/`. Place HTML and Markdown files in `assets/`. Files in a page bundle are published with your site, including the lines you do not display.
 
 * **lines** *[optional]*
 
-    Lines to display, such as `5` or `10-20`. Defaults to the entire file. Recheck line ranges after editing the file; showing a small file in full avoids range drift.
+    Lines to display, such as `5` or `10-20`. Defaults to the entire file. Check the range again after editing the file, or show small files in full to avoid this.
 
 * **lang** *[optional]*
 

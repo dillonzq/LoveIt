@@ -1,7 +1,7 @@
 ---
 weight: 402
 title: "admonition"
-description: "Insert callout banners in 13 types with optional titles and collapsible state."
+description: "Insert callout banners in 13 styles, with an optional title and content that can be folded."
 ---
 
 {{< version 0.4.0 changed >}}
@@ -109,5 +109,5 @@ This is a tip
 The rendered output looks like this:
 
 {{< admonition tip "This is a tip" false >}}
-A **tip** banner
+This is a tip
 {{< /admonition >}}

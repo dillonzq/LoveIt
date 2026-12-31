@@ -1,7 +1,7 @@
 ---
 weight: 413
 title: "link"
-description: "Insert links with extra attributes, local resource lookup, or inside code blocks."
+description: "Insert links with extra attributes or to local resources, including inside code blocks."
 ---
 
 {{< version 0.2.0 >}}
@@ -9,7 +9,7 @@ description: "Insert links with extra attributes, local resource lookup, or insi
 The `link` shortcode is an alternative to [Markdown link syntax](/basic-markdown-syntax/#links) that adds extra HTML attributes and works inside code blocks.
 
 {{< admonition tip >}}
-{{< version 0.2.10 >}} Full [local resource references](/docs/content/organization/) are supported.
+{{< version 0.2.10 >}} [Local resource references](/docs/content/organization/) are fully supported.
 {{< /admonition >}}
 
 The `link` shortcode accepts these named parameters:
@@ -66,6 +66,6 @@ Or
 {{</* link href="https://github.com/upstage/" content=Upstage title="Visit Upstage!" */>}}
 ```
 
-The rendered output looks like this (hover over the link, there should be a tooltip):
+The rendered output looks like this (hover over the link to see the tooltip):
 
 {{< link "https://github.com/upstage/" Upstage "Visit Upstage!" >}}
