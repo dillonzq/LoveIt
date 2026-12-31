@@ -136,10 +136,9 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   new `baseof.html`.
 - The content of a page no longer has the ID `content`. In your own styles and scripts,
   use `.single:not(.summary) > .content`.
-
-- Only posts are `article` in Open Graph, as they are a `BlogPosting` in the
-  JSON-LD. Other pages, such as an about page, are `website` and have no
-  `article:*` tags.
+- Only posts are `article` in Open Graph, as in the JSON-LD. Other pages, such as those of
+  the documentation or of sections other than `posts`, are `website` and have no
+  `article:*` tags. Set `type: posts` to make such a page a post.
 
 ### Deprecated
 

@@ -26,7 +26,6 @@
 */ -}}
 {{- $language := partialCached "function/language.html" .Site .Site.Language.Lang -}}
 {{- $home := .Site.Home -}}
-{{- /* A post is a page in the posts section, or of type "posts" or "post", whatever sections the home page lists, but not a documentation. */ -}}
 {{- $isPost := partial "function/is-post.html" . -}}
 {{- /* A layout that knows better sets "loveit.schemaType", such as layouts/landing.html. */ -}}
 {{- $schemaType := .Scratch.Get "loveit.schemaType" -}}

@@ -39,6 +39,8 @@ meta 标签不覆盖图片、PDF 等文件；如需屏蔽此类公开文件，�
 * 当前页面与面包屑导航（首页除外）
 * 文章页附带 `BlogPosting`
 
+文章指 `content/posts` 中的页面和设置了 `type: posts` 的页面，落地页除外。只有文章的 Open Graph 类型为 `article`，其他页面为 `website`。
+
 各节点通过 `@id` 相互关联，使搜索引擎识别出它们同属该作者。
 首页、栏目、分类和分类项页使用 `CollectionPage`（首页、栏目和分类项页以 `ItemList` 列出当前页文章）。
 [落地页](/docs/content/home-and-landing/#landing-pages)及不列文章的自定义[首页模板](/docs/content/home-and-landing/#home-template)使用 `WebPage`。

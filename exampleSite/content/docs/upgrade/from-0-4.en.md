@@ -119,6 +119,7 @@ Apply the same mapping to `-dark` variants on `[theme=dark]`. Site copies of oth
 * **`content/docs`.** Its pages use the [documentation layout](/docs/content/documentation/). To keep their look, set `cascade.type` to `page` in `content/docs/_index.md`.
 * **Section pages.** They show the content of their `_index.md`, and search finds it unless `hiddenFromSearch` is `true`.
 * **Search.** The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON` in the `home` list of `[outputs]`.
+* **Open Graph.** Pages other than [posts](/docs/configuration/seo/#structured-data) are now `website` instead of `article`, without `article:*` tags.
 * **Code blocks.** `echarts` code blocks show charts. To keep them as code, set `echarts = false` in `[params.page.code.render]`.
 * **Custom partials.** `head-end.html`, `content-begin.html`, `content-end.html` and `footer-begin.html` in `layouts/_partials/custom/` now [show in the pages](/docs/customization/templates/), including files you already have.
 
