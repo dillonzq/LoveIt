@@ -112,13 +112,11 @@ Hugo 还支持在标题末尾用花括号指定锚点 ID。这样以后修改标
 - 基本链接：[CommonMark 规范](https://spec.commonmark.org/0.31.2/)
 - 带标题提示：[Markdown 说明](https://daringfireball.net/projects/markdown/ "John Gruber 的原始文档")
 - 页内跳转：回到[Markdown 的由来](#origin)
-- 尖括号网址：<https://www.rfc-editor.org/rfc/rfc7763>
 ```
 
 - 基本链接：[CommonMark 规范](https://spec.commonmark.org/0.31.2/)
 - 带标题提示：[Markdown 说明](https://daringfireball.net/projects/markdown/ "John Gruber 的原始文档")
 - 页内跳转：回到[Markdown 的由来](#origin)
-- 尖括号网址：<https://www.rfc-editor.org/rfc/rfc7763>
 
 ### 图片 {#images}
 

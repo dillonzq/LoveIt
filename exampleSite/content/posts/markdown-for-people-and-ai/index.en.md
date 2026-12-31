@@ -112,13 +112,11 @@ Write inline links as `[text](url)`, add an optional hover title in quotes after
 - Basic link: [CommonMark spec](https://spec.commonmark.org/0.31.2/)
 - With a title: [Markdown overview](https://daringfireball.net/projects/markdown/ "John Gruber's original documentation")
 - Heading link: jump back to [The Origin of Markdown](#origin)
-- Angle-bracket URL: <https://www.rfc-editor.org/rfc/rfc7763>
 ```
 
 - Basic link: [CommonMark spec](https://spec.commonmark.org/0.31.2/)
 - With a title: [Markdown overview](https://daringfireball.net/projects/markdown/ "John Gruber's original documentation")
 - Heading link: jump back to [The Origin of Markdown](#origin)
-- Angle-bracket URL: <https://www.rfc-editor.org/rfc/rfc7763>
 
 ### Images {#images}
 
