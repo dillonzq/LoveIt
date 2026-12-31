@@ -119,6 +119,7 @@ grep -rnsiIE '\]\^\(|:\( *[[:alnum:]_ -]+ *\):|\]/\[|\{\?.|code-link|^[^a-z]*(ru
 * **`content/docs`。** 其中的页面改用[文档布局](/docs/content/documentation/)。如需保留原来的外观，在 `content/docs/_index.md` 中将 `cascade.type` 设为 `page`。
 * **栏目页。** 现在会显示 `_index.md` 的正文，搜索也能找到它，除非将 `hiddenFromSearch` 设为 `true`。
 * **搜索。** `params.search.type` 的值无效，或使用 Fuse.js 但 `[outputs]` 的 `home` 列表中没有 `JSON` 时，构建会失败。
+* **Open Graph。** [文章](/docs/configuration/seo/#structured-data)以外的页面，类型由 `article` 改为 `website`，不再输出 `article:*` 标签。
 * **代码块。** `echarts` 代码块会显示为图表。如需仍显示代码，在 `[params.page.code.render]` 中设置 `echarts = false`。
 * **自定义模板片段。** `layouts/_partials/custom/` 中的 `head-end.html`、`content-begin.html`、`content-end.html` 和 `footer-begin.html` 现在会[显示在页面中](/docs/customization/templates/)，已有的同名文件也不例外。
 

@@ -1,0 +1,6 @@
+{{- /*
+    Whether a page is a post: a BlogPosting in the JSON-LD and an "article" in Open Graph.
+    A post is a page in the posts section, or of type "posts" or "post", whatever sections the home page lists,
+    but not a documentation, nor a page whose layout sets "loveit.schemaType", such as layouts/landing.html.
+*/ -}}
+{{- return and .IsPage (not (.Scratch.Get "loveit.schemaType")) (ne .Type "docs") (or (eq .Section "posts") (in (slice "posts" "post") .Type)) -}}
