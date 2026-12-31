@@ -1,36 +1,16 @@
 {{- define "paginate" -}}
-    {{- .Scratch.Set "loveit.pager" (partial "function/paginate.html" .) -}}
+    {{- /* Before the head, which needs to know the pager of the template. */ -}}
+    {{- .Scratch.Set "loveit.body" (partial "home/template.html" .) -}}
+    {{- if not (or (.Scratch.Get "loveit.pager") (.Scratch.Get "loveit.schemaType")) -}}
+        {{- .Scratch.Set "loveit.schemaType" "WebPage" -}}
+    {{- end -}}
 {{- end -}}
 
 {{- define "content" -}}
-    {{- $params := .Scratch.Get "params" -}}
-    {{- $profile := .Site.Params.home.profile -}}
-    {{- $posts := .Site.Params.home.posts -}}
-
-    <div class="page home"{{ if ne $posts.enable false }} data-home="posts"{{ end }}>
-        {{- /* Without a visible profile title, the hidden site title is the h1 of the page. */ -}}
-        {{- if or (eq $profile.enable false) (not $profile.title) -}}
-            <h1 class="visually-hidden">{{ .Site.Title }}</h1>
-        {{- end -}}
-
-        {{- /* Profile */ -}}
-        {{- if ne $profile.enable false -}}
-            {{- partial "home/profile.html" . -}}
-        {{- end -}}
-
-        {{- /* Content */ -}}
-        {{- if .Content -}}
-            <div class="single">
-                <div class="content">
-                    {{- dict "Content" .Content "Params" $params | partial "function/content-cached.html" | safeHTML -}}
-                </div>
-            </div>
-        {{- end -}}
-
-        {{- /* Posts */ -}}
-        {{- with or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
-            {{- dict "Page" $ "Pager" . | partial "list/summary.html" -}}
-            {{- partial "paginator.html" $ -}}
-        {{- end -}}
-    </div>
+    {{- /* A site's base template can have no paginate block. */ -}}
+    {{- with .Scratch.Get "loveit.body" -}}
+        {{- . -}}
+    {{- else -}}
+        {{- partial "home/template.html" . -}}
+    {{- end -}}
 {{- end -}}

@@ -32,16 +32,15 @@
 {{- /* Search */ -}}
 {{- if .Site.Params.search | and .Site.Params.search.enable -}}
     {{- $search := .Site.Params.search -}}
-    {{- $config = dict "maxResultLength" $search.maxResultLength "snippetLength" $search.snippetLength "highlightTag" $search.highlightTag "noResultsFound" (T "noResultsFound") | dict "search" | merge $config -}}
-    {{- $type := $search.type | default "fuse" -}}
+    {{- $config = dict "maxResultLength" $search.maxResultLength "snippetLength" $search.snippetLength "highlightTag" $search.highlightTag "noResultsFound" (T "noResultsFound") "searchError" (T "searchError") | dict "search" | merge $config -}}
+    {{- $engine := partialCached "function/search-engine.html" . -}}
+    {{- $type := $engine.type -}}
+    {{- $config = dict "search" $engine | merge $config -}}
     {{- if eq $type "algolia" -}}
         {{- $source := $cdn.algoliasearchJS | default "lib/algoliasearch/lite/browser.umd.js" -}}
         {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
-        {{- $config = dict "type" "algolia" "algoliaIndex" $search.algolia.index "algoliaAppID" $search.algolia.appID "algoliaSearchKey" $search.algolia.searchKey | dict "search" | merge $config -}}
+        {{- $config = dict "algoliaIndex" $search.algolia.index "algoliaAppID" $search.algolia.appID "algoliaSearchKey" $search.algolia.searchKey | dict "search" | merge $config -}}
     {{- else if eq $type "fuse" -}}
-        {{- with .Site.Home.OutputFormats.Get "json" -}}
-            {{- $config = dict "type" "fuse" "fuseIndexURL" .RelPermalink | dict "search" | merge $config -}}
-        {{- end -}}
         {{- /* Fuse.js >= 7.3.0 ships only ES modules, so it is imported on the first search. */ -}}
         {{- /* Published as .js: module scripts need a JavaScript MIME type, which not every host maps for .mjs. */ -}}
         {{- $fuseURL := $cdn.fuseJS -}}
@@ -62,7 +61,7 @@
             {{- $basePath = .basePath | default "/_pagefind/" -}}
         {{- end -}}
         {{- $basePath = printf "%s/" (strings.TrimSuffix "/" (strings.TrimPrefix "/" $basePath)) | relURL -}}
-        {{- $config = dict "type" "pagefind" "pagefindBasePath" $basePath "pagefindBaseURL" (urls.Parse .Site.BaseURL).Path | dict "search" | merge $config -}}
+        {{- $config = dict "pagefindBasePath" $basePath "pagefindBaseURL" (urls.Parse .Site.BaseURL).Path | dict "search" | merge $config -}}
     {{- end -}}
 {{- end -}}
 
@@ -223,16 +222,29 @@
     {{- $config = dict "lightTheme" $lightTheme "darkTheme" $darkTheme | dict "echarts" | merge $config -}}
 {{- end -}}
 
-{{- /* Mapbox GL */ -}}
-{{- if or $contentAssets.mapbox $this.mapbox -}}
-    {{- $source := $cdn.mapboxGLCSS | default "lib/mapbox-gl/mapbox-gl.min.css" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/style.html" -}}
-    {{- $source := $cdn.mapboxGLJS | default "lib/mapbox-gl/mapbox-gl.min.js" -}}
-    {{- dict "Source" $source "Fingerprint" $fingerprint | dict "Scratch" .Scratch "Data" | partial "scratch/script.html" -}}
+{{- /* MapLibre GL, which assets/js/features/map.js loads when the reader gets near a map */ -}}
+{{- if or $contentAssets.map $this.map -}}
+    {{- $map := dict "js" $cdn.maplibreGLJS "css" $cdn.maplibreGLCSS -}}
+    {{- $files := dict "css" "maplibre-gl.css" -}}
+    {{- if not $cdn.maplibreGLJS -}}
+        {{- /* The library finds the worker next to itself by name, which the fingerprint changes. */ -}}
+        {{- $files = dict "js" "maplibre-gl.mjs" "worker" "maplibre-gl-worker.mjs" | merge $files -}}
+    {{- end -}}
+    {{- range $key, $file := $files -}}
+        {{- if not (index $map $key) -}}
+            {{- /* .js: module scripts need a JavaScript MIME type, which not every host maps for .mjs. */ -}}
+            {{- $resource := printf "lib/maplibre-gl/%s" $file | resources.Get | resources.Copy (printf "lib/maplibre-gl/%s" (replaceRE `\.mjs$` ".js" $file)) -}}
+            {{- with $fingerprint -}}
+                {{- $resource = $resource | fingerprint . -}}
+            {{- end -}}
+            {{- $map = dict $key $resource.RelPermalink | merge $map -}}
+            {{- (resources.Get "lib/maplibre-gl/LICENSE.txt").Publish -}}
+        {{- end -}}
+    {{- end -}}
     {{- $locale := dict "NavigationControl.ZoomIn" (T "zoomIn") "NavigationControl.ZoomOut" (T "zoomOut") -}}
-    {{- $locale = dict "ScrollZoomBlocker.CtrlMessage" (T "mapZoomHint" (dict "Key" "Ctrl")) "ScrollZoomBlocker.CmdMessage" (T "mapZoomHint" (dict "Key" "⌘")) | merge $locale -}}
-    {{- $locale = dict "TouchPanBlocker.Message" (T "mapMoveHint") | merge $locale -}}
-    {{- $config = dict "accessToken" (partial "function/mapbox.html" .).accessToken "locale" $locale | dict "mapbox" | merge $config -}}
+    {{- $locale = dict "CooperativeGesturesHandler.WindowsHelpText" (T "mapZoomHint" (dict "Key" "Ctrl")) "CooperativeGesturesHandler.MacHelpText" (T "mapZoomHint" (dict "Key" "⌘")) | merge $locale -}}
+    {{- $locale = dict "CooperativeGesturesHandler.MobileHelpText" (T "mapMoveHint") | merge $locale -}}
+    {{- $config = dict "locale" $locale | merge $map | dict "map" | merge $config -}}
 {{- end -}}
 
 {{- /* Music */ -}}
@@ -276,7 +288,7 @@
     {{- $content := delimit . "" -}}
     {{- $path := substr (md5 $content) 0 6 | printf "css/%v" -}}
     {{- $target := printf "%v.min.css" $path -}}
-    {{- /* Sass before 0.5.0. What CSS has not, or not in nested rules, still needs it until 0.6.0: variables, */ -}}
+    {{- /* Sass before 1.0.0. What CSS has not, or not in nested rules, still needs it until 1.1.0: variables, */ -}}
     {{- /* interpolation, "&-suffix", "//" comments, nested properties, some rules and the color functions. CSS */ -}}
     {{- /* has some of these functions too, such as saturate(), but they take no color there. */ -}}
     {{- /* Comments, URLs and strings do not count, except for interpolation, which works in them too. */ -}}
@@ -288,7 +300,7 @@
             {{- $file = .Path -}}
         {{- end -}}
         {{- warnidf "loveit-deprecated-style-sass"
-            "LoveIt: Sass syntax in the style shortcode is deprecated since v0.5.0 and will be removed in v0.6.0. Use CSS instead in %v.\nLoveIt: style shortcode 中的 Sass 语法已于 v0.5.0 弃用, 将在 v0.6.0 移除. 请在 %v 中改用 CSS.\nSee / 参见 https://hugoloveit.com/theme-documentation-extended-shortcodes/#1-style\n"
+            "LoveIt: Sass syntax in the style shortcode is deprecated since v1.0.0 and will be removed in v1.1.0. Use CSS instead in %v.\nLoveIt: style shortcode 中的 Sass 语法已于 v1.0.0 弃用, 将在 v1.1.0 移除. 请在 %v 中改用 CSS.\nSee / 参见 https://hugoloveit.com/theme-documentation-extended-shortcodes/#1-style\n"
             $file $file
         -}}
         {{- $options := dict "targetPath" $target "outputStyle" "compressed" -}}
@@ -316,7 +328,7 @@
 
 {{- /* Preload the modules of the optional features this page starts (the "when" of each in */ -}}
 {{- /* assets/js/theme.js), so that they download beside the theme script and not after it runs. */ -}}
-{{- $used := dict "tabs" $contentAssets.tabs "lightbox" $config.lightbox "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "mapbox" $config.mapbox "music" $config.music "consent" $config.cookieconsent -}}
+{{- $used := dict "tabs" $contentAssets.tabs "lightbox" $config.lightbox "math" $config.math "mermaid" $config.mermaid "echarts" $config.echarts "typeit" $config.typeit "map" $config.map "music" $config.music "consent" $config.cookieconsent -}}
 {{- range $name, $value := $used -}}
     {{- with and $value (index $modules $name) -}}
         <link rel="modulepreload" href="{{ . }}">

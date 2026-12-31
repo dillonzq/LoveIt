@@ -9,10 +9,9 @@ div#fixed-buttons {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--search-dropdown-background-color);
+  background: var(--floating-background-color);
   border-radius: 2rem;
-  /* A thin edge, which also shows in the dark theme, and two soft shadows lift it off the text. */
-  box-shadow: 0 0 0 1px rgba(128, 128, 128, .25), 0 1px 2px rgba(0, 0, 0, .08), 0 .5rem 1.5rem rgba(0, 0, 0, .16);
+  box-shadow: var(--floating-shadow);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.5s ease, visibility 0.5s;
@@ -21,14 +20,15 @@ div#fixed-buttons {
   pointer-events: none;
 
   /* The TOC and the comments are always at hand. */
-  &:is(.is-visible, :has(.toc-button, #view-comments:not([hidden]))) {
+  &:is(.is-visible, :has(.toc-button, #view-comments:not([hidden], .is-reached))) {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
   }
 
-  /* At the top of the page, the button to it folds. */
-  &:has(.toc-button, #view-comments:not([hidden])):not(.is-visible) #back-to-top {
+  /* At the top of the page, the button to it folds, and at the comments the button to them. */
+  &:has(.toc-button, #view-comments:not([hidden])):not(.is-visible) #back-to-top,
+  > #view-comments.is-reached {
     height: 0;
     opacity: 0;
     visibility: hidden;
@@ -45,7 +45,7 @@ div#fixed-buttons {
   }
 
   /* A line between two buttons that show */
-  > #view-comments:not([hidden]) ~ *,
+  > #view-comments:not([hidden], .is-reached) ~ *,
   &.is-visible > #back-to-top ~ * {
     &::before {
       content: "";
@@ -108,7 +108,7 @@ div#fixed-buttons {
     max-width: calc(100vw - 1.5rem);
     margin-inline: auto;
 
-    > #view-comments:not([hidden]) ~ *::before,
+    > #view-comments:not([hidden], .is-reached) ~ *::before,
     &.is-visible > #back-to-top ~ *::before {
       inset-block: .875rem;
       inset-inline: 0 auto;
@@ -116,7 +116,8 @@ div#fixed-buttons {
       height: auto;
     }
 
-    &:has(.toc-button, #view-comments:not([hidden])):not(.is-visible) #back-to-top {
+    &:has(.toc-button, #view-comments:not([hidden])):not(.is-visible) #back-to-top,
+    > #view-comments.is-reached {
       width: 0;
       height: 2.75rem;
     }

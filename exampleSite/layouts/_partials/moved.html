@@ -1,0 +1,29 @@
+{{- /*
+    The links of a page of content/_content.gotmpl to the documentation that replaces it: a slice of dicts with
+    "text", "page", "fragment" and the "ids" of the old headings. The first one is for the page itself.
+    The build fails for a page or a heading that does not exist.
+*/ -}}
+{{- $links := slice -}}
+{{- $targets := slice (dict "to" .Params.moved.to "ids" slice) -}}
+{{- range $to, $ids := .Params.moved.sections -}}
+    {{- $targets = $targets | append (dict "to" $to "ids" $ids) -}}
+{{- end -}}
+{{- range $targets -}}
+    {{- $url := urls.Parse .to -}}
+    {{- $page := site.GetPage $url.Path -}}
+    {{- $text := "" -}}
+    {{- with $page -}}
+        {{- $text = .Title -}}
+        {{- with $url.Fragment -}}
+            {{- with index $page.Fragments.HeadingsMap . -}}
+                {{- $text = printf "%s - %s" $text .Title -}}
+            {{- else -}}
+                {{- errorf "data/moved.yaml: %s has no heading %q in %s" $page.Path . $page.Lang -}}
+            {{- end -}}
+        {{- end -}}
+    {{- else -}}
+        {{- errorf "data/moved.yaml: there is no page %s in %s" .to site.Language.Lang -}}
+    {{- end -}}
+    {{- $links = $links | append (dict "text" $text "page" $page "fragment" $url.Fragment "ids" .ids) -}}
+{{- end -}}
+{{- return $links -}}

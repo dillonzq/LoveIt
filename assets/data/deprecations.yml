@@ -13,8 +13,7 @@
 #              default with "default" instead). Every section above the new key must already exist
 #              in the theme's hugo.toml, so that the new key reads in any case; the build fails otherwise.
 # since:       the theme version that deprecates the key.
-# removal:     the theme version that stops reading it: the next minor version (0.x.0), which is
-#              released only when the minimum Hugo version rises.
+# removal:     the theme version that stops reading it: the next minor version (1.x.0).
 # hint:        what to do instead, in English (en) and Simplified Chinese (zh).
 #
 # Without a value, a key counts as used when its value is truthy (true, a non-empty string, map or
@@ -22,4 +21,10 @@
 # it equals that value. Each used key is warned about once per build.
 # The upgrade notes for every key are in the "Deprecated Options" section of the documentation.
 
-[]
+- key: params.page.mapbox
+  type: map
+  since: 1.0.0
+  removal: 1.1.0
+  hint:
+    en: Remove it if your site has no maps. Otherwise move your own settings to params.page.map, without accessToken.
+    zh: 网站没有地图时直接删除. 否则请将自己的设置移到 params.page.map, 不需要 accessToken.

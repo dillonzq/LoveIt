@@ -1,3 +1,43 @@
+/* The parts of the home page (layouts/_partials/home), which any of its templates can use. */
+.home-avatar {
+  width: fit-content;
+  margin: 0 auto;
+  padding: .5rem;
+
+  img {
+    display: inline-block;
+    width: 8rem;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 100%;
+    box-shadow: 0 0 0 .3618em rgba(0, 0, 0, .05);
+    transition: transform 0.4s ease;
+  }
+
+  /* The box stays in place, so the pointer does not lose the image that moves. */
+  @media (hover: hover) {
+    &:hover img {
+      transform: translateY(-.75rem);
+    }
+  }
+}
+
+/* .links alone: a site with its own copy of home/profile.html */
+:is(.home-links, .home-profile .links) {
+  padding: .5rem;
+  font-size: 1.5rem;
+  text-align: center;
+
+  a * {
+    vertical-align: text-bottom;
+  }
+
+  img {
+    height: 1.5rem;
+    padding: 0 .25rem;
+  }
+}
+
 .home {
   padding-bottom: 5rem;
 
@@ -5,29 +45,6 @@
     transform: translateY( 16vh);
     padding: 0 0 .5rem;
     text-align: center;
-
-    .home-avatar {
-      width: fit-content;
-      margin: 0 auto;
-      padding: .5rem;
-
-      img {
-        display: inline-block;
-        width: 8rem;
-        height: auto;
-        margin: 0 auto;
-        border-radius: 100%;
-        box-shadow: 0 0 0 .3618em rgba(0, 0, 0, .05);
-        transition: transform 0.4s ease;
-      }
-
-      /* The box stays in place, so the pointer does not lose the image that moves. */
-      @media (hover: hover) {
-        &:hover img {
-          transform: translateY(-.75rem);
-        }
-      }
-    }
 
     .home-title {
       font-size: 1.25rem;
@@ -55,20 +72,6 @@
       font-style: normal;
     }
 
-    .links {
-      padding: .5rem;
-      font-size: 1.5rem;
-
-      a * {
-        vertical-align: text-bottom;
-      }
-
-      img {
-        height: 1.5rem;
-        padding: 0 .25rem;
-      }
-    }
-
     .home-disclaimer {
       font-size: 1rem;
       line-height: 1.5rem;
@@ -80,7 +83,8 @@
   }
 }
 
-.home[data-home=posts] {
+/* With posts below it, the profile moves up. A template of a site can have the posts without "data-home". */
+.home:is([data-home=posts], :has(.home-posts)) {
   .home-profile {
     transform: translateY(0);
     padding-top: 2rem;

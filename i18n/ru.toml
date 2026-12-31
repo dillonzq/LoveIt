@@ -131,6 +131,9 @@ other = "Отменить"
 [noResultsFound]
 other = "Результатов не найдено"
 
+[searchError]
+other = "Не удалось загрузить поиск."
+
 [searchResults]
 other = "Результаты поиска"
 
@@ -410,6 +413,6 @@ other = "Назад"
 [nextPage]
 other = "Далее"
 
-[docsPager]
+[pageNav]
 other = "Предыдущая и следующая страницы"
 # === partials/docs ===

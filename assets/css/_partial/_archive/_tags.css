@@ -1,6 +1,7 @@
 .archive {
   .tag-cloud-tags {
-    margin: 10px 0;
+    /* The first tag lines up with the title. */
+    margin: 10px -10px;
 
     a, a::before, a::after, .link-like {
       text-decoration: none;

@@ -31,11 +31,11 @@
         {{- $content := .Page.Description -}}
         {{- $summary := false -}}
         {{- if $params.rssFullText -}}
-            {{- $content = dict "Content" .Page.Content "Params" $params | partial "function/content-cached.html" -}}
+            {{- $content = .Page.Content | partial "function/content-cached.html" -}}
         {{- else -}}
             {{- with .Page.Summary -}}
                 {{- $summary = true -}}
-                {{- $content = dict "Content" . "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" -}}
+                {{- $content = partial "function/content.html" . -}}
             {{- end -}}
         {{- end -}}
         {{- /* Long code blocks are folded on the page; without its styles, their header has no label. */ -}}

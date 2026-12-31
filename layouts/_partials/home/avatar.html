@@ -1,0 +1,40 @@
+{{- /*
+    The avatar of params.home.profile, linked to the first entry of the menu.
+    Input: the home page, or a dict of the "Page" and the "Size" of the avatar in rem, without it 8.
+*/ -}}
+{{- $page := . -}}
+{{- $size := 8 -}}
+{{- if reflect.IsMap . -}}
+    {{- $page = .Page -}}
+    {{- $size = .Size | default 8 -}}
+{{- end -}}
+{{- $profile := $page.Site.Params.home.profile -}}
+{{- $avatar := $profile.avatarURL -}}
+{{- with $profile.gravatarEmail -}}
+    {{- $avatar = md5 . | printf "https://www.gravatar.com/avatar/%v?s=240&d=mp" -}}
+{{- end -}}
+{{- if $avatar -}}
+    {{- /* Copies for 1x, 2x and 3x screens */ -}}
+    {{- $widths := slice (mul $size 16) (mul $size 32) (mul $size 48) -}}
+    {{- $alt := $profile.title | plainify | htmlUnescape | strings.TrimSpace | default $page.Site.Title -}}
+    {{- $image := dict "Src" $avatar "Alt" $alt "Resources" $page.Resources "Eager" true "Sizes" (printf "%vrem" $size) "Widths" $widths -}}
+    <div class="home-avatar">
+        {{- /* The first link of the menu: a parent can have none of its own. */ -}}
+        {{- $menu := dict -}}
+        {{- range first 1 ($page.Site.Menus.main | default slice) -}}
+            {{- $menu = partial "function/menu-entry.html" (dict "Page" $page "Entry" .) -}}
+        {{- end -}}
+        {{- range seq 2 -}}
+            {{- if and (not $menu.URL) $menu.Children -}}
+                {{- $menu = index $menu.Children 0 -}}
+            {{- end -}}
+        {{- end -}}
+        {{- with $menu.URL -}}
+            <a href="{{ . }}"{{ with $menu.Entry.Title | default $menu.Entry.Name }} title="{{ . }}"{{ end }}{{ if (urls.Parse .).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
+                {{- partial "plugin/img.html" $image -}}
+            </a>
+        {{- else -}}
+            {{- partial "plugin/img.html" $image -}}
+        {{- end -}}
+    </div>
+{{- end -}}

@@ -1,3 +1,9 @@
+/* The space at both ends of the header on wide screens, also of the search results. The header is as wide on every
+   page as the columns of the documentation layout (_page/_docs.css), so its title does not move between pages. */
+:root {
+  --header-inset: calc(max(1rem, 50% - 42rem) + .5rem);
+}
+
 header {
   width: 100%;
   z-index: 150;
@@ -149,7 +155,7 @@ header {
 
   .header-wrapper {
     padding-block: 0;
-    padding-inline: 10vh 2rem;
+    padding-inline: var(--header-inset);
 
     .header-title {
       font-size: var(--header-title-font-size);
@@ -188,7 +194,7 @@ header {
           line-height: 2.5rem;
           text-align: start;
           vertical-align: baseline;
-          border-radius: .5rem;
+          border-radius: var(--radius-medium);
 
           @media (prefers-reduced-motion: no-preference) {
             transition: width 0.3s ease, margin 0.3s ease;
@@ -253,8 +259,8 @@ header {
         line-height: 2rem;
         background: var(--search-dropdown-background-color);
         border: 1px solid rgba(128, 128, 128, .15);
-        border-radius: .625rem;
-        box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .15);
+        border-radius: var(--radius-large);
+        box-shadow: var(--floating-shadow);
       }
 
       /* It unfolds as the mobile menu does. The space around it is for its shadow. */
@@ -434,7 +440,7 @@ header {
         color: var(--global-font-secondary-color);
         background-color: var(--search-background-color);
         cursor: text;
-        border-radius: .5rem;
+        border-radius: var(--radius-medium);
 
         .search-icon {
           flex: none;
@@ -454,42 +460,42 @@ header {
       .menu-item {
         display: block;
         box-sizing: border-box;
-        width: 100%;
+        margin-inline: .5rem;
         /* In line with the icon of the search row above. */
-        padding-inline: 1.5rem;
+        padding-inline: 1rem;
         line-height: 2.5rem;
       }
 
       .menu-parent {
-        --menu-arrow-inset: 1.625rem;
+        --menu-arrow-inset: 1.125rem;
         padding: 0;
 
         summary {
           min-height: 2.5rem;
-          padding-inline: 1.5rem 3.5rem;
+          padding-inline: 1rem 3rem;
         }
 
         /* The link fills the row up to the arrow, which has the rest. */
         .menu-link {
           position: absolute;
           top: 0;
-          inset-inline: 0 3.5rem;
+          inset-inline: 0 3rem;
           box-sizing: border-box;
-          padding-inline-start: 1.5rem;
+          padding-inline-start: 1rem;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
 
         .menu-link + details > summary {
-          width: 3.5rem;
+          width: 3rem;
           margin-inline-start: auto;
           padding: 0;
         }
       }
 
       .sub-menu {
-        margin-inline: 1.75rem 1rem;
+        margin-inline: 1.25rem .5rem;
       }
 
       .sub-menu-group {

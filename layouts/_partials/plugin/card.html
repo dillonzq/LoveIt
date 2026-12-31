@@ -28,7 +28,7 @@
         {{- /* Only the title is the link, so its name is short; the styles stretch it over the card. */ -}}
         <p class="card-title">
             {{- with .Icon -}}
-                {{- dict "Class" . | partial "plugin/icon.html" -}}
+                {{- dict "Class" . "Position" $.Position | partial "plugin/icon.html" -}}
             {{- end -}}
             {{- if .Destination -}}
                 {{- dict "Destination" .Destination "Content" (.Title | htmlEscape) | partial "plugin/a.html" -}}

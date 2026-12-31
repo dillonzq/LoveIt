@@ -1,0 +1,13 @@
+{{- /* The pages at the addresses that the documentation had before 1.0.0, see data/moved.yaml. */ -}}
+{{- .EnableAllLanguages -}}
+{{- range $name, $moved := hugo.Data.moved -}}
+    {{- $.AddPage (dict
+        "path" $name
+        "title" $name
+        "layout" "moved"
+        "outputs" (slice "HTML" "markdown")
+        "params" (dict "moved" $moved "hiddenFromSearch" true)
+        "sitemap" (dict "disable" true)
+        "build" (dict "list" "never" "render" "always")
+    ) -}}
+{{- end -}}

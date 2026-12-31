@@ -1,0 +1,9 @@
+{{- /* The posts of params.home.posts, with links to the other pages of the list. */ -}}
+{{- with or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
+    {{- /* For the URL in the head (layouts/baseof.html) */ -}}
+    {{- $.Scratch.Set "loveit.pager" . -}}
+    <div class="home-posts">
+        {{- dict "Page" $ "Pager" . | partial "list/summary.html" -}}
+        {{- partial "paginator.html" $ -}}
+    </div>
+{{- end -}}

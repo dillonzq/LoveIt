@@ -6,10 +6,10 @@ hiddenFromSearch: true
 
 | Option | Deprecated in | Removed in | What to do |
 |:-------|:-------------:|:----------:|:-----------|
-| `params.compatibility.polyfill` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
-| `params.compatibility.objectFit` | 0.4.2 | 0.5.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
-| `params.cdn.autocompleteJS` | 0.4.2 | 0.5.0 | Remove it. Search no longer uses autocomplete.js. |
-| `params.search.type = "lunr"` | 0.4.3 | 0.5.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. |
+| `params.compatibility.polyfill` | 0.4.2 | 1.0.0 | Remove it. It has no effect: the theme no longer loads the Polyfill service, which the browsers it supports do not need. |
+| `params.compatibility.objectFit` | 0.4.2 | 1.0.0 | Remove it. It has no effect: the theme no longer loads object-fit-images, because the browsers it supports handle `object-fit` natively. |
+| `params.cdn.autocompleteJS` | 0.4.2 | 1.0.0 | Remove it. Search no longer uses autocomplete.js. |
+| `params.search.type = "lunr"` | 0.4.3 | 1.0.0 | Set it to `"fuse"`: Lunr.js was removed, so the option already searches with Fuse.js from the same `index.json`. |
 
 | 参数 | 类型 | 默认值 | 说明 |
 |:-----|:----:|:------:|:-----|

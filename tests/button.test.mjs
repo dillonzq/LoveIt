@@ -25,7 +25,7 @@ function build(t, body, outputs = ['html', 'markdown']) {
 
 test('buttons are links with plain text', t => {
   const { status, output, read } = build(t, [
-    '{{< button "/docs/" >}}\n  Read\n  *a* <b> &amp; [1]/[2] :(fas fa-heart):\n{{< /button >}}',
+    '{{< button "/docs/" >}}\n  Read\n  *a* <b> &amp; [1]\n{{< /button >}}',
     '{{< button "https://example.com/" secondary >}}{{< /button >}}',
     '{{< button href="#top" type="other" icon="fas fa-download" >}}Top{{< /button >}}',
   ].join('\n\n'));
@@ -33,11 +33,11 @@ test('buttons are links with plain text', t => {
   assert.match(output, /Unknown type "other" of the button shortcode.*a\.md:\d+/);
   const buttons = read('index.html').match(/<a [^>]*link-button.*?<\/a>/gs).map(button => button.replace(/<svg.*?<\/svg>/s, '<svg>'));
   assert.equal(buttons.length, 3);
-  assert.match(buttons[0], /href="\/blog\/docs\/".*class="link-button link-button-primary"><span>Read \*a\* &lt;b&gt; &amp;amp; &#91;1\]\/&#91;2\] &#58;\(fas fa-heart\):<\/span>/);
+  assert.match(buttons[0], /href="\/blog\/docs\/".*class="link-button link-button-primary"><span>Read \*a\* &lt;b&gt; &amp;amp; \[1\]<\/span>/);
   assert.match(buttons[1], /href="https:\/\/example\.com\/" target="_blank".*class="link-button link-button-secondary"><span>https:\/\/example\.com\/<\/span>/);
   assert.match(buttons[2], /href="#top".*class="link-button link-button-primary"><svg> <span>Top<\/span>/);
   const markdown = read('index.md');
-  assert.ok(markdown.includes('[Read \\*a\\* \\<b> \\&amp; \\[1\\]/\\[2\\] :(fas fa-heart):](https://example.org/blog/docs/)'), markdown);
+  assert.ok(markdown.includes('[Read \\*a\\* \\<b> \\&amp; \\[1\\]](https://example.org/blog/docs/)'), markdown);
   assert.ok(markdown.includes('[https://example.com/](https://example.com/)'), markdown);
 });
 
@@ -45,6 +45,6 @@ test('a button without a link stops the build', t => {
   for (const outputs of ['html', 'markdown']) {
     const { status, output } = build(t, '{{< button >}}Text{{< /button >}}', [outputs]);
     assert.notEqual(status, 0, outputs);
-    assert.match(output, /The "button" shortcode needs a link: .*a\.md:4/);
+    assert.match(output, /The button shortcode needs a link: .*a\.md:4/);
   }
 });

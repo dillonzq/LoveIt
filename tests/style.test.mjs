@@ -118,7 +118,7 @@ test('_override.scss and _custom.scss, which are deprecated, go between the them
   assert.match(compat, /\.more\{color:red\}/);
   assert.ok(compat.indexOf('.more{color:red}') < compat.indexOf('.custom{color:#123456'));
   assert.equal(custom, '.last{color:red}\n');
-  assert.equal(output.match(/css\/_override\.scss, css\/_custom\.scss is deprecated since v0\.5\.0/g)?.length, 1, output);
+  assert.equal(output.match(/css\/_override\.scss, css\/_custom\.scss is deprecated since v1\.0\.0/g)?.length, 1, output);
 });
 
 test('the style shortcode takes CSS, and Sass syntax in it is deprecated but works', () => {
@@ -200,7 +200,7 @@ test('the defaults of the Sass variables are those of the theme styles', async (
   // Without comments, which can end the declarations of a block early.
   const css = ['_core/_variables.css', '_core/_base.css', '_partial/_single/_comment.css'].map(source).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
   const light = properties(css, ':root');
-  const colors = object => Object.fromEntries(Object.entries(object).filter(([name]) => !name.startsWith('--page-'))
+  const colors = object => Object.fromEntries(Object.entries(object).filter(([name]) => !/^--(page|hero|content|radius|floating)-/.test(name))
     .map(([name, value]) => [name, normalize(value.replace(/^var\((.*)\)$/, (_, other) => object[other] ?? light[other]))]).sort());
   for (const [selector, computed] of [
     [':root', '.root'],

@@ -131,6 +131,9 @@ other = "Cancel·lar"
 [noResultsFound]
 other = "Sense resultats"
 
+[searchError]
+other = "No s'ha pogut carregar la cerca."
+
 [searchResults]
 other = "Resultats de la cerca"
 
@@ -410,6 +413,6 @@ other = "Anterior"
 [nextPage]
 other = "Següent"
 
-[docsPager]
+[pageNav]
 other = "Pàgines anterior i següent"
 # === partials/docs ===

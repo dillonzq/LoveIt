@@ -1,11 +1,14 @@
 {{- partial "init.html" . -}}
 {{- /* A failed render in hugo server may have skipped the cleanup at the end. */ -}}
+{{- .Scratch.Delete "loveit.body" -}}
+{{- .Scratch.Delete "loveit.schemaType" -}}
 {{- .Scratch.Delete "loveit.pager" -}}
 {{- .Scratch.Delete "loveit.pagerURL" -}}
 {{- .Scratch.Delete "loveit.tocButton" -}}
 {{- .Scratch.Delete "loveit.docsButton" -}}
 {{- .Scratch.Delete "loveit.commentsButton" -}}
 {{- /* Hugo caches the first pagination call. Let the list layout choose the pages before rendering the head. */ -}}
+{{- /* A layout can also tell the head the "loveit.schemaType" of the page. */ -}}
 {{- block "paginate" . }}{{ end -}}
 {{- with .Scratch.Get "loveit.pager" -}}
     {{- if gt .PageNumber 1 -}}
@@ -35,7 +38,7 @@
         {{- partial "custom/head-end.html" . -}}
     </head>
     {{- /* Without scripts, the page has the default theme of the site, or that of the system for "auto" (_core/_variables.css). */}}
-    <body{{ if ne $theme "auto" }} theme="{{ $theme }}"{{ end }} cfg-theme="{{ $theme }}" data-default-theme="{{ $theme }}" data-header-desktop="{{ .Site.Params.header.desktopMode }}" data-header-mobile="{{ .Site.Params.header.mobileMode }}"{{ if not (partial "function/searchable.html" .) }} data-pagefind-ignore="all"{{ end }}>
+    <body{{ if ne $theme "auto" }} theme="{{ $theme }}"{{ end }} cfg-theme="{{ $theme }}" data-default-theme="{{ $theme }}" data-header-desktop="{{ .Site.Params.header.desktopMode }}" data-header-mobile="{{ .Site.Params.header.mobileMode }}"{{ if partial "function/searchable.html" . }}{{ with partial "function/search-item.html" . }} data-pagefind-meta="title[data-title], date[data-date]" data-title="{{ .title }}" data-date="{{ .date }}"{{ end }}{{ else }} data-pagefind-ignore="all"{{ end }}>
         {{- /* Set the theme before the body renders; core.js calls applyTheme when the reader switches it */ -}}
         <script>
           (() => {
@@ -125,6 +128,8 @@
     </body>
 </html>
 {{- /* Scratch is shared with other output formats, which may use a different base template. */ -}}
+{{- .Scratch.Delete "loveit.body" -}}
+{{- .Scratch.Delete "loveit.schemaType" -}}
 {{- .Scratch.Delete "loveit.pager" -}}
 {{- .Scratch.Delete "loveit.pagerURL" -}}
 {{- .Scratch.Delete "loveit.tocButton" -}}

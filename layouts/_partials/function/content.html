@@ -1,22 +1,3 @@
-{{- $html := string .Content -}}
-
-{{- /* Extended Markdown syntax, outside code */ -}}
-{{- $syntax := `\]\^\(|\]/\[|:\(` -}}
-{{- if or .Ruby .Fraction .Fontawesome | and (findRE $syntax $html 1) -}}
-    {{- $store := newScratch -}}
-    {{- $html = partial "function/protect.html" (dict "HTML" $html "Match" $syntax "Skip" (slice "pre" "code") "Store" $store) | string -}}
-    {{- if .Ruby -}}
-        {{- $html = partial "function/ruby.html" $html -}}
-    {{- end -}}
-    {{- if .Fraction -}}
-        {{- $html = partial "function/fraction.html" $html -}}
-    {{- end -}}
-    {{- if .Fontawesome -}}
-        {{- $html = partial "function/fontawesome.html" $html -}}
-    {{- end -}}
-    {{- $html = partial "function/restore.html" (dict "HTML" $html "Store" $store) | string -}}
-{{- end -}}
-
-{{- $html = partial "function/icons.html" $html -}}
-{{- $html = partial "function/checkbox.html" $html -}}
-{{- return partial "function/escape.html" $html -}}
+{{- /* The HTML of rendered content, with inline SVG for Font Awesome tags and the checkboxes of task lists */ -}}
+{{- $html := partial "function/icons.html" . | partial "function/checkbox.html" -}}
+{{- return $html -}}

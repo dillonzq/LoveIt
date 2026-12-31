@@ -48,6 +48,8 @@ export default class Theme {
     }
 
     initSubMenus() {
+        // Safari on phones shows :active (_partial/_press.css) only on pages that listen for touches.
+        document.addEventListener('touchstart', () => {}, { passive: true });
         for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, event => this.closeSubMenus(event.target));
         document.addEventListener('keydown', event => {
             const $summary = event.key === 'Escape' && document.querySelector('#header-desktop .menu-parent details[open] > summary');
@@ -125,7 +127,7 @@ export default class Theme {
             const $summary = event.target.closest?.('summary');
             const $details = $summary?.parentElement;
             // A link in the title is followed instead, and the browser folds the others of a named group at once.
-            if (event.defaultPrevented || event.target.closest?.('a, button, input, label, select, textarea') || !$details?.matches('.details, .content details, .consent-details, #menu-mobile details')
+            if (event.defaultPrevented || event.target.closest?.('a, button, input, label, select, textarea') || !$details?.matches('.details, .content details:not(.maplibregl-ctrl-attrib), .consent-details, #menu-mobile details')
                 || $details.name || prefersReducedMotion()) return;
             event.preventDefault();
             // A click during the animation turns it back from the current height.
@@ -159,6 +161,30 @@ export default class Theme {
             }
             $viewComments.href = `#${id}`;
             $viewComments.hidden = false;
+            // Not needed while the comments are on the screen
+            new IntersectionObserver(entries => {
+                $viewComments.classList.toggle('is-reached', entries.at(-1).isIntersecting);
+            }).observe($comments.querySelector('.comment') || $comments);
+            // What loads on the way, such as charts, moves the comments further down: scroll on to them,
+            // for a few seconds and until the reader does something else.
+            $viewComments.addEventListener('click', event => {
+                // Opens in another tab, for example
+                if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                const $target = document.getElementById(id);
+                const getTop = () => Math.round($target.getBoundingClientRect().top + window.scrollY);
+                let top = getTop();
+                const observer = new ResizeObserver(() => {
+                    // Not when only the comments themselves grow
+                    if (getTop() === top) return;
+                    top = getTop();
+                    $target.scrollIntoView();
+                });
+                observer.observe(document.body);
+                const stop = () => observer.disconnect();
+                // The window loses the focus to comments in an iframe.
+                for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'blur']) window.addEventListener(type, stop, { passive: true, once: true });
+                window.setTimeout(stop, 5000);
+            });
         }
         const $fixedButtons = document.querySelector('div#fixed-buttons');
         const ACCURACY = 20, MINIMUM = 100;
@@ -244,10 +270,19 @@ export default class Theme {
                 return false;
             }
         });
-        // Settled at once, so that a module failing while an earlier one loads is not an unhandled rejection.
-        const modules = used.map(feature => Promise.resolve().then(feature.load).then(module => ({ module }), error => ({ error })));
+        const modules = used.map(({ load }) => {
+            try {
+                const module = load();
+                // Settled at once, so that a module failing while an earlier one loads is not an unhandled rejection.
+                return module instanceof Promise ? module.then(module => ({ module }), error => ({ error })) : { module };
+            } catch (error) {
+                return { error };
+            }
+        });
         for (let i = 0; i < used.length; i++) {
-            const { module, error } = await modules[i];
+            // No `await` for a feature that is already here: in Safari 18.0, the DOMContentLoaded handlers
+            // of later scripts can run before the code after an `await`.
+            const { module, error } = modules[i] instanceof Promise ? await modules[i] : modules[i];
             try {
                 if (error) throw error;
                 module.default(this);

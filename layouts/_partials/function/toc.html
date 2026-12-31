@@ -22,7 +22,10 @@
 {{- end -}}
 {{- $result := false -}}
 {{- if and $enable (in .Page.TableOfContents "<a ") -}}
-    {{- $content := dict "Content" .Page.TableOfContents "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" -}}
+    {{- /* Hugo leaves its placeholders for the shortcodes in headings, such as an icon: drop them, with the space after a leading one. */ -}}
+    {{- /* Headings with {{% style %}}, {{% raw %}} or {{% typeit %}} have an ID of function/id.html, which must stay unique. */ -}}
+    {{- $content := .Page.TableOfContents | replaceRE `HAHAHUGOSHORTCODE[\w-]*?HBHB` "" | replaceRE `(<a [^>]*>) +` "$1" | replaceRE ` id="id-[0-9a-f]+"` "" -}}
+    {{- $content = $content | partial "function/content.html" -}}
     {{- $result = dict "Page" .Page "Content" $content "Auto" (ne $toc.auto false) "KeepStatic" $toc.keepStatic -}}
 {{- end -}}
 {{- return $result -}}

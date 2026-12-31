@@ -76,7 +76,7 @@ Typed *text*
 
 {{< bilibili BV1Sx411T7QQ 2 >}}
 
-{{< mapbox 121.485 31.233 12 >}}
+{{< map 121.485 31.233 12 >}}
 
 {{< gist spf13 7896402 "img.html" >}}
 
@@ -109,8 +109,7 @@ function site(name, config, files = content) {
     config,
     // The raw shortcode and the link in the admonition write HTML.
     '[markup.goldmark.renderer]\nunsafe = true',
-    // The mapbox shortcode warns without an access token.
-    '[params]\ndescription = "Notes"\n[params.page.mapbox]\naccessToken = "test"',
+    '[params]\ndescription = "Notes"',
     '[languages.en]\nweight = 1',
     '[languages.zh-cn]\nweight = 2',
   ].join('\n'));
@@ -279,7 +278,7 @@ const edges = {
     '  {{< style "color: red" >}}', '  Red', '  text', '  {{< /style >}}',
     '- next', '',
     '1. {{< image src="a.png" caption="cap" >}}', '',
-    '| Version |', '| --- |', '| {{< version 0.3.1 >}} |', '',
+    '| Version |', '| --- |', '| {{< version 0.3.1 >}} {{< icon "fas fa-star" >}}{{< icon name="fas fa-check" label="a|*b*" >}} {{< ruby text=" 漢|字 " annotation=" *kanji* " >}} |', '',
     '{{< highlight >}}', 'plain', '{{< /highlight >}}', '',
     // Not a URL, and a path that is no glob pattern: as written, or resolved as in HTML.
     '{{< person url="100%real" name="A" >}} {{< person url="%5B" name="B" >}}', '',
@@ -352,7 +351,7 @@ test('Markdown output keeps list items, tables and line ends intact', () => {
     '',
     '| Version |',
     '| --- |',
-    '| [LoveIt NEW 0.3.1](https://github.com/dillonzq/LoveIt/releases/tag/v0.3.1) |',
+    '| [LoveIt NEW 0.3.1](https://github.com/dillonzq/LoveIt/releases/tag/v0.3.1) a\\|\\*b\\* 漢\\|字(\\*kanji\\*) |',
     '',
     // No language, no "<no value>".
     '```',

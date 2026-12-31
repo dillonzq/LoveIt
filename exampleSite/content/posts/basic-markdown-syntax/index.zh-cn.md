@@ -24,10 +24,10 @@ lightbox: true
 {{< admonition >}}
 这篇文章借鉴了一篇很棒的[来自 Grav 的文章](https://learn.getgrav.org/content/markdown).
 
-如果你想了解 **Loveit** 主题的扩展 Markdown 语法, 请阅读[扩展 Markdown 语法页面](../theme-documentation-content#extended-markdown-syntax).
+如果你想了解 **Loveit** 主题的扩展 Markdown 语法, 请阅读[扩展 Markdown 语法页面](/docs/content/markdown/#extended-markdown-syntax).
 {{< /admonition >}}
 
-事实上, 编写 Web 内容很麻烦. [WYSIWYG]^(所见即所得) 编辑器帮助减轻了这一任务. 但通常会导致代码太糟, 或更糟糕的是, 网页也会很丑.
+事实上，编写 Web 内容很麻烦。所见即所得（WYSIWYG）编辑器帮助减轻了这一任务。但通常会导致代码太糟，或更糟糕的是，网页也会很丑。
 
 没有通常伴随的所有复杂和丑陋的问题, **Markdown** 是一种更好的生成 **HTML** 内容的方式.
 
@@ -53,7 +53,7 @@ John Gruber, Markdown 的作者如是说:
 话不多说, 我们来回顾一下 Markdown 的主要语法以及生成的 HTML 样式!
 
 {{< admonition tip >}}
-:(far fa-bookmark): 将此页保存为书签，以备将来参考!
+{{< icon "far fa-bookmark" >}} 将此页保存为书签，以备将来参考！
 {{< /admonition >}}
 
 ## 1 标题
@@ -195,7 +195,7 @@ _渲染为斜体_
 
 ### 删除线
 
-按照 [[GFM]^(GitHub flavored Markdown)](https://github.github.com/gfm/) 你可以使用删除线.
+按照 [GitHub Flavored Markdown（GFM）](https://github.github.com/gfm/) 你可以使用删除线。
 
 ```markdown
 ~~这段文本带有删除线.~~
@@ -506,7 +506,7 @@ Sample text here...
 
 ### 语法高亮
 
-[GFM]^(GitHub Flavored Markdown) 也支持语法高亮.
+GFM 也支持语法高亮。
 
 要激活它，只需在第一个代码 "围栏" 之后直接添加你要使用的语言的文件扩展名,
 <code>```js</code>, 语法高亮显示将自动应用于渲染的 HTML 中.
@@ -765,5 +765,5 @@ Content for chapter one.
 [id]: https://octodex.github.com/images/dojocat.jpg  "The Dojocat"
 
 {{< admonition tip >}}
-**LoveIt** 主题提供了一个包含更多功能的 [图片的 shortcode](../theme-documentation-extended-shortcodes#image).
+**LoveIt** 主题提供了一个包含更多功能的 [图片的 shortcode](/docs/shortcodes/image/).
 {{< /admonition >}}

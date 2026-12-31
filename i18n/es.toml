@@ -131,6 +131,9 @@ other = "Cancelar"
 [noResultsFound]
 other = "No se encontraron resultados"
 
+[searchError]
+other = "No se pudo cargar la búsqueda."
+
 [searchResults]
 other = "Resultados de búsqueda"
 
@@ -410,6 +413,6 @@ other = "Anterior"
 [nextPage]
 other = "Siguiente"
 
-[docsPager]
+[pageNav]
 other = "Páginas anterior y siguiente"
 # === partials/docs ===

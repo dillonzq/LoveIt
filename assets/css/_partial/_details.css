@@ -1,9 +1,12 @@
 /* Everything that folds is a <details>: admonitions, code blocks, the static TOC, the content
    warnings of Mastodon comments (class "details"), and those that authors write in the content.
+   The attribution of a map is a <details> too, but with a style of its own.
    These rules have no specificity, so each kind and the CSS of a site override them. */
-:where(.details, .single .content details) {
-  margin: .75rem 0;
+:where(.details, .single .content details:not(.maplibregl-ctrl-attrib)) {
+  margin: 1rem 0;
+  overflow: clip;
   background: var(--code-background-color);
+  border-radius: var(--radius-medium);
 
   > :where(summary) {
     display: block;
@@ -66,7 +69,7 @@
 }
 
 /* The other kinds have an element for their content. */
-:where(.mastodon-spoiler, .single .content details:not(.details)):where([open], [data-folding])::details-content {
+:where(.mastodon-spoiler, .single .content details:not(.details, .maplibregl-ctrl-attrib)):where([open], [data-folding])::details-content {
   padding: .5rem .75rem;
 }
 
@@ -76,7 +79,7 @@
     content-visibility: visible;
   }
 
-  :where(.single .content details:not(.details))::details-content {
+  :where(.single .content details:not(.details, .maplibregl-ctrl-attrib))::details-content {
     padding: .5rem .75rem;
   }
 }

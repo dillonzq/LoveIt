@@ -61,13 +61,14 @@ site. Use it to try your change.
 
 - **Tests** for bug fixes and new behavior, where the existing suites in
   `tests/` can cover them.
-- **Documentation** for new or changed options, in both
-  `index.en.md` and `index.zh-cn.md` of the relevant
-  `exampleSite/content/posts/theme-documentation-*` page. Mark new options with
-  `{{< version X.Y.Z >}}` and removed ones with
+- **Documentation** for new or changed options, in both the English (`.en.md`)
+  and Chinese (`.zh-cn.md`) version of the relevant page in
+  `exampleSite/content/docs/`. Give new headings the same English ID in both.
+  Mark new options with `{{< version X.Y.Z >}}` and removed ones with
   `{{< version X.Y.Z deleted >}}`, using the next release version. That is
-  a patch version (0.x.y), unless the release raises `module.hugoVersion.min`,
-  which makes it a minor version (0.x.0).
+  a patch version (1.x.y) if the release only fixes bugs, and a minor version
+  (1.x.0) if it adds features, raises `module.hugoVersion.min` or removes what
+  was deprecated. Breaking changes without a deprecation need a major version.
 - **A changelog entry** under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)
   for any change site owners may notice. Say what to do when upgrading if
   the change breaks existing sites.
@@ -82,10 +83,13 @@ site. Use it to try your change.
   removing or renaming one, deprecate it: keep it working, list it in
   `assets/data/deprecations.yml` so that it logs a warning, and remove it in
   the next minor version.
+- Do not add Markdown syntax that Hugo does not support, such as by replacing text
+  in the rendered HTML. Use what Goldmark parses, code block languages and
+  attributes, render hooks, or a shortcode.
 - Sites customize the theme with `assets/css/custom.css` and the CSS variables in
   `assets/css/_core/_variables.css`, so these are part of the public API too.
   `assets/css/_override.scss` and `assets/css/_custom.scss` are deprecated and
-  must keep working until 0.6.0.
+  must keep working until 1.1.0.
 
 ## Translations
 

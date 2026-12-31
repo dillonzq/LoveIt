@@ -131,6 +131,9 @@ other = "Скасувати"
 [noResultsFound]
 other = "Нічого не знайдено"
 
+[searchError]
+other = "Не вдалося завантажити пошук."
+
 [searchResults]
 other = "Результати пошуку"
 
@@ -410,6 +413,6 @@ other = "Назад"
 [nextPage]
 other = "Далі"
 
-[docsPager]
+[pageNav]
 other = "Попередня та наступна сторінки"
 # === partials/docs ===

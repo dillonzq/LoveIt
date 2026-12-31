@@ -1,0 +1,17 @@
+{{- /* Whether classes that plugin/icon.html cannot inline still name an icon of a font: one of Font Awesome Free */ -}}
+{{- /* with modifiers, such as "fas fa-gear fa-spin", or of another font that the site loads, such as "bi bi-star". */ -}}
+{{- $known := false -}}
+{{- if findRE `(?:^|\s)fa(?:[srb]|-[\w-]+)?(?:\s|$)` . 1 -}}
+    {{- $classes := split . " " -}}
+    {{- range $style := intersect $classes (slice "fa" "fas" "far" "fab" "fa-solid" "fa-regular" "fa-brands") -}}
+        {{- range $classes -}}
+            {{- if hasPrefix (dict "Class" (printf "%s %s" $style .) | partial "plugin/icon.html") "<svg" -}}
+                {{- $known = true -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- else -}}
+    {{- /* Such classes have a hyphen, unlike a bare name. */ -}}
+    {{- $known = findRE `^(?:[\w-]+\s+)*\w+-[\w-]+(?:\s+[\w-]+)*$` . 1 | len | lt 0 -}}
+{{- end -}}
+{{- return $known -}}

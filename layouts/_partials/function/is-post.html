@@ -1,5 +1,6 @@
 {{- /*
     Whether a page is a post: a BlogPosting in the JSON-LD and an "article" in Open Graph.
-    Input: a page. A single page of the posts section or of type "posts" or "post", not of type "docs".
+    Input: a page. A single page of the posts section or of type "posts" or "post", not of type "docs",
+    nor one whose layout sets "loveit.schemaType", such as layouts/landing.html.
 */ -}}
-{{- return and .IsPage (ne .Type "docs") (or (eq .Section "posts") (in (slice "posts" "post") .Type)) -}}
+{{- return and .IsPage (not (.Scratch.Get "loveit.schemaType")) (ne .Type "docs") (or (eq .Section "posts") (in (slice "posts" "post") .Type)) -}}

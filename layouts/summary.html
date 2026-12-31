@@ -58,7 +58,7 @@
             {{- $summary = $summary | replaceRE `(<details [^>]*class="details code-block[^>]*?)(?: open)?>` "$1 open>" -}}
             {{- /* No players in lists: links in their place. */ -}}
             {{- $summary = dict "Content" $summary "Page" $ "Summary" true | partial "function/video-links.html" -}}
-            {{- dict "Content" $summary "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | safeHTML -}}
+            {{- $summary | partial "function/content.html" | safeHTML -}}
         {{- else -}}
             {{- .Description | safeHTML -}}
         {{- end -}}

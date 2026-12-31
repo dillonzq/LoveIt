@@ -131,6 +131,9 @@ other = "రద్దు"
 [noResultsFound]
 other = "ఎటువంటి ఫలితాలు లభించలేదు"
 
+[searchError]
+other = "శోధనను లోడ్ చేయడం సాధ్యపడలేదు."
+
 [searchResults]
 other = "శోధన ఫలితాలు"
 
@@ -410,6 +413,6 @@ other = "మునుపటి"
 [nextPage]
 other = "తదుపరి"
 
-[docsPager]
+[pageNav]
 other = "మునుపటి మరియు తదుపరి పేజీలు"
 # === partials/docs ===

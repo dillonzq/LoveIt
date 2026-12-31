@@ -1,5 +1,8 @@
 <h1 align="center">
-  <img src="exampleSite/assets/images/loveit-animated.svg" alt="LoveIt Theme | Hugo" width="560">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="exampleSite/assets/images/loveit-animated.svg#dark">
+    <img src="exampleSite/assets/images/loveit-animated.svg" alt="LoveIt Theme | Hugo" width="560">
+  </picture>
 </h1>
 
 <div align="center">
@@ -79,7 +82,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * **Interactive charts** with [ECharts](https://echarts.apache.org/)
 * **Image lightbox** with [PhotoSwipe](https://photoswipe.com/)
 * A **table of contents** that expands as you scroll
-* **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/) or [Pagefind](https://pagefind.app/)
+* **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/), [Pagefind](https://pagefind.app/) or the [search of Hugo](https://gohugo.io/configuration/search/)
 
 ### Performance and Standards
 
@@ -130,10 +133,7 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 
 ### Extended Features
 
-* Extended Markdown syntax for **[Font Awesome](https://fontawesome.com/) icons**
-* Extended Markdown syntax for **ruby annotation**
-* Extended Markdown syntax for **fraction**
-* **Mapbox** shortcode supported by [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
+* **map** shortcode supported by [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/)
 * **Music player** shortcode for local music and, through a [Meting](https://github.com/metowolf/Meting) API, songs from platforms such as NetEase Cloud Music
 * **Bilibili player** shortcode
 * **Video** shortcode for video files
@@ -141,6 +141,8 @@ Hugo Modules use Go and Git. For a `.zip` file that needs neither, other methods
 * **Tabs** shortcode
 * **Cards** shortcode
 * **Steps** shortcode
+* **Icon** shortcode
+* **Ruby annotation** shortcode
 * **Code file** shortcode
 * **Custom style** shortcode
 * **Custom script** shortcode
@@ -170,6 +172,20 @@ Development uses `.hvm` to pin Hugo and npm to provide Dart Sass. Run `npm run b
 | **0.4.X(Recommended)**   |       >= 0.146.0        |
 | 0.3.X(Outdated)          |    0.128.0 - 0.145.0    |
 | 0.2.X(Outdated)          |    0.68.0 - 0.127.0     |
+
+The master branch supports these browsers and later versions (Safari on macOS, iOS and iPadOS):
+
+| Browser | Released |
+|:-:|:-:|
+| [![Chrome 131+][browser-chrome]](https://developer.mozilla.org/en-US/docs/Glossary/Google_Chrome) | 2024-11-12 |
+| [![Edge 131+][browser-edge]](https://developer.mozilla.org/en-US/docs/Glossary/Microsoft_Edge) | 2024-11-14 |
+| [![Firefox 132+][browser-firefox]](https://developer.mozilla.org/en-US/docs/Glossary/Mozilla_Firefox) | 2024-10-29 |
+| [![Safari 18+][browser-safari]](https://developer.mozilla.org/en-US/docs/Glossary/Apple_Safari) | 2024-09-16 |
+
+[browser-chrome]: https://img.shields.io/badge/Chrome-131%2B-4285f4?style=flat&logo=googlechrome&logoColor=white&labelColor=334155
+[browser-edge]: https://img.shields.io/badge/Edge-131%2B-0078d7?style=flat&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTIwLjEgMzcuNGM0MS0yNS4yIDg3LjYtMzguMiAxMzQuOS0zNy40IDE2OCAwIDI1NyAxMjMuOCAyNTcgMjE5LjUtLjEgMzIuNy0xMyA2My45LTM1LjkgODcuMi0yMi45IDIzLjItNTQgMzYuNS04Ni43IDM3LTc1LjIgMC05MS41LTIzLjEtOTEuNS0zMiAwLTMuOCAxLjItNi4yIDQuOC05LjRsMS0xLjIgLjQtMS42YzEwLjUtMTEuNSAxNS45LTI2LjIgMTUuOS00MS42IDAtNzguNy04Mi4yLTE0Mi43LTE4NC0xNDIuNy0zNy41LS4zLTc0LjUgOC45LTEwNy41IDI2LjkgMjctNTcuNSA4Mi43LTk3LjYgOTEuMy0xMDMuOCAuOC0uNiAuMy0uOCAuMy0uOHptMTUuNiAzMTguMWMtMS40IDMwIDQuNiA2MCAxNi40IDg3LjIgMTMuNiAyNi40IDMyLjcgNTEgNTYuNSA2OS4zLTU5LjUtMTEuNS0xMTEuNS00My45LTE0OS40LTg5LjMtMzguMS00Ni40LTU5LjItMTA0LjMtNTkuMi0xNjQuOCAwLTUxLjIgNjIuNC05NC40IDEzNi05NC40IDM2LjYtLjYgNzIuNCAxMC45IDEwMS44IDMyLjdsLTMuNiAxLjJjLTUxLjUgMTcuNi05OC41IDkwLjctOTguNSAxNTguMXpNNDY5LjggNDAwbC0uNyAuMWMtMTEuOCAxOC44LTI1LjkgMzUuMS00Mi4yIDQ5LjUtMzAuOCAyOC02OC4xIDQ1LjUtMTA4LjggNDkuOS0xOC42IC4zLTM2LjgtMy4yLTUzLjgtMTEuNC0yNS42LTEwLjMtNDcuMS0zMC02MS42LTUzLTE0LjQtMjMuOS0yMS4xLTUxLjctMTktNzkuNi0uNi0yMC4xIDUuNC00MC4zIDE1LTU4LjIgMTMuOSAzMy4xIDM3LjUgNjEuMyA2Ny42IDgwLjhzNjUuNSAyOS41IDEwMS40IDI4LjZjMzEgLjMgNjIuMS02LjcgOTAuMi0yMC41bDEuOS0uOWMzLjktMi4zIDcuNy0zLjkgMTEuNiAwIDQuNSA0LjkgMS44IDkuMi0xLjIgMTQtLjIgLjItLjMgLjUtLjQgLjd6Ii8%2BPC9zdmc%2B&logoColor=white&labelColor=334155
+[browser-firefox]: https://img.shields.io/badge/Firefox-132%2B-ff7139?style=flat&logo=firefoxbrowser&logoColor=white&labelColor=334155
+[browser-safari]: https://img.shields.io/badge/Safari-18%2B-006cff?style=flat&logo=safari&logoColor=white&labelColor=334155
 
 ## Multilingual and i18n
 
@@ -215,9 +231,7 @@ Before opening a pull request, read the [contributing guide](CONTRIBUTING.md). R
 
 LoveIt is licensed under the **MIT** license. Check the [LICENSE file](https://github.com/dillonzq/LoveIt/blob/master/LICENSE) for details.
 
-The MIT license covers the theme's own code only. Bundled third-party libraries keep their own licenses, listed in [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md). One of them is not permissive:
-
-* [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) is proprietary and follows the Mapbox Terms of Service.
+The MIT license covers the theme's own code only. Bundled third-party libraries keep their own licenses, listed in [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md).
 
 ## Star History
 
@@ -246,7 +260,7 @@ We also thank the authors of the following projects used in LoveIt:
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)
 * [ECharts](https://echarts.apache.org/)
-* [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
+* [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/)
 * [Meting](https://github.com/metowolf/Meting)
 * [Gitalk](https://github.com/gitalk/gitalk)
 * [Waline](https://waline.js.org/)

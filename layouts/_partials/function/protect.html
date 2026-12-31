@@ -6,8 +6,8 @@
 {{- range slice "script" "style" "textarea" "title" "svg" "math" | append (.Skip | default slice) -}}
     {{- $parts = $parts | append (printf `%[1]s(?:\s%[2]s)?>.*?</%[1]s\s*>` . $attributes) -}}
 {{- end -}}
-{{- /* Only tags with an attribute that has a bracket, so that highlighted code and math stay cheap. */ -}}
-{{- $parts = $parts | append (printf `[a-z][^\s"'<>/=]*\s%[1]s(?:"[^"]*[<(\[{][^"]*"|'[^']*[<(\[{][^']*')%[1]s>` $attributes) -}}
+{{- /* Only tags with an attribute that has a "<", so that highlighted code and math stay cheap. */ -}}
+{{- $parts = $parts | append (printf `[a-z][^\s"'<>/=]*\s%[1]s(?:"[^"]*<[^"]*"|'[^']*<[^']*')%[1]s>` $attributes) -}}
 {{- /* The marker has the hash of the HTML, so the HTML cannot contain it already. */ -}}
 {{- $marker := md5 .HTML | printf "<!--loveit-%s-->" -}}
 {{- .Store.Set "marker" $marker -}}

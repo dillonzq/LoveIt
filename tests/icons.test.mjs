@@ -31,7 +31,7 @@ function themeIcons() {
   files.push(path.join(root, 'assets/data/social.yml'));
   const icons = new Set();
   for (const file of files) {
-    // Template comments only document the syntax, e.g. function/fontawesome.html.
+    // Template comments only document the classes, e.g. plugin/button.html.
     const source = readFileSync(file, 'utf8').replace(/\{\{-?\s*\/\*[\s\S]*?\*\/\s*-?\}\}/g, '');
     for (const [, prefix, name] of source.matchAll(/(?<![\w-])(fa-solid|fa-regular|fa-brands|fas|far|fab|fa)\s+fa-([a-z0-9-]+)/g)) {
       icons.add(`${styles[prefix]}/${name}`);
@@ -66,30 +66,35 @@ test('Simple Icons has every icon of the code block languages', () => {
 const rocket = '<i class="fas fa-rocket"></i>';
 const posts = {
   // Inlined.
-  syntax: ':(fas fa-rocket):',
-  'long-style': ':(fa-solid fa-rocket):',
-  digit: ':(fas fa-1):',
-  fixed: ':(fas fa-rocket fa-fw):',
+  'long-style': '{{< icon "fa-solid fa-rocket" >}}',
+  digit: '{{< icon "fas fa-1" >}}',
+  fixed: '{{< icon "fas fa-rocket fa-fw" >}}',
   html: `Go ${rocket} now`,
+  shortcode: '{{< icon "fas fa-rocket" >}}',
+  unquoted: '{{< icon fas fa-rocket >}}',
   // Not inlined: modifiers, other attributes and elements, and names without an icon.
-  spin: ':(fas fa-spinner fa-spin):',
-  size: ':(fas fa-rocket fa-2x):',
+  spin: '{{< icon "fas fa-spinner fa-spin" >}}',
+  size: '{{< icon "fas fa-rocket fa-2x" >}}',
+  'shortcode-spin': '{{< icon "fas fa-rocket fa-spin" >}}',
   attribute: 'Go <i class="fas fa-rocket" style="color: red"></i> now',
   span: 'Go <span class="fas fa-rocket"></span> now',
-  unknown: ':(fas fa-no-such-icon):',
-  'other-style': ':(far fa-rocket):',
-  // Inserted by a script after load.
+  unknown: '<i class="fas fa-no-such-icon"></i>',
+  'other-style': '<i class="far fa-rocket"></i>',
+  // Inserted by a script after load, as it is.
   raw: `{{< raw >}}${rocket}{{< /raw >}}`,
-  typeit: `{{< typeit >}}Go ${rocket}{{< /typeit >}}`,
 };
 
 let count = 0;
-function build(config, contents) {
+function build(config, contents, files = {}) {
   const directory = path.join(temporary, String(count++));
   mkdirSync(path.join(directory, 'content/posts'), { recursive: true });
   for (const [name, content] of Object.entries(contents)) {
     const [frontMatter, body] = Array.isArray(content) ? content : ['', content];
     writeFileSync(path.join(directory, `content/posts/${name}.md`), `---\ntitle: ${name}\ndate: 2025-01-01\n${frontMatter}---\n\n${body}\n`);
+  }
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(directory, name)), { recursive: true });
+    writeFileSync(path.join(directory, name), content);
   }
   writeFileSync(path.join(directory, 'hugo.toml'), [
     'baseURL = "https://example.org/"',
@@ -99,7 +104,6 @@ function build(config, contents) {
     '[markup.goldmark.renderer]',
     'unsafe = true',
     '[params.page]',
-    'fontawesome = true',
     config,
   ].join('\n'));
   const { status, stdout, stderr } = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: directory, env: toolEnv, encoding: 'utf8' });
@@ -112,37 +116,35 @@ const content = html => html.match(/<div class="?content"?>(.*?)<\/div>/s)[1];
 // The path of an icon in its sprite.
 const shape = (style, name) => sprites[style].match(new RegExp(`<symbol id="${name}"[^>]*>\\s*<path[^>]* d="([^"]+)"`))[1];
 
-test('icons in content are inline SVG and only the others load the webfont', () => {
+test('icons in content are inline SVG, and only fontawesomeCSS loads the webfont', () => {
   const read = build('', {
     ...posts,
-    legacy: ':(far fa-file-archive):',
+    legacy: '{{< icon "far fa-file-archive" >}}',
     named: 'Go <i class="fas fa-rocket my-icon" aria-label="Launch &amp; go"></i> now',
     quoted: `Go <i aria-label='The class="fas fa-star" icon' class="fas fa-rocket"></i> now`,
     hidden: 'Go <i class="fas fa-rocket" aria-hidden="true" aria-label="Launch"></i> now',
-    // Without the extended syntax, HTML is still converted.
-    off: ['fontawesome: false\n', `:(fas fa-anchor): ${rocket}`],
-    mixed: ':(fas fa-rocket): and :(fas fa-spinner fa-spin):',
+    mixed: `${rocket} and ${posts.spin}`,
+    typeit: `{{< typeit >}}Go ${rocket}{{< /typeit >}}`,
+    on: ['fontawesomeCSS: true\n', posts.spin],
+    auto: ['fontawesomeCSS: auto\n', posts.spin],
   });
-  for (const name of ['syntax', 'long-style', 'fixed', 'html', 'named', 'quoted', 'hidden', 'off']) {
+  for (const name of ['long-style', 'fixed', 'html', 'shortcode', 'unquoted', 'named', 'quoted', 'hidden']) {
     const html = read(`posts/${name}`);
     assert.ok(content(html).includes(shape('solid', 'rocket')), name);
     assert.doesNotMatch(content(html), /<i\b/, name);
-    assert.ok(!loadsFont(html), name);
   }
   assert.ok(content(read('posts/digit')).includes(shape('solid', '1')));
   // The sprites name the icon "file-zipper".
   assert.ok(content(read('posts/legacy')).includes(shape('regular', 'file-zipper')));
-  assert.ok(!loadsFont(read('posts/legacy')));
   assert.match(content(read('posts/named')), /<svg class="icon my-icon" viewBox="0 0 \d+ \d+" [^>]*role="img" aria-label="Launch &amp; go"/);
   assert.match(content(read('posts/hidden')), /<svg class="?icon"? [^>]*aria-hidden="?true"?/);
   assert.doesNotMatch(content(read('posts/hidden')), /aria-label/);
-  assert.match(content(read('posts/off')), /:\(fas fa-anchor\):/);
   // The attribution that the CC BY 4.0 license of the icons asks for.
-  assert.match(content(read('posts/syntax')), /<!--! Font Awesome Free \S+ by @fontawesome - https:\/\/fontawesome\.com License - https:\/\/fontawesome\.com\/license\/free /);
+  assert.match(content(read('posts/shortcode')), /<!--! Font Awesome Free \S+ by @fontawesome - https:\/\/fontawesome\.com License - https:\/\/fontawesome\.com\/license\/free /);
 
-  for (const name of ['spin', 'size', 'attribute', 'span', 'unknown', 'other-style', 'raw', 'typeit', 'mixed']) {
-    assert.ok(loadsFont(read(`posts/${name}`)), name);
-  }
+  for (const name of ['spin', 'size', 'shortcode-spin', 'attribute', 'span', 'unknown', 'other-style', 'raw', 'mixed', 'auto']) assert.ok(!loadsFont(read(`posts/${name}`)), name);
+  assert.ok(loadsFont(read('posts/on')));
+  assert.ok(read('posts/typeit').includes(shape('solid', 'rocket')));
   const mixed = content(read('posts/mixed'));
   assert.ok(mixed.includes(shape('solid', 'rocket')));
   assert.match(mixed, /<i class="fas fa-spinner fa-spin" aria-hidden="true"><\/i>/);
@@ -172,28 +174,22 @@ test('icons in image captions are inline SVG', () => {
   const credit = icon => `By <i class='fas fa-${icon}'></i> Alice`;
   const featured = icon => `featuredImage: /photo.jpg\nfeaturedImageCaption: "${credit(icon)}"\n`;
     const image = `![Photo](/photo.jpg "${credit('camera')}")`;
-  const title = `{{< image src="/photo.jpg" title="${credit('camera')}" caption="Downtown" >}}`;
   const read = build('lightbox = true', {
-    featured: [featured('camera'), ':(fas fa-rocket):'],
-    'featured-spin': [featured('camera fa-spin'), 'Text.'],
-    // The caption inserts its icon after load, and the content has only an inline one.
-    'featured-raw': ["featuredImage: /photo.jpg\nfeaturedImageCaption: '{{< raw >}}<i class=\"fas fa-camera\"></i>{{< /raw >}}'\n", rocket],
-    // Without a featured image, its caption is not shown.
-    orphan: [featured('camera fa-spin').replace(/.*\n/, ''), 'Text.'],
+    featured: [featured('camera'), rocket],
     lightbox: image,
-    title: `${title}\n\n:(fas fa-rocket):`,
-    plain: '![Photo](/photo.jpg "By Alice")',
   });
   const camera = shape('solid', 'camera');
   const figcaption = html => html.match(/<figcaption class="[\w-]+">(.*?)<\/figcaption>/s)[1];
   for (const name of ['featured', 'lightbox']) assert.ok(figcaption(read(`posts/${name}`)).includes(camera), name);
-  for (const name of ['featured-spin', 'featured-raw']) assert.ok(loadsFont(read(`posts/${name}`)), name);
-  for (const name of ['featured', 'orphan', 'lightbox', 'title', 'plain']) assert.ok(!loadsFont(read(`posts/${name}`)), name);
 });
 
 test('icons in configured HTML are inline SVG', () => {
   const config = (icon, typeit = false) => [
     `license = '${icon('gavel')}'`,
+    `fontawesomeCSS = ${typeit}`,
+    '[params.header.title]',
+    `typeit = ${typeit}`,
+    `name = '${icon('leaf')}'`,
     '[params.footer]',
     `custom = '''${icon('rocket')}<script>window.icon = '${icon('anchor')}';</script>'''`,
     `license = '${icon('scale-balanced')}'`,
@@ -218,15 +214,53 @@ test('icons in configured HTML are inline SVG', () => {
     const html = read(page === 'home' ? '' : page);
     for (const name of icons) assert.ok(html.includes(shape('solid', name)), `${page}: ${name}`);
     assert.ok(html.includes(`<script>window.icon = '<i class="fas fa-anchor"></i>';</script>`), page);
-    assert.ok(!loadsFont(html), page);
   }
 
-  // The typing animation types the subtitle as it is configured.
-  const typed = build(config(name => `<i class="fas fa-${name}"></i>`, true), plain);
-  assert.ok(loadsFont(typed('')));
-  assert.ok(!loadsFont(typed('posts/plain')));
+  // The typing animation types inline SVG too, also in both headers.
+  const typed = build(config(name => `<i class="fas fa-${name}"></i>`, true), { ...plain, off: ['fontawesomeCSS: false\n', 'Text.'] });
+  assert.ok(typed('').includes(shape('solid', 'star')));
+  assert.equal(typed('').split(shape('solid', 'leaf')).length, 3);
+  // A page overrides the site.
+  assert.deepEqual(['', 'posts/plain', 'posts/off'].map(page => loadsFont(typed(page))), [true, true, false]);
+});
 
-  // A modifier keeps the icon on the webfont, on every page for the footer.
-  const spinning = build(config(name => `<i class="fas fa-${name} fa-spin"></i>`), plain);
-  for (const page of ['', 'posts/plain']) assert.ok(loadsFont(spinning(page)), page || 'home');
+test('the icon shortcode has a label, stays out of the TOC and warns about unknown icons', () => {
+  const html = build('', {
+    icon: ['toc: true\n', '## {{< icon name="fas fa-star" label="New" >}} Title {#title}\n\n## {{% icon "fas fa-star" %}} Other\n\n{{< icon "bi bi-star" >}}'],
+  })('posts/icon');
+  assert.match(content(html), /<svg class="?icon"? [^>]*role="?img"? aria-label="?New"?/);
+  for (const name of ['Title', 'Other']) assert.match(html, new RegExp(`<a href="?#${name.toLowerCase()}"?>${name}</a>`));
+  for (const name of ['far fa-rocket', 'fas fa-no-such-icon fa-spin', 'fa-star', 'star', 'lucide:house']) {
+    assert.throws(() => build('', { wrong: `{{< icon "${name}" >}}` }), new RegExp(`Unknown icon "${name}" .*wrong\\.md:6:1`), name);
+  }
+});
+
+test('icons of other libraries are read from assets/icons, and missing ones warn', () => {
+  const svg = inner => `<svg\n  class="my-house"\n  viewBox="0 0 24 24"\n>\n  ${inner}\n</svg>\n`;
+  const files = {
+    'assets/icons/my/house.svg': svg('<path d="M1 1" />'),
+    'assets/icons/my/gradient.svg': svg('<linearGradient id="a" /><path fill="url(#a)" />'),
+  };
+  const config = (menu, social) => `[[menus.main]]\nname = "Home"\nurl = "/"\n[menus.main.params]\nicon = "${menu}"\n[params.social.Mine]\nid = "me"\ntitle = "Mine"\nicon = "${social}"\n[params.home.profile]\nenable = true`;
+  const read = build(config('my:house', 'simple-icons:gitea'), {
+    heading: '## {{% icon "my:house" %}} Title',
+    button: '{{< button href="/" icon="my:house" >}}Go{{< /button >}}',
+    card: '{{< card title="Go" icon="my:house" >}}',
+    // Classes with a colon are no icons.
+    html: '<i class="md:hidden my:house"></i> <i class="md:hidden"></i>',
+    // Its ID would clash with those of other icons.
+    gradient: '{{< icon "my:gradient" >}}',
+  }, files);
+  const house = /<svg class="[\w: -]*icon my-house"/;
+  assert.match(content(read('posts/heading')), /<h2[^>]*>.*<svg class="icon my-house".*Title.*<\/h2>/);
+  for (const name of ['button', 'card', 'html']) assert.match(content(read(`posts/${name}`)), house, name);
+  assert.match(content(read('posts/html')), /<i class="?md:hidden"?><\/i>/);
+  assert.match(content(read('posts/gradient')), /<img class="?icon"? src="?\/icons\/my\/gradient\.svg"?/);
+  const home = read('');
+  assert.match(home.match(/<header class="desktop".*?<\/header>/s)[0], house);
+  assert.match(home, /<svg class="?icon"? [^>]*aria-label="?Mine"?/);
+
+  assert.throws(() => build(config('my:nope', 'my:house'), {}, files), /Unknown icon "my:nope".*menu "Home"/);
+  assert.throws(() => build(config('my:house', 'my:nope'), {}, files), /Unknown icon "my:nope".*params\.social\.mine/);
+  assert.throws(() => build('', { wrong: '{{< cards >}}\n{{< card title="Go" icon="my:nope" >}}\n{{< /cards >}}' }, files), /Unknown icon "my:nope".*wrong\.md:6:1/);
 });

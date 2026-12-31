@@ -1,0 +1,114 @@
+/* The hero (layouts/_partials/plugin/hero.html): a large title, a description, buttons and an image. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 4rem);
+  justify-items: center;
+  padding-block: clamp(3.5rem, 9vw, 6.5rem) clamp(2rem, 6vw, 4rem);
+  text-align: center;
+
+  .hero-text {
+    max-width: min(100%, 56rem);
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(2.5rem, 1.25rem + 5.2vw, 5rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+
+    &:is(:lang(zh), :lang(ja), :lang(ko)) {
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    em {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      font-style: normal;
+      color: var(--hero-accent-color);
+
+      /* A stroke of the pen, thin at both ends. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline: -.04em;
+        top: calc(100% - .06em);
+        height: .14em;
+        background: currentColor;
+        /* Written from the start of the line when the page opens. */
+        mask: linear-gradient(#000 0 0) 0 0 / 100% 100% no-repeat;
+        animation: hero-stroke .6s .3s cubic-bezier(.5, 0, .2, 1) backwards;
+        clip-path: polygon(0 78%, 12% 48%, 28% 22%, 46% 6%, 62% 4%, 80% 18%, 100% 52%, 99% 66%, 80% 44%, 62% 34%, 46% 38%, 28% 54%, 12% 78%, 1% 100%);
+      }
+    }
+  }
+
+  .hero-description {
+    max-width: 42rem;
+    margin: 1.75rem auto 0;
+    font-size: clamp(1.125rem, 1rem + .6vw, 1.375rem);
+    line-height: 1.55;
+    color: var(--global-font-secondary-color);
+    text-wrap: balance;
+
+    /* Darker than other secondary text, as the light is behind it. */
+    @supports (color: color-mix(in srgb, red, blue)) {
+      color: color-mix(in srgb, var(--global-font-secondary-color) 70%, var(--global-font-color));
+    }
+  }
+
+  .hero-title,
+  .hero-description {
+    a {
+      color: var(--single-link-color);
+      text-decoration: underline;
+      text-underline-offset: .2em;
+
+      &:hover {
+        color: var(--single-link-hover-color);
+      }
+    }
+  }
+
+  .hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .875rem;
+    justify-content: center;
+    margin-top: 2.25rem;
+  }
+
+  .hero-text .hero-buttons a.link-button {
+    /* The gap replaces the margins of buttons in text. */
+    margin: 0;
+    padding: .75rem 1.625rem;
+    border-radius: var(--radius-large);
+    font-size: 1.0625rem;
+  }
+
+  .hero-image {
+    width: auto;
+    height: auto;
+    max-width: min(100%, 60rem);
+    max-height: 42rem;
+    border-radius: var(--radius-large);
+    animation: hero-rise .8s cubic-bezier(.2, .8, .3, 1) backwards;
+  }
+}
+
+@keyframes hero-stroke {
+  from {
+    mask-size: 0 100%;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(2rem);
+  }
+}

@@ -131,6 +131,9 @@ other = "Huỷ"
 [noResultsFound]
 other = "Không tìm thấy"
 
+[searchError]
+other = "Không thể tải tìm kiếm."
+
 [searchResults]
 other = "Kết quả tìm kiếm"
 
@@ -410,6 +413,6 @@ other = "Trang trước"
 [nextPage]
 other = "Trang sau"
 
-[docsPager]
+[pageNav]
 other = "Trang trước và trang sau"
 # === partials/docs ===

@@ -10,7 +10,17 @@ math:
   enable: true
 ---
 
-{{< style "text-align: center; a img { height: 1.25rem; vertical-align: middle; }" >}}
+{{< style `
+text-align: center;
+a img { height: 1.25rem; vertical-align: middle; }
+img[src*="loveit-animated"] {
+  [theme=dark] & { content: url("../images/loveit-animated.svg#dark"); }
+  /* Without scripts, the page has no theme attribute and follows the system. */
+  @media screen and (prefers-color-scheme: dark) {
+    body:not([theme]) & { content: url("../images/loveit-animated.svg#dark"); }
+  }
+}
+` >}}
 {{< image src="/images/loveit-animated.svg" alt="LoveIt 主题 | Hugo" width="560" height="174" linked=false >}}
 
 **写下所想，读到所爱。**<br>
@@ -24,7 +34,7 @@ math:
 [![Netlify](https://img.shields.io/netlify/e60303f2-862c-4342-bf59-7c9adb10812e?style=flat&logo=netlify&logoColor=white&labelColor=334155&label=Netlify)](https://app.netlify.com/sites/hugo-loveit/deploys)
 [![首页 Lighthouse 性能评分（移动端、桌面端）](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24%5B%27lighthouse%27%2C%27lighthouseDesktop%27%5D%5B0%5D.scores.performance&style=flat&logo=lighthouse&logoColor=white&labelColor=334155&label=Lighthouse&color=16a34a)](https://metrics.hugoloveit.com/zh-cn/)
 
-[GitHub](https://github.com/dillonzq/LoveIt) · [亮点](#为什么选择-loveit) · **[快速开始](../theme-documentation-basics/#2-安装)** · [文档](../categories/documentation/)
+[GitHub](https://github.com/dillonzq/LoveIt) · [亮点](#为什么选择-loveit) · **[快速开始](/docs/getting-started/installation/)** · [文档](/docs/)
 {{< /style >}}
 
 ![LoveIt 在桌面和手机上的显示效果](/images/Apple-Devices-Preview.png "LoveIt 主题预览")
@@ -42,35 +52,35 @@ math:
 
 ### 外观与布局
 
-* :(fas fa-mobile-screen): 适配桌面端和移动端的**响应式布局**
-* :(fas fa-circle-half-stroke): **浅色与深色模式**
-* :(fas fa-layer-group): 全站统一的**设计语言**
-* :(fas fa-ellipsis-h): 文章列表**分页**
-* :(fas fa-language): 支持**多语言**与国际化
-* :(fas fa-text-width): 支持**从右到左**书写的语言
-* :(fab fa-css3-alt): **CSS 动画**
+* {{< icon "fas fa-mobile-screen" >}} 适配桌面端和移动端的**响应式布局**
+* {{< icon "fas fa-circle-half-stroke" >}} **浅色与深色模式**
+* {{< icon "fas fa-layer-group" >}} 全站统一的**设计语言**
+* {{< icon "fas fa-ellipsis-h" >}} 文章列表**分页**
+* {{< icon "fas fa-language" >}} 支持**多语言**与国际化
+* {{< icon "fas fa-text-width" >}} 支持**从右到左**书写的语言
+* {{< icon "fab fa-css3-alt" >}} **CSS 动画**
 
 ### 写作与阅读
 
-* :(fas fa-code): 支持**代码高亮**
-* :(far fa-copy): 一键**复制代码**到剪贴板
-* :(fas fa-square-root-alt): 使用 [$\KaTeX$](https://katex.org/) 排版**数学公式**
-* :(fas fa-project-diagram): 使用 [Pele](https://github.com/obsidianmd/pele) 或 [Mermaid](https://github.com/mermaid-js/mermaid) 绘制**流程图和时序图**
-* :(fas fa-chart-pie): 使用 [ECharts](https://echarts.apache.org/) 创建**交互式图表**
-* :(far fa-images): 使用 [PhotoSwipe](https://photoswipe.com/) 实现**图片灯箱**
-* :(far fa-list-alt): 随阅读进度自动展开的**目录**
-* :(fas fa-search): **站内搜索**支持 [Fuse.js](https://fusejs.io/)、[Algolia](https://www.algolia.com/) 或 [Pagefind](https://pagefind.app/)
+* {{< icon "fas fa-code" >}} 支持**代码高亮**
+* {{< icon "far fa-copy" >}} 一键**复制代码**到剪贴板
+* {{< icon "fas fa-square-root-alt" >}} 使用 [$\KaTeX$](https://katex.org/) 排版**数学公式**
+* {{< icon "fas fa-project-diagram" >}} 使用 [Pele](https://github.com/obsidianmd/pele) 或 [Mermaid](https://github.com/mermaid-js/mermaid) 绘制**流程图和时序图**
+* {{< icon "fas fa-chart-pie" >}} 使用 [ECharts](https://echarts.apache.org/) 创建**交互式图表**
+* {{< icon "far fa-images" >}} 使用 [PhotoSwipe](https://photoswipe.com/) 实现**图片灯箱**
+* {{< icon "far fa-list-alt" >}} 随阅读进度自动展开的**目录**
+* {{< icon "fas fa-search" >}} **站内搜索**支持 [Fuse.js](https://fusejs.io/)、[Algolia](https://www.algolia.com/)、[Pagefind](https://pagefind.app/) 或 [Hugo 内置搜索](https://gohugo.io/configuration/search/)
 
 ### 性能与规范
 
-* :(fas fa-rocket): 针对移动端和桌面端进行了**性能优化**。以下是示例站的 [Lighthouse 性能评分](https://metrics.hugoloveit.com/zh-cn/)。
+* {{< icon "fas fa-rocket" >}} 针对移动端和桌面端进行了**性能优化**。以下是示例站的 [Lighthouse 性能评分](https://metrics.hugoloveit.com/zh-cn/)。
   * 首页 [![首页移动端性能评分][score-home-mobile]](https://metrics.hugoloveit.com/zh-cn/lighthouse/home-mobile.html) · [![首页桌面端性能评分][score-home-desktop]](https://metrics.hugoloveit.com/zh-cn/lighthouse/home-desktop.html)
   * 文章页 [![文章页移动端性能评分][score-post-mobile]](https://metrics.hugoloveit.com/zh-cn/lighthouse/post-mobile.html) · [![文章页桌面端性能评分][score-post-desktop]](https://metrics.hugoloveit.com/zh-cn/lighthouse/post-desktop.html)
-* :(fas fa-cloud-download-alt): 支持**响应式图片**、WebP 和浏览器原生懒加载，预留图片空间以减少布局偏移。
-* :(fas fa-tachometer-alt): 第三方库默认从**本站**加载，也内置支持切换 **CDN**。
-* :(fas fa-universal-access): **无障碍浏览**。可用键盘跳到正文、搜索内容和复制代码，也可跟随系统设置减少动画。
-* :(fas fa-shield-halved): 支持配置[内容安全策略（CSP）](../theme-documentation-basics/#csp)和子资源完整性校验（SRI）。
-* :(fas fa-list-check): [完整报告](https://metrics.hugoloveit.com/zh-cn/)还展示无障碍、最佳做法和 SEO 评分，以及智能体浏览通过了多少项检查。
+* {{< icon "fas fa-cloud-download-alt" >}} 支持**响应式图片**、WebP 和浏览器原生懒加载，预留图片空间以减少布局偏移。
+* {{< icon "fas fa-tachometer-alt" >}} 第三方库默认从**本站**加载，也内置支持切换 **CDN**。
+* {{< icon "fas fa-universal-access" >}} **无障碍浏览**。可用键盘跳到正文、搜索内容和复制代码，也可跟随系统设置减少动画。
+* {{< icon "fas fa-shield-halved" >}} 支持配置[内容安全策略（CSP）](/docs/configuration/cdn-and-csp/#csp)和子资源完整性校验（SRI）。
+* {{< icon "fas fa-list-check" >}} [完整报告](https://metrics.hugoloveit.com/zh-cn/)还展示无障碍、最佳做法和 SEO 评分，以及智能体浏览通过了多少项检查。
 
 [score-home-mobile]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24.lighthouse%5B0%5D.scores.performance&suffix=%2F100&style=flat&labelColor=334155&label=%E7%A7%BB%E5%8A%A8%E7%AB%AF&color=16a34a
 [score-home-desktop]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24.lighthouseDesktop%5B0%5D.scores.performance&suffix=%2F100&style=flat&labelColor=334155&label=%E6%A1%8C%E9%9D%A2%E7%AB%AF&color=16a34a
@@ -79,54 +89,53 @@ math:
 
 ### AI 与 SEO
 
-* :(fas fa-robot): 支持为每种语言生成 [`llms.txt`](https://llmstxt.org/)，按栏目列出页面，方便 AI 智能体查找内容。[查看示例](../llms.txt)
-* :(fas fa-file-lines): 启用 [Markdown 输出](../theme-documentation-basics/#llms-txt) 后，AI 智能体可直接读取[页面正文](../theme-documentation-basics/index.md)。
-* :(fab fa-searchengin): 通过 **JSON-LD 结构化数据**、规范链接和 `hreflang` 帮助搜索引擎识别页面及其不同语言版本。
-* :(fas fa-share-nodes): 支持 **Open Graph** 和 **Twitter Cards**，分享链接时可预览标题、摘要和封面。
-* :(fas fa-sitemap): 支持 Google、Bing、Yandex 和百度的**网站验证**。
+* {{< icon "fas fa-robot" >}} 支持为每种语言生成 [`llms.txt`](https://llmstxt.org/)，按栏目列出页面，方便 AI 智能体查找内容。[查看示例](../llms.txt)
+* {{< icon "fas fa-file-lines" >}} 启用 [Markdown 输出](/docs/configuration/markdown-and-llms/) 后，AI 智能体可直接读取[页面正文](/zh-cn/docs/configuration/markdown-and-llms/index.md)。
+* {{< icon "fab fa-searchengin" >}} 通过 **JSON-LD 结构化数据**、规范链接和 `hreflang` 帮助搜索引擎识别页面及其不同语言版本。
+* {{< icon "fas fa-share-nodes" >}} 支持 **Open Graph** 和 **Twitter Cards**，分享链接时可预览标题、摘要和封面。
+* {{< icon "fas fa-sitemap" >}} 支持 Google、Bing、Yandex 和百度的**网站验证**。
 
 ### 社交与评论
 
-* :(far fa-user): 支持 **[Gravatar](https://gravatar.com)** 和**本地头像**
-* :(far fa-id-card): 支持多达 **84** 种社交链接
-* :(fas fa-share-square): 支持多达 **30** 种网站分享
-* :(far fa-comment): 支持 **[Disqus](https://disqus.com)** 评论系统
-* :(far fa-comment-dots): 支持 **[Gitalk](https://github.com/gitalk/gitalk)** 评论系统
-* :(fas fa-comment): 支持 **[Telegram](https://comments.app/)** 评论系统
-* :(fas fa-comment-alt): 支持 **[utterances](https://utteranc.es/)** 评论系统
-* :(fas fa-comments): 支持 **[giscus](https://giscus.app/)** 评论系统
-* :(far fa-comment-dots): 支持 **[Waline](https://waline.js.org/)** 评论系统
-* :(far fa-comments): 支持 **[Twikoo](https://twikoo.js.org/)** 评论系统
-* :(fab fa-mastodon): 支持 **[Mastodon](https://joinmastodon.org/)** 评论系统
-* :(fas fa-comment-dots): 支持 **[Comentario](https://comentario.app/)** 评论系统
-* :(fas fa-comment-dots): 支持 **[Remark42](https://remark42.com/)** 评论系统
+* {{< icon "far fa-user" >}} 支持 **[Gravatar](https://gravatar.com)** 和**本地头像**
+* {{< icon "far fa-id-card" >}} 支持多达 **84** 种社交链接
+* {{< icon "fas fa-share-square" >}} 支持多达 **30** 种网站分享
+* {{< icon "far fa-comment" >}} 支持 **[Disqus](https://disqus.com)** 评论系统
+* {{< icon "far fa-comment-dots" >}} 支持 **[Gitalk](https://github.com/gitalk/gitalk)** 评论系统
+* {{< icon "fas fa-comment" >}} 支持 **[Telegram](https://comments.app/)** 评论系统
+* {{< icon "fas fa-comment-alt" >}} 支持 **[utterances](https://utteranc.es/)** 评论系统
+* {{< icon "fas fa-comments" >}} 支持 **[giscus](https://giscus.app/)** 评论系统
+* {{< icon "far fa-comment-dots" >}} 支持 **[Waline](https://waline.js.org/)** 评论系统
+* {{< icon "far fa-comments" >}} 支持 **[Twikoo](https://twikoo.js.org/)** 评论系统
+* {{< icon "fab fa-mastodon" >}} 支持 **[Mastodon](https://joinmastodon.org/)** 评论系统
+* {{< icon "fas fa-comment-dots" >}} 支持 **[Comentario](https://comentario.app/)** 评论系统
+* {{< icon "fas fa-comment-dots" >}} 支持 **[Remark42](https://remark42.com/)** 评论系统
 
 ### 网站统计
 
-* :(fab fa-google): 支持 **[Google Analytics](https://analytics.google.com/analytics)**
-* :(far fa-chart-bar): 支持 **[Fathom Analytics](https://usefathom.com/)**
-* :(fas fa-chart-column): 支持 **[Plausible Analytics](https://plausible.io/)**
-* :(fab fa-yandex-international): 支持 **[Yandex Metrica](https://metrica.yandex.com/)**
+* {{< icon "fab fa-google" >}} 支持 **[Google Analytics](https://analytics.google.com/analytics)**
+* {{< icon "far fa-chart-bar" >}} 支持 **[Fathom Analytics](https://usefathom.com/)**
+* {{< icon "fas fa-chart-column" >}} 支持 **[Plausible Analytics](https://plausible.io/)**
+* {{< icon "fab fa-yandex-international" >}} 支持 **[Yandex Metrica](https://metrica.yandex.com/)**
 
 ### 扩展功能
 
-* :(fab fa-font-awesome): 支持 **[Font Awesome](https://fontawesome.com/) 图标**的扩展 Markdown 语法
-* :(fas fa-superscript): 支持**上标注释**的扩展 Markdown 语法
-* :(fas fa-percentage): 支持**分数**的扩展 Markdown 语法
-* :(fas fa-map-marked-alt): 支持基于 [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 的 **Mapbox** shortcode
-* :(fas fa-music): 支持**音乐播放器** shortcode, 可以播放本地音乐, 也可以通过 [Meting](https://github.com/metowolf/Meting) API 播放网易云音乐等平台的歌曲
-* :(fab fa-bilibili): 支持 **Bilibili 视频** shortcode
-* :(fas fa-film): 支持**视频文件** shortcode
-* :(fas fa-note-sticky): 支持多种**注释**的 shortcode
-* :(far fa-folder): 支持**选项卡** shortcode
-* :(fas fa-table-cells-large): 支持**卡片** shortcode
-* :(fas fa-list-ol): 支持**步骤** shortcode
-* :(far fa-file-code): 支持**引用代码文件** shortcode
-* :(fab fa-css3): 支持**自定义样式**的 shortcode
-* :(fab fa-js-square): 支持**自定义脚本**的 shortcode
-* :(fas fa-i-cursor): 支持**打字动画** shortcode
-* :(fas fa-cookie-bite): 支持 **Cookie 许可**弹窗, 可在读者允许后才加载统计脚本
-* :(far fa-user-circle): 支持**人物标签**的 shortcode
+* {{< icon "fas fa-map-marked-alt" >}} 支持基于 [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) 的 **map** shortcode
+* {{< icon "fas fa-music" >}} 支持**音乐播放器** shortcode，可以播放本地音乐，也可以通过 [Meting](https://github.com/metowolf/Meting) API 播放网易云音乐等平台的歌曲
+* {{< icon "fab fa-bilibili" >}} 支持 **Bilibili 视频** shortcode
+* {{< icon "fas fa-film" >}} 支持**视频文件** shortcode
+* {{< icon "fas fa-note-sticky" >}} 支持多种**注释**的 shortcode
+* {{< icon "far fa-folder" >}} 支持**选项卡** shortcode
+* {{< icon "fas fa-table-cells-large" >}} 支持**卡片** shortcode
+* {{< icon "fas fa-list-ol" >}} 支持**步骤** shortcode
+* {{< icon "fas fa-icons" >}} 支持**图标** shortcode
+* {{< icon "fas fa-language" >}} 支持**注音** shortcode
+* {{< icon "far fa-file-code" >}} 支持**引用代码文件** shortcode
+* {{< icon "fab fa-css3" >}} 支持**自定义样式**的 shortcode
+* {{< icon "fab fa-js-square" >}} 支持**自定义脚本**的 shortcode
+* {{< icon "fas fa-i-cursor" >}} 支持**打字动画** shortcode
+* {{< icon "fas fa-cookie-bite" >}} 支持 **Cookie 许可**弹窗，可在读者允许后才加载统计脚本
+* {{< icon "far fa-user-circle" >}} 支持**人物标签**的 shortcode
 * ...
 
 ## 许可协议
@@ -151,7 +160,7 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)
 * [ECharts](https://echarts.apache.org/)
-* [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
+* [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/)
 * [Meting](https://github.com/metowolf/Meting)
 * [Gitalk](https://github.com/gitalk/gitalk)
 * [Waline](https://waline.js.org/)

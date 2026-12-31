@@ -127,6 +127,16 @@ test('an enabled home list keeps its page-one redirect when all posts are hidden
   assert.equal(read('p/2/index.html'), undefined);
 });
 
+test('a home page that asks for its pager keeps the posts of the home list', () => {
+  const read = build({ params: { home: { posts: { paginate: 1 } }, page: { hiddenFromHomePage: true } } }, {
+    ...posts,
+    'content/posts/shown.md': '---\ntitle: Shown\nhiddenFromHomePage: false\n---\n',
+    'content/_index.md': '---\n---\n{{< total >}}\n',
+    'layouts/_shortcodes/total.html': 'Total {{ .Page.Paginator.TotalNumberOfElements }}',
+  });
+  assert.match(read('index.html'), /Total 1\b/);
+});
+
 test('a site layout can paginate a different collection in its content block', () => {
   const read = build({}, {
     ...posts,

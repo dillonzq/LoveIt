@@ -19,8 +19,10 @@
     }
 
     .admonition-content {
-      padding: .5rem .75rem;
+      padding: .75rem 1rem;
       overflow: auto;
+      /* The round corners would cut a focus ring outside. */
+      outline-offset: -2px;
     }
 
     .admonition-icon {

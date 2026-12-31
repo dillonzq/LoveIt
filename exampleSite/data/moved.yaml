@@ -1,0 +1,160 @@
+# Where the documentation before 1.0.0 went, for content/_content.gotmpl: "to" is the page that replaces an old one,
+# and "sections" has the new places of its headings, each with their old IDs in both languages.
+# 1.0.0 之前的文档的新位置, 供 content/_content.gotmpl 使用: "to" 是代替旧页面的页面,
+# "sections" 是各个小标题的新位置, 以及它们在两种语言中的旧 ID.
+theme-documentation-basics:
+  to: /docs/
+  sections:
+    "/docs/getting-started/installation/#requirements": ["1-requirements", "1-准备"]
+    "/docs/getting-started/installation/": ["2-installation", "2-安装"]
+    "/docs/getting-started/installation/#create-your-project": ["21-create-your-project", "21-创建你的项目"]
+    "/docs/getting-started/installation/#install-the-theme": ["22-install-the-theme", "22-安装主题"]
+    "/docs/getting-started/installation/#hugo-module": ["hugo-module"]
+    "/docs/getting-started/installation/#git-submodule": ["222-git-submodule", "222-git-子模块"]
+    "/docs/getting-started/installation/#release-zip": ["release-zip"]
+    "/docs/getting-started/installation/#git-clone": ["224-git-clone", "224-git-克隆"]
+    "/docs/getting-started/first-site/#basic-configuration": ["basic-configuration"]
+    "/docs/getting-started/first-site/#first-post": ["24-create-your-first-post", "24-创建你的第一篇文章"]
+    "/docs/getting-started/first-site/#preview": ["25-launching-the-website-locally", "25-在本地启动网站"]
+    "/docs/getting-started/deployment/#build": ["26-build-the-website", "26-构建网站"]
+    "/docs/configuration/": ["3-configuration", "3-配置"]
+    "/docs/configuration/reference/": ["site-configuration"]
+    "/docs/configuration/menus/#submenus": ["submenus"]
+    "/docs/getting-started/deployment/#environments": ["environments"]
+    "/docs/configuration/edit-link/": ["edit-link"]
+    "/docs/configuration/comments/": ["comment-systems"]
+    "/docs/configuration/analytics-and-consent/#cookie-consent": ["cookie-consent"]
+    "/docs/configuration/cdn-and-csp/#cdn": ["cdn-and-social"]
+    "/docs/configuration/appearance/#favicons": ["32-favicons-manifest", "32-网站图标-网站清单"]
+    "/docs/customization/styles/": ["style-customization"]
+    "/docs/customization/styles/#avatar-and-width": ["avatar-and-width"]
+    "/docs/customization/templates/": ["template-customization"]
+    "/docs/configuration/markdown-and-llms/": ["llms-txt"]
+    "/docs/configuration/seo/#robots": ["robots"]
+    "/docs/configuration/cdn-and-csp/#csp": ["csp"]
+    "/docs/configuration/multilingual/": ["4-multilingual-and-i18n", "4-多语言和-i18n"]
+    "/docs/configuration/multilingual/#language-compatibility": ["language-compatibility"]
+    "/docs/configuration/multilingual/#language-configuration": ["42-basic-configuration", "42-基本配置"]
+    "/docs/configuration/multilingual/#translation-strings": ["43-overwrite-translation-strings", "43-修改默认的翻译字符串"]
+    "/docs/configuration/search/": ["5-search", "5-搜索"]
+    "/docs/configuration/search/#output": ["51-output-configuration", "51-输出配置"]
+    "/docs/configuration/search/#search-configuration": ["52-search-configuration", "52-搜索配置"]
+    "/docs/upgrade/upgrade-the-theme/": ["migration", "upgrade-the-theme"]
+    "/docs/upgrade/from-0-3/": ["upgrade-from-0-3"]
+    "/docs/upgrade/from-0-3/#must-do": ["621-what-you-must-do", "621-必须处理的事项"]
+    "/docs/upgrade/from-0-3/#changed": ["622-what-has-changed", "622-行为变化"]
+    "/docs/upgrade/from-0-3/#new": ["623-what-is-new", "623-新增功能"]
+    "/docs/upgrade/from-0-4/#sass-to-css": ["migrate-from-sass"]
+    "/docs/upgrade/deprecated-options/": ["deprecated-options"]
+    "/docs/troubleshooting/": ["troubleshooting"]
+    "/docs/troubleshooting/#language-menu-git": ["language-menu-git"]
+    "/docs/troubleshooting/#views-and-analytics": ["views-and-analytics"]
+    "/docs/troubleshooting/#sharing-and-files": ["sharing-and-files"]
+theme-documentation-content:
+  to: /docs/content/
+  sections:
+    "/docs/content/organization/": ["contents-organization"]
+    "/docs/content/sections/": ["section-pages"]
+    "/docs/content/documentation/": ["documentation"]
+    "/docs/content/home-and-landing/#home-template": ["home-template"]
+    "/docs/content/home-and-landing/#landing-pages": ["landing-pages"]
+    "/docs/content/front-matter/": ["front-matter"]
+    "/docs/configuration/seo/#structured-data": ["structured-data"]
+    "/docs/configuration/seo/#social-images": ["social-images"]
+    "/docs/content/summaries/": ["3-content-summaries", "3-内容摘要"]
+    "/docs/content/summaries/#automatic": ["automatic-summary-splitting", "自动摘要拆分"]
+    "/docs/content/summaries/#manual": ["manual-summary-splitting", "手动摘要拆分"]
+    "/docs/content/summaries/#front-matter-summary": ["front-matter-summary", "前置参数摘要"]
+    "/docs/content/summaries/#description": ["use-description-as-summary", "使用文章描述作为摘要"]
+    "/docs/content/summaries/#priority": ["priority-order-of-summary-selection", "摘要选择的优先级顺序"]
+    "/docs/content/markdown/#basic-markdown-syntax": ["4-basic-markdown-syntax", "4-markdown-基本语法"]
+    "/docs/content/markdown/#extended-markdown-syntax": ["extended-markdown-syntax"]
+    "/docs/content/code-blocks/": ["code-blocks"]
+    "/docs/content/code-blocks/#copy-code": ["copy-code"]
+    "/docs/content/diagrams/": ["diagrams"]
+    "/docs/content/diagrams/#goat": ["goat-diagrams-ascii", "goat-图表-ascii"]
+    "/docs/content/diagrams/#mermaid": ["mermaid-diagrams", "mermaid-图表"]
+    "/docs/content/diagrams/#echarts": ["echarts-charts", "echarts-图表"]
+    "/docs/content/markdown/#alerts": ["alerts"]
+    "/docs/content/markdown/#emoji": ["emoji-support", "emoji-支持"]
+    "/docs/content/math/": ["mathematical-formula", "数学公式"]
+    "/docs/content/math/#inline": ["inline-formula", "行内公式"]
+    "/docs/content/math/#block": ["block-formula", "公式块"]
+    "/docs/content/math/#copy-tex": ["copy-tex"]
+    "/docs/content/math/#mhchem": ["mhchem"]
+    "/docs/content/math/#server-side": ["server-side-rendering", "服务端渲染"]
+    "/docs/shortcodes/ruby/": ["ruby"]
+    "/docs/upgrade/from-0-4/#fractions": ["fraction"]
+    "/docs/content/markdown/#fontawesome": ["fontawesome"]
+    "/docs/content/markdown/#escape-character": ["escape-character"]
+theme-documentation-extended-shortcodes:
+  to: /docs/shortcodes/
+  sections:
+    "/docs/shortcodes/style-script-raw/#style": ["1-style"]
+    "/docs/shortcodes/link/": ["2-link"]
+    "/docs/shortcodes/image/": ["image"]
+    "/docs/shortcodes/admonition/": ["4-admonition"]
+    "/docs/content/mermaid/": ["5-mermaid"]
+    "/docs/content/echarts/": ["6-echarts"]
+    "/docs/shortcodes/map/": ["7-mapbox"]
+    "/docs/shortcodes/music/": ["8-music"]
+    "/docs/shortcodes/bilibili/": ["9-bilibili"]
+    "/docs/shortcodes/typeit/": ["10-typeit"]
+    "/docs/shortcodes/style-script-raw/#script": ["11-script"]
+    "/docs/shortcodes/style-script-raw/#raw": ["12-raw"]
+    "/docs/shortcodes/person/": ["13-person"]
+    "/docs/shortcodes/tabs/": ["14-tabs"]
+    "/docs/shortcodes/button/": ["15-button"]
+    "/docs/shortcodes/cards/": ["16-cards"]
+    "/docs/shortcodes/steps/": ["17-steps", "install-hugo", "安装-hugo", "create-a-site", "创建网站", "start-a-project", "新建项目", "set-up-a-git-repository", "初始化-git-仓库", "preview-the-site", "预览网站", "build-the-site", "构建网站", "upload-the-public-directory", "上传-public-目录"]
+    "/docs/shortcodes/code/": ["18-code"]
+    "/docs/shortcodes/video/": ["19-video"]
+    "/docs/shortcodes/icon/": ["20-icon"]
+theme-documentation-built-in-shortcodes:
+  to: /docs/shortcodes/built-in/
+  sections:
+    "/docs/shortcodes/built-in/#figure": ["figure"]
+    "/docs/shortcodes/built-in/#gist": ["2-gist"]
+    "/docs/shortcodes/built-in/#highlight": ["3-highlight"]
+    "/docs/shortcodes/built-in/#instagram": ["4-instagram"]
+    "/docs/shortcodes/built-in/#param": ["5-param"]
+    "/docs/shortcodes/built-in/#x": ["6-x"]
+    "/docs/shortcodes/built-in/#vimeo": ["7-vimeo"]
+    "/docs/shortcodes/built-in/#youtube": ["8-youtube"]
+    "/docs/shortcodes/built-in/#ref": ["9-ref"]
+    "/docs/shortcodes/built-in/#relref": ["10-relref"]
+theme-documentation-mermaid-shortcode:
+  to: /docs/content/mermaid/
+  sections:
+    "/docs/content/mermaid/#renderer": ["renderer"]
+    "/docs/content/mermaid/#flowchart": ["flowchart"]
+    "/docs/content/mermaid/#sequence-diagram": ["sequence-diagram"]
+    "/docs/content/mermaid/#gantt": ["gantt"]
+    "/docs/content/mermaid/#class-diagram": ["class-diagram"]
+    "/docs/content/mermaid/#state-diagram": ["state-diagram"]
+    "/docs/content/mermaid/#git-graph": ["git-graph"]
+    "/docs/content/mermaid/#entity-relationship-diagram": ["entity-relationship-diagram"]
+    "/docs/content/mermaid/#user-journey": ["user-journey"]
+    "/docs/content/mermaid/#pie-chart": ["pie-chart"]
+    "/docs/content/mermaid/#requirement-diagram": ["requirement-diagram"]
+theme-documentation-echarts-shortcode:
+  to: /docs/content/echarts/
+  sections:
+    "/docs/content/echarts/#code-block": ["code-block"]
+theme-documentation-mapbox-shortcode:
+  to: /docs/shortcodes/map/
+theme-documentation-music-shortcode:
+  to: /docs/shortcodes/music/
+  sections:
+    "/docs/shortcodes/music/#custom-music-url": ["custom-music-url"]
+    "/docs/shortcodes/music/#automatic-identification": ["automatic-identification"]
+    "/docs/shortcodes/music/#custom-server": ["custom-server"]
+    "/docs/shortcodes/music/#other-parameters": ["other-parameters"]
+theme-documentation-bilibili-shortcode:
+  to: /docs/shortcodes/bilibili/
+theme-documentation-typeit-shortcode:
+  to: /docs/shortcodes/typeit/
+  sections:
+    "/docs/shortcodes/typeit/#simple-content": ["simple-content"]
+    "/docs/shortcodes/typeit/#code-content": ["code-content"]
+    "/docs/shortcodes/typeit/#group-content": ["group-content"]

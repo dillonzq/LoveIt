@@ -132,6 +132,9 @@ other = "Annuleren"
 [noResultsFound]
 other = "Geen resultaten gevonden"
 
+[searchError]
+other = "De zoekfunctie kon niet worden geladen."
+
 [searchResults]
 other = "Zoekresultaten"
 
@@ -411,6 +414,6 @@ other = "Vorige"
 [nextPage]
 other = "Volgende"
 
-[docsPager]
+[pageNav]
 other = "Vorige en volgende pagina"
 # === partials/docs ===

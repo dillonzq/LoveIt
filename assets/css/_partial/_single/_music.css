@@ -9,7 +9,7 @@
   font-size: .875rem;
   line-height: 1.25rem;
   background: var(--code-background-color);
-  border-radius: .5rem;
+  border-radius: var(--radius-medium);
 
   [hidden] {
     display: none;
@@ -60,7 +60,7 @@
   input:focus-visible {
     outline: 2px solid var(--single-link-color);
     outline-offset: 1px;
-    border-radius: .25rem;
+    border-radius: var(--radius-small);
   }
 
   .music-play {
@@ -70,11 +70,11 @@
     height: var(--music-size);
     overflow: hidden;
     background: var(--music-color);
-    border-radius: .375rem;
+    border-radius: var(--radius-medium);
 
     &:focus-visible {
       outline-offset: 2px;
-      border-radius: .375rem;
+      border-radius: var(--radius-medium);
     }
 
     &:hover .music-state {
@@ -346,7 +346,7 @@
       width: 100%;
       padding: .375rem .5rem;
       text-align: start;
-      border-radius: .25rem;
+      border-radius: var(--radius-small);
 
       &::before {
         content: counter(music);
@@ -462,7 +462,7 @@
     max-width: calc(100% - 1.5rem);
     margin: 0;
     padding-inline-end: 0;
-    box-shadow: 0 .125rem 1rem rgba(0, 0, 0, .2);
+    box-shadow: var(--floating-shadow);
 
     ol.music-list {
       margin-block: 0 .5rem;
@@ -523,7 +523,7 @@
       padding: 0 .75rem;
       text-align: center;
       background: var(--code-background-color);
-      border-radius: .5rem;
+      border-radius: var(--radius-medium);
       pointer-events: none;
     }
 

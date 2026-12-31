@@ -8,6 +8,7 @@
 @import "_partial/_icon.css";
 @import "_partial/_details.css";
 @import "_partial/_card.css";
+@import "_partial/_page-nav.css";
 @import "_partial/_fixed-button.css";
 @import "_partial/_cookieconsent.css";
 @import "_partial/_skip-link.css";
@@ -31,13 +32,14 @@
 @import "_partial/_single/_steps.css";
 @import "_partial/_single/_card.css";
 @import "_partial/_single/_echarts.css";
-@import "_partial/_single/_mapbox.css";
+@import "_partial/_single/_map.css";
 @import "_partial/_single/_bilibili.css";
 @import "_partial/_single/_video.css";
 @import "_partial/_single/_footer.css";
 @import "_partial/_single/_comment.css";
 @import "_partial/_single/_music.css";
-@import "_page/_special.css";
+@import "_partial/_hero.css";
+@import "_page/_landing.css";
 @import "_page/_archive.css";
 @import "_partial/_archive/_terms.css";
 @import "_partial/_archive/_tags.css";
@@ -51,3 +53,4 @@
 @import "_core/_pagination.css";
 @import "_core/_media.css";
 @import "_page/_docs.css";
+@import "_partial/_press.css";

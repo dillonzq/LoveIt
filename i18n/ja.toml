@@ -130,6 +130,9 @@ other = "キャンセル"
 [noResultsFound]
 other = "見つかりませんでした"
 
+[searchError]
+other = "検索を読み込めませんでした。"
+
 [searchResults]
 other = "検索結果"
 
@@ -409,6 +412,6 @@ other = "前へ"
 [nextPage]
 other = "次へ"
 
-[docsPager]
+[pageNav]
 other = "前後のページ"
 # === partials/docs ===

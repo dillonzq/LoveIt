@@ -131,6 +131,9 @@ other = "Поништи"
 [noResultsFound]
 other = "Без резултата"
 
+[searchError]
+other = "Претрага није могла да се учита."
+
 [searchResults]
 other = "Резултати претраге"
 
@@ -410,6 +413,6 @@ other = "Претходна"
 [nextPage]
 other = "Следећа"
 
-[docsPager]
+[pageNav]
 other = "Претходна и следећа страница"
 # === partials/docs ===

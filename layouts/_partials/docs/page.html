@@ -10,7 +10,7 @@
         {{- partial "docs/breadcrumb.html" $nav.Sections }}
 
         {{- /* Title */ -}}
-        <h1 class="single-title" data-pagefind-meta="title[data-title]" data-title="{{ $title }}">
+        <h1 class="single-title">
             {{- $title | htmlEscape | emojify | safeHTML -}}
         </h1>
 
@@ -30,7 +30,7 @@
 
         {{- /* Content */ -}}
         <div class="content">
-            {{- dict "Content" .Content "Params" $params | partial "function/content-cached.html" | safeHTML -}}
+            {{- .Content | partial "function/content-cached.html" | safeHTML -}}
         </div>
 
         {{- with dict "Name" "content-end" "Page" . | partial "function/custom-partial.html" -}}
@@ -65,6 +65,6 @@
 
     {{- /* Auto TOC */ -}}
     {{- with $toc -}}
-        {{- partial "single/toc-auto.html" (merge . (dict "Title" (T "onThisPage") "Name" (partial "function/docs-name.html" $))) -}}
+        {{- partial "single/toc-auto.html" (merge . (dict "Title" (T "onThisPage") "Icon" true)) -}}
     {{- end -}}
 </div>

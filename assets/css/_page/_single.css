@@ -6,10 +6,14 @@
 
 .single {
   .single-title {
-    margin: 2rem 0 .5rem;
-    font-size: 1.6rem;
+    margin: 1.5rem 0 .5rem;
+    font-size: 2rem;
     font-weight: bold;
-    line-height: 140%;
+    line-height: 1.3;
+
+    @media only screen and (max-width: 680px) {
+      font-size: 1.75rem;
+    }
   }
 
   .single-subtitle {
@@ -54,8 +58,10 @@
       }
     }
 
-    .author {
-      font-size: 1.05rem;
+    .author, .post-category a {
+      > :is(.icon, i) {
+        margin-inline-end: .25em;
+      }
     }
 
     /* A round crop of the author photo, about the size of the user icon it replaces. */
@@ -79,6 +85,7 @@
       height: auto;
       margin: 0 auto;
       overflow: hidden;
+      border-radius: var(--radius-medium);
     }
 
     .featured-image-caption {
@@ -88,36 +95,26 @@
   }
 
   .content {
+    /* The steps have the same sizes (_partial/_single/_steps.css). */
     > h2 {
-      font-size: 1.5rem;
-
-      & code {
-        font-size: 1.25rem;
-      }
+      font-size: 1.625rem;
     }
 
     > h3 {
-      font-size: 1.375rem;
-
-      & code {
-        font-size: 1.125rem;
-      }
+      font-size: 1.3125rem;
     }
 
     > h4 {
-      font-size: 1.25rem;
-
-      & code {
-        font-size: 1rem;
-      }
-    }
-
-    > h5 {
       font-size: 1.125rem;
     }
 
+    > h5,
     > h6 {
       font-size: 1rem;
+    }
+
+    > :is(h2, h3, h4, h5, h6) code {
+      font-size: .875em;
     }
 
     h2,
@@ -126,7 +123,16 @@
     h5,
     h6 {
       font-weight: bold;
-      margin: 1.2rem 0;
+      line-height: 1.35em;
+      margin: 1.5rem 0 1rem;
+    }
+
+    > h2 {
+      margin-top: 2rem;
+
+      &:first-child {
+        margin-top: 1.5rem;
+      }
     }
 
     > h2,
@@ -153,7 +159,18 @@
     }
 
     p {
-      margin: .5rem 0;
+      margin: 1rem 0;
+    }
+
+    /* The padding of a box is enough around its text. Twice, to outrank the margins of tables and tabs. */
+    :is(.admonition-content, .tab-content, blockquote, td, th) {
+      > :first-child:first-child {
+        margin-top: 0;
+      }
+
+      > :last-child:last-child {
+        margin-bottom: 0;
+      }
     }
 
     b, strong {
@@ -188,25 +205,38 @@
     }
 
     ul, ol {
-      margin: .5rem 0;
+      margin: 1rem 0;
       padding-left: 2.5rem;
+    }
+
+    /* Lists in Markdown have no class. */
+    :is(ul, ol):not([class]) > li {
+      + li {
+        margin-top: .25rem;
+      }
+
+      > :is(p, ul, ol) {
+        margin-block: .25rem;
+      }
+
+      > p:first-child {
+        margin-top: 0;
+      }
+
+      > :last-child {
+        margin-bottom: 0;
+      }
     }
 
     ul {
       list-style-type: disc;
     }
 
-    ruby {
-      background: var(--code-background-color);
-
-      rt {
-        color: var(--global-font-secondary-color);
-      }
-    }
-
     .table-wrapper {
       overflow-x: auto;
-      margin: .625rem 0;
+      margin: 1rem 0;
+      border: 1px solid var(--table-border-color);
+      border-radius: var(--radius-medium);
 
       &:focus-visible {
         outline: 2px solid var(--single-link-color);
@@ -216,6 +246,8 @@
       > table {
         margin: 0;
         max-width: none;
+        /* The wrapper has the border at the edge: collapsed borders have no round corners. */
+        border-style: hidden;
 
         .table-head-keep {
           word-break: keep-all;
@@ -250,7 +282,7 @@
     table {
       width: 100%;
       max-width: 100%;
-      margin: .625rem 0;
+      margin: 1rem 0;
       border-spacing: 0;
       background: var(--table-background-color);
       border-collapse: collapse;
@@ -260,23 +292,28 @@
       }
 
       th, td {
-        padding: .3rem 1rem;
+        padding: .375rem 1rem;
         border: 1px solid var(--table-border-color);
 
         @media only screen and (max-width: 1280px) {
-          padding: .35rem .5rem;
+          padding: .375rem .5rem;
         }
       }
     }
 
-    img {
+    img:where(:not(.icon)) {
       max-width: 100%;
       min-height: 1em;
       height: auto;
     }
 
+    /* Without a caption. Small images in a line of text keep nearly square corners. */
+    > img, :where(p, a:not(.card)) > img {
+      border-radius: min(var(--radius-medium), 5%);
+    }
+
     figure {
-      margin: .5rem;
+      margin: 1rem 0;
       text-align: center;
 
       .image-caption:not(:empty) {
@@ -289,19 +326,21 @@
         color: var(--global-font-secondary-color);
       }
 
-      img {
+      img:where(:not(.icon)) {
         display: block;
         height: auto;
         margin: 0 auto;
         overflow: hidden;
+        border-radius: var(--radius-medium);
       }
     }
 
     blockquote {
       display: block;
-      border-left: .5rem solid var(--blockquote-color);
+      border-inline-start: .25rem solid var(--blockquote-color);
+      border-radius: var(--radius-medium);
       background-color: var(--blockquote-background-color);
-      padding: .25rem .75rem;
+      padding: .75rem 1rem;
       margin: 1rem 0;
     }
 
@@ -321,7 +360,7 @@
       background-color: var(--footnote-target-background-color);
       outline: 2px solid var(--single-link-color);
       outline-offset: 2px;
-      border-radius: 3px;
+      border-radius: var(--radius-small);
 
       a:not(.link-button),
       a:not(.link-button):hover {
@@ -335,9 +374,9 @@
     }
 
     hr {
-      margin: 1rem 0;
+      margin: 1.5rem 0;
       position: relative;
-      border-top: 1px dashed var(--global-border-color);
+      border-top: 1px solid var(--content-divider-color);
       border-bottom: none;
     }
 
@@ -347,7 +386,7 @@
       background-color: var(--global-background-color);
       border: 1px solid var(--global-border-color);
       border-bottom-color: var(--global-border-color);
-      border-radius: 3px;
+      border-radius: var(--radius-small);
       box-shadow: inset 0 -1px 0 var(--global-border-color);
       font-size: .8rem;
       font-family: var(--code-font-family);
@@ -369,6 +408,15 @@
         border-radius: 50%;
       }
     }
+  }
+}
+
+/* Not in summaries, which show three lines. */
+.single:where(:not(.summary)) .content {
+  line-height: var(--content-line-height);
+
+  .image-caption {
+    line-height: 1.5;
   }
 }
 

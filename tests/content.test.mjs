@@ -14,13 +14,12 @@ const shape = (style, name) => readFileSync(path.join(root, `assets/lib/fontawes
   .match(new RegExp(`<symbol id="${name}"[^>]*>\\s*<path[^>]* d="([^"]+)"`))[1];
 const rocket = shape('solid', 'rocket');
 const unchecked = shape('regular', 'square');
-const loadsFont = html => /fontawesome-free\/css\/all\.min\.css/.test(html);
 
 let count = 0;
-function render(body, { xhtml = false, fontawesomeCSS = 'auto' } = {}) {
+function render(body, { xhtml = false } = {}) {
   const directory = path.join(temporary, String(count++));
   mkdirSync(path.join(directory, 'content/posts'), { recursive: true });
-  writeFileSync(path.join(directory, 'content/posts/a.md'), `---\ntitle: A\ndate: 2025-01-01\nfontawesomeCSS: ${fontawesomeCSS}\n---\n\n${body}\n`);
+  writeFileSync(path.join(directory, 'content/posts/a.md'), `---\ntitle: A\ndate: 2025-01-01\n---\n\n${body}\n`);
   writeFileSync(path.join(directory, 'hugo.toml'), `
 baseURL = "https://example.org/"
 theme = ${JSON.stringify(path.basename(root))}
@@ -33,10 +32,6 @@ enable = true
 [markup.goldmark.extensions.passthrough.delimiters]
 block = [["$$", "$$"]]
 inline = [["$", "$"]]
-[params.page]
-ruby = true
-fraction = true
-fontawesome = true
 `);
   const { status, stdout, stderr } = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: directory, env: toolEnv, encoding: 'utf8' });
   assert.equal(status, 0, `${stdout}\n${stderr}`);
@@ -48,70 +43,28 @@ fontawesome = true
 
 const includes = (html, parts) => parts.forEach(part => assert.ok(html.includes(part), `missing ${part} in\n${html}`));
 
-test('the extended syntax works in text, with inline formatting', () => {
-  const { html, content } = render(`
-[Note] on [Hugo]^(Tool), [**EN**]^([link](/x)) and [INFO] [1]/[2], [*a*]/[$x^2$].
-
-Across tags: [a <b>b]^(c</b>) and [a <em>b]/[c</em>].
-
-Go :(fas fa-rocket): now, :(iconfont icon-x): and sad :( really sad ):.
-
-{?:}joy{?:} {?<}tag{?>} {{??}X}
-`);
-  includes(content, [
-    '[Note] on <strong><ruby>Hugo<rt>Tool</rt></ruby></strong>',
-    '<ruby><strong>EN</strong><rt><a href=',
-    '[INFO] <sup>1</sup>/<sub>2</sub>, <sup><em>a</em></sup>/<sub><span class="katex">',
-    '[a <b>b]^(c</b>) and [a <em>b]/[c</em>]',
-    'Go&nbsp;<svg',
-    '</svg>&nbsp;now',
-    rocket,
-    '<i class="iconfont icon-x" aria-hidden="true"></i>',
-    'sad :( really sad ):',
-    ':joy: &lt;tag&gt; {?X}',
-  ]);
-  assert.ok(!loadsFont(html));
+test('Markdown has no syntax of the theme', () => {
+  const text = '[a]^(b) [1]/[2] :(fas fa-rocket): {?X}';
+  const { html, content } = render(`${text}\n\n{{< typeit code=js code-link=true >}}\n// [a](/b)\n{{< /typeit >}}`);
+  includes(content, [`<p>${text}</p>`]);
+  includes(html, ['// [a](/b)']);
 });
 
-test('code, attributes, scripts, comments, SVG and math are kept as they are', () => {
-  const syntax = '[a]^(b) [1]/[2] :(fas fa-rocket):';
-  const kept = [
-    `<a href="/x" title="${syntax} {?X}">link</a>`,
-    `<script>const s = "${syntax} {?X}";</script>`,
-    `<style>/* ${syntax} {?X} */</style>`,
-    `<!-- ${syntax} {?X} -->`,
-    `<svg viewBox="0 0 1 1"><text>${syntax} {?X}</text></svg>`,
-  ];
-  const { content } = render([
-    ...kept,
-    `\`${syntax}\``,
-    `\`\`\`\n${syntax}\n\`\`\``,
-    '$\\text{[a]/[b]}$',
-    '`[a]{?^}(b)`',
-    '```\n{?X}\n```',
-  ].join('\n\n'));
-  includes(content, [...kept, `<code>${syntax}</code>`, '\\text{[a]/&#91;b]}</annotation>', '<code>[a]{?^}(b)</code>']);
-  assert.match(content, /<pre[^>]*><code[^>]*>(?:<span[^>]*>)*\{\?X\}/);
-  assert.equal(content.split(syntax).length, 8);
-  assert.doesNotMatch(content, /<ruby>|<sup>|<i\b/);
-});
-
-// Each body is followed by syntax for every scanner: content, icons, checkbox, escape and fontawesome-markup.
+// Each body is followed by content for every scanner: icons and checkbox.
 for (const [name, body] of Object.entries({
   'with "<" and an apostrophe': '<script>\nfor (let i = 0; i<n; i++) {} // don\'t\n</script>',
   'that writes a script from a comment': '<script><!--\ndocument.write("<script src=\'/ad.js\'><\\/script>");\n//--></script>',
   'next to an SVG with a comment': '<svg viewBox="0 0 1 1"><!-- a --><style/><title>x</title></svg>\n\n<script>let a = "<b>";</script>',
 })) {
   test(`content after a script ${name} is processed`, () => {
-    const { html, content } = render(`${body}
+    const { content } = render(`${body}
 
-[1]/[2] {?X} :(fas fa-rocket): <i class="fas fa-spinner fa-spin"></i>
+Go <i class="fas fa-rocket"></i>
 
 - [ ] Task
 
 <script>0</script>`);
-    includes(content, ['<sup>1</sup>/<sub>2</sub> X', rocket, unchecked]);
-    assert.ok(loadsFont(html));
+    includes(content, [rocket, unchecked]);
   });
 }
 
@@ -125,13 +78,20 @@ test('only task lists get checkbox icons, also with xhtml', () => {
 });
 
 test('an icon with ">" in an attribute is inlined', () => {
-  const { html, content } = render('Go <i class="fas fa-rocket" aria-label="a > b"></i>');
+  const { content } = render('Go <i class="fas fa-rocket" aria-label="a > b"></i>');
   includes(content, [rocket, 'aria-label="a &gt; b"']);
-  assert.ok(!loadsFont(html));
 });
 
-test('content is processed when fontawesomeCSS is not "auto"', () => {
-  for (const fontawesomeCSS of [true, false]) {
-    includes(render('[1]/[2]', { fontawesomeCSS }).content, ['<sup>1</sup>/<sub>2</sub>']);
-  }
+test('shortcodes in headings keep the heading whole and IDs unique', () => {
+  const { html, content } = render('## A {{% typeit tag=span %}}B{{% /typeit %}} {{% person "https://example.org" C %}} {{% style "color: red" span %}}D{{% /style %}} E\n\n{{% typeit %}}F{{% /typeit %}}\n## G');
+  assert.match(content, /<h2 id="?a--c-d-e"?>.* E<\/span><\/h2>/s);
+  assert.match(content, /<h2 id="?g"?>/);
+  const ids = [...html.matchAll(/ id="?([^"\s>]+)/g)].map(match => match[1]);
+  assert.deepEqual(ids.filter((id, index) => ids.indexOf(id) !== index), []);
+});
+
+test('the ruby shortcode shows plain text on one line and needs both parameters', () => {
+  const { content } = render('## {{% ruby `漢\n字` "kan<ji" %}} A');
+  includes(content, ['<ruby>漢 字<rp>(</rp><rt>kan&lt;ji</rt><rp>)</rp></ruby> A</span></h2>']);
+  assert.throws(() => render('{{< ruby "漢字" >}}'), /The ruby shortcode needs two parameters/);
 });

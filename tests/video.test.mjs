@@ -7,7 +7,7 @@ import test from 'node:test';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 const { binary } = await getHugo();
-const posterSource = path.join(root, 'exampleSite/content/posts/theme-documentation-extended-shortcodes/video-demo.jpg');
+const posterSource = path.join(root, 'exampleSite/content/docs/shortcodes/video/video-demo.jpg');
 const file = 'https://example.org/blog/posts/a/demo.mp4';
 
 function build(t, body, files = {}, params = {}) {
@@ -38,7 +38,7 @@ test('videos play in the browser and are links elsewhere', t => {
   const { status, output, read } = build(t, [
     'Intro {{< video "demo.mp4" >}} text.',
     '<!--more-->',
-    '{{< video src="demo.mp4#t=1,2" poster="poster.jpg?v=1" title="A [1]/[2] :(fas fa-play): *b* <i>" caption="**Bold** [link](https://example.com/) \\*" >}}',
+    '{{< video src="demo.mp4#t=1,2" poster="poster.jpg?v=1" title="A [1] *b* <i>" caption="**Bold** [link](https://example.com/) \\*" >}}',
     '{{< video src="demo.mp4" caption="Only a *caption*" >}}',
     '{{< video src="https://example.com/b.mp4?x=1&y=2" title="Remote" >}}',
     '{{< video src="https://example.com/c.mp4?q=foo\'bar" title="Quoted" >}}',
@@ -59,13 +59,13 @@ test('videos play in the browser and are links elsewhere', t => {
 
   const rss = read('index.xml');
   assert.deepEqual(players(rss), []);
-  assert.ok(rss.includes(`<a href="${file}#t=1,2">A &#91;1]/&#91;2] &#58;(fas fa-play): *b* &lt;i&gt;</a>`), rss);
+  assert.ok(rss.includes(`<a href="${file}#t=1,2">A [1] *b* &lt;i&gt;</a>`), rss);
   assert.ok(rss.includes('<a href="https://example.com/b.mp4?x=1&amp;y=2">Remote</a>'), rss);
   assert.ok(rss.includes('<a href="https://example.com/c.mp4?q=foo%27bar">Quoted</a>'), rss);
 
   const markdown = read('posts/a/index.md');
   assert.ok(markdown.includes(`Intro [demo.mp4](${file}) text.`), markdown);
-  assert.ok(markdown.includes(`[A \\[1\\]/\\[2\\] :(fas fa-play): \\*b\\* \\<i>](${file}#t=1,2) *Bold link \\**`), markdown);
+  assert.ok(markdown.includes(`[A \\[1\\] \\*b\\* \\<i>](${file}#t=1,2) *Bold link \\**`), markdown);
   assert.ok(markdown.includes(`[Only a caption](${file})\n`), markdown);
   assert.ok(markdown.includes('[Remote](https://example.com/b.mp4?x=1&y=2)'), markdown);
   assert.ok(markdown.includes('[Quoted](https://example.com/c.mp4?q=foo%27bar)'), markdown);

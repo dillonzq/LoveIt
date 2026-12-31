@@ -131,6 +131,9 @@ other = "取消"
 [noResultsFound]
 other = "沒有找到結果"
 
+[searchError]
+other = "搜尋載入失敗."
+
 [searchResults]
 other = "搜尋結果"
 
@@ -408,6 +411,6 @@ other = "上一頁"
 [nextPage]
 other = "下一頁"
 
-[docsPager]
-other = "文件翻頁"
+[pageNav]
+other = "上一頁和下一頁"
 # === partials/docs ===

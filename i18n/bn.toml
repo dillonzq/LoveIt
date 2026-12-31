@@ -132,6 +132,9 @@ other = "বাতিল করুন"
 [noResultsFound]
 other = "কোনো ফলাফল পাওয়া যায় নি"
 
+[searchError]
+other = "অনুসন্ধান লোড করা যায়নি।"
+
 [searchResults]
 other = "অনুসন্ধানের ফলাফল"
 
@@ -411,6 +414,6 @@ other = "আগের পাতা"
 [nextPage]
 other = "পরের পাতা"
 
-[docsPager]
+[pageNav]
 other = "আগের ও পরের পাতা"
 # === partials/docs ===

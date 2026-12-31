@@ -1,5 +1,7 @@
 /* The dialog of the cookie consent (layouts/_partials/plugin/consent.html): a card beside the
-   page on the first visit, and a modal dialog once the reader opens the settings. */
+   page on the first visit, and a modal dialog once the reader opens the settings. The class
+   consent-settings, not :modal, marks the modal one: :modal ends with close(), and the dialog
+   would jump to the corner and change its content while it fades out. */
 .consent {
   position: fixed;
   inset: auto auto 1rem;
@@ -12,7 +14,7 @@
   padding: 0;
   overflow: auto;
   border: 1px solid var(--global-border-color);
-  border-radius: 14px;
+  border-radius: var(--radius-large);
   font-size: .875rem;
   line-height: 1.6;
   color: var(--global-font-color);
@@ -33,7 +35,7 @@
     }
   }
 
-  &:modal {
+  &.consent-settings {
     inset: 0;
     margin: auto;
   }
@@ -52,8 +54,8 @@
     }
   }
 
-  &:not(:modal) :is(.consent-later, .consent-close, .consent-status),
-  &:modal .consent-first,
+  &:not(.consent-settings) :is(.consent-later, .consent-close, .consent-status),
+  &.consent-settings .consent-first,
   &:not([data-choice=granted]) .consent-status[data-choice=granted],
   &:not([data-choice=denied]) .consent-status[data-choice=denied] {
     display: none;
@@ -80,7 +82,7 @@
 
   @media only screen and (max-width: 680px) {
     &,
-    &:modal {
+    &.consent-settings {
       inset: auto .75rem .75rem;
       width: auto;
       max-width: none;
@@ -94,7 +96,7 @@
 }
 
 /* While the card covers a corner of the page, the keyboard focus scrolls to a place above it. */
-html:has(.consent[open]:not(:modal)) {
+html:has(.consent[open]:not(.consent-settings)) {
   scroll-padding-bottom: min(21rem, 60vh);
 
   &:has(.consent-details[open]) {
@@ -227,7 +229,7 @@ html:has(.consent[open]:not(:modal)) {
     margin: .5rem 0 0;
     padding: 0;
     border: 1px solid var(--global-border-color);
-    border-radius: 9px;
+    border-radius: var(--radius-medium);
     list-style: none;
   }
 
@@ -262,7 +264,7 @@ html:has(.consent[open]:not(:modal)) {
   padding: .45rem .8rem;
   border: 1px solid var(--single-link-color);
   border-color: color-mix(in srgb, var(--single-link-color) 45%, transparent);
-  border-radius: 9px;
+  border-radius: var(--radius-medium);
   font: inherit;
   font-weight: 600;
   color: var(--global-font-color);
@@ -277,7 +279,7 @@ html:has(.consent[open]:not(:modal)) {
   }
 
   /* The current choice, in the settings */
-  .consent:modal &[aria-pressed=true]::before {
+  .consent.consent-settings &[aria-pressed=true]::before {
     content: "✓ ";
   }
 }

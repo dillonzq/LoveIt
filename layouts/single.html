@@ -11,7 +11,7 @@
 
     <div class="page single special"{{ if partial "function/searchable.html" . }} data-pagefind-body{{ end }}>
         {{- /* Title */ -}}
-        <h1 class="single-title title-pulse" data-pagefind-meta="title[data-title]" data-title="{{ .Title }}">
+        <h1 class="single-title title-pulse">
             {{- .Title -}}
         </h1>
 
@@ -31,7 +31,7 @@
 
         {{- /* Content */ -}}
         <div class="content">
-            {{- dict "Content" .Content "Params" $params | partial "function/content-cached.html" | safeHTML -}}
+            {{- .Content | partial "function/content-cached.html" | safeHTML -}}
         </div>
 
         {{- with dict "Name" "content-end" "Page" . | partial "function/custom-partial.html" -}}

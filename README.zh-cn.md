@@ -1,5 +1,8 @@
 <h1 align="center">
-  <img src="exampleSite/assets/images/loveit-animated.svg" alt="LoveIt 主题 | Hugo" width="560">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="exampleSite/assets/images/loveit-animated.svg#dark">
+    <img src="exampleSite/assets/images/loveit-animated.svg" alt="LoveIt 主题 | Hugo" width="560">
+  </picture>
 </h1>
 
 <div align="center">
@@ -79,7 +82,7 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 * 使用 [ECharts](https://echarts.apache.org/) 创建**交互式图表**
 * 使用 [PhotoSwipe](https://photoswipe.com/) 实现**图片灯箱**
 * 随阅读进度自动展开的**目录**
-* **站内搜索**支持 [Fuse.js](https://fusejs.io/)、[Algolia](https://www.algolia.com/) 或 [Pagefind](https://pagefind.app/)
+* **站内搜索**支持 [Fuse.js](https://fusejs.io/)、[Algolia](https://www.algolia.com/)、[Pagefind](https://pagefind.app/) 或 [Hugo 内置搜索](https://gohugo.io/configuration/search/)
 
 ### 性能与规范
 
@@ -130,10 +133,7 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 
 ### 扩展功能
 
-* 支持 **[Font Awesome](https://fontawesome.com/) 图标**的扩展 Markdown 语法
-* 支持**上标注释**的扩展 Markdown 语法
-* 支持**分数**的扩展 Markdown 语法
-* 支持基于 [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 的 **Mapbox** shortcode
+* 支持基于 [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) 的 **map** shortcode
 * 支持**音乐播放器** shortcode, 可以播放本地音乐, 也可以通过 [Meting](https://github.com/metowolf/Meting) API 播放网易云音乐等平台的歌曲
 * 支持 **Bilibili 视频** shortcode
 * 支持**视频文件** shortcode
@@ -141,6 +141,8 @@ Hugo 模块会用到 Go 和 Git。不需要它们的 `.zip` 安装方式、其�
 * 支持**选项卡** shortcode
 * 支持**卡片** shortcode
 * 支持**步骤** shortcode
+* 支持**图标** shortcode
+* 支持**注音** shortcode
 * 支持**引用代码文件** shortcode
 * 支持**自定义样式**的 shortcode
 * 支持**自定义脚本**的 shortcode
@@ -170,6 +172,20 @@ npm run dev
 | **0.4.X(推荐)**   |    >= 0.146.0     |
 | 0.3.X(过时)       | 0.128.0 - 0.145.0 |
 | 0.2.X(过时)       | 0.68.0 - 0.127.0  |
+
+master 分支支持以下版本及更新的浏览器 (Safari 包括 macOS, iOS 和 iPadOS):
+
+| 浏览器 | 发布日期 |
+|:-:|:-:|
+| [![Chrome 131+][browser-chrome]](https://developer.mozilla.org/zh-CN/docs/Glossary/Google_Chrome) | 2024-11-12 |
+| [![Edge 131+][browser-edge]](https://developer.mozilla.org/zh-CN/docs/Glossary/Microsoft_Edge) | 2024-11-14 |
+| [![Firefox 132+][browser-firefox]](https://developer.mozilla.org/zh-CN/docs/Glossary/Mozilla_Firefox) | 2024-10-29 |
+| [![Safari 18+][browser-safari]](https://developer.mozilla.org/zh-CN/docs/Glossary/Apple_Safari) | 2024-09-16 |
+
+[browser-chrome]: https://img.shields.io/badge/Chrome-131%2B-4285f4?style=flat&logo=googlechrome&logoColor=white&labelColor=334155
+[browser-edge]: https://img.shields.io/badge/Edge-131%2B-0078d7?style=flat&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTIwLjEgMzcuNGM0MS0yNS4yIDg3LjYtMzguMiAxMzQuOS0zNy40IDE2OCAwIDI1NyAxMjMuOCAyNTcgMjE5LjUtLjEgMzIuNy0xMyA2My45LTM1LjkgODcuMi0yMi45IDIzLjItNTQgMzYuNS04Ni43IDM3LTc1LjIgMC05MS41LTIzLjEtOTEuNS0zMiAwLTMuOCAxLjItNi4yIDQuOC05LjRsMS0xLjIgLjQtMS42YzEwLjUtMTEuNSAxNS45LTI2LjIgMTUuOS00MS42IDAtNzguNy04Mi4yLTE0Mi43LTE4NC0xNDIuNy0zNy41LS4zLTc0LjUgOC45LTEwNy41IDI2LjkgMjctNTcuNSA4Mi43LTk3LjYgOTEuMy0xMDMuOCAuOC0uNiAuMy0uOCAuMy0uOHptMTUuNiAzMTguMWMtMS40IDMwIDQuNiA2MCAxNi40IDg3LjIgMTMuNiAyNi40IDMyLjcgNTEgNTYuNSA2OS4zLTU5LjUtMTEuNS0xMTEuNS00My45LTE0OS40LTg5LjMtMzguMS00Ni40LTU5LjItMTA0LjMtNTkuMi0xNjQuOCAwLTUxLjIgNjIuNC05NC40IDEzNi05NC40IDM2LjYtLjYgNzIuNCAxMC45IDEwMS44IDMyLjdsLTMuNiAxLjJjLTUxLjUgMTcuNi05OC41IDkwLjctOTguNSAxNTguMXpNNDY5LjggNDAwbC0uNyAuMWMtMTEuOCAxOC44LTI1LjkgMzUuMS00Mi4yIDQ5LjUtMzAuOCAyOC02OC4xIDQ1LjUtMTA4LjggNDkuOS0xOC42IC4zLTM2LjgtMy4yLTUzLjgtMTEuNC0yNS42LTEwLjMtNDcuMS0zMC02MS42LTUzLTE0LjQtMjMuOS0yMS4xLTUxLjctMTktNzkuNi0uNi0yMC4xIDUuNC00MC4zIDE1LTU4LjIgMTMuOSAzMy4xIDM3LjUgNjEuMyA2Ny42IDgwLjhzNjUuNSAyOS41IDEwMS40IDI4LjZjMzEgLjMgNjIuMS02LjcgOTAuMi0yMC41bDEuOS0uOWMzLjktMi4zIDcuNy0zLjkgMTEuNiAwIDQuNSA0LjkgMS44IDkuMi0xLjIgMTQtLjIgLjItLjMgLjUtLjQgLjd6Ii8%2BPC9zdmc%2B&logoColor=white&labelColor=334155
+[browser-firefox]: https://img.shields.io/badge/Firefox-132%2B-ff7139?style=flat&logo=firefoxbrowser&logoColor=white&labelColor=334155
+[browser-safari]: https://img.shields.io/badge/Safari-18%2B-006cff?style=flat&logo=safari&logoColor=white&labelColor=334155
 
 ## 多语言和国际化
 
@@ -215,9 +231,7 @@ LoveIt 支持下列语言:
 
 LoveIt 根据 **MIT** 许可协议授权。 更多信息请查看 [LICENSE 文件](https://github.com/dillonzq/LoveIt/blob/master/LICENSE)。
 
-MIT 许可协议只适用于主题自身的代码。主题打包的第三方库各自保留原有的许可证，详见 [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md)。其中有一个库不是宽松许可证：
-
-* [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js) 不是开源软件，使用时须遵守 Mapbox 服务条款。
+MIT 许可协议只适用于主题自身的代码。主题打包的第三方库各自保留原有的许可证，详见 [`assets/lib/VERSION.md`](https://github.com/dillonzq/LoveIt/blob/master/assets/lib/VERSION.md)。
 
 ## 星标趋势
 
@@ -246,7 +260,7 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)
 * [ECharts](https://echarts.apache.org/)
-* [Mapbox GL JS](https://docs.mapbox.com/mapbox-gl-js)
+* [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/)
 * [Meting](https://github.com/metowolf/Meting)
 * [Gitalk](https://github.com/gitalk/gitalk)
 * [Waline](https://waline.js.org/)

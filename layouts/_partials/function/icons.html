@@ -1,7 +1,7 @@
 {{- /* Replaces empty <i class="…"></i> Font Awesome tags in content and configured HTML with inline SVG */ -}}
-{{- /* when plugin/icon.html can build it, so those icons do not need the webfont. */ -}}
+{{- /* when plugin/icon.html can build it: the webfont does not load by default. */ -}}
 {{- /* Only tags with class, aria-hidden and aria-label attributes are converted; other tags, and icons */ -}}
-{{- /* with Font Awesome modifiers (fa-spin, fa-2x...), stay and load the webfont instead. */ -}}
+{{- /* with Font Awesome modifiers (fa-spin, fa-2x...), stay and need it. */ -}}
 {{- $html := string . -}}
 {{- if findRE `<i\s` $html 1 -}}
     {{- /* Scripts, styles, comments and attribute values that contain such a tag keep it. */ -}}
@@ -20,7 +20,7 @@
             {{- /* An icon that is explicitly hidden stays hidden, whatever its label. */ -}}
             {{- $label := cond (eq (index $attributes "aria-hidden") "true") "" (index $attributes "aria-label") -}}
             {{- with partial "plugin/icon.html" (dict "Class" $attributes.class "Label" $label) -}}
-                {{- if hasPrefix . "<svg" -}}
+                {{- if not (hasPrefix . "<i ") -}}
                     {{- $html = replace $html $tag . -}}
                 {{- end -}}
             {{- end -}}

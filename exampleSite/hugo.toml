@@ -262,8 +262,8 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   # 搜索配置
   [params.search]
     enable = true
-    # type of search engine ["fuse", "algolia", "pagefind"]
-    # 搜索引擎的类型 ["fuse", "algolia", "pagefind"]
+    # type of search engine ["fuse", "algolia", "pagefind", "hugo"]
+    # 搜索引擎的类型 ["fuse", "algolia", "pagefind", "hugo"]
     type = "fuse"
     # max index length of the chunked content
     # 页面内容最长索引长度
@@ -304,6 +304,11 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
   # Home page config
   # 首页信息设置
   [params.home]
+    # template of the home page: "profile" (a profile and posts), "landing" (a large title, buttons and an image from
+    # the front matter of content/_index.md) or your own, the name of a file in layouts/_partials/home/templates/
+    # 首页模板: "profile" (个人信息和文章列表), "landing" (content/_index.md 前置参数中的大标题, 按钮和图片)
+    # 或你自己的模板, 即 layouts/_partials/home/templates/ 中的文件名
+    template = "profile"
     # number of RSS items
     # RSS 条目数量
     rss = 10
@@ -465,22 +470,11 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # whether to open the linked images of the content (such as those with a caption) in a lightbox
     # 是否在灯箱中打开内容中带链接的图片 (例如有标题的图片)
     lightbox = false
-    # whether to enable the ruby extended syntax
-    # 是否使用 ruby 扩展语法
-    ruby = true
-    # whether to enable the fraction extended syntax
-    # 是否使用 fraction 扩展语法
-    fraction = true
-    # whether to enable the fontawesome extended syntax
-    # 是否使用 fontawesome 扩展语法
-    fontawesome = true
-    # when to load the Font Awesome stylesheet and webfonts ["auto", true, false]
-    # "auto": only on pages with icons that cannot be inline SVG, such as "fas fa-spinner fa-spin";
-    # true: always, e.g. for your own layouts or scripts that add Font Awesome classes; false: never
-    # 何时加载 Font Awesome 样式和字体 ["auto", true, false]
-    # "auto": 仅在含有无法内联为 SVG 的图标 (例如 "fas fa-spinner fa-spin") 的页面加载;
-    # true: 总是加载, 例如你自己的布局或脚本添加了 Font Awesome 类; false: 从不加载
-    fontawesomeCSS = "auto"
+    # whether to load the Font Awesome stylesheet and webfonts, for icons that cannot be inline SVG,
+    # such as "fas fa-spinner fa-spin", and for your own layouts or scripts that add Font Awesome classes
+    # 是否加载 Font Awesome 样式和字体, 用于无法内联为 SVG 的图标 (例如 "fas fa-spinner fa-spin"),
+    # 以及你自己的布局或脚本添加的 Font Awesome 类
+    fontawesomeCSS = false
     # whether to show link to Raw Markdown content of the content
     # 是否显示原始 Markdown 文档内容的链接
     linkToMarkdown = true
@@ -562,29 +556,26 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       # KaTeX extension mhchem
       # KaTeX 插件 mhchem
       mhchem = true
-    # Mapbox GL JS config (Mapbox GL JS https://docs.mapbox.com/mapbox-gl-js)
-    # Mapbox GL JS 配置 (Mapbox GL JS https://docs.mapbox.com/mapbox-gl-js)
-    [params.page.mapbox]
-      # access token of Mapbox GL JS
-      # Mapbox GL JS 的 access token
-      accessToken = "pk.eyJ1IjoiZGlsbG9uenEiLCJhIjoiY2s2czd2M2x3MDA0NjNmcGxmcjVrZmc2cyJ9.aSjv2BNuZUfARvxRYjSVZQ"
-      # style for the light theme
-      # 浅色主题的地图样式
-      lightStyle = "mapbox://styles/mapbox/light-v11?optimize=true"
+    # Config of the map shortcode (MapLibre GL JS https://maplibre.org/maplibre-gl-js/docs/)
+    # map shortcode 的配置 (MapLibre GL JS https://maplibre.org/maplibre-gl-js/docs/)
+    [params.page.map]
+      # style for the light theme: a URL, or a file in assets/ or static/
+      # 浅色主题的地图样式: 网址, 或 assets/, static/ 中的文件
+      lightStyle = "https://tiles.openfreemap.org/styles/positron"
       # style for the dark theme
       # 深色主题的地图样式
-      darkStyle = "mapbox://styles/mapbox/dark-v11?optimize=true"
-      # whether to add NavigationControl (https://docs.mapbox.com/mapbox-gl-js/api/#navigationcontrol)
-      # 是否添加 NavigationControl (https://docs.mapbox.com/mapbox-gl-js/api/#navigationcontrol)
+      darkStyle = "https://tiles.openfreemap.org/styles/dark"
+      # whether to add NavigationControl (https://maplibre.org/maplibre-gl-js/docs/API/classes/NavigationControl/)
+      # 是否添加 NavigationControl (https://maplibre.org/maplibre-gl-js/docs/API/classes/NavigationControl/)
       navigation = true
-      # whether to add GeolocateControl (https://docs.mapbox.com/mapbox-gl-js/api/#geolocatecontrol)
-      # 是否添加 GeolocateControl (https://docs.mapbox.com/mapbox-gl-js/api/#geolocatecontrol)
+      # whether to add GeolocateControl (https://maplibre.org/maplibre-gl-js/docs/API/classes/GeolocateControl/)
+      # 是否添加 GeolocateControl (https://maplibre.org/maplibre-gl-js/docs/API/classes/GeolocateControl/)
       geolocate = true
-      # whether to add ScaleControl (https://docs.mapbox.com/mapbox-gl-js/api/#scalecontrol)
-      # 是否添加 ScaleControl (https://docs.mapbox.com/mapbox-gl-js/api/#scalecontrol)
+      # whether to add ScaleControl (https://maplibre.org/maplibre-gl-js/docs/API/classes/ScaleControl/)
+      # 是否添加 ScaleControl (https://maplibre.org/maplibre-gl-js/docs/API/classes/ScaleControl/)
       scale = true
-      # whether to add FullscreenControl (https://docs.mapbox.com/mapbox-gl-js/api/#fullscreencontrol)
-      # 是否添加 FullscreenControl (https://docs.mapbox.com/mapbox-gl-js/api/#fullscreencontrol)
+      # whether to add FullscreenControl (https://maplibre.org/maplibre-gl-js/docs/API/classes/FullscreenControl/)
+      # 是否添加 FullscreenControl (https://maplibre.org/maplibre-gl-js/docs/API/classes/FullscreenControl/)
       fullscreen = true
     # Config of the music shortcode, which gets platform songs through a Meting API (https://github.com/metowolf/Meting)
     # music shortcode 的配置, 平台歌曲通过 Meting API 获取 (https://github.com/metowolf/Meting)
@@ -992,32 +983,50 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         pre = ""
         post = ""
         name = "Docs"
-        url = "/categories/documentation/"
+        url = "/docs/"
         title = ""
       [[languages.en.menu.main]]
         weight = 1
-        identifier = "basics"
+        identifier = "getting-started"
         parent = "documentation"
-        name = "Basics"
-        pageRef = "/posts/theme-documentation-basics"
+        name = "Getting Started"
+        pageRef = "/docs/getting-started"
       [[languages.en.menu.main]]
         weight = 2
+        identifier = "configuration"
+        parent = "documentation"
+        name = "Configuration"
+        pageRef = "/docs/configuration"
+      [[languages.en.menu.main]]
+        weight = 3
         identifier = "content"
         parent = "documentation"
         name = "Content"
-        pageRef = "/posts/theme-documentation-content"
-      [[languages.en.menu.main]]
-        weight = 3
-        identifier = "built-in-shortcodes"
-        parent = "documentation"
-        name = "Built-in Shortcodes"
-        pageRef = "/posts/theme-documentation-built-in-shortcodes"
+        pageRef = "/docs/content"
       [[languages.en.menu.main]]
         weight = 4
-        identifier = "extended-shortcodes"
+        identifier = "shortcodes"
         parent = "documentation"
-        name = "Extended Shortcodes"
-        pageRef = "/posts/theme-documentation-extended-shortcodes"
+        name = "Shortcodes"
+        pageRef = "/docs/shortcodes"
+      [[languages.en.menu.main]]
+        weight = 5
+        identifier = "customization"
+        parent = "documentation"
+        name = "Customization"
+        pageRef = "/docs/customization"
+      [[languages.en.menu.main]]
+        weight = 6
+        identifier = "upgrade"
+        parent = "documentation"
+        name = "Upgrade"
+        pageRef = "/docs/upgrade"
+      [[languages.en.menu.main]]
+        weight = 7
+        identifier = "troubleshooting"
+        parent = "documentation"
+        name = "Troubleshooting"
+        pageRef = "/docs/troubleshooting"
       [[languages.en.menu.main]]
         weight = 3
         identifier = "about"
@@ -1112,32 +1121,50 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
         identifier = "documentation"
         pre = ""
         name = "文档"
-        url = "/categories/documentation/"
+        url = "/docs/"
         title = ""
       [[languages.zh-cn.menu.main]]
         weight = 1
-        identifier = "basics"
+        identifier = "getting-started"
         parent = "documentation"
-        name = "基本概念"
-        pageRef = "/posts/theme-documentation-basics"
+        name = "快速开始"
+        pageRef = "/docs/getting-started"
       [[languages.zh-cn.menu.main]]
         weight = 2
+        identifier = "configuration"
+        parent = "documentation"
+        name = "配置"
+        pageRef = "/docs/configuration"
+      [[languages.zh-cn.menu.main]]
+        weight = 3
         identifier = "content"
         parent = "documentation"
         name = "内容"
-        pageRef = "/posts/theme-documentation-content"
-      [[languages.zh-cn.menu.main]]
-        weight = 3
-        identifier = "built-in-shortcodes"
-        parent = "documentation"
-        name = "内置 Shortcodes"
-        pageRef = "/posts/theme-documentation-built-in-shortcodes"
+        pageRef = "/docs/content"
       [[languages.zh-cn.menu.main]]
         weight = 4
-        identifier = "extended-shortcodes"
+        identifier = "shortcodes"
         parent = "documentation"
-        name = "扩展 Shortcodes"
-        pageRef = "/posts/theme-documentation-extended-shortcodes"
+        name = "Shortcode"
+        pageRef = "/docs/shortcodes"
+      [[languages.zh-cn.menu.main]]
+        weight = 5
+        identifier = "customization"
+        parent = "documentation"
+        name = "自定义"
+        pageRef = "/docs/customization"
+      [[languages.zh-cn.menu.main]]
+        weight = 6
+        identifier = "upgrade"
+        parent = "documentation"
+        name = "升级"
+        pageRef = "/docs/upgrade"
+      [[languages.zh-cn.menu.main]]
+        weight = 7
+        identifier = "troubleshooting"
+        parent = "documentation"
+        name = "常见问题排查"
+        pageRef = "/docs/troubleshooting"
       [[languages.zh-cn.menu.main]]
         weight = 3
         identifier = "about"

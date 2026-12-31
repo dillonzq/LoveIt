@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # One job per environment (not a matrix) so the tracker sees each result:
+  # One job per environment and browser (not a matrix) so the tracker sees each result:
   # a matrix reports success when one leg passes and another is cancelled.
   build-production:
     uses: ./.github/workflows/build.yml
@@ -32,12 +32,30 @@ jobs:
       hugo_version: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.hugo_version || 'latest' }}
       hugo_env: development
 
-  # Opens one tracking issue when the latest-Hugo build fails and closes it when
-  # a later run passes in both environments. A run in which either build was
-  # cancelled or skipped changes nothing. Manual runs that pin a Hugo version, or that run on another branch,
+  chromium:
+    uses: ./.github/workflows/browsers.yml
+    with:
+      browser: chromium
+      hugo_version: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.hugo_version || 'latest' }}
+
+  firefox:
+    uses: ./.github/workflows/browsers.yml
+    with:
+      browser: firefox
+      hugo_version: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.hugo_version || 'latest' }}
+
+  webkit:
+    uses: ./.github/workflows/browsers.yml
+    with:
+      browser: webkit
+      hugo_version: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.hugo_version || 'latest' }}
+
+  # Opens one tracking issue when a job with the latest Hugo fails and closes it
+  # when all of them pass in a later run. A run in which one was cancelled or
+  # skipped changes nothing. Manual runs that pin a Hugo version, or that run on another branch,
   # do not touch the issue.
   track:
-    needs: [ build-production, build-development ]
+    needs: [ build-production, build-development, chromium, firefox, webkit ]
     # Scheduled runs always use the default branch; their event payload has no
     # repository object. The step re-checks manual runs case-sensitively,
     # because expression comparisons ignore case.
@@ -59,6 +77,9 @@ jobs:
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       PRODUCTION: ${{ needs.build-production.result }}
       DEVELOPMENT: ${{ needs.build-development.result }}
+      CHROMIUM: ${{ needs.chromium.result }}
+      FIREFOX: ${{ needs.firefox.result }}
+      WEBKIT: ${{ needs.webkit.result }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
       TITLE: Nightly build against the latest Hugo is failing
     steps:
@@ -70,35 +91,34 @@ jobs:
             echo "Manual run of '$INPUT_VERSION' on $REF does not track latest on the default branch; leaving the tracking issue unchanged."
             exit 0
           fi
-          # Only a run in which both builds finished updates the issue.
-          for r in "$PRODUCTION" "$DEVELOPMENT"; do
-            if [[ "$r" != success && "$r" != failure ]]; then
-              echo "Build results are production=$PRODUCTION, development=$DEVELOPMENT; leaving the tracking issue unchanged."
+          results="production: $PRODUCTION, development: $DEVELOPMENT, Chromium: $CHROMIUM, Firefox: $FIREFOX, WebKit: $WEBKIT"
+          # Only a run in which every job finished updates the issue.
+          result=success
+          for r in "$PRODUCTION" "$DEVELOPMENT" "$CHROMIUM" "$FIREFOX" "$WEBKIT"; do
+            if [[ "$r" == failure ]]; then
+              result=failure
+            elif [[ "$r" != success ]]; then
+              echo "Results are $results; leaving the tracking issue unchanged."
               exit 0
             fi
           done
-          if [[ "$PRODUCTION" == failure || "$DEVELOPMENT" == failure ]]; then
-            result=failure
-          else
-            result=success
-          fi
           issues=$(gh api --paginate "repos/$GH_REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
             --jq '.[] | select(.pull_request == null and .title == env.TITLE) | .number')
           issue=${issues%%$'\n'*}
           today=$(date -u +%Y-%m-%d)
           if [[ "$result" == failure ]]; then
             if [[ -n "$issue" ]]; then
-              gh issue comment "$issue" --body "Still failing on $today (production: $PRODUCTION, development: $DEVELOPMENT): $RUN_URL"
+              gh issue comment "$issue" --body "Still failing on $today ($results): $RUN_URL"
               echo "Commented on tracking issue #$issue."
             else
               gh issue create --title "$TITLE" --body "$(printf '%s\n\n%s\n\n%s\n' \
-                "The Nightly workflow, which builds and tests the example site with the latest Hugo release, failed on $today (production: $PRODUCTION, development: $DEVELOPMENT)." \
+                "The Nightly workflow, which builds and tests the example site with the latest Hugo release, failed on $today ($results)." \
                 "Failed run: $RUN_URL" \
-                "The workflow comments here on each further failure and closes this issue when a later run passes in both environments.")"
+                "The workflow comments here on each further failure and closes this issue when a later run passes.")"
             fi
           elif [[ -n "$issue" ]]; then
             gh issue close "$issue" --reason completed --comment "Passing again on $today: $RUN_URL"
             echo "Closed tracking issue #$issue."
           else
-            echo "Build passed and no tracking issue is open."
+            echo "All jobs passed and no tracking issue is open."
           fi

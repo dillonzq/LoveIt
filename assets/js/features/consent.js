@@ -57,6 +57,7 @@ const deleteCookies = test => {
 // focus where it is; after the skip link, the keyboard reaches the dialog first.
 const showBeside = dialog => {
     document.querySelector('.skip-link')?.after(dialog);
+    dialog.classList.remove('consent-settings');
     for (const button of dialog.querySelectorAll('[aria-pressed]')) button.removeAttribute('aria-pressed');
     dialog.open = true;
 };
@@ -127,6 +128,8 @@ function optIn(dialog, config) {
         for (const button of dialog.querySelectorAll('[data-consent]')) {
             button.setAttribute('aria-pressed', String(button.dataset.consent === current));
         }
+        // The class stays after close(), so the dialog fades out where it is (_cookieconsent.css).
+        dialog.classList.add('consent-settings');
         dialog.showModal();
         dialog.querySelector('[data-consent]').focus();
     };

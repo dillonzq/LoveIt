@@ -61,7 +61,8 @@ export default function initSearch(theme) {
         $input.setAttribute('aria-activedescendant', $options[index].id);
         $options[index].scrollIntoView({ block: 'nearest' });
     };
-    const render = (query, results) => {
+    const render = (query, results, failed) => {
+        const message = failed ? searchConfig.searchError : searchConfig.noResultsFound;
         stale = false;
         active = -1;
         $input.removeAttribute('aria-activedescendant');
@@ -85,8 +86,8 @@ export default function initSearch(theme) {
         $input.setAttribute('aria-expanded', String(expanded));
         $empty.hidden = !query || expanded;
         $empty.innerHTML = $empty.hidden ? ''
-            : `${escapeHTML(searchConfig.noResultsFound)}: <span class="search-query">"${escapeHTML(query)}"</span>`;
-        $status.textContent = !query ? '' : expanded ? `${resultsLabel}: ${results.length}` : searchConfig.noResultsFound;
+            : escapeHTML(message) + (failed ? '' : `: <span class="search-query">"${escapeHTML(query)}"</span>`);
+        $status.textContent = !query ? '' : expanded ? `${resultsLabel}: ${results.length}` : message;
     };
     const go = ($option, newTab) => {
         const uri = $option?.dataset.uri;
@@ -129,16 +130,18 @@ export default function initSearch(theme) {
         $clear.hidden = true;
         searchTimer = setTimeout(async () => {
             let results = [];
+            let failed = false;
             try {
                 client ??= new SearchClient(searchConfig);
                 results = await client.search(query);
             } catch (error) {
                 console.error(error);
+                failed = true;
             }
             if (id !== requestId || $input.value !== query) return;
             $loading.hidden = true;
             $clear.hidden = false;
-            render(query.trim(), results);
+            render(query.trim(), results, failed);
             // Enter pressed while this query was pending opens its first result.
             if (queuedEnter) go(options()[0], false);
             queuedEnter = false;
@@ -300,6 +303,11 @@ export default function initSearch(theme) {
                 event.preventDefault();
                 go(options()[Math.max(active, 0)], newTab);
             }
+        } else if (event.key === 'Escape') {
+            // In WebKit 18.0, Esc in a text field does not close the dialog.
+            event.preventDefault();
+            if (closing) $dialog.close();
+            else dismiss();
         }
     }, false);
     $results.addEventListener('click', event => {
@@ -314,7 +322,7 @@ export default function initSearch(theme) {
     $dialog.addEventListener('click', event => {
         if (pressedBackdrop && event.target === $dialog) dismiss();
     }, false);
-    // Esc animates like the other ways out; a repeated Esc may close at once.
+    // Esc outside the field animates like the other ways out too; a repeated Esc may close at once.
     $dialog.addEventListener('cancel', event => {
         if (!event.cancelable) return;
         event.preventDefault();

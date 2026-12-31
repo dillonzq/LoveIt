@@ -130,6 +130,9 @@ other = "Cancel"
 [noResultsFound]
 other = "No results found"
 
+[searchError]
+other = "The search could not be loaded."
+
 [searchResults]
 other = "Search results"
 
@@ -410,6 +413,6 @@ other = "Previous"
 [nextPage]
 other = "Next"
 
-[docsPager]
+[pageNav]
 other = "Previous and next pages"
 # === partials/docs ===

@@ -29,7 +29,7 @@ and locked versions in production and development. Nightly probes latest and
 records the actual version. Scheduled Nightly runs, and manual runs of `latest`
 on the default branch, maintain one issue titled "Nightly build against the
 latest Hugo is failing": a failure opens it or comments on it, and a later such
-run that passes in both environments closes it. Runs in which either build was
+run that passes closes it. Runs in which a build or a browser test was
 cancelled or skipped, and manual runs of other versions or branches, leave it
 alone.
 
@@ -81,7 +81,7 @@ does with `function/custom-partial.html`.
 
 `assets/css/_override.scss` (variables), `assets/css/_custom.scss` (styles) and
 a copy of an earlier `assets/css/_variables.scss` in a site are deprecated and
-keep working until 0.6.0, which removes `assets/css/_compat`,
+keep working until 1.1.0, which removes `assets/css/_compat`,
 `style-compat.html` and their tests. When a site has these files,
 `layouts/_partials/function/style-compat.html` compiles them with the sources in
 `assets/css/_compat` into `css/style.sass.min.css`, which follows the theme
@@ -127,8 +127,16 @@ For a custom `basePath`, use the same directory with `--output-subdir`. Rebuild
 the index after editing content. Fuse works with the normal live server.
 Algolia requires an index and a search-only key; automated tests use a mock.
 
-Search implementation lives in `assets/js/search.mjs`; Hugo bundles it with
+`LOVEIT_SEARCH=hugo` needs Hugo 0.173.0 or later. Its index has the pages hidden
+from search too, so the client shows only those that
+`layouts/_build/search-meta.html` marks as `visible`. Do not add `[search]` to the
+`hugo.toml` of the theme: Hugo merges it into every site, whatever its engine, and
+the experimental format differs between Hugo 0.172 and 0.173.
+
+`assets/js/search-engines.mjs` has an adapter for each engine, and
+`assets/js/search.mjs` turns their hits into the results. Hugo bundles both with
 `assets/js/theme.js` using `js.Build`, as search is a core feature.
+`layouts/_partials/function/in-search.html` decides which pages any engine finds.
 
 ## Theme script
 
@@ -189,7 +197,7 @@ the lightbox:
 ```
 
 `layouts/_partials/assets.html` reads these flags (`lightbox`, `mermaid`,
-`echarts`, `mapbox`, `music`). A site's own render hook or template that writes
+`echarts`, `map`, `music`). A site's own render hook or template that writes
 `<a class="lightbox-link" href="...">` must set the flag too, else the page does
 not load the lightbox and the links stay plain image links. The lightbox shows
 the `<figcaption>` of the figure around the link and, below it, the link's
@@ -294,7 +302,7 @@ an entry with a `value` appends `-<value>` in lowercase with its dots kept
 - Until a key is removed, templates that still read it should read it from the
   returned params rather than `.Site.Params`.
 - Add the key to "Deprecated Options" in both languages of
-  `exampleSite/content/posts/theme-documentation-basics` and to the
+  `exampleSite/content/docs/upgrade/deprecated-options.*.md` and to the
   **Deprecated** section of `CHANGELOG.md`.
 
 `tests/config.test.mjs` builds sites with deprecated keys set and checks the
@@ -322,11 +330,36 @@ mocked Algolia. They cover subpaths, hidden pages, literal HTML/regex characters
 concurrent index loads, stale responses, Mermaid, custom math delimiters,
 the `custom.css` of a site, theme persistence, mobile navigation, the skip link and reduced
 motion. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use an installed Chrome
-executable.
+executable, and unset it for the other browsers.
+
+They run in Chromium by default. CI and Nightly also run them in Firefox and WebKit
+(`.github/workflows/browsers.yml`):
+
+```sh
+npx --no-install playwright install firefox webkit
+npm run test:browser -- --browser=firefox
+npm run test:browser -- --browser=webkit
+```
+
+These are current versions. CI also runs the tests in Chromium 131, Firefox 132 and
+WebKit 18.0, the oldest supported browsers
+([README](../README.md#compatibility)). Playwright 1.49.1 comes with the first two and
+1.48.2 with the last one; both need Node.js 20 and Ubuntu 24.04 or older:
+
+```sh
+npm install --no-save @playwright/test@1.49.1
+npx --no-install playwright install firefox
+npm run test:browser -- --browser=firefox
+npm ci # back to the locked version
+```
+
+A check of something these browsers lack asks for the feature, not for a version.
+WebKit is not quite Safari: check changes that rely on newer browser features in Safari
+on an iPhone or in its simulator too.
 
 Hugo, npm and Ruby dependencies are cached in the reusable CI workflow. The
 existing `ci-gate` remains the required aggregate check. Build logs and test
-reports are uploaded even on failure.
+reports are uploaded even on failure, and the traces of failed browser tests too.
 
 For performance work, compare the same Hugo version, content and environment
 with separate cold caches and repeated warm builds. Template cumulative times

@@ -1,11 +1,15 @@
 {{- /* Icon rendered at build time as inline SVG (or an image for remote or unscalable files); */ -}}
-{{- /* see function/icon.html for the options. A Class that cannot be inlined falls back to the */ -}}
-{{- /* Font Awesome webfont, which function/fontawesome-css.html then loads for configured icons. */ -}}
+{{- /* see function/icon.html for the options. A Class that cannot be inlined falls back to an */ -}}
+{{- /* icon font: Font Awesome, which loads with fontawesomeCSS = true (head/link.html), or one of the site. */ -}}
 {{- $key := printf "%v|%v|%v|%v|%v" .Class .Simpleicons .Prefix .Src .Label -}}
 {{- with partialCached "function/icon.html" . $key -}}
     {{- safeHTML . -}}
 {{- else -}}
     {{- with .Class -}}
+        {{- /* Only the options that name an icon have a Position: in HTML, "md:hidden" can be a class. */ -}}
+        {{- if and $.Position (strings.Contains . ":") (not (partialCached "function/icon-known.html" . .)) -}}
+            {{- warnidf "loveit-icon" "Unknown icon %q, not found as assets/icons/<library>/<name>.svg: %v\n未知的图标 %[1]q, 找不到 assets/icons/<library>/<name>.svg: %[2]v" . $.Position -}}
+        {{- end -}}
         <i class="{{ . }}"{{ with $.Label }} role="img" aria-label="{{ . }}"{{ else }} aria-hidden="true"{{ end }}></i>
     {{- end -}}
 {{- end -}}

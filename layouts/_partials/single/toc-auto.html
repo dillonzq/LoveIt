@@ -6,11 +6,8 @@
     {{- /* The styles show a popover beside the page too, so that it needs no script there. */ -}}
     <div class="toc" id="toc-auto" popover>
         <div class="toc-header">
-            {{- /* In a documentation, the icon of the button and the name of the page tell the TOC from the page tree. */}}
-            <h2 class="toc-title">{{ if .Name }}{{ dict "Class" "fas fa-list-ul" | partial "plugin/icon.html" }}{{ end }}{{ $title }}</h2>
-            {{- with .Name }}
-            <span class="toc-page">{{ . }}</span>
-            {{- end }}
+            {{- /* In a documentation, the icon of the button tells the TOC from the page tree. */}}
+            <h2 class="toc-title">{{ if .Icon }}{{ dict "Class" "fas fa-list-ul" | partial "plugin/icon.html" }}{{ end }}{{ $title }}</h2>
             <button type="button" popovertarget="toc-auto" popovertargetaction="hide" title="{{ T "close" }}" aria-label="{{ T "close" }}">{{ dict "Class" "fas fa-xmark" | partial "plugin/icon.html" }}</button>
         </div>
         <div class="toc-content{{ if not .Auto }} always-active{{ end }}" id="toc-content-auto">

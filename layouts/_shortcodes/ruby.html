@@ -1,0 +1,8 @@
+{{- /* Text with an annotation above it, or in parentheses where ruby is not supported. No line breaks: headings with {{% ruby %}} would end at them. */ -}}
+{{- $text := cond .IsNamedParams (.Get "text") (.Get 0) | string | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- $annotation := cond .IsNamedParams (.Get "annotation") (.Get 1) | string | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- if or (ne (len .Params) 2) (not $text) (not $annotation) -}}
+    {{- errorf "The ruby shortcode needs two parameters, a text and its annotation: %s\nruby shortcode 需要两个参数, 即正文和注音: %[1]s" .Position -}}
+{{- end -}}
+<ruby>{{ $text }}<rp>(</rp><rt>{{ $annotation }}</rt><rp>)</rp></ruby>
+{{- /**/ -}}

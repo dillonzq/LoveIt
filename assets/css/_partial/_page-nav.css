@@ -1,0 +1,56 @@
+/* The links to the pages before and after a post or a page of a documentation (layouts/_partials/plugin/page-nav.html) */
+.page-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  margin-block: 1rem 2rem;
+
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    padding: .75rem 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--single-link-color);
+    background: var(--code-background-color);
+    border-radius: var(--radius-medium);
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--single-link-hover-color);
+    }
+  }
+
+  small {
+    font-size: .8125rem;
+    font-weight: normal;
+    color: var(--global-font-secondary-color);
+  }
+
+  .prev :is(.icon, i) {
+    margin-inline: 0 .375rem;
+  }
+
+  .next :is(.icon, i) {
+    margin-inline: .375rem 0;
+  }
+
+  .prev {
+    align-items: start;
+  }
+
+  [dir=rtl] & :is(.icon, i) {
+    scale: -1 1;
+  }
+
+  .next {
+    grid-column: 2;
+    align-items: end;
+    text-align: end;
+  }
+
+  @media print {
+    display: none;
+  }
+}

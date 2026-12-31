@@ -131,6 +131,9 @@ other = "إلغاء"
 [noResultsFound]
 other = "لا يوجد نتائج"
 
+[searchError]
+other = "تعذر تحميل البحث."
+
 [searchResults]
 other = "نتائج البحث"
 
@@ -410,6 +413,6 @@ other = "السابق"
 [nextPage]
 other = "التالي"
 
-[docsPager]
+[pageNav]
 other = "الصفحتان السابقة والتالية"
 # === partials/docs ===

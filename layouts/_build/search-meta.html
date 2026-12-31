@@ -1,0 +1,7 @@
+{{- /* What the search shows of a page in Hugo's own index (params.search.type = "hugo"). It lists only pages that are "visible". */ -}}
+{{- $search := .Site.Params.search | default dict -}}
+{{- $meta := dict -}}
+{{- if and $search.enable (eq $search.type "hugo") (partial "function/in-search.html" .) -}}
+    {{- $meta = partial "function/search-item.html" . | merge (dict "visible" true) -}}
+{{- end -}}
+{{- return $meta -}}

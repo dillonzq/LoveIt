@@ -3,17 +3,33 @@
 All notable changes to LoveIt are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-Before 1.0.0, a minor version (0.x.0) is released only when the minimum
-supported Hugo version rises; every other release is a patch version (0.x.y).
-Either kind may contain breaking changes; they are listed under **Changed** or
-**Removed** with what to do when upgrading. Deprecated options are removed in
-the next minor version.
+and versions are based on [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+From 1.0.0 on, a patch version (1.x.y) only fixes bugs. A minor version (1.x.0)
+adds features, and may raise the minimum supported Hugo version or remove what an
+earlier version deprecated. Other breaking changes wait for the next major version.
+What to do when upgrading is listed under **Changed** or **Removed**.
+
+Versions before 1.0.0 may contain breaking changes. Their entries and warnings
+name 0.5.0 as the next minor version, which became 1.0.0.
 
 This file starts at 0.4.0. Older releases are described on the
 [GitHub Releases](https://github.com/dillonzq/LoveIt/releases) page.
 
 ## [Unreleased]
+
+### Before You Upgrade
+
+Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-4/).
+
+- **The theme's own Markdown syntax is gone**, without a deprecation period. It now shows as
+  plain text, and the build does not warn. See
+  [how to find and replace it](https://hugoloveit.com/docs/upgrade/from-0-4/#markdown-syntax):
+  - `[漢字]^(かんじ)`: use the `ruby` shortcode, or parentheses.
+  - `:(fas fa-star):`: use the `icon` shortcode.
+  - `[99]/[100]`: use a formula, or `<sup>99</sup>/<sub>100</sub>`.
+  - `{?X}`: use a backslash, such as `\:joy:`. To show a shortcode, write `{{</* name */>}}`,
+    outside shortcodes that render their body again, such as `admonition`.
+  - Links in the code of `typeit`, with `code-link`: put them outside the code.
 
 ### Added
 
@@ -27,6 +43,12 @@ This file starts at 0.4.0. Older releases are described on the
   list its pages as an `archive`, `summary` or `simple` list, as `cards`, or not
   at all (`none`). See
   [Section Pages](https://hugoloveit.com/theme-documentation-content/#section-pages).
+- `params.home.template`, the
+  [template of the home page](https://hugoloveit.com/theme-documentation-content/#home-template):
+  `profile`, `landing` or your own.
+- `layout: landing`, a
+  [landing page](https://hugoloveit.com/theme-documentation-content/#landing-pages)
+  with a large title, an image and buttons.
 - `params.home.posts.sections`, the sections listed on the home page and in its
   RSS feed.
 - `head-end.html`, `content-begin.html`, `content-end.html` and `footer-begin.html`
@@ -45,6 +67,13 @@ This file starts at 0.4.0. Older releases are described on the
 - [`code`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#18-code) shortcode,
   which shows a file as a code block.
 - [`video`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#19-video) shortcode for video files.
+- [`icon`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#20-icon) shortcode.
+- [`map`](https://hugoloveit.com/docs/shortcodes/map/) shortcode, set by `params.page.map`, for
+  maps by MapLibre GL JS and OpenFreeMap, which need no access token.
+- Icons of [other libraries](https://hugoloveit.com/docs/shortcodes/icon/#other-libraries),
+  such as `lucide:house` from `assets/icons/lucide/house.svg`, and `params.icon` for
+  menu entries.
+- [`ruby`](https://hugoloveit.com/docs/shortcodes/ruby/) shortcode.
 - `title` option of code blocks, such as `{title="hugo.toml"}`, shown in the header
   instead of the language.
 - `params.page.editURL`, an
@@ -54,30 +83,54 @@ This file starts at 0.4.0. Older releases are described on the
   show charts, unless `params.page.code.render.echarts` is `false`.
 - A [documentation layout](https://hugoloveit.com/theme-documentation-content/#documentation)
   with a page tree, breadcrumbs, and links to the previous and next pages.
+- `params.search.type = "hugo"`, the experimental search of Hugo 0.173.0 and later. See
+  [Search](https://hugoloveit.com/theme-documentation-basics/#5-search).
 
 ### Changed
 
 - **Hugo 0.163.0** or later is required.
-- The theme styles are plain CSS instead of Sass and look the same. Copies of
+- The theme supports **Chrome and Edge 131, Firefox 132, Safari 18** and later. Older
+  browsers may still work, but this is no longer a goal.
+- The theme styles are plain CSS instead of Sass. Copies of
   theme `.scss` files in your site no longer apply, and the build warns about
   them: move your changes to `assets/css/custom.css`.
+- A refreshed look: larger titles and more space in the text, round corners on code,
+  admonitions, tables and images, and titles of lists and pages on the left instead of
+  the right. The header of code is lower, and quotes are gray instead of blue.
+  `--content-line-height` and `--radius-small`, `--radius-medium` and `--radius-large`
+  adjust it.
+- The line numbers of code stay in place while long lines scroll.
+- The end of a post looks like that of the documentation layout, and no longer links
+  back and to the home page. On wide screens, the header is as wide as that layout.
+- The button to the comments hides while they are on the screen, and reaches them when
+  charts or images load on the way.
+- On touch screens, buttons turn gray in their own shape while pressed, instead of
+  showing the blue rectangle of the browser.
 - On phones, the theme and language buttons are in the header instead of the menu,
   whose entries are no longer centered. Those with only an icon show their `title`.
 - `@extend` in `_custom.scss` no longer finds the selectors of the theme, nor do
   `@use` and `@import` find its Sass files. Its variables and mixins need neither.
+- The Font Awesome stylesheet and webfonts load only with `params.page.fontawesomeCSS = true`,
+  now `false` by default; `"auto"` no longer applies. Most icons are inline SVG and still show,
+  but not those with modifiers such as `fa-spin`, with attributes such as `style`, or in the
+  `raw` shortcode. The build does not warn about them. See
+  [Font Awesome](https://hugoloveit.com/docs/content/markdown/#fontawesome). Update your
+  own copy of `_partials/head/link.html`, or the build fails.
 - Section pages show the content of their `_index.md` file.
+- The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON`
+  in the `home` list of `[outputs]`, instead of showing a search without results.
 - Pages without a date no longer show the year 0001 in the lists of the home
   page, sections, tags and categories, nor in RSS feeds and search results.
 - The home page and its RSS feed leave out pages with `build.render: never`.
-- `{?X}` no longer applies in code: write `X`. To show a shortcode, write
-  `{{</* name */>}}` instead of `{?{}{< name >}}`, outside shortcodes that render
-  their body again, such as `admonition`.
 - Pages other than posts with `toc.enable: true`, which the archetype of the theme
   used to add, show a table of contents.
-- The table of contents has a new look. A button next to those to the comments and the
-  top hides it, or opens it on narrow screens. If your site has its own copy of
-  `baseof.html`, update it, or the TOC cannot be opened there. `#toc-static` only
-  exists with `toc.keepStatic`: use `#toc-auto` in your own styles and scripts.
+- The table of contents has a new look, with a red mark at the section being read once
+  the first heading is reached, and stays below the header on wide screens. There, a page
+  with short last sections gets blank space at its end so that the mark reaches them all.
+  A button next to those to the comments and the top hides it, or opens it on narrow
+  screens. If your site has its own copy of `baseof.html`, update it, or the TOC cannot
+  be opened there. `#toc-static` only exists with `toc.keepStatic`: use `#toc-auto` in
+  your own styles and scripts.
 - Pages in `content/docs` use the documentation layout. To keep their look, set
   `cascade.type` to `page` in `content/docs/_index.md`. The page tree also needs the
   new `baseof.html`.
@@ -90,14 +143,22 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Deprecated
 
+- The `mapbox` shortcode and `params.page.mapbox`: use `map`. Until 1.1.0, `mapbox` shows the
+  same maps, with similar styles in place of those of Mapbox. If your site has no maps, remove
+  `[params.page.mapbox]`. See
+  [From mapbox to map](https://hugoloveit.com/docs/shortcodes/map/#mapbox).
 - Sass syntax in the `style` shortcode, which now takes CSS with nested rules and
   needs no Dart Sass otherwise.
 - `assets/css/_override.scss`, `assets/css/_custom.scss` and copies of
-  `assets/css/_variables.scss`, which work until 0.6.0: use `assets/css/custom.css`. See
+  `assets/css/_variables.scss`, which work until 1.1.0: use `assets/css/custom.css`. See
   [Migrate Styles from Sass to CSS](https://hugoloveit.com/theme-documentation-basics/#migrate-from-sass).
 
 ### Removed
 
+- The `ruby`, `fraction` and `fontawesome` options of `params.page` and front matter, with
+  the syntax they enabled. `fontawesomeCSS` still works.
+- Mapbox GL JS, with the global `mapboxgl`, the `.mapboxgl-*` classes, the `mapboxGLJS` and
+  `mapboxGLCSS` keys of CDN data files and the `mapbox` flag of `contentAssets`.
 - The `function/sites.html` partial: use `hugo.Sites` in your copies of
   `_partials/header.html`, `_partials/init.html` and `_partials/head/hreflang.html`.
 - All options deprecated in 0.4.X, which no longer work or warn. Fix the warnings
@@ -108,8 +169,10 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Fixed
 
-- The table of contents of a post no longer runs past its end or loses its scroll
-  position.
+- The table of contents of a post no longer loses its scroll position.
+- The table of contents no longer shows `HAHAHUGOSHORTCODE…` for shortcodes in headings.
+- `{{% typeit %}}`, `{{% person %}}`, `{{% style %}}` and `{{% raw %}}` in headings no longer cut the
+  heading off, add `8201` to its ID or repeat IDs in the table of contents.
 - Menu entries with a `url` such as `/about/` open the right page in every
   language of a site in a subdirectory.
 - Links such as `/docs/`, in Markdown or the `link` shortcode, open the page on a
@@ -121,7 +184,12 @@ This file starts at 0.4.0. Older releases are described on the
 - Comments load in posts with a `## Comments` heading, or one named after the comment
   system, such as `## Giscus`.
 - The cookie consent dialog opens on pages with a `## Consent` heading.
+- The cookie settings stay in place while they fade out.
 - RSS feeds keep the text between two images with captions in the same paragraph.
+- Pages with Pele diagrams and math no longer freeze in Safari 18.0, and Esc closes
+  the search there.
+- Search says when it could not be loaded, and highlights single words of the query.
+- Pagefind results show the date, and leave out pages with `build.list: never`.
 
 ## [0.4.5] - 2026-12-25
 

@@ -121,6 +121,10 @@ sup {
   top: -.5em;
 }
 
+rt {
+  color: var(--global-font-secondary-color);
+}
+
 /* Browsers give form controls their own font. */
 button,
 input,
