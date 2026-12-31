@@ -8,7 +8,7 @@ description: "使用标准 Markdown 以及提示块、emoji 和 Font Awesome 图
 
 ## Markdown 基本语法 {#basic-markdown-syntax}
 
-见 [Markdown 基本语法页面](/basic-markdown-syntax/)。
+常用语法见文章[《Markdown：写给人，也写给 AI》](/markdown-for-people-and-ai/)。
 
 ## Markdown 扩展语法 {#extended-markdown-syntax}
 
@@ -46,7 +46,27 @@ description: "使用标准 Markdown 以及提示块、emoji 和 Font Awesome 图
 
 ### Emoji 支持 {#emoji}
 
-见 [Emoji 支持页面](/emoji-support/)。
+在[网站配置](/docs/configuration/reference/)中启用后，可以用 emoji 代码输入表情：
+
+```toml
+enableEmoji = true
+```
+
+代码以冒号开头和结尾：
+
+```markdown
+去露营啦！:tent: 很快就回来。
+
+真开心！:joy:
+```
+
+效果：
+
+去露营啦！:tent: 很快就回来。
+
+真开心！:joy:
+
+全部代码见 [Hugo 的 emoji 列表](https://gohugo.io/quick-reference/emojis/)。直接输入 emoji 字符（如 ⛺）不需要这项设置。
 
 ### Font Awesome {#fontawesome}
 
