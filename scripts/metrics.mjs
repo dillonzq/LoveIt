@@ -33,7 +33,7 @@ const attempt = /^[1-9]\d*$/.test(process.env.LOVEIT_METRICS_ATTEMPT || '') ? `-
 // names in sync with .github/workflows/metrics.yml and scripts/lighthouse-pages.mjs.
 const pages = [
   { name: 'home', path: '/', lighthouse: true },
-  { name: 'post', path: '/basic-markdown-syntax/', lighthouse: true },
+  { name: 'post', path: '/markdown-for-people-and-ai/', lighthouse: true },
   { name: 'list', path: '/posts/' },
   { name: '404', path: '/this-page-does-not-exist/' },
   {

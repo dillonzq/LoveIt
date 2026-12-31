@@ -6,7 +6,7 @@ description: "Insert links with extra attributes or to local resources, includin
 
 {{< version 0.2.0 >}}
 
-The `link` shortcode is an alternative to [Markdown link syntax](/basic-markdown-syntax/#links) that adds extra HTML attributes and works inside code blocks.
+The `link` shortcode is an alternative to [Markdown link syntax](/markdown-for-people-and-ai/#links) that adds extra HTML attributes and works inside code blocks.
 
 {{< admonition tip >}}
 {{< version 0.2.10 >}} [Local resource references](/docs/content/organization/) are fully supported.

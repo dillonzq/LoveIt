@@ -8,7 +8,7 @@ Use standard Markdown with alerts, emoji, and Font Awesome icons.
 
 ## Basic Markdown Syntax {#basic-markdown-syntax}
 
-See the [basic markdown syntax page](/basic-markdown-syntax/).
+See the post [Markdown: Written for People, Read by AI](/markdown-for-people-and-ai/) for the common syntax.
 
 ## Extended Markdown Syntax {#extended-markdown-syntax}
 
@@ -46,7 +46,27 @@ Output:
 
 ### Emoji Support {#emoji}
 
-See the [emoji support page](/emoji-support/).
+Enable emoji codes in the [site configuration](/docs/configuration/reference/):
+
+```toml
+enableEmoji = true
+```
+
+A code starts and ends with a colon:
+
+```markdown
+Gone camping! :tent: Be back soon.
+
+That is so funny! :joy:
+```
+
+Output:
+
+Gone camping! :tent: Be back soon.
+
+That is so funny! :joy:
+
+See [Hugo's emoji list](https://gohugo.io/quick-reference/emojis/) for all codes. Emoji characters typed directly, such as ⛺, work without this setting.
 
 ### Font Awesome {#fontawesome}
 

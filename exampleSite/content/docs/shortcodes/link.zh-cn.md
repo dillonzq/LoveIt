@@ -6,7 +6,7 @@ description: "插入支持附加属性和本地资源引用的链接，也可在
 
 {{< version 0.2.0 >}}
 
-`link` shortcode 可替代 [Markdown 链接语法](/basic-markdown-syntax/#links)，支持附加 HTML 属性，也可在代码块内使用。
+`link` shortcode 可替代 [Markdown 链接语法](/markdown-for-people-and-ai/#links)，支持附加 HTML 属性，也可在代码块内使用。
 
 {{< admonition tip >}}
 {{< version 0.2.10 >}} 完整支持[本地资源引用](/docs/content/organization/)。
