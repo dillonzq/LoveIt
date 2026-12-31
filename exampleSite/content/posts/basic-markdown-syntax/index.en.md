@@ -53,7 +53,7 @@ John Gruber, the author of Markdown, puts it like this:
 Without further delay, let us go over the main elements of Markdown and what the resulting HTML looks like!
 
 {{< admonition tip >}}
-:(far fa-bookmark): Bookmark this page for easy future reference!
+{{< icon "far fa-bookmark" >}} Bookmark this page for easy future reference!
 {{< /admonition >}}
 
 ## 1 Headings
@@ -195,7 +195,7 @@ The HTML looks like this:
 
 ### Strikethrough
 
-In [[GFM]^(GitHub flavored Markdown)](https://github.github.com/gfm/) you can do strikethroughs.
+In [GitHub Flavored Markdown (GFM)](https://github.github.com/gfm/) you can do strikethroughs.
 
 ```markdown
 ~~Strike through this text.~~
@@ -505,7 +505,7 @@ The HTML looks like this:
 
 ### Syntax Highlighting
 
-[GFM]^(GitHub Flavored Markdown) also supports syntax highlighting.
+GFM also supports syntax highlighting.
 
 To activate it, simply add the file extension of the language you want to use directly after the first code "fence",
 <code>```js</code>, and syntax highlighting will automatically be applied in the rendered HTML.

@@ -1,10 +1,10 @@
 ---
 weight: 307
 title: "Markdown"
-description: "使用标准 Markdown 以及 LoveIt 提供的提示块、emoji、字符注音、分数、图标和转义等扩展语法。"
+description: "使用标准 Markdown 以及提示块、emoji 和 Font Awesome 图标。"
 ---
 
-使用标准 Markdown 以及主题扩展的提示块、emoji、字符注音、分数、Font Awesome 图标和转义语法。
+使用标准 Markdown 以及提示块、emoji 和 Font Awesome 图标。
 
 ## Markdown 基本语法 {#basic-markdown-syntax}
 
@@ -12,7 +12,9 @@ description: "使用标准 Markdown 以及 LoveIt 提供的提示块、emoji、�
 
 ## Markdown 扩展语法 {#extended-markdown-syntax}
 
-主题提供以下扩展语法。
+主题还支持以下内容。[字符注音](/docs/shortcodes/ruby/)等其他内容请使用 [shortcode](/docs/shortcodes/)。
+
+{{< version 1.0.0 deleted >}} 主题自创的注音、图标、分数和转义语法不再有效，见[替换已移除的 Markdown 语法](/docs/upgrade/from-0-4/#markdown-syntax)。
 
 ### 提示（Alert）{#alerts}
 
@@ -46,54 +48,9 @@ description: "使用标准 Markdown 以及 LoveIt 提供的提示块、emoji、�
 
 见 [Emoji 支持页面](/emoji-support/)。
 
-### 字符注音或者注释 {#ruby}
-
-可用下方语法或 [`ruby` shortcode](/docs/shortcodes/ruby/) 编写**字符注音**：
-
-```markdown
-[漢字]^(かんじ)
-```
-
-效果：
-
-[漢字]^(かんじ)
-
-### 分数 {#fraction}
-
-{{< version 0.2.0 >}}
-
-按以下格式编写**分数**：
-
-```markdown
-[浅色]/[深色]
-
-[99]/[100]
-```
-
-效果：
-
-[浅色]/[深色]
-
-[99]/[100]
-
 ### Font Awesome {#fontawesome}
 
-主题使用 [Font Awesome](https://fontawesome.com/) 图标库。
-可用下方语法或 [`icon` shortcode](/docs/shortcodes/icon/) 插入图标，后者也支持[其他图标库](/docs/shortcodes/icon/#other-libraries)。
-
-在 [Font Awesome 网站](https://fontawesome.com/icons?d=gallery)查找图标的 `class`。
-
-```markdown
-去露营啦！:(fas fa-campground): 很快就回来。
-
-真开心！:(far fa-grin-tears):
-```
-
-效果：
-
-去露营啦！:(fas fa-campground): 很快就回来。
-
-真开心！:(far fa-grin-tears):
+主题使用 [Font Awesome](https://fontawesome.com/) 图标库。用 [`icon` shortcode](/docs/shortcodes/icon/) 插入图标，它也支持[其他图标库](/docs/shortcodes/icon/#other-libraries)。
 
 {{< version 0.4.4 changed >}} 图标（含 `<i class="fas fa-campground"></i>`）默认内联为 SVG，不加载 Font Awesome 样式和字体。
 {{< version 1.0.0 changed >}} 只有在前置参数中设置 `fontawesomeCSS: true`，或在 `[params.page]` 中为整个网站设置 `fontawesomeCSS = true`，才会加载样式和字体。`"auto"` 不再有效。
@@ -114,37 +71,14 @@ grep -rnsE 'fa-(2xs|xs|sm|lg|xl|2xl|[0-9]+x|spin|pulse|beat|bounce|buzz|fade|fli
 
 ### 转义字符 {#escape-character}
 
-当正文与 Markdown 或扩展语法冲突时，用 `{?X}` 转义：
+在字符前加反斜杠，可避免它被当作 Markdown 语法处理：
 
 ```markdown
-{?X} -> X
-```
-
-例如避免两个 `:` 触发 emoji：
-
-```markdown
-{?:}joy:
+\:joy: 和 \*星号\*
 ```
 
 效果：
 
-**{?:}joy{?:}** 而不是 **:joy:**
+\:joy: 和 \*星号\*
 
-{{< admonition tip >}}
-用于绕过尚未解决的 **[Hugo issue #4978](https://github.com/gohugoio/hugo/issues/4978)**。
-{{< /admonition >}}
-
-{{< admonition note >}}
-转义、注音、分数和 Font Awesome 扩展语法不作用于代码块、行内代码、HTML 属性、`<script>`、`<style>`、`<svg>` 和数学公式内部。
-{{< version 1.0.0 changed >}} `{?X}` 不再作用于代码，直接写原字符即可。在普通 Markdown 代码块中展示 shortcode 请用 Hugo 原生的 `{{</*/* name */*/>}}` 写法（须放在 `admonition` 等会二次渲染正文的 shortcode 之外，否则其中的 shortcode 会被执行）。
-{{< /admonition >}}
-
-另一示例：
-
-```markdown
-[link{?]}(#escape-character)
-```
-
-效果：
-
-**[link{?]}(#escape-character)** 而不是 **[link](#escape-character)**。
+如需展示 shortcode（包括在代码中），请写 `{{</*/* name */*/>}}`。这类示例须放在 `admonition` 等会二次渲染正文的 shortcode 之外。

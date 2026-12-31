@@ -20,9 +20,9 @@ The `typeit` shortcode accepts these named parameters:
 
     Code language for syntax highlighting; see [Code Content](#code-content).
 
-* **code-link** *[optional]*
+* **code-link** {{< version 1.0.0 deleted >}}
 
-    Requires `code`. Renders `[text](url)` inside highlighted tokens (such as comments or strings) as clickable links.
+    Remove it, and put links [outside the code](/docs/upgrade/from-0-4/#typeit).
 
 * **group** *[optional]*
 

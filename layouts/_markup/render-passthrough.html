@@ -21,8 +21,7 @@
       {{- end -}}
       {{- $html = $html | safeHTML -}}
     {{- end -}}
-    {{- /* Keep the extended Markdown syntax (function/content.html) out of the formula. */ -}}
-    {{- replaceRE `([:^])\(` "${1}&#40;" $html | replaceRE `/\[` "/&#91;" | replaceRE `\{\?` "{&#63;" | safeHTML -}}
+    {{- $html -}}
     {{- $.Page.Store.Set "hasMath" true -}}
   {{- end -}}
 {{- end -}}

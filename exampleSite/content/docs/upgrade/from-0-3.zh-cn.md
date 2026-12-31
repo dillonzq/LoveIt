@@ -1,5 +1,5 @@
 ---
-weight: 602
+weight: 603
 title: "从 0.3.X 升级到 0.4.X"
 description: "从 LoveIt 0.3.X 升级到 0.4.X 时的必做事项、行为变化和新增功能。"
 ---
@@ -11,7 +11,7 @@ description: "从 LoveIt 0.3.X 升级到 0.4.X 时的必做事项、行为变化
 ## 必须处理的事项 {#must-do}
 
 * **将 Hugo 升级到 0.146.0 或更高版本。** LoveIt 0.3.X 支持 Hugo 0.128.0–0.145.0。
-* **按需安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass)。** 主题不再使用 LibSass，仅靠 Hugo extended 版本无法编译样式。自 0.4.3 起，仅自定义样式和 `style` shortcode 需要 Dart Sass；自 1.0.0 起，仅[其中的 Sass 语法](/docs/upgrade/sass-to-css/)需要。构建服务（Netlify、Vercel、GitHub Actions 等）同样需安装。
+* **按需安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass)。** 主题不再使用 LibSass，仅靠 Hugo extended 版本无法编译样式。自 0.4.3 起，仅自定义样式和 `style` shortcode 需要 Dart Sass；自 1.0.0 起，仅[其中的 Sass 语法](/docs/upgrade/from-0-4/#sass-to-css)需要。构建服务（Netlify、Vercel、GitHub Actions 等）同样需安装。
 * **检查自定义样式。** `assets/css/_override.scss` 和 `assets/css/_custom.scss` 用法不变，但现改由 Dart Sass 编译，部分 LibSass 接受的语法可能会触发警告或报错。
 * **检查覆盖的模板。** 主题模板已迁至 Hugo [新模板系统](https://gohugo.io/templates/lookup-order/)，位于 `layouts/_partials`、`layouts/_shortcodes` 和 `layouts/_markup`。若网站覆盖了主题模板，请与新版对照更新。
 

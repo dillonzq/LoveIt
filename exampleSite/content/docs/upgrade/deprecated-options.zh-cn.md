@@ -22,10 +22,11 @@ ignoreLogs = ['loveit-deprecated-params-old-option']
 {{< version 1.0.0 >}} 以下内容已弃用，目前仍可使用：
 
 * `params.page.mapbox` 和 `mapbox` shortcode：改用 [`map`](/docs/shortcodes/map/#mapbox)。网站没有地图，但配置中有 `[params.page.mapbox]` 时，直接删除这一段。
-* [自定义样式的 Sass 文件](/docs/upgrade/sass-to-css/)和 [`style` shortcode](/docs/shortcodes/style-script-raw/#style) 中的 Sass 语法。
+* [自定义样式的 Sass 文件](/docs/upgrade/from-0-4/#sass-to-css)和 [`style` shortcode](/docs/shortcodes/style-script-raw/#style) 中的 Sass 语法。
 
 {{< version 1.0.0 deleted >}} 下表中的配置项已移除，不再生效也不再警告。
 从 0.4.X 升级前，可先用 0.4.5 构建以查看警告，或在网站配置和前置参数中直接排查。
+`ruby`、`fraction` 和 `fontawesome` 见[替换已移除的 Markdown 语法](/docs/upgrade/from-0-4/#markdown-syntax)。
 
 | 配置项 | 弃用于 | 移除于 | 处理方式 |
 |:-------|:------:|:------:|:---------|

@@ -17,6 +17,20 @@ This file starts at 0.4.0. Older releases are described on the
 
 ## [Unreleased]
 
+### Before You Upgrade
+
+Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-4/).
+
+- **The theme's own Markdown syntax is gone**, without a deprecation period. It now shows as
+  plain text, and the build does not warn. See
+  [how to find and replace it](https://hugoloveit.com/docs/upgrade/from-0-4/#markdown-syntax):
+  - `[漢字]^(かんじ)`: use the `ruby` shortcode, or parentheses.
+  - `:(fas fa-star):`: use the `icon` shortcode.
+  - `[99]/[100]`: use a formula, or `<sup>99</sup>/<sub>100</sub>`.
+  - `{?X}`: use a backslash, such as `\:joy:`. To show a shortcode, write `{{</* name */>}}`,
+    outside shortcodes that render their body again, such as `admonition`.
+  - Links in the code of `typeit`, with `code-link`: put them outside the code.
+
 ### Added
 
 - `assets/css/custom.css` for your own styles, which needs no Dart Sass. If your
@@ -108,9 +122,6 @@ This file starts at 0.4.0. Older releases are described on the
 - Pages without a date no longer show the year 0001 in the lists of the home
   page, sections, tags and categories, nor in RSS feeds and search results.
 - The home page and its RSS feed leave out pages with `build.render: never`.
-- `{?X}` no longer applies in code: write `X`. To show a shortcode, write
-  `{{</* name */>}}` instead of `{?{}{< name >}}`, outside shortcodes that render
-  their body again, such as `admonition`.
 - Pages other than posts with `toc.enable: true`, which the archetype of the theme
   used to add, show a table of contents.
 - The table of contents has a new look, with a red mark at the section being read once
@@ -140,6 +151,8 @@ This file starts at 0.4.0. Older releases are described on the
 
 ### Removed
 
+- The `ruby`, `fraction` and `fontawesome` options of `params.page` and front matter, with
+  the syntax they enabled. `fontawesomeCSS` still works.
 - Mapbox GL JS, with the global `mapboxgl`, the `.mapboxgl-*` classes, the `mapboxGLJS` and
   `mapboxGLCSS` keys of CDN data files and the `mapbox` flag of `contentAssets`.
 - The `function/sites.html` partial: use `hugo.Sites` in your copies of

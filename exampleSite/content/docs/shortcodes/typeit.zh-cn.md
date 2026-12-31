@@ -20,9 +20,9 @@ description: "为文字、标题或代码块添加打字机动画效果。"
 
     用于语法高亮的代码语言，见[代码内容](#code-content)。
 
-* **code-link** *[可选]*
+* **code-link** {{< version 1.0.0 deleted >}}
 
-    仅与 `code` 配合使用。启用后，高亮词法单元（如注释或字符串）中的 `[文本](链接)` 会渲染为可点击链接。
+    请删除，并把链接写在[代码之外](/docs/upgrade/from-0-4/#typeit)。
 
 * **group** *[可选]*
 

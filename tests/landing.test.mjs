@@ -56,7 +56,7 @@ test('landing pages of every kind show the hero and the content, without lists',
     assert.equal(text(main, 'hero-title'), 'Write <em>it</em>', file);
     assert.equal(text(main, 'hero-description'), 'Read <strong>it</strong>', file);
     assert.match(main, /<img class="hero-image" src="https:\/\/example\.org\/hero\.png"[^>]* alt=""[^>]*fetchpriority="high"/, file);
-    assert.match(main, /<a href="\/blog\/docs\/"[^>]*class="link-button link-button-primary"><svg.*?<span>Read &#91;1\]<\/span>/s, file);
+    assert.match(main, /<a href="\/blog\/docs\/"[^>]*class="link-button link-button-primary"><svg.*?<span>Read \[1\]<\/span>/s, file);
     assert.match(main, /<a href="https:\/\/example\.com\/"[^>]*class="link-button link-button-secondary"><span>https:\/\/example\.com\/<\/span>/, file);
     assert.match(main, new RegExp(`<div class="content">.*${body} text\\.`, 's'), file);
     assert.doesNotMatch(main, /home-profile|class="post-meta"|\/posts\/one\/|\/docs\/page\//, file);

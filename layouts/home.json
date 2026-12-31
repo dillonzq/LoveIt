@@ -29,9 +29,7 @@
         {{- with $intro -}}
             {{- $index = $index | append (dict "content" . "objectID" $uri | merge $meta) -}}
         {{- end -}}
-        {{- $params := .Params | merge $.Site.Params.page -}}
-        {{/* Extended Markdown syntax */}}
-        {{- $content := dict "Content" .Content "Params" $params | partial "function/content-cached.html" -}}
+        {{- $content := .Content | partial "function/content-cached.html" -}}
         {{/* Remove line number for code */}}
         {{- $content = $content | replaceRE `<span class="lnt?"> *\d*\n?</span>` "" -}}
         {{- /* One record per section, down to h6. "objectID" counts the h2, the h3 in it and the deeper headings in that one. */ -}}

@@ -83,6 +83,9 @@ site. Use it to try your change.
   removing or renaming one, deprecate it: keep it working, list it in
   `assets/data/deprecations.yml` so that it logs a warning, and remove it in
   the next minor version.
+- Do not add Markdown syntax that Hugo does not support, such as by replacing text
+  in the rendered HTML. Use what Goldmark parses, code block languages and
+  attributes, render hooks, or a shortcode.
 - Sites customize the theme with `assets/css/custom.css` and the CSS variables in
   `assets/css/_core/_variables.css`, so these are part of the public API too.
   `assets/css/_override.scss` and `assets/css/_custom.scss` are deprecated and

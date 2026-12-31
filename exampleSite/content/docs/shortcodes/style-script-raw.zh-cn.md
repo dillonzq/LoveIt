@@ -40,7 +40,7 @@ This is a **right-aligned** paragraph.
 
 {{< version 0.2.8 >}}
 
-`script` shortcode 在页面中插入自定义 **:(fab fa-js): JavaScript** 脚本。
+`script` shortcode 在页面中插入自定义 {{< icon "fab fa-js" >}} **JavaScript** 脚本。
 
 {{< admonition >}}
 脚本会在所有第三方库加载完成后按顺序执行，可直接调用第三方库。
@@ -64,7 +64,7 @@ console.log('Hello LoveIt!');
 
 {{< version 0.2.11 >}}
 
-`raw` shortcode 插入原始 **:(fab fa-html5): HTML** 内容，避免其中的 Markdown 语法被 Hugo 渲染或转义。内容由 JavaScript 插入，禁用 JavaScript 时不会显示。
+`raw` shortcode 插入原始 {{< icon "fab fa-html5" >}} **HTML** 内容，避免其中的 Markdown 语法被 Hugo 渲染或转义。内容由 JavaScript 插入，禁用 JavaScript 时不会显示。
 
 一个 `raw` 示例：
 

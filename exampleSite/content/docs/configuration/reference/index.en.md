@@ -7,7 +7,7 @@ lightbox: true
 
 This sample `hugo.toml` combines [Hugo settings](https://gohugo.io/configuration/), [menus](/docs/getting-started/first-site/#basic-configuration), and theme options. Copy only what you need—it changes Git info, output formats, and permalinks.
 
-Expand the code block below for the complete configuration :(far fa-hand-point-down)::
+Expand the code block below for the complete configuration {{< icon "far fa-hand-point-down" >}}:
 
 ```toml
 baseURL = "http://example.org/"
@@ -364,12 +364,6 @@ enableEmoji = true
     hiddenFromSearchEngines = false
     # {{< version 0.4.5 >}} Open linked content images in lightbox
     lightbox = false
-    # {{< version 0.2.0 >}} Enable ruby extended syntax
-    ruby = true
-    # {{< version 0.2.0 >}} Enable fraction extended syntax
-    fraction = true
-    # {{< version 0.2.0 >}} Enable Font Awesome extended syntax
-    fontawesome = true
     # {{< version 0.4.2 >}} {{< version 1.0.0 changed >}} Load Font Awesome CSS/webfonts, for icons that cannot be inlined
     # (e.g. "fas fa-spinner fa-spin") or that your own layouts or scripts add
     fontawesomeCSS = false

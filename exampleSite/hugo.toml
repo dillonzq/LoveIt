@@ -470,15 +470,6 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # whether to open the linked images of the content (such as those with a caption) in a lightbox
     # 是否在灯箱中打开内容中带链接的图片 (例如有标题的图片)
     lightbox = false
-    # whether to enable the ruby extended syntax
-    # 是否使用 ruby 扩展语法
-    ruby = true
-    # whether to enable the fraction extended syntax
-    # 是否使用 fraction 扩展语法
-    fraction = true
-    # whether to enable the fontawesome extended syntax
-    # 是否使用 fontawesome 扩展语法
-    fontawesome = true
     # whether to load the Font Awesome stylesheet and webfonts, for icons that cannot be inline SVG,
     # such as "fas fa-spinner fa-spin", and for your own layouts or scripts that add Font Awesome classes
     # 是否加载 Font Awesome 样式和字体, 用于无法内联为 SVG 的图标 (例如 "fas fa-spinner fa-spin"),

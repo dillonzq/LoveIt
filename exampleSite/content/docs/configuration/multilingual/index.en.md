@@ -34,32 +34,32 @@ Hugo caches the first `.Paginate` call. When overriding a list layout, paginate 
 
 | Language                       | Hugo Code | HTML `lang` Attribute |       Theme Docs        |
 |:-------------------------------|:---------:|:---------------------:|:-----------------------:|
-| English                        |   `en`    |         `en`          | :(far fa-check-square): |
-| Simplified Chinese             |  `zh-cn`  |        `zh-CN`        | :(far fa-check-square): |
-| Traditional Chinese            |  `zh-tw`  |        `zh-TW`        |    :(far fa-square):    |
-| French                         |   `fr`    |         `fr`          |    :(far fa-square):    |
-| Polish                         |   `pl`    |         `pl`          |    :(far fa-square):    |
-| Portuguese (Brazil)            |  `pt-br`  |        `pt-BR`        |    :(far fa-square):    |
-| Italian                        |   `it`    |         `it`          |    :(far fa-square):    |
-| Spanish                        |   `es`    |         `es`          |    :(far fa-square):    |
-| German                         |   `de`    |         `de`          |    :(far fa-square):    |
-| Serbian                        |   `sr`    |         `sr`          |    :(far fa-square):    |
-| Russian                        |   `ru`    |         `ru`          |    :(far fa-square):    |
-| Romanian                       |   `ro`    |         `ro`          |    :(far fa-square):    |
-| Vietnamese                     |   `vi`    |         `vi`          |    :(far fa-square):    |
-| Arabic                         |   `ar`    |         `ar`          |    :(far fa-square):    |
-| Catalan                        |   `ca`    |         `ca`          |    :(far fa-square):    |
-| Thai                           |   `th`    |         `th`          |    :(far fa-square):    |
-| Telugu                         |   `te`    |         `te`          |    :(far fa-square):    |
-| Indonesian                     |   `id`    |         `id`          |    :(far fa-square):    |
-| Turkish                        |   `tr`    |         `tr`          |    :(far fa-square):    |
-| Korean                         |   `ko`    |         `ko`          |    :(far fa-square):    |
-| Hindi                          |   `hi`    |         `hi`          |    :(far fa-square):    |
-| Dutch                          |   `nl`    |         `nl`          |    :(far fa-square):    |
-| Bengali                        |   `bn`    |         `bn`          |    :(far fa-square):    |
-| Japanese {{< version 0.3.1 >}} |   `ja`    |         `ja`          |    :(far fa-square):    |
-| Swedish {{< version 0.3.1 >}}  |   `sv`    |         `sv`          |    :(far fa-square):    |
-| Ukrainian {{< version 0.3.0 >}} |   `uk`    |         `uk`          |    :(far fa-square):    |
+| English                        |   `en`    |         `en`          | {{< icon name="far fa-check-square" label="Yes" >}} |
+| Simplified Chinese             |  `zh-cn`  |        `zh-CN`        | {{< icon name="far fa-check-square" label="Yes" >}} |
+| Traditional Chinese            |  `zh-tw`  |        `zh-TW`        | {{< icon name="far fa-square" label="No" >}} |
+| French                         |   `fr`    |         `fr`          | {{< icon name="far fa-square" label="No" >}} |
+| Polish                         |   `pl`    |         `pl`          | {{< icon name="far fa-square" label="No" >}} |
+| Portuguese (Brazil)            |  `pt-br`  |        `pt-BR`        | {{< icon name="far fa-square" label="No" >}} |
+| Italian                        |   `it`    |         `it`          | {{< icon name="far fa-square" label="No" >}} |
+| Spanish                        |   `es`    |         `es`          | {{< icon name="far fa-square" label="No" >}} |
+| German                         |   `de`    |         `de`          | {{< icon name="far fa-square" label="No" >}} |
+| Serbian                        |   `sr`    |         `sr`          | {{< icon name="far fa-square" label="No" >}} |
+| Russian                        |   `ru`    |         `ru`          | {{< icon name="far fa-square" label="No" >}} |
+| Romanian                       |   `ro`    |         `ro`          | {{< icon name="far fa-square" label="No" >}} |
+| Vietnamese                     |   `vi`    |         `vi`          | {{< icon name="far fa-square" label="No" >}} |
+| Arabic                         |   `ar`    |         `ar`          | {{< icon name="far fa-square" label="No" >}} |
+| Catalan                        |   `ca`    |         `ca`          | {{< icon name="far fa-square" label="No" >}} |
+| Thai                           |   `th`    |         `th`          | {{< icon name="far fa-square" label="No" >}} |
+| Telugu                         |   `te`    |         `te`          | {{< icon name="far fa-square" label="No" >}} |
+| Indonesian                     |   `id`    |         `id`          | {{< icon name="far fa-square" label="No" >}} |
+| Turkish                        |   `tr`    |         `tr`          | {{< icon name="far fa-square" label="No" >}} |
+| Korean                         |   `ko`    |         `ko`          | {{< icon name="far fa-square" label="No" >}} |
+| Hindi                          |   `hi`    |         `hi`          | {{< icon name="far fa-square" label="No" >}} |
+| Dutch                          |   `nl`    |         `nl`          | {{< icon name="far fa-square" label="No" >}} |
+| Bengali                        |   `bn`    |         `bn`          | {{< icon name="far fa-square" label="No" >}} |
+| Japanese {{< version 0.3.1 >}} |   `ja`    |         `ja`          | {{< icon name="far fa-square" label="No" >}} |
+| Swedish {{< version 0.3.1 >}}  |   `sv`    |         `sv`          | {{< icon name="far fa-square" label="No" >}} |
+| Ukrainian {{< version 0.3.0 >}} |   `uk`    |         `uk`          | {{< icon name="far fa-square" label="No" >}} |
 
 ## Basic Configuration {#language-configuration}
 
@@ -186,4 +186,4 @@ LoveIt ships default UI strings for [supported languages](#language-compatibilit
 
 To add a language or override strings, create `i18n/<languageCode>.toml` in your project using the theme's `i18n/en.toml` as reference.
 
-To share a new translation, open a [:(fas fa-code-branch): pull request](https://github.com/dillonzq/LoveIt/pulls).
+To share a new translation, open a [{{< icon "fas fa-code-branch" >}} pull request](https://github.com/dillonzq/LoveIt/pulls).
