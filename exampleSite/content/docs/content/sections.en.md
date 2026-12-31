@@ -39,3 +39,14 @@ Set the site-wide default with `params.section.listStyle` in [site configuration
 [Documentation](/docs/content/documentation/) sections, such as `content/docs`, are different: they default to `simple`, support only `simple`, `cards`, and `none`, and ignore the site-wide default.
 
 To show additional sections on the home page and in its RSS feed, list them in `params.home.posts.sections` (e.g. `["posts", "news"]`). `posts` also includes pages in other sections with `type: posts`. Weighted pages sort first here as well.
+
+## Give Pages the Look of a Post {#post-look}
+
+Regular pages show only their title, content, and comments. `layout: post` adds the author, date, featured image, tags, and the other parts of a post, for one page in its front matter or for a section in its `_index.md`:
+
+```yaml
+cascade:
+  layout: post
+```
+
+This changes only the look. To make a page a [post](/docs/configuration/seo/#structured-data), which the home page lists by default, set `type: posts`. For a plain page in `content/posts`, set `type: page`; `layout: single` has no effect there. Other sections in `params.home.posts.sections` also need `layout: post` for this look.

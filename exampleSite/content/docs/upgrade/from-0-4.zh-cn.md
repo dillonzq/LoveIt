@@ -117,6 +117,7 @@ grep -rnsiIE '\]\^\(|:\( *[[:alnum:]_ -]+ *\):|\]/\[|\{\?.|code-link|^[^a-z]*(ru
 * **目录。** 外观更新，并新增隐藏或打开目录的按钮。文章以外的页面设置 `toc.enable: true` 后也会显示目录，主题的文章模板以前会自动加上这一项。自己的样式和脚本请用 `#toc-auto` 代替 `#toc-static`。
 * **页面正文。** 不再有 `content` 这个 ID。自己的样式和脚本请改用 `.single:not(.summary) > .content`。
 * **`content/docs`。** 其中的页面改用[文档布局](/docs/content/documentation/)。如需保留原来的外观，在 `content/docs/_index.md` 中将 `cascade.type` 设为 `page`。
+* **`type: post`。** 此类型的页面（如 `content/post` 中的页面）现在使用[文章外观](/docs/content/sections/#post-look)。如需保留原来的外观，将 `type` 设为 `page`。
 * **栏目页。** 现在会显示 `_index.md` 的正文，搜索也能找到它，除非将 `hiddenFromSearch` 设为 `true`。
 * **搜索。** `params.search.type` 的值无效，或使用 Fuse.js 但 `[outputs]` 的 `home` 列表中没有 `JSON` 时，构建会失败。
 * **Open Graph。** [文章](/docs/configuration/seo/#structured-data)以外的页面，类型由 `article` 改为 `website`，不再输出 `article:*` 标签。
@@ -128,7 +129,7 @@ grep -rnsiIE '\]\^\(|:\( *[[:alnum:]_ -]+ *\):|\]/\[|\{\?.|code-link|^[^a-z]*(ru
 * 新的 shortcode：[`tabs`](/docs/shortcodes/tabs/)、[`cards`](/docs/shortcodes/cards/)、[`steps`](/docs/shortcodes/steps/)、[`button`](/docs/shortcodes/button/)、[`code`](/docs/shortcodes/code/)、[`video`](/docs/shortcodes/video/)、[`map`](/docs/shortcodes/map/)、[`icon`](/docs/shortcodes/icon/) 和 [`ruby`](/docs/shortcodes/ruby/)
 * 带页面树的[文档布局](/docs/content/documentation/)
 * [落地页](/docs/content/home-and-landing/#landing-pages)，以及可选的[首页模板](/docs/content/home-and-landing/#home-template)
-* 栏目页的[列表样式](/docs/content/sections/)
+* 栏目页的[列表样式](/docs/content/sections/)，以及让页面使用[文章外观](/docs/content/sections/#post-look)的 `layout: post`
 * 页头的[子菜单](/docs/configuration/menus/#submenus)
 * [其他图标库](/docs/shortcodes/icon/#other-libraries)的图标，如 Lucide
 * 文章的[编辑链接](/docs/configuration/edit-link/)

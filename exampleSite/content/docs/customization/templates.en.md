@@ -71,4 +71,4 @@ This `head-end.html` loads a script with `defer`, running it once the page is pa
 * The lightbox opens only images inside the content. Mermaid diagrams, math formulas, and similar features may not work in `footer-begin.html`. Give custom headings IDs that do not conflict with the content.
 * Search, RSS feeds, and Markdown output exclude these partials.
 * [Cookie consent](/docs/configuration/analytics-and-consent/#cookie-consent) does not cover scripts added here. If you use a [Content-Security-Policy](/docs/configuration/cdn-and-csp/#csp), allow their sources.
-* If your site overrides `baseof.html`, `single.html`, `posts/single.html`, or `_partials/footer.html`, copy these partial calls from the theme's version.
+* If your site overrides `baseof.html`, `_partials/landing.html`, `_partials/single/page.html`, or `_partials/footer.html`, copy these partial calls from the theme's version.

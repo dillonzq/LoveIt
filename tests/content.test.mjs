@@ -38,7 +38,7 @@ inline = [["$", "$"]]
   const html = readFileSync(path.join(directory, 'public/posts/a/index.html'), 'utf8');
   const start = html.search(/<div class="?content"?>/);
   assert.notEqual(start, -1);
-  return { html, content: html.slice(start, html.search(/<div class="?post-footer/)) };
+  return { html, content: html.slice(start, html.search(/<footer class="?post-footer/)) };
 }
 
 const includes = (html, parts) => parts.forEach(part => assert.ok(html.includes(part), `missing ${part} in\n${html}`));

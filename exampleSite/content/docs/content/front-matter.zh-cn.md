@@ -125,7 +125,7 @@ seo:
 * **rssFullText**：{{< version 0.2.4 >}} 设为 `true` 时在 RSS 中输出全文。
 
 * **toc**：{{< version 0.2.9 changed >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.toc`（`enable`、`keepStatic`、`auto`）。`toc: true` 按网站默认显示，`toc: false` 隐藏。
-  {{< version 1.0.0 >}} 文章和[文档](/docs/content/documentation/)以外的页面须在前置参数或栏目 `cascade` 中设 `toc: true`（或在 `toc` 下设 `enable: true`）才显示目录；`params.page.toc.enable` 仅作用于文章与文档。
+  {{< version 1.0.0 >}} 除[文档](/docs/content/documentation/)和使用[文章外观](/docs/content/sections/#post-look)的页面外，须在前置参数或栏目 `cascade` 中设 `toc: true`（或在 `toc` 下设 `enable: true`）才显示目录；`params.page.toc.enable` 仅作用于前两类页面。
 * **code**：{{< version 0.2.0 >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.code`，含 `copy`、`icon`、`maxShownLines`、`lineNos`/`wrap`（[代码块](/docs/content/code-blocks/)）及 `render.goat`/`render.mermaid`/`render.echarts`（[图表](/docs/content/diagrams/)）。
 * **mermaid**：{{< version 0.4.2 >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.mermaid`，含 `renderer`（[图表](/docs/content/diagrams/)）。
 * **math**：{{< version 0.2.0 changed >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.math`。

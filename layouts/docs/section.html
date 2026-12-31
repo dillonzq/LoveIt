@@ -1,5 +1,3 @@
-{{- define "title" }}{{ dict "Page" . | partial "function/schema-name.html" }} - {{ .Site.Title }}{{ end -}}
-
 {{- define "sidebar" }}{{ partial "docs/sidebar.html" . }}{{ end -}}
 
 {{- define "content" }}{{ partial "docs/page.html" . }}{{ end -}}

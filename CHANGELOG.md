@@ -49,6 +49,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - `layout: landing`, a
   [landing page](https://hugoloveit.com/theme-documentation-content/#landing-pages)
   with a large title, an image and buttons.
+- `layout: post` gives pages of other sections
+  [the look of a post](https://hugoloveit.com/docs/content/sections/#post-look).
 - `params.home.posts.sections`, the sections listed on the home page and in its
   RSS feed.
 - `head-end.html`, `content-begin.html`, `content-end.html` and `footer-begin.html`
@@ -136,6 +138,7 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   new `baseof.html`.
 - The content of a page no longer has the ID `content`. In your own styles and scripts,
   use `.single:not(.summary) > .content`.
+- Pages with `type: post` look like posts. To keep their look, set `type: page`.
 - Only posts are `article` in Open Graph, as in the JSON-LD. Other pages, such as those of
   the documentation or of sections other than `posts`, are `website` and have no
   `article:*` tags. Set `type: posts` to make such a page a post.
@@ -179,6 +182,9 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - Paths of files under `static/`, such as `/images/cover.jpg`, work on a site in a
   subdirectory: in images, links, the `music` shortcode, share images and structured data.
 - Links to local resources keep their query and fragment.
+- Posts without a date no longer show the year 0001.
+- Posts no longer show empty links to tags and categories on sites without these pages.
+- HTML in the titles of posts and categories shows as text.
 - Links to a `## Content` heading open at the heading instead of the top of the content.
 - Comments load in posts with a `## Comments` heading, or one named after the comment
   system, such as `## Giscus`.

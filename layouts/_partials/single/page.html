@@ -1,0 +1,68 @@
+{{- /*
+    The frame of a regular page, a post or a page of a documentation: the title, the content and the comments,
+    with what the layout adds to them. An empty part leaves out its element.
+
+    Options:
+    - Page: the page.
+    - TitleClass: an extra class of the title, such as its animation.
+    - Toc: what function/toc.html returns, with the options of single/toc-auto.html and single/toc-static.html.
+    - Before: the HTML before the title.
+    - Header: the HTML between the title and the content.
+    - List: the HTML after the content.
+    - Footer: the HTML of the footer, before the comments.
+*/ -}}
+{{- $part := . -}}
+{{- with .Page -}}
+    {{- $params := .Scratch.Get "params" }}
+    <article class="page single"{{ if partial "function/searchable.html" . }} data-pagefind-body{{ end }}>
+        {{- $part.Before }}
+
+        {{- /* Title */ -}}
+        <h1 class="single-title{{ with $part.TitleClass }} {{ . }}{{ end }}">
+            {{- /* What emojify returns is escaped again in some versions of Hugo, and not in others. */ -}}
+            {{- dict "Page" . | partial "function/schema-name.html" | htmlEscape | emojify | safeHTML -}}
+        </h1>
+
+        {{- /* Subtitle */ -}}
+        {{- with $params.subtitle -}}
+            <h2 class="single-subtitle">{{ . }}</h2>
+        {{- end -}}
+
+        {{- $part.Header -}}
+
+        {{- /* Static TOC */ -}}
+        {{- with $part.Toc -}}
+            {{- partial "single/toc-static.html" . -}}
+        {{- end }}
+
+        {{- with dict "Name" "content-begin" "Page" . | partial "function/custom-partial.html" -}}
+            <div data-pagefind-ignore>{{ . }}</div>
+        {{- end -}}
+
+        {{- /* Content */ -}}
+        <div class="content">
+            {{- .Content | partial "function/content-cached.html" | safeHTML -}}
+        </div>
+
+        {{- with dict "Name" "content-end" "Page" . | partial "function/custom-partial.html" -}}
+            <div data-pagefind-ignore>{{ . }}</div>
+        {{- end -}}
+
+        {{- $part.List -}}
+
+        {{- /* Footer */ -}}
+        {{- with $part.Footer -}}
+            <footer class="post-footer" data-pagefind-ignore>{{ . }}</footer>
+        {{- end -}}
+
+        {{- /* Comment */ -}}
+        {{- with partial "comment.html" . -}}
+            <div data-pagefind-ignore>{{ . }}</div>
+        {{- end }}
+    </article>
+
+    {{- /* Auto TOC, after the page, so that the skip link leads to the content */ -}}
+    {{- with $part.Toc }}
+        {{ partial "single/toc-auto.html" . -}}
+    {{- end -}}
+{{- end -}}

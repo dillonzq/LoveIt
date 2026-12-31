@@ -1,0 +1,9 @@
+{{- /* A page with the look of a post: of type "posts" or "post", or with "layout: post" in its front matter. */ -}}
+{{- dict
+    "Page" .
+    "TitleClass" "title-flip-in"
+    "Toc" (dict "Page" . | partial "function/toc.html")
+    "Header" (partial "single/post-header.html" .)
+    "Footer" (partial "single/post-footer.html" .)
+    | partial "single/page.html"
+-}}

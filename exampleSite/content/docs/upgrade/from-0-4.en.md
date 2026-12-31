@@ -117,6 +117,7 @@ Apply the same mapping to `-dark` variants on `[theme=dark]`. Site copies of oth
 * **Table of contents.** It has a new look and a button that hides or opens it. Pages other than posts show it with `toc.enable: true`, which the theme's archetype used to add. In your own styles and scripts, use `#toc-auto` instead of `#toc-static`.
 * **Page content.** It no longer has the ID `content`. In your own styles and scripts, use `.single:not(.summary) > .content`.
 * **`content/docs`.** Its pages use the [documentation layout](/docs/content/documentation/). To keep their look, set `cascade.type` to `page` in `content/docs/_index.md`.
+* **`type: post`.** Pages with this type, such as those in `content/post`, now [look like posts](/docs/content/sections/#post-look). To keep their look, set `type` to `page`.
 * **Section pages.** They show the content of their `_index.md`, and search finds it unless `hiddenFromSearch` is `true`.
 * **Search.** The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON` in the `home` list of `[outputs]`.
 * **Open Graph.** Pages other than [posts](/docs/configuration/seo/#structured-data) are now `website` instead of `article`, without `article:*` tags.
@@ -128,7 +129,7 @@ Apply the same mapping to `-dark` variants on `[theme=dark]`. Site copies of oth
 * Shortcodes: [`tabs`](/docs/shortcodes/tabs/), [`cards`](/docs/shortcodes/cards/), [`steps`](/docs/shortcodes/steps/), [`button`](/docs/shortcodes/button/), [`code`](/docs/shortcodes/code/), [`video`](/docs/shortcodes/video/), [`map`](/docs/shortcodes/map/), [`icon`](/docs/shortcodes/icon/), and [`ruby`](/docs/shortcodes/ruby/)
 * [Documentation layout](/docs/content/documentation/) with a page tree
 * [Landing pages](/docs/content/home-and-landing/#landing-pages) and a choice of [home page template](/docs/content/home-and-landing/#home-template)
-* [List styles](/docs/content/sections/) for section pages
+* [List styles](/docs/content/sections/) for section pages, and `layout: post` for [pages that look like posts](/docs/content/sections/#post-look)
 * [Submenus](/docs/configuration/menus/#submenus) in the header
 * [Icons of other libraries](/docs/shortcodes/icon/#other-libraries), such as Lucide
 * [Edit link](/docs/configuration/edit-link/) in posts

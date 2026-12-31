@@ -36,11 +36,11 @@ test('the custom partials of a site show in their places', () => {
     const places = parts.map(part => html.indexOf(part));
     assert.ok(places.every((place, index) => place > (places[index - 1] ?? -1)), `${parts} at ${places}`);
   };
-  order(read('posts/post/index.html'), '<meta name="custom" content="Post">', '</head>', 'id="toc-auto"',
-    '<div data-pagefind-ignore>[begin Post]</div>', 'class="content"', '<div data-pagefind-ignore>[end <svg', 'id="post-footer"', '[footer Post]', '[custom]', 'https://gohugo.io/');
+  order(read('posts/post/index.html'), '<meta name="custom" content="Post">', '</head>',
+    '<div data-pagefind-ignore>[begin Post]</div>', 'class="content"', '<div data-pagefind-ignore>[end <svg', 'class="post-footer"', 'id="toc-auto"', '[footer Post]', '[custom]', 'https://gohugo.io/');
   order(read('about/index.html'), '[begin About]', 'class="content"', '[end <svg', '[footer About]');
   // White space only: no empty elements around the content.
-  assert.doesNotMatch(read('posts/quiet/index.html'), /<div data-pagefind-ignore>\s*<\/div>\s*<div (class="content"|data-pagefind-ignore><div class="post-footer")|\[(begin|end)/);
+  assert.doesNotMatch(read('posts/quiet/index.html'), /<div data-pagefind-ignore>\s*<\/div>\s*<(div class="content"|footer class="post-footer")|\[(begin|end)/);
   for (const file of ['index.html', 'posts/index.html', 'tags/index.html', '404.html']) {
     order(read(file), '<meta name="custom"', '[footer ');
     assert.doesNotMatch(read(file), /\[(begin|end)/, file);
