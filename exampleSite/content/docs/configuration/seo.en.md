@@ -41,7 +41,7 @@ Every page except 404 outputs a [JSON-LD](https://json-ld.org/) `@graph`:
 * The page itself and its breadcrumbs (omitted on the home page)
 * `BlogPosting` for posts
 
-Posts are the pages in `content/posts` and those with `type: posts`, except landing pages. Only they are `article` in Open Graph; other pages are `website`.
+Posts are the pages in `content/posts` and those with `type: posts` or `type: post`, except landing and [documentation](/docs/content/documentation/) pages. Only they are `article` in Open Graph; other pages are `website`.
 
 Nodes reference each other by `@id`, linking all pages to the site author.
 Home, section, taxonomy, and term pages use `CollectionPage` (with posts listed as `ItemList` on home, section, and term pages).
