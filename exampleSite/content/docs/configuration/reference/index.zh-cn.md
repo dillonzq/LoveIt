@@ -7,7 +7,7 @@ lightbox: true
 
 这份 `hugo.toml` 汇总了 [Hugo 全局配置](https://gohugo.io/configuration/)、[菜单配置](/docs/getting-started/first-site/#basic-configuration)和全部主题参数。请按需复制——示例修改了 Git 信息、输出格式和固定链接等行为。
 
-展开下方代码块查看完整配置 :(far fa-hand-point-down):：
+展开下方代码块查看完整配置 {{< icon "far fa-hand-point-down" >}}：
 
 ```toml
 baseURL = "http://example.org/"
@@ -362,12 +362,6 @@ enableEmoji = true
     hiddenFromSearchEngines = false
     # {{< version 0.4.5 >}} 用灯箱打开正文中的带链接图片
     lightbox = false
-    # {{< version 0.2.0 >}} 启用 ruby 扩展语法
-    ruby = true
-    # {{< version 0.2.0 >}} 启用 fraction 扩展语法
-    fraction = true
-    # {{< version 0.2.0 >}} 启用 Font Awesome 扩展语法
-    fontawesome = true
     # {{< version 0.4.2 >}} {{< version 1.0.0 changed >}} 加载 Font Awesome 样式和字体，用于无法内联为 SVG 的图标
     # （如 "fas fa-spinner fa-spin"），以及自己的布局或脚本添加的 Font Awesome 类
     fontawesomeCSS = false

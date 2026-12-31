@@ -37,9 +37,6 @@ hiddenFromHomePage: false
 hiddenFromSearch: false
 hiddenFromSearchEngines: false
 lightbox: true
-ruby: true
-fraction: true
-fontawesome: true
 fontawesomeCSS: false
 linkToMarkdown: true
 linkToCanonical: true
@@ -120,9 +117,7 @@ seo:
 * **hiddenFromSearch**：{{< version 0.2.0 >}} 设为 `true` 时不在搜索结果显示；使用 `hugo` 引擎时正文仍留在公开索引中（见[搜索](/docs/configuration/search/)）。
 * **hiddenFromSearchEngines**：{{< version 0.4.3 >}} 设为 `true` 时阻止搜索引擎收录并移出网站地图（见[搜索引擎和 robots.txt](/docs/configuration/seo/#robots)）。
 * **lightbox**：{{< version 0.4.5 >}} 设为 `true` 时在灯箱中打开带链接的图片（含标题的 Markdown 图片与启用 **linked** 的 [`image` shortcode](/docs/shortcodes/image/)）。仅在含此类图片的页面加载。取代 [**lightgallery**](/docs/upgrade/deprecated-options/) {{< version 1.0.0 deleted >}}。
-* **ruby**：{{< version 0.2.0 >}} 设为 `true` 时启用[字符注音语法](/docs/content/markdown/#ruby)。
-* **fraction**：{{< version 0.2.0 >}} 设为 `true` 时启用[分数语法](/docs/content/markdown/#fraction)。
-* **fontawesome**：{{< version 0.2.0 >}} 设为 `true` 时启用 [Font Awesome 语法](/docs/content/markdown/#fontawesome)。
+* **ruby**、**fraction**、**fontawesome**：{{< version 1.0.0 deleted >}} 请删除（见[替换已移除的 Markdown 语法](/docs/upgrade/from-0-4/#markdown-syntax)）。
 * **fontawesomeCSS**：{{< version 0.4.2 >}} {{< version 1.0.0 changed >}} 设为 `true` 时加载 Font Awesome 样式和字体，用于[无法内联的图标](/docs/content/markdown/#fontawesome)。
 * **linkToMarkdown**：设为 `true` 时在页脚显示 Markdown 链接。
 * **editURL**：{{< version 1.0.0 >}} 覆盖[网站配置](/docs/configuration/edit-link/)中的编辑链接，设为 `false` 则隐藏。

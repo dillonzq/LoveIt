@@ -15,7 +15,7 @@ lightbox: true
 
 可在[网站配置](/docs/configuration/reference/)中用 `summaryLength` 调整长度。
 
-撰写 [CJK]^(中文/日语/韩语) 内容时，在[网站配置](/docs/configuration/reference/)中将 `hasCJKLanguage` 设为 `true`，以启用自动摘要拆分。
+撰写中日韩（CJK）内容时，在[网站配置](/docs/configuration/reference/)中将 `hasCJKLanguage` 设为 `true`，以启用自动摘要拆分。
 
 ## 手动摘要拆分 {#manual}
 

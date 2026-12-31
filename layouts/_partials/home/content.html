@@ -2,7 +2,7 @@
 {{- if .Content -}}
     <div class="single">
         <div class="content">
-            {{- dict "Content" .Content "Params" (.Scratch.Get "params") | partial "function/content-cached.html" | safeHTML -}}
+            {{- .Content | partial "function/content-cached.html" | safeHTML -}}
         </div>
     </div>
 {{- end -}}

@@ -37,9 +37,6 @@ hiddenFromHomePage: false
 hiddenFromSearch: false
 hiddenFromSearchEngines: false
 lightbox: true
-ruby: true
-fraction: true
-fontawesome: true
 fontawesomeCSS: false
 linkToMarkdown: true
 linkToCanonical: true
@@ -120,9 +117,7 @@ seo:
 * **hiddenFromSearch**: {{< version 0.2.0 >}} Hide page from search results when `true`. With `hugo` search, text remains in public index files (see [Search](/docs/configuration/search/)).
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} Prevent search engines from indexing the page and exclude it from the sitemap when `true` (see [Search Engines and robots.txt](/docs/configuration/seo/#robots)).
 * **lightbox**: {{< version 0.4.5 >}} Open linked images (titled Markdown images and linked [`image` shortcode](/docs/shortcodes/image/) images via **linked**) in a lightbox. Loads only on pages with such images. Replaces [**lightgallery**](/docs/upgrade/deprecated-options/) {{< version 1.0.0 deleted >}}.
-* **ruby**: {{< version 0.2.0 >}} Enable [ruby syntax](/docs/content/markdown/#ruby) when `true`.
-* **fraction**: {{< version 0.2.0 >}} Enable [fraction syntax](/docs/content/markdown/#fraction) when `true`.
-* **fontawesome**: {{< version 0.2.0 >}} Enable [Font Awesome syntax](/docs/content/markdown/#fontawesome) when `true`.
+* **ruby**, **fraction**, **fontawesome**: {{< version 1.0.0 deleted >}} Remove them (see [Replace the Removed Markdown Syntax](/docs/upgrade/from-0-4/#markdown-syntax)).
 * **fontawesomeCSS**: {{< version 0.4.2 >}} {{< version 1.0.0 changed >}} Load the Font Awesome stylesheet and webfonts when `true`, for [icons that cannot be inlined](/docs/content/markdown/#fontawesome).
 * **linkToMarkdown**: Show a Markdown link in the footer when `true`.
 * **editURL**: {{< version 1.0.0 >}} Override the [site edit link](/docs/configuration/edit-link/), or set `false` to hide it.

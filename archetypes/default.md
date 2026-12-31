@@ -20,9 +20,6 @@ featuredImagePreview: ""
 hiddenFromHomePage: false
 hiddenFromSearch: false
 lightbox: true
-ruby: true
-fraction: true
-fontawesome: true
 linkToMarkdown: true
 rssFullText: false
 

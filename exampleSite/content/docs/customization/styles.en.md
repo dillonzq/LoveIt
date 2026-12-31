@@ -54,7 +54,7 @@ A fixed color applies to both themes. Add a `[theme=dark]` rule to set a separat
 
 {{< admonition warning "Deprecated: _override.scss and _custom.scss" >}}
 {{< version 1.0.0 deprecated >}} `assets/css/_override.scss` and `assets/css/_custom.scss` still work with [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass), with a warning, until 1.1.0 removes them.
-See [Migrate from Sass to CSS](/docs/upgrade/sass-to-css/).
+See [Migrate from Sass to CSS](/docs/upgrade/from-0-4/#sass-to-css).
 {{< /admonition >}}
 
 ## Home page avatar and post width {#avatar-and-width}

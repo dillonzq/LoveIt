@@ -81,7 +81,7 @@
 
         {{- /* Content */ -}}
         <div class="content">
-            {{- dict "Content" .Content "Params" $params | partial "function/content-cached.html" | safeHTML -}}
+            {{- .Content | partial "function/content-cached.html" | safeHTML -}}
         </div>
 
         {{- with dict "Name" "content-end" "Page" . | partial "function/custom-partial.html" -}}

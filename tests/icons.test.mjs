@@ -31,7 +31,7 @@ function themeIcons() {
   files.push(path.join(root, 'assets/data/social.yml'));
   const icons = new Set();
   for (const file of files) {
-    // Template comments only document the syntax, e.g. function/fontawesome.html.
+    // Template comments only document the classes, e.g. plugin/button.html.
     const source = readFileSync(file, 'utf8').replace(/\{\{-?\s*\/\*[\s\S]*?\*\/\s*-?\}\}/g, '');
     for (const [, prefix, name] of source.matchAll(/(?<![\w-])(fa-solid|fa-regular|fa-brands|fas|far|fab|fa)\s+fa-([a-z0-9-]+)/g)) {
       icons.add(`${styles[prefix]}/${name}`);
@@ -66,21 +66,20 @@ test('Simple Icons has every icon of the code block languages', () => {
 const rocket = '<i class="fas fa-rocket"></i>';
 const posts = {
   // Inlined.
-  syntax: ':(fas fa-rocket):',
-  'long-style': ':(fa-solid fa-rocket):',
-  digit: ':(fas fa-1):',
-  fixed: ':(fas fa-rocket fa-fw):',
+  'long-style': '{{< icon "fa-solid fa-rocket" >}}',
+  digit: '{{< icon "fas fa-1" >}}',
+  fixed: '{{< icon "fas fa-rocket fa-fw" >}}',
   html: `Go ${rocket} now`,
   shortcode: '{{< icon "fas fa-rocket" >}}',
   unquoted: '{{< icon fas fa-rocket >}}',
   // Not inlined: modifiers, other attributes and elements, and names without an icon.
-  spin: ':(fas fa-spinner fa-spin):',
-  size: ':(fas fa-rocket fa-2x):',
+  spin: '{{< icon "fas fa-spinner fa-spin" >}}',
+  size: '{{< icon "fas fa-rocket fa-2x" >}}',
   'shortcode-spin': '{{< icon "fas fa-rocket fa-spin" >}}',
   attribute: 'Go <i class="fas fa-rocket" style="color: red"></i> now',
   span: 'Go <span class="fas fa-rocket"></span> now',
-  unknown: ':(fas fa-no-such-icon):',
-  'other-style': ':(far fa-rocket):',
+  unknown: '<i class="fas fa-no-such-icon"></i>',
+  'other-style': '<i class="far fa-rocket"></i>',
   // Inserted by a script after load, as it is.
   raw: `{{< raw >}}${rocket}{{< /raw >}}`,
 };
@@ -105,7 +104,6 @@ function build(config, contents, files = {}) {
     '[markup.goldmark.renderer]',
     'unsafe = true',
     '[params.page]',
-    'fontawesome = true',
     config,
   ].join('\n'));
   const { status, stdout, stderr } = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], { cwd: directory, env: toolEnv, encoding: 'utf8' });
@@ -121,18 +119,16 @@ const shape = (style, name) => sprites[style].match(new RegExp(`<symbol id="${na
 test('icons in content are inline SVG, and only fontawesomeCSS loads the webfont', () => {
   const read = build('', {
     ...posts,
-    legacy: ':(far fa-file-archive):',
+    legacy: '{{< icon "far fa-file-archive" >}}',
     named: 'Go <i class="fas fa-rocket my-icon" aria-label="Launch &amp; go"></i> now',
     quoted: `Go <i aria-label='The class="fas fa-star" icon' class="fas fa-rocket"></i> now`,
     hidden: 'Go <i class="fas fa-rocket" aria-hidden="true" aria-label="Launch"></i> now',
-    // Without the extended syntax, HTML is still converted.
-    off: ['fontawesome: false\n', `:(fas fa-anchor): ${rocket}`],
-    mixed: ':(fas fa-rocket): and :(fas fa-spinner fa-spin):',
+    mixed: `${rocket} and ${posts.spin}`,
     typeit: `{{< typeit >}}Go ${rocket}{{< /typeit >}}`,
     on: ['fontawesomeCSS: true\n', posts.spin],
     auto: ['fontawesomeCSS: auto\n', posts.spin],
   });
-  for (const name of ['syntax', 'long-style', 'fixed', 'html', 'shortcode', 'unquoted', 'named', 'quoted', 'hidden', 'off']) {
+  for (const name of ['long-style', 'fixed', 'html', 'shortcode', 'unquoted', 'named', 'quoted', 'hidden']) {
     const html = read(`posts/${name}`);
     assert.ok(content(html).includes(shape('solid', 'rocket')), name);
     assert.doesNotMatch(content(html), /<i\b/, name);
@@ -143,9 +139,8 @@ test('icons in content are inline SVG, and only fontawesomeCSS loads the webfont
   assert.match(content(read('posts/named')), /<svg class="icon my-icon" viewBox="0 0 \d+ \d+" [^>]*role="img" aria-label="Launch &amp; go"/);
   assert.match(content(read('posts/hidden')), /<svg class="?icon"? [^>]*aria-hidden="?true"?/);
   assert.doesNotMatch(content(read('posts/hidden')), /aria-label/);
-  assert.match(content(read('posts/off')), /:\(fas fa-anchor\):/);
   // The attribution that the CC BY 4.0 license of the icons asks for.
-  assert.match(content(read('posts/syntax')), /<!--! Font Awesome Free \S+ by @fontawesome - https:\/\/fontawesome\.com License - https:\/\/fontawesome\.com\/license\/free /);
+  assert.match(content(read('posts/shortcode')), /<!--! Font Awesome Free \S+ by @fontawesome - https:\/\/fontawesome\.com License - https:\/\/fontawesome\.com\/license\/free /);
 
   for (const name of ['spin', 'size', 'shortcode-spin', 'attribute', 'span', 'unknown', 'other-style', 'raw', 'mixed', 'auto']) assert.ok(!loadsFont(read(`posts/${name}`)), name);
   assert.ok(loadsFont(read('posts/on')));
@@ -180,7 +175,7 @@ test('icons in image captions are inline SVG', () => {
   const featured = icon => `featuredImage: /photo.jpg\nfeaturedImageCaption: "${credit(icon)}"\n`;
     const image = `![Photo](/photo.jpg "${credit('camera')}")`;
   const read = build('lightbox = true', {
-    featured: [featured('camera'), ':(fas fa-rocket):'],
+    featured: [featured('camera'), rocket],
     lightbox: image,
   });
   const camera = shape('solid', 'camera');

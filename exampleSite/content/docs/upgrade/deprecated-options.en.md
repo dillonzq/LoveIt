@@ -22,10 +22,11 @@ An option counts as used only when set to something other than `false` or an emp
 {{< version 1.0.0 >}} These are deprecated and still work:
 
 * `params.page.mapbox` and the `mapbox` shortcode: use [`map`](/docs/shortcodes/map/#mapbox) instead. If your configuration has `[params.page.mapbox]` but your site has no maps, remove it.
-* [Sass custom style files](/docs/upgrade/sass-to-css/) and Sass syntax in the [`style` shortcode](/docs/shortcodes/style-script-raw/#style).
+* [Sass custom style files](/docs/upgrade/from-0-4/#sass-to-css) and Sass syntax in the [`style` shortcode](/docs/shortcodes/style-script-raw/#style).
 
 {{< version 1.0.0 deleted >}} The options below were removed and no longer work or warn.
 Before upgrading from 0.4.X, build with 0.4.5 (which still warns about them) or search your configuration and front matter.
+For `ruby`, `fraction` and `fontawesome`, see [Replace the Removed Markdown Syntax](/docs/upgrade/from-0-4/#markdown-syntax).
 
 | Option | Deprecated in | Removed in | What to do |
 |:-------|:-------------:|:----------:|:-----------|

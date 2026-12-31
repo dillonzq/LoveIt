@@ -1,5 +1,5 @@
 ---
-weight: 602
+weight: 603
 title: "Upgrade from 0.3.X to 0.4.X"
 description: "Required steps, behavior changes, and new features when upgrading from LoveIt 0.3.X to 0.4.X."
 ---
@@ -11,7 +11,7 @@ Review these items when upgrading from **LoveIt 0.3.X** to **0.4.X**.
 ## What You Must Do {#must-do}
 
 * **Upgrade Hugo to 0.146.0 or later.** LoveIt 0.3.X supported Hugo 0.128.0–0.145.0.
-* **Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) if needed.** The theme no longer compiles with LibSass, so Hugo extended alone is not enough. From 0.4.3 onward, Dart Sass is required only for custom styles and the `style` shortcode; from 1.0.0 onward, only for [Sass syntax in them](/docs/upgrade/sass-to-css/). Install it on your build service (Netlify, Vercel, GitHub Actions, etc.) as well.
+* **Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) if needed.** The theme no longer compiles with LibSass, so Hugo extended alone is not enough. From 0.4.3 onward, Dart Sass is required only for custom styles and the `style` shortcode; from 1.0.0 onward, only for [Sass syntax in them](/docs/upgrade/from-0-4/#sass-to-css). Install it on your build service (Netlify, Vercel, GitHub Actions, etc.) as well.
 * **Check custom styles.** `assets/css/_override.scss` and `assets/css/_custom.scss` still work, but Dart Sass compiles them and may warn about or reject syntax that LibSass accepted.
 * **Check template overrides.** Theme templates now use Hugo's [new template system](https://gohugo.io/templates/lookup-order/) under `layouts/_partials`, `layouts/_shortcodes`, and `layouts/_markup`. Compare any overridden templates against the new ones.
 

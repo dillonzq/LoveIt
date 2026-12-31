@@ -8,13 +8,13 @@ description: "查看环境要求，创建 Hugo 项目并安装 LoveIt 主题。"
 
 ## 准备 {#requirements}
 
-安装 [:(far fa-file-archive): Hugo](https://gohugo.io/installation/) **0.163.0 或更新版本**。
+安装 [{{< icon "far fa-file-archive" >}} Hugo](https://gohugo.io/installation/) **0.163.0 或更新版本**。
 
 推荐使用 [Hugo 模块](#hugo-module)安装，需提前安装 [Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads)。[发布版本 .zip 文件](#release-zip)不需要它们。
 
-仅当仍在使用已弃用的 [Sass 自定义样式](/docs/upgrade/sass-to-css/)时，才需要安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass)。Hugo extended 不能代替它。
+仅当仍在使用已弃用的 [Sass 自定义样式](/docs/upgrade/from-0-4/#sass-to-css)时，才需要安装 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass)。Hugo extended 不能代替它。
 
-如果从 LoveIt 0.3.X 升级，请先阅读[从 0.3.X 升级](/docs/upgrade/from-0-3/)。
+如果从 LoveIt 的旧版本升级，请先阅读[升级指南](/docs/upgrade/)。
 
 {{< admonition note "主题的兼容性" >}}
 
@@ -89,7 +89,7 @@ git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveI
 
 ### 发布版本 .zip 文件 {#release-zip}
 
-打开[最新发布版本](https://github.com/dillonzq/LoveIt/releases/latest)，下载 **:(far fa-file-archive): Source code (zip)**。
+打开[最新发布版本](https://github.com/dillonzq/LoveIt/releases/latest)，下载 {{< icon "far fa-file-archive" >}} **Source code (zip)**。
 解压后将 `LoveIt-x.y.z`（`x.y.z` 为版本号）移入 `themes` 目录，并重命名为 `LoveIt`。
 确保主题文件直接位于 `themes/LoveIt` 中。
 

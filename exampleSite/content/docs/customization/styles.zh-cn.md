@@ -54,7 +54,7 @@ description: "在 assets/css/custom.css 中自定义主题颜色、字体、首�
 
 {{< admonition warning "已弃用：_override.scss 和 _custom.scss" >}}
 {{< version 1.0.0 deprecated >}} `assets/css/_override.scss` 和 `assets/css/_custom.scss` 仍可使用，但需要 [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) 并会触发警告，1.1.0 将移除。
-参见[从 Sass 迁移到 CSS](/docs/upgrade/sass-to-css/)。
+参见[从 Sass 迁移到 CSS](/docs/upgrade/from-0-4/#sass-to-css)。
 {{< /admonition >}}
 
 ## 首页头像和文章宽度 {#avatar-and-width}

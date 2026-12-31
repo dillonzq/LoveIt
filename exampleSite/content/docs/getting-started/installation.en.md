@@ -8,13 +8,13 @@ Follow these steps to create a site with LoveIt. New to Hugo? Read its [quick st
 
 ## Requirements {#requirements}
 
-Install [:(far fa-file-archive): Hugo](https://gohugo.io/installation/) **0.163.0 or later**.
+Install [{{< icon "far fa-file-archive" >}} Hugo](https://gohugo.io/installation/) **0.163.0 or later**.
 
 [Hugo Modules](#hugo-module) (recommended) need [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads). The [release .zip file](#release-zip) needs neither.
 
-Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) only if you still use deprecated [Sass custom styles](/docs/upgrade/sass-to-css/). Hugo extended does not replace it.
+Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass) only if you still use deprecated [Sass custom styles](/docs/upgrade/from-0-4/#sass-to-css). Hugo extended does not replace it.
 
-Upgrading from LoveIt 0.3.X? Read [Upgrade from 0.3.X](/docs/upgrade/from-0-3/) first.
+Upgrading from an earlier version of LoveIt? Read the [upgrade guides](/docs/upgrade/) first.
 
 {{< admonition note "LoveIt theme's compatibility" >}}
 
@@ -89,7 +89,7 @@ Your repository records the theme version. The `-b release` flag lets you [upgra
 
 ### Release .zip File {#release-zip}
 
-Open the [latest release](https://github.com/dillonzq/LoveIt/releases/latest) and download **:(far fa-file-archive): Source code (zip)**.
+Open the [latest release](https://github.com/dillonzq/LoveIt/releases/latest) and download {{< icon "far fa-file-archive" >}} **Source code (zip)**.
 Extract it, move `LoveIt-x.y.z` (`x.y.z` is the version) into `themes`, and rename it to `LoveIt`.
 Theme files should live directly in `themes/LoveIt`.
 

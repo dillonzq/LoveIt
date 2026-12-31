@@ -1,0 +1,135 @@
+---
+weight: 602
+title: "从 0.4.X 升级到 1.0.0"
+description: "从 LoveIt 0.4.X 升级到 1.0.0 时的必做事项、已移除的 Markdown 语法、行为变化和新增功能。"
+---
+
+{{< version 1.0.0 >}}
+
+从 **LoveIt 0.4.X** 升级到 **1.0.0** 时，请逐项检查以下内容。全部变更见[更新日志](https://github.com/dillonzq/LoveIt/blob/master/CHANGELOG.md)。
+
+## 必须处理的事项 {#must-do}
+
+* **先处理 0.4.5 的弃用警告。** 0.4.X 中弃用的配置项不再有效，1.0.0 也不会给出警告。请先用 0.4.5 构建网站，再按[弃用的配置](/docs/upgrade/deprecated-options/)修改。
+* **将 Hugo 升级到 0.163.0 或更高版本**，构建服务也需升级。
+* **替换主题自创的 Markdown 语法**，如 `:(fas fa-star):`。旧写法会原样显示为文字，而且没有警告，见[下文](#markdown-syntax)。
+* **检查 Font Awesome 图标。** 默认不再加载其样式和字体。带 `fa-spin` 等修饰类的图标，以及自己的布局或脚本添加的图标，会直接消失且没有警告。请[查找并修改](/docs/content/markdown/#fontawesome)，或在 `[params.page]` 中设置 `fontawesomeCSS = true`。
+* **检查覆盖的模板。** 将复制到网站 `layouts/` 中的主题模板逐一与新版对照更新。旧模板可能导致构建失败或页面异常，尤其是 `baseof.html`、`single.html`、`posts/single.html`、`section.html`、`summary.html`、`home.json` 和 `_partials/` 中的模板。
+* **将自定义样式移到 `assets/css/custom.css`。** `_override.scss` 和 `_custom.scss` 可用到 1.1.0 之前，但需要 Dart Sass。复制到网站中的其他主题 `.scss` 文件不再生效。见[下文](#sass-to-css)。
+* **将 `mapbox` 换成 [`map`](/docs/shortcodes/map/#mapbox)。** 旧 shortcode 和 `[params.page.mapbox]` 可用到 1.1.0 之前，地图样式会换成相近的。网站没有地图时，直接删除 `[params.page.mapbox]`。
+* **使用 Algolia 时，上传新的 `index.json`。** 上传之前，搜索结果只会打开页面顶部。
+
+## 替换已移除的 Markdown 语法 {#markdown-syntax}
+
+LoveIt 不再为 Markdown 添加自创语法，以下写法现在会原样显示为文字。**构建时没有警告**，请先查找旧写法：
+
+```bash
+grep -rnsiIE '\]\^\(|:\( *[[:alnum:]_ -]+ *\):|\]/\[|\{\?.|code-link|^[^a-z]*(ruby|fraction|fontawesome)[^a-z]*[:=]' content archetypes config hugo.toml
+```
+
+路径按网站实际情况调整。结果中可能包含无需修改的代码。
+
+### 字符注音 {#ruby}
+
+将 `[漢字]^(かんじ)` 改为 [`ruby` shortcode](/docs/shortcodes/ruby/)：
+
+```markdown
+{{</* ruby "漢字" "かんじ" */>}}
+```
+
+文字不再加粗。如果标注的是翻译或缩写的全称，直接用括号即可，如“层叠样式表（CSS）”。
+
+### 图标 {#icons}
+
+将 `:(fas fa-star):` 改为 [`icon` shortcode](/docs/shortcodes/icon/)：
+
+```markdown
+{{</* icon "fas fa-star" */>}}
+```
+
+图标较多时，可用支持正则表达式的编辑器批量替换：查找 `:\( *([\w -]*\w-[\w -]*?) *\):`，替换为 `{{</* icon "$1" */>}}`。代码中的匹配项需人工检查。
+
+[标题中](/docs/shortcodes/built-in/#headings)还要手动设置 ID，因为自动生成的 ID 会改变。沿用原来的 ID，已有链接就不会失效。例如 `## :(fas fa-star): Title` 改为：
+
+```markdown
+## {{</* icon "fas fa-star" */>}} Title {#fas-fa-star-title}
+```
+
+### 分数 {#fractions}
+
+将 `[99]/[100]` 改为[数学公式](/docs/content/math/)，如 `$\frac{99}{100}$`；也可以改为 HTML，需要设置 `markup.goldmark.renderer.unsafe = true`：
+
+```markdown
+<sup>99</sup>/<sub>100</sub>
+```
+
+### 转义 {#escapes}
+
+将 `{?X}` 改为 Markdown 自带的反斜杠，如 `{?:}joy:` 改为 `\:joy:`，`[link{?]}(#top)` 改为 `\[link](#top)`。在代码中直接写原字符即可。
+
+如需展示 shortcode，请写 `{{</*/* name */*/>}}`，不再使用 `{?{}{< name >}}`。这类示例须移到 `admonition` 等会二次渲染正文的 shortcode 之外，否则其中的 shortcode 会被执行。
+
+### typeit 代码中的链接 {#typeit}
+
+[`typeit` shortcode](/docs/shortcodes/typeit/) 不再支持 `code-link`，代码中的链接会显示为 `[文本](链接)`。请删除该参数，把链接写在代码之外。
+
+### 配置项 {#options}
+
+从 `[params.page]` 和前置参数中删除 `ruby`、`fraction` 和 `fontawesome`，它们不再起作用。`fontawesomeCSS` 是[另一个配置项](/docs/content/markdown/#fontawesome)，仍然有效。
+
+## 从 Sass 迁移到 CSS {#sass-to-css}
+
+主题样式改为纯 CSS。网站中的 `assets/css/_override.scss`、`assets/css/_custom.scss` 及复制的 `assets/css/_variables.scss` 仍可使用，但依赖 Dart Sass，且会在 1.1.0 失效。
+
+构建之前，先检查两处：
+
+* 删除 `_custom.scss` 中对主题选择器的 `@extend`，以及对主题 Sass 文件的 `@use` 和 `@import`，它们现在会导致构建失败。主题的 Sass 变量和 mixin 可以直接使用。
+* 如果 `params.page.library.css` 加载了自己的 `assets/css/custom.css`，请从中删除。主题现在会自动加载这个文件。
+
+**快捷迁移。** 主题已将这些文件编译为 CSS：
+
+1. 使用 LoveIt 1.0.X 和 Dart Sass 运行 `hugo -e production` 构建网站。
+2. 将 `public/css/style.sass.min.css` 的内容复制到 `assets/css/custom.css` 开头（置于已有规则之前）。启用 `params.fingerprint` 时，文件名会带有哈希。文件内包含修改后的 CSS 变量、派生色及自定义样式。
+3. 将所有 `@import` 规则移到 `custom.css` 顶部，因为浏览器会忽略其他规则之后的 `@import`。将相对 `url()` 引用的文件从 `static/` 移到 `assets/`，例如 `static/images/` 移至 `assets/images/`。页面也在使用的文件请复制，不要移动。
+4. 删除 `_override.scss`、`_custom.scss` 和 `_variables.scss`。若 [`style` shortcode](/docs/shortcodes/style-script-raw/#style) 未使用 Sass 语法，可卸载 Dart Sass。
+
+**手动迁移。** 将 `_custom.scss` 改写为 CSS（原生支持嵌套规则）。用对应的标准 CSS 属性替换主题 mixin，无需浏览器前缀。将 Sass 变量改为同名 CSS 变量：`$single-link-color` 对应 `:root` 上的 `--single-link-color`，`$single-link-color-dark` 对应 `[theme=dark]` 上的同名变量。`[theme=dark]` 依赖 JavaScript，如需兼顾禁用 JavaScript 的读者，见[样式](/docs/customization/styles/)。以下变量需额外处理：
+
+| Sass 变量 | CSS 变量 |
+|:----------|:---------|
+| `$global-background-color` | 若提示框标题不易阅读，需同时为浅色和深色主题设置 `--admonition-<类型>-title-color` |
+| `$code-background-color` | 需同时设置 `--code-header-background-color`、`--code-header-open-background-color`、`--code-hl-background-color`、`--toc-title-background-color`、`--toc-title-open-background-color`、`--search-active-background-color` 和 `--gist-meta-background-color` |
+| `$table-thead-color` | 需同时设置 `--table-border-color` |
+| `$blockquote-color` | 需同时设置 `--blockquote-background-color` |
+| `$selection-color-dark` | 需同时在 `[theme=dark]` 上设置 `--footnote-target-background-color` |
+| `$scrollbar-color-dark`、`$scrollbar-hover-color-dark` | 在 `:root:has(> body[theme=dark])` 上设置 `--scrollbar-color` 和 `--scrollbar-hover-color` |
+| `$code-highlight-color-map` | `--code-highlight-*`，例如关键字使用 `--code-highlight-k` |
+| `$admonition-color-list` | `--admonition-<类型>-color`、`--admonition-<类型>-background-color`、`--admonition-<类型>-title-background-color` 和 `--admonition-<类型>-title-color`（最后一个还需在 `[theme=dark]` 上设置） |
+| 使用 Waline 时的背景、文字、链接和边框颜色 | 需同时在 `#waline` 和 `[theme=dark] #waline` 上设置 `--waline-*` 变量 |
+| `$pagination-link-color` | 无，该变量原本不生效 |
+
+对应的 `-dark` 变量同样在 `[theme=dark]` 上设置。复制到网站中的其他主题 `.scss` 文件不再生效，构建时会发出警告。
+
+## 行为变化 {#changed}
+
+* **外观。** 标题更大并靠左显示，正文更宽松，代码块、提示框、表格和图片改为圆角。可用 [CSS 变量](/docs/customization/styles/)调整。
+* **浏览器。** 主题支持 Chrome 和 Edge 131、Firefox 132、Safari 18 及更新版本。
+* **目录。** 外观更新，并新增隐藏或打开目录的按钮。文章以外的页面设置 `toc.enable: true` 后也会显示目录，主题的文章模板以前会自动加上这一项。自己的样式和脚本请用 `#toc-auto` 代替 `#toc-static`。
+* **页面正文。** 不再有 `content` 这个 ID。自己的样式和脚本请改用 `.single:not(.summary) > .content`。
+* **`content/docs`。** 其中的页面改用[文档布局](/docs/content/documentation/)。如需保留原来的外观，在 `content/docs/_index.md` 中将 `cascade.type` 设为 `page`。
+* **栏目页。** 现在会显示 `_index.md` 的正文，搜索也能找到它，除非将 `hiddenFromSearch` 设为 `true`。
+* **搜索。** `params.search.type` 的值无效，或使用 Fuse.js 但 `[outputs]` 的 `home` 列表中没有 `JSON` 时，构建会失败。
+* **代码块。** `echarts` 代码块会显示为图表。如需仍显示代码，在 `[params.page.code.render]` 中设置 `echarts = false`。
+* **自定义模板片段。** `layouts/_partials/custom/` 中的 `head-end.html`、`content-begin.html`、`content-end.html` 和 `footer-begin.html` 现在会[显示在页面中](/docs/customization/templates/)，已有的同名文件也不例外。
+
+## 新增功能 {#new}
+
+* 新的 shortcode：[`tabs`](/docs/shortcodes/tabs/)、[`cards`](/docs/shortcodes/cards/)、[`steps`](/docs/shortcodes/steps/)、[`button`](/docs/shortcodes/button/)、[`code`](/docs/shortcodes/code/)、[`video`](/docs/shortcodes/video/)、[`map`](/docs/shortcodes/map/)、[`icon`](/docs/shortcodes/icon/) 和 [`ruby`](/docs/shortcodes/ruby/)
+* 带页面树的[文档布局](/docs/content/documentation/)
+* [落地页](/docs/content/home-and-landing/#landing-pages)，以及可选的[首页模板](/docs/content/home-and-landing/#home-template)
+* 栏目页的[列表样式](/docs/content/sections/)
+* 页头的[子菜单](/docs/configuration/menus/#submenus)
+* [其他图标库](/docs/shortcodes/icon/#other-libraries)的图标，如 Lucide
+* 文章的[编辑链接](/docs/configuration/edit-link/)
+* [代码块](/docs/content/code-blocks/)的标题和语言图标
+* 搜索结果直接打开匹配的小节，以及实验性的 [Hugo 搜索](/docs/configuration/search/)

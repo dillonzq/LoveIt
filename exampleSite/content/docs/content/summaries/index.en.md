@@ -15,7 +15,7 @@ By default, Hugo takes the first 70 words as the summary.
 
 Change the length with `summaryLength` in [site configuration](/docs/configuration/reference/).
 
-For [CJK]^(Chinese/Japanese/Korean) content, set `hasCJKLanguage` to `true` in [site configuration](/docs/configuration/reference/) so word counting works properly.
+For Chinese, Japanese and Korean (CJK) content, set `hasCJKLanguage` to `true` in [site configuration](/docs/configuration/reference/) so word counting works properly.
 
 ## Manual Summary Splitting {#manual}
 

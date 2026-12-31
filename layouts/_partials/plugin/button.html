@@ -20,12 +20,10 @@
     {{- $type = "primary" -}}
 {{- end -}}
 {{- $text := .Text | default "" | string | replaceRE `\s+` " " | strings.TrimSpace | default $href -}}
-{{- /* Character references keep the extended Markdown syntax (function/content.html) out of the text. */ -}}
-{{- $text = htmlEscape $text | strings.ReplacePairs "[" "&#91;" ":(" "&#58;(" "{?" "&#123;?" -}}
 {{- $options := dict
     "Destination" (dict "Path" $href "Page" .Page | partial "function/link-url.html")
     "Class" (printf "link-button link-button-%s" $type)
-    "Content" (printf "<span>%s</span>" $text)
+    "Content" (htmlEscape $text | printf "<span>%s</span>")
 -}}
 {{- with .Icon -}}
     {{- /* A space between the icon and the text of a plain link, as in summaries */ -}}
