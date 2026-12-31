@@ -1,0 +1,69 @@
+{{- /* The end of a post: the tags, the share buttons, the line of information and the posts before and after it. */ -}}
+
+{{- with where (.GetTerms "tags") "RelPermalink" "ne" "" -}}
+    <section class="post-tags">
+        {{ dict "Class" "fas fa-tags" | partial "plugin/icon.html" }}&nbsp;
+        {{- range $index, $tag := . -}}
+            {{- if gt $index 0 }},&nbsp;{{ end -}}
+            <a href="{{ $tag.RelPermalink }}">{{ $tag.Title }}</a>
+        {{- end -}}
+    </section>
+{{- end -}}
+{{- with partial "plugin/share.html" . | string | strings.TrimSpace -}}
+    <div class="post-info-share">
+        {{- . | safeHTML -}}
+    </div>
+{{- end -}}
+
+{{- dict "Page" . "Commit" (partial "inline/post-commit.html" .) "More" (partial "inline/post-more.html" .) | partial "single/info.html" -}}
+
+{{- $prevPage := false -}}
+{{- $nextPage := false -}}
+{{- if or (.Params.prev) (.Params.next) -}}
+    {{- with .Params.prev -}}
+        {{- $prevPage = $.Site.GetPage . -}}
+    {{- end -}}
+    {{- with .Params.next -}}
+        {{- $nextPage = $.Site.GetPage . -}}
+    {{- end -}}
+{{- else -}}
+    {{- $prevPage = .PrevInSection -}}
+    {{- $nextPage = .NextInSection -}}
+{{- end -}}
+{{- dict "Prev" $prevPage "Next" $nextPage | partial "plugin/page-nav.html" -}}
+
+{{- /* The commit that changed the post last. */ -}}
+{{- define "_partials/inline/post-commit.html" -}}
+    {{- if .Site.Params.gitRepo -}}
+        {{- with .GitInfo -}}
+            &nbsp;<a class="git-hash" href="{{ printf `%v/commit/%v` $.Site.Params.gitRepo .Hash }}" target="_blank" title="commit by {{ .AuthorName }}({{ .AuthorEmail }}) {{ .Hash }}: {{ .Subject }}">
+                {{- dict "Class" "fas fa-hashtag" | partial "plugin/icon.html" }}{{- .AbbreviatedHash -}}
+            </a>
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* The views and the license of the post. */ -}}
+{{- define "_partials/inline/post-more.html" -}}
+    {{- $params := .Scratch.Get "params" -}}
+    {{- /* The comment system counts the views when it starts, as the reader gets near the comments. */ -}}
+    {{- /* Waline: assets/js/features/comment/waline.js shows the count. Twikoo counts where */ -}}
+    {{- /* #twikoo_visitors is on the page: assets/js/features/comment/twikoo.js. */ -}}
+    {{- $comment := .Scratch.Get "comment" | default dict -}}
+    {{- if in (slice "waline" "twikoo") $comment.type -}}
+        {{- $system := index $comment $comment.type | default dict -}}
+        {{- if eq $system.pageview true -}}
+            <span class="{{ $comment.type }}-pageview" hidden>
+                {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span{{ if eq $comment.type "twikoo" }} id="twikoo_visitors"{{ end }} data-count></span>&nbsp;{{ T "views" -}}
+            </span>
+        {{- end -}}
+    {{- end -}}
+    {{- if eq .Site.Params.analytics.enable true -}}
+        <div id="page-views" class="post-info-mod"></div>
+    {{- end -}}
+    {{- with $params.license | string -}}
+        <span class="post-info-license">
+            {{- partialCached "function/icons.html" . . | safeHTML -}}
+        </span>
+    {{- end -}}
+{{- end -}}

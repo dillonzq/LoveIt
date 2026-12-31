@@ -30,7 +30,7 @@
         {{- with partial "function/robots.html" . }}
         <meta name="robots" content="{{ . }}">
         {{- end }}
-        <title>{{ block "title" . }}{{ .Site.Title }}{{ end }}</title>
+        <title>{{ block "title" . }}{{ if not .IsHome }}{{ dict "Page" . | partial "function/schema-name.html" }} - {{ end }}{{ .Site.Title }}{{ end }}</title>
 
         {{- partial "head/meta.html" . -}}
         {{- partial "head/link.html" . -}}

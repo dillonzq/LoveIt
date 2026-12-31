@@ -1,0 +1,10 @@
+{{- /* The categories of a post, for its page and its summary. Their pages may not exist or have no URL. */ -}}
+{{- $categories := slice -}}
+{{- range where (.GetTerms "categories") "RelPermalink" "ne" "" -}}
+    {{- $categories = $categories | append (printf `<a href="%v">%v%v</a>` .RelPermalink (dict "Class" "far fa-folder" | partial "plugin/icon.html") (htmlEscape .Title)) -}}
+{{- end -}}
+{{- with delimit $categories "&nbsp;" -}}
+    &nbsp;<span class="post-category">
+        {{- dict "Categories" . | T "includedInCategories" | safeHTML -}}
+    </span>
+{{- end -}}

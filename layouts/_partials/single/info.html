@@ -1,0 +1,39 @@
+{{- /*
+    The line at the end of a post or a page of a documentation: when it changed, and the links to its Markdown
+    version and its source file.
+
+    Options:
+    - Page: the page.
+    - Commit: the HTML after the date.
+    - More: the HTML between the date and the links.
+*/ -}}
+{{- $date := "" -}}
+{{- if not .Page.Lastmod.IsZero -}}
+    {{- $date = .Page.Lastmod.Format (.Page.Site.Params.dateformat | default "2006-01-02") -}}
+{{- end -}}
+{{- $markdown := "" -}}
+{{- if (.Page.Scratch.Get "params").linktomarkdown -}}
+    {{- with .Page.OutputFormats.Get "markdown" -}}
+        {{- $markdown = .RelPermalink -}}
+    {{- end -}}
+{{- end -}}
+{{- $edit := partial "single/edit-link.html" .Page -}}
+{{- if or $date .More $markdown $edit -}}
+    <div class="post-info">
+        {{- with $date -}}
+            <span class="post-info-mod">
+                {{- dict "Date" . | T "updatedOnDate" -}}
+                {{- $.Commit -}}
+            </span>
+        {{- end -}}
+        {{- .More -}}
+        {{- if or $markdown $edit -}}
+            <span class="post-info-md">
+                {{- with $markdown -}}
+                    <a class="link-to-markdown" href="{{ . }}" target="_blank">{{ T "readMarkdown" }}</a>
+                {{- end -}}
+                {{- $edit -}}
+            </span>
+        {{- end -}}
+    </div>
+{{- end -}}

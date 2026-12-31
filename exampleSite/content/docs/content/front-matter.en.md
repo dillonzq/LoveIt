@@ -125,7 +125,7 @@ seo:
 * **rssFullText**: {{< version 0.2.4 >}} Output full content in RSS when `true`.
 
 * **toc**: {{< version 0.2.9 changed >}} Matches `params.page.toc` in [site configuration](/docs/configuration/reference/) (`enable`, `keepStatic`, `auto`). `toc: true` enables with site defaults; `toc: false` hides it.
-  {{< version 1.0.0 >}} Non-post, non-[documentation](/docs/content/documentation/) pages show a TOC only with `toc: true` (or `enable: true` under `toc`) in front matter or section `cascade`; `params.page.toc.enable` affects only posts and documentation.
+  {{< version 1.0.0 >}} Pages other than [documentation](/docs/content/documentation/) and those with the [look of a post](/docs/content/sections/#post-look) show a TOC only with `toc: true` (or `enable: true` under `toc`) in front matter or section `cascade`; `params.page.toc.enable` affects only these two.
 * **code**: {{< version 0.2.0 >}} Matches `params.page.code` in [site configuration](/docs/configuration/reference/): `copy`, `icon`, `maxShownLines`, `lineNos`/`wrap` ([Code Blocks](/docs/content/code-blocks/)), and `render.goat`/`render.mermaid`/`render.echarts` ([Diagrams](/docs/content/diagrams/)).
 * **mermaid**: {{< version 0.4.2 >}} Matches `params.page.mermaid` in [site configuration](/docs/configuration/reference/), including `renderer` ([Diagrams](/docs/content/diagrams/)).
 * **math**: {{< version 0.2.0 changed >}} Matches `params.page.math` in [site configuration](/docs/configuration/reference/).

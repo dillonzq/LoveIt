@@ -1,70 +1,16 @@
-{{- /* A page or a section of a documentation: layouts/docs/single.html and layouts/docs/section.html. */ -}}
-{{- $params := .Scratch.Get "params" -}}
+{{- /* A page or a section of a documentation: layouts/docs. */ -}}
 {{- $nav := partial "function/docs-nav.html" . -}}
-{{- $title := dict "Page" . | partial "function/schema-name.html" -}}
-
-{{- $toc := dict "Page" . | partial "function/toc.html" }}
-
+{{- $toc := dict "Page" . | partial "function/toc.html" -}}
+{{- with $toc -}}
+    {{- $toc = merge . (dict "Title" (T "onThisPage") "Icon" true) -}}
+{{- end -}}
 <div class="docs">
-    <article class="page single"{{ if partial "function/searchable.html" . }} data-pagefind-body{{ end }}>
-        {{- partial "docs/breadcrumb.html" $nav.Sections }}
-
-        {{- /* Title */ -}}
-        <h1 class="single-title">
-            {{- $title | htmlEscape | emojify | safeHTML -}}
-        </h1>
-
-        {{- /* Subtitle */ -}}
-        {{- with $params.subtitle -}}
-            <h2 class="single-subtitle">{{ . }}</h2>
-        {{- end -}}
-
-        {{- /* Static TOC */ -}}
-        {{- with $toc -}}
-            {{- partial "single/toc-static.html" (merge . (dict "Title" (T "onThisPage"))) -}}
-        {{- end }}
-
-        {{- with dict "Name" "content-begin" "Page" . | partial "function/custom-partial.html" -}}
-            <div data-pagefind-ignore>{{ . }}</div>
-        {{- end -}}
-
-        {{- /* Content */ -}}
-        <div class="content">
-            {{- .Content | partial "function/content-cached.html" | safeHTML -}}
-        </div>
-
-        {{- with dict "Name" "content-end" "Page" . | partial "function/custom-partial.html" -}}
-            <div data-pagefind-ignore>{{ . }}</div>
-        {{- end -}}
-
-        {{- /* Pages of the section, those that the page tree lists */ -}}
-        {{- if .IsSection -}}
-            {{- $style := partial "function/list-style.html" . -}}
-            {{- if ne $style "none" -}}
-                {{- $pages := slice -}}
-                {{- range where .Pages "Type" "docs" -}}
-                    {{- $exclude := and (reflect.IsMap .Params.sidebar) (eq .Params.sidebar.exclude true) -}}
-                    {{- if and .RelPermalink (not $exclude) -}}
-                        {{- $pages = $pages | append . -}}
-                    {{- end -}}
-                {{- end -}}
-                {{- with $pages -}}
-                    <div class="docs-list" data-pagefind-ignore>
-                        {{- dict "Pager" (dict "Pages" .) | partial (printf "list/%s.html" $style) -}}
-                    </div>
-                {{- end -}}
-            {{- end -}}
-        {{- end -}}
-
-        {{- /* Footer */ -}}
-        <div data-pagefind-ignore>{{- partial "docs/footer.html" (dict "Page" . "Prev" $nav.Prev "Next" $nav.Next) -}}</div>
-
-        {{- /* Comment */ -}}
-        <div data-pagefind-ignore>{{- partial "comment.html" . -}}</div>
-    </article>
-
-    {{- /* Auto TOC */ -}}
-    {{- with $toc -}}
-        {{- partial "single/toc-auto.html" (merge . (dict "Title" (T "onThisPage") "Icon" true)) -}}
-    {{- end -}}
+    {{- dict
+        "Page" .
+        "Toc" $toc
+        "Before" (partial "docs/breadcrumb.html" $nav.Sections)
+        "List" (partial "docs/list.html" .)
+        "Footer" (dict "Page" . "Prev" $nav.Prev "Next" $nav.Next | partial "docs/footer.html")
+        | partial "single/page.html"
+    -}}
 </div>

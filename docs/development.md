@@ -74,8 +74,8 @@ styles. The theme has an empty one, so `hugo server` notices when a site adds it
 
 The empty partials in `layouts/_partials/custom` are for sites to override, so
 their paths and places are public. A new layout for single pages must show
-`content-begin` and `content-end` around its content, as `layouts/single.html`
-does with `function/custom-partial.html`.
+`content-begin` and `content-end` around its content, as
+`layouts/_partials/single/page.html` does with `function/custom-partial.html`.
 
 ### Sass compatibility layer
 

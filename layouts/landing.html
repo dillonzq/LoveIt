@@ -1,11 +1,4 @@
 {{- /* A page of any kind with "layout: landing" in its front matter: the hero, then the content. */ -}}
-{{- define "title" }}
-    {{- if not .IsHome -}}
-        {{- with cond .IsSection (partial "function/section-name.html" .) .Title }}{{ . }} - {{ end -}}
-    {{- end -}}
-    {{- .Site.Title -}}
-{{- end -}}
-
 {{- define "paginate" -}}
     {{- .Scratch.Set "loveit.schemaType" "WebPage" -}}
 {{- end -}}

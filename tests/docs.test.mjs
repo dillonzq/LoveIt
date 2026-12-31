@@ -74,7 +74,7 @@ test('a documentation has one page tree, also for the neighbors of each page', t
   assert.deepEqual(one.breadcrumb, ['docs', 'c++']);
   assert.deepEqual(one.neighbors, ['/docs/c++/', '/docs/c++/plain/two/']);
   // Its file has no date.
-  assert.doesNotMatch(one.html, /0001-01-01|docs-date/);
+  assert.doesNotMatch(one.html, /0001-01-01|post-info-mod/);
 
   // Across the sections, without the excluded page and the section without a URL.
   assert.deepEqual(read('docs/c++/plain/two').neighbors, ['/docs/c++/one/', '/docs/group/three/']);

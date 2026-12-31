@@ -478,30 +478,6 @@
   margin-top: 2rem;
 }
 
-.docs-footer {
-  margin-top: 3rem;
-  font-size: .875rem;
-}
-
-.docs-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .25rem 1rem;
-  color: var(--global-font-secondary-color);
-
-  a {
-    color: var(--single-link-color);
-
-    &:hover {
-      color: var(--single-link-hover-color);
-    }
-  }
-}
-
-.docs-date {
-  margin-inline-end: auto;
-}
-
 @media print {
   nav#loveit\:docs-nav {
     display: none;

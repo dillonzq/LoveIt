@@ -39,3 +39,14 @@ listStyle: "simple"
 `content/docs` 等[文档](/docs/content/documentation/)栏目有所不同：默认为 `simple`，只支持 `simple`、`cards` 和 `none`，且不受全局默认样式影响。
 
 要在首页及首页 RSS 中展示更多栏目，在 `params.home.posts.sections` 中列出目录名（如 `["posts", "news"]`）。`posts` 同时包含其他栏目中 `type: posts` 的页面，带 `weight` 的页面同样排在前面。
+
+## 让页面使用文章外观 {#post-look}
+
+普通页面只显示标题、正文和评论。设置 `layout: post` 后，会像文章一样显示作者、日期、特色图片和标签等内容。可以写在单个页面的前置参数中，也可以写在栏目的 `_index.md` 中：
+
+```yaml
+cascade:
+  layout: post
+```
+
+这只改变外观。如需让页面成为[文章](/docs/configuration/seo/#structured-data)，并默认列在首页，设置 `type: posts`。`content/posts` 中的页面如需简单外观，设置 `type: page`，`layout: single` 在这里无效。`params.home.posts.sections` 中的其他栏目也需设置 `layout: post` 才有文章外观。

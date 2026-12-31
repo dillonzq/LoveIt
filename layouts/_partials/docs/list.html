@@ -1,0 +1,18 @@
+{{- /* The pages of a section of a documentation, those that the page tree lists. */ -}}
+{{- if .IsSection -}}
+    {{- $style := partial "function/list-style.html" . -}}
+    {{- if ne $style "none" -}}
+        {{- $pages := slice -}}
+        {{- range where .Pages "Type" "docs" -}}
+            {{- $exclude := and (reflect.IsMap .Params.sidebar) (eq .Params.sidebar.exclude true) -}}
+            {{- if and .RelPermalink (not $exclude) -}}
+                {{- $pages = $pages | append . -}}
+            {{- end -}}
+        {{- end -}}
+        {{- with $pages -}}
+            <div class="docs-list" data-pagefind-ignore>
+                {{- dict "Pager" (dict "Pages" .) | partial (printf "list/%s.html" $style) -}}
+            </div>
+        {{- end -}}
+    {{- end -}}
+{{- end -}}

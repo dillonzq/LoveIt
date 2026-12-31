@@ -32,7 +32,7 @@
       }
     }
 
-    /* As on the pages of a documentation (_page/_docs.css) */
+    /* Of a post or a page of a documentation (layouts/_partials/single/info.html) */
     .post-info {
       display: flex;
       flex-wrap: wrap;
@@ -62,8 +62,11 @@
         display: flex;
         flex-wrap: wrap;
         gap: inherit;
+      }
 
-        @media only screen and (min-width: 680.02px) {
+      /* At the other end of the line, unless nothing that shows is before them */
+      @media only screen and (min-width: 680.02px) {
+        &:has(> :not(.post-info-md, [hidden], :empty)) .post-info-md {
           margin-inline-start: auto;
         }
       }
