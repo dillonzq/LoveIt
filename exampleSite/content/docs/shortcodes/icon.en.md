@@ -1,7 +1,7 @@
 ---
 weight: 414
 title: "icon"
-description: "Insert inline icons of Font Awesome or another library, matching the size and color of surrounding text."
+description: "Insert inline icons from Font Awesome or another library that match the size and color of the surrounding text."
 ---
 
 {{< version 1.0.0 >}}
@@ -20,7 +20,7 @@ The `icon` shortcode accepts these named parameters:
 
 * **label** *[optional]*
 
-    Accessible label for screen readers and Markdown output when surrounding text does not convey the icon's meaning (named parameter only). Omitting it hides the icon from both.
+    What the icon means, for screen readers and Markdown output (named parameter only). Set it when the surrounding text does not say so. Without it, both skip the icon.
 
 Example `icon` input:
 
@@ -44,14 +44,14 @@ Icons render as inline SVG and are excluded from the table of contents. Icons us
 
 ## Other Icon Libraries {#other-libraries}
 
-Save an SVG file of any library, such as [Lucide](https://lucide.dev/icons/), in `assets/icons/<library>/` of your site. `assets/icons/lucide/house.svg` is then the icon `lucide:house`.
-[Simple Icons](https://simpleicons.org/) come with the theme and need no files, such as `simple-icons:gitea`.
+Save an SVG file from any library, such as [Lucide](https://lucide.dev/icons/), in `assets/icons/<library>/` on your site. For example, `assets/icons/lucide/house.svg` becomes the icon `lucide:house`.
+[Simple Icons](https://simpleicons.org/) come with the theme, so icons such as `simple-icons:gitea` need no files.
 
-Use the name wherever you set an icon, such as `{{</* icon "lucide:house" */>}}` (with quotes) or [menu entries](/docs/configuration/menus/#icons). HTML such as `<i class="lucide:house"></i>` works too, but unknown names do not warn there.
+Use the name wherever you set an icon, for example in `{{</* icon "lucide:house" */>}}` (with quotes) or in [menu entries](/docs/configuration/menus/#icons). HTML such as `<i class="lucide:house"></i>` works too, but the build does not warn about unknown names there.
 
 Restart `hugo server` after adding a file that was missing.
 
-To use a whole library without copying files, import it as a [Hugo Module](https://gohugo.io/hugo-modules/use-modules/), such as Lucide in `hugo.toml`:
+To use a whole library without copying files, import it as a [Hugo Module](https://gohugo.io/hugo-modules/use-modules/). For Lucide, add this to `hugo.toml`:
 
 ```toml
 [module]
@@ -70,4 +70,4 @@ Then get a [release](https://github.com/lucide-icons/lucide/releases) by its num
 hugo mod get github.com/lucide-icons/lucide@1.96.0
 ```
 
-An SVG of your own needs a `viewBox`, and `currentColor` to match the text color. Files with gradients or `<style>` show as images, which keep their own colors and which RSS feeds leave out.
+An SVG of your own needs a `viewBox`, and `currentColor` to match the text color. Files with gradients or `<style>` are shown as images: they keep their own colors and are left out of RSS feeds.

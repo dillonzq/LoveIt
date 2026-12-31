@@ -1,7 +1,7 @@
 ---
 weight: 402
 title: "admonition"
-description: "插入 13 种样式的提示横幅，支持自定义标题和折叠状态。"
+description: "插入 13 种样式的提示横幅，可自定义标题，也可默认折叠。"
 ---
 
 {{< version 0.4.0 changed >}}

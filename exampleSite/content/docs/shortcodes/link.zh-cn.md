@@ -66,6 +66,6 @@ description: "插入支持附加属性和本地资源引用的链接，也可在
 {{</* link href="https://github.com/upstage/" content=Upstage title="Visit Upstage!" */>}}
 ```
 
-呈现的输出效果如下（将鼠标悬停在链接上，会有一行提示）：
+呈现的输出效果如下（将鼠标悬停在链接上可看到提示）：
 
 {{< link "https://github.com/upstage/" Upstage "Visit Upstage!" >}}

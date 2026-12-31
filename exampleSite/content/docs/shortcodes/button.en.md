@@ -22,7 +22,7 @@ The `button` shortcode accepts these named parameters:
 
 * **icon** *[optional]*
 
-    [Font Awesome](https://fontawesome.com/icons) icon shown before the text, such as `fas fa-download`, or one of [another library](/docs/shortcodes/icon/#other-libraries) (named parameter only).
+    [Font Awesome](https://fontawesome.com/icons) icon shown before the text, such as `fas fa-download`, or an icon from [another library](/docs/shortcodes/icon/#other-libraries) (named parameter only).
 
 Example `button` input:
 

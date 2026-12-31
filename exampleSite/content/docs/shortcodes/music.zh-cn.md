@@ -4,9 +4,9 @@ title: "music"
 description: "嵌入响应式音乐播放器，播放本地音频或通过 Meting API 播放音乐平台歌曲。"
 ---
 
-`music` shortcode 嵌入响应式音乐播放器，支持本地音频文件以及网易云音乐、QQ 音乐等平台歌曲。
+`music` shortcode 嵌入响应式音乐播放器，支持本地音频文件以及网易云音乐、QQ 音乐等平台的歌曲。
 
-{{< version 0.4.5 changed >}} 播放器由主题内置实现，不再使用 APlayer 和 MetingJS。
+{{< version 0.4.5 changed >}} 播放器由主题自己实现，不再使用 APlayer 和 MetingJS。
 
 支持三种用法：自定义本地音频 URL、自动识别平台 URL、手动指定平台/类型/ID。后两种通过 [Meting](https://github.com/metowolf/Meting) API 获取歌曲、封面与歌词。无法播放的歌曲会自动跳过；若全部无法播放，则显示前往网易云音乐或 QQ 音乐的链接。
 
@@ -54,7 +54,7 @@ description: "嵌入响应式音乐播放器，播放本地音频或通过 Metin
 
     音乐平台链接，支持 `netease` 和 `tencent`；其他 URL 会显示为普通链接。
 
-一个使用音乐平台 URL 的自动识别的 `music` 示例：
+一个自动识别音乐平台 URL 的 `music` 示例：
 
 ```markdown
 {{</* music auto="https://music.163.com/#/playlist?id=60198" */>}}
@@ -100,7 +100,7 @@ description: "嵌入响应式音乐播放器，播放本地音频或通过 Metin
 
 ## 其他参数 {#other-parameters}
 
-以下参数仅支持以命名参数方式传入（不支持位置参数），均适用于上述三种用法（`api` 不适用于自定义音乐 URL）：
+以下参数只能按名称传入，不支持位置参数。除 `api` 不适用于自定义音乐 URL 外，其余参数适用于上述三种用法：
 
 * **api** *[可选]*
 

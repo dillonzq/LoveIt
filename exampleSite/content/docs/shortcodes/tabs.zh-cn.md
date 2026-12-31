@@ -1,7 +1,7 @@
 ---
 weight: 405
 title: "tabs"
-description: "将同一内容的不同版本组织为可同步切换的选项卡。"
+description: "用可同步切换的选项卡展示同一内容的不同版本。"
 ---
 
 {{< version 1.0.0 >}}

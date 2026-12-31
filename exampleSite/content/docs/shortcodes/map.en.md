@@ -1,7 +1,7 @@
 ---
 weight: 411
 title: "map"
-description: "Embed interactive maps rendered with MapLibre GL JS, with map styles for the light and dark themes."
+description: "Embed interactive maps with MapLibre GL JS, with separate map styles for the light and dark themes."
 ---
 
 {{< version 1.0.0 >}}
@@ -9,7 +9,7 @@ description: "Embed interactive maps rendered with MapLibre GL JS, with map styl
 The `map` shortcode embeds interactive maps, rendered by [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) with WebGL. It needs no account or access token.
 
 {{< admonition note >}}
-The default [map styles](#styles) and their map data come from [OpenFreeMap](https://openfreemap.org/), a free public service without a guarantee of availability. The browsers of your readers send requests to it when they open a map.
+The default [map styles](#styles) and their map data come from [OpenFreeMap](https://openfreemap.org/), a free public service without a guarantee of availability. When a reader opens a map, their browser sends requests to it.
 {{< /admonition >}}
 
 A map loads when the reader scrolls near it, and its labels are in the language of the page where the map data has them. Scrolling the page does not zoom the map: hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on macOS) while scrolling to zoom, or use two fingers to pan on touch screens. Without scripts or WebGL 2, or when the style cannot be loaded, the page shows the coordinates with a link to OpenStreetMap instead.
@@ -42,7 +42,7 @@ The `map` shortcode accepts these named parameters:
 
 * **navigation**, **geolocate**, **scale**, **fullscreen** *[optional]*
 
-    Whether this map has these controls: the zoom buttons and the compass, the button to the location of the reader (which browsers allow only over HTTPS), the scale, and the full screen button. They default to the [front matter](/docs/content/front-matter/) or [site configuration](/docs/configuration/reference/) settings.
+    Whether this map has these controls: the zoom buttons and the compass, the button that moves the map to the reader's location (which browsers allow only over HTTPS), the scale, and the full screen button. They default to the [front matter](/docs/content/front-matter/) or [site configuration](/docs/configuration/reference/) settings.
 
 * **width** *[optional]*
 
@@ -97,7 +97,7 @@ Without a style for the dark theme (`darkStyle = ""`), the map keeps the light o
 {{< version 1.0.0 >}} The `mapbox` shortcode is deprecated and will be removed in 1.1.0. Until then, it also shows a MapLibre map, and the build warns.
 
 1. Rename the shortcodes from `mapbox` to `map`. The parameters are the same, but `map` can also turn on a control that the site configuration turns off.
-2. Rename `[params.page.mapbox]` in the site configuration and `mapbox:` in front matter to `map`, and remove `accessToken`. You can revoke the token if you do not use it elsewhere. Without settings of your own, remove the section.
-3. Replace `mapbox://` styles, which only work with Mapbox GL JS. Until you do, similar styles of OpenFreeMap replace those of Mapbox, and the default ones all others.
+2. Rename `[params.page.mapbox]` in the site configuration and `mapbox:` in front matter to `map`, and remove `accessToken`. You can revoke the token if you do not use it elsewhere. If the section has no settings of your own, just remove it.
+3. Replace `mapbox://` styles, which only work with Mapbox GL JS. Until you do, Mapbox's own styles are replaced by similar ones from OpenFreeMap, and all others by the default styles.
 
 Maps look different with the new styles. Sites without a token, which showed no maps before, now show them. Your own code for the maps needs changes: the global `mapboxgl`, the `.mapboxgl-*` classes, the `mapboxGLJS` and `mapboxGLCSS` keys of CDN data files (now `maplibreGLJS` and `maplibreGLCSS`) and the `mapbox` flag of `contentAssets` (now `map`) are gone.

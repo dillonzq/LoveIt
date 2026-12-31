@@ -6,13 +6,13 @@ description: "Display links in a responsive grid of cards with icons, images, an
 
 {{< version 1.0.0 >}}
 
-The `cards` shortcode displays links in a card grid, such as documentation entry points. Each nested `card` renders one card; a standalone `card` spans the full content width.
+The `cards` shortcode displays links in a grid of cards, for example as entry points to your documentation. Each nested `card` renders one card; a standalone `card` spans the full content width.
 
 The `cards` shortcode accepts this named parameter:
 
 * **cols** *[optional]*
 
-    Maximum cards per row, from `1` to `4`. Defaults to `3` and adapts to fewer columns on narrow screens.
+    Maximum number of cards per row, from `1` to `4`. Defaults to `3`. Narrow screens show fewer.
 
 The `card` shortcode accepts these named parameters:
 
@@ -32,7 +32,7 @@ The `card` shortcode accepts these named parameters:
 
 * **icon** *[optional]*
 
-    [Font Awesome](https://fontawesome.com/) classes for an icon before the title, such as `fas fa-download`, or an icon of [another library](/docs/shortcodes/icon/#other-libraries).
+    [Font Awesome](https://fontawesome.com/) classes for an icon before the title, such as `fas fa-download`, or an icon from [another library](/docs/shortcodes/icon/#other-libraries).
 
 * **image** *[optional]*
 

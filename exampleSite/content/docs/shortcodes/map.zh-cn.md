@@ -12,7 +12,7 @@ description: "使用 MapLibre GL JS 嵌入交互式地图，浅色与深色主�
 默认的[地图样式](#styles)和地图数据来自 [OpenFreeMap](https://openfreemap.org/)，这是免费的公共服务，不保证一直可用。读者打开地图时，浏览器会向它发送请求。
 {{< /admonition >}}
 
-地图在滚动接近时才加载，若地图数据有对应翻译，地名使用页面语言。直接滚动页面不会缩放地图：按住 <kbd>Ctrl</kbd>（macOS 为 <kbd>⌘</kbd>）并滚轮缩放，触屏上双指拖动。没有脚本、浏览器不支持 WebGL 2 或样式加载失败时，页面改为显示坐标和指向 OpenStreetMap 的链接。
+读者滚动到地图附近时，地图才会加载。如果地图数据有对应的翻译，地名会使用页面的语言。直接滚动页面不会缩放地图：缩放时请按住 <kbd>Ctrl</kbd>（macOS 为 <kbd>⌘</kbd>）并滚动滚轮，在触屏上用双指拖动地图。没有脚本、浏览器不支持 WebGL 2 或样式加载失败时，页面改为显示坐标和指向 OpenStreetMap 的链接。
 
 `map` shortcode 支持以下命名参数：
 
@@ -97,7 +97,7 @@ description: "使用 MapLibre GL JS 嵌入交互式地图，浅色与深色主�
 {{< version 1.0.0 >}} `mapbox` shortcode 已弃用，将在 1.1.0 移除。在此之前，它同样显示 MapLibre 地图，构建时会输出警告。
 
 1. 将 shortcode 名称从 `mapbox` 改为 `map`。参数相同，但 `map` 也能启用网站配置中关闭的控件。
-2. 将网站配置中的 `[params.page.mapbox]` 和前置参数中的 `mapbox:` 改名为 `map`，并删除 `accessToken`。该 token 若没有其他用途，可以撤销。没有自己的设置时，直接删除这一段即可。
+2. 将网站配置中的 `[params.page.mapbox]` 和前置参数中的 `mapbox:` 改名为 `map`，并删除 `accessToken`。该 token 若没有其他用途，可以撤销。这一段里如果没有自己的设置，直接删除即可。
 3. 替换 `mapbox://` 样式，它们只能用于 Mapbox GL JS。替换之前，Mapbox 的官方样式会换成 OpenFreeMap 中相近的样式，其他样式换成默认样式。
 
 使用新样式后，地图外观会有变化。以前没有设置 token、因而不显示地图的网站，现在会显示地图。自己编写的地图代码需要修改：全局变量 `mapboxgl`、`.mapboxgl-*` 类名、CDN 数据文件中的 `mapboxGLJS` 和 `mapboxGLCSS`（改为 `maplibreGLJS` 和 `maplibreGLCSS`），以及 `contentAssets` 的 `mapbox` 标记（改为 `map`）均已移除。
