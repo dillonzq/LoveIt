@@ -104,6 +104,14 @@ pre {
   font-size: 1em;
 }
 
+/* Code reads from left to right on right-to-left pages too. */
+code,
+pre,
+.highlight {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* Keep superscripts and subscripts from making their line taller. */
 sub,
 sup {
