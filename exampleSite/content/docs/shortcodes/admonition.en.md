@@ -84,7 +84,7 @@ The `admonition` shortcode accepts these named parameters:
 
 * **type** *[optional]* (**first** positional parameter)
 
-    Banner type (case-insensitive). Defaults to `note`. Other types look like `note`, with their name as the title.
+    Banner type. Defaults to `note`. The types and aliases above are case-insensitive. Other types look like `note`, with their name as the title.
 
 * **title** *[optional]* (**second** positional parameter)
 
