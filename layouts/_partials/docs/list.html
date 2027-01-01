@@ -1,6 +1,7 @@
 {{- /* The pages of a section of a documentation, those that the page tree lists. */ -}}
 {{- if .IsSection -}}
-    {{- $style := partial "function/list-style.html" . -}}
+    {{- /* Not params.section.listStyle, which is for the other sections. */ -}}
+    {{- $style := dict "Page" . "Styles" (slice "simple" "cards" "none") | partial "function/list-style.html" -}}
     {{- if ne $style "none" -}}
         {{- $pages := slice -}}
         {{- range where .Pages "Type" "docs" -}}

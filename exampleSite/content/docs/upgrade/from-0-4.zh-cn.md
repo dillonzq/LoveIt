@@ -121,6 +121,8 @@ grep -rnsiIE '\]\^\(|:\( *[[:alnum:]_ -]+ *\):|\]/\[|\{\?.|code-link|^[^a-z]*(ru
 * **`content/docs`。** 其中的页面改用[文档布局](/docs/content/documentation/)。如需保留原来的外观，在 `content/docs/_index.md` 中将 `cascade.type` 设为 `page`。
 * **`type: post`。** 此类型的页面（如 `content/post` 中的页面）现在使用[文章外观](/docs/content/sections/#post-look)。如需保留原来的外观，将 `type` 设为 `page`。
 * **栏目页。** 现在会显示 `_index.md` 的正文，搜索也能找到它，除非将 `hiddenFromSearch` 设为 `true`。
+* **栏目名称。** 没有标题的子栏目改用自己的目录名，不再使用顶层栏目的名称。
+* **上一页和下一页。** 文章前置参数中的 `prev` 和 `next` 不再互相影响。只设置 `prev` 的文章会重新显示默认的下一页，如需隐藏，设置 `next: false`。没有这两个链接的页面，`<head>` 中也不再有 `rel="prev"` 和 `rel="next"`。
 * **搜索。** `params.search.type` 的值无效，或使用 Fuse.js 但 `[outputs]` 的 `home` 列表中没有 `JSON` 时，构建会失败。
 * **Open Graph。** [文章](/docs/configuration/seo/#structured-data)以外的页面，类型由 `article` 改为 `website`，不再输出 `article:*` 标签。
 * **代码块。** `echarts` 代码块会显示为图表。如需仍显示代码，在 `[params.page.code.render]` 中设置 `echarts = false`。

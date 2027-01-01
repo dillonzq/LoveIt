@@ -1,6 +1,7 @@
 {{- /* The page tree of a documentation: beside the page, or on narrow screens a sheet that a button opens (baseof.html). */ -}}
 {{- /* The IDs that Hugo gives headings have no colon. */ -}}
-{{- $nav := partial "function/docs-nav.html" . -}}
+{{- /* What function/docs-nav.html returns, set by the layout. */ -}}
+{{- $nav := .Scratch.Get "loveit.pageNav" | default dict -}}
 {{- with $nav.Root -}}
     {{- $.Scratch.Set "loveit.docsButton" true -}}
     {{- $name := partial "function/docs-name.html" . -}}

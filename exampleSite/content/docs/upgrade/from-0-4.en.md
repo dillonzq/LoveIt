@@ -121,6 +121,8 @@ Apply the same mapping to `-dark` variants on `[theme=dark]`. Site copies of oth
 * **`content/docs`.** Its pages use the [documentation layout](/docs/content/documentation/). To keep their look, set `cascade.type` to `page` in `content/docs/_index.md`.
 * **`type: post`.** Pages with this type, such as those in `content/post`, now [look like posts](/docs/content/sections/#post-look). To keep their look, set `type` to `page`.
 * **Section pages.** They show the content of their `_index.md`, and search finds it unless `hiddenFromSearch` is `true`.
+* **Section names.** Subsections without a title are now named after their own folder instead of the top-level section.
+* **Previous and next links.** `prev` and `next` in the front matter of posts no longer affect each other. A post with only `prev` shows the default next page again; to hide it, set `next: false`. Pages without these links no longer have `rel="prev"` and `rel="next"` in `<head>`.
 * **Search.** The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON` in the `home` list of `[outputs]`.
 * **Open Graph.** Pages other than [posts](/docs/configuration/seo/#structured-data) are now `website` instead of `article`, without `article:*` tags.
 * **Code blocks.** `echarts` code blocks show charts. To keep them as code, set `echarts = false` in `[params.page.code.render]`.

@@ -17,20 +17,7 @@
 
 {{- dict "Page" . "Commit" (partial "inline/post-commit.html" .) "More" (partial "inline/post-more.html" .) | partial "single/info.html" -}}
 
-{{- $prevPage := false -}}
-{{- $nextPage := false -}}
-{{- if or (.Params.prev) (.Params.next) -}}
-    {{- with .Params.prev -}}
-        {{- $prevPage = $.Site.GetPage . -}}
-    {{- end -}}
-    {{- with .Params.next -}}
-        {{- $nextPage = $.Site.GetPage . -}}
-    {{- end -}}
-{{- else -}}
-    {{- $prevPage = .PrevInSection -}}
-    {{- $nextPage = .NextInSection -}}
-{{- end -}}
-{{- dict "Prev" $prevPage "Next" $nextPage | partial "plugin/page-nav.html" -}}
+{{- .Scratch.Get "loveit.pageNav" | partial "plugin/page-nav.html" -}}
 
 {{- /* The commit that changed the post last. */ -}}
 {{- define "_partials/inline/post-commit.html" -}}

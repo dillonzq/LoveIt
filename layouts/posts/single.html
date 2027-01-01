@@ -1,1 +1,3 @@
+{{- define "paginate" }}{{ .Scratch.Set "loveit.pageNav" (partial "function/post-nav.html" .) }}{{ end -}}
+
 {{- define "content" }}{{ partial "single/post.html" . }}{{ end -}}

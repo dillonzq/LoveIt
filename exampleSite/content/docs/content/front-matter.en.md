@@ -121,6 +121,7 @@ seo:
 * **fontawesomeCSS**: {{< version 0.4.2 >}} {{< version 1.0.0 changed >}} Load the Font Awesome stylesheet and webfonts when `true`, for [icons that cannot be inlined](/docs/content/markdown/#fontawesome).
 * **linkToMarkdown**: Show a Markdown link in the footer when `true`.
 * **editURL**: {{< version 1.0.0 >}} Override the [site edit link](/docs/configuration/edit-link/), or set `false` to hide it.
+* **prev**, **next**: {{< version 0.3.0 >}} {{< version 1.0.0 changed >}} Replace the previous or next page link at the end of a post with a page path (such as `/posts/hello`), or set `false` to hide it. [Documentation](/docs/content/documentation/) pages support both too.
 * **linkToCanonical**: {{< version 0.4.3 >}} Show "Originally published at" for `canonicalURL` when `true`.
 * **rssFullText**: {{< version 0.2.4 >}} Output full content in RSS when `true`.
 

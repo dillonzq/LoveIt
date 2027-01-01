@@ -1,0 +1,22 @@
+{{- /*
+    The page before or after a page: the one that "prev" or "next" in its front matter names, none for false,
+    or the default one.
+
+    Options:
+    - Page: the page.
+    - Name: "prev" or "next".
+    - Default: the page to use when the front matter names none, or false.
+
+    Returns the page, or false for none.
+*/ -}}
+{{- $value := index .Page.Params .Name -}}
+{{- $neighbor := cond (eq $value false) false .Default -}}
+{{- /* Other themes give them other values than a path or false. */ -}}
+{{- if and $value (eq (printf "%T" $value) "string") -}}
+    {{- $neighbor = .Page.Site.GetPage $value -}}
+{{- end -}}
+{{- /* A page that is not rendered (build.render: never) has no URL. */ -}}
+{{- if not (and $neighbor $neighbor.RelPermalink) -}}
+    {{- $neighbor = false -}}
+{{- end -}}
+{{- return $neighbor -}}

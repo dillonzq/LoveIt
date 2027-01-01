@@ -1,5 +1,6 @@
 {{- /* A page or a section of a documentation: layouts/docs. */ -}}
-{{- $nav := partial "function/docs-nav.html" . -}}
+{{- /* What function/docs-nav.html returns, set by the layout. */ -}}
+{{- $nav := .Scratch.Get "loveit.pageNav" | default dict -}}
 {{- $toc := dict "Page" . | partial "function/toc.html" -}}
 {{- with $toc -}}
     {{- $toc = merge . (dict "Title" (T "onThisPage") "Icon" true) -}}

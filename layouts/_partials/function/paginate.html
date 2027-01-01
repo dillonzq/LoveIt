@@ -6,7 +6,7 @@
 {{- end -}}
 {{- $style := "archive" -}}
 {{- if .IsSection -}}
-    {{- $style = partial "function/list-style.html" . -}}
+    {{- $style = partial "function/section-list-style.html" . -}}
     {{- if eq $style "none" -}}
         {{- $pages = false -}}
     {{- end -}}
