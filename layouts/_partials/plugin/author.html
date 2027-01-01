@@ -27,7 +27,7 @@
         {{- end -}}
         {{- $content = printf "%s%v" $img $content -}}
     {{- else -}}
-        {{- $icon = dict "Class" "fas fa-user-circle" -}}
+        {{- $icon = dict "Class" "lucide:circle-user-round" -}}
     {{- end -}}
     {{- with $author.link -}}
         {{- partial "plugin/a.html" (dict "Class" "author" "Destination" . "Title" "Author" "Rel" "author" "Content" $content "Icon" $icon) -}}

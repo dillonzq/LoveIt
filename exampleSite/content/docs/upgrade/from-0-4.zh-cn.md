@@ -113,6 +113,7 @@ grep -rnsiIE '\]\^\(|:\( *[[:alnum:]_ -]+ *\):|\]/\[|\{\?.|code-link|^[^a-z]*(ru
 ## 行为变化 {#changed}
 
 * **外观。** 标题更大并靠左显示，正文更宽松，代码块、提示框、表格和图片改为圆角。可用 [CSS 变量](/docs/customization/styles/)调整。
+* **图标。** 主题自身的图标由 Font Awesome 换成 [Lucide](https://lucide.dev/) 和 [Simple Icons](https://simpleicons.org/)。Lucide 的线条图标更多、风格统一，Font Awesome 免费版则以实心图标为主。主题的图标可以[替换](/docs/shortcodes/icon/#other-libraries)。在自己的样式中，线条图标的颜色请用 `color` 设置，不要用 `fill`。
 * **浏览器。** 主题支持 Chrome 和 Edge 131、Firefox 132、Safari 18 及更新版本。
 * **目录。** 外观更新，并新增隐藏或打开目录的按钮。文章以外的页面设置 `toc.enable: true` 后也会显示目录，主题的文章模板以前会自动加上这一项。自己的样式和脚本请用 `#toc-auto` 代替 `#toc-static`。
 * **页面正文。** 不再有 `content` 这个 ID。自己的样式和脚本请改用 `.single:not(.summary) > .content`。
@@ -131,7 +132,7 @@ grep -rnsiIE '\]\^\(|:\( *[[:alnum:]_ -]+ *\):|\]/\[|\{\?.|code-link|^[^a-z]*(ru
 * [落地页](/docs/content/home-and-landing/#landing-pages)，以及可选的[首页模板](/docs/content/home-and-landing/#home-template)
 * 栏目页的[列表样式](/docs/content/sections/)，以及让页面使用[文章外观](/docs/content/sections/#post-look)的 `layout: post`
 * 页头的[子菜单](/docs/configuration/menus/#submenus)
-* [其他图标库](/docs/shortcodes/icon/#other-libraries)的图标，如 Lucide
+* [其他图标库](/docs/shortcodes/icon/#other-libraries)的图标，内置 Lucide
 * 文章的[编辑链接](/docs/configuration/edit-link/)
 * [代码块](/docs/content/code-blocks/)的标题和语言图标
 * 搜索结果直接打开匹配的小节，以及实验性的 [Hugo 搜索](/docs/configuration/search/)

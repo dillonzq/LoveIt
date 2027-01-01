@@ -7,7 +7,7 @@ lightbox: true
 
 这份 `hugo.toml` 汇总了 [Hugo 全局配置](https://gohugo.io/configuration/)、[菜单配置](/docs/getting-started/first-site/#basic-configuration)和全部主题参数。请按需复制——示例修改了 Git 信息、输出格式和固定链接等行为。
 
-展开下方代码块查看完整配置 {{< icon "far fa-hand-point-down" >}}：
+展开下方代码块查看完整配置 {{< icon "lucide:arrow-down" >}}：
 
 ```toml
 baseURL = "http://example.org/"

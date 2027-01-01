@@ -1,0 +1,18 @@
+<!-- @license lucide-static v1.98.0 - ISC -->
+<svg
+  class="lucide lucide-satellite-dish"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M18 12a6 6 0 0 0-6-6" />
+  <path d="M2.824 10.459a8 8 0 0 0 10.717 10.717c.558-.276.623-1.012.183-1.452l-9.448-9.448c-.44-.44-1.176-.375-1.452.183" />
+  <path d="M22 12A10 10 0 0 0 12 2" />
+  <path d="m9 15 4-4" />
+</svg>

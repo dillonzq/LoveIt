@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -13,32 +13,6 @@ test.after(() => rmSync(temporary, { recursive: true, force: true }));
 const library = path.join(root, 'assets/lib/fontawesome-free');
 const stylesheet = readFileSync(path.join(library, 'css/all.min.css'), 'utf8');
 const sprites = Object.fromEntries(['solid', 'regular', 'brands'].map(style => [style, readFileSync(path.join(library, `sprites/${style}.svg`), 'utf8')]));
-const styles = { fas: 'solid', 'fa-solid': 'solid', fa: 'solid', far: 'regular', 'fa-regular': 'regular', fab: 'brands', 'fa-brands': 'brands' };
-const symbols = Object.fromEntries(Object.entries(sprites).map(([style, sprite]) => [style, new Set([...sprite.matchAll(/<symbol id="([^"]+)"/g)].map(match => match[1]))]));
-
-// The names that share a rule of the stylesheet: the current name of an icon and its legacy ones.
-const names = new Map();
-for (const [, selectors] of stylesheet.matchAll(/((?:\.fa-[\w-]+,?)+)\{--fa:/g)) {
-  const group = selectors.split(',').map(selector => selector.slice('.fa-'.length));
-  for (const name of group) names.set(name, group);
-}
-
-// Every "<style> fa-<name>" pair in the theme's templates and social data.
-function themeIcons() {
-  const files = readdirSync(path.join(root, 'layouts'), { recursive: true })
-    .filter(file => file.endsWith('.html'))
-    .map(file => path.join(root, 'layouts', file));
-  files.push(path.join(root, 'assets/data/social.yml'));
-  const icons = new Set();
-  for (const file of files) {
-    // Template comments only document the classes, e.g. plugin/button.html.
-    const source = readFileSync(file, 'utf8').replace(/\{\{-?\s*\/\*[\s\S]*?\*\/\s*-?\}\}/g, '');
-    for (const [, prefix, name] of source.matchAll(/(?<![\w-])(fa-solid|fa-regular|fa-brands|fas|far|fab|fa)\s+fa-([a-z0-9-]+)/g)) {
-      icons.add(`${styles[prefix]}/${name}`);
-    }
-  }
-  return [...icons];
-}
 
 test('the Font Awesome sprites are of the same release as the stylesheet', () => {
   const version = stylesheet.match(/Font Awesome Free (\S+) by @fontawesome/)[1];
@@ -46,21 +20,22 @@ test('the Font Awesome sprites are of the same release as the stylesheet', () =>
   for (const [style, sprite] of Object.entries(sprites)) assert.match(sprite, license, style);
 });
 
-test('the Font Awesome sprites have every icon the theme uses', () => {
-  const icons = themeIcons();
-  assert.ok(icons.length > 50);
-  for (const icon of icons) {
-    const [style, name] = icon.split('/');
-    assert.ok([name, ...names.get(name) ?? []].some(candidate => symbols[style].has(candidate)), icon);
+test('every icon of the theme has a file', () => {
+  const files = readdirSync(path.join(root, 'layouts'), { recursive: true }).filter(file => file.endsWith('.html')).map(file => `layouts/${file}`);
+  const sources = [...files, 'assets/data/social.yml', 'assets/data/share.yml']
+    // Template comments only document the names, e.g. function/icon.html.
+    .map(file => [file, readFileSync(path.join(root, file), 'utf8').replace(/\{\{-?\s*\/\*[\s\S]*?\*\/\s*-?\}\}/g, '')]);
+  const icons = new Set();
+  for (const [file, source] of sources) {
+    assert.doesNotMatch(source, /(?<![\w-])fa[srb]? fa-/, file);
+    for (const [, library, name] of source.matchAll(/\b(lucide|simple-icons):([\w-]+)/g)) icons.add(`lib/${library}/icons/${name}.svg`);
+    for (const [, name] of source.matchAll(/^ +Src: (\S+)/gm)) icons.add(name);
   }
-});
-
-test('Simple Icons has every icon of the code block languages', () => {
-  const source = readFileSync(path.join(root, 'layouts/_partials/function/code-icon.html'), 'utf8');
-  const icons = new Set(readdirSync(path.join(root, 'assets/lib/simple-icons/icons')));
-  const names = [...source.matchAll(/^ {4}"[^"]+" "([^" ]+)"$/gm)].map(match => match[1]);
-  assert.ok(names.length);
-  assert.deepEqual(names.filter(name => !icons.has(`${name}.svg`)), []);
+  const read = file => sources.find(([name]) => name === file)[1];
+  for (const [, name] of read('layouts/_partials/function/code-icon.html').matchAll(/^ {4}"[^"]+" "([^":]+)"$/gm)) icons.add(`lib/simple-icons/icons/${name}.svg`);
+  for (const [, name] of read('layouts/_partials/plugin/music.html').match(/range slice (.*?) -/)[1].matchAll(/"([\w-]+)"/g)) icons.add(`lib/lucide/icons/${name}.svg`);
+  assert.ok(icons.size > 150);
+  assert.deepEqual([...icons].filter(name => !existsSync(path.join(root, 'assets', name))), []);
 });
 
 const rocket = '<i class="fas fa-rocket"></i>';
@@ -230,7 +205,7 @@ test('the icon shortcode has a label, stays out of the TOC and warns about unkno
   })('posts/icon');
   assert.match(content(html), /<svg class="?icon"? [^>]*role="?img"? aria-label="?New"?/);
   for (const name of ['Title', 'Other']) assert.match(html, new RegExp(`<a href="?#${name.toLowerCase()}"?>${name}</a>`));
-  for (const name of ['far fa-rocket', 'fas fa-no-such-icon fa-spin', 'fa-star', 'star', 'lucide:house']) {
+  for (const name of ['far fa-rocket', 'fas fa-no-such-icon fa-spin', 'fa-star', 'star', 'lucide:no-such-icon']) {
     assert.throws(() => build('', { wrong: `{{< icon "${name}" >}}` }), new RegExp(`Unknown icon "${name}" .*wrong\\.md:6:1`), name);
   }
 });

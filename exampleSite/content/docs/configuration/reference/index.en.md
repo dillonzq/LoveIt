@@ -7,7 +7,7 @@ lightbox: true
 
 This sample `hugo.toml` combines [Hugo settings](https://gohugo.io/configuration/), [menus](/docs/getting-started/first-site/#basic-configuration), and theme options. Copy only what you need—it changes Git info, output formats, and permalinks.
 
-Expand the code block below for the complete configuration {{< icon "far fa-hand-point-down" >}}:
+Expand the code block below for the complete configuration {{< icon "lucide:arrow-down" >}}:
 
 ```toml
 baseURL = "http://example.org/"

@@ -1,11 +1,11 @@
 {{- /* The icon of a code block language, as the options of plugin/icon.html. */ -}}
 {{- /* The context is the label of the language that function/code-lang.html returns. */ -}}
-{{- /* Font Awesome classes, or names in assets/lib/simple-icons/icons/. Do not guess those: shell, make and hcl */ -}}
+{{- /* "library:name", or names in assets/lib/simple-icons/icons/. Do not guess those: shell, make and hcl */ -}}
 {{- /* are companies. Languages without a logo that is readable at this size get the generic icon. */ -}}
 {{- $icons := dict
     ".gitignore" "git"
-    "Bash" "fas fa-terminal"
-    "Batch" "fas fa-terminal"
+    "Bash" "lucide:terminal"
+    "Batch" "lucide:terminal"
     "C" "c"
     "C++" "cplusplus"
     "Clojure" "clojure"
@@ -17,13 +17,13 @@
     "Elixir" "elixir"
     "Erlang" "erlang"
     "F#" "fsharp"
-    "Fish" "fas fa-terminal"
+    "Fish" "lucide:terminal"
     "Go" "go"
     "Go HTML Template" "go"
     "GraphQL" "graphql"
     "Haskell" "haskell"
     "HTML" "html5"
-    "Java" "fab fa-java"
+    "Java" "openjdk"
     "JavaScript" "javascript"
     "JSX" "javascript"
     "Kotlin" "kotlin"
@@ -35,7 +35,7 @@
     "OCaml" "ocaml"
     "Perl" "perl"
     "PHP" "php"
-    "PowerShell" "fas fa-terminal"
+    "PowerShell" "lucide:terminal"
     "Puppet" "puppet"
     "Python" "python"
     "R" "r"
@@ -44,14 +44,14 @@
     "Sass" "sass"
     "Scala" "scala"
     "SCSS" "sass"
-    "Shell" "fas fa-terminal"
+    "Shell" "lucide:terminal"
     "Solidity" "solidity"
-    "SQL" "fas fa-database"
+    "SQL" "lucide:database"
     "Svelte" "svelte"
     "SVG" "svg"
     "Swift" "swift"
     "Terraform" "terraform"
-    "Text" "fas fa-file-lines"
+    "Text" "lucide:file-text"
     "TOML" "toml"
     "TSX" "typescript"
     "TypeScript" "typescript"
@@ -60,7 +60,7 @@
     "WebAssembly" "webassembly"
     "YAML" "yaml"
     "Zig" "zig"
-    "Zsh" "fas fa-terminal"
+    "Zsh" "lucide:terminal"
 -}}
-{{- $icon := index $icons . | default "fas fa-file-code" -}}
-{{- return dict (cond (hasPrefix $icon "fa") "Class" "Simpleicons") $icon -}}
+{{- $icon := index $icons . | default "lucide:file-code" -}}
+{{- return dict "Class" (cond (in $icon ":") $icon (printf "simple-icons:%s" $icon)) -}}

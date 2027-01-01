@@ -919,7 +919,7 @@ test('icons are inline SVG and only pages with fontawesomeCSS load the webfont',
   const fontBytes = {};
   const iconRequests = [];
   page.on('requestfinished', async request => {
-    if (/\/lib\/(fontawesome-free|simple-icons)\//.test(request.url())) iconRequests.push(request.url());
+    if (/\/lib\/(fontawesome-free|lucide|simple-icons)\//.test(request.url())) iconRequests.push(request.url());
     if (request.resourceType() !== 'font') return;
     const { responseBodySize } = await request.sizes();
     fontBytes[page.url()] = (fontBytes[page.url()] || 0) + responseBodySize;

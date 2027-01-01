@@ -64,7 +64,7 @@
         <a href="{{ .RelPermalink }}" aria-label="{{ dict `ReadMore` $readMore `Title` $title | T `readMoreTitle` }}">{{ $readMore }}<span class="visually-hidden"> {{ $title }}</span></a>
         {{- with where (.GetTerms "tags") "RelPermalink" "ne" "" -}}
             <div class="post-tags">
-                {{ dict "Class" "fas fa-tags" | partial "plugin/icon.html" }}&nbsp;
+                {{ dict "Class" "lucide:tags" | partial "plugin/icon.html" }}&nbsp;
                 {{- range $index, $tag := . -}}
                     {{- if gt $index 0 }},&nbsp;{{ end -}}
                     <a href="{{ $tag.RelPermalink }}">{{ $tag.Title }}</a>

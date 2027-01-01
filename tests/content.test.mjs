@@ -13,7 +13,7 @@ test.after(() => rmSync(temporary, { recursive: true, force: true }));
 const shape = (style, name) => readFileSync(path.join(root, `assets/lib/fontawesome-free/sprites/${style}.svg`), 'utf8')
   .match(new RegExp(`<symbol id="${name}"[^>]*>\\s*<path[^>]* d="([^"]+)"`))[1];
 const rocket = shape('solid', 'rocket');
-const unchecked = shape('regular', 'square');
+const unchecked = '<rect width="18" height="18" x="3" y="3" rx="2" /></svg>';
 
 let count = 0;
 function render(body, { xhtml = false } = {}) {

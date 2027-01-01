@@ -17,7 +17,7 @@
 {{- if or $services $notice -}}
     {{- $_ := partialCached "function/consent-check.html" site site.Language.Lang -}}
     {{- $content := $consent.content | default dict -}}
-    {{- $icon := dict "Class" "fas fa-cookie-bite" | partial "plugin/icon.html" -}}
+    {{- $icon := dict "Class" "lucide:cookie" | partial "plugin/icon.html" -}}
     <dialog id="consent" class="consent{{ if $notice }} consent-notice{{ end }}" aria-labelledby="{{ if $notice }}consent-text{{ else }}consent-title{{ end }}"{{ if $services }} aria-describedby="consent-text"{{ end }}>
         <div class="consent-body">
             <div class="consent-header">
@@ -71,7 +71,7 @@
                 {{- end -}}
             </div>
             {{- if $services -}}
-                <button type="button" class="consent-close" aria-label="{{ T "close" }}">{{ dict "Class" "fas fa-xmark" | partial "plugin/icon.html" }}</button>
+                <button type="button" class="consent-close" aria-label="{{ T "close" }}">{{ dict "Class" "lucide:x" | partial "plugin/icon.html" }}</button>
             {{- end -}}
         </div>
     </dialog>

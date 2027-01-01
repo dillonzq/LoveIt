@@ -15,6 +15,12 @@ img.icon {
   vertical-align: -0.125em;
 }
 
+/* Lucide leaves a margin in its 24×24 box. Only the shapes grow: other rules flip the SVG or give it a background. */
+svg.icon.lucide > * {
+  transform: scale(1.15);
+  transform-origin: 12px 12px;
+}
+
 .icon-spin {
   animation: icon-spin 2s linear infinite;
 

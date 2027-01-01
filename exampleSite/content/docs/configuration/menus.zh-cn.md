@@ -10,14 +10,14 @@ description: "在 hugo.toml 中配置顶层菜单与多级下拉子菜单。"
 
 {{< version 1.0.0 >}}
 
-在菜单项的 `params` 中设置 `icon`，即可在名称前显示图标。可填 [Font Awesome](https://fontawesome.com/search?ic=free) 类名，也可使用[其他图标库](/docs/shortcodes/icon/#other-libraries)：
+在菜单项的 `params` 中设置 `icon`，即可在名称前显示图标。图标名称见[图标库](/docs/shortcodes/icon/#other-libraries)：
 
 ```toml
 [[menu.main]]
   name = "首页"
   pageRef = "/"
   [menu.main.params]
-    icon = "fas fa-house"
+    icon = "lucide:house"
 ```
 
 如只显示图标，将 `name` 和 `pageRef` 换成 `identifier`、`title` 和 `url`。

@@ -2,7 +2,7 @@
 
 {{- with where (.GetTerms "tags") "RelPermalink" "ne" "" -}}
     <section class="post-tags">
-        {{ dict "Class" "fas fa-tags" | partial "plugin/icon.html" }}&nbsp;
+        {{ dict "Class" "lucide:tags" | partial "plugin/icon.html" }}&nbsp;
         {{- range $index, $tag := . -}}
             {{- if gt $index 0 }},&nbsp;{{ end -}}
             <a href="{{ $tag.RelPermalink }}">{{ $tag.Title }}</a>
@@ -37,7 +37,7 @@
     {{- if .Site.Params.gitRepo -}}
         {{- with .GitInfo -}}
             &nbsp;<a class="git-hash" href="{{ printf `%v/commit/%v` $.Site.Params.gitRepo .Hash }}" target="_blank" title="commit by {{ .AuthorName }}({{ .AuthorEmail }}) {{ .Hash }}: {{ .Subject }}">
-                {{- dict "Class" "fas fa-hashtag" | partial "plugin/icon.html" }}{{- .AbbreviatedHash -}}
+                {{- dict "Class" "lucide:hash" | partial "plugin/icon.html" }}{{- .AbbreviatedHash -}}
             </a>
         {{- end -}}
     {{- end -}}
@@ -54,7 +54,7 @@
         {{- $system := index $comment $comment.type | default dict -}}
         {{- if eq $system.pageview true -}}
             <span class="{{ $comment.type }}-pageview" hidden>
-                {{ dict "Class" "far fa-eye" | partial "plugin/icon.html" }}&nbsp;<span{{ if eq $comment.type "twikoo" }} id="twikoo_visitors"{{ end }} data-count></span>&nbsp;{{ T "views" -}}
+                {{ dict "Class" "lucide:eye" | partial "plugin/icon.html" }}&nbsp;<span{{ if eq $comment.type "twikoo" }} id="twikoo_visitors"{{ end }} data-count></span>&nbsp;{{ T "views" -}}
             </span>
         {{- end -}}
     {{- end -}}

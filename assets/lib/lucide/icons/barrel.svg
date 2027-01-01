@@ -1,0 +1,19 @@
+<!-- @license lucide-static v1.98.0 - ISC -->
+<svg
+  class="lucide lucide-barrel"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10.5 2a34.5 34.5 0 0 0 0 20" />
+  <path d="M13.5 2a34.5 34.5 0 0 1 0 20" />
+  <path d="M4.67 17h14.67" />
+  <path d="M4.67 7h14.67" />
+  <path d="M6.23 3.06a19 19 0 0 0 0 17.88A2 2 0 0 0 8 22h8a2 2 0 0 0 1.77-1.06 19 19 0 0 0 0-17.88A2 2 0 0 0 16 2H8a2 2 0 0 0-1.77 1.06" />
+</svg>

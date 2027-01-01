@@ -247,6 +247,11 @@
     {{- $config = dict "locale" $locale | merge $map | dict "map" | merge $config -}}
 {{- end -}}
 
+{{- /* The license notices of the icons in the HTML */ -}}
+{{- range slice "lucide" "super-tiny-icons" -}}
+    {{- (printf "lib/%s/LICENSE" . | resources.Get).Publish -}}
+{{- end -}}
+
 {{- /* Music */ -}}
 {{- if or $contentAssets.music $this.music -}}
     {{- partial "plugin/music.html" . -}}

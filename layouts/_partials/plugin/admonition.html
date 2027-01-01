@@ -5,19 +5,19 @@
 {{- $type = partial "function/admonition-type.html" $type -}}
 {{- $title := .Title | default (T $type) -}}
 
-{{- $iconMap := dict "note" "far fa-pen-to-square" -}}
-{{- $iconMap  = dict "abstract" "far fa-rectangle-list" | merge $iconMap -}}
-{{- $iconMap  = dict "info" "fas fa-info" | merge $iconMap -}}
-{{- $iconMap  = dict "todo" "far fa-square-check" | merge $iconMap -}}
-{{- $iconMap  = dict "tip" "far fa-lightbulb" | merge $iconMap -}}
-{{- $iconMap  = dict "success" "far fa-circle-check" | merge $iconMap -}}
-{{- $iconMap  = dict "question" "far fa-circle-question" | merge $iconMap -}}
-{{- $iconMap  = dict "warning" "fas fa-exclamation" | merge $iconMap -}}
-{{- $iconMap  = dict "failure" "far fa-circle-xmark" | merge $iconMap -}}
-{{- $iconMap  = dict "danger" "fas fa-bolt" | merge $iconMap -}}
-{{- $iconMap  = dict "bug" "fas fa-bug" | merge $iconMap -}}
-{{- $iconMap  = dict "example" "fas fa-list-ol" | merge $iconMap -}}
-{{- $iconMap  = dict "quote" "fas fa-quote-right" | merge $iconMap -}}
+{{- $iconMap := dict "note" "lucide:square-pen" -}}
+{{- $iconMap  = dict "abstract" "lucide:clipboard-list" | merge $iconMap -}}
+{{- $iconMap  = dict "info" "lucide:info" | merge $iconMap -}}
+{{- $iconMap  = dict "todo" "lucide:square-check" | merge $iconMap -}}
+{{- $iconMap  = dict "tip" "lucide:lightbulb" | merge $iconMap -}}
+{{- $iconMap  = dict "success" "lucide:circle-check" | merge $iconMap -}}
+{{- $iconMap  = dict "question" "lucide:circle-question-mark" | merge $iconMap -}}
+{{- $iconMap  = dict "warning" "lucide:triangle-exclamation-point" | merge $iconMap -}}
+{{- $iconMap  = dict "failure" "lucide:circle-x" | merge $iconMap -}}
+{{- $iconMap  = dict "danger" "lucide:zap" | merge $iconMap -}}
+{{- $iconMap  = dict "bug" "lucide:bug" | merge $iconMap -}}
+{{- $iconMap  = dict "example" "lucide:list-ordered" | merge $iconMap -}}
+{{- $iconMap  = dict "quote" "lucide:quote" | merge $iconMap -}}
 
 <details class="details admonition {{ $type }}"{{ if $open }} open{{ end }}>
     <summary class="admonition-title">

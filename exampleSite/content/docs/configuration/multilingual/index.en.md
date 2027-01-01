@@ -34,32 +34,32 @@ Hugo caches the first `.Paginate` call. When overriding a list layout, paginate 
 
 | Language                       | Hugo Code | HTML `lang` Attribute |       Theme Docs        |
 |:-------------------------------|:---------:|:---------------------:|:-----------------------:|
-| English                        |   `en`    |         `en`          | {{< icon name="far fa-check-square" label="Yes" >}} |
-| Simplified Chinese             |  `zh-cn`  |        `zh-CN`        | {{< icon name="far fa-check-square" label="Yes" >}} |
-| Traditional Chinese            |  `zh-tw`  |        `zh-TW`        | {{< icon name="far fa-square" label="No" >}} |
-| French                         |   `fr`    |         `fr`          | {{< icon name="far fa-square" label="No" >}} |
-| Polish                         |   `pl`    |         `pl`          | {{< icon name="far fa-square" label="No" >}} |
-| Portuguese (Brazil)            |  `pt-br`  |        `pt-BR`        | {{< icon name="far fa-square" label="No" >}} |
-| Italian                        |   `it`    |         `it`          | {{< icon name="far fa-square" label="No" >}} |
-| Spanish                        |   `es`    |         `es`          | {{< icon name="far fa-square" label="No" >}} |
-| German                         |   `de`    |         `de`          | {{< icon name="far fa-square" label="No" >}} |
-| Serbian                        |   `sr`    |         `sr`          | {{< icon name="far fa-square" label="No" >}} |
-| Russian                        |   `ru`    |         `ru`          | {{< icon name="far fa-square" label="No" >}} |
-| Romanian                       |   `ro`    |         `ro`          | {{< icon name="far fa-square" label="No" >}} |
-| Vietnamese                     |   `vi`    |         `vi`          | {{< icon name="far fa-square" label="No" >}} |
-| Arabic                         |   `ar`    |         `ar`          | {{< icon name="far fa-square" label="No" >}} |
-| Catalan                        |   `ca`    |         `ca`          | {{< icon name="far fa-square" label="No" >}} |
-| Thai                           |   `th`    |         `th`          | {{< icon name="far fa-square" label="No" >}} |
-| Telugu                         |   `te`    |         `te`          | {{< icon name="far fa-square" label="No" >}} |
-| Indonesian                     |   `id`    |         `id`          | {{< icon name="far fa-square" label="No" >}} |
-| Turkish                        |   `tr`    |         `tr`          | {{< icon name="far fa-square" label="No" >}} |
-| Korean                         |   `ko`    |         `ko`          | {{< icon name="far fa-square" label="No" >}} |
-| Hindi                          |   `hi`    |         `hi`          | {{< icon name="far fa-square" label="No" >}} |
-| Dutch                          |   `nl`    |         `nl`          | {{< icon name="far fa-square" label="No" >}} |
-| Bengali                        |   `bn`    |         `bn`          | {{< icon name="far fa-square" label="No" >}} |
-| Japanese {{< version 0.3.1 >}} |   `ja`    |         `ja`          | {{< icon name="far fa-square" label="No" >}} |
-| Swedish {{< version 0.3.1 >}}  |   `sv`    |         `sv`          | {{< icon name="far fa-square" label="No" >}} |
-| Ukrainian {{< version 0.3.0 >}} |   `uk`    |         `uk`          | {{< icon name="far fa-square" label="No" >}} |
+| English                        |   `en`    |         `en`          | {{< icon name="lucide:square-check" label="Yes" >}} |
+| Simplified Chinese             |  `zh-cn`  |        `zh-CN`        | {{< icon name="lucide:square-check" label="Yes" >}} |
+| Traditional Chinese            |  `zh-tw`  |        `zh-TW`        | {{< icon name="lucide:square" label="No" >}} |
+| French                         |   `fr`    |         `fr`          | {{< icon name="lucide:square" label="No" >}} |
+| Polish                         |   `pl`    |         `pl`          | {{< icon name="lucide:square" label="No" >}} |
+| Portuguese (Brazil)            |  `pt-br`  |        `pt-BR`        | {{< icon name="lucide:square" label="No" >}} |
+| Italian                        |   `it`    |         `it`          | {{< icon name="lucide:square" label="No" >}} |
+| Spanish                        |   `es`    |         `es`          | {{< icon name="lucide:square" label="No" >}} |
+| German                         |   `de`    |         `de`          | {{< icon name="lucide:square" label="No" >}} |
+| Serbian                        |   `sr`    |         `sr`          | {{< icon name="lucide:square" label="No" >}} |
+| Russian                        |   `ru`    |         `ru`          | {{< icon name="lucide:square" label="No" >}} |
+| Romanian                       |   `ro`    |         `ro`          | {{< icon name="lucide:square" label="No" >}} |
+| Vietnamese                     |   `vi`    |         `vi`          | {{< icon name="lucide:square" label="No" >}} |
+| Arabic                         |   `ar`    |         `ar`          | {{< icon name="lucide:square" label="No" >}} |
+| Catalan                        |   `ca`    |         `ca`          | {{< icon name="lucide:square" label="No" >}} |
+| Thai                           |   `th`    |         `th`          | {{< icon name="lucide:square" label="No" >}} |
+| Telugu                         |   `te`    |         `te`          | {{< icon name="lucide:square" label="No" >}} |
+| Indonesian                     |   `id`    |         `id`          | {{< icon name="lucide:square" label="No" >}} |
+| Turkish                        |   `tr`    |         `tr`          | {{< icon name="lucide:square" label="No" >}} |
+| Korean                         |   `ko`    |         `ko`          | {{< icon name="lucide:square" label="No" >}} |
+| Hindi                          |   `hi`    |         `hi`          | {{< icon name="lucide:square" label="No" >}} |
+| Dutch                          |   `nl`    |         `nl`          | {{< icon name="lucide:square" label="No" >}} |
+| Bengali                        |   `bn`    |         `bn`          | {{< icon name="lucide:square" label="No" >}} |
+| Japanese {{< version 0.3.1 >}} |   `ja`    |         `ja`          | {{< icon name="lucide:square" label="No" >}} |
+| Swedish {{< version 0.3.1 >}}  |   `sv`    |         `sv`          | {{< icon name="lucide:square" label="No" >}} |
+| Ukrainian {{< version 0.3.0 >}} |   `uk`    |         `uk`          | {{< icon name="lucide:square" label="No" >}} |
 
 ## Basic Configuration {#language-configuration}
 
@@ -186,4 +186,4 @@ LoveIt ships default UI strings for [supported languages](#language-compatibilit
 
 To add a language or override strings, create `i18n/<languageCode>.toml` in your project using the theme's `i18n/en.toml` as reference.
 
-To share a new translation, open a [{{< icon "fas fa-code-branch" >}} pull request](https://github.com/dillonzq/LoveIt/pulls).
+To share a new translation, open a [{{< icon "lucide:git-pull-request" >}} pull request](https://github.com/dillonzq/LoveIt/pulls).

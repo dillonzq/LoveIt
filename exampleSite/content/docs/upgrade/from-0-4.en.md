@@ -113,6 +113,7 @@ Apply the same mapping to `-dark` variants on `[theme=dark]`. Site copies of oth
 ## What Has Changed {#changed}
 
 * **Look.** Titles are larger and on the left, text has more space, and code, admonitions, tables and images have round corners. [CSS variables](/docs/customization/styles/) adjust it.
+* **Icons.** The icons of the theme now come from [Lucide](https://lucide.dev/) and [Simple Icons](https://simpleicons.org/) instead of Font Awesome. Lucide has more line icons in one consistent style, while the free icons of Font Awesome are mostly solid. You can [replace them](/docs/shortcodes/icon/#other-libraries). In your own styles, line icons take their color from `color`, not `fill`.
 * **Browsers.** The theme supports Chrome and Edge 131, Firefox 132, Safari 18, and later.
 * **Table of contents.** It has a new look and a button that hides or opens it. Pages other than posts show it with `toc.enable: true`, which the theme's archetype used to add. In your own styles and scripts, use `#toc-auto` instead of `#toc-static`.
 * **Page content.** It no longer has the ID `content`. In your own styles and scripts, use `.single:not(.summary) > .content`.
@@ -131,7 +132,7 @@ Apply the same mapping to `-dark` variants on `[theme=dark]`. Site copies of oth
 * [Landing pages](/docs/content/home-and-landing/#landing-pages) and a choice of [home page template](/docs/content/home-and-landing/#home-template)
 * [List styles](/docs/content/sections/) for section pages, and `layout: post` for [pages that look like posts](/docs/content/sections/#post-look)
 * [Submenus](/docs/configuration/menus/#submenus) in the header
-* [Icons of other libraries](/docs/shortcodes/icon/#other-libraries), such as Lucide
+* [Icons of other libraries](/docs/shortcodes/icon/#other-libraries), with Lucide built in
 * [Edit link](/docs/configuration/edit-link/) in posts
 * Titles and language icons in [code blocks](/docs/content/code-blocks/)
 * Search results that open at the matching section, and experimental [Hugo search](/docs/configuration/search/)

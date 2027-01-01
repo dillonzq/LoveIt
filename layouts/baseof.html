@@ -107,18 +107,18 @@
             {{- /* The content above says whether it has a TOC beside it (single/toc-auto.html) and comments (comment.html). */}}
             {{- if .Scratch.Get "loveit.docsButton" }}
             <button type="button" class="fixed-button docs-button" popovertarget="loveit:docs-nav" title="{{ T `docsMenu` }}" aria-label="{{ T `docsMenu` }}">
-                {{ dict "Src" "svg/icons/list-tree.svg" | partial "plugin/icon.html" }}
+                {{ dict "Class" "lucide:list-tree" | partial "plugin/icon.html" }}
             </button>
             {{- end }}
             <a href="#" id="back-to-top" class="fixed-button" title="{{ T `backToTop` }}">
-                {{ dict "Class" "fas fa-arrow-up" | partial "plugin/icon.html" }}
+                {{ dict "Class" "lucide:arrow-up" | partial "plugin/icon.html" }}
             </a>
             <a href="#" id="view-comments" class="fixed-button" title="{{ T `viewComments` }}"{{ if not (.Scratch.Get "loveit.commentsButton") }} hidden{{ end }}>
-                {{ dict "Class" "far fa-comment" | partial "plugin/icon.html" }}
+                {{ dict "Class" "lucide:message-circle" | partial "plugin/icon.html" }}
             </a>
             {{- with .Scratch.Get "loveit.tocButton" }}
             <button type="button" class="fixed-button toc-button" popovertarget="toc-auto" title="{{ . }}" aria-label="{{ . }}">
-                {{ dict "Class" "fas fa-list-ul" | partial "plugin/icon.html" }}
+                {{ dict "Class" "lucide:table-of-contents" | partial "plugin/icon.html" }}
             </button>
             {{- end }}
         </div>

@@ -6,8 +6,8 @@
     {{- $name := partial "function/docs-name.html" . -}}
     <nav class="toc docs-nav" id="loveit:docs-nav" data-root="{{ .Lang }}:{{ .Path }}" aria-label="{{ T "docsMenu" }}" popover data-pagefind-ignore>
         <div class="toc-header">
-            <h2 class="toc-title">{{ dict "Src" "svg/icons/list-tree.svg" | partial "plugin/icon.html" }}{{ T "docsMenu" }}</h2>
-            <button type="button" popovertarget="loveit:docs-nav" popovertargetaction="hide" title="{{ T "close" }}" aria-label="{{ T "close" }}">{{ dict "Class" "fas fa-xmark" | partial "plugin/icon.html" }}</button>
+            <h2 class="toc-title">{{ dict "Class" "lucide:list-tree" | partial "plugin/icon.html" }}{{ T "docsMenu" }}</h2>
+            <button type="button" popovertarget="loveit:docs-nav" popovertargetaction="hide" title="{{ T "close" }}" aria-label="{{ T "close" }}">{{ dict "Class" "lucide:x" | partial "plugin/icon.html" }}</button>
         </div>
         <div class="toc-content">
             {{- with .RelPermalink -}}

@@ -67,7 +67,7 @@ b { padding: 0.375rem 0.75rem; color: var(--single-link-color); font-family: var
 
 * `<div class="content">` 提供正文样式，提示框需要它。按钮等自带样式的元素不要放在其中。
 * 除落地页外，首页和普通栏目页不包含 `content-begin.html` 和 `content-end.html`，直接写在它们的 `_index.md` 中即可。文档栏目页包含这两个片段。只显示正文的普通栏目可在 `_index.md` 中设置 `layout: single` 使用单页布局；写在 `cascade` 下可同时作用于子栏目和页面。
-* 除 `head-end.html` 外，`<i class="fas fa-heart"></i>` 等 Font Awesome 图标会转为内联 SVG。使用 `fa-spin` 等修饰类或 `title` 等属性时，需在 `[params.page]` 中设置 `fontawesomeCSS = true`。
+* 除 `head-end.html` 外，`<i class="lucide:heart"></i>` 等[图标](/docs/shortcodes/icon/#other-libraries)会转为内联 SVG。带有 `title`、`style` 等其他属性的图标不会转换，请把这些属性写在外层元素上。
 * 灯箱仅打开正文中的图片。Mermaid 图表和数学公式等在 `footer-begin.html` 中可能无法正常显示。自定义标题的 ID 不要与正文重复。
 * 搜索、RSS 和 Markdown 输出不包含这些模板片段的内容。
 * [Cookie 许可](/docs/configuration/analytics-and-consent/#cookie-consent)不控制此处添加的脚本。如启用了 [Content-Security-Policy](/docs/configuration/cdn-and-csp/#csp)，需放行其来源。

@@ -74,10 +74,10 @@
     <div class="code-tools">
         {{- /* Toggle buttons: aria-pressed (highlighted in CSS) tells whether the feature is on. */}}
         {{- if not $inline }}
-        <button type="button" class="line-numbers-toggle link-like" title="{{ T "codeLineNumbers" }}" aria-label="{{ T "codeLineNumbers" }}" aria-pressed="{{ $lineNos }}">{{ dict "Class" "fas fa-list-ol" | partial "plugin/icon.html" }}</button>
-        <button type="button" class="wrap-toggle link-like" title="{{ T "codeWrap" }}" aria-label="{{ T "codeWrap" }}" aria-pressed="{{ $wrap }}">{{ dict "Src" "svg/icons/text-wrap.svg" | partial "plugin/icon.html" }}</button>
+        <button type="button" class="line-numbers-toggle link-like" title="{{ T "codeLineNumbers" }}" aria-label="{{ T "codeLineNumbers" }}" aria-pressed="{{ $lineNos }}">{{ dict "Class" "lucide:list-ordered" | partial "plugin/icon.html" }}</button>
+        <button type="button" class="wrap-toggle link-like" title="{{ T "codeWrap" }}" aria-label="{{ T "codeWrap" }}" aria-pressed="{{ $wrap }}">{{ dict "Class" "lucide:text-wrap" | partial "plugin/icon.html" }}</button>
         {{- end }}
-        {{ if $copy }}<button type="button" class="copy link-like" title="{{ T "copyToClipboard" }}" aria-label="{{ T "copyToClipboard" }}" data-copied="{{ T "success" }}" data-copy-failed="{{ T "failure" }}">{{ dict "Class" "far fa-copy" | partial "plugin/icon.html" }}</button><span class="copy-status" role="status"></span>{{ end }}
+        {{ if $copy }}<button type="button" class="copy link-like" title="{{ T "copyToClipboard" }}" aria-label="{{ T "copyToClipboard" }}" data-copied="{{ T "success" }}" data-copy-failed="{{ T "failure" }}">{{ dict "Class" "lucide:copy" | partial "plugin/icon.html" }}</button><span class="copy-status" role="status"></span>{{ end }}
     </div>
     {{- end }}
     {{- if $inline -}}

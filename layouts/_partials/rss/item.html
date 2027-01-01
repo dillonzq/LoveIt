@@ -41,7 +41,7 @@
         {{- /* Long code blocks are folded on the page; without its styles, their header has no label. */ -}}
         {{- $content = $content | replaceRE `(<details [^>]*class="details code-block[^>]*?)(?: open)?>` "$1 open>" -}}
         {{- /* For the same reason, the icon of their language would be alone. */ -}}
-        {{- $content = $content | replaceRE `(<summary class="code-header(?: language-[^"]+)?" aria-label="[^"]*">)<svg class="icon"[^>]*>(?:[^<]|<[^/])*</svg></summary>` "$1</summary>" -}}
+        {{- $content = $content | replaceRE `(<summary class="code-header(?: language-[^"]+)?" aria-label="[^"]*">)<svg class="icon(?: [^"]*)?"[^>]*>(?:[^<]|<[^/]|</[^s]|</s[^v])*</svg></summary>` "$1</summary>" -}}
         {{- $content = dict "Content" $content "Page" .Page "Summary" $summary | partial "function/video-links.html" -}}
         {{- $content | partial "function/strip-figures.html" | replaceRE `<img[^>]*( /)?>` "" | safeHTML -}}
         {{- "]]>" | safeHTML -}}

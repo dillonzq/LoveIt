@@ -8,7 +8,7 @@ Follow these steps to create a site with LoveIt. New to Hugo? Read its [quick st
 
 ## Requirements {#requirements}
 
-Install [{{< icon "far fa-file-archive" >}} Hugo](https://gohugo.io/installation/) **0.163.0 or later**.
+Install [{{< icon "simple-icons:hugo" >}} Hugo](https://gohugo.io/installation/) **0.163.0 or later**.
 
 [Hugo Modules](#hugo-module) (recommended) need [Go](https://go.dev/doc/install) and [Git](https://git-scm.com/downloads). The [release .zip file](#release-zip) needs neither.
 
@@ -89,7 +89,7 @@ Your repository records the theme version. The `-b release` flag lets you [upgra
 
 ### Release .zip File {#release-zip}
 
-Open the [latest release](https://github.com/dillonzq/LoveIt/releases/latest) and download {{< icon "far fa-file-archive" >}} **Source code (zip)**.
+Open the [latest release](https://github.com/dillonzq/LoveIt/releases/latest) and download {{< icon "lucide:file-archive" >}} **Source code (zip)**.
 Extract it, move `LoveIt-x.y.z` (`x.y.z` is the version) into `themes`, and rename it to `LoveIt`.
 Theme files should live directly in `themes/LoveIt`.
 

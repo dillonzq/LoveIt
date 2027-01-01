@@ -63,8 +63,12 @@
 {{- end -}}
 {{- $markup := "" -}}
 {{- with $resource -}}
-    {{- /* On one line: a line break would end a heading with {{% icon %}}. */ -}}
+    {{- /* On one line: a line break would end a heading with {{% icon %}}, and spaces between tags get into its ID. */ -}}
     {{- $source = .Content | replaceRE `\s*\n\s*` " " -}}
+    {{- /* In text, they separate words. */ -}}
+    {{- if not (strings.Contains $source "<text") -}}
+        {{- $source = replaceRE `>\s+<` "><" $source -}}
+    {{- end -}}
 {{- end -}}
 {{- if or $source $resource -}}
     {{- $open := index (findRE `<svg\b[^>]*>` $source 1) 0 | default "" -}}
