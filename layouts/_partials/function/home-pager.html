@@ -1,0 +1,14 @@
+{{- /* The pager of the posts of params.home.posts, or false for none. */ -}}
+{{- $posts := .Site.Params.home.posts -}}
+{{- $pager := false -}}
+{{- if and (ne $posts.enable false) .Site.RegularPages -}}
+    {{- $pages := partial "function/home-pages.html" . -}}
+    {{- if .Site.Params.page.hiddenFromHomePage -}}
+        {{- $pages = where $pages "Params.hiddenfromhomepage" false -}}
+    {{- else -}}
+        {{- $pages = where $pages "Params.hiddenfromhomepage" "!=" true -}}
+    {{- end -}}
+    {{- /* Also without pages, if all posts are hidden: keep the page-one redirect. */ -}}
+    {{- $pager = dict "Page" . "Pages" $pages "Size" $posts.paginate "Style" "summary" | partial "function/paginate.html" -}}
+{{- end -}}
+{{- return $pager -}}

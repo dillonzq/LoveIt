@@ -24,7 +24,7 @@ Hugo 会缓存首次 `.Paginate` 调用。覆盖列表模板时，须在渲染 `
 
 * 用 `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` 存入 `$pages` 的分页器，再在 `content` 块中通过 `.Scratch.Get "loveit.pager"` 取出。
 * `20` 为每页篇数；省略时改用 `pagination.pagerSize`，不再采用主题设置。
-* 自定义首页时，请保留 `layouts/_partials/function/paginate.html` 中对 `params.home.posts.enable` 和 `hiddenFromHomePage` 的检查。使用 `home/posts.html` 的[首页模板](/docs/content/home-and-landing/#home-template)无需手动处理；若文章上方读取 `.Paginator`，请在开头写 `{{ $posts := partial "home/posts.html" . }}`，再在对应位置输出 `{{ $posts }}`。
+* 自定义首页如需列出 `[params.home.posts]` 的文章，改用 `{{ .Scratch.Set "loveit.pager" (partial "function/home-pager.html" .) }}` 存入分页器；`enable` 为 `false` 时返回 `false`。使用 `home/posts.html` 的[首页模板](/docs/content/home-and-landing/#home-template)一般无需处理，仅当文章上方读取 `.Paginator` 时，才需在开头加上这一行。
 * 标签、分类页及 `archive` [列表样式](/docs/content/sections/)的栏目遍历 `.PageGroups`：分页前用 `.GroupByDate "2006"` 按年分组；未分组集合则在 `content` 块中遍历 `.Pages`。
 * 覆盖 `layouts/baseof.html` 时，保留 `paginate` 块、其后的网址计算及首尾清理逻辑。
 

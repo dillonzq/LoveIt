@@ -1,41 +1,23 @@
-{{- /* Also called by the content block when a site's base template has no paginate block. */ -}}
-{{- $pager := false -}}
+{{- /*
+    The pager of a list, for the "paginate" block of a layout (layouts/baseof.html), which chooses the pages.
+
+    Options:
+    - Page: the list page.
+    - Pages: the pages to list, a page collection of Hugo that can be empty.
+    - Size: the number of pages in each page of the list, else params.paginate or pagination.pagerSize.
+    - Style: the list style (a file in _partials/list). "archive" needs the pages grouped by year.
+*/ -}}
 {{- $pages := .Pages -}}
-{{- if .IsHome -}}
-    {{- $pages = and (ne .Site.Params.home.posts.enable false) .Site.RegularPages -}}
+{{- if eq .Style "archive" -}}
+    {{- $pages = $pages.GroupByDate "2006" -}}
+{{- else -}}
+    {{- /* A page that is not rendered (build.render: never) has no URL to link. */ -}}
+    {{- $pages = where $pages "RelPermalink" "ne" "" -}}
 {{- end -}}
-{{- $style := "archive" -}}
-{{- if .IsSection -}}
-    {{- $style = partial "function/section-list-style.html" . -}}
-    {{- if eq $style "none" -}}
-        {{- $pages = false -}}
-    {{- end -}}
-{{- end -}}
-{{- if $pages -}}
-    {{- $size := .Site.Params.paginate -}}
-    {{- if .IsHome -}}
-        {{- /* Keep the page-one redirect even if the filter hides every post. */ -}}
-        {{- $pages = partial "function/home-pages.html" . -}}
-        {{- if .Site.Params.page.hiddenFromHomePage -}}
-            {{- $pages = where $pages "Params.hiddenfromhomepage" false -}}
-        {{- else -}}
-            {{- $pages = where $pages "Params.hiddenfromhomepage" "!=" true -}}
-        {{- end -}}
-        {{- $size = .Site.Params.home.posts.paginate | default $size -}}
-    {{- else -}}
-        {{- /* The other list styles keep the default order of Hugo: weight, then date, then title. */ -}}
-        {{- if eq $style "archive" -}}
-            {{- $pages = $pages.GroupByDate "2006" -}}
-        {{- else -}}
-            {{- /* A page that is not rendered (build.render: never) has no URL to link. */ -}}
-            {{- $pages = where $pages "RelPermalink" "ne" "" -}}
-        {{- end -}}
-        {{- $size = cond .IsSection .Site.Params.section.paginate .Site.Params.list.paginate | default $size -}}
-    {{- end -}}
-    {{- if $size -}}
-        {{- $pager = .Paginate $pages $size -}}
-    {{- else -}}
-        {{- $pager = .Paginate $pages -}}
-    {{- end -}}
+{{- $pager := false -}}
+{{- with .Size | default .Page.Site.Params.paginate -}}
+    {{- $pager = $.Page.Paginate $pages . -}}
+{{- else -}}
+    {{- $pager = .Page.Paginate $pages -}}
 {{- end -}}
 {{- return $pager -}}

@@ -3,7 +3,11 @@
 {{- end -}}
 
 {{- define "paginate" -}}
-    {{- .Scratch.Set "loveit.pager" (partial "function/paginate.html" .) -}}
+    {{- $pager := false -}}
+    {{- with .Pages -}}
+        {{- $pager = dict "Page" $ "Pages" . "Size" $.Site.Params.list.paginate "Style" "archive" | partial "function/paginate.html" -}}
+    {{- end -}}
+    {{- .Scratch.Set "loveit.pager" $pager -}}
 {{- end -}}
 
 {{- define "content" -}}
@@ -20,8 +24,14 @@
             {{- end -}}
         </h1>
 
-        {{- /* Paginate */ -}}
-        {{- with or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
+        {{- /* A site's base template can have no paginate block, and no cleanup. */ -}}
+        {{- $pager := .Scratch.Get "loveit.pager" -}}
+        {{- if eq $pager nil -}}
+            {{- template "paginate" . -}}
+            {{- $pager = .Scratch.Get "loveit.pager" -}}
+            {{- .Scratch.Delete "loveit.pager" -}}
+        {{- end -}}
+        {{- with $pager -}}
             {{- dict "Pager" . "DateFormat" $.Site.Params.list.dateFormat | partial "list/archive.html" -}}
             {{- partial "paginator.html" $ -}}
         {{- end -}}
