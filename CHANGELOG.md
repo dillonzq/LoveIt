@@ -212,6 +212,7 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   the search there.
 - Search says when it could not be loaded, and highlights single words of the query.
 - Pagefind results show the date, and leave out pages with `build.list: never`.
+- `danger` admonitions have a red background instead of a blue one.
 
 ## [0.4.5] - 2026-12-25
 
