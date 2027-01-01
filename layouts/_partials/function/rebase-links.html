@@ -15,11 +15,16 @@
 {{- $html = partial "function/protect.html" (dict "HTML" $html "Match" (printf `(?i)\s%s\s*=` $names) "Store" $store) | string -}}
 {{- range findRE (printf `(?i)<[a-z](?:[^"'<>]|"[^"]*"|'[^']*')*\s%s\s*=(?:[^"'<>]|"[^"]*"|'[^']*')*>` $names) $html | uniq -}}
     {{- $tag := . -}}
-    {{- $new := $tag -}}
+    {{- $new := slice -}}
+    {{- $rest := $tag -}}
     {{- /* Whole attributes in order, so text in a value is not taken for another attribute. */ -}}
     {{- range findRESubmatch `\s([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))` $tag -}}
+        {{- $attribute := index . 0 -}}
+        {{- $before := index (split $rest $attribute) 0 -}}
+        {{- $rest = strings.TrimPrefix (print $before $attribute) $rest -}}
         {{- $name := lower (index . 1) -}}
-        {{- $value := printf "%s%s%s" (index . 2) (index . 3) (index . 4) | htmlUnescape -}}
+        {{- /* As in browsers, "&reg" in "&region=" is no character reference. */ -}}
+        {{- $value := printf "%s%s%s" (index . 2) (index . 3) (index . 4) | replaceRE `&(\w+=)` "&amp;$1" | htmlUnescape -}}
         {{- $urls := slice -}}
         {{- if eq $name "srcset" -}}
             {{- range findRESubmatch `([^\s,](?:\S*[^\s,])?)(\s+[^\s,]+)?` $value -}}
@@ -41,10 +46,11 @@
             {{- $resolved = $resolved | append (printf "%s%s" $url (.Descriptor | default "")) -}}
         {{- end -}}
         {{- if $changed -}}
-            {{- $new = replace $new (index . 0) (printf ` %s="%s"` $name (delimit $resolved ", " | htmlEscape)) -}}
+            {{- $attribute = printf ` %s="%s"` $name (delimit $resolved ", " | htmlEscape) -}}
         {{- end -}}
+        {{- $new = $new | append $before $attribute -}}
     {{- end -}}
-    {{- $html = replace $html $tag $new -}}
+    {{- $html = replace $html $tag (delimit ($new | append $rest) "") -}}
 {{- end -}}
 {{- $html = partial "function/restore.html" (dict "HTML" $html "Store" $store) | string -}}
 {{- return $html -}}
