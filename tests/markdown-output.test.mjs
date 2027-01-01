@@ -213,6 +213,18 @@ test('the Markdown version of a page renders the shortcodes of LoveIt as Markdow
   assert.equal(page('llms-full.txt'), undefined);
 });
 
+test('admonitions of other types look like a note, with the type as the title', () => {
+  const page = site('admonition-types', '[outputs]\npage = ["html", "markdown"]', {
+    'content/about.en.md': '---\ntitle: About\n---\n> [!recipe]\n> Text\n\n'
+      + ['Bug', 'FAQ', 'myRecipe', '404'].map(type => `{{< admonition ${type} >}}\nText\n{{< /admonition >}}\n`).join('\n'),
+  });
+  const html = page('about/index.html').matchAll(/<details class="details admonition (\w+)" open>\s*<summary class="admonition-title"><svg[^>]* lucide-([\w-]+).*?<\/svg>(\w+)</gs);
+  assert.deepEqual([...html].map(match => match.slice(1).join(' ')), [
+    'recipe square-pen Recipe', 'bug bug Bug', 'question circle-question-mark Question', 'myRecipe square-pen MyRecipe', '404 square-pen 404',
+  ]);
+  assert.deepEqual(page('about/index.md').match(/^> \*\*.*/gm), ['> **Bug**', '> **Question**', '> **MyRecipe**', '> **404**']);
+});
+
 test('llms-full.txt holds the Markdown version of every page of llms.txt', () => {
   const page = site('llms-full', `${formats}\n[outputs]\nhome = ["html", "llms", "llmsfull"]\npage = ["html", "markdown"]`);
   assert.equal(page('llms-full.txt'), [
