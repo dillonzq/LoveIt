@@ -23,8 +23,8 @@
         {{- $before := index (split $rest $attribute) 0 -}}
         {{- $rest = strings.TrimPrefix (print $before $attribute) $rest -}}
         {{- $name := lower (index . 1) -}}
-        {{- /* As in browsers, "&reg" in "&region=" is no character reference. */ -}}
-        {{- $value := printf "%s%s%s" (index . 2) (index . 3) (index . 4) | replaceRE `&(\w+=)` "&amp;$1" | htmlUnescape -}}
+        {{- /* Only with a semicolon: "&reg" in "&region=" is no character reference. */ -}}
+        {{- $value := printf "%s%s%s" (index . 2) (index . 3) (index . 4) | replaceRE `&` "&amp;" | replaceRE `&amp;(#?\w+;)` "&$1" | htmlUnescape -}}
         {{- $urls := slice -}}
         {{- if eq $name "srcset" -}}
             {{- range findRESubmatch `([^\s,](?:\S*[^\s,])?)(\s+[^\s,]+)?` $value -}}
