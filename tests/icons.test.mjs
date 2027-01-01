@@ -82,7 +82,7 @@ test('icons in content are inline SVG', () => {
 });
 
 test('Font Awesome icons warn once, unless fontawesomeCSS loads them from a CDN', () => {
-  const old = '{{< icon "fas fa-star" >}} <i class="fa-solid fa-gear fa-spin"></i> {{< button href="/" icon="fab fa-github" >}}Go{{< /button >}}';
+  const old = '{{< icon "fas fa-star md:hidden" >}} <i class="fa-solid fa-gear fa-spin"></i> {{< button href="/" icon="fab fa-github" >}}Go{{< /button >}}';
   const posts = { one: old, two: old };
   const warnings = (config, contents) => {
     const lines = [];
@@ -93,7 +93,7 @@ test('Font Awesome icons warn once, unless fontawesomeCSS loads them from a CDN'
 
   const off = warnings('', posts);
   assert.deepEqual(off.ids, ['loveit-fontawesome']);
-  assert.match(content(off.read('posts/one')), /<i class="fas fa-star" aria-hidden="true"><\/i>/);
+  assert.match(content(off.read('posts/one')), /<i class="fas fa-star md:hidden" aria-hidden="true"><\/i>/);
   assert.ok(!loads(off.read('posts/one')));
 
   const on = warnings('fontawesomeCSS = true', { ...posts, page: ['fontawesomeCSS: true\n', old], off: ['fontawesomeCSS: false\n', ''] });

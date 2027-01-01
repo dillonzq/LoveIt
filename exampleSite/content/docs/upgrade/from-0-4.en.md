@@ -83,7 +83,7 @@ Remove `ruby`, `fraction` and `fontawesome` from `[params.page]` and front matte
 The theme no longer includes Font Awesome, so icons such as `fas fa-star` do not show by default. The build warns once, however many there are. Find them with this command, with the paths of your site:
 
 ```bash
-grep -rnsIE "\bfa([srb]|-(solid|regular|brands))? +fa-" content archetypes assets layouts static config hugo.toml
+grep -rnsIE "\bfa-[a-z0-9]" content archetypes assets layouts static config hugo.toml
 ```
 
 The build does not warn about icons in your own layouts and scripts, in the `raw` shortcode, or in `<i>` tags with attributes such as `style`, so look for them with the command.
@@ -92,11 +92,11 @@ The build does not warn about icons in your own layouts and scripts, in the `raw
 
 First change [`:(fas fa-star):`](#icons) to the shortcode. Then replace in an editor that supports regular expressions, in this order:
 
-1. Remove `fa-fw`, change `fa-spin` to `icon-spin`, and remove other modifiers such as `fa-2x`.
+1. Remove `\bfa-fw\b`, change `\bfa-spin\b` to `icon-spin`, and remove other modifiers such as `fa-2x`.
 2. Find `\b(?:fa[sr]?|fa-solid|fa-regular) +fa-([\w-]+)` and replace it with `lucide:$1`.
 3. Find `\b(?:fab|fa-brands) +fa-([\w-]+)` and replace it with `simple-icons:$1`.
 
-Build your site, and the "Unknown icon" warnings list the icons with another name. These are common ones; search [Lucide](https://lucide.dev/icons/) and [Simple Icons](https://simpleicons.org/) for the rest:
+Run the command again, and change what is left by hand, such as `fas icon-spin fa-gear`. Then build your site, and the "Unknown icon" warnings list the icons with another name. These are common ones; search [Lucide](https://lucide.dev/icons/) and [Simple Icons](https://simpleicons.org/) for the rest:
 
 | Font Awesome | New name |
 |:-------------|:---------|
@@ -156,11 +156,16 @@ Lucide also has icons named `bolt`, `forward`, `power-off`, `picture-in-picture`
 
 For icons that neither library has, such as LinkedIn, [add an SVG file](/docs/shortcodes/icon/#other-libraries).
 
-In your own layouts, use `{{ dict "Class" "lucide:star" | partial "plugin/icon.html" }}`.
+A new name alone does not show the icon in these places:
+
+* **`<i>` tags with attributes such as `style`, or other elements such as `<span>`**: use the `icon` shortcode, with the attributes on an element around it.
+* **The `raw` shortcode**: use the `icon` shortcode inside it.
+* **Your own layouts**: use `{{ dict "Class" "lucide:star" | partial "plugin/icon.html" }}`.
+* **Your own scripts**: insert the SVG itself.
 
 ### Keep Font Awesome {#keep-fontawesome}
 
-Load it yourself in `hugo.toml`, and turn off the warning:
+Load it yourself in `hugo.toml`, and turn off the warning. `ignoreLogs` goes before every `[...]` table:
 
 ```toml
 ignoreLogs = ["loveit-fontawesome"]
@@ -171,7 +176,7 @@ ignoreLogs = ["loveit-fontawesome"]
 
 Feed readers do not show these icons. With a `Content-Security-Policy`, allow `https://cdn.jsdelivr.net` in `style-src` and `font-src`.
 
-`fontawesomeCSS = true` also loads Font Awesome from a CDN, but it is deprecated and will be removed in 1.1.0. Without Font Awesome, remove the option, also with `"auto"`, its default in 0.4.X.
+`fontawesomeCSS = true` also loads Font Awesome from a CDN, jsDelivr by default, but it is deprecated and will be removed in 1.1.0. Without Font Awesome, remove the option, also with `"auto"`, its default in 0.4.X.
 
 ## Migrate from Sass to CSS {#sass-to-css}
 

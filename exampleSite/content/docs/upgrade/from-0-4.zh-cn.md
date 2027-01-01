@@ -83,7 +83,7 @@ grep -rnsiIE '\]\^\(|:\( *[[:alnum:]_ -]+ *\):|\]/\[|\{\?.|code-link|^[^a-z]*(ru
 主题不再内置 Font Awesome，`fas fa-star` 这类图标默认不再显示。遇到这类图标时，每次构建只警告一次。用以下命令查找，路径按网站实际情况调整：
 
 ```bash
-grep -rnsIE "\bfa([srb]|-(solid|regular|brands))? +fa-" content archetypes assets layouts static config hugo.toml
+grep -rnsIE "\bfa-[a-z0-9]" content archetypes assets layouts static config hugo.toml
 ```
 
 自己的布局和脚本、`raw` shortcode，以及带 `style` 等属性的 `<i>` 标签中的图标不会触发警告，只能用命令查找。
@@ -92,11 +92,11 @@ grep -rnsIE "\bfa([srb]|-(solid|regular|brands))? +fa-" content archetypes asset
 
 先将 [`:(fas fa-star):`](#icons) 改为 shortcode，再用支持正则表达式的编辑器依次替换：
 
-1. 删除 `fa-fw`，将 `fa-spin` 改为 `icon-spin`，并去掉 `fa-2x` 等其他修饰类。
+1. 删除 `\bfa-fw\b`，将 `\bfa-spin\b` 改为 `icon-spin`，并去掉 `fa-2x` 等其他修饰类。
 2. 查找 `\b(?:fa[sr]?|fa-solid|fa-regular) +fa-([\w-]+)`，替换为 `lucide:$1`。
 3. 查找 `\b(?:fab|fa-brands) +fa-([\w-]+)`，替换为 `simple-icons:$1`。
 
-然后构建网站，按“未知的图标”警告修改名称不同的图标。常用的对应关系如下，其余请在 [Lucide](https://lucide.dev/icons/) 和 [Simple Icons](https://simpleicons.org/) 中搜索：
+再次运行查找命令，手动修改剩下的图标，如 `fas icon-spin fa-gear`。然后构建网站，按“未知的图标”警告修改名称不同的图标。常用的对应关系如下，其余请在 [Lucide](https://lucide.dev/icons/) 和 [Simple Icons](https://simpleicons.org/) 中搜索：
 
 | Font Awesome | 新名称 |
 |:-------------|:-------|
@@ -156,11 +156,16 @@ grep -rnsIE "\bfa([srb]|-(solid|regular|brands))? +fa-" content archetypes asset
 
 两个图标库都没有的图标，如 LinkedIn，请[自行添加 SVG 文件](/docs/shortcodes/icon/#other-libraries)。
 
-在自己的布局中，改用 `{{ dict "Class" "lucide:star" | partial "plugin/icon.html" }}`。
+以下位置的图标只换名称不会显示：
+
+* **带 `style` 等属性的 `<i>` 标签，或 `<span>` 等其他元素**：改用 `icon` shortcode，把属性写在外层元素上。
+* **`raw` shortcode**：在其中改用 `icon` shortcode。
+* **自己的布局**：改用 `{{ dict "Class" "lucide:star" | partial "plugin/icon.html" }}`。
+* **自己的脚本**：直接插入 SVG。
 
 ### 继续使用 Font Awesome {#keep-fontawesome}
 
-在 `hugo.toml` 中自行加载，并关闭警告：
+在 `hugo.toml` 中自行加载，并关闭警告。`ignoreLogs` 须写在所有 `[...]` 之前：
 
 ```toml
 ignoreLogs = ["loveit-fontawesome"]
@@ -171,7 +176,7 @@ ignoreLogs = ["loveit-fontawesome"]
 
 RSS 阅读器中不会显示这些图标。如果设置了 `Content-Security-Policy`，须在 `style-src` 和 `font-src` 中允许 `https://cdn.jsdelivr.net`。
 
-`fontawesomeCSS = true` 同样从 CDN 加载 Font Awesome，但已弃用，将在 1.1.0 移除。不使用 Font Awesome 时，请删除这一项，包括 0.4.X 的默认值 `"auto"`。
+`fontawesomeCSS = true` 同样从 CDN（默认为 jsDelivr）加载 Font Awesome，但已弃用，将在 1.1.0 移除。不使用 Font Awesome 时，请删除这一项，包括 0.4.X 的默认值 `"auto"`。
 
 ## 从 Sass 迁移到 CSS {#sass-to-css}
 
