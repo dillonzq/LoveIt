@@ -351,6 +351,9 @@ other = "Att göra"
 [tip]
 other = "Tips"
 
+[important]
+other = "Viktigt"
+
 [success]
 other = "Lyckades"
 
@@ -365,6 +368,9 @@ other = "Misslyckades"
 
 [danger]
 other = "Fara"
+
+[caution]
+other = "Försiktighet"
 
 [bug]
 other = "Bug"

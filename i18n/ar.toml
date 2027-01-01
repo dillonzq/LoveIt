@@ -351,6 +351,9 @@ other = "مهم"
 [tip]
 other = "نصيحة"
 
+[important]
+other = "هام"
+
 [success]
 other = "نجح"
 
@@ -365,6 +368,9 @@ other = "فشل"
 
 [danger]
 other = "خطر"
+
+[caution]
+other = "حذر"
 
 [bug]
 other = "خطئ برمجي"

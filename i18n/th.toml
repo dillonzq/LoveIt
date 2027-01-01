@@ -351,6 +351,9 @@ other = "งานที่ต้องทำ"
 [tip]
 other = "ทิป"
 
+[important]
+other = "สำคัญ"
+
 [success]
 other = "สำเร็จ"
 
@@ -365,6 +368,9 @@ other = "ล้มเหลว"
 
 [danger]
 other = "อันตราย"
+
+[caution]
+other = "ข้อควรระวัง"
 
 [bug]
 other = "บั๊ก"

@@ -346,6 +346,9 @@ other = "信息"
 [tip]
 other = "提示"
 
+[important]
+other = "重要"
+
 [todo]
 other = "待辦"
 
@@ -363,6 +366,9 @@ other = "失敗"
 
 [danger]
 other = "危險"
+
+[caution]
+other = "小心"
 
 [bug]
 other = "Bug"

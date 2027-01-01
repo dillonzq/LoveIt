@@ -352,6 +352,9 @@ other = "Do zrobienia"
 [tip]
 other = "Wskazówka"
 
+[important]
+other = "Ważne"
+
 [success]
 other = "Sukces"
 
@@ -366,6 +369,9 @@ other = "Błąd"
 
 [danger]
 other = "Niebezpieczeństwo"
+
+[caution]
+other = "Uwaga"
 
 [bug]
 other = "Problem"

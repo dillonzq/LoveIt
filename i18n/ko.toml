@@ -351,6 +351,9 @@ other = "할일"
 [tip]
 other = "팁"
 
+[important]
+other = "중요"
+
 [success]
 other = "성공"
 
@@ -365,6 +368,9 @@ other = "실패"
 
 [danger]
 other = "위험"
+
+[caution]
+other = "주의"
 
 [bug]
 other = "버그"

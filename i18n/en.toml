@@ -351,6 +351,9 @@ other = "Todo"
 [tip]
 other = "Tip"
 
+[important]
+other = "Important"
+
 [success]
 other = "Success"
 
@@ -365,6 +368,9 @@ other = "Failure"
 
 [danger]
 other = "Danger"
+
+[caution]
+other = "Caution"
 
 [bug]
 other = "Bug"

@@ -49,7 +49,7 @@ description: "插入 13 种样式的提示横幅，可自定义标题，也可�
 {{< /admonition >}}
 
 {{< admonition warning >}}
-**别名**：`warn`、`caution`、`attention`
+**别名**：`warn`、`attention`
 
 一个 **警告** 横幅
 {{< /admonition >}}
@@ -61,7 +61,7 @@ description: "插入 13 种样式的提示横幅，可自定义标题，也可�
 {{< /admonition >}}
 
 {{< admonition danger >}}
-**别名**：`error`
+**别名**：`error`、`caution`
 
 一个 **危险** 横幅
 {{< /admonition >}}
@@ -88,7 +88,7 @@ description: "插入 13 种样式的提示横幅，可自定义标题，也可�
 
 * **title** *[可选]*（**第二个**位置参数）
 
-    提示横幅标题，默认为 **type** 参数的值。
+    提示横幅标题，默认为类型的译名。别名中只有 `important` 和 `caution` 有自己的名称。
 
 * **open** *[可选]*（**第三个**位置参数）{{< version 0.2.0 changed >}}
 

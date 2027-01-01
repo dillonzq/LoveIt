@@ -349,6 +349,9 @@ other = "待办"
 [tip]
 other = "提示"
 
+[important]
+other = "重要"
+
 [success]
 other = "成功"
 
@@ -363,6 +366,9 @@ other = "失败"
 
 [danger]
 other = "危险"
+
+[caution]
+other = "小心"
 
 [bug]
 other = "Bug"

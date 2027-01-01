@@ -352,6 +352,9 @@ other = "Te doen"
 [tip]
 other = "Tip"
 
+[important]
+other = "Belangrijk"
+
 [success]
 other = "Gelukt"
 
@@ -366,6 +369,9 @@ other = "Fout"
 
 [danger]
 other = "Gevaar"
+
+[caution]
+other = "Voorzichtig"
 
 [bug]
 other = "Bug"

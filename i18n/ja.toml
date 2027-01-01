@@ -350,6 +350,9 @@ other = "やること"
 [tip]
 other = "ヒント"
 
+[important]
+other = "重要"
+
 [success]
 other = "成功"
 
@@ -364,6 +367,9 @@ other = "失敗"
 
 [danger]
 other = "危険"
+
+[caution]
+other = "注意"
 
 [bug]
 other = "バグ"

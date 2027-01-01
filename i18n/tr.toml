@@ -351,6 +351,9 @@ other = "Yapılacak"
 [tip]
 other = "İpucu"
 
+[important]
+other = "Önemli"
+
 [success]
 other = "Başarılı"
 
@@ -365,6 +368,9 @@ other = "Başarısız"
 
 [danger]
 other = "Tehlike"
+
+[caution]
+other = "Dikkat"
 
 [bug]
 other = "Hata"

@@ -351,6 +351,9 @@ other = "చేయాల్సిన పనులు"
 [tip]
 other = "సూచన"
 
+[important]
+other = "ముఖ్యమైనది"
+
 [success]
 other = "విజయం"
 
@@ -365,6 +368,9 @@ other = "అపజయం"
 
 [danger]
 other = "అపాయం"
+
+[caution]
+other = "జాగ్రత్త"
 
 [bug]
 other = "తప్పిదం"

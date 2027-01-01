@@ -351,6 +351,9 @@ other = "Pendent"
 [tip]
 other = "Consell"
 
+[important]
+other = "Important"
+
 [success]
 other = "Èxit"
 
@@ -365,6 +368,9 @@ other = "Fracàs"
 
 [danger]
 other = "Perill"
+
+[caution]
+other = "Precaució"
 
 [bug]
 other = "Microbi"

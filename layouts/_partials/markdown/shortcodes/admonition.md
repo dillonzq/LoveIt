@@ -1,6 +1,6 @@
 {{- /* A quote with the title in bold, then the content */ -}}
-{{- $type := cond .IsNamedParams (.Get "type") (.Get 0) | default "note" | partial "function/admonition-type.html" -}}
-{{- $title := cond .IsNamedParams (.Get "title") (.Get 1) | default (T $type) | default (strings.FirstUpper $type) -}}
+{{- $admonition := cond .IsNamedParams (.Get "type") (.Get 0) | partial "function/admonition.html" -}}
+{{- $title := cond .IsNamedParams (.Get "title") (.Get 1) | default $admonition.Title -}}
 {{- $inner := partial "function/markdown-inner.html" .Inner -}}
 {{- $lines := slice (printf "**%s**" $title) -}}
 {{- with $inner.Content -}}

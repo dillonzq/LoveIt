@@ -121,6 +121,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   `@use` and `@import` find its Sass files. Its variables and mixins need neither.
 - The build also warns about unknown Lucide and Simple Icons in HTML, such as
   `<i class="lucide:no-such-icon"></i>`.
+- `important` and `caution` admonitions have titles of their own, and `caution` is red.
+  Use `warning` to keep the orange.
 - Section pages show the content of their `_index.md` file.
 - The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON`
   in the `home` list of `[outputs]`, instead of showing a search without results.

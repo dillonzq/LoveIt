@@ -352,6 +352,9 @@ other = "টুডু"
 [tip]
 other = "টিপ"
 
+[important]
+other = "গুরুত্বপূর্ণ"
+
 [success]
 other = "সফল"
 
@@ -366,6 +369,9 @@ other = "ব্যর্থ"
 
 [danger]
 other = "বিপজ্জনক"
+
+[caution]
+other = "সাবধান"
 
 [bug]
 other = "বাগ"
