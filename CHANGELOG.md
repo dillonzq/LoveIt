@@ -22,8 +22,8 @@ This file starts at 0.4.0. Older releases are described on the
 Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-4/).
 
 - **Font Awesome is no longer included**, so icons such as `fas fa-star` do not show by
-  default, and the build warns once. See
-  [how to switch to new icons, or load it yourself](https://hugoloveit.com/docs/upgrade/from-0-4/#fontawesome).
+  default. The build warns once, but not about every kind of icon. See
+  [how to find and replace them, or load it yourself](https://hugoloveit.com/docs/upgrade/from-0-4/#fontawesome).
 - **The theme's own Markdown syntax is gone**, without a deprecation period. It now shows as
   plain text, and the build does not warn. See
   [how to find and replace it](https://hugoloveit.com/docs/upgrade/from-0-4/#markdown-syntax):
