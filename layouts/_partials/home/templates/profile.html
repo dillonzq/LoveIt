@@ -2,7 +2,7 @@
 {{- /* The schema type of the home page of a blog, also while it lists no posts. */ -}}
 {{- .Scratch.Set "loveit.schemaType" "CollectionPage" -}}
 {{- /* First, as Hugo caches the first pager: the profile or the content of a site can ask for one. */ -}}
-{{- .Scratch.Set "loveit.pager" (partial "function/paginate.html" .) -}}
+{{- .Scratch.Set "loveit.pager" (partial "function/home-pager.html" .) -}}
 {{- $profile := .Site.Params.home.profile -}}
 <div class="page home"{{ if ne .Site.Params.home.posts.enable false }} data-home="posts"{{ end }}>
     {{- /* Without a visible profile title, the hidden site title is the h1 of the page. */ -}}

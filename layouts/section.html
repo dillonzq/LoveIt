@@ -3,7 +3,12 @@
 {{- end -}}
 
 {{- define "paginate" -}}
-    {{- .Scratch.Set "loveit.pager" (partial "function/paginate.html" .) -}}
+    {{- $pager := false -}}
+    {{- $style := partial "function/section-list-style.html" . -}}
+    {{- if and .Pages (ne $style "none") -}}
+        {{- $pager = dict "Page" . "Pages" .Pages "Size" .Site.Params.section.paginate "Style" $style | partial "function/paginate.html" -}}
+    {{- end -}}
+    {{- .Scratch.Set "loveit.pager" $pager -}}
 {{- end -}}
 
 {{- define "content" -}}
@@ -14,7 +19,13 @@
             {{- partial "function/section-title.html" . -}}
         </h1>
 
-        {{- $pager := or (.Scratch.Get "loveit.pager") (partial "function/paginate.html" .) -}}
+        {{- /* A site's base template can have no paginate block, and no cleanup. */ -}}
+        {{- $pager := .Scratch.Get "loveit.pager" -}}
+        {{- if eq $pager nil -}}
+            {{- template "paginate" . -}}
+            {{- $pager = .Scratch.Get "loveit.pager" -}}
+            {{- .Scratch.Delete "loveit.pager" -}}
+        {{- end -}}
 
         {{- /* Content, only on the first page: its relative links are wrong at the URL of another page. */ -}}
         {{- $first := or (not $pager) (eq $pager.PageNumber 1) -}}

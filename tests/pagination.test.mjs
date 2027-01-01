@@ -198,3 +198,29 @@ test('a site base template without a paginate block still renders the theme list
   assert.match(read('posts/p/2/index.html'), /<h2 class="group-title">2022<\/h2>/);
   assert.match(read('tags/hugo/p/3/index.html'), />Post 1<\/a>/);
 });
+
+test('a layout for one section or taxonomy does not change the lists of the others', () => {
+  const layout = (file, option) => readFileSync(path.join(root, 'layouts', file), 'utf8').replace(option, '1');
+  const read = build({}, {
+    ...posts,
+    'content/news/a.en.md': '---\ntitle: A\n---\n',
+    'content/news/b.en.md': '---\ntitle: B\n---\n',
+    'layouts/posts/section.html': layout('section.html', '.Site.Params.section.paginate'),
+    'layouts/tags/term.html': layout('term.html', '$.Site.Params.list.paginate'),
+  });
+  assert.ok(read('posts/p/6/index.html'));
+  assert.equal(read('news/p/2/index.html'), undefined);
+  assert.ok(read('tags/hugo/p/6/index.html'));
+  assert.equal(read('categories/news/p/4/index.html'), undefined);
+});
+
+test('a home layout of the site can use the pager of the home list', () => {
+  const read = build({}, {
+    ...posts,
+    'layouts/home.html': `{{ define "paginate" }}{{ .Scratch.Set "loveit.pager" (partial "function/home-pager.html" .) }}{{ end }}
+      {{ define "content" }}{{ with .Scratch.Get "loveit.pager" }}{{ range .Pages }}<b>{{ .Title }}</b>{{ end }}{{ end }}{{ end }}`,
+  });
+  checkHead(read('p/2/index.html'), 'https://example.org/blog/p/2/');
+  assert.match(read('p/2/index.html'), /<b>Post 3<\/b>/);
+  assert.equal(read('p/4/index.html'), undefined);
+});

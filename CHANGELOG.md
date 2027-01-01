@@ -152,6 +152,9 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - `prev` and `next` in the front matter of posts no longer affect each other, and `false`
   hides a link. Add `next: false` to posts with only `prev` to keep the next page hidden.
 - Only pages that show links to the previous and next pages have them in the head.
+- Copies of `home.html`, `section.html` and `term.html` from 0.4.4 or 0.4.5 stop the build. Remove
+  them or copy the new versions. In your own home page, use the `function/home-pager.html`
+  partial instead of `function/paginate.html`.
 - Only posts are `article` in Open Graph, as in the JSON-LD. Other pages, such as those of
   the documentation or of sections other than `posts`, are `website` and have no
   `article:*` tags. Set `type: posts` to make such a page a post.

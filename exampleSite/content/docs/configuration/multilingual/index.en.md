@@ -24,7 +24,7 @@ Hugo caches the first `.Paginate` call. When overriding a list layout, paginate 
 
 * Store the pager for `$pages` with `{{ .Scratch.Set "loveit.pager" (.Paginate $pages 20) }}` and read it in `content` via `.Scratch.Get "loveit.pager"`.
 * `20` sets the page size; omitting it falls back to `pagination.pagerSize` instead of the theme settings.
-* For custom home pages, keep the `params.home.posts.enable` and `hiddenFromHomePage` checks from `layouts/_partials/function/paginate.html`. A [home page template](/docs/content/home-and-landing/#home-template) using `home/posts.html` handles this automatically; if anything above the posts reads `.Paginator`, start with `{{ $posts := partial "home/posts.html" . }}` and render `{{ $posts }}` where needed.
+* To list the posts of `[params.home.posts]` in a custom home page, use `{{ .Scratch.Set "loveit.pager" (partial "function/home-pager.html" .) }}` instead. The pager is `false` when `enable` is `false`. A [home page template](/docs/content/home-and-landing/#home-template) with `home/posts.html` needs this line, at its start, only if anything above the posts calls `.Paginate` or reads `.Paginator`.
 * Term layouts and `archive` [sections](/docs/content/sections/) iterate `.PageGroups`: group by year with `.GroupByDate "2006"` before paginating, or iterate `.Pages` for ungrouped lists.
 * If overriding `layouts/baseof.html`, preserve the `paginate` block, the URL calculation below it, and the cleanup at both ends.
 
