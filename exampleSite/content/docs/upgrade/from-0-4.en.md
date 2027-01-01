@@ -18,6 +18,7 @@ Review these items when upgrading from **LoveIt 0.4.X** to **1.0.0**. The [chang
 * **Move custom styles to `assets/css/custom.css`.** `_override.scss` and `_custom.scss` work until 1.1.0 and require Dart Sass. Copies of other theme `.scss` files no longer apply. See [below](#sass-to-css).
 * **Replace `mapbox` with [`map`](/docs/shortcodes/map/#mapbox).** The old shortcode and `[params.page.mapbox]` work until 1.1.0, with similar map styles. Without maps, remove `[params.page.mapbox]`.
 * **Replace `simpleicons` in the icons of social links.** Use `class = "simple-icons:hugo"` instead of `simpleicons = "hugo"`. The old option works until 1.1.0. Icons that came from a CDN because the theme lacks them no longer show: save their SVG files in `assets/icons/simple-icons/`.
+* **Remove the [old Markdown output settings](#markdown-output)**, if your configuration has them.
 * **Upload the new `index.json` if you use Algolia.** Until then, search results open at the top of the page.
 
 ## Replace the Removed Markdown Syntax {#markdown-syntax}
@@ -210,6 +211,23 @@ Before you build, check two things:
 | `$pagination-link-color` | None; it had no effect |
 
 Apply the same mapping to `-dark` variants on `[theme=dark]`. Site copies of other theme `.scss` files no longer take effect and trigger a build warning.
+
+## Remove the Old Markdown Output Settings {#markdown-output}
+
+Remove these settings, which come from the example configuration up to 0.4.1:
+
+```toml
+[mediaTypes]
+  [mediaTypes."text/plain"]
+    suffixes = ["md"]
+
+[outputFormats.MarkDown]
+  mediaType = "text/plain"
+  isPlainText = true
+  isHTML = false
+```
+
+`MarkDown` in `[outputs]` can stay: it then uses the format built into Hugo. The old settings work until 1.1.0, but with Hugo 0.174.0 and later, the `.md` files contain escaped characters and HTML.
 
 ## What Has Changed {#changed}
 

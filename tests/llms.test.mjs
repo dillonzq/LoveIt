@@ -180,14 +180,7 @@ test('a site that hides every page from search lists only the pages it shows', (
   ].join('\n'));
 });
 
-test('the Markdown output of earlier example configurations keeps working', () => {
-  // The example site of earlier versions published .md files as text/plain. The theme defines no
-  // other text/plain output format, so Hugo still finds the Markdown template of the pages.
+test('the Markdown output of the example configuration up to 0.4.1 is deprecated', () => {
   const legacy = '[mediaTypes."text/plain"]\nsuffixes = ["md"]\n[outputFormats.MarkDown]\nmediaType = "text/plain"\nisPlainText = true\nisHTML = false\n[outputs]\npage = ["HTML", "MarkDown"]';
-  const page = site('legacy', legacy);
-  assert.match(page('posts/first/index.md'), /^# First \[draft\] post\n\n> Two lines\.\n\nURL: https:\/\/example\.org\/blog\/posts\/first\/\nPublished: 2025-01-02\n\nText\.\n$/);
-  const html = links(page('posts/first/index.html'));
-  assert.ok(html.includes('<link rel="alternate" href="https://example.org/blog/posts/first/index.md" type="text/markdown" title="First [draft] post">'), html.join('\n'));
-  assert.ok(!html.some(link => link.includes('describedby')), html.join('\n'));
-  assert.equal(page('llms.txt'), undefined);
+  assert.throws(() => site('legacy', legacy), /\[outputFormats\.MarkDown\] with the media type "text\/plain" is deprecated/);
 });
