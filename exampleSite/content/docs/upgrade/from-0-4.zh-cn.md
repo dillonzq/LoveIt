@@ -18,7 +18,7 @@ description: "从 LoveIt 0.4.X 升级到 1.0.0 时的必做事项、已移除的
 * **将自定义样式移到 `assets/css/custom.css`。** `_override.scss` 和 `_custom.scss` 可用到 1.1.0 之前，但需要 Dart Sass。复制到网站中的其他主题 `.scss` 文件不再生效。见[下文](#sass-to-css)。
 * **将 `mapbox` 换成 [`map`](/docs/shortcodes/map/#mapbox)。** 旧 shortcode 和 `[params.page.mapbox]` 可用到 1.1.0 之前，地图样式会换成相近的。网站没有地图时，直接删除 `[params.page.mapbox]`。
 * **替换社交链接图标的 `simpleicons` 选项。** 将 `simpleicons = "hugo"` 改为 `class = "simple-icons:hugo"`。旧选项可用到 1.1.0 之前。主题未内置、以前从 CDN 加载的图标不再显示，请将 SVG 文件放到 `assets/icons/simple-icons/`。
-* **删除旧的 Markdown 输出配置。** 仅限配置中有 `[outputFormats.MarkDown]` 的网站。旧配置可用到 1.1.0 之前，但不支持 Hugo 0.174.0 及更高版本。见[下文](#markdown-output)。
+* **删除[旧的 Markdown 输出配置](#markdown-output)。** 仅限配置中 `MarkDown` 的媒体类型为 `text/plain` 的网站。
 * **使用 Algolia 时，上传新的 `index.json`。** 上传之前，搜索结果只会打开页面顶部。
 
 ## 替换已移除的 Markdown 语法 {#markdown-syntax}
@@ -214,7 +214,7 @@ RSS 阅读器中不会显示这些图标。如果设置了 `Content-Security-Pol
 
 ## 删除旧的 Markdown 输出配置 {#markdown-output}
 
-0.4.1 及更早的示例配置通过以下两项为每个页面生成 `.md` 文件，请全部删除：
+删除以下配置，它们来自 0.4.1 及更早的示例配置：
 
 ```toml
 [mediaTypes]
@@ -227,9 +227,7 @@ RSS 阅读器中不会显示这些图标。如果设置了 `Content-Security-Pol
   isHTML = false
 ```
 
-Hugo 已内置这个格式，`[outputs]` 中的 `MarkDown` 无需修改。
-
-旧配置已弃用，1.1.0 起不再支持。使用 Hugo 0.174.0 及更高版本时，它生成的 `.md` 文件已经有误：`>` 等字符会变成 `&gt;`，shortcode 会输出为 HTML。
+`[outputs]` 中的 `MarkDown` 可以保留，删除后会使用 Hugo 内置的格式。旧配置可用到 1.1.0 之前，但使用 Hugo 0.174.0 及更高版本时，生成的 `.md` 文件会包含转义字符和 HTML。
 
 ## 行为变化 {#changed}
 

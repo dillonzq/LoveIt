@@ -79,6 +79,5 @@ Copy `layouts/home.llmsfull.txt` into your project to customize it.
 Both files share `layouts/_partials/function/llms-pages.html`. Override that partial—not `home.llms.txt`—to filter pages from both.
 
 {{< admonition warning "Remove the old Markdown output settings" >}}
-If your configuration sets `suffixes = ["md"]` for `text/plain`, or defines `[outputFormats.MarkDown]`, [remove both](/docs/upgrade/from-0-4/#markdown-output).
-Otherwise Hugo does not publish `llms.txt`, and the `.md` files are wrong with Hugo 0.174.0 and later.
+If `text/plain` has the suffix `md`, or `MarkDown` the media type `text/plain`, [remove these old settings](/docs/upgrade/from-0-4/#markdown-output). Otherwise `llms.txt` or the `.md` files can be missing or wrong.
 {{< /admonition >}}

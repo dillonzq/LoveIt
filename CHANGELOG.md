@@ -158,10 +158,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - The `simpleicons` option of icons in `params.social`: use `class = "simple-icons:hugo"`
   instead of `simpleicons = "hugo"`. In copies of `assets/data/social.yml` and `share.yml`,
   write `Class: simple-icons:hugo`.
-- `[outputFormats.MarkDown]` with the media type `text/plain`, from the example configuration
-  up to 0.4.1: remove it and `[mediaTypes."text/plain"]`. Its `.md` files are wrong with Hugo
-  0.174.0 and later. See
-  [how to remove it](https://hugoloveit.com/docs/upgrade/from-0-4/#markdown-output).
+- `[outputFormats.MarkDown]` with the media type `text/plain`:
+  [remove the old settings](https://hugoloveit.com/docs/upgrade/from-0-4/#markdown-output).
 - Sass syntax in the `style` shortcode, which now takes CSS with nested rules and
   needs no Dart Sass otherwise.
 - `assets/css/_override.scss`, `assets/css/_custom.scss` and copies of

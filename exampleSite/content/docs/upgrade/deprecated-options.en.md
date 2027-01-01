@@ -23,7 +23,7 @@ An option counts as used only when set to something other than `false` or an emp
 
 * `params.page.mapbox` and the `mapbox` shortcode: use [`map`](/docs/shortcodes/map/#mapbox) instead. If your configuration has `[params.page.mapbox]` but your site has no maps, remove it.
 * `params.page.fontawesomeCSS`, also in front matter: remove it if your site has no Font Awesome icons. Otherwise [switch to new icons, or load it yourself](/docs/upgrade/from-0-4/#fontawesome).
-* The [`MarkDown` output format of older configurations](/docs/upgrade/from-0-4/#markdown-output): remove it to use the one built into Hugo. With Hugo 0.174.0 and later, its `.md` files are wrong.
+* `[outputFormats.MarkDown]` with the media type `text/plain`: remove it and `[mediaTypes."text/plain"]` ([details](/docs/upgrade/from-0-4/#markdown-output)).
 * [Sass custom style files](/docs/upgrade/from-0-4/#sass-to-css) and Sass syntax in the [`style` shortcode](/docs/shortcodes/style-script-raw/#style).
 
 {{< version 1.0.0 deleted >}} The options below were removed and no longer work or warn.
