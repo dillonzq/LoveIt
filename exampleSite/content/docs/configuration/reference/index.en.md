@@ -3,11 +3,13 @@ weight: 211
 title: "Complete Configuration"
 description: "Reference hugo.toml showing every theme option alongside Hugo global settings."
 lightbox: true
+code:
+  maxShownLines: -1
 ---
 
 This sample `hugo.toml` combines [Hugo settings](https://gohugo.io/configuration/), [menus](/docs/getting-started/first-site/#basic-configuration), and theme options. Copy only what you need—it changes Git info, output formats, and permalinks.
 
-Expand the code block below for the complete configuration {{< icon "lucide:arrow-down" >}}:
+The complete configuration:
 
 ```toml
 baseURL = "http://example.org/"
@@ -405,8 +407,9 @@ enableEmoji = true
       copy = true
       # {{< version 1.0.0 >}} Show language icon in header
       icon = true
-      # Collapse blocks exceeding this line count
-      maxShownLines = 50
+      # Blocks exceeding this line count scroll
+      # 0 folds all blocks, -1 sets no limit
+      maxShownLines = 20
       # {{< version 0.4.2 >}} Show line numbers by default
       # Toggleable from the code block header
       lineNos = false

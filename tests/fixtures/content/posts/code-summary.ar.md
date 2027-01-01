@@ -2,7 +2,7 @@
 title: 'معاينة شيفرة طويلة'
 date: 2024-12-25
 code:
-  maxShownLines: 2
+  maxShownLines: 0
 ---
 
 ```bash

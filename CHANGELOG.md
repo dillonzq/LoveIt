@@ -107,6 +107,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   [Simple Icons](https://simpleicons.org/) instead of Font Awesome. A file such as
   `assets/icons/lucide/search.svg` in your site replaces one.
 - The line numbers of code stay in place while long lines scroll.
+- Code blocks taller than `maxShownLines` lines scroll instead of starting collapsed. The
+  default is 20 instead of 50, `0` still collapses every block, and `-1` sets no limit.
 - The end of a post looks like that of the documentation layout, and no longer links
   back and to the home page. On wide screens, the header is as wide as that layout.
 - The button to the comments hides while they are on the screen, and reaches them when

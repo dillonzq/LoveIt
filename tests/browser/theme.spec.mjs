@@ -3053,6 +3053,23 @@ test('keyboard users can expand a collapsed code block and copy it', async ({ pa
   await expectClipboard(page, 'echo one\necho two\necho three');
 });
 
+test('code blocks taller than maxShownLines scroll, with wrapped lines too, and print in full', async ({ page }) => {
+  await page.goto('/fuse/blog/code-toggles/');
+  const pre = page.locator('.code-block pre').first();
+  const row = await pre.locator('.line').nth(1).evaluate(element => element.getBoundingClientRect().height);
+  await pre.locator('.cl').first().evaluate(element => { element.textContent = 'going and '.repeat(1000); });
+  const size = () => pre.evaluate(element => [element.clientHeight, element.scrollHeight]);
+  const [height, full] = await size();
+  expect(height, 'two rows, the padding and room for a scrollbar').toBeCloseTo(row * 3.2, -1);
+  expect(full).toBeGreaterThan(height);
+  await pre.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => pre.evaluate(element => Math.round(element.scrollTop))).toBe(full - height);
+  await page.emulateMedia({ media: 'print' });
+  const [shown, all] = await size();
+  expect(shown).toBe(all);
+});
+
 test('line numbers and wrapping follow the site, page and block options and readers can toggle them', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -3116,13 +3133,6 @@ test('line numbers and wrapping follow the site, page and block options and read
   expect((await line.boundingBox()).height).toBeLessThan(30);
   // Toggling one block leaves the others as they were.
   expect((await states()).slice(1, 3)).toEqual([[true, false, true, false], [true, false, true, false]]);
-
-  // A wrapped block is as tall as its code, even when that is taller than the max-height that animates opening.
-  await wrap.click();
-  await first.locator('.cl').first().evaluate(element => { element.textContent = 'going and '.repeat(20_000); });
-  const highlight = first.locator('.highlight');
-  expect(await highlight.evaluate(element => element.scrollHeight)).toBeGreaterThan(20_000);
-  expect(await highlight.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);
 });
 
@@ -3264,7 +3274,7 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   await expect(page.locator('.typeit .highlight .kr')).toHaveCSS('color', 'rgb(181, 1, 169)', { timeout: 5_000 });
 
   // #10: collapsing animates smoothly without stretching .code-header, over the code,
-  // unwrapped blocks taller than 20,000px are not clipped by a max-height cap,
+  // all lines of a long block can be reached,
   // and custom wrapper classes still follow the fold rules.
   const foldSamples = await diffBlock.evaluate(async block => {
     const header = block.querySelector('.code-header');
@@ -3310,8 +3320,7 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
     el.appendChild(frag);
   });
   const pyHighlight = pyBlock.locator('> .highlight');
-  expect(await pyHighlight.evaluate(el => el.scrollHeight)).toBeGreaterThan(20_000);
-  expect(await pyHighlight.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  expect(await pre.evaluate(el => el.scrollHeight)).toBeGreaterThan(20_000);
   await pyHighlight.evaluate(el => { el.className = 'custom-wrapper'; });
   await pyBlock.locator('> summary').click();
   await expect(pyBlock.locator('> .custom-wrapper')).toBeHidden();

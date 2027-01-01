@@ -41,32 +41,20 @@ theme = "LoveIt"
 The [`highlight` shortcode](/docs/shortcodes/built-in/#highlight) accepts the same options in its options string (e.g. `"lineNos=true,wrap=true"`).
 Omit quotes and commas in `title`, e.g. `"title=hugo.toml,lineNos=true"`.
 
-## Missing copy button {#copy-code}
+## Long code blocks {#long-code}
 
-Expanded code blocks show a copy button by default; collapsed blocks hide it until you click the header.
-Blocks exceeding `maxShownLines` (default 50) start collapsed, with all lines preserved.
-
-Test both states in `hugo.toml`:
+{{< version 1.0.0 changed >}} Code blocks scroll when they are taller than `maxShownLines` lines (default 20), including wrapped ones. The copy button still copies all the code.
+Set it in `hugo.toml`, or in front matter as `code.maxShownLines`:
 
 ```toml
 [params.page.code]
-  copy = true
-  maxShownLines = 2
+  maxShownLines = 30
 ```
 
-Paste these blocks into a post (remove any `copy` or `maxShownLines` under front matter `code` first):
+With `0`, every code block starts collapsed. With `-1`, code blocks show all their lines.
 
-````markdown
-```bash
-echo one
-```
+## Missing copy button {#copy-code}
 
-```bash
-echo one
-echo two
-echo three
-```
-````
-
-The first block starts open; the second starts collapsed. Expand the second, click copy, and verify all three lines paste.
+Code blocks show a copy button by default, except while they are collapsed: click the header to expand them.
+If an expanded block has no button, check that `copy` is not `false` in `[params.page.code]` or front matter `code`.
 If the button is still missing, report your LoveIt version, `hugo version` output, complete fenced block, and minimal config in [Discussions](https://github.com/dillonzq/LoveIt/discussions).

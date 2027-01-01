@@ -2,8 +2,6 @@
 weight: 311
 title: "ECharts"
 description: "Embed interactive ECharts visualizations with JSON, YAML, or TOML options via code blocks or the echarts shortcode."
-code:
-  maxShownLines: 70
 ---
 
 The `echarts` shortcode adds interactive charts to Hugo using [ECharts](https://echarts.apache.org/).

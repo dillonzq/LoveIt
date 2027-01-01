@@ -70,3 +70,5 @@ meta 标签只能收紧策略。若托管服务同时发送 `Content-Security-Po
 使用 CDN 时，还须将 CDN 域名加入 `script-src` 和 `style-src`，并将 `worker-src` 设为 `blob:` 和该域名。
 
 为单张地图设置 `width` 或 `height` 时，须在 `style-src` 中加入 `'self'` 和 `'unsafe-inline'`。
+
+如果 `style-src` 禁止行内样式，正数的 `maxShownLines` 会退回 20，行号从 1 开始。

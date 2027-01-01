@@ -202,6 +202,15 @@
       min-width: 100%;
     }
 
+    /* As tall as maxShownLines lines, the padding and a horizontal scrollbar. */
+    &:not(.code-full) pre {
+      max-height: calc(var(--code-max-shown-lines, 20) * 1.25rem + 1.5rem);
+
+      @media print {
+        max-height: none;
+      }
+    }
+
     /* The numbers have a column of their own, which stays while the code scrolls. */
     &.code-line-numbers {
       pre {
