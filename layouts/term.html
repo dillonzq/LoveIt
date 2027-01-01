@@ -12,9 +12,9 @@
         <h1 class="single-title title-pulse">
             {{- $taxonomy := .Data.Singular -}}
             {{- if eq $taxonomy "category" -}}
-                {{ dict "Class" "far fa-folder-open" | partial "plugin/icon.html" }}&nbsp;{{ .Title }}
+                {{ dict "Class" "lucide:folder-open" | partial "plugin/icon.html" }}&nbsp;{{ .Title }}
             {{- else if eq $taxonomy "tag" -}}
-                {{ dict "Class" "fas fa-tag" | partial "plugin/icon.html" }}&nbsp;{{ .Title }}
+                {{ dict "Class" "lucide:tag" | partial "plugin/icon.html" }}&nbsp;{{ .Title }}
             {{- else -}}
                 {{- printf "%v - %v" (T $taxonomy | default $taxonomy) .Title -}}
             {{- end -}}

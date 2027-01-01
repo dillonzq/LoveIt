@@ -73,8 +73,7 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - [`map`](https://hugoloveit.com/docs/shortcodes/map/) shortcode, set by `params.page.map`, for
   maps by MapLibre GL JS and OpenFreeMap, which need no access token.
 - Icons of [other libraries](https://hugoloveit.com/docs/shortcodes/icon/#other-libraries),
-  such as `lucide:house` from `assets/icons/lucide/house.svg`, and `params.icon` for
-  menu entries.
+  such as `lucide:house`, with Lucide built in, and `params.icon` for menu entries.
 - [`ruby`](https://hugoloveit.com/docs/shortcodes/ruby/) shortcode.
 - `title` option of code blocks, such as `{title="hugo.toml"}`, shown in the header
   instead of the language.
@@ -101,6 +100,9 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   the right. The header of code is lower, and quotes are gray instead of blue.
   `--content-line-height` and `--radius-small`, `--radius-medium` and `--radius-large`
   adjust it.
+- The icons of the theme come from [Lucide](https://lucide.dev/) and
+  [Simple Icons](https://simpleicons.org/) instead of Font Awesome. A file such as
+  `assets/icons/lucide/search.svg` in your site replaces one.
 - The line numbers of code stay in place while long lines scroll.
 - The end of a post looks like that of the documentation layout, and no longer links
   back and to the home page. On wide screens, the header is as wide as that layout.

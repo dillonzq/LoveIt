@@ -8,7 +8,7 @@ description: "查看环境要求，创建 Hugo 项目并安装 LoveIt 主题。"
 
 ## 准备 {#requirements}
 
-安装 [{{< icon "far fa-file-archive" >}} Hugo](https://gohugo.io/installation/) **0.163.0 或更新版本**。
+安装 [{{< icon "simple-icons:hugo" >}} Hugo](https://gohugo.io/installation/) **0.163.0 或更新版本**。
 
 推荐使用 [Hugo 模块](#hugo-module)安装，需提前安装 [Go](https://go.dev/doc/install) 和 [Git](https://git-scm.com/downloads)。[发布版本 .zip 文件](#release-zip)不需要它们。
 
@@ -89,7 +89,7 @@ git submodule add -b release https://github.com/dillonzq/LoveIt.git themes/LoveI
 
 ### 发布版本 .zip 文件 {#release-zip}
 
-打开[最新发布版本](https://github.com/dillonzq/LoveIt/releases/latest)，下载 {{< icon "far fa-file-archive" >}} **Source code (zip)**。
+打开[最新发布版本](https://github.com/dillonzq/LoveIt/releases/latest)，下载 {{< icon "lucide:file-archive" >}} **Source code (zip)**。
 解压后将 `LoveIt-x.y.z`（`x.y.z` 为版本号）移入 `themes` 目录，并重命名为 `LoveIt`。
 确保主题文件直接位于 `themes/LoveIt` 中。
 

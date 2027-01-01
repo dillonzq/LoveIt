@@ -118,6 +118,12 @@
     display: none;
   }
 
+  .music-state .icon,
+  .music-previous .icon,
+  .music-next .icon {
+    fill: currentColor;
+  }
+
   &.is-loading .music-state {
     animation: music-loading 1s ease-in-out infinite alternate;
   }

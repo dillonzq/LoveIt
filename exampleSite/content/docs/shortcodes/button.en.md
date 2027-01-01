@@ -22,7 +22,7 @@ The `button` shortcode accepts these named parameters:
 
 * **icon** *[optional]*
 
-    [Font Awesome](https://fontawesome.com/icons) icon shown before the text, such as `fas fa-download`, or an icon from [another library](/docs/shortcodes/icon/#other-libraries) (named parameter only).
+    [Icon](/docs/shortcodes/icon/) shown before the text, such as `lucide:download` (named parameter only).
 
 Example `button` input:
 
@@ -30,7 +30,7 @@ Example `button` input:
 {{</* button "/posts/" */>}}All posts{{</* /button */>}}
 {{</* button "https://github.com/dillonzq/LoveIt" secondary */>}}GitHub{{</* /button */>}}
 
-{{</* button href="https://github.com/dillonzq/LoveIt/releases" icon="fas fa-download" */>}}Download{{</* /button */>}}
+{{</* button href="https://github.com/dillonzq/LoveIt/releases" icon="lucide:download" */>}}Download{{</* /button */>}}
 ```
 
 The rendered output looks like this:
@@ -38,6 +38,6 @@ The rendered output looks like this:
 {{< button "/posts/" >}}All posts{{< /button >}}
 {{< button "https://github.com/dillonzq/LoveIt" secondary >}}GitHub{{< /button >}}
 
-{{< button href="https://github.com/dillonzq/LoveIt/releases" icon="fas fa-download" >}}Download{{< /button >}}
+{{< button href="https://github.com/dillonzq/LoveIt/releases" icon="lucide:download" >}}Download{{< /button >}}
 
 In post lists, buttons inside summaries render as plain links.

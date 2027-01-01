@@ -67,7 +67,7 @@ This `head-end.html` loads a script with `defer`, running it once the page is pa
 
 * `<div class="content">` applies content styles, which admonitions need. Omit it for elements with their own styles, such as buttons.
 * The home page and regular section pages omit `content-begin.html` and `content-end.html` unless they are landing pages; write in their `_index.md` instead. Documentation sections include both. A regular section that displays only its own content can use `layout: single` in `_index.md` (or under `cascade` for subsections and pages too).
-* Font Awesome icons like `<i class="fas fa-heart"></i>` become inline SVG in all slots except `head-end.html`. For modifiers like `fa-spin` or attributes like `title`, set `fontawesomeCSS = true` in `[params.page]`.
+* [Icons](/docs/shortcodes/icon/#other-libraries) like `<i class="lucide:heart"></i>` become inline SVG in all slots except `head-end.html`. Other attributes, such as `title` or `style`, prevent this; set them on an element around the icon.
 * The lightbox opens only images inside the content. Mermaid diagrams, math formulas, and similar features may not work in `footer-begin.html`. Give custom headings IDs that do not conflict with the content.
 * Search, RSS feeds, and Markdown output exclude these partials.
 * [Cookie consent](/docs/configuration/analytics-and-consent/#cookie-consent) does not cover scripts added here. If you use a [Content-Security-Policy](/docs/configuration/cdn-and-csp/#csp), allow their sources.

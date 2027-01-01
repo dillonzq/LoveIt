@@ -43,7 +43,7 @@ LoveIt adds its own shortcodes to those built into Hugo.
 * [`highlight`](/docs/shortcodes/built-in/#highlight): Write a code block as a shortcode (built into Hugo, rendered by the theme).
 * [`gist`](/docs/shortcodes/built-in/#gist): Embed a GitHub gist (removed from Hugo, now part of the theme).
 * [`link`](/docs/shortcodes/link/): Insert links with extra attributes or to local resources, including inside code blocks.
-* [`icon`](/docs/shortcodes/icon/): Insert inline icons from Font Awesome or another library.
+* [`icon`](/docs/shortcodes/icon/): Insert inline icons from Lucide, Simple Icons or another library.
 * [`ruby`](/docs/shortcodes/ruby/): Show the pronunciation or a note above text.
 * [`person`](/docs/shortcodes/person/): Link to a personal webpage with h-card microformat markup.
 * [`typeit`](/docs/shortcodes/typeit/): Animate text or code with a typing effect.

@@ -58,15 +58,15 @@ hero:
   image: "images/app.png"
   alt: "My App on a laptop and a phone"
   buttons:
-    - { text: "Get started", href: "/docs/", icon: "fas fa-rocket" }
+    - { text: "Get started", href: "/docs/", icon: "lucide:rocket" }
     - { text: "Source code", href: "https://github.com/me/my-app", type: "secondary" }
 ---
 
 ## Features
 
 {{</* cards */>}}
-  {{</* card title="Fast" icon="fas fa-bolt" description="Opens at once." */>}}
-  {{</* card title="Private" icon="fas fa-lock" description="Your notes stay yours." */>}}
+  {{</* card title="Fast" icon="lucide:zap" description="Opens at once." */>}}
+  {{</* card title="Private" icon="lucide:lock" description="Your notes stay yours." */>}}
 {{</* /cards */>}}
 ```
 

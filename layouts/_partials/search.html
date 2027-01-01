@@ -2,7 +2,7 @@
     Its search bar is placed over the header control that opened it and its results drop down below the header. */ -}}
 {{- $search := .Site.Params.search -}}
 {{- $engines := dict
-    "algolia" (dict "name" "Algolia" "href" "https://www.algolia.com/" "icon" "fab fa-algolia")
+    "algolia" (dict "name" "Algolia" "href" "https://www.algolia.com/" "icon" "simple-icons:algolia")
     "fuse" (dict "name" "Fuse.js" "href" "https://www.fusejs.io/")
     "hugo" (dict "name" "Hugo" "href" "https://gohugo.io/")
     "pagefind" (dict "name" "Pagefind" "href" "https://pagefind.app/")
@@ -12,13 +12,13 @@
     <div class="search-panel" role="search">
         <div class="search-bar">
             <div class="search-field">
-                <span class="search-icon">{{ dict "Class" "fas fa-search" | partial "plugin/icon.html" }}</span>
+                <span class="search-icon">{{ dict "Class" "lucide:search" | partial "plugin/icon.html" }}</span>
                 <input type="text" class="search-input" id="search-input" role="combobox" aria-label="{{ T `search` }}" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" placeholder="{{ $search.placeholder | default (T `searchPlaceholder`) }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
                 <span class="search-loading" id="search-loading" hidden>
-                    {{ dict "Class" "fas fa-spinner icon-spin" | partial "plugin/icon.html" }}
+                    {{ dict "Class" "lucide:loader-circle icon-spin" | partial "plugin/icon.html" }}
                 </span>
                 <button type="button" class="search-clear link-like" id="search-clear" title="{{ T `clear` }}" aria-label="{{ T `clear` }}" hidden>
-                    {{ dict "Class" "fas fa-times-circle" | partial "plugin/icon.html" }}
+                    {{ dict "Class" "lucide:circle-x" | partial "plugin/icon.html" }}
                 </button>
             </div>
             <button type="button" class="search-cancel link-like" id="search-cancel">{{ T `cancel` }}</button>

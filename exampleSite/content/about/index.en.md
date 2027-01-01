@@ -41,46 +41,46 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 
 ## Why LoveIt?
 
-* **Out of the box.** Multilingual support, archives, search, social sharing and a choice of comment systems.
-* **Technical writing.** Write code, equations and flowcharts in Markdown. Readers can copy code in one click.
-* **Comfortable reading.** Responsive layouts, clean typography, dark mode, syntax highlighting and a table of contents that expands as you scroll.
-* **Performance first.** Responsive images and on-demand scripts speed up page loads.
-* **AI-ready.** Each language has its own [`llms.txt`](https://llmstxt.org/) index and Markdown output for AI agents.
-* **Easy to extend.** Customize styles, override templates and add shortcodes without editing the theme.
+* {{< icon "lucide:package-open" >}} **Out of the box.** Multilingual support, archives, search, social sharing and a choice of comment systems.
+* {{< icon "lucide:notebook-pen" >}} **Technical writing.** Write code, equations and flowcharts in Markdown. Readers can copy code in one click.
+* {{< icon "lucide:book-open" >}} **Comfortable reading.** Responsive layouts, clean typography, dark mode, syntax highlighting and a table of contents that expands as you scroll.
+* {{< icon "lucide:zap" >}} **Performance first.** Responsive images and on-demand scripts speed up page loads.
+* {{< icon "lucide:brain-circuit" >}} **AI-ready.** Each language has its own [`llms.txt`](https://llmstxt.org/) index and Markdown output for AI agents.
+* {{< icon "lucide:puzzle" >}} **Easy to extend.** Customize styles, override templates and add shortcodes without editing the theme.
 
 ## Features
 
 ### Appearance and Layout
 
-* {{< icon "fas fa-mobile-screen" >}} **Responsive layouts** for desktop and mobile
-* {{< icon "fas fa-circle-half-stroke" >}} **Light and dark modes**
-* {{< icon "fas fa-layer-group" >}} A consistent **design language** across pages
-* {{< icon "fas fa-ellipsis-h" >}} **Pagination** for post lists
-* {{< icon "fas fa-language" >}} **Multilingual** sites and internationalization
-* {{< icon "fas fa-text-width" >}} Support for **right-to-left** languages
-* {{< icon "fab fa-css3-alt" >}} **CSS animations**
+* {{< icon "lucide:smartphone" >}} **Responsive layouts** for desktop and mobile
+* {{< icon "lucide:sun-moon" >}} **Light and dark modes**
+* {{< icon "lucide:layers" >}} A consistent **design language** across pages
+* {{< icon "lucide:ellipsis" >}} **Pagination** for post lists
+* {{< icon "lucide:languages" >}} **Multilingual** sites and internationalization
+* {{< icon "lucide:pilcrow-left" >}} Support for **right-to-left** languages
+* {{< icon "lucide:orbit" >}} **CSS animations**
 
 ### Writing and Reading
 
-* {{< icon "fas fa-code" >}} **Syntax highlighting** for code blocks
-* {{< icon "far fa-copy" >}} **Copy code** with one click
-* {{< icon "fas fa-square-root-alt" >}} **Math formulas** with [$\KaTeX$](https://katex.org/)
-* {{< icon "fas fa-project-diagram" >}} **Flowcharts and sequence diagrams** rendered by [Pele](https://github.com/obsidianmd/pele) or [Mermaid](https://github.com/mermaid-js/mermaid)
-* {{< icon "fas fa-chart-pie" >}} **Interactive charts** with [ECharts](https://echarts.apache.org/)
-* {{< icon "far fa-images" >}} **Image lightbox** with [PhotoSwipe](https://photoswipe.com/)
-* {{< icon "far fa-list-alt" >}} A **table of contents** that expands as you scroll
-* {{< icon "fas fa-search" >}} **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/), [Pagefind](https://pagefind.app/) or the [search of Hugo](https://gohugo.io/configuration/search/)
+* {{< icon "lucide:code" >}} **Syntax highlighting** for code blocks
+* {{< icon "lucide:copy" >}} **Copy code** with one click
+* {{< icon "lucide:square-radical" >}} **Math formulas** with [$\KaTeX$](https://katex.org/)
+* {{< icon "lucide:workflow" >}} **Flowcharts and sequence diagrams** rendered by [Pele](https://github.com/obsidianmd/pele) or [Mermaid](https://github.com/mermaid-js/mermaid)
+* {{< icon "lucide:chart-pie" >}} **Interactive charts** with [ECharts](https://echarts.apache.org/)
+* {{< icon "lucide:images" >}} **Image lightbox** with [PhotoSwipe](https://photoswipe.com/)
+* {{< icon "lucide:table-of-contents" >}} A **table of contents** that expands as you scroll
+* {{< icon "lucide:search" >}} **Site search** with [Fuse.js](https://fusejs.io/), [Algolia](https://www.algolia.com/), [Pagefind](https://pagefind.app/) or the [search of Hugo](https://gohugo.io/configuration/search/)
 
 ### Performance and Standards
 
-* {{< icon "fas fa-rocket" >}} LoveIt is optimized for **performance** on mobile and desktop. See the demo site’s [Lighthouse performance scores](https://metrics.hugoloveit.com/).
+* {{< icon "lucide:rocket" >}} LoveIt is optimized for **performance** on mobile and desktop. See the demo site’s [Lighthouse performance scores](https://metrics.hugoloveit.com/).
   * Home [![Home page performance on mobile][score-home-mobile]](https://metrics.hugoloveit.com/lighthouse/home-mobile.html) · [![Home page performance on desktop][score-home-desktop]](https://metrics.hugoloveit.com/lighthouse/home-desktop.html)
   * Post [![Post performance on mobile][score-post-mobile]](https://metrics.hugoloveit.com/lighthouse/post-mobile.html) · [![Post performance on desktop][score-post-desktop]](https://metrics.hugoloveit.com/lighthouse/post-desktop.html)
-* {{< icon "fas fa-cloud-download-alt" >}} **Responsive images** support WebP and native lazy loading. Image dimensions reserve space to reduce layout shifts.
-* {{< icon "fas fa-tachometer-alt" >}} Third-party libraries load from **your site** by default. LoveIt has built-in support for switching to a **CDN**.
-* {{< icon "fas fa-universal-access" >}} **Accessibility.** Readers can skip to the main content, search and copy code with the keyboard. LoveIt respects reduced motion preferences.
-* {{< icon "fas fa-shield-halved" >}} LoveIt supports [Content Security Policy (CSP)](/docs/configuration/cdn-and-csp/#csp) and Subresource Integrity (SRI).
-* {{< icon "fas fa-list-check" >}} The [full reports](https://metrics.hugoloveit.com/) also show accessibility, best practices and SEO scores, plus the number of agentic browsing checks passed.
+* {{< icon "lucide:image-down" >}} **Responsive images** support WebP and native lazy loading. Image dimensions reserve space to reduce layout shifts.
+* {{< icon "lucide:server" >}} Third-party libraries load from **your site** by default. LoveIt has built-in support for switching to a **CDN**.
+* {{< icon "lucide:person-arms-spread" >}} **Accessibility.** Readers can skip to the main content, search and copy code with the keyboard. LoveIt respects reduced motion preferences.
+* {{< icon "lucide:shield-check" >}} LoveIt supports [Content Security Policy (CSP)](/docs/configuration/cdn-and-csp/#csp) and Subresource Integrity (SRI).
+* {{< icon "lucide:list-checks" >}} The [full reports](https://metrics.hugoloveit.com/) also show accessibility, best practices and SEO scores, plus the number of agentic browsing checks passed.
 
 [score-home-mobile]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24.lighthouse%5B0%5D.scores.performance&suffix=%2F100&style=flat&labelColor=334155&label=Mobile&color=16a34a
 [score-home-desktop]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmetrics.hugoloveit.com%2Flighthouse%2Fsummary.json&query=%24.lighthouseDesktop%5B0%5D.scores.performance&suffix=%2F100&style=flat&labelColor=334155&label=Desktop&color=16a34a
@@ -89,53 +89,53 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 
 ### AI and SEO
 
-* {{< icon "fas fa-robot" >}} LoveIt can generate an [`llms.txt`](https://llmstxt.org/) index for each language, grouping pages by section so AI agents can find them. [View example](../llms.txt)
-* {{< icon "fas fa-file-lines" >}} With [Markdown output](/docs/configuration/markdown-and-llms/) enabled, AI agents can read the [page source](/docs/configuration/markdown-and-llms/index.md) directly.
-* {{< icon "fab fa-searchengin" >}} **JSON-LD structured data**, canonical URLs and `hreflang` help search engines identify pages and their translations.
-* {{< icon "fas fa-share-nodes" >}} **Open Graph** and **Twitter Cards** provide titles, descriptions and cover images for link previews.
-* {{< icon "fas fa-sitemap" >}} LoveIt supports **site verification** for Google, Bing, Yandex and Baidu.
+* {{< icon "lucide:bot" >}} LoveIt can generate an [`llms.txt`](https://llmstxt.org/) index for each language, grouping pages by section so AI agents can find them. [View example](../llms.txt)
+* {{< icon "lucide:file-text" >}} With [Markdown output](/docs/configuration/markdown-and-llms/) enabled, AI agents can read the [page source](/docs/configuration/markdown-and-llms/index.md) directly.
+* {{< icon "lucide:braces" >}} **JSON-LD structured data**, canonical URLs and `hreflang` help search engines identify pages and their translations.
+* {{< icon "lucide:share-2" >}} **Open Graph** and **Twitter Cards** provide titles, descriptions and cover images for link previews.
+* {{< icon "lucide:badge-check" >}} LoveIt supports **site verification** for Google, Bing, Yandex and Baidu.
 
 ### Social and Comments
 
-* {{< icon "far fa-user" >}} **[Gravatar](https://gravatar.com)** and **local avatars** supported
-* {{< icon "far fa-id-card" >}} Up to **84** social links supported
-* {{< icon "fas fa-share-square" >}} Up to **30** share sites supported
-* {{< icon "far fa-comment" >}} **[Disqus](https://disqus.com)** comment system supported
-* {{< icon "far fa-comment-dots" >}} **[Gitalk](https://github.com/gitalk/gitalk)** comment system supported
-* {{< icon "fas fa-comment" >}} **[Telegram](https://comments.app/)** comment system supported
-* {{< icon "fas fa-comment-alt" >}} **[utterances](https://utteranc.es/)** comment system supported
-* {{< icon "fas fa-comments" >}} **[giscus](https://giscus.app/)** comment system supported
-* {{< icon "far fa-comment-dots" >}} **[Waline](https://waline.js.org/)** comment system supported
-* {{< icon "far fa-comments" >}} **[Twikoo](https://twikoo.js.org/)** comment system supported
-* {{< icon "fab fa-mastodon" >}} **[Mastodon](https://joinmastodon.org/)** comment system supported
-* {{< icon "fas fa-comment-dots" >}} **[Comentario](https://comentario.app/)** comment system supported
-* {{< icon "fas fa-comment-dots" >}} **[Remark42](https://remark42.com/)** comment system supported
+* {{< icon "simple-icons:gravatar" >}} **[Gravatar](https://gravatar.com)** and **local avatars** supported
+* {{< icon "lucide:id-card" >}} Up to **84** social links supported
+* {{< icon "lucide:share" >}} Up to **30** share sites supported
+* {{< icon "simple-icons:disqus" >}} **[Disqus](https://disqus.com)** comment system supported
+* {{< icon "lucide:message-circle-code" >}} **[Gitalk](https://github.com/gitalk/gitalk)** comment system supported
+* {{< icon "simple-icons:telegram" >}} **[Telegram](https://comments.app/)** comment system supported
+* {{< icon "lucide:speech" >}} **[utterances](https://utteranc.es/)** comment system supported
+* {{< icon "lucide:messages-square" >}} **[giscus](https://giscus.app/)** comment system supported
+* {{< icon "lucide:message-circle-more" >}} **[Waline](https://waline.js.org/)** comment system supported
+* {{< icon "lucide:message-circle-heart" >}} **[Twikoo](https://twikoo.js.org/)** comment system supported
+* {{< icon "simple-icons:mastodon" >}} **[Mastodon](https://joinmastodon.org/)** comment system supported
+* {{< icon "lucide:message-square-text" >}} **[Comentario](https://comentario.app/)** comment system supported
+* {{< icon "lucide:message-square-quote" >}} **[Remark42](https://remark42.com/)** comment system supported
 
 ### Web Analytics
 
-* {{< icon "fab fa-google" >}} **[Google Analytics](https://analytics.google.com/analytics)** supported
-* {{< icon "far fa-chart-bar" >}} **[Fathom Analytics](https://usefathom.com/)** supported
-* {{< icon "fas fa-chart-column" >}} **[Plausible Analytics](https://plausible.io/)** supported
-* {{< icon "fab fa-yandex-international" >}} **[Yandex Metrica](https://metrica.yandex.com/)** supported
+* {{< icon "simple-icons:googleanalytics" >}} **[Google Analytics](https://analytics.google.com/analytics)** supported
+* {{< icon "simple-icons:fathom" >}} **[Fathom Analytics](https://usefathom.com/)** supported
+* {{< icon "simple-icons:plausibleanalytics" >}} **[Plausible Analytics](https://plausible.io/)** supported
+* {{< icon "lucide:chart-line" >}} **[Yandex Metrica](https://metrica.yandex.com/)** supported
 
 ### Extended Features
 
-* {{< icon "fas fa-map-marked-alt" >}} **map** shortcode supported by [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/)
-* {{< icon "fas fa-music" >}} **Music player** shortcode for local music and, through a [Meting](https://github.com/metowolf/Meting) API, songs from platforms such as NetEase Cloud Music
-* {{< icon "fab fa-bilibili" >}} **Bilibili player** shortcode
-* {{< icon "fas fa-film" >}} **Video** shortcode for video files
-* {{< icon "fas fa-note-sticky" >}} Kinds of **admonitions** shortcode
-* {{< icon "far fa-folder" >}} **Tabs** shortcode
-* {{< icon "fas fa-table-cells-large" >}} **Cards** shortcode
-* {{< icon "fas fa-list-ol" >}} **Steps** shortcode
-* {{< icon "fas fa-icons" >}} **Icon** shortcode
-* {{< icon "fas fa-language" >}} **Ruby annotation** shortcode
-* {{< icon "far fa-file-code" >}} **Code file** shortcode
-* {{< icon "fab fa-css3" >}} **Custom style** shortcode
-* {{< icon "fab fa-js-square" >}} **Custom script** shortcode
-* {{< icon "fas fa-i-cursor" >}} **Animated typing** shortcode
-* {{< icon "fas fa-cookie-bite" >}} **Cookie consent** dialog that can keep analytics off until the reader allows them
-* {{< icon "far fa-user-circle" >}} **Person** shortcode
+* {{< icon "lucide:map-pinned" >}} **map** shortcode supported by [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/)
+* {{< icon "lucide:eighth-notes" >}} **Music player** shortcode for local music and, through a [Meting](https://github.com/metowolf/Meting) API, songs from platforms such as NetEase Cloud Music
+* {{< icon "simple-icons:bilibili" >}} **Bilibili player** shortcode
+* {{< icon "lucide:film" >}} **Video** shortcode for video files
+* {{< icon "lucide:sticky-note" >}} Kinds of **admonitions** shortcode
+* {{< icon "lucide:panels-top-left" >}} **Tabs** shortcode
+* {{< icon "lucide:layout-grid" >}} **Cards** shortcode
+* {{< icon "lucide:list-ordered" >}} **Steps** shortcode
+* {{< icon "lucide:shapes" >}} **Icon** shortcode
+* {{< icon "lucide:whole-word" >}} **Ruby annotation** shortcode
+* {{< icon "lucide:file-code" >}} **Code file** shortcode
+* {{< icon "simple-icons:css" >}} **Custom style** shortcode
+* {{< icon "simple-icons:javascript" >}} **Custom script** shortcode
+* {{< icon "lucide:text-cursor" >}} **Animated typing** shortcode
+* {{< icon "lucide:cookie" >}} **Cookie consent** dialog that can keep analytics off until the reader allows them
+* {{< icon "lucide:circle-user-round" >}} **Person** shortcode
 * ...
 
 ## License
@@ -151,6 +151,7 @@ LoveIt is based on [LeaveIt](https://github.com/liuzc/LeaveIt) and [KeepIt](http
 We also thank the authors of the following projects used in LoveIt:
 
 * [Font Awesome](https://fontawesome.com/)
+* [Lucide](https://lucide.dev/)
 * [Simple Icons](https://github.com/simple-icons/simple-icons)
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)

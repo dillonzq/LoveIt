@@ -251,6 +251,7 @@ LoveIt is based on [LeaveIt](https://github.com/liuzc/LeaveIt) and [KeepIt](http
 We also thank the authors of the following projects used in LoveIt:
 
 * [Font Awesome](https://fontawesome.com/)
+* [Lucide](https://lucide.dev/)
 * [Simple Icons](https://github.com/simple-icons/simple-icons)
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
 * [Fuse.js](https://fusejs.io/)

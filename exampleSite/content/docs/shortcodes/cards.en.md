@@ -32,7 +32,7 @@ The `card` shortcode accepts these named parameters:
 
 * **icon** *[optional]*
 
-    [Font Awesome](https://fontawesome.com/) classes for an icon before the title, such as `fas fa-download`, or an icon from [another library](/docs/shortcodes/icon/#other-libraries).
+    [Icon](/docs/shortcodes/icon/) before the title, such as `lucide:download`.
 
 * **image** *[optional]*
 
@@ -46,9 +46,9 @@ Example `cards` input:
 
 ```markdown
 {{</* cards cols="2" */>}}
-{{</* card href="/docs/" title="Basics" icon="fas fa-download" description="Install the theme and preview your site with `hugo server`." */>}}
-{{</* card href="/docs/content/" icon="far fa-file" */>}}
-{{</* card href="https://gohugo.io/documentation/" title="Hugo" icon="fas fa-book" description="The documentation of Hugo." */>}}
+{{</* card href="/docs/" title="Basics" icon="lucide:download" description="Install the theme and preview your site with `hugo server`." */>}}
+{{</* card href="/docs/content/" icon="lucide:file" */>}}
+{{</* card href="https://gohugo.io/documentation/" title="Hugo" icon="lucide:book" description="The documentation of Hugo." */>}}
 {{</* card title="No link" description="A card without a link." */>}}
 {{</* /cards */>}}
 ```
@@ -56,9 +56,9 @@ Example `cards` input:
 The rendered output looks like this:
 
 {{< cards cols="2" >}}
-{{< card href="/docs/" title="Basics" icon="fas fa-download" description="Install the theme and preview your site with `hugo server`." >}}
-{{< card href="/docs/content/" icon="far fa-file" >}}
-{{< card href="https://gohugo.io/documentation/" title="Hugo" icon="fas fa-book" description="The documentation of Hugo." >}}
+{{< card href="/docs/" title="Basics" icon="lucide:download" description="Install the theme and preview your site with `hugo server`." >}}
+{{< card href="/docs/content/" icon="lucide:file" >}}
+{{< card href="https://gohugo.io/documentation/" title="Hugo" icon="lucide:book" description="The documentation of Hugo." >}}
 {{< card title="No link" description="A card without a link." >}}
 {{< /cards >}}
 

@@ -106,6 +106,8 @@ const files = {
     '',
     '<!--more-->',
   ].join('\n'),
+  // An icon of the site, with closing tags inside.
+  'assets/icons/simple-icons/python.svg': '<svg viewBox="0 0 24 24"><g><path d="M1 1h9"></path></g></svg>',
 };
 
 for (const [file, content] of Object.entries(files)) {
@@ -151,6 +153,7 @@ test('code blocks map labels case-insensitively without leaking into page text, 
   assert.match(html, /aria-label="?hugo\.toml"?><svg class="?icon/);
   assert.doesNotMatch(readPost('zero-lines'), /<summary class="?code-header[^>]*><svg/);
   assert.match(readFileSync(path.join(directory, 'public/index.xml'), 'utf8'), /aria-label="?Python"?><\/summary>/);
+  assert.doesNotMatch(readFileSync(path.join(directory, 'public/index.xml'), 'utf8'), /<summary class="?code-header[^>]*><svg/);
 
   // Shortcode with hl_inline=true renders inline inside the paragraph with preserved syntax tokens.
   assert.match(html, /<p>Inline <code class="code-inline language-go"><span class="?nx"?>fmt<\/span>.*<\/code> code\.<\/p>/);

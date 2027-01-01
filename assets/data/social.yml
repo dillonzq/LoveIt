@@ -4,7 +4,7 @@ github:
   Prefix: https://github.com/
   Title: GitHub
   Icon:
-    Class: fab fa-github
+    Class: simple-icons:github
 
 # 002: LinkedIn
 linkedin:
@@ -12,7 +12,7 @@ linkedin:
   Prefix: https://linkedin.com/in/
   Title: LinkedIn
   Icon:
-    Class: fab fa-linkedin
+    Src: svg/icons/linkedin.svg
 
 # 003: X
 x:
@@ -20,7 +20,7 @@ x:
   Prefix: https://x.com/
   Title: X
   Icon:
-    Class: fab fa-x-twitter
+    Class: simple-icons:x
 
 twitter:
   Alias: x
@@ -31,7 +31,7 @@ instagram:
   Prefix: https://www.instagram.com/
   Title: Instagram
   Icon:
-    Class: fab fa-instagram
+    Class: simple-icons:instagram
 
 # 005: Facebook
 facebook:
@@ -39,7 +39,7 @@ facebook:
   Prefix: https://facebook.com/
   Title: facebook
   Icon:
-    Class: fab fa-facebook
+    Class: simple-icons:facebook
 
 # 006: Telegram
 telegram:
@@ -47,7 +47,7 @@ telegram:
   Prefix: https://t.me/
   Title: Telegram
   Icon:
-    Class: fab fa-telegram-plane
+    Class: simple-icons:telegram
 
 # 007: Medium
 medium:
@@ -55,7 +55,7 @@ medium:
   Template: https://medium.com/@%v
   Title: Medium
   Icon:
-    Class: fab fa-medium
+    Class: simple-icons:medium
 
 # 008: GitLab
 gitlab:
@@ -63,7 +63,7 @@ gitlab:
   Prefix: https://gitlab.com/
   Title: GitLab
   Icon:
-    Class: fab fa-gitlab
+    Class: simple-icons:gitlab
 
 # 009: YouTube Legacy
 youtubelegacy:
@@ -71,7 +71,7 @@ youtubelegacy:
   Prefix: https://www.youtube.com/user/
   Title: YouTube
   Icon:
-    Class: fab fa-youtube
+    Class: simple-icons:youtube
 
 # 010: YouTube Custom
 youtubecustom:
@@ -79,7 +79,7 @@ youtubecustom:
   Prefix: https://www.youtube.com/c/
   Title: YouTube
   Icon:
-    Class: fab fa-youtube
+    Class: simple-icons:youtube
 
 # 011: YouTube Channel
 youtubechannel:
@@ -87,7 +87,7 @@ youtubechannel:
   Prefix: https://www.youtube.com/channel/
   Title: YouTube
   Icon:
-    Class: fab fa-youtube
+    Class: simple-icons:youtube
 
 # 012: Tumblr
 tumblr:
@@ -95,7 +95,7 @@ tumblr:
   Template: https://%v.tumblr.com/
   Title: Tumblr
   Icon:
-    Class: fab fa-tumblr
+    Class: simple-icons:tumblr
 
 # 013: Quora
 quora:
@@ -103,7 +103,7 @@ quora:
   Prefix: https://www.quora.com/profile/
   Title: Quora
   Icon:
-    Class: fab fa-quora
+    Class: simple-icons:quora
 
 # 014: Keybase
 keybase:
@@ -111,7 +111,7 @@ keybase:
   Prefix: https://keybase.io/
   Title: Keybase
   Icon:
-    Class: fab fa-keybase
+    Class: simple-icons:keybase
 
 # 015: Pinterest
 pinterest:
@@ -119,7 +119,7 @@ pinterest:
   Prefix: https://www.pinterest.com/
   Title: Pinterest
   Icon:
-    Class: fab fa-pinterest
+    Class: simple-icons:pinterest
 
 # 016: Reddit
 reddit:
@@ -127,7 +127,7 @@ reddit:
   Prefix: https://www.reddit.com/user/
   Title: Reddit
   Icon:
-    Class: fab fa-reddit
+    Class: simple-icons:reddit
 
 # 017: CodePen
 codepen:
@@ -135,7 +135,7 @@ codepen:
   Prefix: https://codepen.io/
   Title: CodePen
   Icon:
-    Class: fab fa-codepen
+    Src: svg/icons/codepen.svg
 
 # 018: freeCodeCamp
 freecodecamp:
@@ -143,7 +143,7 @@ freecodecamp:
   Prefix: https://freecodecamp.org/
   Title: freeCodeCamp
   Icon:
-    Class: fab fa-free-code-camp
+    Class: simple-icons:freecodecamp
 
 # 019: Bitbucket
 bitbucket:
@@ -151,7 +151,7 @@ bitbucket:
   Prefix: https://bitbucket.org/
   Title: Bitbucket
   Icon:
-    Class: fab fa-bitbucket
+    Class: simple-icons:bitbucket
 
 # 020: Stack Overflow
 stackoverflow:
@@ -159,7 +159,7 @@ stackoverflow:
   Prefix: https://stackoverflow.com/users/
   Title: Stack Overflow
   Icon:
-    Class: fab fa-stack-overflow
+    Class: simple-icons:stackoverflow
 
 # 021: 微博
 weibo:
@@ -167,7 +167,7 @@ weibo:
   Prefix: https://weibo.com/
   Title: 微博
   Icon:
-    Class: fab fa-weibo
+    Class: simple-icons:sinaweibo
 
 # 022: OK.RU
 odnoklassniki:
@@ -175,7 +175,7 @@ odnoklassniki:
   Prefix: https://ok.ru/
   Title: OK.RU
   Icon:
-    Class: fab fa-odnoklassniki
+    Class: simple-icons:odnoklassniki
 
 # 023: VK
 vk:
@@ -183,7 +183,7 @@ vk:
   Prefix: https://vk.com/
   Title: VK
   Icon:
-    Class: fab fa-vk
+    Class: simple-icons:vk
 
 # 024: Flickr
 flickr:
@@ -191,7 +191,7 @@ flickr:
   Prefix: https://www.flickr.com/photos/
   Title: Flickr
   Icon:
-    Class: fab fa-flickr
+    Class: simple-icons:flickr
 
 # 025: Xing
 xing:
@@ -199,7 +199,7 @@ xing:
   Prefix: https://www.xing.com/profile/
   Title: Xing
   Icon:
-    Class: fab fa-xing
+    Class: simple-icons:xing
 
 # 026: Snapchat
 snapchat:
@@ -207,7 +207,7 @@ snapchat:
   Prefix: https://www.snapchat.com/add/
   Title: Snapchat
   Icon:
-    Class: fab fa-snapchat
+    Class: simple-icons:snapchat
 
 # 027: SoundCloud
 soundcloud:
@@ -215,7 +215,7 @@ soundcloud:
   Prefix: https://soundcloud.com/
   Title: SoundCloud
   Icon:
-    Class: fab fa-soundcloud
+    Class: simple-icons:soundcloud
 
 # 028: Spotify
 spotify:
@@ -223,7 +223,7 @@ spotify:
   Prefix: https://open.spotify.com/user/
   Title: Spotify
   Icon:
-    Class: fab fa-spotify
+    Class: simple-icons:spotify
 
 # 029: Bandcamp
 bandcamp:
@@ -231,7 +231,7 @@ bandcamp:
   Template: https://%v.bandcamp.com/
   Title: Bandcamp
   Icon:
-    Class: fab fa-bandcamp
+    Class: simple-icons:bandcamp
 
 # 030: PayPal
 paypal:
@@ -239,7 +239,7 @@ paypal:
   Prefix: https://paypal.me/
   Title: PayPal
   Icon:
-    Class: fab fa-paypal
+    Class: simple-icons:paypal
 
 # 031: 500px
 fivehundredpx:
@@ -247,7 +247,7 @@ fivehundredpx:
   Prefix: https://500px.com/
   Title: 500px
   Icon:
-    Class: fab fa-500px
+    Class: simple-icons:500px
 
 # 032: Mix
 mix:
@@ -255,7 +255,7 @@ mix:
   Prefix: https://mix.com/
   Title: Mix
   Icon:
-    Class: fab fa-mix
+    Class: simple-icons:mix
 
 # 033: Goodreads
 goodreads:
@@ -263,7 +263,7 @@ goodreads:
   Prefix: https://www.goodreads.com/user/show/
   Title: Goodreads
   Icon:
-    Class: fab fa-goodreads
+    Class: simple-icons:goodreads
 
 # 034: Last.fm
 lastfm:
@@ -271,7 +271,7 @@ lastfm:
   Prefix: https://www.last.fm/user/
   Title: Last.fm
   Icon:
-    Class: fab fa-lastfm
+    Class: simple-icons:lastdotfm
 
 # 035: Foursquare
 foursquare:
@@ -279,7 +279,7 @@ foursquare:
   Prefix: https://foursquare.com/
   Title: Foursquare
   Icon:
-    Class: fab fa-foursquare
+    Class: simple-icons:foursquare
 
 # 036: Hacker News
 hackernews:
@@ -287,7 +287,7 @@ hackernews:
   Template: https://news.ycombinator.com/user?id=%v
   Title: Hacker News
   Icon:
-    Class: fab fa-hacker-news
+    Class: simple-icons:ycombinator
 
 # 037: Kickstarter
 kickstarter:
@@ -295,7 +295,7 @@ kickstarter:
   Prefix: https://kickstarter.com/profile/
   Title: Kickstarter
   Icon:
-    Class: fab fa-kickstarter
+    Class: simple-icons:kickstarter
 
 # 038: Patreon
 patreon:
@@ -303,7 +303,7 @@ patreon:
   Prefix: https://patreon.com/
   Title: Patreon
   Icon:
-    Class: fab fa-patreon
+    Class: simple-icons:patreon
 
 # 039: Steam
 steam:
@@ -311,7 +311,7 @@ steam:
   Prefix: https://steamcommunity.com/id/
   Title: Steam
   Icon:
-    Class: fab fa-steam
+    Class: simple-icons:steam
 
 # 040: Twitch
 twitch:
@@ -319,7 +319,7 @@ twitch:
   Prefix: https://www.twitch.tv/
   Title: Twitch
   Icon:
-    Class: fab fa-twitch
+    Class: simple-icons:twitch
 
 # 041: Strava
 strava:
@@ -327,7 +327,7 @@ strava:
   Prefix: https://www.strava.com/athletes/
   Title: Strava
   Icon:
-    Class: fab fa-strava
+    Class: simple-icons:strava
 
 # 043: WhatsApp
 whatsapp:
@@ -335,7 +335,7 @@ whatsapp:
   Prefix: https://wa.me/
   Title: WhatsApp
   Icon:
-    Class: fab fa-whatsapp
+    Class: simple-icons:whatsapp
 
 # 044: 知乎
 zhihu:
@@ -343,7 +343,7 @@ zhihu:
   Prefix: https://www.zhihu.com/people/
   Title: 知乎
   Icon:
-    Simpleicons: zhihu
+    Class: simple-icons:zhihu
 
 # 045: 豆瓣
 douban:
@@ -351,7 +351,7 @@ douban:
   Prefix: https://www.douban.com/people/
   Title: 豆瓣
   Icon:
-    Simpleicons: douban
+    Class: simple-icons:douban
 
 # 046: Wellfound, formerly AngelList
 wellfound:
@@ -359,7 +359,7 @@ wellfound:
   Prefix: https://wellfound.com/
   Title: Wellfound
   Icon:
-    Simpleicons: wellfound
+    Class: simple-icons:wellfound
 
 angellist:
   Alias: wellfound
@@ -370,7 +370,7 @@ slideshare:
   Prefix: https://www.slideshare.net/
   Title: SlideShare
   Icon:
-    Class: fab fa-slideshare
+    Class: simple-icons:slideshare
 
 # 048: JSFiddle
 jsfiddle:
@@ -378,7 +378,7 @@ jsfiddle:
   Prefix: https://jsfiddle.com/
   Title: JSFiddle
   Icon:
-    Class: fab fa-jsfiddle
+    Class: simple-icons:jsfiddle
 
 # 049: DeviantArt
 deviantart:
@@ -386,7 +386,7 @@ deviantart:
   Template: https://%v.deviantart.com/
   Title: DeviantArt
   Icon:
-    Class: fab fa-deviantart
+    Class: simple-icons:deviantart
 
 # 050: Behance
 behance:
@@ -394,7 +394,7 @@ behance:
   Prefix: https://behance.net/
   Title: Behance
   Icon:
-    Class: fab fa-behance
+    Class: simple-icons:behance
 
 # 051: Dribbble
 dribbble:
@@ -402,7 +402,7 @@ dribbble:
   Prefix: https://dribbble.com/
   Title: Dribbble
   Icon:
-    Class: fab fa-dribbble
+    Class: simple-icons:dribbble
 
 # 052: WordPress
 wordpress:
@@ -410,7 +410,7 @@ wordpress:
   Template: https://%v.wordpress.com/
   Title: WordPress
   Icon:
-    Class: fab fa-wordpress
+    Class: simple-icons:wordpress
 
 # 054: Google Scholar
 googlescholar:
@@ -418,7 +418,7 @@ googlescholar:
   Template: https://scholar.google.com/citations?%v
   Title: Google Scholar
   Icon:
-    Simpleicons: googlescholar
+    Class: simple-icons:googlescholar
 
 # 055: ResearchGate
 researchgate:
@@ -426,14 +426,14 @@ researchgate:
   Prefix: https://www.researchgate.net/profile/
   Title: ResearchGate
   Icon:
-    Class: fab fa-researchgate
+    Class: simple-icons:researchgate
 
 # 056: Mastodon
 mastodon:
   Weight: 56
   Title: Mastodon
   Icon:
-    Class: fab fa-mastodon
+    Class: simple-icons:mastodon
 
 # 057: Thingiverse
 thingiverse:
@@ -441,7 +441,7 @@ thingiverse:
   Prefix: https://www.thingiverse.com/
   Title: Thingiverse
   Icon:
-    Simpleicons: thingiverse
+    Class: simple-icons:thingiverse
 
 # 058: Dev.To
 devto:
@@ -449,14 +449,14 @@ devto:
   Prefix: https://dev.to/
   Title: Dev.To
   Icon:
-    Class: fab fa-dev
+    Class: simple-icons:devdotto
 
 # 059: Gitea
 gitea:
   Weight: 59
   Title: Gitea
   Icon:
-    Simpleicons: gitea
+    Class: simple-icons:gitea
 
 # 060: XMPP
 xmpp:
@@ -464,7 +464,7 @@ xmpp:
   Template: xmpp:%v
   Title: XMPP
   Icon:
-    Simpleicons: xmpp
+    Class: simple-icons:xmpp
 
 # 061: Matrix
 matrix:
@@ -472,7 +472,7 @@ matrix:
   Prefix: https://matrix.to/#/
   Title: Matrix
   Icon:
-    Simpleicons: matrix
+    Class: simple-icons:matrix
 
 # 062: bilibili
 bilibili:
@@ -480,7 +480,7 @@ bilibili:
   Prefix: https://space.bilibili.com/
   Title: bilibili
   Icon:
-    Simpleicons: bilibili
+    Class: simple-icons:bilibili
 
 # 063: Discord User Profile
 discord:
@@ -488,7 +488,7 @@ discord:
   Prefix: https://discordapp.com/users/
   Title: Discord
   Icon:
-    Class: fab fa-discord
+    Class: simple-icons:discord
 
 # 064: Discord Server Invite Link
 discordinvite:
@@ -496,7 +496,7 @@ discordinvite:
   Prefix: https://discord.gg/
   Title: Discord Server Invite
   Icon:
-    Class: fab fa-discord
+    Class: simple-icons:discord
 
 # 065: Lichess user profile
 lichess:
@@ -504,7 +504,7 @@ lichess:
   Prefix: https://lichess.org/@/
   Title: Lichess
   Icon:
-    Simpleicons: lichess
+    Class: simple-icons:lichess
 
 # 066: ORCID
 orcid:
@@ -512,14 +512,14 @@ orcid:
   Prefix: https://orcid.org/
   Title: ORCID
   Icon:
-    Class: fab fa-orcid
+    Class: simple-icons:orcid
 
 # 067: Pleroma
 pleroma:
   Weight: 67
   Title: Pleroma
   Icon:
-    Simpleicons: pleroma
+    Class: simple-icons:pleroma
 
 # 068: Kaggle
 kaggle:
@@ -527,14 +527,14 @@ kaggle:
   Prefix: https://kaggle.com/
   Title: Kaggle
   Icon:
-    Class: fab fa-kaggle
+    Class: simple-icons:kaggle
 
 # 069: MediaWiki
 mediawiki:
   Weight: 69
   Title: MediaWiki
   Icon:
-    Class: fab fa-wikipedia-w
+    Class: simple-icons:wikipedia
 
 # 070: Plume
 plume:
@@ -549,7 +549,7 @@ hackthebox:
   Title: Hack The Box
   Prefix: https://app.hackthebox.com/profile/
   Icon:
-    Simpleicons: hackthebox
+    Class: simple-icons:hackthebox
 
 # 072: Root-Me
 rootme:
@@ -557,7 +557,7 @@ rootme:
   Title: Root-Me
   Prefix: https://www.root-me.org/
   Icon:
-    Simpleicons: rootme
+    Class: simple-icons:rootme
 
 # 073: Malt
 malt:
@@ -573,7 +573,7 @@ tiktok:
   Prefix: https://www.tiktok.com/@
   Title: TikTok
   Icon:
-    Simpleicons: tiktok
+    Class: simple-icons:tiktok
 
 # 075: TryHackMe
 tryhackme:
@@ -581,7 +581,7 @@ tryhackme:
   Title: TryHackMe
   Prefix: https://tryhackme.com/p/
   Icon:
-    Simpleicons: tryhackme
+    Class: simple-icons:tryhackme
 
 # 076: Codeberg
 codeberg:
@@ -589,7 +589,7 @@ codeberg:
   Title: Codeberg
   Prefix: https://codeberg.org/
   Icon:
-    Simpleicons: codeberg
+    Class: simple-icons:codeberg
 
 # 077: Hugging Face
 huggingface:
@@ -597,7 +597,7 @@ huggingface:
   Title: Hugging Face
   Prefix: https://huggingface.co/
   Icon:
-    Simpleicons: huggingface
+    Class: simple-icons:huggingface
 
 # 078: Threads
 threads:
@@ -605,7 +605,7 @@ threads:
   Title: Threads
   Prefix: https://www.threads.net/@
   Icon:
-    Class: fab fa-threads
+    Class: simple-icons:threads
 
 # 079: BlueSky
 bluesky:
@@ -613,7 +613,7 @@ bluesky:
   Title: BlueSky
   Prefix: https://bsky.app/profile/
   Icon:
-    Simpleicons: bluesky
+    Class: simple-icons:bluesky
 
 # 080: LeetCode CN
 leetcodecn:
@@ -621,7 +621,7 @@ leetcodecn:
   Title: LeetCode
   Prefix: https://leetcode.cn/u/
   Icon:
-    Simpleicons: leetcode
+    Class: simple-icons:leetcode
 
 # 081: LeetCode
 leetcode:
@@ -629,7 +629,7 @@ leetcode:
   Title: LeetCode
   Prefix: https://leetcode.com/
   Icon:
-    Simpleicons: leetcode
+    Class: simple-icons:leetcode
 
 # Phone
 phone:
@@ -637,7 +637,7 @@ phone:
   Template: tel:%v
   Title: Phone
   Icon:
-    Class: fas fa-phone
+    Class: lucide:phone
 
 # Email
 email:
@@ -645,7 +645,7 @@ email:
   Template: mailto:%v
   Title: Email
   Icon:
-    Class: far fa-envelope
+    Class: lucide:mail
 
 # RSS
 rss:
@@ -654,4 +654,4 @@ rss:
   Title: RSS
   Newtab: true
   Icon:
-    Class: fas fa-rss
+    Class: lucide:rss

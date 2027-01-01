@@ -32,7 +32,7 @@ description: "以响应式卡片网格展示链接，支持图标、图片和说
 
 * **icon** *[可选]*
 
-    标题前的 [Font Awesome](https://fontawesome.com/) 图标类名，例如 `fas fa-download`，也可使用[其他图标库](/docs/shortcodes/icon/#other-libraries)。
+    标题前的[图标](/docs/shortcodes/icon/)，例如 `lucide:download`。
 
 * **image** *[可选]*
 
@@ -46,9 +46,9 @@ description: "以响应式卡片网格展示链接，支持图标、图片和说
 
 ```markdown
 {{</* cards cols="2" */>}}
-{{</* card href="/docs/" title="基本概念" icon="fas fa-download" description="安装主题，并用 `hugo server` 预览网站。" */>}}
-{{</* card href="/docs/content/" icon="far fa-file" */>}}
-{{</* card href="https://gohugo.io/documentation/" title="Hugo" icon="fas fa-book" description="Hugo 的官方文档。" */>}}
+{{</* card href="/docs/" title="基本概念" icon="lucide:download" description="安装主题，并用 `hugo server` 预览网站。" */>}}
+{{</* card href="/docs/content/" icon="lucide:file" */>}}
+{{</* card href="https://gohugo.io/documentation/" title="Hugo" icon="lucide:book" description="Hugo 的官方文档。" */>}}
 {{</* card title="没有链接" description="不可点击的卡片。" */>}}
 {{</* /cards */>}}
 ```
@@ -56,9 +56,9 @@ description: "以响应式卡片网格展示链接，支持图标、图片和说
 呈现的输出效果如下：
 
 {{< cards cols="2" >}}
-{{< card href="/docs/" title="基本概念" icon="fas fa-download" description="安装主题，并用 `hugo server` 预览网站。" >}}
-{{< card href="/docs/content/" icon="far fa-file" >}}
-{{< card href="https://gohugo.io/documentation/" title="Hugo" icon="fas fa-book" description="Hugo 的官方文档。" >}}
+{{< card href="/docs/" title="基本概念" icon="lucide:download" description="安装主题，并用 `hugo server` 预览网站。" >}}
+{{< card href="/docs/content/" icon="lucide:file" >}}
+{{< card href="https://gohugo.io/documentation/" title="Hugo" icon="lucide:book" description="Hugo 的官方文档。" >}}
 {{< card title="没有链接" description="不可点击的卡片。" >}}
 {{< /cards >}}
 

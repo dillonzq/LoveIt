@@ -46,7 +46,7 @@ To customize fields such as the tooltip, replace the `Mastodon` line with a tabl
   title = "Mastodon"
 ```
 
-{{< version 1.0.0 >}} Set `icon` to change the icon, or to add a link the theme does not have. It takes Font Awesome classes, or an icon of [another library](/docs/shortcodes/icon/#other-libraries):
+{{< version 1.0.0 >}} Set `icon` to change the icon, or to add a link the theme does not have. See [Icon Libraries](/docs/shortcodes/icon/#other-libraries) for the names:
 
 ```toml
 [params.social.Kofi]

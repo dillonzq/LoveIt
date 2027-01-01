@@ -40,7 +40,7 @@ Put `@keyframes` and `@font-face` in [`assets/css/custom.css`](/docs/customizati
 
 {{< version 0.2.8 >}}
 
-The `script` shortcode inserts custom {{< icon "fab fa-js" >}} **JavaScript** into a page.
+The `script` shortcode inserts custom {{< icon "simple-icons:javascript" >}} **JavaScript** into a page.
 
 {{< admonition >}}
 Scripts run in order after all third-party libraries have loaded, so you can safely use those libraries.
@@ -64,7 +64,7 @@ console.log('Hello LoveIt!');
 
 {{< version 0.2.11 >}}
 
-The `raw` shortcode inserts raw {{< icon "fab fa-html5" >}} **HTML**, preventing Hugo from rendering or escaping Markdown syntax inside it. The content is added with JavaScript, so it does not show when JavaScript is disabled.
+The `raw` shortcode inserts raw {{< icon "simple-icons:html5" >}} **HTML**, preventing Hugo from rendering or escaping Markdown syntax inside it. The content is added with JavaScript, so it does not show when JavaScript is disabled.
 
 Example `raw` input:
 

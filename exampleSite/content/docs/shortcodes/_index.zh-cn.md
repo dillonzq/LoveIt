@@ -43,7 +43,7 @@ listStyle: none
 * [`highlight`](/docs/shortcodes/built-in/#highlight)：用 shortcode 编写代码块（Hugo 内置，由主题渲染）。
 * [`gist`](/docs/shortcodes/built-in/#gist)：嵌入 GitHub Gist（Hugo 已移除，现由主题自带）。
 * [`link`](/docs/shortcodes/link/)：插入支持附加属性和本地资源引用的链接，也可用于代码块内。
-* [`icon`](/docs/shortcodes/icon/)：在文字中插入 Font Awesome 或其他图标库的图标。
+* [`icon`](/docs/shortcodes/icon/)：在文字中插入 Lucide、Simple Icons 或其他图标库的图标。
 * [`ruby`](/docs/shortcodes/ruby/)：在文字上方标注读音或注释。
 * [`person`](/docs/shortcodes/person/)：以 h-card 微格式插入个人主页链接。
 * [`typeit`](/docs/shortcodes/typeit/)：为文字或代码添加打字机动画效果。

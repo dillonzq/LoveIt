@@ -40,13 +40,13 @@
 
                 {{- if .Site.Params.search.enable -}}
                     <button type="button" class="menu-item search-toggle link-like" id="search-toggle-desktop" title="{{ T `search` }}" aria-label="{{ T `search` }}" aria-haspopup="dialog" aria-controls="search-dialog" aria-keyshortcuts="/ Control+K Meta+K">
-                        {{ dict "Class" "fas fa-search" | partial "plugin/icon.html" }}
+                        {{ dict "Class" "lucide:search" | partial "plugin/icon.html" }}
                     </button>
                 {{- end -}}
                 {{- partial "plugin/theme-switch.html" . -}}
                 {{- if hugo.IsMultilingual -}}
                 <span class="menu-item language link-like" title="{{ T "selectLanguage" }}">
-                    {{ dict "Class" "fa fa-globe" | partial "plugin/icon.html" }}
+                    {{ dict "Class" "lucide:languages" | partial "plugin/icon.html" }}
                     <select class="language-select" id="language-select-desktop" aria-label="{{ T "selectLanguage" }}" onchange="location = this.value;">
                         {{- if eq .Kind "404" -}}
                             {{- /* https://github.com/dillonzq/LoveIt/issues/378 */ -}}
@@ -109,7 +109,7 @@
                 {{- partial "plugin/theme-switch.html" . -}}
                 {{- if hugo.IsMultilingual -}}
                     <span class="menu-item language link-like" title="{{ T "selectLanguage" }}">
-                        {{ dict "Class" "fa fa-globe" | partial "plugin/icon.html" }}
+                        {{ dict "Class" "lucide:languages" | partial "plugin/icon.html" }}
                         <select class="language-select" id="language-select-mobile" aria-label="{{ T "selectLanguage" }}" onchange="location = this.value;">
                             {{- if eq .Kind "404" -}}
                                 {{- /* https://github.com/dillonzq/LoveIt/issues/378 */ -}}
@@ -140,7 +140,7 @@
                 {{- /* Looks like the search field; opens the search dialog over this row. */ -}}
                 <div class="search-wrapper">
                     <button type="button" class="search-toggle" id="search-toggle-mobile" aria-haspopup="dialog" aria-controls="search-dialog" aria-keyshortcuts="/ Control+K Meta+K">
-                        <span class="search-icon">{{ dict "Class" "fas fa-search" | partial "plugin/icon.html" }}</span>
+                        <span class="search-icon">{{ dict "Class" "lucide:search" | partial "plugin/icon.html" }}</span>
                         <span class="search-placeholder">{{ .Site.Params.search.placeholder | default (T `searchPlaceholder`) }}</span>
                     </button>
                 </div>

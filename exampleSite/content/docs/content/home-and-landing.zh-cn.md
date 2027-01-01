@@ -58,15 +58,15 @@ hero:
   image: "images/app.png"
   alt: "笔记本电脑和手机上的应用界面"
   buttons:
-    - { text: "开始使用", href: "/docs/", icon: "fas fa-rocket" }
+    - { text: "开始使用", href: "/docs/", icon: "lucide:rocket" }
     - { text: "源代码", href: "https://github.com/me/my-app", type: "secondary" }
 ---
 
 ## 特性
 
 {{</* cards */>}}
-  {{</* card title="快速" icon="fas fa-bolt" description="瞬间打开。" */>}}
-  {{</* card title="私密" icon="fas fa-lock" description="笔记只属于你。" */>}}
+  {{</* card title="快速" icon="lucide:zap" description="瞬间打开。" */>}}
+  {{</* card title="私密" icon="lucide:lock" description="笔记只属于你。" */>}}
 {{</* /cards */>}}
 ```
 

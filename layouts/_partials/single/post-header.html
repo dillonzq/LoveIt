@@ -13,11 +13,11 @@
     <div class="post-meta-line">
         {{- if not .PublishDate.IsZero -}}
             {{- with .Site.Params.dateformat | default "2006-01-02" | .PublishDate.Format -}}
-                {{ dict "Class" "far fa-calendar-alt" | partial "plugin/icon.html" }}&nbsp;<time datetime="{{ . }}">{{ . }}</time>&nbsp;
+                {{ dict "Class" "lucide:calendar-days" | partial "plugin/icon.html" }}&nbsp;<time datetime="{{ . }}">{{ . }}</time>&nbsp;
             {{- end -}}
         {{- end -}}
-        {{ dict "Class" "fas fa-pencil-alt" | partial "plugin/icon.html" }}&nbsp;{{ T "wordCount" .WordCount }}&nbsp;
-        {{ dict "Class" "far fa-clock" | partial "plugin/icon.html" }}&nbsp;{{ T "readingTime" .ReadingTime }}&nbsp;
+        {{ dict "Class" "lucide:pencil" | partial "plugin/icon.html" }}&nbsp;{{ T "wordCount" .WordCount }}&nbsp;
+        {{ dict "Class" "lucide:clock" | partial "plugin/icon.html" }}&nbsp;{{ T "readingTime" .ReadingTime }}&nbsp;
     </div>
     {{- /* A post published first elsewhere links to the original. */ -}}
     {{- $canonical := partial "function/canonical.html" . -}}
@@ -26,7 +26,7 @@
             <span class="post-canonical">
                 {{- /* HTML escaping only, as in the canonical link of head/link.html. */ -}}
                 {{- $link := printf `<a href="%s" rel="noopener noreferrer" target="_blank">%s</a>` (htmlEscape $canonical) (htmlEscape (urls.Parse $canonical).Host) -}}
-                {{- dict "Class" "fas fa-globe" | partial "plugin/icon.html" -}}&nbsp;{{- dict "Link" $link | T "originallyPublishedAt" | safeHTML -}}
+                {{- dict "Class" "lucide:globe" | partial "plugin/icon.html" -}}&nbsp;{{- dict "Link" $link | T "originallyPublishedAt" | safeHTML -}}
             </span>
         </div>
     {{- end -}}

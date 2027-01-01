@@ -10,14 +10,14 @@ Define menus under `[menu]` (`[[menu.main]]`) in `hugo.toml`. For [multilingual 
 
 {{< version 1.0.0 >}}
 
-Set `icon` in the `params` of an entry to show an icon before its name. It takes [Font Awesome](https://fontawesome.com/search?ic=free) classes, or an icon of [another library](/docs/shortcodes/icon/#other-libraries):
+Set `icon` in the `params` of an entry to show an icon before its name. See [Icon Libraries](/docs/shortcodes/icon/#other-libraries) for the names:
 
 ```toml
 [[menu.main]]
   name = "Home"
   pageRef = "/"
   [menu.main.params]
-    icon = "fas fa-house"
+    icon = "lucide:house"
 ```
 
 For an icon alone, set `identifier`, `title` and `url` instead of `name` and `pageRef`.

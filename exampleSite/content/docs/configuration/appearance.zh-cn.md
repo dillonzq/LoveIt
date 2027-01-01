@@ -46,7 +46,7 @@ Mastodon 实例各异，需填完整主页地址。
   title = "Mastodon"
 ```
 
-{{< version 1.0.0 >}} 设置 `icon` 可更换图标，也可添加主题没有的链接。可填 Font Awesome 类名，也可使用[其他图标库](/docs/shortcodes/icon/#other-libraries)：
+{{< version 1.0.0 >}} 设置 `icon` 可更换图标，也可添加主题没有的链接。图标名称见[图标库](/docs/shortcodes/icon/#other-libraries)：
 
 ```toml
 [params.social.Kofi]

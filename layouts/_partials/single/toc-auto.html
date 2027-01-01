@@ -7,8 +7,8 @@
     <div class="toc" id="toc-auto" popover>
         <div class="toc-header">
             {{- /* In a documentation, the icon of the button tells the TOC from the page tree. */}}
-            <h2 class="toc-title">{{ if .Icon }}{{ dict "Class" "fas fa-list-ul" | partial "plugin/icon.html" }}{{ end }}{{ $title }}</h2>
-            <button type="button" popovertarget="toc-auto" popovertargetaction="hide" title="{{ T "close" }}" aria-label="{{ T "close" }}">{{ dict "Class" "fas fa-xmark" | partial "plugin/icon.html" }}</button>
+            <h2 class="toc-title">{{ if .Icon }}{{ dict "Class" "lucide:table-of-contents" | partial "plugin/icon.html" }}{{ end }}{{ $title }}</h2>
+            <button type="button" popovertarget="toc-auto" popovertargetaction="hide" title="{{ T "close" }}" aria-label="{{ T "close" }}">{{ dict "Class" "lucide:x" | partial "plugin/icon.html" }}</button>
         </div>
         <div class="toc-content{{ if not .Auto }} always-active{{ end }}" id="toc-content-auto">
             {{- .Content | safeHTML -}}
