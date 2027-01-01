@@ -23,6 +23,7 @@ ignoreLogs = ['loveit-deprecated-params-old-option']
 
 * `params.page.mapbox` 和 `mapbox` shortcode：改用 [`map`](/docs/shortcodes/map/#mapbox)。网站没有地图，但配置中有 `[params.page.mapbox]` 时，直接删除这一段。
 * `params.page.fontawesomeCSS` 和同名前置参数：没有 Font Awesome 图标时直接删除，否则[换成新图标或自行加载](/docs/upgrade/from-0-4/#fontawesome)。
+* [旧配置中的 `MarkDown` 输出格式](/docs/upgrade/from-0-4/#markdown-output)：删除后改用 Hugo 内置的格式。使用 Hugo 0.174.0 及更高版本时，旧格式生成的 `.md` 文件有误。
 * [自定义样式的 Sass 文件](/docs/upgrade/from-0-4/#sass-to-css)和 [`style` shortcode](/docs/shortcodes/style-script-raw/#style) 中的 Sass 语法。
 
 {{< version 1.0.0 deleted >}} 下表中的配置项已移除，不再生效也不再警告。

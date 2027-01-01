@@ -6,7 +6,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
-const { binary } = await getHugo();
+const { binary, version } = await getHugo();
+const minor = Number(version.match(/v0\.(\d+)/)[1]);
 const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-llms-'));
 test.after(() => rmSync(temporary, { recursive: true, force: true }));
 
@@ -50,7 +51,8 @@ const content = {
   'content/archive/old.en.md': '---\ntitle: Old\ndate: 2020-01-01\n---\nText.\n',
 };
 
-function site(name, config, files = {}) {
+// With "warning", the build must log it once instead of no warning at all.
+function site(name, config, files = {}, warning) {
   const directory = path.join(temporary, name);
   for (const [file, text] of Object.entries({ ...content, ...files })) {
     mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
@@ -68,10 +70,11 @@ function site(name, config, files = {}) {
     '[languages.en]\nweight = 1',
     '[languages.zh-cn]\nweight = 2',
   ].join('\n'));
-  const result = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', '--panicOnWarning'], {
+  const result = spawnSync(binary, ['--source', directory, '--environment', 'production', '--noBuildLock', ...(warning ? [] : ['--panicOnWarning'])], {
     cwd: directory, env: toolEnv, encoding: 'utf8',
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  if (warning) assert.equal(`${result.stdout}\n${result.stderr}`.split(warning).length, 2, result.stderr);
   const read = file => {
     const target = path.join(directory, 'public', file);
     return existsSync(target) ? readFileSync(target, 'utf8') : undefined;
@@ -180,11 +183,12 @@ test('a site that hides every page from search lists only the pages it shows', (
   ].join('\n'));
 });
 
-test('the Markdown output of earlier example configurations keeps working', () => {
-  // The example site of earlier versions published .md files as text/plain. The theme defines no
-  // other text/plain output format, so Hugo still finds the Markdown template of the pages.
+test('the Markdown output of earlier example configurations is deprecated', () => {
+  // The example site published .md files as text/plain up to 0.4.1.
   const legacy = '[mediaTypes."text/plain"]\nsuffixes = ["md"]\n[outputFormats.MarkDown]\nmediaType = "text/plain"\nisPlainText = true\nisHTML = false\n[outputs]\npage = ["HTML", "MarkDown"]';
-  const page = site('legacy', legacy);
+  const page = site('legacy', legacy, {}, 'The output format "MarkDown" with the media type "text/plain" is deprecated');
+  // Hugo 0.174.0 no longer reads the .md templates of shortcodes and partials as plain text with this configuration.
+  if (minor >= 174) return;
   assert.match(page('posts/first/index.md'), /^# First \[draft\] post\n\n> Two lines\.\n\nURL: https:\/\/example\.org\/blog\/posts\/first\/\nPublished: 2025-01-02\n\nText\.\n$/);
   const html = links(page('posts/first/index.html'));
   assert.ok(html.includes('<link rel="alternate" href="https://example.org/blog/posts/first/index.md" type="text/markdown" title="First [draft] post">'), html.join('\n'));

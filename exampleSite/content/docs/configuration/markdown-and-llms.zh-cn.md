@@ -79,19 +79,6 @@ shortcode 中的链接和图片统一使用绝对 URL。
 两份文件共用 `layouts/_partials/function/llms-pages.html`；要同时排除页面，请覆盖该 partial 而非 `home.llms.txt`。
 
 {{< admonition warning "删除旧的 Markdown 输出设置" >}}
-早期示例配置通过以下两项生成 `.md` 文件：
-
-```toml
-[mediaTypes]
-  [mediaTypes."text/plain"]
-    suffixes = ["md"]
-
-[outputFormats.MarkDown]
-  mediaType = "text/plain"
-  isPlainText = true
-  isHTML = false
-```
-
-添加 `llms` 前须先删除这两项，并在 `page` 的 outputs 中改用 `markdown`。
-否则 `text/plain` 文件会以 `.md` 结尾：Hugo 会查找 `home.llms.md` 而不生成 `llms.txt`，同时页面 Markdown 模板也会失效。
+如果配置中将 `text/plain` 的后缀设为 `md`，或定义了 `[outputFormats.MarkDown]`，请[删除这两项](/docs/upgrade/from-0-4/#markdown-output)。
+否则 Hugo 不会生成 `llms.txt`，使用 Hugo 0.174.0 及更高版本时，生成的 `.md` 文件也有误。
 {{< /admonition >}}

@@ -49,6 +49,10 @@
 
 {{- /* The Markdown version of the page, for clients that read Markdown instead of HTML */ -}}
 {{- with .OutputFormats.Get "markdown" -}}
+    {{- /* Defined by the site, as in the example configuration up to 0.4.1, instead of built into Hugo */ -}}
+    {{- if eq .MediaType.Type "text/plain" -}}
+        {{- warnidf "loveit-deprecated-markdown-output" "LoveIt: The output format \"MarkDown\" with the media type \"text/plain\" is deprecated since v1.0.0 and will no longer be supported in v1.1.0. Its .md files are wrong with Hugo 0.174.0 and later. Remove [mediaTypes.\"text/plain\"] and [outputFormats.MarkDown] from your configuration to use the format built into Hugo.\nLoveIt: 媒体类型为 \"text/plain\" 的输出格式 \"MarkDown\" 已于 v1.0.0 弃用, v1.1.0 起不再支持. 使用 Hugo 0.174.0 及更高版本时, 生成的 .md 文件有误. 请从配置中删除 [mediaTypes.\"text/plain\"] 和 [outputFormats.MarkDown], 改用 Hugo 内置的格式.\nSee / 参见 https://hugoloveit.com/docs/upgrade/from-0-4/#markdown-output\n" -}}
+    {{- end -}}
     <link rel="alternate" href="{{ .Permalink }}" type="text/markdown" title="{{ $.Title | default $.Site.Title }}">
 {{- end -}}
 
