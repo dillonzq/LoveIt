@@ -158,7 +158,7 @@ grep -rnsIE "\bfa-[a-z0-9]" content archetypes assets layouts static config hugo
 
 以下位置的图标只换名称不会显示：
 
-* **带 `style` 等属性的 `<i>` 标签，或 `<span>` 等其他元素**：改用 `icon` shortcode，把属性写在外层元素上。
+* **带 `style` 等属性的 `<i>` 标签，或 `<span>` 等其他元素**：将属性移到外层元素，如 `<span style="color: red"><i class="lucide:star"></i></span>`。正文中也可使用 `icon` shortcode。
 * **`raw` shortcode**：在其中改用 `icon` shortcode。
 * **自己的布局**：改用 `{{ dict "Class" "lucide:star" | partial "plugin/icon.html" }}`。
 * **自己的脚本**：直接插入 SVG。

@@ -158,7 +158,7 @@ For icons that neither library has, such as LinkedIn, [add an SVG file](/docs/sh
 
 A new name alone does not show the icon in these places:
 
-* **`<i>` tags with attributes such as `style`, or other elements such as `<span>`**: use the `icon` shortcode, with the attributes on an element around it.
+* **`<i>` tags with attributes such as `style`, or other elements such as `<span>`**: move the attributes to an element around an `<i>` tag, such as `<span style="color: red"><i class="lucide:star"></i></span>`. In content, the `icon` shortcode works too.
 * **The `raw` shortcode**: use the `icon` shortcode inside it.
 * **Your own layouts**: use `{{ dict "Class" "lucide:star" | partial "plugin/icon.html" }}`.
 * **Your own scripts**: insert the SVG itself.
