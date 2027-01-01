@@ -44,7 +44,7 @@ Omit quotes and commas in `title`, e.g. `"title=hugo.toml,lineNos=true"`.
 ## Long code blocks {#long-code}
 
 {{< version 1.0.0 changed >}} Code blocks scroll when they are taller than `maxShownLines` lines (default 20), including wrapped ones. The copy button still copies all the code.
-Set it in `hugo.toml`, or in front matter as `code.maxShownLines`:
+Set it in `hugo.toml`:
 
 ```toml
 [params.page.code]
@@ -52,6 +52,8 @@ Set it in `hugo.toml`, or in front matter as `code.maxShownLines`:
 ```
 
 With `0`, every code block starts collapsed. With `-1`, code blocks show all their lines.
+
+`code.maxShownLines` in front matter overrides the site setting. Posts created with the theme's archetype have it: remove it there to use the site setting.
 
 ## Missing copy button {#copy-code}
 

@@ -44,7 +44,7 @@ theme = "LoveIt"
 ## 长代码块 {#long-code}
 
 {{< version 1.0.0 changed >}} 代码块最多显示 `maxShownLines` 行（默认 20，自动换行产生的行也算），超过时在块内滚动，复制按钮仍会复制全部代码。
-可以在 `hugo.toml` 中设置，也可以使用前置参数 `code.maxShownLines`：
+在 `hugo.toml` 中设置：
 
 ```toml
 [params.page.code]
@@ -52,6 +52,8 @@ theme = "LoveIt"
 ```
 
 设为 `0` 时，所有代码块默认折叠；设为 `-1` 时，代码块显示全部代码。
+
+前置参数 `code.maxShownLines` 优先于网站配置。用主题的文章模板新建的文章带有这一项，删除后才会使用网站配置。
 
 ## 代码块没有复制按钮 {#copy-code}
 
