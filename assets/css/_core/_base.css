@@ -107,7 +107,7 @@ pre {
 /* Code reads from left to right on right-to-left pages too. */
 code,
 pre,
-.highlight {
+:is(.typeit, .gist) .highlight {
   direction: ltr;
   unicode-bidi: isolate;
 }
