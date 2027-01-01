@@ -1,9 +1,8 @@
-{{- $type := .Type | default "note" -}}
+{{- $admonition := partial "function/admonition.html" .Type -}}
+{{- $type := $admonition.Type -}}
+{{- $title := .Title | default $admonition.Title -}}
 {{- $open := partial "function/bool.html" .Open | ne false -}}
 {{- $inner := .Inner -}}
-
-{{- $type = partial "function/admonition-type.html" $type -}}
-{{- $title := .Title | default (T $type) | default (strings.FirstUpper $type) -}}
 
 {{- $iconMap := dict "note" "lucide:square-pen" -}}
 {{- $iconMap  = dict "abstract" "lucide:clipboard-list" | merge $iconMap -}}

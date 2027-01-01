@@ -351,6 +351,9 @@ other = "De făcut"
 [tip]
 other = "Sfat"
 
+[important]
+other = "Important"
+
 [success]
 other = "Succes"
 
@@ -365,6 +368,9 @@ other = "Eșec"
 
 [danger]
 other = "Pericol"
+
+[caution]
+other = "Atenție"
 
 [bug]
 other = "Bug"

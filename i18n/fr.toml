@@ -351,6 +351,9 @@ other = "À faire"
 [tip]
 other = "Astuces"
 
+[important]
+other = "Important"
+
 [success]
 other = "Succès"
 
@@ -365,6 +368,9 @@ other = "Échec"
 
 [danger]
 other = "Danger"
+
+[caution]
+other = "Attention"
 
 [bug]
 other = "Bug"

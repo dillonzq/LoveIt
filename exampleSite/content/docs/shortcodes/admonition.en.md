@@ -49,7 +49,7 @@ A **question** banner
 {{< /admonition >}}
 
 {{< admonition warning >}}
-**Aliases**: `warn`, `caution`, `attention`
+**Aliases**: `warn`, `attention`
 
 A **warning** banner
 {{< /admonition >}}
@@ -61,7 +61,7 @@ A **failure** banner
 {{< /admonition >}}
 
 {{< admonition danger >}}
-**Aliases**: `error`
+**Aliases**: `error`, `caution`
 
 A **danger** banner
 {{< /admonition >}}
@@ -88,7 +88,7 @@ The `admonition` shortcode accepts these named parameters:
 
 * **title** *[optional]* (**second** positional parameter)
 
-    Banner title. Defaults to the value of **type**.
+    Banner title. Defaults to the translated name of the type. Of the aliases, only `important` and `caution` have names of their own.
 
 * **open** *[optional]* (**third** positional parameter) {{< version 0.2.0 changed >}}
 

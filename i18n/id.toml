@@ -351,6 +351,9 @@ other = "Todo"
 [tip]
 other = "Kiat"
 
+[important]
+other = "Penting"
+
 [success]
 other = "Sukses"
 
@@ -365,6 +368,9 @@ other = "Kegagalan"
 
 [danger]
 other = "Bahaya"
+
+[caution]
+other = "Hati-hati"
 
 [bug]
 other = "Bug"

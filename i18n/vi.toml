@@ -351,6 +351,9 @@ other = "Cần làm"
 [tip]
 other = "Mẹo"
 
+[important]
+other = "Quan trọng"
+
 [success]
 other = "Thành công"
 
@@ -365,6 +368,9 @@ other = "Thất bại"
 
 [danger]
 other = "Nguy hiểm"
+
+[caution]
+other = "Thận trọng"
 
 [bug]
 other = "Lỗi"

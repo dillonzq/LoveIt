@@ -351,6 +351,9 @@ other = "Pendiente"
 [tip]
 other = "Consejo"
 
+[important]
+other = "Importante"
+
 [success]
 other = "Éxito"
 
@@ -365,6 +368,9 @@ other = "Fallo"
 
 [danger]
 other = "Peligro"
+
+[caution]
+other = "Precaución"
 
 [bug]
 other = "Error"

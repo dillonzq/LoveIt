@@ -351,6 +351,9 @@ other = "Нужно сделать"
 [tip]
 other = "Совет"
 
+[important]
+other = "Важно"
+
 [success]
 other = "Удачто"
 
@@ -365,6 +368,9 @@ other = "Отказ"
 
 [danger]
 other = "Опасность"
+
+[caution]
+other = "Осторожно"
 
 [bug]
 other = "Ошибка"

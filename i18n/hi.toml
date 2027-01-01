@@ -351,6 +351,9 @@ other = "टूडू"
 [tip]
 other = "टिप्पणी"
 
+[important]
+other = "महत्वपूर्ण"
+
 [success]
 other = "सफलता"
 
@@ -365,6 +368,9 @@ other = "असफलता"
 
 [danger]
 other = "खतरा"
+
+[caution]
+other = "सावधानी"
 
 [bug]
 other = "प्रोग्राम में त्रुटि"
