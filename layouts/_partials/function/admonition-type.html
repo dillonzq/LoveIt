@@ -1,4 +1,6 @@
-{{- /* The admonition type that an alias such as "warn" stands for. */ -}}
+{{- /* The admonition type of the theme that a name or an alias such as "warn" stands for, in any case. */ -}}
+{{- /* Other types stay as written: the CSS of a site can have their class. */ -}}
+{{- $types := slice "note" "abstract" "info" "todo" "tip" "success" "question" "warning" "failure" "danger" "bug" "example" "quote" -}}
 {{- $aliases := dict "summary" "abstract" -}}
 {{- $aliases  = dict "tldr" "abstract" | merge $aliases -}}
 {{- $aliases  = dict "hint" "tip" | merge $aliases -}}
@@ -14,5 +16,6 @@
 {{- $aliases  = dict "missing" "failure" | merge $aliases -}}
 {{- $aliases  = dict "error" "danger" | merge $aliases -}}
 {{- $aliases  = dict "cite" "quote" | merge $aliases -}}
-{{- $type := index $aliases . | default . -}}
+{{- $name := lower . -}}
+{{- $type := index $aliases $name | default (cond (in $types $name) $name (string .)) -}}
 {{- return $type -}}

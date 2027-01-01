@@ -3,7 +3,7 @@
 {{- $inner := .Inner -}}
 
 {{- $type = partial "function/admonition-type.html" $type -}}
-{{- $title := .Title | default (T $type) -}}
+{{- $title := .Title | default (T $type) | default (strings.FirstUpper $type) -}}
 
 {{- $iconMap := dict "note" "lucide:square-pen" -}}
 {{- $iconMap  = dict "abstract" "lucide:clipboard-list" | merge $iconMap -}}
@@ -21,7 +21,7 @@
 
 <details class="details admonition {{ $type }}"{{ if $open }} open{{ end }}>
     <summary class="admonition-title">
-        {{- dict "Class" (index $iconMap $type | printf "admonition-icon %v") | partial "plugin/icon.html" }}{{ $title -}}
+        {{- dict "Class" (index $iconMap $type | default $iconMap.note | printf "admonition-icon %v") | partial "plugin/icon.html" }}{{ $title -}}
     </summary>
     <div class="admonition-content">
         {{- $inner -}}
