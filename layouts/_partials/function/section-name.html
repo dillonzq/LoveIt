@@ -1,4 +1,3 @@
-{{- /* The name of a section. One without a content file gets a title Hugo generates: translate the name instead. */ -}}
-{{- /* The sections of a documentation are listed together: each has the name of its own directory. */ -}}
-{{- $key := cond (eq .Type "docs") (path.Base .Path) .Section -}}
+{{- /* The name of a section. One without a title of its own gets one Hugo generates: translate the name of its directory instead. */ -}}
+{{- $key := path.Base .Path -}}
 {{- return (and .File (strings.TrimSpace .Title) | default (T $key) | default $key) -}}

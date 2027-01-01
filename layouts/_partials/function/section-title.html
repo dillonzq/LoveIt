@@ -1,6 +1,6 @@
 {{- /* The heading of a section page. */ -}}
 {{- $title := partial "function/section-name.html" . -}}
-{{- if ne (partial "function/list-style.html" .) "none" -}}
+{{- if ne (partial "function/section-list-style.html" .) "none" -}}
     {{- $title = dict "Some" $title | T "allSome" -}}
 {{- end -}}
 {{- return $title -}}

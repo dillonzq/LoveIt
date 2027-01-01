@@ -72,3 +72,4 @@ b { padding: 0.375rem 0.75rem; color: var(--single-link-color); font-family: var
 * 搜索、RSS 和 Markdown 输出不包含这些模板片段的内容。
 * [Cookie 许可](/docs/configuration/analytics-and-consent/#cookie-consent)不控制此处添加的脚本。如启用了 [Content-Security-Policy](/docs/configuration/cdn-and-csp/#csp)，需放行其来源。
 * 若网站覆盖了 `baseof.html`、`_partials/landing.html`、`_partials/single/page.html` 或 `_partials/footer.html`，需从主题版本中补全对这些模板片段的调用。
+* 若网站有自己的文章或文档布局，需从主题版本中复制 `paginate` 块。它设置页面末尾和 `<head>` 中的上一页与下一页链接，文档页面的目录树和面包屑也依赖它。

@@ -37,18 +37,14 @@
         {{- end -}}
     {{- end -}}
 {{- end -}}
-{{- $prev := .PrevInSection -}}
-{{- $next := .NextInSection -}}
-{{- if eq .Type "docs" | and (or .IsPage .IsSection) -}}
-    {{- $nav := partial "function/docs-nav.html" . -}}
-    {{- $prev = $nav.Prev -}}
-    {{- $next = $nav.Next -}}
-{{- end -}}
-{{- with $prev -}}
-    <link rel="prev" href="{{ .Permalink }}" />
-{{- end -}}
-{{- with $next -}}
-    <link rel="next" href="{{ .Permalink }}" />
+{{- /* The pages that the layout links to at the end of the page (layouts/baseof.html) */ -}}
+{{- with .Scratch.Get "loveit.pageNav" -}}
+    {{- with .Prev -}}
+        <link rel="prev" href="{{ .Permalink }}" />
+    {{- end -}}
+    {{- with .Next -}}
+        <link rel="next" href="{{ .Permalink }}" />
+    {{- end -}}
 {{- end -}}
 
 {{- /* The Markdown version of the page, for clients that read Markdown instead of HTML */ -}}

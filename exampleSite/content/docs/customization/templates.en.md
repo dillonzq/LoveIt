@@ -72,3 +72,4 @@ This `head-end.html` loads a script with `defer`, running it once the page is pa
 * Search, RSS feeds, and Markdown output exclude these partials.
 * [Cookie consent](/docs/configuration/analytics-and-consent/#cookie-consent) does not cover scripts added here. If you use a [Content-Security-Policy](/docs/configuration/cdn-and-csp/#csp), allow their sources.
 * If your site overrides `baseof.html`, `_partials/landing.html`, `_partials/single/page.html`, or `_partials/footer.html`, copy these partial calls from the theme's version.
+* If your site has its own layout for posts or documentation pages, copy the `paginate` block of the theme's version. It sets the previous and next pages, for the links in the page and in `<head>`. The page tree and breadcrumbs of documentation pages need it too.

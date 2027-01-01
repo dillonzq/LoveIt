@@ -1,24 +1,22 @@
-{{- /* How a section page lists its pages: "archive" (default), "summary", "simple", "cards" or "none", */ -}}
-{{- /* from listStyle in the front matter of the section, else params.section.listStyle. */ -}}
-{{- /* In a documentation: "simple" (default), "cards" or "none", from the front matter alone. */ -}}
-{{- $style := "archive" -}}
-{{- $styles := slice "archive" "summary" "simple" "cards" "none" -}}
-{{- $values := slice .Site.Params.section.listStyle .Params.liststyle -}}
-{{- if eq .Type "docs" -}}
-    {{- $style = "simple" -}}
-    {{- $styles = slice "simple" "cards" "none" -}}
-    {{- $values = slice .Params.liststyle -}}
-{{- end -}}
-{{- $default := $style -}}
-{{- range $values -}}
+{{- /*
+    How a page lists other pages, from listStyle in its front matter: a file in _partials/list, or "none".
+
+    Options:
+    - Page: the page with the list.
+    - Styles: the styles it can have, the default one first.
+    - Value: the style of the site, for a page that sets none.
+*/ -}}
+{{- $default := index .Styles 0 -}}
+{{- $style := $default -}}
+{{- range slice .Value .Page.Params.liststyle -}}
     {{- $value := printf "%v" . -}}
     {{- if and (ne . nil) (ne $value "") -}}
         {{- $style = $value -}}
     {{- end -}}
 {{- end -}}
-{{- if not (in $styles $style) -}}
-    {{- warnf "Unknown listStyle \"%v\" for %q. \"%v\" will be used instead.\n" $style .Path $default -}}
-    {{- warnf "未知的 listStyle \"%v\" (%q). 将使用 \"%v\".\n" $style .Path $default -}}
+{{- if not (in .Styles $style) -}}
+    {{- warnf "Unknown listStyle \"%v\" for %q. \"%v\" will be used instead.\n" $style .Page.Path $default -}}
+    {{- warnf "未知的 listStyle \"%v\" (%q). 将使用 \"%v\".\n" $style .Page.Path $default -}}
     {{- $style = $default -}}
 {{- end -}}
 {{- return $style -}}

@@ -65,6 +65,7 @@ test('a section shows its content and lists its pages in its list style', () => 
     ...index('unknown', 'Unknown', 'grid'),
     ...index('empty', 'Empty', '[]'),
     ...pages('wiki'),
+    'content/wiki/nested/_index.md': '',
     'content/summary/unrendered.md': unrendered,
     'content/wiki/unrendered.md': unrendered,
   });
@@ -96,6 +97,9 @@ test('a section shows its content and lists its pages in its list style', () => 
   assert.deepEqual(titles(simple), order);
   assert.deepEqual([...simple.matchAll(/<p [^>]*>([^<]*)<\/p>/g)].map(match => match[1]), ['What is &lt;new&gt;']);
   assert.doesNotMatch(simple, /class="content"/);
+
+  // Not the name of the section around it.
+  assert.equal(heading(read('wiki/nested').main), 'All nested');
 
   // The featured image, else the preview; the cards without one have only text.
   const cards = read('cards').main;

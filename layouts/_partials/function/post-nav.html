@@ -1,0 +1,5 @@
+{{- /* The pages before and after a page with the look of a post: "Prev" and "Next", or false for none. */ -}}
+{{- return dict
+    "Prev" (dict "Page" . "Name" "prev" "Default" .PrevInSection | partial "function/neighbor.html")
+    "Next" (dict "Page" . "Name" "next" "Default" .NextInSection | partial "function/neighbor.html")
+-}}

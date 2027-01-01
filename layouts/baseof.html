@@ -4,11 +4,13 @@
 {{- .Scratch.Delete "loveit.schemaType" -}}
 {{- .Scratch.Delete "loveit.pager" -}}
 {{- .Scratch.Delete "loveit.pagerURL" -}}
+{{- .Scratch.Delete "loveit.pageNav" -}}
 {{- .Scratch.Delete "loveit.tocButton" -}}
 {{- .Scratch.Delete "loveit.docsButton" -}}
 {{- .Scratch.Delete "loveit.commentsButton" -}}
 {{- /* Hugo caches the first pagination call. Let the list layout choose the pages before rendering the head. */ -}}
 {{- /* A layout can also tell the head the "loveit.schemaType" of the page. */ -}}
+{{- /* One that links to the pages before and after the page sets "loveit.pageNav", with "Prev" and "Next", also for the head. */ -}}
 {{- block "paginate" . }}{{ end -}}
 {{- with .Scratch.Get "loveit.pager" -}}
     {{- if gt .PageNumber 1 -}}
@@ -132,6 +134,7 @@
 {{- .Scratch.Delete "loveit.schemaType" -}}
 {{- .Scratch.Delete "loveit.pager" -}}
 {{- .Scratch.Delete "loveit.pagerURL" -}}
+{{- .Scratch.Delete "loveit.pageNav" -}}
 {{- .Scratch.Delete "loveit.tocButton" -}}
 {{- .Scratch.Delete "loveit.docsButton" -}}
 {{- .Scratch.Delete "loveit.commentsButton" }}

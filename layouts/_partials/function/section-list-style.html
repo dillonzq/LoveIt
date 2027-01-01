@@ -1,0 +1,3 @@
+{{- /* How a section page lists its pages: from listStyle in its front matter, else params.section.listStyle, else "archive". */ -}}
+{{- $styles := slice "archive" "summary" "simple" "cards" "none" -}}
+{{- return (dict "Page" . "Styles" $styles "Value" .Site.Params.section.listStyle | partial "function/list-style.html") -}}

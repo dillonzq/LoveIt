@@ -35,19 +35,6 @@
     {{- end -}}
 {{- end -}}
 
-{{- $prev = partial "inline/docs-neighbor.html" (dict "Value" .Params.prev "Default" $prev "Site" .Site) -}}
-{{- $next = partial "inline/docs-neighbor.html" (dict "Value" .Params.next "Default" $next "Site" .Site) -}}
+{{- $prev = dict "Page" . "Name" "prev" "Default" $prev | partial "function/neighbor.html" -}}
+{{- $next = dict "Page" . "Name" "next" "Default" $next | partial "function/neighbor.html" -}}
 {{- return dict "Root" $root "Sections" $sections "Tree" $tree "Prev" $prev "Next" $next -}}
-
-{{- /* The page that "prev" or "next" names. Other themes give them other values than a path or false. */ -}}
-{{- define "_partials/inline/docs-neighbor.html" -}}
-    {{- $page := cond (eq .Value false) false .Default -}}
-    {{- if and .Value (eq (printf "%T" .Value) "string") -}}
-        {{- $page = .Site.GetPage .Value -}}
-        {{- /* A page that is not rendered has no URL. */ -}}
-        {{- if not (and $page $page.RelPermalink) -}}
-            {{- $page = false -}}
-        {{- end -}}
-    {{- end -}}
-    {{- return $page -}}
-{{- end -}}

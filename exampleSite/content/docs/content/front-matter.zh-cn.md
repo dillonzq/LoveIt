@@ -121,6 +121,7 @@ seo:
 * **fontawesomeCSS**：{{< version 0.4.2 >}} {{< version 1.0.0 changed >}} 设为 `true` 时加载 Font Awesome 样式和字体，用于[无法内联的图标](/docs/content/markdown/#fontawesome)。
 * **linkToMarkdown**：设为 `true` 时在页脚显示 Markdown 链接。
 * **editURL**：{{< version 1.0.0 >}} 覆盖[网站配置](/docs/configuration/edit-link/)中的编辑链接，设为 `false` 则隐藏。
+* **prev**、**next**：{{< version 0.3.0 >}} {{< version 1.0.0 changed >}} 用页面路径（如 `/posts/hello`）替换文章末尾的上一页或下一页链接，设为 `false` 则隐藏。[文档](/docs/content/documentation/)页面也支持。
 * **linkToCanonical**：{{< version 0.4.3 >}} 设为 `true` 时为 `canonicalURL` 显示“原文发布于”链接。
 * **rssFullText**：{{< version 0.2.4 >}} 设为 `true` 时在 RSS 中输出全文。
 
