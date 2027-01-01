@@ -1,5 +1,4 @@
 {{- with partial "function/share.html" . -}}
-    {{- $prefix := ($.Scratch.Get "cdn" | default dict).simpleIconsPrefix -}}
     {{- /* Only the services that take an image publish it. */ -}}
     {{- $image := "" -}}
     {{- range . -}}
@@ -45,7 +44,7 @@
         {{- end -}}
         {{- /* safeURL: Hugo blocks the "viber:" scheme otherwise. */ -}}
         <a href="{{ $url | safeURL }}" title="{{ $label }}" aria-label="{{ $label }}"{{ if hasPrefix $url "http" }} rel="noopener noreferrer" target="_blank"{{ end }}>
-            {{- dict "Prefix" $prefix | merge .Icon | partial "plugin/icon.html" -}}
+            {{- partial "plugin/icon.html" .Icon -}}
         </a>
     {{- end -}}
 {{- end -}}

@@ -17,6 +17,7 @@ Review these items when upgrading from **LoveIt 0.4.X** to **1.0.0**. The [chang
 * **Check template overrides.** Compare every theme template copied to your `layouts/` with the new one. Outdated copies can fail the build or break pages, especially `baseof.html`, `single.html`, `posts/single.html`, `section.html`, `summary.html`, `home.json`, and those in `_partials/`.
 * **Move custom styles to `assets/css/custom.css`.** `_override.scss` and `_custom.scss` work until 1.1.0 and require Dart Sass. Copies of other theme `.scss` files no longer apply. See [below](#sass-to-css).
 * **Replace `mapbox` with [`map`](/docs/shortcodes/map/#mapbox).** The old shortcode and `[params.page.mapbox]` work until 1.1.0, with similar map styles. Without maps, remove `[params.page.mapbox]`.
+* **Replace `simpleicons` in the icons of social links.** Use `class = "simple-icons:hugo"` instead of `simpleicons = "hugo"`. The old option works until 1.1.0. Icons that came from a CDN because the theme lacks them no longer show: save their SVG files in `assets/icons/simple-icons/`.
 * **Upload the new `index.json` if you use Algolia.** Until then, search results open at the top of the page.
 
 ## Replace the Removed Markdown Syntax {#markdown-syntax}

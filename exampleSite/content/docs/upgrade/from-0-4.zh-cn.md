@@ -17,6 +17,7 @@ description: "从 LoveIt 0.4.X 升级到 1.0.0 时的必做事项、已移除的
 * **检查覆盖的模板。** 将复制到网站 `layouts/` 中的主题模板逐一与新版对照更新。旧模板可能导致构建失败或页面异常，尤其是 `baseof.html`、`single.html`、`posts/single.html`、`section.html`、`summary.html`、`home.json` 和 `_partials/` 中的模板。
 * **将自定义样式移到 `assets/css/custom.css`。** `_override.scss` 和 `_custom.scss` 可用到 1.1.0 之前，但需要 Dart Sass。复制到网站中的其他主题 `.scss` 文件不再生效。见[下文](#sass-to-css)。
 * **将 `mapbox` 换成 [`map`](/docs/shortcodes/map/#mapbox)。** 旧 shortcode 和 `[params.page.mapbox]` 可用到 1.1.0 之前，地图样式会换成相近的。网站没有地图时，直接删除 `[params.page.mapbox]`。
+* **替换社交链接图标的 `simpleicons` 选项。** 将 `simpleicons = "hugo"` 改为 `class = "simple-icons:hugo"`。旧选项可用到 1.1.0 之前。主题未内置、以前从 CDN 加载的图标不再显示，请将 SVG 文件放到 `assets/icons/simple-icons/`。
 * **使用 Algolia 时，上传新的 `index.json`。** 上传之前，搜索结果只会打开页面顶部。
 
 ## 替换已移除的 Markdown 语法 {#markdown-syntax}

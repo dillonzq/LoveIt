@@ -43,10 +43,6 @@
         {{- else if ne $value true -}}
             {{- $social = dict "Id" $value | merge $social -}}
         {{- end -}}
-        {{- if $social.Icon.Simpleicons -}}
-            {{- $prefix := ($.Scratch.Get "cdn" | default dict).simpleIconsPrefix -}}
-            {{- $social = dict "Prefix" $prefix | dict "Icon" | merge $social -}}
-        {{- end -}}
         {{- /* Numbers of the configuration and of the data file have different types, which sort does not order reliably. */ -}}
         {{- $social = dict "Name" $name "Weight" (float ($social.Weight | default 0)) | merge $social -}}
         {{- $socialArr = $socialArr | append $social -}}

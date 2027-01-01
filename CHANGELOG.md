@@ -151,6 +151,9 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   same maps, with similar styles in place of those of Mapbox. If your site has no maps, remove
   `[params.page.mapbox]`. See
   [From mapbox to map](https://hugoloveit.com/docs/shortcodes/map/#mapbox).
+- The `simpleicons` option of icons in `params.social`: use `class = "simple-icons:hugo"`
+  instead of `simpleicons = "hugo"`. In copies of `assets/data/social.yml` and `share.yml`,
+  write `Class: simple-icons:hugo`.
 - Sass syntax in the `style` shortcode, which now takes CSS with nested rules and
   needs no Dart Sass otherwise.
 - `assets/css/_override.scss`, `assets/css/_custom.scss` and copies of
@@ -163,6 +166,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   the syntax they enabled. `fontawesomeCSS` still works.
 - Mapbox GL JS, with the global `mapboxgl`, the `.mapboxgl-*` classes, the `mapboxGLJS` and
   `mapboxGLCSS` keys of CDN data files and the `mapbox` flag of `contentAssets`.
+- The `simpleIcons` prefix of CDN data files. Save icons that the theme lacks in
+  `assets/icons/simple-icons/` of your site.
 - The `function/sites.html` partial: use `hugo.Sites` in your copies of
   `_partials/header.html`, `_partials/init.html` and `_partials/head/hreflang.html`.
 - All options deprecated in 0.4.X, which no longer work or warn. Fix the warnings
