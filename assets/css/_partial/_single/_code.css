@@ -202,12 +202,24 @@
       min-width: 100%;
     }
 
-    /* As tall as maxShownLines lines, the padding and a horizontal scrollbar. */
+    /* More lines than maxShownLines scroll, and half of the next one shows. The limit is on the
+       code, as a horizontal scrollbar would take its space from the height of the pre. */
     &:not(.code-full) pre {
-      max-height: calc(var(--code-max-shown-lines, 20) * 1.25rem + 1.5rem);
+      padding-bottom: 0;
 
-      @media print {
-        max-height: none;
+      code {
+        max-height: calc((var(--code-max-shown-lines, 20) + .5) * 1.25rem);
+
+        /* Code that overflows would cover the padding of the pre. */
+        &::after {
+          content: "";
+          display: block;
+          height: .5rem;
+        }
+
+        @media print {
+          max-height: none;
+        }
       }
     }
 

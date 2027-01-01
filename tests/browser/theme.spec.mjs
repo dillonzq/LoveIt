@@ -3060,7 +3060,7 @@ test('code blocks taller than maxShownLines scroll, with wrapped lines too, and 
   await pre.locator('.cl').first().evaluate(element => { element.textContent = 'going and '.repeat(1000); });
   const size = () => pre.evaluate(element => [element.clientHeight, element.scrollHeight]);
   const [height, full] = await size();
-  expect(height, 'two rows, the padding and room for a scrollbar').toBeCloseTo(row * 3.2, -1);
+  expect(height, 'two and a half rows and the padding above').toBeCloseTo(row * 2.9, -1);
   expect(full).toBeGreaterThan(height);
   await pre.focus();
   await page.keyboard.press('End');
