@@ -70,3 +70,5 @@ For the [`map` shortcode](/docs/shortcodes/map/) with its default styles, allow 
 With a CDN, also add its origin to `script-src` and `style-src`, and use `worker-src blob:` with that origin.
 
 Maps with a `width` or `height` of their own also need `'self'` and `'unsafe-inline'` in `style-src`.
+
+If `style-src` blocks inline styles, a positive `maxShownLines` falls back to 20, and line numbers start from 1.

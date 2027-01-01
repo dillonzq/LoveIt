@@ -243,7 +243,7 @@ RSS 阅读器中不会显示这些图标。如果设置了 `Content-Security-Pol
 * **上一页和下一页。** 文章前置参数中的 `prev` 和 `next` 不再互相影响。只设置 `prev` 的文章会重新显示默认的下一页，如需隐藏，设置 `next: false`。没有这两个链接的页面，`<head>` 中也不再有 `rel="prev"` 和 `rel="next"`。
 * **搜索。** `params.search.type` 的值无效，或使用 Fuse.js 但 `[outputs]` 的 `home` 列表中没有 `JSON` 时，构建会失败。
 * **Open Graph。** [文章](/docs/configuration/seo/#structured-data)以外的页面，类型由 `article` 改为 `website`，不再输出 `article:*` 标签。
-* **代码块。** `echarts` 代码块会显示为图表。如需仍显示代码，在 `[params.page.code.render]` 中设置 `echarts = false`。
+* **代码块。** `echarts` 代码块会显示为图表。如需仍显示代码，在 `[params.page.code.render]` 中设置 `echarts = false`。长代码块不再默认折叠，改为[在块内滚动](/docs/content/code-blocks/#long-code)，`maxShownLines` 的默认值由 50 改为 20。
 * **自定义模板片段。** `layouts/_partials/custom/` 中的 `head-end.html`、`content-begin.html`、`content-end.html` 和 `footer-begin.html` 现在会[显示在页面中](/docs/customization/templates/)，已有的同名文件也不例外。
 
 ## 新增功能 {#new}

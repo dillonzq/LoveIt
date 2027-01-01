@@ -25,7 +25,7 @@ rssFullText: false
 
 code:
   copy: true
-  maxShownLines: 50
+  maxShownLines: 20
 math:
   enable: false
   # ...

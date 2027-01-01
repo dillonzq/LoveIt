@@ -166,11 +166,11 @@ test('code blocks map labels case-insensitively without leaking into page text, 
   assert.match(html, /<span class="?nb"?>echo<\/span> empty options/);
 });
 
-test('maxShownLines defaults to 50, accepts 0, filters reserved state classes, and strips summary pre tabindex', () => {
+test('maxShownLines defaults to 20, accepts 0, filters reserved state classes, and strips summary pre tabindex', () => {
   assert.equal(buildResult.status, 0, `${buildResult.stdout}\n${buildResult.stderr}`);
   const defaultHtml = readPost('default-lines');
-  const defaultBlocks = [...defaultHtml.matchAll(/<details class="[^"]*\bcode-block\b[^"]*"([^>]*)>/g)].map(match => match[1].includes('open'));
-  assert.deepEqual(defaultBlocks, [true, false], 'by default, 15 lines stay open and 51 lines collapse');
+  const defaultBlocks = [...defaultHtml.matchAll(/<details class="[^"]*\bcode-block\b[^"]*"([^>]*)>/g)].map(match => [match[0].includes('code-full'), match[1].trim()]);
+  assert.deepEqual(defaultBlocks, [[false, 'open'], [false, 'open']], 'by default, blocks are open and as tall as the styles allow');
 
   const zeroMatch = readPost('zero-lines').match(/<details class="([^"]*\bcode-block\b[^"]*)"([^>]*)>/);
   const zeroBlock = zeroMatch[1].split(' ');

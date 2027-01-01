@@ -3,11 +3,13 @@ weight: 211
 title: "完整配置清单"
 description: "包含全部主题参数和 Hugo 全局设置的完整 hugo.toml 参考示例。"
 lightbox: true
+code:
+  maxShownLines: -1
 ---
 
 这份 `hugo.toml` 汇总了 [Hugo 全局配置](https://gohugo.io/configuration/)、[菜单配置](/docs/getting-started/first-site/#basic-configuration)和全部主题参数。请按需复制——示例修改了 Git 信息、输出格式和固定链接等行为。
 
-展开下方代码块查看完整配置 {{< icon "lucide:arrow-down" >}}：
+完整配置如下：
 
 ```toml
 baseURL = "http://example.org/"
@@ -390,8 +392,9 @@ enableEmoji = true
       copy = true
       # {{< version 1.0.0 >}} 标题栏显示语言图标
       icon = true
-      # 超过此行数时默认折叠
-      maxShownLines = 50
+      # 超过此行数时在代码块内滚动
+      # 0 表示默认折叠所有代码块，-1 表示不限制
+      maxShownLines = 20
       # {{< version 0.4.2 >}} 默认显示行号
       # 可在代码块标题栏切换
       lineNos = false

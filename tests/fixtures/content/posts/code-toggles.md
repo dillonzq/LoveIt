@@ -4,6 +4,7 @@ date: 2024-12-28
 code:
   lineNos: false
   wrap: true
+  maxShownLines: 2
 ---
 
 ```bash

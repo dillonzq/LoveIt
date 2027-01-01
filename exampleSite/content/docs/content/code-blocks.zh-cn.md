@@ -41,32 +41,22 @@ theme = "LoveIt"
 [`highlight` shortcode](/docs/shortcodes/built-in/#highlight) 的选项字符串支持相同参数，如 `"lineNos=true,wrap=true"`。
 其中的 `title` 不加引号且不含逗号，如 `"title=hugo.toml,lineNos=true"`。
 
-## 代码块没有复制按钮 {#copy-code}
+## 长代码块 {#long-code}
 
-展开的代码块默认显示复制按钮；折叠时不显示，点击标题栏即可展开。
-行数超过 `maxShownLines`（默认 50）时默认折叠，完整代码不受影响。
-
-在 `hugo.toml` 中设置以下配置可测试两种状态：
+{{< version 1.0.0 changed >}} 代码块最多显示 `maxShownLines` 行（默认 20，自动换行产生的行也算），超过时在块内滚动，复制按钮仍会复制全部代码。
+在 `hugo.toml` 中设置：
 
 ```toml
 [params.page.code]
-  copy = true
-  maxShownLines = 2
+  maxShownLines = 30
 ```
 
-将下面两段代码块放入文章（先移除前置参数 `code` 中的 `copy` 和 `maxShownLines`）：
+设为 `0` 时，所有代码块默认折叠；设为 `-1` 时，代码块显示全部代码。
 
-````markdown
-```bash
-echo one
-```
+前置参数 `code.maxShownLines` 优先于网站配置。用主题的文章模板新建的文章带有这一项，删除后才会使用网站配置。
 
-```bash
-echo one
-echo two
-echo three
-```
-````
+## 代码块没有复制按钮 {#copy-code}
 
-第一块默认展开，第二块默认折叠。展开第二块并复制，应能粘贴三行。
+代码块默认显示复制按钮；折叠时不显示，点击标题栏即可展开。
+如果展开后仍没有按钮，请检查 `[params.page.code]` 或前置参数 `code` 中的 `copy` 是否为 `false`。
 若仍无按钮，请在[讨论区](https://github.com/dillonzq/LoveIt/discussions)提供 LoveIt 版本、`hugo version` 输出、完整代码块和最小复现配置。

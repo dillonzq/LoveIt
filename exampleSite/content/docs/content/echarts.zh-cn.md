@@ -2,8 +2,6 @@
 weight: 311
 title: "ECharts"
 description: "使用代码块或 echarts shortcode，以 JSON、YAML 或 TOML 配置嵌入交互式 ECharts 图表。"
-code:
-  maxShownLines: 70
 ---
 
 `echarts` shortcode 通过 [ECharts](https://echarts.apache.org/) 在 Hugo 中嵌入交互式数据可视化图表。

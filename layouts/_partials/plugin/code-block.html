@@ -3,7 +3,7 @@
 {{- $langClass := replaceRE `\s+` "-" (lower $lang) -}}
 {{- $langLabel := partialCached "function/code-lang.html" $lang $lang -}}
 {{- $params := partial "function/params.html" .Page -}}
-{{- $maxShownLines := 50 -}}
+{{- $maxShownLines := 20 -}}
 {{- with $params.code -}}
     {{- if and (ne .maxShownLines nil) (ne (printf "%v" .maxShownLines) "") -}}
         {{- $maxShownLines = .maxShownLines | int -}}
@@ -11,7 +11,6 @@
 {{- end -}}
 {{- $copy := $params.code.copy | default true -}}
 {{- $icon := $params.code.icon | default true -}}
-{{- $lines := split $content "\n" | len -}}
 {{- /* lineNos and wrap: the site and page params set the default state of every block, */ -}}
 {{- /* the options of a block override it, and readers switch it with the header buttons. */ -}}
 {{- /* Option names are case-insensitive (lineNos or linenos): read them by their lower-case names. */ -}}
@@ -47,7 +46,8 @@
 {{- if and $inline .AllowInline -}}
     {{- $result -}}
 {{- else -}}
-    {{- $open := le $lines $maxShownLines -}}
+    {{- /* Blocks taller than maxShownLines scroll. 0 folds every block, and a negative number sets no limit. */ -}}
+    {{- $full := le $maxShownLines 0 -}}
     {{- /* Line numbers have room for two digits. The styles need to know if the last one has more. */ -}}
     {{- $digits := split (strings.TrimSuffix "\n" $content) "\n" | len | add $lineNoStart -1 | string | len -}}
     {{- $id := "" -}}
@@ -55,8 +55,9 @@
     {{- $classes := slice "details" "code-block" -}}
     {{- if and $lineNos (not $inline) -}}{{- $classes = $classes | append "code-line-numbers" -}}{{- end -}}
     {{- if $wrap -}}{{- $classes = $classes | append "code-wrap" -}}{{- end -}}
+    {{- if $full -}}{{- $classes = $classes | append "code-full" -}}{{- end -}}
     {{- /* Keep author classes from contradicting the theme's own state classes. */ -}}
-    {{- $reservedClasses := slice "details" "code-block" "code-wrap" "code-line-numbers" "copied" "copy-failed" -}}
+    {{- $reservedClasses := slice "details" "code-block" "code-wrap" "code-full" "code-line-numbers" "copied" "copy-failed" -}}
     {{- with .Class -}}
         {{- range split (replaceRE `\s+` " " (strings.TrimSpace (string .))) " " -}}
             {{- if and . (not (in $reservedClasses .)) -}}
@@ -64,9 +65,12 @@
             {{- end -}}
         {{- end -}}
     {{- end -}}
-    {{- /* CSS resets code-block to 0 by default; only a custom lineNoStart emits an inline style */ -}}
-    {{- /* (which falls back to starting at 1 under a strict style-src-attr 'none' CSP). */ -}}
-<details{{ with $id }} id="{{ . }}"{{ end }} class="{{ delimit $classes " " }}"{{ if ne $lineNoStart 1 }} style="counter-reset: code-block {{ sub $lineNoStart 1 }}"{{ end }}{{ if gt $digits 2 }} data-digits="{{ $digits }}"{{ end }}{{ if $open }} open{{ end }}>
+    {{- /* CSS starts at line 1 and shows 20 lines by default; only other values emit an inline style */ -}}
+    {{- /* (which falls back to these defaults under a strict style-src-attr 'none' CSP). */ -}}
+    {{- $styles := slice -}}
+    {{- if ne $lineNoStart 1 -}}{{- $styles = $styles | append (printf "counter-reset: code-block %d" (sub $lineNoStart 1)) -}}{{- end -}}
+    {{- if not (or $full (eq $maxShownLines 20)) -}}{{- $styles = $styles | append (printf "--code-max-shown-lines: %d" $maxShownLines) -}}{{- end -}}
+<details{{ with $id }} id="{{ . }}"{{ end }} class="{{ delimit $classes " " }}"{{ with $styles }} style="{{ delimit . "; " | safeCSS }}"{{ end }}{{ if gt $digits 2 }} data-digits="{{ $digits }}"{{ end }}{{ if ne $maxShownLines 0 }} open{{ end }}>
     {{- /* The label is drawn from aria-label via CSS attr(), so the visible and accessible */}}
     {{- /* names match (WCAG 2.5.3) without leaking into page text. */}}
     <summary class="code-header{{ with $langClass }} language-{{ . }}{{ end }}" aria-label="{{ $label }}">{{ if $icon }}{{ partialCached "function/code-icon.html" $langLabel $langLabel | partial "plugin/icon.html" }}{{ end }}</summary>

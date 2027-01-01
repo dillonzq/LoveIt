@@ -508,9 +508,9 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
       # whether to show the icon of the language in the header of code blocks
       # 是否在代码块的标题栏中显示语言图标
       icon = true
-      # the maximum number of lines of displayed code by default
-      # 默认展开显示的代码行数
-      maxShownLines = 50
+      # the number of lines that code blocks show before they scroll (0: fold all code blocks, -1: no limit)
+      # 代码块最多显示的行数, 超过时在代码块内滚动 (0: 默认折叠所有代码块, -1: 不限制)
+      maxShownLines = 20
       # whether to show the line numbers of code blocks by default, readers can toggle them with a button
       # 是否默认显示代码块的行号, 读者可以通过按钮切换
       lineNos = false

@@ -48,7 +48,7 @@ toc:
 code:
   copy: true
   icon: true
-  maxShownLines: 50
+  maxShownLines: 20
   lineNos: false
   wrap: false
   render:

@@ -243,7 +243,7 @@ Remove these settings, which come from the example configuration up to 0.4.1:
 * **Previous and next links.** `prev` and `next` in the front matter of posts no longer affect each other. A post with only `prev` shows the default next page again; to hide it, set `next: false`. Pages without these links no longer have `rel="prev"` and `rel="next"` in `<head>`.
 * **Search.** The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON` in the `home` list of `[outputs]`.
 * **Open Graph.** Pages other than [posts](/docs/configuration/seo/#structured-data) are now `website` instead of `article`, without `article:*` tags.
-* **Code blocks.** `echarts` code blocks show charts. To keep them as code, set `echarts = false` in `[params.page.code.render]`.
+* **Code blocks.** `echarts` code blocks show charts. To keep them as code, set `echarts = false` in `[params.page.code.render]`. Long blocks [scroll](/docs/content/code-blocks/#long-code) instead of starting collapsed, and `maxShownLines` is now 20 by default instead of 50.
 * **Custom partials.** `head-end.html`, `content-begin.html`, `content-end.html` and `footer-begin.html` in `layouts/_partials/custom/` now [show in the pages](/docs/customization/templates/), including files you already have.
 
 ## What Is New {#new}
