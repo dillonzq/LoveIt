@@ -73,11 +73,11 @@
   --admonition-failure-background-color: rgba(255, 82, 82, 0.1);
   --admonition-failure-title-background-color: rgba(255, 82, 82, 0.25);
   --admonition-danger-color: #ff1744;
-  --admonition-danger-background-color: rgba(68, 138, 255, 0.1);
-  --admonition-danger-title-background-color: rgba(68, 138, 255, 0.25);
+  --admonition-danger-background-color: rgba(255, 23, 68, 0.1);
+  --admonition-danger-title-background-color: rgba(255, 23, 68, 0.25);
   --admonition-bug-color: #f50057;
-  --admonition-bug-background-color: rgba(255, 23, 68, 0.1);
-  --admonition-bug-title-background-color: rgba(255, 23, 68, 0.25);
+  --admonition-bug-background-color: rgba(245, 0, 87, 0.1);
+  --admonition-bug-title-background-color: rgba(245, 0, 87, 0.25);
   --admonition-example-color: #651fff;
   --admonition-example-background-color: rgba(101, 31, 255, 0.1);
   --admonition-example-title-background-color: rgba(101, 31, 255, 0.25);
@@ -176,8 +176,8 @@
   --admonition-question-title-color: #35750c;
   --admonition-warning-title-color: #915300;
   --admonition-failure-title-color: #a13434;
-  --admonition-danger-title-color: #b81131;
-  --admonition-bug-title-color: #a7003b;
+  --admonition-danger-title-color: #a60f2c;
+  --admonition-bug-title-color: #a20039;
   --admonition-example-title-color: #561ad9;
   --admonition-quote-title-color: #626262;
 }
@@ -270,8 +270,8 @@
   --admonition-question-title-color: #64dd17;
   --admonition-warning-title-color: #ff9c1a;
   --admonition-failure-title-color: #ff7d7d;
-  --admonition-danger-title-color: #ff7d96;
-  --admonition-bug-title-color: #f9699c;
+  --admonition-danger-title-color: #ff6885;
+  --admonition-bug-title-color: #f96399;
   --admonition-example-title-color: #a176ff;
   --admonition-quote-title-color: #afafaf;
 }
@@ -356,8 +356,8 @@
     --admonition-question-title-color: #64dd17;
     --admonition-warning-title-color: #ff9c1a;
     --admonition-failure-title-color: #ff7d7d;
-    --admonition-danger-title-color: #ff7d96;
-    --admonition-bug-title-color: #f9699c;
+    --admonition-danger-title-color: #ff6885;
+    --admonition-bug-title-color: #f96399;
     --admonition-example-title-color: #a176ff;
     --admonition-quote-title-color: #afafaf;
   }
