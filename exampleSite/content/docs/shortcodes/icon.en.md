@@ -51,7 +51,7 @@ Two libraries come with the theme and need no files:
 
 For any other library, save its SVG files in `assets/icons/<library>/` on your site. For example, `assets/icons/bootstrap/house.svg` becomes the icon `bootstrap:house`.
 
-To replace an icon of the theme, save yours under the same name, such as `assets/icons/lucide/search.svg`. It then shows wherever that icon is used.
+To replace an icon of the theme, save yours under the same name, such as `assets/icons/lucide/search.svg`. It then shows wherever that icon is used. The icons of LinkedIn, CodePen, Malt and Plume are in another folder: replace them with files such as `assets/svg/icons/linkedin.svg`.
 
 Use the name wherever you set an icon, for example in `{{</* icon "lucide:house" */>}}` (with quotes) or in [menu entries](/docs/configuration/menus/#icons). HTML such as `<i class="lucide:house"></i>` works too, but the build does not warn about unknown names there.
 

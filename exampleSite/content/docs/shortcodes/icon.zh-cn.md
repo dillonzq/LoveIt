@@ -51,7 +51,7 @@ description: "在文字中插入与周围字号和颜色一致的图标，支持
 
 使用其他图标库时，将 SVG 文件放到网站的 `assets/icons/<库名>/` 中，例如 `assets/icons/bootstrap/house.svg` 对应图标 `bootstrap:house`。
 
-如需替换主题的图标，放一个同名文件即可，例如 `assets/icons/lucide/search.svg`。所有用到该图标的地方都会改变。
+如需替换主题的图标，放一个同名文件即可，例如 `assets/icons/lucide/search.svg`。所有用到该图标的地方都会改变。LinkedIn、CodePen、Malt 和 Plume 的图标在另一个目录，请用 `assets/svg/icons/linkedin.svg` 这样的文件替换。
 
 所有设置图标的地方都支持这种写法，例如 `{{</* icon "lucide:house" */>}}`（必须加引号）和[菜单项](/docs/configuration/menus/#icons)。也可在 HTML 中写 `<i class="lucide:house"></i>`，但找不到图标时不会警告。
 
