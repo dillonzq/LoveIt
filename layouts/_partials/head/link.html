@@ -83,14 +83,11 @@
     {{- dict "Content" (add $theme $custom) "Path" "css/style.entry.css" "CSSBuild" true "TargetPath" "css/style.min.css" "Fingerprint" $fingerprint | partial "plugin/style.html" -}}
 {{- end -}}
 
-{{- /* Font Awesome, for icons that are not inline SVG */ -}}
+{{- /* Font Awesome from a CDN, until fontawesomeCSS is removed in 1.1.0 */ -}}
+{{- if and .Params.fontawesomecss (not .Site.Params.page.fontawesomecss) -}}
+    {{- warnidf "loveit-deprecated-params-page-fontawesomecss" "LoveIt: \"fontawesomeCSS\" in front matter is deprecated since v1.0.0 and will be removed in v1.1.0.\nLoveIt: 前置参数 \"fontawesomeCSS\" 已于 v1.0.0 弃用, 将在 v1.1.0 移除.\nSee / 参见 https://hugoloveit.com/docs/upgrade/from-0-4/#fontawesome\n" -}}
+{{- end -}}
 {{- if eq (string (.Scratch.Get "params").fontawesomecss) "true" -}}
-    {{- $source := $cdn.fontawesomeFreeCSS | default "lib/fontawesome-free/css/all.min.css" -}}
-    {{- $options := dict "Source" $source "Fingerprint" $fingerprint "Preload" true -}}
-    {{- partial "plugin/style.html" $options -}}
-    {{- if not $cdn.fontawesomeFreeCSS -}}
-        {{- range resources.Match "lib/fontawesome-free/webfonts/*" -}}
-            {{- .Publish -}}
-        {{- end -}}
-    {{- end -}}
+    {{- $source := $cdn.fontawesomeFreeCSS | default "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css" -}}
+    {{- dict "Source" $source "Fingerprint" $fingerprint | partial "plugin/style.html" -}}
 {{- end -}}

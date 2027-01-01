@@ -80,27 +80,6 @@ Output:
 
 Gone camping! {{< icon "lucide:tent" >}} Be back soon.
 
-#### Font Awesome {#fontawesome}
-
-Existing [Font Awesome](https://fontawesome.com/) icons still work, with some limits.
-
-{{< version 0.4.4 changed >}} Icons render as inline SVG (including `<i class="fas fa-campground"></i>`), avoiding Font Awesome CSS and webfonts.
-{{< version 1.0.0 changed >}} The stylesheet and webfonts load only with `fontawesomeCSS: true` in front matter, or `fontawesomeCSS = true` in `[params.page]` for the whole site. `"auto"` no longer applies.
-
-Without them, icons that cannot be inlined do not show, and the build does not warn:
-
-* **Modifiers**, such as `fa-spin` or `fa-2x`. Remove them, or use [your own class and styles](/docs/customization/styles/).
-* **Other HTML attributes**, such as `style`, or elements other than `<i>`. Use the [`icon` shortcode](/docs/shortcodes/icon/) with a class of your own, such as `lucide:star my-icon`, or set the attributes on an element around it.
-* **Icons in the `raw` shortcode.** Use the `icon` shortcode inside it.
-* **Icons that your own layouts, `head-end.html` or scripts add.** In layouts, use `{{ dict "Class" "lucide:star" | partial "plugin/icon.html" }}`.
-
-If one of them is in a summary, the home page or section that lists the page needs `fontawesomeCSS` too.
-Before upgrading, look for modifiers with this command. Adjust the paths to your site. It also lists a few icons that need no change, such as `fa-rotate` and `fa-border-all`.
-
-```bash
-grep -rnsE 'fa-(2xs|xs|sm|lg|xl|2xl|[0-9]+x|spin|pulse|beat|bounce|buzz|fade|flip|float|jello|shake|swing|wag|rotate|stack|ul|li|border|inverse|pull|width)([^a-z]|$)' content layouts assets config hugo.toml
-```
-
 ### Escape character {#escape-character}
 
 Put a backslash before a character to keep Markdown from processing it:

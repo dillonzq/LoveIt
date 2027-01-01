@@ -14,8 +14,6 @@ description: "在文字中插入与周围字号和颜色一致的图标，支持
 
     写作 `库名:图标名`，例如 `lucide:star`，也可附加自定义类名（如 `lucide:star my-icon`）。见[图标库](#other-libraries)。
 
-    也可使用 [Font Awesome](https://fontawesome.com/search?ic=free) 类名，例如 `fas fa-star`。
-
     找不到对应图标时构建会发出警告。网站自行加载的其他图标字体（如 `bi bi-star`）也能使用，但构建时无法校验名称。
 
 * **label** *[可选]*
@@ -40,7 +38,7 @@ description: "在文字中插入与周围字号和颜色一致的图标，支持
 | ---- | -------- |
 | 搜索 | {{< icon name="lucide:check" label="是" >}} |
 
-图标会内联为 SVG，不显示在目录中。使用 `fa-spin`、`fa-2x` 等 [Font Awesome 修饰类](https://docs.fontawesome.com/web/style/basics)的图标，只有设置 [`fontawesomeCSS: true`](/docs/content/markdown/#fontawesome) 后才会显示。
+图标会内联为 SVG，不显示在目录中。加上类名 `icon-spin`，图标会旋转。
 
 ## 图标库 {#other-libraries}
 
@@ -53,7 +51,7 @@ description: "在文字中插入与周围字号和颜色一致的图标，支持
 
 如需替换主题的图标，放一个同名文件即可，例如 `assets/icons/lucide/search.svg`。所有用到该图标的地方都会改变。LinkedIn、CodePen、Malt 和 Plume 的图标在另一个目录，请用 `assets/svg/icons/linkedin.svg` 这样的文件替换。
 
-所有设置图标的地方都支持这种写法，例如 `{{</* icon "lucide:house" */>}}`（必须加引号）和[菜单项](/docs/configuration/menus/#icons)。也可在 HTML 中写 `<i class="lucide:house"></i>`，但找不到图标时不会警告。
+所有设置图标的地方都支持这种写法，例如 `{{</* icon "lucide:house" */>}}`（必须加引号）和[菜单项](/docs/configuration/menus/#icons)。也可在 HTML 中写 `<i class="lucide:house"></i>`，但只有这两套自带的图标库在找不到图标时会警告。
 
 `hugo server` 运行时补上缺失的文件后，需要重启才会显示。
 

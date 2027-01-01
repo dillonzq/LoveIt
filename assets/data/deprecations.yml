@@ -28,3 +28,10 @@
   hint:
     en: Remove it if your site has no maps. Otherwise move your own settings to params.page.map, without accessToken.
     zh: 网站没有地图时直接删除. 否则请将自己的设置移到 params.page.map, 不需要 accessToken.
+
+- key: params.page.fontawesomeCSS
+  since: 1.0.0
+  removal: 1.1.0
+  hint:
+    en: Remove it if your site has no Font Awesome icons. Otherwise see https://hugoloveit.com/docs/upgrade/from-0-4/#fontawesome
+    zh: 网站没有 Font Awesome 图标时直接删除. 否则请参见 https://hugoloveit.com/docs/upgrade/from-0-4/#fontawesome

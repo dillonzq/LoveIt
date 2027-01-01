@@ -21,7 +21,7 @@ test('the custom partials of a site show in their places', () => {
     'content/posts/quiet.md': '---\ntitle: Quiet\nquiet: true\n---\n',
     [partial('head-end')]: '<meta name="custom" content="{{ .Title }}">\n',
     [partial('content-begin')]: '{{ if not .Params.quiet }}[begin {{ .Title }}]{{ end }}\n',
-    [partial('content-end')]: '{{ if not .Params.quiet }}[end <i class="fas fa-heart"></i>]{{ end }}\n',
+    [partial('content-end')]: '{{ if not .Params.quiet }}[end <i class="lucide:heart"></i>]{{ end }}\n',
     [partial('footer-begin')]: '[footer {{ .Title }}]\n',
   };
   for (const [file, text] of Object.entries(files)) {

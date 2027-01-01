@@ -37,7 +37,6 @@ hiddenFromHomePage: false
 hiddenFromSearch: false
 hiddenFromSearchEngines: false
 lightbox: true
-fontawesomeCSS: false
 linkToMarkdown: true
 linkToCanonical: true
 rssFullText: false
@@ -118,7 +117,7 @@ seo:
 * **hiddenFromSearchEngines**: {{< version 0.4.3 >}} Prevent search engines from indexing the page and exclude it from the sitemap when `true` (see [Search Engines and robots.txt](/docs/configuration/seo/#robots)).
 * **lightbox**: {{< version 0.4.5 >}} Open linked images (titled Markdown images and linked [`image` shortcode](/docs/shortcodes/image/) images via **linked**) in a lightbox. Loads only on pages with such images. Replaces [**lightgallery**](/docs/upgrade/deprecated-options/) {{< version 1.0.0 deleted >}}.
 * **ruby**, **fraction**, **fontawesome**: {{< version 1.0.0 deleted >}} Remove them (see [Replace the Removed Markdown Syntax](/docs/upgrade/from-0-4/#markdown-syntax)).
-* **fontawesomeCSS**: {{< version 0.4.2 >}} {{< version 1.0.0 changed >}} Load the Font Awesome stylesheet and webfonts when `true`, for [icons that cannot be inlined](/docs/content/markdown/#fontawesome).
+* **fontawesomeCSS**: {{< version 1.0.0 deprecated >}} See [Replace Font Awesome Icons](/docs/upgrade/from-0-4/#fontawesome).
 * **linkToMarkdown**: Show a Markdown link in the footer when `true`.
 * **editURL**: {{< version 1.0.0 >}} Override the [site edit link](/docs/configuration/edit-link/), or set `false` to hide it.
 * **prev**, **next**: {{< version 0.3.0 >}} {{< version 1.0.0 changed >}} Replace the previous or next page link at the end of a post with a page path (such as `/posts/hello`), or set `false` to hide it. [Documentation](/docs/content/documentation/) pages support both too.

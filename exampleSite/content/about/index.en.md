@@ -150,7 +150,6 @@ LoveIt is based on [LeaveIt](https://github.com/liuzc/LeaveIt) and [KeepIt](http
 
 We also thank the authors of the following projects used in LoveIt:
 
-* [Font Awesome](https://fontawesome.com/)
 * [Lucide](https://lucide.dev/)
 * [Simple Icons](https://github.com/simple-icons/simple-icons)
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
@@ -167,6 +166,8 @@ We also thank the authors of the following projects used in LoveIt:
 * [Waline](https://waline.js.org/)
 * [Twikoo](https://twikoo.js.org/)
 * [DOMPurify](https://github.com/cure53/DOMPurify)
+
+The LoveIt logo is adapted from an icon of [Font Awesome](https://fontawesome.com/), © Fonticons, Inc., used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Author
 

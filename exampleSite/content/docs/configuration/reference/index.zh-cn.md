@@ -362,9 +362,6 @@ enableEmoji = true
     hiddenFromSearchEngines = false
     # {{< version 0.4.5 >}} 用灯箱打开正文中的带链接图片
     lightbox = false
-    # {{< version 0.4.2 >}} {{< version 1.0.0 changed >}} 加载 Font Awesome 样式和字体，用于无法内联为 SVG 的图标
-    # （如 "fas fa-spinner fa-spin"），以及自己的布局或脚本添加的 Font Awesome 类
-    fontawesomeCSS = false
     # 在页脚显示 Markdown 版本链接
     linkToMarkdown = true
     # {{< version 1.0.0 >}} 源文件编辑链接模板，如 "https://github.com/me/site/edit/main/{path}"；

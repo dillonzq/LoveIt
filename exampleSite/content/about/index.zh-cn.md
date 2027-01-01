@@ -150,7 +150,6 @@ LoveIt 基于 [LeaveIt](https://github.com/liuzc/LeaveIt) 和 [KeepIt](https://g
 
 LoveIt 主题中用到了以下项目，感谢它们的作者：
 
-* [Font Awesome](https://fontawesome.com/)
 * [Lucide](https://lucide.dev/)
 * [Simple Icons](https://github.com/simple-icons/simple-icons)
 * [algoliasearch](https://github.com/algolia/algoliasearch-client-javascript)
@@ -167,6 +166,8 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [Waline](https://waline.js.org/)
 * [Twikoo](https://twikoo.js.org/)
 * [DOMPurify](https://github.com/cure53/DOMPurify)
+
+LoveIt 的标志改自 [Font Awesome](https://fontawesome.com/) 的图标，© Fonticons, Inc.，以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可使用。
 
 ## 作者
 

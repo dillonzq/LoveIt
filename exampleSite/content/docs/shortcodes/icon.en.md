@@ -14,8 +14,6 @@ The `icon` shortcode accepts these named parameters:
 
     `library:name`, such as `lucide:star`. You may append classes of your own, such as `lucide:star my-icon`. See [Icon Libraries](#other-libraries).
 
-    [Font Awesome](https://fontawesome.com/search?ic=free) classes, such as `fas fa-star`, work too.
-
     The build warns on unknown names. Classes from other icon fonts you load yourself (such as `bi bi-star`) work, but cannot be validated at build time.
 
 * **label** *[optional]*
@@ -40,7 +38,7 @@ Gone camping! {{< icon "lucide:tent" >}} Be back soon.
 | ------- | --------- |
 | Search  | {{< icon name="lucide:check" label="Yes" >}} |
 
-Icons render as inline SVG and are excluded from the table of contents. Icons using [Font Awesome modifiers](https://docs.fontawesome.com/web/style/basics) (such as `fa-spin` or `fa-2x`) show only with [`fontawesomeCSS: true`](/docs/content/markdown/#fontawesome).
+Icons render as inline SVG and are excluded from the table of contents. The class `icon-spin` makes them rotate.
 
 ## Icon Libraries {#other-libraries}
 
@@ -53,7 +51,7 @@ For any other library, save its SVG files in `assets/icons/<library>/` on your s
 
 To replace an icon of the theme, save yours under the same name, such as `assets/icons/lucide/search.svg`. It then shows wherever that icon is used. The icons of LinkedIn, CodePen, Malt and Plume are in another folder: replace them with files such as `assets/svg/icons/linkedin.svg`.
 
-Use the name wherever you set an icon, for example in `{{</* icon "lucide:house" */>}}` (with quotes) or in [menu entries](/docs/configuration/menus/#icons). HTML such as `<i class="lucide:house"></i>` works too, but the build does not warn about unknown names there.
+Use the name wherever you set an icon, for example in `{{</* icon "lucide:house" */>}}` (with quotes) or in [menu entries](/docs/configuration/menus/#icons). HTML such as `<i class="lucide:house"></i>` works too, but there the build warns about unknown names only for the two libraries of the theme.
 
 Restart `hugo server` after adding a file that was missing.
 

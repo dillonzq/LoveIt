@@ -37,7 +37,6 @@ hiddenFromHomePage: false
 hiddenFromSearch: false
 hiddenFromSearchEngines: false
 lightbox: true
-fontawesomeCSS: false
 linkToMarkdown: true
 linkToCanonical: true
 rssFullText: false
@@ -118,7 +117,7 @@ seo:
 * **hiddenFromSearchEngines**：{{< version 0.4.3 >}} 设为 `true` 时阻止搜索引擎收录并移出网站地图（见[搜索引擎和 robots.txt](/docs/configuration/seo/#robots)）。
 * **lightbox**：{{< version 0.4.5 >}} 设为 `true` 时在灯箱中打开带链接的图片（含标题的 Markdown 图片与启用 **linked** 的 [`image` shortcode](/docs/shortcodes/image/)）。仅在含此类图片的页面加载。取代 [**lightgallery**](/docs/upgrade/deprecated-options/) {{< version 1.0.0 deleted >}}。
 * **ruby**、**fraction**、**fontawesome**：{{< version 1.0.0 deleted >}} 请删除（见[替换已移除的 Markdown 语法](/docs/upgrade/from-0-4/#markdown-syntax)）。
-* **fontawesomeCSS**：{{< version 0.4.2 >}} {{< version 1.0.0 changed >}} 设为 `true` 时加载 Font Awesome 样式和字体，用于[无法内联的图标](/docs/content/markdown/#fontawesome)。
+* **fontawesomeCSS**：{{< version 1.0.0 deprecated >}} 见[替换 Font Awesome 图标](/docs/upgrade/from-0-4/#fontawesome)。
 * **linkToMarkdown**：设为 `true` 时在页脚显示 Markdown 链接。
 * **editURL**：{{< version 1.0.0 >}} 覆盖[网站配置](/docs/configuration/edit-link/)中的编辑链接，设为 `false` 则隐藏。
 * **prev**、**next**：{{< version 0.3.0 >}} {{< version 1.0.0 changed >}} 用页面路径（如 `/posts/hello`）替换文章末尾的上一页或下一页链接，设为 `false` 则隐藏。[文档](/docs/content/documentation/)页面也支持。

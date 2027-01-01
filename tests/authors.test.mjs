@@ -113,8 +113,8 @@ test('authors of the site configuration and of the front matter', () => {
     'nameless.md': 'author: Dan\n',
     'empty-table.md': 'author: Erin\n',
     'site.md': '',
-    // A Font Awesome icon in an author name is inlined.
-    'icon.md': 'authors: [alice, \'<i class="fab fa-github"></i> Dev\']\n',
+    // An icon in an author name is inlined.
+    'icon.md': 'authors: [alice, \'<i class="simple-icons:github"></i> Dev\']\n',
   });
   const { status, output } = build(directory, '--panicOnWarning');
   assert.equal(status, 0, output);

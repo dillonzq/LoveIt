@@ -364,9 +364,6 @@ enableEmoji = true
     hiddenFromSearchEngines = false
     # {{< version 0.4.5 >}} Open linked content images in lightbox
     lightbox = false
-    # {{< version 0.4.2 >}} {{< version 1.0.0 changed >}} Load Font Awesome CSS/webfonts, for icons that cannot be inlined
-    # (e.g. "fas fa-spinner fa-spin") or that your own layouts or scripts add
-    fontawesomeCSS = false
     # Show link to page Markdown output
     linkToMarkdown = true
     # {{< version 1.0.0 >}} Edit link template, e.g. "https://github.com/me/site/edit/main/{path}";
