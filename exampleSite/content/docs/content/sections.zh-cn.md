@@ -40,6 +40,8 @@ listStyle: "simple"
 
 要在首页及首页 RSS 中展示更多栏目，在 `params.home.posts.sections` 中列出目录名（如 `["posts", "news"]`）。`posts` 同时包含其他栏目中 `type: posts` 的页面，带 `weight` 的页面同样排在前面。
 
+栏目的 RSS 包含本栏目和子栏目的页面，按日期从新到旧排列，不受 `weight` 影响。条数由 `params.section.rss` 设置，默认 10 条。
+
 ## 让页面使用文章外观 {#post-look}
 
 普通页面只显示标题、正文和评论。设置 `layout: post` 后，会像文章一样显示作者、日期、特色图片和标签等内容。可以写在单个页面的前置参数中，也可以写在栏目的 `_index.md` 中：

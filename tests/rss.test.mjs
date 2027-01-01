@@ -47,3 +47,43 @@ for (const name of ['index', 'feed']) {
     }
   });
 }
+
+test('RSS feeds of sections and taxonomies list the newest pages', t => {
+  const site = mkdtempSync(path.join(os.tmpdir(), 'loveit-rss-'));
+  t.after(() => rmSync(site, { recursive: true, force: true }));
+  const files = {
+    'hugo.toml': [
+      `baseURL = "${base}"`,
+      'title = "Site"',
+      `themesDir = ${JSON.stringify(path.dirname(root))}`,
+      `theme = ${JSON.stringify(path.basename(root))}`,
+      '[params.section]',
+      'rss = 2',
+      '[params.list]',
+      'rss = 1',
+    ].join('\n'),
+    'content/docs/_index.md': '---\ntitle: Manual\ndate: 2026-01-01\n---\n',
+    'content/docs/old.md': '---\ntitle: Old\ndate: 2026-01-02\nweight: 1\ntags: [a]\n---\n',
+    'content/docs/new.md': '---\ntitle: New\ndate: 2026-01-03\nweight: 2\ntags: [b]\n---\n',
+    'content/docs/sub/_index.md': '---\ntitle: Sub\n---\n',
+    'content/docs/sub/newest.md': '---\ntitle: Newest\ndate: 2026-01-04\nweight: 3\n---\n',
+    'content/docs/hidden.md': '---\ntitle: Hidden\ndate: 2026-01-05\nbuild:\n  render: never\n---\n',
+    'content/tags/a/_index.md': '---\ntitle: A\nweight: 1\n---\n',
+    'content/tags/c/_index.md': '---\ntitle: C\ndate: 2026-01-06\nbuild:\n  render: never\n---\n',
+  };
+  for (const [file, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(site, file)), { recursive: true });
+    writeFileSync(path.join(site, file), content);
+  }
+  const build = spawnSync(binary, ['--environment', 'production', '--panicOnWarning'], {
+    cwd: site, env: toolEnv, encoding: 'utf8',
+  });
+  assert.equal(build.status, 0, `${build.stdout}\n${build.stderr}`);
+
+  const feed = file => readFileSync(path.join(site, 'public', file), 'utf8');
+  const titles = xml => [...xml.matchAll(/<title>([^<]*)</g)].map(match => match[1]);
+  const docs = feed('docs/index.xml');
+  assert.deepEqual(titles(docs), ['All Manual - Site', 'Newest', 'New']);
+  assert.match(docs, /<lastBuildDate>Sun, 04 Jan 2026 /);
+  assert.deepEqual(titles(feed('tags/index.xml')), ['All Tags - Site', 'B']);
+});

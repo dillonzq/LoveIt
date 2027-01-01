@@ -129,6 +129,11 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - Pages without a date no longer show the year 0001 in the lists of the home
   page, sections, tags and categories, nor in RSS feeds and search results.
 - The home page and its RSS feed leave out pages with `build.render: never`.
+- The RSS feeds of all sections, and of lists such as `/tags/`, use the template of the
+  theme. `params.section.rss` and `params.list.rss` limit them, to 10 items by default,
+  instead of `services.rss.limit`. Feeds of sections, including `posts`, list the newest
+  pages first and include those of subsections. Your own `layouts/rss.xml` now applies to
+  `posts` too.
 - Pages other than posts with `toc.enable: true`, which the archetype of the theme
   used to add, show a table of contents.
 - The table of contents has a new look, with a red mark at the section being read once

@@ -40,6 +40,8 @@ Set the site-wide default with `params.section.listStyle` in [site configuration
 
 To show additional sections on the home page and in its RSS feed, list them in `params.home.posts.sections` (e.g. `["posts", "news"]`). `posts` also includes pages in other sections with `type: posts`. Weighted pages sort first here as well.
 
+The RSS feed of a section lists its pages and those of its subsections, newest first regardless of `weight`. `params.section.rss` limits the number of items (10 by default).
+
 ## Give Pages the Look of a Post {#post-look}
 
 Regular pages show only their title, content, and comments. `layout: post` adds the author, date, featured image, tags, and the other parts of a post, for one page in its front matter or for a section in its `_index.md`:
