@@ -1,9 +1,9 @@
-{{- /* An icon in the text, as inline SVG when possible. Without quotation marks, "fas fa-star" is two parameters. */ -}}
+{{- /* An icon in the text, as inline SVG when possible. Without quotation marks, "bi bi-star" is two parameters. */ -}}
 {{- /* No line breaks in the output: headings with {{% icon %}} would end at them. */ -}}
 {{- $name := cond .IsNamedParams (.Get "name") (delimit .Params " ") | default "" | string | strings.TrimSpace -}}
 {{- $label := cond .IsNamedParams (.Get "label") "" -}}
-{{- $icon := dict "Class" $name "Label" $label | partial "plugin/icon.html" -}}
-{{- if and (hasPrefix ($icon | default "<i ") "<i ") (not (partialCached "function/icon-known.html" $name $name)) -}}
+{{- /* plugin/icon.html warns about "library:name". The classes of an icon font have a hyphen, unlike a bare name. */ -}}
+{{- if not (findRE `:|\w-\w` $name 1) -}}
     {{- warnidf "loveit-icon" "Unknown icon %q of the icon shortcode: %s\nicon shortcode 中未知的图标 %[1]q: %[2]s" $name .Position -}}
 {{- end -}}
-{{- $icon -}}
+{{- dict "Class" $name "Label" $label "Position" .Position | partial "plugin/icon.html" -}}

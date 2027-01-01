@@ -22,6 +22,7 @@ An option counts as used only when set to something other than `false` or an emp
 {{< version 1.0.0 >}} These are deprecated and still work:
 
 * `params.page.mapbox` and the `mapbox` shortcode: use [`map`](/docs/shortcodes/map/#mapbox) instead. If your configuration has `[params.page.mapbox]` but your site has no maps, remove it.
+* `params.page.fontawesomeCSS`, also in front matter: remove it if your site has no Font Awesome icons. Otherwise [switch to new icons, or load it yourself](/docs/upgrade/from-0-4/#fontawesome).
 * [Sass custom style files](/docs/upgrade/from-0-4/#sass-to-css) and Sass syntax in the [`style` shortcode](/docs/shortcodes/style-script-raw/#style).
 
 {{< version 1.0.0 deleted >}} The options below were removed and no longer work or warn.

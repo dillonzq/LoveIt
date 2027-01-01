@@ -80,27 +80,6 @@ enableEmoji = true
 
 去露营啦！{{< icon "lucide:tent" >}} 很快就回来。
 
-#### Font Awesome {#fontawesome}
-
-已有的 [Font Awesome](https://fontawesome.com/) 图标仍可使用，但需注意以下几点。
-
-{{< version 0.4.4 changed >}} 图标（含 `<i class="fas fa-campground"></i>`）默认内联为 SVG，不加载 Font Awesome 样式和字体。
-{{< version 1.0.0 changed >}} 只有在前置参数中设置 `fontawesomeCSS: true`，或在 `[params.page]` 中为整个网站设置 `fontawesomeCSS = true`，才会加载样式和字体。`"auto"` 不再有效。
-
-没有加载时，以下无法内联的图标不会显示，构建时也没有警告：
-
-* **带修饰类**，如 `fa-spin`、`fa-2x`。去掉修饰类，或改用[自己的类名和样式](/docs/customization/styles/)。
-* **带 `style` 等其他 HTML 属性**，或写在 `<i>` 以外的元素上。改用 [`icon` shortcode](/docs/shortcodes/icon/)，并附加自己的类名（如 `lucide:star my-icon`），或把属性写在外层元素上。
-* **位于 `raw` shortcode 内**。在其中改用 `icon` shortcode。
-* **由自己的布局、`head-end.html` 或脚本添加**。布局中可改用 `{{ dict "Class" "lucide:star" | partial "plugin/icon.html" }}`。
-
-如果这类图标出现在摘要中，列出该页面的首页或栏目页也需要设置 `fontawesomeCSS`。
-升级前可用以下命令查找修饰类，路径按网站实际情况调整。结果中也会有少数无需修改的图标，如 `fa-rotate`、`fa-border-all`。
-
-```bash
-grep -rnsE 'fa-(2xs|xs|sm|lg|xl|2xl|[0-9]+x|spin|pulse|beat|bounce|buzz|fade|flip|float|jello|shake|swing|wag|rotate|stack|ul|li|border|inverse|pull|width)([^a-z]|$)' content layouts assets config hugo.toml
-```
-
 ### 转义字符 {#escape-character}
 
 在字符前加反斜杠，可避免它被当作 Markdown 语法处理：

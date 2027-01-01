@@ -31,7 +31,7 @@ function build(files, params = {}) {
 const landing = (title, rest = '', body = '') => `---\ntitle: ${title}\nlayout: landing\n${rest}\n---\n${body}`;
 const hero = [
   'description: About <it>', 'hero:', '  title: Write *it*', '  description: Read **it**', '  image: https://example.org/hero.png', '  buttons:',
-  '    - { text: "Read [1]", href: /docs/, icon: fas fa-rocket }', '    - { href: "https://example.com/", type: secondary }',
+  '    - { text: "Read [1]", href: /docs/, icon: "lucide:rocket" }', '    - { href: "https://example.com/", type: secondary }',
 ].join('\n');
 const posts = { 'content/posts/one.md': '---\ntitle: One\n---\n', 'content/posts/two.md': '---\ntitle: Two\n---\n' };
 const text = (html, name) => html.match(new RegExp(`<\\w+ class="${name}"[^>]*>(.*?)</(?:h1|p)>`, 's'))?.[1];

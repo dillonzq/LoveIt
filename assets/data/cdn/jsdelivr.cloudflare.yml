@@ -1,8 +1,6 @@
 prefix:
   libFiles: https://testingcf.jsdelivr.net/npm/
 libFiles:
-  # fontawesome-free@7.3.1 https://fontawesome.com/
-  fontawesomeFreeCSS: "@fortawesome/fontawesome-free@7.3.1/css/all.min.css"
   # algoliasearch@5.68.0 https://github.com/algolia/algoliasearch-client-javascript
   algoliasearchJS: algoliasearch@5.68.0/dist/lite/builds/browser.umd.min.js
   # fuse.js@7.5.0 https://fusejs.io/

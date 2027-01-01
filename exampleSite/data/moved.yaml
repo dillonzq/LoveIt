@@ -85,7 +85,7 @@ theme-documentation-content:
     "/docs/content/math/#server-side": ["server-side-rendering", "服务端渲染"]
     "/docs/shortcodes/ruby/": ["ruby"]
     "/docs/upgrade/from-0-4/#fractions": ["fraction"]
-    "/docs/content/markdown/#fontawesome": ["fontawesome"]
+    "/docs/upgrade/from-0-4/#fontawesome": ["fontawesome"]
     "/docs/content/markdown/#escape-character": ["escape-character"]
 theme-documentation-extended-shortcodes:
   to: /docs/shortcodes/

@@ -278,7 +278,7 @@ const edges = {
     '  {{< style "color: red" >}}', '  Red', '  text', '  {{< /style >}}',
     '- next', '',
     '1. {{< image src="a.png" caption="cap" >}}', '',
-    '| Version |', '| --- |', '| {{< version 0.3.1 >}} {{< icon "fas fa-star" >}}{{< icon name="fas fa-check" label="a|*b*" >}} {{< ruby text=" 漢|字 " annotation=" *kanji* " >}} |', '',
+    '| Version |', '| --- |', '| {{< version 0.3.1 >}} {{< icon "lucide:star" >}}{{< icon name="lucide:check" label="a|*b*" >}} {{< ruby text=" 漢|字 " annotation=" *kanji* " >}} |', '',
     '{{< highlight >}}', 'plain', '{{< /highlight >}}', '',
     // Not a URL, and a path that is no glob pattern: as written, or resolved as in HTML.
     '{{< person url="100%real" name="A" >}} {{< person url="%5B" name="B" >}}', '',

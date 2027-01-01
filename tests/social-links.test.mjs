@@ -78,7 +78,7 @@ test('a list in params.home.profile.social chooses the links and their order', (
 
 test('a custom icon shows on a new link and replaces the default one', () => {
   const icons = [
-    ['class = "fas fa-rocket"', /^<svg .*Font Awesome/s],
+    ['class = "lucide:rocket"', /^<svg class="icon lucide /],
     ['class = "simple-icons:hugo"', /^<svg [^>]*viewBox="0 0 24 24"/],
     ['src = "https://example.com/icon.svg"', /^<img [^>]*src="https:\/\/example\.com\/icon\.svg"/],
   ];

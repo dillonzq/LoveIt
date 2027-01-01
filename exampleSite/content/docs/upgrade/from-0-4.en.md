@@ -13,7 +13,7 @@ Review these items when upgrading from **LoveIt 0.4.X** to **1.0.0**. The [chang
 * **Fix the deprecation warnings of 0.4.5 first.** Options deprecated in 0.4.X no longer work, and 1.0.0 does not warn about them. Build your site with 0.4.5, then follow [Deprecated Options](/docs/upgrade/deprecated-options/).
 * **Upgrade Hugo to 0.163.0 or later**, on your build service too.
 * **Replace the theme's own Markdown syntax**, such as `:(fas fa-star):`. It now shows as plain text without a warning; see [below](#markdown-syntax).
-* **Check Font Awesome icons.** The stylesheet and webfonts no longer load by default. Icons with modifiers such as `fa-spin`, or added by your own layouts or scripts, disappear without a warning. [Find and change them](/docs/content/markdown/#fontawesome), or set `fontawesomeCSS = true` in `[params.page]`.
+* **Replace Font Awesome icons.** The theme no longer includes Font Awesome, so icons such as `fas fa-star` do not show by default. [Switch to new icons, or load it yourself](#fontawesome).
 * **Check template overrides.** Compare every theme template copied to your `layouts/` with the new one. Outdated copies can fail the build or break pages, especially `baseof.html`, `single.html`, `posts/single.html`, `section.html`, `summary.html`, `home.json`, and those in `_partials/`.
 * **Move custom styles to `assets/css/custom.css`.** `_override.scss` and `_custom.scss` work until 1.1.0 and require Dart Sass. Copies of other theme `.scss` files no longer apply. See [below](#sass-to-css).
 * **Replace `mapbox` with [`map`](/docs/shortcodes/map/#mapbox).** The old shortcode and `[params.page.mapbox]` work until 1.1.0, with similar map styles. Without maps, remove `[params.page.mapbox]`.
@@ -45,15 +45,15 @@ Its text is no longer bold. For a translation or the full form of an abbreviatio
 Replace `:(fas fa-star):` with the [`icon` shortcode](/docs/shortcodes/icon/):
 
 ```markdown
-{{</* icon "fas fa-star" */>}}
+{{</* icon "lucide:star" */>}}
 ```
 
-To replace many icons, use an editor that supports regular expressions: find `:\( *([\w -]*\w-[\w -]*?) *\):` and replace it with `{{</* icon "$1" */>}}`. Check matches in code by hand.
+To replace many icons, use an editor that supports regular expressions: find `:\( *([\w -]*\w-[\w -]*?) *\):` and replace it with `{{</* icon "$1" */>}}`. Check matches in code by hand. This keeps the Font Awesome names, so [change them](#fontawesome) next.
 
 [In headings](/docs/shortcodes/built-in/#headings), also set an ID, because the generated one changes. Use the old ID to keep existing links working. For example, `## :(fas fa-star): Title` becomes:
 
 ```markdown
-## {{</* icon "fas fa-star" */>}} Title {#fas-fa-star-title}
+## {{</* icon "lucide:star" */>}} Title {#fas-fa-star-title}
 ```
 
 ### Fractions {#fractions}
@@ -76,7 +76,102 @@ The [`typeit` shortcode](/docs/shortcodes/typeit/) ignores `code-link`, and link
 
 ### Options {#options}
 
-Remove `ruby`, `fraction` and `fontawesome` from `[params.page]` and front matter. They have no effect. `fontawesomeCSS` is [another option](/docs/content/markdown/#fontawesome) and still works.
+Remove `ruby`, `fraction` and `fontawesome` from `[params.page]` and front matter. They have no effect. `fontawesomeCSS` is [another option](#keep-fontawesome).
+
+## Replace Font Awesome Icons {#fontawesome}
+
+The theme no longer includes Font Awesome, so icons such as `fas fa-star` do not show by default. The build warns once, however many there are. Find them with this command, with the paths of your site:
+
+```bash
+grep -rnsIE "\bfa([srb]|-(solid|regular|brands))? +fa-" content archetypes assets layouts static config hugo.toml
+```
+
+The build does not warn about icons in your own layouts and scripts, in the `raw` shortcode, or in `<i>` tags with attributes such as `style`, so look for them with the command.
+
+### Switch to New Icons {#new-icons}
+
+First change [`:(fas fa-star):`](#icons) to the shortcode. Then replace in an editor that supports regular expressions, in this order:
+
+1. Remove `fa-fw`, change `fa-spin` to `icon-spin`, and remove other modifiers such as `fa-2x`.
+2. Find `\b(?:fa[sr]?|fa-solid|fa-regular) +fa-([\w-]+)` and replace it with `lucide:$1`.
+3. Find `\b(?:fab|fa-brands) +fa-([\w-]+)` and replace it with `simple-icons:$1`.
+
+Build your site, and the "Unknown icon" warnings list the icons with another name. These are common ones; search [Lucide](https://lucide.dev/icons/) and [Simple Icons](https://simpleicons.org/) for the rest:
+
+| Font Awesome | New name |
+|:-------------|:---------|
+| `birthday-cake` | `lucide:cake` |
+| `campground` | `lucide:tent` |
+| `circle-notch`, `spinner` | `lucide:loader-circle` |
+| `clock-rotate-left` | `lucide:history` |
+| `cogs`, `gears` | `lucide:settings-2` |
+| `comment` | `lucide:message-circle` |
+| `comments` | `lucide:messages-square` |
+| `envelope` | `lucide:mail` |
+| `exclamation-triangle`, `triangle-exclamation` | `lucide:triangle-alert` |
+| `external-link-alt` | `lucide:external-link` |
+| `file-alt`, `file-lines` | `lucide:file-text` |
+| `fire` | `lucide:flame` |
+| `gear` | `lucide:settings` |
+| `info-circle`, `circle-info` | `lucide:info` |
+| `laptop-code` | `lucide:laptop-minimal` |
+| `location-dot`, `map-marker-alt` | `lucide:map-pin` |
+| `magnifying-glass` | `lucide:search` |
+| `mug-hot` | `lucide:coffee` |
+| `paper-plane` | `lucide:send` |
+| `pen-nib` | `lucide:pen-tool` |
+| `pen-to-square` | `lucide:square-pen` |
+| `pencil-alt` | `lucide:pencil` |
+| `question-circle`, `circle-question` | `lucide:circle-question-mark` |
+| `robot` | `lucide:bot` |
+| `share-alt`, `share-nodes` | `lucide:share-2` |
+| `sign-in-alt` | `lucide:log-in` |
+| `sign-out-alt` | `lucide:log-out` |
+| `sync`, `sync-alt`, `rotate` | `lucide:refresh-cw` |
+| `tachometer-alt` | `lucide:gauge` |
+| `th-large` | `lucide:layout-grid` |
+| `thumbtack` | `lucide:pin` |
+| `times`, `xmark` | `lucide:x` |
+| `times-circle`, `circle-xmark` | `lucide:circle-x` |
+| `tools`, `screwdriver-wrench` | `lucide:wrench` |
+| `trash-alt`, `trash-can` | `lucide:trash-2` |
+| `user-friends` | `lucide:users` |
+| `volume-up` | `lucide:volume-2` |
+| `bolt` | `lucide:zap` |
+| `forward` | `lucide:fast-forward` |
+| `power-off` | `lucide:power` |
+| `picture-in-picture` | `lucide:picture-in-picture-2` |
+| `creative-commons` | `simple-icons:creativecommons` |
+| `facebook-f` | `simple-icons:facebook` |
+| `git-alt` | `simple-icons:git` |
+| `js` | `simple-icons:javascript` |
+| `node-js` | `simple-icons:nodedotjs` |
+| `stack-overflow` | `simple-icons:stackoverflow` |
+| `telegram-plane` | `simple-icons:telegram` |
+| `twitter`, `x-twitter` | `simple-icons:x` |
+| `weibo` | `simple-icons:sinaweibo` |
+| `weixin` | `simple-icons:wechat` |
+
+Lucide also has icons named `bolt`, `forward`, `power-off`, `picture-in-picture` and `football`, but they look different, and the build does not warn. Its `football` is a soccer ball, and it has no American football.
+
+For icons that neither library has, such as LinkedIn, [add an SVG file](/docs/shortcodes/icon/#other-libraries).
+
+In your own layouts, use `{{ dict "Class" "lucide:star" | partial "plugin/icon.html" }}`.
+
+### Keep Font Awesome {#keep-fontawesome}
+
+Load it yourself in `hugo.toml`, and turn off the warning:
+
+```toml
+ignoreLogs = ["loveit-fontawesome"]
+
+[params.page.library.css]
+  fontawesome = "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"
+```
+
+Feed readers do not show these icons. With a `Content-Security-Policy`, allow `https://cdn.jsdelivr.net` in `style-src` and `font-src`.
+
+`fontawesomeCSS = true` also loads Font Awesome from a CDN, but it is deprecated and will be removed in 1.1.0. Without Font Awesome, remove the option, also with `"auto"`, its default in 0.4.X.
 
 ## Migrate from Sass to CSS {#sass-to-css}
 

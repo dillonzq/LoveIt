@@ -1,6 +1,6 @@
 {{- /* Icon rendered at build time as inline SVG (or an image for remote or unscalable files); */ -}}
 {{- /* see function/icon.html for the options. A Class that cannot be inlined falls back to an */ -}}
-{{- /* icon font: Font Awesome, which loads with fontawesomeCSS = true (head/link.html), or one of the site. */ -}}
+{{- /* icon font that the site loads. */ -}}
 {{- $options := . -}}
 {{- with .Simpleicons -}}
     {{- /* The name of a Simple Icon, in the configuration or a copy of a data file, before 1.0.0 */ -}}
@@ -18,9 +18,16 @@
 {{- else -}}
     {{- with $options.Class -}}
         {{- /* Only the options that name an icon have a Position: in HTML, "md:hidden" can be a class. */ -}}
-        {{- if and $options.Position (strings.Contains . ":") (not (partialCached "function/icon-known.html" . .)) -}}
-            {{- warnidf "loveit-icon" "Unknown icon %q, not found as assets/icons/<library>/<name>.svg: %v\n未知的图标 %[1]q, 找不到 assets/icons/<library>/<name>.svg: %[2]v" . $options.Position -}}
+        {{- $unknown := or (and $options.Position (strings.Contains . ":")) (findRE `(?:^|\s)(?:lucide|simple-icons):\S` . 1) -}}
+        {{- if $unknown -}}
+            {{- warnidf "loveit-icon" "Unknown icon %q, not found as assets/icons/<library>/<name>.svg: %v\n未知的图标 %[1]q, 找不到 assets/icons/<library>/<name>.svg: %[2]v" . ($options.Position | default "HTML") -}}
+        {{- else if and (findRE `(?:^|\s)fa(?:[srb]|-[\w-]+)?(?:\s|$)` . 1) (ne (string site.Params.page.fontawesomecss) "true") -}}
+            {{- /* The same text for every icon, so that it shows once per build */ -}}
+            {{- warnidf "loveit-fontawesome" "LoveIt: The theme no longer includes Font Awesome, so icons such as \"fas fa-star\" do not show unless your site loads it. Use names such as \"lucide:star\" instead.\nLoveIt: 主题不再内置 Font Awesome, \"fas fa-star\" 这类图标只有在网站自行加载它时才会显示. 请改用 \"lucide:star\" 这类名称.\nSee / 参见 https://hugoloveit.com/docs/upgrade/from-0-4/#fontawesome\n" -}}
         {{- end -}}
-        <i class="{{ . }}"{{ with $.Label }} role="img" aria-label="{{ . }}"{{ else }} aria-hidden="true"{{ end }}></i>
+        {{- /* The HTML of buttons passes through here again: nothing is left to warn about twice. */ -}}
+        {{- if not (and $unknown $options.Position) -}}
+            <i class="{{ . }}"{{ with $.Label }} role="img" aria-label="{{ . }}"{{ else }} aria-hidden="true"{{ end }}></i>
+        {{- end -}}
     {{- end -}}
 {{- end -}}

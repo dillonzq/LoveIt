@@ -21,6 +21,9 @@ This file starts at 0.4.0. Older releases are described on the
 
 Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-4/).
 
+- **Font Awesome is no longer included**, so icons such as `fas fa-star` do not show by
+  default, and the build warns once. See
+  [how to switch to new icons, or load it yourself](https://hugoloveit.com/docs/upgrade/from-0-4/#fontawesome).
 - **The theme's own Markdown syntax is gone**, without a deprecation period. It now shows as
   plain text, and the build does not warn. See
   [how to find and replace it](https://hugoloveit.com/docs/upgrade/from-0-4/#markdown-syntax):
@@ -114,12 +117,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   whose entries are no longer centered. Those with only an icon show their `title`.
 - `@extend` in `_custom.scss` no longer finds the selectors of the theme, nor do
   `@use` and `@import` find its Sass files. Its variables and mixins need neither.
-- The Font Awesome stylesheet and webfonts load only with `params.page.fontawesomeCSS = true`,
-  now `false` by default; `"auto"` no longer applies. Most icons are inline SVG and still show,
-  but not those with modifiers such as `fa-spin`, with attributes such as `style`, or in the
-  `raw` shortcode. The build does not warn about them. See
-  [Font Awesome](https://hugoloveit.com/docs/content/markdown/#fontawesome). Update your
-  own copy of `_partials/head/link.html`, or the build fails.
+- The build also warns about unknown Lucide and Simple Icons in HTML, such as
+  `<i class="lucide:no-such-icon"></i>`.
 - Section pages show the content of their `_index.md` file.
 - The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON`
   in the `home` list of `[outputs]`, instead of showing a search without results.
@@ -150,6 +149,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 
 ### Deprecated
 
+- `fontawesomeCSS` in `params.page` and front matter, which now loads Font Awesome from a
+  CDN when `true`; `"auto"` no longer applies. Remove it if your site has no such icons.
 - The `mapbox` shortcode and `params.page.mapbox`: use `map`. Until 1.1.0, `mapbox` shows the
   same maps, with similar styles in place of those of Mapbox. If your site has no maps, remove
   `[params.page.mapbox]`. See
@@ -165,8 +166,10 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 
 ### Removed
 
+- Font Awesome, with the inline SVG of its icons and `fontawesomeFreeCSS` in the CDN data
+  files of the theme. Update your own copy of `_partials/head/link.html`.
 - The `ruby`, `fraction` and `fontawesome` options of `params.page` and front matter, with
-  the syntax they enabled. `fontawesomeCSS` still works.
+  the syntax they enabled.
 - Mapbox GL JS, with the global `mapboxgl`, the `.mapboxgl-*` classes, the `mapboxGLJS` and
   `mapboxGLCSS` keys of CDN data files and the `mapbox` flag of `contentAssets`.
 - The `simpleIcons` prefix of CDN data files. Save icons that the theme lacks in

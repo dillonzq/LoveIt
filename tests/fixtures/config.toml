@@ -76,12 +76,12 @@ url = "/categories/"
 weight = 2
 parent = "more"
 identifier = "github"
-pre = "<i class='fab fa-github'></i>"
+pre = "<i class='simple-icons:github'></i>"
 title = "GitHub"
 url = "https://github.com/dillonzq/LoveIt"
 [[languages.zh-cn.menu.main]]
 weight = 3
 identifier = "rss"
-pre = "<i class='fas fa-rss'></i>"
+pre = "<i class='lucide:rss'></i>"
 title = "RSS"
 url = "/index.xml"

@@ -13,7 +13,7 @@ description: "从 LoveIt 0.4.X 升级到 1.0.0 时的必做事项、已移除的
 * **先处理 0.4.5 的弃用警告。** 0.4.X 中弃用的配置项不再有效，1.0.0 也不会给出警告。请先用 0.4.5 构建网站，再按[弃用的配置](/docs/upgrade/deprecated-options/)修改。
 * **将 Hugo 升级到 0.163.0 或更高版本**，构建服务也需升级。
 * **替换主题自创的 Markdown 语法**，如 `:(fas fa-star):`。旧写法会原样显示为文字，而且没有警告，见[下文](#markdown-syntax)。
-* **检查 Font Awesome 图标。** 默认不再加载其样式和字体。带 `fa-spin` 等修饰类的图标，以及自己的布局或脚本添加的图标，会直接消失且没有警告。请[查找并修改](/docs/content/markdown/#fontawesome)，或在 `[params.page]` 中设置 `fontawesomeCSS = true`。
+* **替换 Font Awesome 图标。** 主题不再内置 Font Awesome，`fas fa-star` 这类图标默认不再显示。请[换成新图标或自行加载](#fontawesome)。
 * **检查覆盖的模板。** 将复制到网站 `layouts/` 中的主题模板逐一与新版对照更新。旧模板可能导致构建失败或页面异常，尤其是 `baseof.html`、`single.html`、`posts/single.html`、`section.html`、`summary.html`、`home.json` 和 `_partials/` 中的模板。
 * **将自定义样式移到 `assets/css/custom.css`。** `_override.scss` 和 `_custom.scss` 可用到 1.1.0 之前，但需要 Dart Sass。复制到网站中的其他主题 `.scss` 文件不再生效。见[下文](#sass-to-css)。
 * **将 `mapbox` 换成 [`map`](/docs/shortcodes/map/#mapbox)。** 旧 shortcode 和 `[params.page.mapbox]` 可用到 1.1.0 之前，地图样式会换成相近的。网站没有地图时，直接删除 `[params.page.mapbox]`。
@@ -45,15 +45,15 @@ grep -rnsiIE '\]\^\(|:\( *[[:alnum:]_ -]+ *\):|\]/\[|\{\?.|code-link|^[^a-z]*(ru
 将 `:(fas fa-star):` 改为 [`icon` shortcode](/docs/shortcodes/icon/)：
 
 ```markdown
-{{</* icon "fas fa-star" */>}}
+{{</* icon "lucide:star" */>}}
 ```
 
-图标较多时，可用支持正则表达式的编辑器批量替换：查找 `:\( *([\w -]*\w-[\w -]*?) *\):`，替换为 `{{</* icon "$1" */>}}`。代码中的匹配项需人工检查。
+图标较多时，可用支持正则表达式的编辑器批量替换：查找 `:\( *([\w -]*\w-[\w -]*?) *\):`，替换为 `{{</* icon "$1" */>}}`。代码中的匹配项需人工检查。替换后得到的仍是 Font Awesome 图标，还需按[下文](#fontawesome)换成新图标。
 
 [标题中](/docs/shortcodes/built-in/#headings)还要手动设置 ID，因为自动生成的 ID 会改变。沿用原来的 ID，已有链接就不会失效。例如 `## :(fas fa-star): Title` 改为：
 
 ```markdown
-## {{</* icon "fas fa-star" */>}} Title {#fas-fa-star-title}
+## {{</* icon "lucide:star" */>}} Title {#fas-fa-star-title}
 ```
 
 ### 分数 {#fractions}
@@ -76,7 +76,102 @@ grep -rnsiIE '\]\^\(|:\( *[[:alnum:]_ -]+ *\):|\]/\[|\{\?.|code-link|^[^a-z]*(ru
 
 ### 配置项 {#options}
 
-从 `[params.page]` 和前置参数中删除 `ruby`、`fraction` 和 `fontawesome`，它们不再起作用。`fontawesomeCSS` 是[另一个配置项](/docs/content/markdown/#fontawesome)，仍然有效。
+从 `[params.page]` 和前置参数中删除 `ruby`、`fraction` 和 `fontawesome`，它们不再起作用。`fontawesomeCSS` 是[另一个配置项](#keep-fontawesome)。
+
+## 替换 Font Awesome 图标 {#fontawesome}
+
+主题不再内置 Font Awesome，`fas fa-star` 这类图标默认不再显示。遇到这类图标时，每次构建只警告一次。用以下命令查找，路径按网站实际情况调整：
+
+```bash
+grep -rnsIE "\bfa([srb]|-(solid|regular|brands))? +fa-" content archetypes assets layouts static config hugo.toml
+```
+
+自己的布局和脚本、`raw` shortcode，以及带 `style` 等属性的 `<i>` 标签中的图标不会触发警告，只能用命令查找。
+
+### 换成新图标 {#new-icons}
+
+先将 [`:(fas fa-star):`](#icons) 改为 shortcode，再用支持正则表达式的编辑器依次替换：
+
+1. 删除 `fa-fw`，将 `fa-spin` 改为 `icon-spin`，并去掉 `fa-2x` 等其他修饰类。
+2. 查找 `\b(?:fa[sr]?|fa-solid|fa-regular) +fa-([\w-]+)`，替换为 `lucide:$1`。
+3. 查找 `\b(?:fab|fa-brands) +fa-([\w-]+)`，替换为 `simple-icons:$1`。
+
+然后构建网站，按“未知的图标”警告修改名称不同的图标。常用的对应关系如下，其余请在 [Lucide](https://lucide.dev/icons/) 和 [Simple Icons](https://simpleicons.org/) 中搜索：
+
+| Font Awesome | 新名称 |
+|:-------------|:-------|
+| `birthday-cake` | `lucide:cake` |
+| `campground` | `lucide:tent` |
+| `circle-notch`、`spinner` | `lucide:loader-circle` |
+| `clock-rotate-left` | `lucide:history` |
+| `cogs`、`gears` | `lucide:settings-2` |
+| `comment` | `lucide:message-circle` |
+| `comments` | `lucide:messages-square` |
+| `envelope` | `lucide:mail` |
+| `exclamation-triangle`、`triangle-exclamation` | `lucide:triangle-alert` |
+| `external-link-alt` | `lucide:external-link` |
+| `file-alt`、`file-lines` | `lucide:file-text` |
+| `fire` | `lucide:flame` |
+| `gear` | `lucide:settings` |
+| `info-circle`、`circle-info` | `lucide:info` |
+| `laptop-code` | `lucide:laptop-minimal` |
+| `location-dot`、`map-marker-alt` | `lucide:map-pin` |
+| `magnifying-glass` | `lucide:search` |
+| `mug-hot` | `lucide:coffee` |
+| `paper-plane` | `lucide:send` |
+| `pen-nib` | `lucide:pen-tool` |
+| `pen-to-square` | `lucide:square-pen` |
+| `pencil-alt` | `lucide:pencil` |
+| `question-circle`、`circle-question` | `lucide:circle-question-mark` |
+| `robot` | `lucide:bot` |
+| `share-alt`、`share-nodes` | `lucide:share-2` |
+| `sign-in-alt` | `lucide:log-in` |
+| `sign-out-alt` | `lucide:log-out` |
+| `sync`、`sync-alt`、`rotate` | `lucide:refresh-cw` |
+| `tachometer-alt` | `lucide:gauge` |
+| `th-large` | `lucide:layout-grid` |
+| `thumbtack` | `lucide:pin` |
+| `times`、`xmark` | `lucide:x` |
+| `times-circle`、`circle-xmark` | `lucide:circle-x` |
+| `tools`、`screwdriver-wrench` | `lucide:wrench` |
+| `trash-alt`、`trash-can` | `lucide:trash-2` |
+| `user-friends` | `lucide:users` |
+| `volume-up` | `lucide:volume-2` |
+| `bolt` | `lucide:zap` |
+| `forward` | `lucide:fast-forward` |
+| `power-off` | `lucide:power` |
+| `picture-in-picture` | `lucide:picture-in-picture-2` |
+| `creative-commons` | `simple-icons:creativecommons` |
+| `facebook-f` | `simple-icons:facebook` |
+| `git-alt` | `simple-icons:git` |
+| `js` | `simple-icons:javascript` |
+| `node-js` | `simple-icons:nodedotjs` |
+| `stack-overflow` | `simple-icons:stackoverflow` |
+| `telegram-plane` | `simple-icons:telegram` |
+| `twitter`、`x-twitter` | `simple-icons:x` |
+| `weibo` | `simple-icons:sinaweibo` |
+| `weixin` | `simple-icons:wechat` |
+
+`bolt`、`forward`、`power-off`、`picture-in-picture` 和 `football` 在 Lucide 中也有同名图标，但图案不同，不会触发警告。其中 `football` 是足球，没有对应的橄榄球图标。
+
+两个图标库都没有的图标，如 LinkedIn，请[自行添加 SVG 文件](/docs/shortcodes/icon/#other-libraries)。
+
+在自己的布局中，改用 `{{ dict "Class" "lucide:star" | partial "plugin/icon.html" }}`。
+
+### 继续使用 Font Awesome {#keep-fontawesome}
+
+在 `hugo.toml` 中自行加载，并关闭警告：
+
+```toml
+ignoreLogs = ["loveit-fontawesome"]
+
+[params.page.library.css]
+  fontawesome = "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"
+```
+
+RSS 阅读器中不会显示这些图标。如果设置了 `Content-Security-Policy`，须在 `style-src` 和 `font-src` 中允许 `https://cdn.jsdelivr.net`。
+
+`fontawesomeCSS = true` 同样从 CDN 加载 Font Awesome，但已弃用，将在 1.1.0 移除。不使用 Font Awesome 时，请删除这一项，包括 0.4.X 的默认值 `"auto"`。
 
 ## 从 Sass 迁移到 CSS {#sass-to-css}
 

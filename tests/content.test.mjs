@@ -10,9 +10,7 @@ const { binary } = await getHugo();
 const temporary = mkdtempSync(path.join(os.tmpdir(), 'loveit-content-'));
 test.after(() => rmSync(temporary, { recursive: true, force: true }));
 
-const shape = (style, name) => readFileSync(path.join(root, `assets/lib/fontawesome-free/sprites/${style}.svg`), 'utf8')
-  .match(new RegExp(`<symbol id="${name}"[^>]*>\\s*<path[^>]* d="([^"]+)"`))[1];
-const rocket = shape('solid', 'rocket');
+const rocket = readFileSync(path.join(root, 'assets/lib/lucide/icons/rocket.svg'), 'utf8').match(/<path d="[^"]+"/)[0];
 const unchecked = '<rect width="18" height="18" x="3" y="3" rx="2" /></svg>';
 
 let count = 0;
@@ -44,7 +42,7 @@ inline = [["$", "$"]]
 const includes = (html, parts) => parts.forEach(part => assert.ok(html.includes(part), `missing ${part} in\n${html}`));
 
 test('Markdown has no syntax of the theme', () => {
-  const text = '[a]^(b) [1]/[2] :(fas fa-rocket): {?X}';
+  const text = '[a]^(b) [1]/[2] :(lucide-rocket): {?X}';
   const { html, content } = render(`${text}\n\n{{< typeit code=js code-link=true >}}\n// [a](/b)\n{{< /typeit >}}`);
   includes(content, [`<p>${text}</p>`]);
   includes(html, ['// [a](/b)']);
@@ -59,7 +57,7 @@ for (const [name, body] of Object.entries({
   test(`content after a script ${name} is processed`, () => {
     const { content } = render(`${body}
 
-Go <i class="fas fa-rocket"></i>
+Go <i class="lucide:rocket"></i>
 
 - [ ] Task
 
@@ -78,7 +76,7 @@ test('only task lists get checkbox icons, also with xhtml', () => {
 });
 
 test('an icon with ">" in an attribute is inlined', () => {
-  const { content } = render('Go <i class="fas fa-rocket" aria-label="a > b"></i>');
+  const { content } = render('Go <i class="lucide:rocket" aria-label="a > b"></i>');
   includes(content, [rocket, 'aria-label="a &gt; b"']);
 });
 

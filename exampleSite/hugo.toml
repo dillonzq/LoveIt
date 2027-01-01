@@ -470,11 +470,6 @@ ignoreErrors = ["error-remote-getjson", "error-missing-instagram-accesstoken"]
     # whether to open the linked images of the content (such as those with a caption) in a lightbox
     # 是否在灯箱中打开内容中带链接的图片 (例如有标题的图片)
     lightbox = false
-    # whether to load the Font Awesome stylesheet and webfonts, for icons that cannot be inline SVG,
-    # such as "fas fa-spinner fa-spin", and for your own layouts or scripts that add Font Awesome classes
-    # 是否加载 Font Awesome 样式和字体, 用于无法内联为 SVG 的图标 (例如 "fas fa-spinner fa-spin"),
-    # 以及你自己的布局或脚本添加的 Font Awesome 类
-    fontawesomeCSS = false
     # whether to show link to Raw Markdown content of the content
     # 是否显示原始 Markdown 文档内容的链接
     linkToMarkdown = true

@@ -5,7 +5,6 @@
 | [Algolia Search Client](https://github.com/algolia/algoliasearch-client-javascript) | algoliasearch     |  5.68.0 | MIT                                     |
 | [Apache ECharts](https://github.com/apache/echarts)                                 | echarts           |   6.1.0 | Apache-2.0                              |
 | [DOMPurify](https://github.com/cure53/DOMPurify)                                    | dompurify         |   3.5.2 | MPL-2.0 OR Apache-2.0                   |
-| [Font Awesome Free](https://github.com/FortAwesome/Font-Awesome)                    | fontawesome-free  |   7.3.1 | CC-BY-4.0 AND OFL-1.1 AND MIT           |
 | [Fuse.js](https://github.com/krisk/Fuse)                                            | fuse              |   7.5.0 | Apache-2.0                              |
 | [Gitalk](https://github.com/gitalk/gitalk)                                          | gitalk            |   1.8.0 | MIT                                     |
 | [KaTeX](https://github.com/KaTeX/KaTeX)                                             | katex             |  0.19.1 | MIT                                     |
@@ -24,26 +23,13 @@ library keeps its own license.
 
 ## Notes
 
-### Font Awesome icons
-
-Font Awesome icons in content and configured HTML are inlined into the HTML as
-SVG at build time. They are cut from the sprites of Font Awesome Free 7.3.1 in
-`fontawesome-free/sprites/`; the legacy icon names come from the stylesheet. The icons are CC-BY-4.0: the sprites and the inlined
-icons keep Font Awesome's attribution comment (minifying the HTML can drop it),
-and this section is the attribution for the inlined copies. The stylesheet and
-webfonts (OFL-1.1 and MIT) load only with `params.page.fontawesomeCSS`.
-
-To upgrade Font Awesome, copy `css/all.min.css`, `webfonts/*.woff2` and
-`sprites/*.svg` of the same `@fortawesome/fontawesome-free` release unchanged,
-and update the version here and in `assets/data/cdn/*.yml`.
-
 ### Lucide and Simple Icons
 
-The theme's own icons are inlined the same way: Lucide for the interface, Simple
-Icons for brands. Lucide's `LICENSE` is published with every site, as the inlined
-icons carry no notices. Lucide has no brand icons, and Simple Icons removed
-LinkedIn and CodePen: `assets/svg/icons/linkedin.svg` and `codepen.svg` come from
-its release 13.0.0 (CC0-1.0).
+The theme's icons are inlined into the HTML as SVG at build time: Lucide for the
+interface, Simple Icons for brands. Lucide's `LICENSE` is published with every
+site, as the inlined icons carry no notices. Lucide has no brand icons, and Simple
+Icons removed LinkedIn and CodePen: `assets/svg/icons/linkedin.svg` and
+`codepen.svg` come from its release 13.0.0 (CC0-1.0).
 
 To upgrade Lucide, replace `icons/` and `LICENSE` with those of the same
 `lucide-static` release unchanged, and update the version here. `icons/` also has

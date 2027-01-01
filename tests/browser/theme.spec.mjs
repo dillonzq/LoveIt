@@ -915,19 +915,18 @@ test('header, share and back controls are labelled and keyboard-operable', async
   await expect(await opened).toHaveURL(/^https:\/\/x\.com\/intent\/tweet\?/);
 });
 
-test('icons are inline SVG and only pages with fontawesomeCSS load the webfont', async ({ page }) => {
+test('icons are inline SVG and load no files', async ({ page }) => {
   const fontBytes = {};
   const iconRequests = [];
   page.on('requestfinished', async request => {
-    if (/\/lib\/(fontawesome-free|lucide|simple-icons)\//.test(request.url())) iconRequests.push(request.url());
+    if (/\/lib\/(lucide|simple-icons)\//.test(request.url())) iconRequests.push(request.url());
     if (request.resourceType() !== 'font') return;
     const { responseBodySize } = await request.sizes();
     fontBytes[page.url()] = (fontBytes[page.url()] || 0) + responseBodySize;
   });
   for (const path of ['/fuse/blog/', '/fuse/blog/gallery/', '/fuse/blog/tags/icons/', '/fuse/blog/404.html']) {
     await page.goto(path, { waitUntil: 'networkidle' });
-    await expect(page.locator('link[href*="fontawesome"]')).toHaveCount(0);
-    await expect(page.locator('[data-svg-src], i[class*="fa-"]')).toHaveCount(0);
+    await expect(page.locator('i[class*=":"]')).toHaveCount(0);
     await expect(page.locator('#header-desktop .theme-switch svg.icon')).toHaveCount(3);
     const { violations } = await new AxeBuilder({ page }).withRules(['svg-img-alt']).analyze();
     expect(violations).toEqual([]);
@@ -944,13 +943,8 @@ test('icons are inline SVG and only pages with fontawesomeCSS load the webfont',
   await page.locator('#header-desktop .theme-switch').click();
   await expect.poll(visibleIcon).toContain('theme-icon-dark');
 
-  await page.goto('/fuse/blog/font-awesome/');
-  await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
+  await page.goto('/fuse/blog/inline-icons/');
   await expect(page.locator('.single > .content > p > svg.icon').last()).toBeVisible();
-  const gear = page.locator('.single > .content i.fas.fa-gear');
-  await expect(gear).toBeVisible();
-  await expect(page.locator('.single > .content i[class*="fa-"]')).toHaveCount(1);
-  await expect.poll(() => gear.evaluate(icon => getComputedStyle(icon, '::before').fontFamily)).toContain('Font Awesome');
   await expect(page.locator('.single > .content .admonition svg.icon')).toHaveCount(2);
   // Only the title icon is positioned; icons in the admonition body stay in the text flow.
   await expect(page.locator('.single > .content .admonition .admonition-content svg.icon')).toHaveCSS('position', 'static');
@@ -959,20 +953,13 @@ test('icons are inline SVG and only pages with fontawesomeCSS load the webfont',
   const { violations } = await new AxeBuilder({ page }).include('.single > .content').withRules(['svg-img-alt', 'label']).analyze();
   expect(violations).toEqual([]);
 
-  // The webfont also shows HTML that the raw shortcode inserts after load.
-  await page.goto('/fuse/blog/raw-icon/');
-  await expect(page.locator('link[href*="fontawesome"]')).not.toHaveCount(0);
-  await expect(page.locator('.single > .content i.fas.fa-anchor')).toBeVisible();
-
   // The icon in the author name of a byline is inline too.
   await page.goto('/fuse/blog/author-icon/');
-  await expect(page.locator('link[href*="fontawesome"]')).toHaveCount(0);
   await expect(page.locator('.post-author .author svg.icon').last()).toBeVisible();
 });
 
-test('icon prose does not load webfonts and local SVGs retain their fills', async ({ page }) => {
+test('local SVGs retain their fills', async ({ page }) => {
   await page.goto('/fuse/blog/icon-prose/');
-  await expect(page.locator('link[href*="fontawesome"]')).toHaveCount(0);
   const icon = page.getByRole('img', { name: 'Custom SVG' });
   await expect(icon.locator('path').first()).toHaveCSS('fill', 'rgb(255, 0, 0)');
   await expect(icon.locator('path').last()).toHaveCSS('fill', 'none');

@@ -1,7 +1,5 @@
-{{- /* Replaces empty <i class="…"></i> Font Awesome tags in content and configured HTML with inline SVG */ -}}
-{{- /* when plugin/icon.html can build it: the webfont does not load by default. */ -}}
-{{- /* Only tags with class, aria-hidden and aria-label attributes are converted; other tags, and icons */ -}}
-{{- /* with Font Awesome modifiers (fa-spin, fa-2x...), stay and need it. */ -}}
+{{- /* Replaces empty <i class="lucide:star"></i> tags in content and configured HTML with inline SVG when */ -}}
+{{- /* plugin/icon.html can build it. Only tags with class, aria-hidden and aria-label attributes are converted. */ -}}
 {{- $html := string . -}}
 {{- if findRE `<i\s` $html 1 -}}
     {{- /* Scripts, styles, comments and attribute values that contain such a tag keep it. */ -}}

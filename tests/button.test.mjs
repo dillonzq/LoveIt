@@ -27,7 +27,7 @@ test('buttons are links with plain text', t => {
   const { status, output, read } = build(t, [
     '{{< button "/docs/" >}}\n  Read\n  *a* <b> &amp; [1]\n{{< /button >}}',
     '{{< button "https://example.com/" secondary >}}{{< /button >}}',
-    '{{< button href="#top" type="other" icon="fas fa-download" >}}Top{{< /button >}}',
+    '{{< button href="#top" type="other" icon="lucide:download" >}}Top{{< /button >}}',
   ].join('\n\n'));
   assert.equal(status, 0, output);
   assert.match(output, /Unknown type "other" of the button shortcode.*a\.md:\d+/);
