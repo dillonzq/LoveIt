@@ -3175,13 +3175,13 @@ test('the site code options set the initial state of code blocks without options
   await expect(blocks.first()).toHaveClass(/\bcode-wrap\b/);
   await expect(blocks.nth(1)).not.toHaveClass(/\bcode-line-numbers\b/);
   await expect(blocks.nth(1)).not.toHaveClass(/\bcode-wrap\b/);
-  // Right to left, a wrapped line continues to the left of its number.
+  // A wrapped line continues to the right of its number, on a right-to-left page too.
   await page.setViewportSize({ width: 400, height: 800 });
   const line = blocks.first().locator('span.line');
   const cl = await line.locator('.cl').boundingBox();
   const lineBox = await line.boundingBox();
   expect(cl.height).toBeGreaterThan(30);
-  expect(cl.x + cl.width).toBeLessThan(lineBox.x + lineBox.width - 20);
+  expect(cl.x).toBeGreaterThan(lineBox.x + 20);
 });
 
 test('copy buttons fall back to execCommand and leave the code selected when copying fails', async ({ page }) => {
@@ -3215,7 +3215,7 @@ test('copy buttons fall back to execCommand and leave the code selected when cop
   expect(errors).toEqual([]);
 });
 
-test('code blocks style plain text, diff tokens, inline highlights, RTL numbers, long blocks, and home summaries', async ({ page }) => {
+test('code blocks style plain text, diff tokens, inline highlights, RTL code, long blocks, and home summaries', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 600, height: 800 });
@@ -3362,19 +3362,21 @@ test('code blocks style plain text, diff tokens, inline highlights, RTL numbers,
   expect(darkLineNumbers.fg).toBe('rgb(161, 171, 184)');
   expect(darkLineNumbers.ratio).toBeGreaterThanOrEqual(7);
 
-  // #11: RTL line numbers keep a logical inline-end margin and end alignment between the number and code.
+  // #11: on a right-to-left page, `.env` keeps its dot on the left in the text and the table of contents.
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/fuse/blog/ar/code-site/');
-  const rtlGap = await page.locator('.code-block.code-line-numbers span.line').first().evaluate(el => {
-    const style = getComputedStyle(el, '::before');
-    return {
-      marginLeft: parseFloat(style.marginLeft),
-      marginRight: parseFloat(style.marginRight),
-      textAlign: style.textAlign,
-    };
-  });
-  expect(rtlGap.marginLeft).toBeGreaterThan(10);
-  expect(rtlGap.marginRight).toBe(0);
-  expect(rtlGap.textAlign).toBe('end');
+  for (const selector of ['h2 code', '#toc-auto code']) {
+    expect(await page.locator(selector).evaluate(el => {
+      const x = offset => {
+        const range = document.createRange();
+        range.setStart(el.firstChild, offset);
+        range.setEnd(el.firstChild, offset + 1);
+        return range.getBoundingClientRect().x;
+      };
+      return x(0) < x(3);
+    }), selector).toBe(true);
+  }
+  await page.setViewportSize({ width: 600, height: 800 });
 
   // #15: home page manual summaries hide code block headers, cap long collapsed previews,
   // and omit focusable tabindex="0" on clipped <pre> elements.
