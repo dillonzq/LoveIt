@@ -6,7 +6,7 @@
 
 {{- /* State written while rendering content; see function/id.html. */ -}}
 {{- /* The "this" keys are still read for site overrides of the shortcodes. */ -}}
-{{- /* Left out where section.html does not show the content: its scripts may need elements of it. */ -}}
+{{- /* Left out where function/list-content.html hides the content: its scripts may need elements of it. */ -}}
 {{- $store := cond (.Scratch.Get "loveit.contentHidden" | default false) newScratch .Store -}}
 {{- .Scratch.Delete "loveit.contentHidden" -}}
 {{- $contentAssets := $store.Get "contentAssets" | default dict -}}

@@ -1,0 +1,39 @@
+{{- /*
+    The content of a page with a list, such as that of its _index.md, for one page of the list.
+
+    Options:
+    - Page: the page with the list.
+    - Pager: the page of the list, if it has several.
+
+    Returns the HTML, "" where showContent in the front matter hides it.
+*/ -}}
+{{- $default := "all" -}}
+{{- $show := $default -}}
+{{- $value := printf "%v" .Page.Params.showcontent -}}
+{{- if and (ne .Page.Params.showcontent nil) (ne $value "") -}}
+    {{- $show = $value -}}
+{{- end -}}
+{{- if not (in (slice $default "first") $show) -}}
+    {{- warnf "Unknown showContent \"%v\" for %q. \"%v\" will be used instead.\n" $show .Page.Path $default -}}
+    {{- warnf "未知的 showContent \"%v\" (%q). 将使用 \"%v\".\n" $show .Page.Path $default -}}
+    {{- $show = $default -}}
+{{- end -}}
+
+{{- $later := false -}}
+{{- with .Pager -}}
+    {{- $later = gt .PageNumber 1 -}}
+{{- end -}}
+{{- $hidden := and $later (eq $show "first") -}}
+{{- /* For the scripts of the content (layouts/_partials/assets.html) */ -}}
+{{- .Page.Scratch.Set "loveit.contentHidden" $hidden -}}
+
+{{- $html := "" -}}
+{{- if not $hidden -}}
+    {{- with .Page.Content -}}
+        {{- $html = partial "function/content-cached.html" . -}}
+    {{- end -}}
+    {{- if $later -}}
+        {{- $html = dict "HTML" $html "Base" .Pager.First.URL | partial "function/rebase-links.html" -}}
+    {{- end -}}
+{{- end -}}
+{{- return safeHTML $html -}}
