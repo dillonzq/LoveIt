@@ -1,3 +1,12 @@
+{{- /* Sections and taxonomies, the newest pages first: by weight, the limit could drop new ones. */ -}}
+{{- $pages := .Pages -}}
+{{- $limit := .Site.Params.list.rss -}}
+{{- if .IsSection -}}
+    {{- $pages = .RegularPagesRecursive -}}
+    {{- $limit = .Site.Params.section.rss -}}
+{{- end -}}
+{{- /* A page that is not rendered (build.render: never) has no URL to link. */ -}}
+{{- $pages = sort (where $pages "RelPermalink" "ne" "") "Date" "desc" | first ($limit | default 10) -}}
 <rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
     <channel>
         <title>
@@ -28,15 +37,17 @@
                 {{- . -}}
             </copyright>
         {{- end -}}
-        {{- if not .Date.IsZero -}}
-            <lastBuildDate>
-                {{- .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" -}}
-            </lastBuildDate>
+        {{- range first 1 $pages -}}
+            {{- if not .Date.IsZero -}}
+                <lastBuildDate>
+                    {{- .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" -}}
+                </lastBuildDate>
+            {{- end -}}
         {{- end -}}
         {{- with .OutputFormats.Get "RSS" -}}
             <atom:link href="{{ .Permalink }}" rel="self" type="application/rss+xml" />
         {{- end -}}
-        {{- range .Pages | first (.Site.Params.section.rss | default 10) -}}
+        {{- range $pages -}}
             {{- dict "Page" . "Site" .Site | partial "rss/item.html" -}}
         {{- end -}}
     </channel>
