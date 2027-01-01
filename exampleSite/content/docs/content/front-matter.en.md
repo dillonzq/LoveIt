@@ -123,6 +123,7 @@ seo:
 * **prev**, **next**: {{< version 0.3.0 >}} {{< version 1.0.0 changed >}} Replace the previous or next page link at the end of a post with a page path (such as `/posts/hello`), or set `false` to hide it. [Documentation](/docs/content/documentation/) pages support both too.
 * **linkToCanonical**: {{< version 0.4.3 >}} Show "Originally published at" for `canonicalURL` when `true`.
 * **rssFullText**: {{< version 0.2.4 >}} Output full content in RSS when `true`.
+* **showContent**: {{< version 1.0.0 >}} For `_index.md` of the home page and [sections](/docs/content/sections/): show its content on every page of the list (`all`, default) or on the first one only (`first`).
 
 * **toc**: {{< version 0.2.9 changed >}} Matches `params.page.toc` in [site configuration](/docs/configuration/reference/) (`enable`, `keepStatic`, `auto`). `toc: true` enables with site defaults; `toc: false` hides it.
   {{< version 1.0.0 >}} Pages other than [documentation](/docs/content/documentation/) and those with the [look of a post](/docs/content/sections/#post-look) show a TOC only with `toc: true` (or `enable: true` under `toc`) in front matter or section `cascade`; `params.page.toc.enable` affects only these two.

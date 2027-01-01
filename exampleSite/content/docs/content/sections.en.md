@@ -7,7 +7,7 @@ description: "Choose section list styles, page ordering, and which sections appe
 {{< version 1.0.0 >}}
 
 Each top-level folder in `content` (such as `content/docs`) creates a section page (`/docs/`), unless it contains `index.md`. Nested folders become sections when they contain `_index.md`.
-A section renders its `_index.md` body (on page 1 only when paginated), then lists its child pages.
+A section renders its `_index.md` body, then lists its child pages.
 [Search](/docs/configuration/search/) indexes `_index.md` content unless `hiddenFromSearch` is `true`.
 
 Choose the layout with `listStyle` in `_index.md`:
@@ -31,6 +31,8 @@ New here? Start with the installation.
 
 `archive` sorts by date, placing undated pages last.
 `summary`, `simple`, and `cards` place nonzero `weight` pages first (lowest first), then sort remaining pages newest first.
+
+When the list is paginated, every page shows the body. Set `showContent: first` in `_index.md` to show it on page 1 only. This also works for the [home page](/docs/content/home-and-landing/).
 
 `cards` uses `featuredImage` (falling back to `featuredImagePreview`); `summary` prefers `featuredImagePreview`. Card images crop to 1200 × 630 pixels.
 

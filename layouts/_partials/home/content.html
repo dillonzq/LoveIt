@@ -1,8 +1,14 @@
 {{- /* The content of the page, such as that of content/_index.md. */ -}}
-{{- if .Content -}}
+{{- $pager := .Scratch.Get "loveit.pager" -}}
+{{- /* In a template that shows the posts below the content: the page of the list is not known yet (posts.html). */ -}}
+{{- if not $pager | and (.Scratch.Get "loveit.morePosts") -}}
+    {{- $pager = partial "function/home-pager.html" . -}}
+    {{- .Scratch.Set "loveit.pager" $pager -}}
+{{- end -}}
+{{- with dict "Page" . "Pager" $pager | partial "function/list-content.html" -}}
     <div class="single">
         <div class="content">
-            {{- .Content | partial "function/content-cached.html" | safeHTML -}}
+            {{- . -}}
         </div>
     </div>
 {{- end -}}

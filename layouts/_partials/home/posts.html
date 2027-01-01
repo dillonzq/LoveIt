@@ -2,6 +2,8 @@
 {{- with or (.Scratch.Get "loveit.pager") (partial "function/home-pager.html" .) -}}
     {{- /* For the URL in the head (layouts/baseof.html) */ -}}
     {{- $.Scratch.Set "loveit.pager" . -}}
+    {{- /* For the content above this list, on the next page of it (content.html) */ -}}
+    {{- $.Scratch.Set "loveit.morePosts" .HasNext -}}
     <div class="home-posts">
         {{- dict "Page" $ "Pager" . | partial "list/summary.html" -}}
         {{- partial "paginator.html" $ -}}

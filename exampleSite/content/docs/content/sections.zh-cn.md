@@ -7,7 +7,7 @@ description: "选择栏目页的列表样式、排序方式以及首页展示的
 {{< version 1.0.0 >}}
 
 `content` 下的每个顶层目录（如 `content/docs`）都是一个栏目，生成对应栏目页 `/docs/`（含 `index.md` 时除外）。子目录包含 `_index.md` 时才成为栏目。
-栏目页先显示 `_index.md` 正文（分页时仅第一页显示），再列出子页面。
+栏目页先显示 `_index.md` 正文，再列出子页面。
 除非设置 `hiddenFromSearch` 为 `true`，[搜索](/docs/configuration/search/)也会收录这部分正文。
 
 在 `_index.md` 前置参数中通过 `listStyle` 选择列表样式：
@@ -31,6 +31,8 @@ listStyle: "simple"
 
 `archive` 按日期倒序排列，无日期页面排在末尾。
 `summary`、`simple` 和 `cards` 先按非零 `weight` 升序排列，其余页面按日期从新到旧排列。
+
+列表分页时，每页都显示正文。在 `_index.md` 中设置 `showContent: first` 后仅第一页显示，对[首页](/docs/content/home-and-landing/)同样有效。
 
 `cards` 优先用 `featuredImage`（无则用 `featuredImagePreview`），`summary` 优先用后者。卡片图按 1200 × 630 像素比例裁剪。
 

@@ -123,6 +123,7 @@ seo:
 * **prev**、**next**：{{< version 0.3.0 >}} {{< version 1.0.0 changed >}} 用页面路径（如 `/posts/hello`）替换文章末尾的上一页或下一页链接，设为 `false` 则隐藏。[文档](/docs/content/documentation/)页面也支持。
 * **linkToCanonical**：{{< version 0.4.3 >}} 设为 `true` 时为 `canonicalURL` 显示“原文发布于”链接。
 * **rssFullText**：{{< version 0.2.4 >}} 设为 `true` 时在 RSS 中输出全文。
+* **showContent**：{{< version 1.0.0 >}} 用于首页和[栏目](/docs/content/sections/)的 `_index.md`：列表分页时，正文每页都显示（`all`，默认）或仅第一页显示（`first`）。
 
 * **toc**：{{< version 0.2.9 changed >}} 同[网站配置](/docs/configuration/reference/)中的 `params.page.toc`（`enable`、`keepStatic`、`auto`）。`toc: true` 按网站默认显示，`toc: false` 隐藏。
   {{< version 1.0.0 >}} 除[文档](/docs/content/documentation/)和使用[文章外观](/docs/content/sections/#post-look)的页面外，须在前置参数或栏目 `cascade` 中设 `toc: true`（或在 `toc` 下设 `enable: true`）才显示目录；`params.page.toc.enable` 仅作用于前两类页面。

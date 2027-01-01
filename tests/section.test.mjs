@@ -18,9 +18,9 @@ const pages = section => ({
   [`content/${section}/guide/_index.md`]: '---\ntitle: Guide\ndate: 2021-01-01\n---\n',
 });
 const unrendered = '---\ntitle: Unrendered\nbuild:\n  render: never\n---\n';
-const index = (section, title, style) => ({
+const index = (section, title, style, extra = '') => ({
   ...pages(section),
-  [`content/${section}/_index.md`]: `---\ntitle: ${title}\nlistStyle: ${style}\n---\nAbout **${section}**.\n\n{{< script >}}document.querySelector('.content strong').id = 'about';{{< /script >}}\n`,
+  [`content/${section}/_index.md`]: `---\ntitle: ${title}\nlistStyle: ${style}\n${extra}---\nAbout **${section}**.\n\n{{< script >}}document.querySelector('.content strong').id = 'about';{{< /script >}}\n`,
 });
 
 function build(params, files) {
@@ -137,7 +137,7 @@ test('every list style but "none" is paginated', () => {
   const { read } = build({ section: { paginate: 2 } }, {
     ...index('archive', 'Archive', 'archive'),
     ...index('summary', 'News', 'summary'),
-    ...index('simple', 'Docs', 'simple'),
+    ...index('simple', 'Docs', 'simple', 'showContent: first\n'),
     ...index('cards', 'Projects', 'cards'),
     ...index('none', 'Bare', 'none'),
   });
@@ -150,9 +150,31 @@ test('every list style but "none" is paginated', () => {
     assert.deepEqual(titles(read(`${section}/p/3`).main), ['Undated'], section);
   }
   assert.equal(read('none/p/2'), undefined);
-  // The content, whose links may be relative, and its scripts are only on the first page.
+  // The content and its scripts are on every page, or with "showContent: first" only on the first one.
   for (const text of [/class="content"/, /\.content strong/]) {
-    assert.match(read('simple').html, text);
+    for (const page of ['cards', 'cards/p/2', 'simple']) assert.match(read(page).html, text, page);
     assert.doesNotMatch(read('simple/p/2').html, text);
+  }
+});
+
+test('the content of the home page keeps its relative links on the other pages of the list', () => {
+  const html = `[About](about/?a=1&b=2) [Top](#top) [Site](https://example.org/) <a href='raw/'>Raw</a> \`<a href="code/">\`
+
+{{< image src="a.png" src_s="s.png" src_l="l.png" >}}`;
+  const files = {
+    ...pages('posts'),
+    // A template of the site, in which the content comes before the posts.
+    'layouts/_partials/home/templates/mine.html': '{{ partial "home/content.html" . }}{{ partial "home/posts.html" . }}',
+  };
+  const links = main => [...main.match(/<div class="content">.*?<\/div>/s)[0].matchAll(/ (?:href|src|srcset)=["']([^"']*)["']/g)].map(match => match[1]);
+  for (const template of ['profile', 'mine']) {
+    const home = { template, posts: { paginate: 2 } };
+    const all = build({ home }, { ...files, 'content/_index.md': html }).read;
+    const first = ['about/?a=1&amp;b=2', '#top', 'https://example.org/', 'raw/', 'l.png', 'a.png', 's.png, a.png 1.5x, l.png 2x'];
+    assert.deepEqual(links(all('').main), first, template);
+    assert.deepEqual(links(all('p/2').main), ['/about/?a=1&amp;b=2', '#top', 'https://example.org/', '/raw/', '/l.png', '/a.png', '/s.png, /a.png 1.5x, /l.png 2x'], template);
+    const { read } = build({ home }, { ...files, 'content/_index.md': `---\nshowContent: first\n---\n${html}` });
+    assert.match(read('').main, /raw\//, template);
+    assert.doesNotMatch(read('p/2').main, /raw\//, template);
   }
 });

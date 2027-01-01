@@ -27,13 +27,12 @@
             {{- .Scratch.Delete "loveit.pager" -}}
         {{- end -}}
 
-        {{- /* Content, only on the first page: its relative links are wrong at the URL of another page. */ -}}
-        {{- $first := or (not $pager) (eq $pager.PageNumber 1) -}}
-        {{- .Scratch.Set "loveit.contentHidden" (not $first) -}}
-        {{- if and $first .Content -}}
-            <div class="single"{{ if partial "function/searchable.html" . }} data-pagefind-body{{ end }}>
+        {{- /* Content. The search finds that of the first page only, as it is the same on the others. */ -}}
+        {{- with dict "Page" . "Pager" $pager | partial "function/list-content.html" -}}
+            {{- $first := or (not $pager) (eq $pager.PageNumber 1) -}}
+            <div class="single"{{ if and $first (partial "function/searchable.html" $) }} data-pagefind-body{{ end }}>
                 <div class="content">
-                    {{- .Content | partial "function/content-cached.html" | safeHTML -}}
+                    {{- . -}}
                 </div>
             </div>
         {{- end -}}

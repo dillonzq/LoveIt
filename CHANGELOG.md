@@ -46,6 +46,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   list its pages as an `archive`, `summary` or `simple` list, as `cards`, or not
   at all (`none`). See
   [Section Pages](https://hugoloveit.com/theme-documentation-content/#section-pages).
+- `showContent: first` in the front matter of the home page or a section shows its content
+  only on the first page of the list.
 - `params.home.template`, the
   [template of the home page](https://hugoloveit.com/theme-documentation-content/#home-template):
   `profile`, `landing` or your own.
@@ -228,6 +230,7 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - Admonitions of an unknown type have a title and an icon, and types can have any case.
 - Code on right-to-left pages reads from left to right.
 - The profile no longer covers the content of a home page without posts.
+- Relative links and images in the content of the home page work on `/page/2/` too.
 
 ## [0.4.5] - 2026-12-25
 
