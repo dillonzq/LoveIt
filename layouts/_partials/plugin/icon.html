@@ -1,14 +1,25 @@
 {{- /* Icon rendered at build time as inline SVG (or an image for remote or unscalable files); */ -}}
 {{- /* see function/icon.html for the options. A Class that cannot be inlined falls back to an */ -}}
 {{- /* icon font: Font Awesome, which loads with fontawesomeCSS = true (head/link.html), or one of the site. */ -}}
-{{- $key := printf "%v|%v|%v|%v|%v" .Class .Simpleicons .Prefix .Src .Label -}}
-{{- with partialCached "function/icon.html" . $key -}}
+{{- $options := . -}}
+{{- with .Simpleicons -}}
+    {{- /* The name of a Simple Icon, in the configuration or a copy of a data file, before 1.0.0 */ -}}
+    {{- warnidf "loveit-deprecated-simpleicons"
+        "LoveIt: The icon option simpleicons = %[1]q is deprecated since v1.0.0 and will be removed in v1.1.0. Use class = \"simple-icons:%[1]v\" instead, or \"Class: simple-icons:%[1]v\" in copies of data files.\nLoveIt: 图标选项 simpleicons = %[1]q 已于 v1.0.0 弃用, 将在 v1.1.0 移除. 请改用 class = \"simple-icons:%[1]v\", 在复制的数据文件中写作 \"Class: simple-icons:%[1]v\".\nSee / 参见 https://hugoloveit.com/docs/shortcodes/icon/#other-libraries\n"
+        .
+    -}}
+    {{- if not $.Class -}}
+        {{- $options = merge $ (dict "Class" (printf "simple-icons:%v" .) "Position" ($.Position | default "assets/data/*.yml")) -}}
+    {{- end -}}
+{{- end -}}
+{{- $key := printf "%v|%v|%v" $options.Class .Src .Label -}}
+{{- with partialCached "function/icon.html" $options $key -}}
     {{- safeHTML . -}}
 {{- else -}}
-    {{- with .Class -}}
+    {{- with $options.Class -}}
         {{- /* Only the options that name an icon have a Position: in HTML, "md:hidden" can be a class. */ -}}
-        {{- if and $.Position (strings.Contains . ":") (not (partialCached "function/icon-known.html" . .)) -}}
-            {{- warnidf "loveit-icon" "Unknown icon %q, not found as assets/icons/<library>/<name>.svg: %v\n未知的图标 %[1]q, 找不到 assets/icons/<library>/<name>.svg: %[2]v" . $.Position -}}
+        {{- if and $options.Position (strings.Contains . ":") (not (partialCached "function/icon-known.html" . .)) -}}
+            {{- warnidf "loveit-icon" "Unknown icon %q, not found as assets/icons/<library>/<name>.svg: %v\n未知的图标 %[1]q, 找不到 assets/icons/<library>/<name>.svg: %[2]v" . $options.Position -}}
         {{- end -}}
         <i class="{{ . }}"{{ with $.Label }} role="img" aria-label="{{ . }}"{{ else }} aria-hidden="true"{{ end }}></i>
     {{- end -}}

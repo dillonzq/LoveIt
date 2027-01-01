@@ -4,7 +4,7 @@
     {{- $file := . -}}
     {{- with printf "data/cdn/%v" $file | resources.Get -}}
         {{- $data := transform.Unmarshal . -}}
-        {{- $cdn = dict "simpleIconsPrefix" $data.prefix.simpleIcons -}}
+        {{- $cdn = dict -}}
         {{- $prefix := $data.prefix.libFiles | default "" -}}
         {{- range $key, $value := $data.libFiles -}}
             {{- $cdn = merge $cdn (dict $key (printf "%v%v" $prefix $value)) -}}

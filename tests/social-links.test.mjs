@@ -79,7 +79,7 @@ test('a list in params.home.profile.social chooses the links and their order', (
 test('a custom icon shows on a new link and replaces the default one', () => {
   const icons = [
     ['class = "fas fa-rocket"', /^<svg .*Font Awesome/s],
-    ['simpleicons = "hugo"', /^<svg [^>]*viewBox="0 0 24 24"/],
+    ['class = "simple-icons:hugo"', /^<svg [^>]*viewBox="0 0 24 24"/],
     ['src = "https://example.com/icon.svg"', /^<img [^>]*src="https:\/\/example\.com\/icon\.svg"/],
   ];
   for (const [index, [icon, expected]] of icons.entries()) {
@@ -89,4 +89,11 @@ test('a custom icon shows on a new link and replaces the default one', () => {
     assert.match(result.icons[0], expected);
     assert.deepEqual(result.icons, Array(4).fill(result.icons[0]));
   }
+});
+
+test('the old simpleicons option shows the same icon and warns', () => {
+  const icon = option => links(option.split(' ')[0], [`GitHub = { id = "someone", icon = { ${option} } }`]);
+  const old = icon('simpleicons = "hugo"');
+  assert.deepEqual(old.icons, icon('class = "simple-icons:hugo"').icons);
+  assert.match(old.output, /Use class = "simple-icons:hugo" instead/);
 });

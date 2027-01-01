@@ -1,7 +1,5 @@
 prefix:
   libFiles: https://testingcf.jsdelivr.net/npm/
-  # simple-icons@16.41.0 https://github.com/simple-icons/simple-icons
-  simpleIcons: https://testingcf.jsdelivr.net/npm/simple-icons@16.41.0/icons/
 libFiles:
   # fontawesome-free@7.3.1 https://fontawesome.com/
   fontawesomeFreeCSS: "@fortawesome/fontawesome-free@7.3.1/css/all.min.css"

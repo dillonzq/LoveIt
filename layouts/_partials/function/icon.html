@@ -2,7 +2,7 @@
 {{- /* Class: Font Awesome classes such as "fab fa-github" (legacy names work) */ -}}
 {{- /*        and theme classes kept on the SVG; size, animation and other fa-* modifiers are not supported. */ -}}
 {{- /*        or "library:name", the file assets/icons/<library>/<name>.svg. */ -}}
-{{- /* Simpleicons (with an optional Prefix) or Src: an SVG resource, inlined when local. */ -}}
+{{- /* Src: an SVG resource or URL, inlined when local. */ -}}
 {{- /* Label: accessible name; without it the icon is decorative and hidden from assistive technology. */ -}}
 {{- /* Templates call plugin/icon.html, which caches the result. */ -}}
 {{- $source := "" -}}
@@ -37,20 +37,11 @@
         {{- $source = partial "function/fontawesome-symbol.html" (dict "Style" $style "Name" (index $names 0)) -}}
     {{- end -}}
 {{- else -}}
-    {{- $src := .Src -}}
-    {{- with .Simpleicons -}}
-        {{- $prefix := $.Prefix | default "lib/simple-icons/icons" | string | strings.TrimSuffix "/" -}}
-        {{- $src = printf "%v/%v.svg" $prefix . -}}
-        {{- /* The bundled copy is used even when a CDN prefix is configured; the CDN serves icons it lacks. */ -}}
-        {{- if (urls.Parse $prefix).Host -}}
-            {{- $resource = printf "lib/simple-icons/icons/%v.svg" . | resources.Get -}}
-        {{- end -}}
-    {{- end -}}
-    {{- if not $resource | and $src -}}
-        {{- if (urls.Parse (string $src)).Host -}}
-            {{- $remote = $src -}}
+    {{- with and (not $resource) .Src -}}
+        {{- if (urls.Parse (string .)).Host -}}
+            {{- $remote = . -}}
         {{- else -}}
-            {{- $resource = resources.Get (strings.TrimPrefix "/" $src) -}}
+            {{- $resource = resources.Get (strings.TrimPrefix "/" .) -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}
