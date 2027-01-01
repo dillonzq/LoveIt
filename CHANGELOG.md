@@ -224,6 +224,7 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - `danger` admonitions have a red background instead of a blue one.
 - Admonitions of an unknown type have a title and an icon, and types can have any case.
 - Code on right-to-left pages reads from left to right.
+- The profile no longer covers the content of a home page without posts.
 
 ## [0.4.5] - 2026-12-25
 

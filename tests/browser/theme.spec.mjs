@@ -1419,6 +1419,20 @@ test('first-screen avatar loads directly and scroll bursts share a frame', async
   expect(frames).toBe(1);
 });
 
+test('the home profile stays above the content without posts', async ({ page }) => {
+  await page.goto('/fuse/blog/');
+  const profile = page.locator('.home-profile');
+  const padding = await profile.evaluate(el => getComputedStyle(el).paddingTop);
+  const gap = await page.evaluate(() => {
+    const home = document.querySelector('.home');
+    home.removeAttribute('data-home');
+    home.querySelector('.home-posts').outerHTML = '<div class="single"><div class="content"><p>Content</p></div></div>';
+    return home.querySelector('.single').getBoundingClientRect().top - home.querySelector('.home-profile').getBoundingClientRect().bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
+  await expect(profile).toHaveCSS('padding-top', padding);
+});
+
 test('the theme script is a module, starts before later DOMContentLoaded handlers, and a feature that fails to start does not stop the ones after it', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();

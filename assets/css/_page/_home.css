@@ -42,8 +42,7 @@
   padding-bottom: 5rem;
 
   .home-profile {
-    transform: translateY( 16vh);
-    padding: 0 0 .5rem;
+    padding: 16vh 0 .5rem;
     text-align: center;
 
     .home-title {
@@ -83,14 +82,11 @@
   }
 }
 
-/* With posts below it, the profile moves up. A template of a site can have the posts without "data-home". */
-.home:is([data-home=posts], :has(.home-posts)) {
-  .home-profile {
-    transform: translateY(0);
-    padding-top: 2rem;
-  }
+/* With posts or content, the profile moves up. A template of a site can have the posts without "data-home". */
+.home:is([data-home=posts], :has(.home-posts, .single)) .home-profile {
+  padding-top: 2rem;
+}
 
-  .home-avatar img {
-    width: 6rem;
-  }
+.home:is([data-home=posts], :has(.home-posts)) .home-avatar img {
+  width: 6rem;
 }
