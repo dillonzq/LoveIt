@@ -230,6 +230,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - Admonitions of an unknown type have a title and an icon, and types can have any case.
 - Code on right-to-left pages reads from left to right.
 - The profile no longer covers the content of a home page without posts.
+- The ICP filing number in the footer is on its own line on small screens, and the line
+  of the copyright no longer starts with a separator.
 - Relative links and images in the content of the home page work on `/page/2/` too.
 
 ## [0.4.5] - 2026-12-25

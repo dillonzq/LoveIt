@@ -56,15 +56,4 @@
       }
     }
   }
-
-  .copyright {
-    .copyright-line {
-      .icp-splitter {
-        display: none;
-      }
-      .icp-br {
-        display: block;
-      }
-    }
-  }
 }
