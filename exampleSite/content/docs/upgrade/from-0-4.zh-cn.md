@@ -185,10 +185,10 @@ RSS 阅读器中不会显示这些图标。如果设置了 `Content-Security-Pol
 与 Hugo 的 `figure` 一致，[`image`](/docs/shortcodes/image/) shortcode 的 `title` 现在是图片下方的标题，不再是悬停提示；`class` 在没有 `caption` 时也生效。用以下命令查找这两个参数，以及分多行书写的 `image`，路径按网站实际情况调整：
 
 ```bash
-grep -rnIE '\{\{[<%] *image([^}]*$|[[:space:]].*(title|class)=)' content
+grep -rnIE '\{\{[<%] *image(([^}]|[}][^}])*[}]?$|[[:space:]].*(title|class)=)' content
 ```
 
-* `title` 用来描述图片时，改名为 `alt`，悬停时仍会显示。
+* `title` 用来描述图片时，改名为 `alt`，悬停时仍会显示；已有 `alt` 时，将两者合并。
 * `title` 是补充说明时，移到 `caption`。
 * `title` 与 `alt` 或 `caption` 重复时，直接删除。
 * 图片写在一行文字中时，删除 `title` 和 `class`，否则图片会单独成块。

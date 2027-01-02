@@ -185,10 +185,10 @@ Feed readers do not show these icons. With a `Content-Security-Policy`, allow `h
 As in Hugo's `figure`, the `title` of the [`image`](/docs/shortcodes/image/) shortcode is now a title below the image instead of a tooltip, and `class` works without `caption`. Find them, and calls over several lines, with this command, adjusting the path to your site:
 
 ```bash
-grep -rnIE '\{\{[<%] *image([^}]*$|[[:space:]].*(title|class)=)' content
+grep -rnIE '\{\{[<%] *image(([^}]|[}][^}])*[}]?$|[[:space:]].*(title|class)=)' content
 ```
 
-* If `title` describes the image, rename it to `alt`, which also shows on hover.
+* If `title` describes the image, rename it to `alt`, which also shows on hover, or merge it into the `alt` you already have.
 * If it adds information, move it to `caption`.
 * If it repeats `alt` or `caption`, delete it.
 * If the image is in a line of text, remove `title` and `class`, which now put it in a block of its own.
