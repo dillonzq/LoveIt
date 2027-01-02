@@ -12,7 +12,7 @@
   --waline-bq-color: var(--waline-border-color);
   /* Links, the active sort order, the submit button and the vote count of a chosen reaction. */
   --waline-theme-color: #1d6f94;
-  --waline-active-color: #c62f6c;
+  --waline-active-color: #bf2d68;
   --waline-white: #fff;
   --waline-badge-color: #1d6f94;
   /* The nickname, dates, word count, sort order, browser and system labels. */
