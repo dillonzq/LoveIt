@@ -80,6 +80,15 @@ test('an icon with ">" in an attribute is inlined', () => {
   includes(content, [rocket, 'aria-label="a &gt; b"']);
 });
 
+test('tables are wrapped, but not text that looks like one, and have no empty header', () => {
+  const script = '<script>let a = "<table></table>";</script>';
+  const { content } = render(`<table title="a < b"><tr><td>1</td></tr></table>\n\n${script}\n\n| | |\n|-|-|\n| 2 | 3 |`);
+  includes(content, [script]);
+  assert.match(content, /^(?:(?!<\/div>).)*<div class="?table-wrapper"? tabindex="?0"?><table title="a < b">.*?<\/table><\/div>/s);
+  assert.equal(content.split('table-wrapper').length, 3);
+  assert.doesNotMatch(content, /<th/);
+});
+
 test('shortcodes in headings keep the heading whole and IDs unique', () => {
   const { html, content } = render('## A {{% typeit tag=span %}}B{{% /typeit %}} {{% person "https://example.org" C %}} {{% style "color: red" span %}}D{{% /style %}} E\n\n{{% typeit %}}F{{% /typeit %}}\n## G');
   assert.match(content, /<h2 id="?a--c-d-e"?>.* E<\/span><\/h2>/s);

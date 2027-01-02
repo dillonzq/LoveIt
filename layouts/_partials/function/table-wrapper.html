@@ -1,0 +1,10 @@
+{{- /* Wraps the tables of the content, from Markdown or written as HTML, so that wide ones scroll on their own */ -}}
+{{- $html := string . -}}
+{{- if findRE `(?i)<table[\s>]` $html 1 -}}
+    {{- $store := newScratch -}}
+    {{- $html = partial "function/protect.html" (dict "HTML" $html "Match" `(?is).</?table[\s>]` "Store" $store) | string -}}
+    {{- $html = replaceRE `(?i)<table[\s>]` `<div class="table-wrapper" tabindex="0">${0}` $html -}}
+    {{- $html = replaceRE `(?i)</table\s*>` `${0}</div>` $html -}}
+    {{- $html = partial "function/restore.html" (dict "HTML" $html "Store" $store) | string -}}
+{{- end -}}
+{{- return $html -}}

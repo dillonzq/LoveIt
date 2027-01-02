@@ -3781,7 +3781,7 @@ test('tables: inline code breaks cleanly, prose columns stay readable and wrappe
   await page.goto('/fuse/blog/tables/');
 
   const wrappers = page.locator('.single > .content .table-wrapper');
-  await expect(wrappers).toHaveCount(7);
+  await expect(wrappers).toHaveCount(8);
 
   // Page itself must not overflow horizontally on phones.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -3839,7 +3839,11 @@ test('tables: inline code breaks cleanly, prose columns stay readable and wrappe
   await page.setViewportSize({ width: 320, height: 844 });
   expect(await longHead.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(await twoProse.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-  // Raw HTML table without .table-wrapper keeps wrapping without causing page overflow at 320px.
+  // Table 8 (HTML): scrolls on its own, and has its cells at the top and its header aligned like them.
+  const html = wrappers.nth(7);
+  expect(await html.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  await expect(html.locator('td').first()).toHaveCSS('vertical-align', 'top');
+  await expect(html.locator('th').first()).toHaveCSS('text-align', 'start');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   // Accessibility: scrollable wrappers pass scrollable-region-focusable and landmark-unique.
