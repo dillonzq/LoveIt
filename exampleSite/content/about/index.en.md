@@ -64,7 +64,7 @@ A Clean, Elegant and Powerful [Hugo](https://gohugo.io/) Theme
 
 * {{< icon "lucide:code" >}} **Syntax highlighting** for code blocks
 * {{< icon "lucide:copy" >}} **Copy code** with one click
-* {{< icon "lucide:square-radical" >}} **Math formulas** with [$\KaTeX$](https://katex.org/)
+* {{< icon "lucide:square-radical" >}} **Math formulas** with [$\KaTeX$](https://katex.org/ "KaTeX")
 * {{< icon "lucide:workflow" >}} **Flowcharts and sequence diagrams** rendered by [Pele](https://github.com/obsidianmd/pele) or [Mermaid](https://github.com/mermaid-js/mermaid)
 * {{< icon "lucide:chart-pie" >}} **Interactive charts** with [ECharts](https://echarts.apache.org/)
 * {{< icon "lucide:images" >}} **Image lightbox** with [PhotoSwipe](https://photoswipe.com/)
@@ -156,7 +156,7 @@ We also thank the authors of the following projects used in LoveIt:
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
 * [PhotoSwipe](https://photoswipe.com/)
-* [$\KaTeX$](https://katex.org/)
+* [$\KaTeX$](https://katex.org/ "KaTeX")
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)
 * [ECharts](https://echarts.apache.org/)

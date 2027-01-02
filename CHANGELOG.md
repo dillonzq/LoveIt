@@ -236,6 +236,7 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - Relative links and images in the content of the home page work on `/page/2/` too.
 - The header and the "Skip to main content" link no longer cover the text of printed pages.
 - The text of the 404 page no longer overlaps the footer in short windows.
+- Screen readers no longer read the name in the `person` shortcode twice when it has a picture.
 
 ## [0.4.5] - 2026-12-25
 

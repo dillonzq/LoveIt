@@ -8,7 +8,7 @@ math:
 
 {{< version 0.2.11 changed >}}
 
-主题基于 [$\KaTeX$](https://katex.org/) 渲染数学公式。
+主题基于 [$\KaTeX$](https://katex.org/ "KaTeX") 渲染数学公式。
 
 在[网站配置](/docs/configuration/reference/)的 `[params.page.math]` 中设 `enable = true`，对所有页面启用。只在某个页面启用时，在它的前置参数中设置：
 
@@ -20,7 +20,7 @@ math:
 设 `math: false` 可在某个页面关闭。**$\KaTeX$** 按**定界符**自动渲染公式。
 
 {{< admonition tip >}}
-可用函数见 [$\KaTeX$ 支持的 $\TeX$ 函数](https://katex.org/docs/supported.html)。
+可用函数见 [KaTeX 支持的 TeX 函数](https://katex.org/docs/supported.html)。
 {{< /admonition >}}
 
 {{< admonition >}}

@@ -4,7 +4,8 @@
 {{- $n := .Nickname | default .Name | default .Email | default .URL | default "👀" -}}
 <span class="h-card{{ with .Class }} {{ . }}{{- end -}}">
 {{- with .URL -}}<a href="{{ . }}" class="u-url url"{{ with $rel }} rel="{{ . }}"{{- end -}}{{ with $text }} title="{{ . }}"{{ end }}>{{- else -}}{{- with .Email -}}<a href="mailto:{{ . }}" class="email"{{ with $text }} title="{{ . }}"{{ end }}>{{- end -}}{{- end -}}
-{{- with .Image -}}<img class="u-photo photo" src="{{ . }}" alt="{{ $n }}">{{- else -}}{{ dict "Class" "lucide:circle-user-round" | partial "plugin/icon.html" }}{{ end -}}{{ "\u2009" }}
+{{- /* The name next to the picture names the link; without one, the picture does. */ -}}
+{{- with .Image -}}<img class="u-photo photo" src="{{ . }}" alt="{{ if not (or $.Name $.Nickname) }}{{ $n }}{{ end }}">{{- else -}}{{ dict "Class" "lucide:circle-user-round" | partial "plugin/icon.html" }}{{ end -}}{{ "\u2009" }}
 {{- with .Name -}}<span class="p-name fn">{{ . }}</span>{{ with $nick }} ({{- end -}}{{- end -}}
 {{- with .Nickname -}}<span class="p-nickname nickname">{{ . }}</span>{{- end -}}
 {{- with .Name -}}{{ with $nick }}){{- end -}}{{- end -}}
