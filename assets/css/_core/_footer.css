@@ -11,8 +11,19 @@
     .footer-line {
       width: 100%;
 
-      .icp-br {
+      .splitter:first-child {
         display: none;
+      }
+
+      /* The ICP filing number is on its own line. */
+      @media only screen and (max-width: 680px) {
+        .splitter:has(+ .icp) {
+          display: none;
+        }
+
+        .icp {
+          display: block;
+        }
       }
     }
   }
