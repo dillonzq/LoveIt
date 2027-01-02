@@ -1,7 +1,7 @@
 #content-404 {
   font-size: 1.125rem;
   line-height: 2;
-  transform: translateY(30vh);
+  margin-top: 30vh;
   text-align: center;
 
   h1 {
