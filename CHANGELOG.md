@@ -239,8 +239,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   of the copyright no longer starts with a separator.
 - Relative links and images in the content of the home page work on `/page/2/` too.
 - The header and the "Skip to main content" link no longer cover the text of printed pages.
-- Wide tables written in HTML scroll on their own instead of widening the page, and tables
-  with an empty header no longer show a gray strip.
+- Wide tables written in HTML scroll on their own instead of widening the page.
+- Markdown tables with an empty header no longer show a gray strip.
 - The text of the 404 page no longer overlaps the footer in short windows.
 - Screen readers no longer read the name in the `person` shortcode twice when it has a picture.
 

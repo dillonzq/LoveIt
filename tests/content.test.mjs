@@ -81,10 +81,10 @@ test('an icon with ">" in an attribute is inlined', () => {
 });
 
 test('tables are wrapped, but not text that looks like one, and have no empty header', () => {
+  const table = '<table title="a < b"><tr><td>1</td></tr></table>';
   const script = '<script>let a = "<table></table>";</script>';
-  const { content } = render(`<table title="a < b"><tr><td>1</td></tr></table>\n\n${script}\n\n| | |\n|-|-|\n| 2 | 3 |`);
-  includes(content, [script]);
-  assert.match(content, /^(?:(?!<\/div>).)*<div class="?table-wrapper"? tabindex="?0"?><table title="a < b">.*?<\/table><\/div>/s);
+  const { content } = render(`${table}\n\n${script}\n\n| | |\n|-|-|\n| 2 | 3 |`);
+  includes(content, [`<div class="table-wrapper" tabindex="0">${table}</div>`, script]);
   assert.equal(content.split('table-wrapper').length, 3);
   assert.doesNotMatch(content, /<th/);
 });

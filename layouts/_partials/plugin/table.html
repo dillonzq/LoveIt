@@ -51,7 +51,7 @@
     {{- range $row, $cells := .TBody }}
     <tr>
       {{- range $i, $cell := $cells }}
-      <td{{ if and (not $hasHead) (eq $row 0) (index $wideCols (printf "%d" $i)) }} class="table-col-wide"{{ end }}{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ partial "inline/table-cell-code.html" (string .Text) | safeHTML }}</td>
+      <td{{ if and (not $hasHead) (eq $row 0) (index $wideCols (printf "%d" $i)) }} class="table-col-wide"{{ end }}{{ with $cell.Alignment }} style="text-align: {{ . }}"{{ end }}>{{ partial "inline/table-cell-code.html" (string $cell.Text) | safeHTML }}</td>
       {{- end }}
     </tr>
     {{- end }}
