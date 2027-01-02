@@ -17,7 +17,7 @@ const pages = section => ({
   [`content/${section}/first.md`]: '---\ntitle: First\ndate: 2022-01-01\nweight: 1\n---\n',
   [`content/${section}/guide/_index.md`]: '---\ntitle: Guide\ndate: 2021-01-01\n---\n',
 });
-const unrendered = '---\ntitle: Unrendered\nbuild:\n  render: never\n---\n';
+const unrendered = '---\ntitle: Unrendered\ndate: 2025-01-01\nbuild:\n  render: never\n---\n';
 const index = (section, title, style, extra = '') => ({
   ...pages(section),
   [`content/${section}/_index.md`]: `---\ntitle: ${title}\nlistStyle: ${style}\n${extra}---\nAbout **${section}**.\n\n{{< script >}}document.querySelector('.content strong').id = 'about';{{< /script >}}\n`,
@@ -66,6 +66,7 @@ test('a section shows its content and lists its pages in its list style', () => 
     ...index('empty', 'Empty', '[]'),
     ...pages('wiki'),
     'content/wiki/nested/_index.md': '',
+    'content/archive/unrendered.md': unrendered,
     'content/summary/unrendered.md': unrendered,
     'content/wiki/unrendered.md': unrendered,
   });

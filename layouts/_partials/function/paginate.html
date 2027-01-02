@@ -7,12 +7,10 @@
     - Size: the number of pages in each page of the list, else params.paginate or pagination.pagerSize.
     - Style: the list style (a file in _partials/list). "archive" needs the pages grouped by year.
 */ -}}
-{{- $pages := .Pages -}}
+{{- /* A page that is not rendered (build.render: never) has no URL to link. */ -}}
+{{- $pages := where .Pages "RelPermalink" "ne" "" -}}
 {{- if eq .Style "archive" -}}
     {{- $pages = $pages.GroupByDate "2006" -}}
-{{- else -}}
-    {{- /* A page that is not rendered (build.render: never) has no URL to link. */ -}}
-    {{- $pages = where $pages "RelPermalink" "ne" "" -}}
 {{- end -}}
 {{- $pager := false -}}
 {{- with .Size | default .Page.Site.Params.paginate -}}

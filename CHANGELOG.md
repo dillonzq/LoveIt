@@ -213,6 +213,7 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - Links to local resources keep their query and fragment.
 - Posts without a date no longer show the year 0001.
 - Posts no longer show empty links to tags and categories on sites without these pages.
+- Sections listed by year no longer show empty links for pages with `build.render: never`.
 - HTML in the titles of posts and categories shows as text.
 - `prev` and `next` in the front matter of posts also apply to the links in the head.
 - Sections without a title, below another one, no longer have the name of the top section.
