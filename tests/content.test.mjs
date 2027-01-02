@@ -115,3 +115,15 @@ test('the image shortcode shows its title as figure does and always names its li
   const parts = content.replace(/^.*?(?=<figure)/s, '').split(/\s*<hr>\s*/);
   images.forEach(([params, expected], i) => assert.match(parts[i], expected, params));
 });
+
+test('the figure shortcode has the parameters of Hugo and shares the template of image', () => {
+  const images = [
+    ['figure', '', /^<figure><a class="lightbox-link" [^>]*><img [^>]*loading="lazy"[^>]*><\/a><\/figure>/],
+    ['figure', 'alt="__init__.py <b>" link="/posts/a/" target="_blank" rel="nofollow" loading="EAGER"', /^<figure><a href="\/posts\/a\/" title="__init__.py &lt;b&gt;" target="_blank" rel="nofollow"><img src="\/a.png" alt="__init__.py &lt;b&gt;" \/><\/a><\/figure>/],
+    ['figure', 'title="T" caption="C" attr="by [*X*](/x)" attrlink="https://e.org/?a=1&b=2"', /<figcaption class="image-caption"><strong class="image-title">T<\/strong> C <a href="https:\/\/e.org\/\?a=1&amp;b=2">by <em>X<\/em><\/a><\/figcaption><\/figure>/],
+    ['image', 'link="https://e.org/" src_l="/large.png" attr=" " attrlink="/x"', /^<a href="https:\/\/e.org\/" title="https:\/\/e.org\/"><img src="\/a.png" alt="" loading="lazy" decoding="async" \/><\/a>\s*$/],
+  ];
+  const { content } = render(images.map(([name, params]) => `{{< ${name} src="/a.png" ${params} >}}`).join('\n\n<hr>\n\n'));
+  const parts = content.replace(/^.*?(?=<figure)/s, '').split(/\s*<hr>\s*/);
+  images.forEach(([name, params, expected], i) => assert.match(parts[i].replace(/<\/div>.*/s, ''), expected, `${name} ${params}`));
+});

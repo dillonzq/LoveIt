@@ -49,7 +49,7 @@ Theme shortcodes convert to Markdown as follows:
 * {{< version 1.0.0 >}} `steps`: inner content
 * {{< version 1.0.0 >}} `code`: fenced code block with title
 * {{< version 1.0.0 >}} `icon`: its label, if set
-* `image`: Markdown image followed by its title and caption
+* `image` and {{< version 1.0.0 changed >}} `figure`: Markdown image, with its link if set, followed by its title, caption and credit
 * `link` and `person`: Markdown link
 * `highlight`, `mermaid`, {{< version 1.0.0 changed >}} `echarts`, and `typeit` with `code`: fenced code block
 * `bilibili`, `gist`, `map`, `music`, and `version`: link
@@ -57,7 +57,7 @@ Theme shortcodes convert to Markdown as follows:
 * `script`: empty output
 
 Shortcode links and images use absolute URLs.
-Shortcodes without a Markdown template (such as Hugo's `figure`, `youtube`, or custom shortcodes) fall back to HTML.
+Shortcodes without a Markdown template (such as Hugo's `youtube` or custom shortcodes) fall back to HTML.
 To support Markdown for your own shortcode, add `layouts/_shortcodes/<name>.md` and `<name>.llmsfull.txt` (for `llms-full.txt`).
 
 {{< version 0.4.5 >}} `llms-full.txt` bundles the Markdown of every page listed in `llms.txt`, in order, into a single file.

@@ -9,6 +9,7 @@
     - Title: the tooltip and the name of the link, else Alt.
     - Caption: HTML. Names the link of an image with an empty Alt and no Title.
     - Class, Rel, Linked: as before.
+    - Link, Target: the image links to this URL instead of the lightbox.
     - Width, Height: override the intrinsic size. When only one is a number,
       the other follows the image's aspect ratio.
     - SrcSmall, SrcLarge: the small variant in srcset and the full-size image of the link.
@@ -207,28 +208,33 @@
 
 {{- $alt := cond (isset . "Alt") .Alt $src -}}
 
-{{- if .Linked -}}
-    {{- /* The link to the lightbox needs a name, even when the image is decorative. */ -}}
+{{- $linked := or .Link .Linked -}}
+{{- if $linked -}}
+    {{- /* A link needs a name, even when the image is decorative. */ -}}
     {{- $label := .Title | default $alt -}}
     {{- if not $label | and .Caption -}}
         {{- $label = .Caption | plainify | htmlUnescape -}}
     {{- end -}}
-    {{- $label = $label | default (T "viewOriginalImage") -}}
-    {{- /* The lightbox shows this title below the caption, or the alternative text without a caption. */ -}}
-    {{- $title := .Title | default "" -}}
-    {{- if not (or $title .Caption) | and (isset . "Alt") -}}
-        {{- $title = $alt -}}
+    {{- $label = $label | default .Link | default (T "viewOriginalImage") -}}
+    {{- with .Link -}}
+        <a href="{{ . | safeURL }}" title="{{ $label }}"{{ with $.Target }} target="{{ . }}"{{ end }}{{ with $.Rel }} rel="{{ . }}"{{ end }}>
+    {{- else -}}
+        {{- /* The lightbox shows this title below the caption, or the alternative text without a caption. */ -}}
+        {{- $title := .Title | default "" -}}
+        {{- if not (or $title .Caption) | and (isset . "Alt") -}}
+            {{- $title = $alt -}}
+        {{- end -}}
+        <a class="lightbox-link" href="{{ $large | safeURL }}"{{ with $label }} title="{{ . }}"{{ end }} data-title="{{ $title }}"{{ with $size }} data-width="{{ .Width }}" data-height="{{ .Height }}"{{ end }}{{ with .Rel }} rel="{{ . }}"{{ end }}>
     {{- end -}}
-    <a class="lightbox-link" href="{{ $large | safeURL }}"{{ with $label }} title="{{ . }}"{{ end }} data-title="{{ $title }}"{{ with $size }} data-width="{{ .Width }}" data-height="{{ .Height }}"{{ end }}{{ with .Rel }} rel="{{ . }}"{{ end }}>
 {{- end -}}
 <img
     {{- with .Class }} class="{{ . }}"{{ end }} src="{{ $imgSrc | default $src | safeURL }}"
     {{- with $srcset }} srcset="{{ range $i, $c := . }}{{ if $i }}, {{ end }}{{ $c.URL | safeURL }}{{ with $c.Descriptor }} {{ . }}{{ end }}{{ end }}"{{ end }}
     {{- if $candidates }} sizes="{{ $sizes }}"{{ end }} alt="{{ $alt }}"
-    {{- if not $.Linked }}{{ with $.Title | default $alt }} title="{{ . }}"{{ end }}{{ end }}
+    {{- if not $linked }}{{ with $.Title | default $alt }} title="{{ . }}"{{ end }}{{ end }}
     {{- with $width }} width="{{ . }}"{{ end }}
     {{- with $height }} height="{{ . }}"{{ end }}
     {{- if .Eager }} loading="eager" fetchpriority="high"{{ else if ne .Lazy false }} loading="lazy" decoding="async"{{ end }} />
-{{- if .Linked -}}
+{{- if $linked -}}
     </a>
 {{- end -}}

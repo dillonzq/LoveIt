@@ -23,7 +23,7 @@ listStyle: none
 ## 媒体与地图
 
 * [`image`](/docs/shortcodes/image/)：嵌入经过处理、支持懒加载、标题和灯箱的图片。
-* [`figure`](/docs/shortcodes/built-in/#figure)：插入带标题或链接的图片（Hugo 内置）。
+* [`figure`](/docs/shortcodes/built-in/#figure)：插入带标题或链接的图片，参数与 `image` 相同。
 * [`video`](/docs/shortcodes/video/)：使用浏览器原生播放器嵌入本地或远程视频文件。
 * [`music`](/docs/shortcodes/music/)：播放本地音频文件，或通过 Meting API 播放音乐平台歌曲。
 * [`bilibili`](/docs/shortcodes/bilibili/)：嵌入响应式的哔哩哔哩视频播放器。

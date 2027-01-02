@@ -14,7 +14,7 @@ Review these items when upgrading from **LoveIt 0.4.X** to **1.0.0**. The [chang
 * **Upgrade Hugo to 0.163.0 or later**, on your build service too.
 * **Replace the theme's own Markdown syntax**, such as `:(fas fa-star):`. It now shows as plain text without a warning; see [below](#markdown-syntax).
 * **Replace Font Awesome icons.** The theme no longer includes Font Awesome, so icons such as `fas fa-star` do not show by default. [Switch to new icons, or load it yourself](#fontawesome).
-* **Check the `title` of `image` shortcodes.** It is now a title below the image, and the build does not warn. See [below](#image-title).
+* **Check the `title` of `image` shortcodes.** It is now a title below the image, and the build does not warn. Images in `figure` change too. See [below](#image-title).
 * **Check template overrides.** Compare every theme template copied to your `layouts/` with the new one. Outdated copies can fail the build or break pages, especially `baseof.html`, `single.html`, `posts/single.html`, `section.html`, `summary.html`, `home.json`, and those in `_partials/`.
 * **Move custom styles to `assets/css/custom.css`.** `_override.scss` and `_custom.scss` work until 1.1.0 and require Dart Sass. Copies of other theme `.scss` files no longer apply. See [below](#sass-to-css).
 * **Replace `mapbox` with [`map`](/docs/shortcodes/map/#mapbox).** The old shortcode and `[params.page.mapbox]` work until 1.1.0, with similar map styles. Without maps, remove `[params.page.mapbox]`.
@@ -193,7 +193,19 @@ grep -rnIE '\{\{[<%] *image(([^}]|[}][^}])*[}]?$|[[:space:]].*(title|class)=)' c
 * If it repeats `alt` or `caption`, delete it.
 * If the image is in a line of text, remove `title` and `class`, which now put it in a block of its own.
 
+`alt` is plain text now, as in `figure`: remove Markdown and HTML tags from it, and write `&` instead of `&amp;`.
+
 Markdown images, such as `![Alt](image.png "Caption")`, have not changed.
+
+### The `figure` Shortcode {#figure}
+
+The theme now has its own [`figure`](/docs/shortcodes/built-in/#figure), with all parameters of Hugo's. Your posts need no changes, but the images behave as in `image`:
+
+* Without `link`, clicking the image opens the original file, in the lightbox when it is enabled. `linked=false` turns this off.
+* Images in page bundles and `assets` are resized and converted to WebP, which slows the first build.
+* Images load lazily, unless you add `loading="eager"`.
+* The title is a `<strong>` instead of an `<h4>`, and the caption has no `<p>`, which may affect your own styles.
+* `alt=""` stays empty, and RSS feeds leave out the title and the caption.
 
 ## Migrate from Sass to CSS {#sass-to-css}
 

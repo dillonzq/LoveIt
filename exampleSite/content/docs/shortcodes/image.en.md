@@ -7,7 +7,9 @@ lightbox: true
 
 {{< version 0.4.2 changed >}}
 
-The `image` shortcode replaces [`figure`](/docs/shortcodes/built-in/#figure) with Hugo [image processing](/docs/content/organization/), native lazy loading, and [lightbox](/docs/content/front-matter/) support.
+The `image` shortcode embeds images with Hugo [image processing](/docs/content/organization/), native lazy loading, and [lightbox](/docs/content/front-matter/) support.
+
+{{< version 1.0.0 changed >}} It has all parameters of Hugo's [`figure`](/docs/shortcodes/built-in/#figure), which uses the same template. For ordinary images, Markdown is enough.
 
 {{< admonition tip >}}
 {{< version 0.2.10 >}} [Local resource references](/docs/content/organization/) are fully supported.
@@ -23,7 +25,7 @@ The `image` shortcode accepts these named parameters:
 
     Text for screen readers and for when the image cannot be displayed, also shown on hover. {{< version 1.0.0 changed >}} Defaults to the text of **caption**, then **title**, instead of **src**. Write it yourself if **caption** has formulas. Use `alt=""` for a purely decorative image.
 
-    *Supports Markdown and HTML.*
+    {{< version 1.0.0 changed >}} Plain text, no longer Markdown or HTML.
 
 * **caption** *[optional]* (**third** positional parameter)
 
@@ -35,11 +37,37 @@ The `image` shortcode accepts these named parameters:
 
     Title above **caption**, in plain text. {{< version 1.0.0 changed >}} No longer the tooltip, but the same as in `figure`. See [how to upgrade](/docs/upgrade/from-0-4/#image-title).
 
+* **attr** *[optional]* {{< version 1.0.0 >}}
+
+    Credit after **caption**, such as the photographer.
+
+    *Supports Markdown and HTML.*
+
+* **attrlink** *[optional]* {{< version 1.0.0 >}}
+
+    URL or path that **attr** links to.
+
 * **class** *[optional]*
 
     `class` attribute on the HTML `figure` element (named parameter only). {{< version 1.0.0 changed >}} Takes effect without **caption** too.
 
-    With **title**, **caption** or **class**, the image is a block of its own. Leave them out for an image in a line of text.
+    With **title**, **caption**, **attr** or **class**, the image is a block of its own. Leave them out for an image in a line of text.
+
+* **link** *[optional]* {{< version 1.0.0 >}}
+
+    URL or path that the image opens instead of the original file. **linked** and **src_l** then have no effect.
+
+* **target** *[optional]* {{< version 1.0.0 >}}
+
+    `target` attribute of **link**, such as `_blank` for a new tab.
+
+* **rel** *[optional]*
+
+    `rel` attribute of the link around the image. {{< version 1.0.0 changed >}} Also applies to **link**.
+
+* **loading** *[optional]* {{< version 1.0.0 >}}
+
+    `lazy` (default) or `eager`. Use `eager` for an image at the top of the page.
 
 * **src_s** *[optional]*
 
@@ -59,11 +87,7 @@ The `image` shortcode accepts these named parameters:
 
 * **linked** *[optional]*
 
-    Whether to wrap the image in a link. Defaults to `true` with named parameters. With positional parameters, the image is linked only when **caption** is set; use named parameters to control this explicitly.
-
-* **rel** *[optional]*
-
-    Extra `rel` values on the HTML `a` tag when **linked** is `true`.
+    Whether to link the image to its original file or **src_l**, which opens in the lightbox when it is enabled. Defaults to `true` with named parameters. With positional parameters, the image is linked only when **caption** is set; use named parameters to control this explicitly.
 
 Example `image` input:
 

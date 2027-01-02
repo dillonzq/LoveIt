@@ -36,6 +36,9 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - **The `title` of the `image` shortcode is now a title below the image**, as in Hugo's
   `figure`, and the build does not warn. See
   [how to check your images](https://hugoloveit.com/docs/upgrade/from-0-4/#image-title).
+- **The theme has its own `figure` shortcode**, with all parameters of Hugo's. Without `link`,
+  clicking an image now opens the original file. See
+  [what else changes](https://hugoloveit.com/docs/upgrade/from-0-4/#figure).
 
 ### Added
 
@@ -78,6 +81,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   which shows a file as a code block.
 - [`video`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#19-video) shortcode for video files.
 - [`icon`](https://hugoloveit.com/theme-documentation-extended-shortcodes/#20-icon) shortcode.
+- `link`, `target`, `attr`, `attrlink` and `loading` in the
+  [`image`](https://hugoloveit.com/docs/shortcodes/image/) shortcode, as in `figure`.
 - [`map`](https://hugoloveit.com/docs/shortcodes/map/) shortcode, set by `params.page.map`, for
   maps by MapLibre GL JS and OpenFreeMap, which need no access token.
 - Icons of [other libraries](https://hugoloveit.com/docs/shortcodes/icon/#other-libraries),
@@ -131,7 +136,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - `important` and `caution` admonitions have titles of their own, and `caution` is red.
   Use `warning` to keep the orange.
 - In the `image` shortcode, `alt` defaults to the text of `caption` or `title` instead of the
-  URL, `alt=""` stays empty, and `class` works without `caption`.
+  URL, `alt=""` stays empty, and `class` works without `caption`. `alt` is plain text: Markdown
+  and HTML in it show as written.
 - Section pages show the content of their `_index.md` file.
 - The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON`
   in the `home` list of `[outputs]`, instead of showing a search without results.

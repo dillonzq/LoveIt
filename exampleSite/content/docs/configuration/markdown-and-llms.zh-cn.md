@@ -49,7 +49,7 @@ description: "为每个页面发布 Markdown 版本，并生成 llms.txt 与 llm
 * {{< version 1.0.0 >}} `steps`：内部正文
 * {{< version 1.0.0 >}} `code`：带标题的围栏代码块
 * {{< version 1.0.0 >}} `icon`：label 文本（未设则不输出）
-* `image`：Markdown 图片，后附标题（title）和说明（caption）
+* `image` 和 {{< version 1.0.0 changed >}} `figure`：Markdown 图片（设置了 link 时带链接），后附标题（title）、说明（caption）和署名（attr）
 * `link` 和 `person`：Markdown 链接
 * `highlight`、`mermaid`、{{< version 1.0.0 changed >}} `echarts` 及带 `code` 的 `typeit`：围栏代码块
 * `bilibili`、`gist`、`map`、`music` 和 `version`：链接
@@ -57,7 +57,7 @@ description: "为每个页面发布 Markdown 版本，并生成 llms.txt 与 llm
 * `script`：不输出内容
 
 shortcode 中的链接和图片统一使用绝对 URL。
-没有 Markdown 模板的 shortcode（如 Hugo 内置的 `figure`、`youtube` 或自定义 shortcode）会渲染为 HTML。
+没有 Markdown 模板的 shortcode（如 Hugo 内置的 `youtube` 或自定义 shortcode）会渲染为 HTML。
 要让自定义 shortcode 输出 Markdown，在其 HTML 模板旁添加 `layouts/_shortcodes/<name>.md`，并为 `llms-full.txt` 添加 `<name>.llmsfull.txt`。
 
 {{< version 0.4.5 >}} `llms-full.txt` 按相同顺序汇总 `llms.txt` 中所有页面的 Markdown 内容，供单文件读取工具使用。

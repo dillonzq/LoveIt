@@ -1,4 +1,4 @@
-{{- /* The absolute URL of a link or image destination of a shortcode in the Markdown version of a page, resolved against the HTML page as a browser does. With "Resource", as for the shortcodes that look up resources in HTML, a page or site resource is linked by its permalink, with the query and fragment of the destination. A destination that is no valid URL stays as written. Spaces and parentheses are encoded, so the URL fits in a Markdown link. */ -}}
+{{- /* The absolute URL of a link or image destination of a shortcode in the Markdown version of a page, resolved against the HTML page as a browser does. With "Resource", as for the shortcodes that look up resources in HTML, a page or site resource is linked by its permalink, with the query and fragment of the destination. A destination that is no valid URL stays as written. Spaces, parentheses and vertical bars are encoded, so the URL fits in a Markdown link and a table cell. */ -}}
 {{- $url := .Path | default "" | string | strings.TrimSpace -}}
 {{- with $url -}}
     {{- with try (urls.Parse .) -}}
@@ -26,5 +26,5 @@
         {{- end -}}
     {{- end -}}
 {{- end -}}
-{{- $url = $url | replaceRE ` ` "%20" | replaceRE `\(` "%28" | replaceRE `\)` "%29" -}}
+{{- $url = $url | replaceRE ` ` "%20" | replaceRE `\(` "%28" | replaceRE `\)` "%29" | replaceRE `\|` "%7C" -}}
 {{- return $url -}}

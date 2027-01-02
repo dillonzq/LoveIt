@@ -1,8 +1,9 @@
 {{- /*
-    The texts of the image shortcode, for its HTML and Markdown templates. Call it with the shortcode.
+    The texts of the image and figure shortcodes, for their HTML and Markdown templates. Call it with the shortcode.
 
     - Title: the heading below the image, plain text as in Hugo's figure.
     - Caption: HTML.
+    - Attribution: HTML, without links when it has an AttributionURL.
     - Alt: plain text. Without alt, the text of the caption, else the title; alt="" stays empty.
     - Label: the text below the image, plain: that of the caption, else the title.
 */ -}}
@@ -11,11 +12,21 @@
     {{- $title = string . | replaceRE `\s+` " " | strings.TrimSpace -}}
 {{- end -}}
 {{- $caption := cond .IsNamedParams (.Get "caption") (.Get 2) | .Page.RenderString -}}
-{{- $plain := slice -}}
-{{- range slice $caption (cond .IsNamedParams (.Get "alt") (.Get 1) | .Page.RenderString) -}}
-    {{- /* A formula has its text twice, as MathML and as HTML: one is enough. */ -}}
-    {{- $plain = $plain | append (replaceRE `(?s)<span class="katex-mathml">.*?</math></span>` "" . | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace) -}}
+{{- /* A formula has its text twice, as MathML and as HTML: one is enough. */ -}}
+{{- $label := replaceRE `(?s)<span class="katex-mathml">.*?</math></span>` "" $caption | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | default $title -}}
+{{- $alt := $label -}}
+{{- if isset .Params (cond .IsNamedParams "alt" 1) -}}
+    {{- $alt = cond .IsNamedParams (.Get "alt") (.Get 1) | string | replaceRE `\s+` " " | strings.TrimSpace -}}
 {{- end -}}
-{{- $label := index $plain 0 | default $title -}}
-{{- $alt := cond (isset .Params (cond .IsNamedParams "alt" 1)) (index $plain 1) $label -}}
-{{- return dict "Title" $title "Caption" $caption "Alt" $alt "Label" $label -}}
+{{- $attribution := "" -}}
+{{- $attributionURL := "" -}}
+{{- if .IsNamedParams -}}
+    {{- $attribution = .Get "attr" | default "" | string | .Page.RenderString | strings.TrimSpace -}}
+    {{- with $attribution -}}
+        {{- $attributionURL = dict "Path" ($.Get "attrlink") "Page" $.Page | partial "function/link-url.html" -}}
+        {{- if $attributionURL -}}
+            {{- $attribution = replaceRE `(?i)</?a\b(?:[^>"']|"[^"]*"|'[^']*')*>` "" . -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return dict "Title" $title "Caption" $caption "Attribution" $attribution "AttributionURL" $attributionURL "Alt" $alt "Label" $label -}}
