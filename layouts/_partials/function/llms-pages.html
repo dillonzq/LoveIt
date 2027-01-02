@@ -1,6 +1,6 @@
 {{- /* The pages of llms.txt and llms-full.txt (https://llmstxt.org/), in their order: the pages outside any section, then one group per top-level section. Each entry has the page, its "heading" and the "url" to link: its Markdown version when it has one, otherwise its HTML page; pages with neither are left out. Pages hidden from search are left out, as in index.json, and pages hidden from search engines, as in sitemap.xml. */ -}}
 {{- $pages := .Site.RegularPages -}}
-{{- if .Site.Params.page.hiddenFromSearch -}}
+{{- if (partialCached "function/config.html" .Site .Site.Language.Lang).page.hiddenFromSearch -}}
     {{- $pages = where $pages "Params.hiddenfromsearch" false -}}
 {{- else -}}
     {{- $pages = where $pages "Params.hiddenfromsearch" "!=" true -}}

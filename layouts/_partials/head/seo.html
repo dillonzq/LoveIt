@@ -77,7 +77,7 @@
 {{- $personRef := cond (ne $siteID "") (dict "@id" $siteID) "" -}}
 
 {{- /* The publisher of the WebSite: seo.publisher of the site configuration as an Organization, or else the site author. */ -}}
-{{- $organization := dict "Publisher" .Site.Params.page.seo.publisher "Site" .Site "Resources" $home.Resources | partial "function/schema-publisher.html" -}}
+{{- $organization := dict "Publisher" (partialCached "function/config.html" .Site .Site.Language.Lang).page.seo.publisher "Site" .Site "Resources" $home.Resources | partial "function/schema-publisher.html" -}}
 
 {{- /* The site, the same on every page of a language. */ -}}
 {{- $websiteID := printf "%s#website" $homeURL -}}

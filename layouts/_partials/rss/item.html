@@ -1,4 +1,4 @@
-{{- $params := .Page.Params | merge .Site.Params.Page | merge (dict "author" .Site.Params.Author) -}}
+{{- $params := partial "function/params.html" .Page -}}
 <item>
     <title>
         {{- .Page.Title -}}

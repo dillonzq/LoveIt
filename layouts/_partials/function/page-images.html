@@ -18,7 +18,7 @@
     {{- $bundled = .Name -}}
 {{- end -}}
 {{- $sources = $sources | append (dict "images" $bundled) -}}
-{{- with .Site.Params.page -}}
+{{- with (partialCached "function/config.html" .Site .Site.Language.Lang).page -}}
     {{- with .seo -}}
         {{- $sources = $sources | append (dict "images" .images) -}}
     {{- end -}}

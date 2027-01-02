@@ -301,6 +301,9 @@ an entry with a `value` appends `-<value>` in lowercase with its dots kept
   otherwise), so that the mapped key reads in any case like other params.
 - Until a key is removed, templates that still read it should read it from the
   returned params rather than `.Site.Params`.
+- Templates never read `.Site.Params.page` directly, so that a replacement works
+  everywhere: `function/params.html` returns the params of a page over those of
+  the site, and `function/config.html` those of the site alone.
 - Add the key to "Deprecated Options" in both languages of
   `exampleSite/content/docs/upgrade/deprecated-options.*.md` and to the
   **Deprecated** section of `CHANGELOG.md`.

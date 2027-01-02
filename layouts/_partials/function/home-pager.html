@@ -3,7 +3,7 @@
 {{- $pager := false -}}
 {{- if and (ne $posts.enable false) .Site.RegularPages -}}
     {{- $pages := partial "function/home-pages.html" . -}}
-    {{- if .Site.Params.page.hiddenFromHomePage -}}
+    {{- if (partialCached "function/config.html" .Site .Site.Language.Lang).page.hiddenFromHomePage -}}
         {{- $pages = where $pages "Params.hiddenfromhomepage" false -}}
     {{- else -}}
         {{- $pages = where $pages "Params.hiddenfromhomepage" "!=" true -}}
