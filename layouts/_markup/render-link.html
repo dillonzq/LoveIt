@@ -29,11 +29,13 @@
                 {{- with $url.RawQuery -}}
                     {{- $destination = printf "%s?%s" $destination . -}}
                 {{- end -}}
-                {{- with $url.EscapedFragment -}}
+                {{- with dict "Page" $page "URL" $url | partial "function/heading-fragment.html" -}}
                     {{- $destination = printf "%s#%s" $destination . -}}
                 {{- end -}}
             {{- end -}}
         {{- end -}}
+    {{- else if strings.HasPrefix $destination "#" -}}
+        {{- $destination = dict "Page" .PageInner "URL" $url | partial "function/heading-fragment.html" | printf "#%s" -}}
     {{- end -}}
 {{- end -}}
 {{- $options := dict "Destination" $destination "Title" .Title "Content" .Text -}}

@@ -217,6 +217,7 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - `prev` and `next` in the front matter of posts also apply to the links in the head.
 - Sections without a title, below another one, no longer have the name of the top section.
 - Links to a `## Content` heading open at the heading instead of the top of the content.
+- Links with the text of a heading, such as `post.md#First%20Steps`, open at the heading.
 - Comments load in posts with a `## Comments` heading, or one named after the comment
   system, such as `## Giscus`.
 - The cookie consent dialog opens on pages with a `## Consent` heading.

@@ -1,0 +1,23 @@
+{{- /*
+    The encoded fragment of a link. The text of a heading, as Obsidian writes it
+    (#My%20Heading), becomes its ID (#my-heading). Anything else stays as written.
+
+    Options:
+    - Page: the page the link opens.
+    - URL: the parsed destination.
+
+    It reads the source, as .Fragments hangs the build for a link in a shortcode
+    with percent signs, which Hugo renders before it knows the headings.
+*/ -}}
+{{- $fragment := .URL.EscapedFragment -}}
+{{- $id := anchorize .URL.Fragment -}}
+{{- $isID := printf "{#%s}" .URL.Fragment | strings.Contains .Page.RawContent -}}
+{{- if and $id (ne $id .URL.Fragment) (not $isID) -}}
+    {{- range findRESubmatch `(?m)^[ \t>]*#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?\s*$` .Page.RawContent -}}
+        {{- if index . 1 | anchorize | eq $id -}}
+            {{- $fragment = $id -}}
+            {{- break -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $fragment -}}
