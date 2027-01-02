@@ -8,7 +8,7 @@ math:
 
 {{< version 0.2.11 changed >}}
 
-LoveIt renders math formulas with [$\KaTeX$](https://katex.org/).
+LoveIt renders math formulas with [$\KaTeX$](https://katex.org/ "KaTeX").
 
 Set `enable = true` under `[params.page.math]` in [site configuration](/docs/configuration/reference/) to enable math on all pages. To enable it on one page only, set this in its front matter:
 
@@ -20,7 +20,7 @@ math:
 Set `math: false` to turn it off on a page. **$\KaTeX$** renders formulas between **configured delimiters**.
 
 {{< admonition tip >}}
-See [$\TeX$ functions supported by $\KaTeX$](https://katex.org/docs/supported.html).
+See [TeX functions supported by KaTeX](https://katex.org/docs/supported.html).
 {{< /admonition >}}
 
 {{< admonition >}}

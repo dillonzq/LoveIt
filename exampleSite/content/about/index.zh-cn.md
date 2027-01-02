@@ -64,7 +64,7 @@ img[src*="loveit-animated"] {
 
 * {{< icon "lucide:code" >}} 支持**代码高亮**
 * {{< icon "lucide:copy" >}} 一键**复制代码**到剪贴板
-* {{< icon "lucide:square-radical" >}} 使用 [$\KaTeX$](https://katex.org/) 排版**数学公式**
+* {{< icon "lucide:square-radical" >}} 使用 [$\KaTeX$](https://katex.org/ "KaTeX") 排版**数学公式**
 * {{< icon "lucide:workflow" >}} 使用 [Pele](https://github.com/obsidianmd/pele) 或 [Mermaid](https://github.com/mermaid-js/mermaid) 绘制**流程图和时序图**
 * {{< icon "lucide:chart-pie" >}} 使用 [ECharts](https://echarts.apache.org/) 创建**交互式图表**
 * {{< icon "lucide:images" >}} 使用 [PhotoSwipe](https://photoswipe.com/) 实现**图片灯箱**
@@ -156,7 +156,7 @@ LoveIt 主题中用到了以下项目，感谢它们的作者：
 * [Fuse.js](https://fusejs.io/)
 * [Pagefind](https://pagefind.app/)
 * [PhotoSwipe](https://photoswipe.com/)
-* [$\KaTeX$](https://katex.org/)
+* [$\KaTeX$](https://katex.org/ "KaTeX")
 * [mermaid](https://github.com/mermaid-js/mermaid)
 * [Pele](https://github.com/obsidianmd/pele)
 * [ECharts](https://echarts.apache.org/)
