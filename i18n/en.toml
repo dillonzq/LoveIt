@@ -187,6 +187,9 @@ other = "Statistics are currently allowed"
 [cookieconsentDenied]
 other = "Statistics are currently off"
 
+[viewOriginalImage]
+other = "View original image"
+
 [imageViewer]
 other = "Image viewer"
 

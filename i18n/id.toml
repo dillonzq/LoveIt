@@ -188,6 +188,9 @@ other = "Statistik saat ini diizinkan"
 [cookieconsentDenied]
 other = "Statistik saat ini nonaktif"
 
+[viewOriginalImage]
+other = "Lihat gambar asli"
+
 [imageViewer]
 other = "Penampil gambar"
 

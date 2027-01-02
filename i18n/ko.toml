@@ -188,6 +188,9 @@ other = "현재 방문 통계가 허용되어 있습니다"
 [cookieconsentDenied]
 other = "현재 방문 통계가 꺼져 있습니다"
 
+[viewOriginalImage]
+other = "원본 이미지 보기"
+
 [imageViewer]
 other = "이미지 뷰어"
 

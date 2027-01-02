@@ -188,6 +188,9 @@ other = "目前已允許統計"
 [cookieconsentDenied]
 other = "目前未允許統計"
 
+[viewOriginalImage]
+other = "檢視原圖"
+
 [imageViewer]
 other = "圖片檢視器"
 

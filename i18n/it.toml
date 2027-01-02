@@ -188,6 +188,9 @@ other = "Le statistiche sono consentite"
 [cookieconsentDenied]
 other = "Le statistiche sono disattivate"
 
+[viewOriginalImage]
+other = "Visualizza l'immagine originale"
+
 [imageViewer]
 other = "Visualizzatore di immagini"
 

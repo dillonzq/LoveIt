@@ -324,6 +324,11 @@
         margin: 0 auto;
         font-size: .875rem;
         color: var(--global-font-secondary-color);
+
+        .image-title {
+          display: block;
+          font-size: 1rem;
+        }
       }
 
       img:where(:not(.icon)) {
@@ -417,6 +422,10 @@
 
   .image-caption {
     line-height: 1.5;
+  }
+
+  .image-title {
+    color: var(--global-font-color);
   }
 }
 

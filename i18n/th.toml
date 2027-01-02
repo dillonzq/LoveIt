@@ -188,6 +188,9 @@ other = "ขณะนี้อนุญาตให้เก็บสถิต�
 [cookieconsentDenied]
 other = "ขณะนี้ปิดการเก็บสถิติ"
 
+[viewOriginalImage]
+other = "ดูรูปภาพต้นฉบับ"
+
 [imageViewer]
 other = "ตัวดูรูปภาพ"
 

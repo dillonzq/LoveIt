@@ -189,6 +189,9 @@ other = "Statistieken zijn nu toegestaan"
 [cookieconsentDenied]
 other = "Statistieken staan nu uit"
 
+[viewOriginalImage]
+other = "Originele afbeelding bekijken"
+
 [imageViewer]
 other = "Afbeeldingsweergave"
 

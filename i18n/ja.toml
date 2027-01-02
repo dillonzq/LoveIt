@@ -187,6 +187,9 @@ other = "現在、アクセス統計は許可されています"
 [cookieconsentDenied]
 other = "現在、アクセス統計はオフです"
 
+[viewOriginalImage]
+other = "元の画像を表示"
+
 [imageViewer]
 other = "画像ビューアー"
 

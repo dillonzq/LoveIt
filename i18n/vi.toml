@@ -188,6 +188,9 @@ other = "Hiện đang cho phép thống kê"
 [cookieconsentDenied]
 other = "Hiện đang tắt thống kê"
 
+[viewOriginalImage]
+other = "Xem ảnh gốc"
+
 [imageViewer]
 other = "Trình xem ảnh"
 

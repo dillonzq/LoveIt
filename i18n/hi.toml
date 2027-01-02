@@ -188,6 +188,9 @@ other = "आँकड़ों की अभी अनुमति है"
 [cookieconsentDenied]
 other = "आँकड़े अभी बंद हैं"
 
+[viewOriginalImage]
+other = "मूल छवि देखें"
+
 [imageViewer]
 other = "छवि दर्शक"
 

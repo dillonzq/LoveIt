@@ -149,6 +149,9 @@ other = "Numery wierszy"
 [codeWrap]
 other = "Zawijanie wierszy"
 
+[viewOriginalImage]
+other = "Zobacz oryginalny obraz"
+
 [imageViewer]
 other = "Przeglądarka obrazów"
 

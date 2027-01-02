@@ -33,6 +33,9 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   - `{?X}`: use a backslash, such as `\:joy:`. To show a shortcode, write `{{</* name */>}}`,
     outside shortcodes that render their body again, such as `admonition`.
   - Links in the code of `typeit`, with `code-link`: put them outside the code.
+- **The `title` of the `image` shortcode is now a title below the image**, as in Hugo's
+  `figure`, and the build does not warn. See
+  [how to check your images](https://hugoloveit.com/docs/upgrade/from-0-4/#image-title).
 
 ### Added
 
@@ -125,6 +128,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   `<i class="lucide:no-such-icon"></i>`.
 - `important` and `caution` admonitions have titles of their own, and `caution` is red.
   Use `warning` to keep the orange.
+- In the `image` shortcode, `alt` defaults to the text of `caption` or `title` instead of the
+  URL, `alt=""` stays empty, and `class` works without `caption`.
 - Section pages show the content of their `_index.md` file.
 - The build fails with an unknown `params.search.type`, or with Fuse.js and no `JSON`
   in the `home` list of `[outputs]`, instead of showing a search without results.

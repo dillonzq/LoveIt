@@ -2689,8 +2689,8 @@ test('the lightbox opens linked images with their caption, zooms and gives the f
     await route.continue();
   });
   await page.goto('/fuse/blog/gallery/');
-  // The image shortcode without alt uses the URL of its original file, which the lightbox opens.
-  await expect(page.locator('.single > .content img').nth(1)).toHaveAttribute('alt', /\/images\/avatar\.png$/);
+  // The image shortcode without alt uses its caption.
+  await expect(page.locator('.single > .content img').nth(1)).toHaveAttribute('alt', 'Avatar');
   const links = page.locator('a.lightbox-link');
   await expect(links).toHaveCount(3);
   await expect.poll(() => requested.some(url => url.includes('photoswipe-lightbox.esm.min.js'))).toBe(true);
@@ -2719,7 +2719,7 @@ test('the lightbox opens linked images with their caption, zooms and gives the f
 
   await dialog.getByRole('button', { name: 'Next image' }).click();
   await expect(dialog.locator('.pswp__counter')).toHaveText('2 / 3');
-  await expect(caption).toHaveText('Avatar');
+  await expect(caption).toHaveText('Portrait Avatar');
   await dialog.getByRole('button', { name: 'Next image' }).click();
   await expect(caption.locator('em')).toHaveText('static');
   await expect(caption.locator('p')).toHaveText('Icon');

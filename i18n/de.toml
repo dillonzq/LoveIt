@@ -188,6 +188,9 @@ other = "Statistik ist derzeit erlaubt"
 [cookieconsentDenied]
 other = "Statistik ist derzeit deaktiviert"
 
+[viewOriginalImage]
+other = "Originalbild anzeigen"
+
 [imageViewer]
 other = "Bildbetrachter"
 

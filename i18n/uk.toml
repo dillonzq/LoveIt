@@ -188,6 +188,9 @@ other = "Статистику зараз дозволено"
 [cookieconsentDenied]
 other = "Статистику зараз вимкнено"
 
+[viewOriginalImage]
+other = "Переглянути оригінальне зображення"
+
 [imageViewer]
 other = "Перегляд зображень"
 

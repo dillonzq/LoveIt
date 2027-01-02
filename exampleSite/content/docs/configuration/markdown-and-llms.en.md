@@ -49,7 +49,7 @@ Theme shortcodes convert to Markdown as follows:
 * {{< version 1.0.0 >}} `steps`: inner content
 * {{< version 1.0.0 >}} `code`: fenced code block with title
 * {{< version 1.0.0 >}} `icon`: its label, if set
-* `image`: Markdown image followed by its caption
+* `image`: Markdown image followed by its title and caption
 * `link` and `person`: Markdown link
 * `highlight`, `mermaid`, {{< version 1.0.0 changed >}} `echarts`, and `typeit` with `code`: fenced code block
 * `bilibili`, `gist`, `map`, `music`, and `version`: link

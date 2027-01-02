@@ -21,23 +21,25 @@ The `image` shortcode accepts these named parameters:
 
 * **alt** *[optional]* (**second** positional parameter)
 
-    Alternate text when the image cannot be displayed. Defaults to **src**.
+    Text for screen readers and for when the image cannot be displayed, also shown on hover. {{< version 1.0.0 changed >}} Defaults to the text of **caption**, then **title**, instead of **src**. Write it yourself if **caption** has formulas. Use `alt=""` for a purely decorative image.
 
     *Supports Markdown and HTML.*
 
 * **caption** *[optional]* (**third** positional parameter)
 
-    Image caption.
+    Caption below the image.
 
     *Supports Markdown and HTML.*
 
 * **title** *[optional]*
 
-    Tooltip shown on hover.
+    Title above **caption**, in plain text. {{< version 1.0.0 changed >}} No longer the tooltip, but the same as in `figure`. See [how to upgrade](/docs/upgrade/from-0-4/#image-title).
 
 * **class** *[optional]*
 
-    `class` attribute on the HTML `figure` element (named parameter only). Takes effect only when **caption** is set, because `figure` is rendered only with a caption.
+    `class` attribute on the HTML `figure` element (named parameter only). {{< version 1.0.0 changed >}} Takes effect without **caption** too.
+
+    With **title**, **caption** or **class**, the image is a block of its own. Leave them out for an image in a line of text.
 
 * **src_s** *[optional]*
 

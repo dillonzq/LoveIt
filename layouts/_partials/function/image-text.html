@@ -1,0 +1,21 @@
+{{- /*
+    The texts of the image shortcode, for its HTML and Markdown templates. Call it with the shortcode.
+
+    - Title: the heading below the image, plain text as in Hugo's figure.
+    - Caption: HTML.
+    - Alt: plain text. Without alt, the text of the caption, else the title; alt="" stays empty.
+    - Label: the text below the image, plain: that of the caption, else the title.
+*/ -}}
+{{- $title := "" -}}
+{{- with cond .IsNamedParams (.Get "title") "" -}}
+    {{- $title = string . | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- end -}}
+{{- $caption := cond .IsNamedParams (.Get "caption") (.Get 2) | .Page.RenderString -}}
+{{- $plain := slice -}}
+{{- range slice $caption (cond .IsNamedParams (.Get "alt") (.Get 1) | .Page.RenderString) -}}
+    {{- /* A formula has its text twice, as MathML and as HTML: one is enough. */ -}}
+    {{- $plain = $plain | append (replaceRE `(?s)<span class="katex-mathml">.*?</math></span>` "" . | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace) -}}
+{{- end -}}
+{{- $label := index $plain 0 | default $title -}}
+{{- $alt := cond (isset .Params (cond .IsNamedParams "alt" 1)) (index $plain 1) $label -}}
+{{- return dict "Title" $title "Caption" $caption "Alt" $alt "Label" $label -}}

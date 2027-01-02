@@ -188,6 +188,9 @@ other = "Statisticile sunt permise în prezent"
 [cookieconsentDenied]
 other = "Statisticile sunt dezactivate în prezent"
 
+[viewOriginalImage]
+other = "Vezi imaginea originală"
+
 [imageViewer]
 other = "Vizualizator de imagini"
 
