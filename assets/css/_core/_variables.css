@@ -107,7 +107,7 @@
 
   /* Content */
   --single-link-color: #1d6f94;
-  --single-link-hover-color: #c62f6c;
+  --single-link-hover-color: #bf2d68;
   /* Links in secondary text, such as the post meta. */
   --secondary-link-color: var(--single-link-color);
   --secondary-link-hover-color: var(--single-link-hover-color);

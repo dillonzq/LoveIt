@@ -229,6 +229,7 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - Pagefind results show the date, and leave out pages with `build.list: never`.
 - `danger` admonitions have a red background instead of a blue one.
 - Admonitions of an unknown type have a title and an icon, and types can have any case.
+- Hovered links are easier to read in red and purple admonitions, table headers and gists.
 - Code on right-to-left pages reads from left to right.
 - The profile no longer covers the content of a home page without posts.
 - The ICP filing number in the footer is on its own line on small screens, and the line
