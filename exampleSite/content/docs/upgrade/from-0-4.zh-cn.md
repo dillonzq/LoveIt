@@ -202,7 +202,8 @@ grep -rnIE '\{\{[<%] *image(([^}]|[}][^}])*[}]?$|[[:space:]].*(title|class)=)' c
 主题现在提供自己的 [`figure`](/docs/shortcodes/built-in/#figure)，支持 Hugo 的全部参数。旧文章不用修改，但图片的行为与 `image` 一致：
 
 * 没有 `link` 时，点击图片会打开原图，启用灯箱时在灯箱中打开。`linked=false` 可关闭。
-* 图片会缩放并转换为 WebP，首次构建会变慢；默认懒加载，除非添加 `loading="eager"`。
+* 页面包和 `assets` 中的图片会缩放并转换为 WebP，首次构建会变慢。
+* 图片默认懒加载，除非添加 `loading="eager"`。
 * 标题标签从 `<h4>` 改为 `<strong>`，说明文字外不再有 `<p>`，可能影响自定义样式。
 * `alt=""` 保持为空，RSS 中不再包含标题和说明。
 

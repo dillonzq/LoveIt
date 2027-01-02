@@ -202,7 +202,8 @@ Markdown images, such as `![Alt](image.png "Caption")`, have not changed.
 The theme now has its own [`figure`](/docs/shortcodes/built-in/#figure), with all parameters of Hugo's. Your posts need no changes, but the images behave as in `image`:
 
 * Without `link`, clicking the image opens the original file, in the lightbox when it is enabled. `linked=false` turns this off.
-* Images are resized and converted to WebP, which slows the first build, and load lazily unless you add `loading="eager"`.
+* Images in page bundles and `assets` are resized and converted to WebP, which slows the first build.
+* Images load lazily, unless you add `loading="eager"`.
 * The title is a `<strong>` instead of an `<h4>`, and the caption has no `<p>`, which may affect your own styles.
 * `alt=""` stays empty, and RSS feeds leave out the title and the caption.
 
