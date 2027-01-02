@@ -10,7 +10,7 @@
 {{- $key := cond .Page.IsHome "loveit.summaryEager" (printf "loveit.summaryEager %s" .Page.Path) -}}
 {{- $eager := true -}}
 {{- range .Pager.Pages -}}
-    {{- $params := .Params | merge .Site.Params.page -}}
+    {{- $params := partial "function/params.html" . -}}
     {{- $image := or $params.featuredimagepreview $params.featuredimage (.Resources.GetMatch "featured-image") (.Resources.GetMatch "featured-image-preview") -}}
     {{- .Store.Set $key (and $eager (ne $image nil)) -}}
     {{- if $image -}}

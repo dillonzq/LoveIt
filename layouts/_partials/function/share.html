@@ -3,7 +3,7 @@
 {{- $services := resources.Get "data/share.yml" | transform.Unmarshal -}}
 {{- $share := (partial "function/params.html" .).share -}}
 {{- if eq $share true -}}
-    {{- $share = .Site.Params.page.share -}}
+    {{- $share = (partialCached "function/config.html" .Site .Site.Language.Lang).page.share -}}
 {{- end -}}
 {{- if not (reflect.IsSlice $share) -}}
     {{- $share = slice -}}

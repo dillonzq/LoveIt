@@ -27,7 +27,7 @@
         "instead" (slice "comentario" "remark42")
     )
 -}}
-{{- $site := .Site.Params.page.comment | default dict -}}
+{{- $site := (partialCached "function/config.html" .Site .Site.Language.Lang).page.comment | default dict -}}
 {{- $front := .Params.comment -}}
 {{- $comment := $site -}}
 {{- if eq $front true -}}

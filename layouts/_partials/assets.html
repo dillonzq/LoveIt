@@ -96,7 +96,7 @@
 {{- /* KaTeX */ -}}
 {{- $math := $params.math -}}
 {{- if eq $math true -}}
-    {{- $math = .Site.Params.page.math | default dict -}}
+    {{- $math = (partialCached "function/config.html" .Site .Site.Language.Lang).page.math | default dict -}}
 {{- else if eq $math false -}}
     {{- $math = dict "enable" false -}}
 {{- end -}}

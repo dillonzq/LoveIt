@@ -16,7 +16,7 @@
 {{- range cond .Mapbox (slice "map" "mapbox") (slice "map") -}}
     {{- $value := index $params . -}}
     {{- if not (reflect.IsMap $value) -}}
-        {{- $value = index site.Params.page . -}}
+        {{- $value = index (partialCached "function/config.html" site site.Language.Lang).page . -}}
     {{- end -}}
     {{- if reflect.IsMap $value -}}
         {{- $config = merge $config $value -}}

@@ -1,4 +1,4 @@
-{{- $params := .Params | merge .Site.Params.page -}}
+{{- $params := partial "function/params.html" . -}}
 
 <article class="single summary" itemscope itemtype="https://schema.org/Article">
     {{- /* Featured image */ -}}
