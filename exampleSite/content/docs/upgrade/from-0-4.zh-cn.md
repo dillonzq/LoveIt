@@ -14,7 +14,7 @@ description: "从 LoveIt 0.4.X 升级到 1.0.0 时的必做事项、已移除的
 * **将 Hugo 升级到 0.163.0 或更高版本**，构建服务也需升级。
 * **替换主题自创的 Markdown 语法**，如 `:(fas fa-star):`。旧写法会原样显示为文字，而且没有警告，见[下文](#markdown-syntax)。
 * **替换 Font Awesome 图标。** 主题不再内置 Font Awesome，`fas fa-star` 这类图标默认不再显示。请[换成新图标或自行加载](#fontawesome)。
-* **检查 `image` shortcode 的 `title`。** 它现在是图片下方的标题，构建时没有警告。见[下文](#image-title)。
+* **检查 `image` shortcode 的 `title`。** 它现在是图片下方的标题，构建时没有警告。`figure` 的图片也有变化。见[下文](#image-title)。
 * **检查覆盖的模板。** 将复制到网站 `layouts/` 中的主题模板逐一与新版对照更新。旧模板可能导致构建失败或页面异常，尤其是 `baseof.html`、`single.html`、`posts/single.html`、`section.html`、`summary.html`、`home.json` 和 `_partials/` 中的模板。
 * **将自定义样式移到 `assets/css/custom.css`。** `_override.scss` 和 `_custom.scss` 可用到 1.1.0 之前，但需要 Dart Sass。复制到网站中的其他主题 `.scss` 文件不再生效。见[下文](#sass-to-css)。
 * **将 `mapbox` 换成 [`map`](/docs/shortcodes/map/#mapbox)。** 旧 shortcode 和 `[params.page.mapbox]` 可用到 1.1.0 之前，地图样式会换成相近的。网站没有地图时，直接删除 `[params.page.mapbox]`。
@@ -193,7 +193,18 @@ grep -rnIE '\{\{[<%] *image(([^}]|[}][^}])*[}]?$|[[:space:]].*(title|class)=)' c
 * `title` 与 `alt` 或 `caption` 重复时，直接删除。
 * 图片写在一行文字中时，删除 `title` 和 `class`，否则图片会单独成块。
 
+`alt` 现在与 `figure` 一致，是纯文本，请删除其中的 Markdown 标记和 HTML 标签，并将 `&amp;` 改为 `&`。
+
 `![替代文本](image.png "说明")` 这类 Markdown 图片没有变化。
+
+### `figure` shortcode {#figure}
+
+主题现在提供自己的 [`figure`](/docs/shortcodes/built-in/#figure)，支持 Hugo 的全部参数。旧文章不用修改，但图片的行为与 `image` 一致：
+
+* 没有 `link` 时，点击图片会打开原图，启用灯箱时在灯箱中打开。`linked=false` 可关闭。
+* 图片会缩放并转换为 WebP，首次构建会变慢；默认懒加载，除非添加 `loading="eager"`。
+* 标题标签从 `<h4>` 改为 `<strong>`，说明文字外不再有 `<p>`，可能影响自定义样式。
+* `alt=""` 保持为空，RSS 中不再包含标题和说明。
 
 ## 从 Sass 迁移到 CSS {#sass-to-css}
 

@@ -63,6 +63,8 @@ Yes. See [Documentation Layout](/docs/content/documentation/).
 
 [Documentation of `figure`](https://gohugo.io/shortcodes/figure/)
 
+{{< version 1.0.0 changed >}} The theme provides its own `figure`. It has the same parameters as [`image`](/docs/shortcodes/image/), including all of Hugo's, and always puts the image in a block of its own.
+
 Example `figure` input:
 
 ```markdown
@@ -84,19 +86,6 @@ The rendered output looks like this:
     caption="Zion National Park"
     class="ma0 w-75"
 >}}
-
-The HTML looks like this:
-
-```html
-<figure class="ma0 w-75">
-    <a href="https://www.nps.gov/zion/index.htm">
-        <img src="/images/zion-national-park.jpg" alt="A photograph of Zion National Park">
-    </a>
-    <figcaption>
-        <p>Zion National Park</p>
-    </figcaption>
-</figure>
-```
 
 ## gist {#gist}
 

@@ -1,0 +1,52 @@
+{{- /*
+    The image and figure shortcodes. Call it with the shortcode.
+    Both have the same parameters. As in Hugo, figure always writes a <figure>; image only when it
+    has a title, a caption, an attribution or a class, so that it can stand in a line of text.
+*/ -}}
+{{- $text := partial "function/image-text.html" . -}}
+{{- /* Caption names the link when alt is empty. */ -}}
+{{- $options := dict "Alt" $text.Alt "Caption" (htmlEscape $text.Label) "Resources" .Page.Resources -}}
+{{- $class := "" -}}
+
+{{- if .IsNamedParams -}}
+    {{- $class = .Get "class" | default "" | string | strings.TrimSpace -}}
+    {{- $loading := .Get "loading" | default "" | string | strings.TrimSpace | lower -}}
+    {{- $options = merge $options (dict "Src" (.Get "src") "SrcSmall" (.Get "src_s") "Width" (.Get "width") "Height" (.Get "height") "Rel" (.Get "rel") "Lazy" (ne $loading "eager")) -}}
+    {{- with dict "Path" (.Get "link") "Page" .Page | partial "function/link-url.html" -}}
+        {{- $options = merge $options (dict "Link" . "Target" ($.Get "target")) -}}
+    {{- else -}}
+        {{- $options = merge $options (dict "SrcLarge" (.Get "src_l") "Linked" (.Get "linked" | ne false)) -}}
+    {{- end -}}
+{{- else -}}
+    {{- $options = merge $options (dict "Src" (.Get 0) "Linked" (cond $text.Caption true false)) -}}
+{{- end -}}
+
+{{- /* The image links to the lightbox: load it on this page (layouts/_partials/assets.html). */ -}}
+{{- if $options.Linked -}}
+    {{- .Page.Store.SetInMap "contentAssets" "lightbox" true -}}
+{{- end -}}
+
+{{- $attribution := $text.Attribution -}}
+{{- with $text.AttributionURL -}}
+    {{- $attribution = printf `<a href="%s">%s</a>` (htmlEscape .) $attribution -}}
+{{- end -}}
+{{- $texts := slice -}}
+{{- with $text.Title -}}
+    {{- $texts = $texts | append (htmlEscape . | printf `<strong class="image-title">%s</strong>`) -}}
+{{- end -}}
+{{- range slice $text.Caption $attribution -}}
+    {{- with . -}}
+        {{- $texts = $texts | append (string .) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if or $texts $class (eq .Name "figure") -}}
+    <figure{{ with $class }} class="{{ . }}"{{ end }}>
+        {{- partial "plugin/img.html" $options -}}
+        {{- with $texts -}}
+            <figcaption class="image-caption">{{ delimit . " " | safeHTML }}</figcaption>
+        {{- end -}}
+    </figure>
+{{- else -}}
+    {{- partial "plugin/img.html" $options -}}
+{{- end -}}

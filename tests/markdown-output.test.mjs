@@ -41,6 +41,8 @@ A tip.
 
 {{< image "/logo.png" >}}
 
+{{< figure src="images/chart.png" alt="a_b" link="/posts/second/" title="T" attr="by [X](https://e.org/a_(b)) | Y" attrlink="https://example.com/(c)" >}}
+
 {{< person url="https://example.com/" name="Dillon" nick="dillonzq" text="The author" >}}
 
 {{< version 0.2.0 changed >}}
@@ -144,6 +146,8 @@ const body = [
   '![The \\[chart\\]](https://example.org/blog/posts/first/images/chart.png) **A \\*chart\\*** *Numbers of 2025*',
   '',
   '![](https://example.org/logo.png)',
+  '',
+  '[![a\\_b](https://example.org/blog/posts/first/images/chart.png)](https://example.org/blog/posts/second/) **T** [by X \\| Y](https://example.com/%28c%29)',
   '',
   '[Dillon (dillonzq)](https://example.com/ "The author")',
   '',

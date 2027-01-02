@@ -23,7 +23,7 @@ LoveIt adds its own shortcodes to those built into Hugo.
 ## Media and Maps
 
 * [`image`](/docs/shortcodes/image/): Embed processed, lazy-loaded images with captions and lightbox support.
-* [`figure`](/docs/shortcodes/built-in/#figure): Insert an image with a caption or link (built into Hugo).
+* [`figure`](/docs/shortcodes/built-in/#figure): Insert an image with a caption or link, with the parameters of `image`.
 * [`video`](/docs/shortcodes/video/): Embed local or remote video files using the browser's native player.
 * [`music`](/docs/shortcodes/music/): Play local audio files or tracks from music platforms via Meting API.
 * [`bilibili`](/docs/shortcodes/bilibili/): Embed a responsive Bilibili video player.

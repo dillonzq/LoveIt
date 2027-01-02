@@ -8,12 +8,11 @@ import { getHugo, root, toolEnv } from '../scripts/tools.mjs';
 
 const image = path.join(root, 'exampleSite/assets/images/lighthouse-small.jpg');
 
-// Each post: its content. Only an image with a title (Markdown) or a caption (shortcode)
-// links to the lightbox.
 const posts = {
   captioned: '![Lighthouse](lighthouse.jpg "The lighthouse")',
   shortcode: '{{< image src="lighthouse.jpg" caption="The lighthouse" >}}',
   plain: '![Lighthouse](lighthouse.jpg)',
+  custom: '{{< figure src="lighthouse.jpg" caption="The lighthouse" link="https://example.com/" >}}',
   unlinked: '{{< image src="lighthouse.jpg" caption="The lighthouse" linked=false >}}',
   text: 'Text only.',
 };

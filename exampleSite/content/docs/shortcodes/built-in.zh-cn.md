@@ -63,6 +63,8 @@ Hugo 的 [shortcode](https://gohugo.io/content-management/shortcodes/) 用于在
 
 [`figure` 的文档](https://gohugo.io/shortcodes/figure/)
 
+{{< version 1.0.0 changed >}} 主题提供自己的 `figure`，参数与 [`image`](/docs/shortcodes/image/) 相同，包括 Hugo 的全部参数，图片总是单独成块。
+
 一个 `figure` 示例：
 
 ```markdown
@@ -84,19 +86,6 @@ Hugo 的 [shortcode](https://gohugo.io/content-management/shortcodes/) 用于在
     caption="Zion National Park"
     class="ma0 w-75"
 >}}
-
-输出的 HTML 看起来像这样：
-
-```html
-<figure class="ma0 w-75">
-    <a href="https://www.nps.gov/zion/index.htm">
-        <img src="/images/zion-national-park.jpg" alt="A photograph of Zion National Park">
-    </a>
-    <figcaption>
-        <p>Zion National Park</p>
-    </figcaption>
-</figure>
-```
 
 ## gist {#gist}
 
