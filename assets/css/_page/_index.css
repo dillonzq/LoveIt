@@ -8,6 +8,10 @@
 
   [data-header-desktop] & {
     padding-top: var(--header-height);
+
+    @media print {
+      padding-top: 0;
+    }
   }
 
   [data-header-desktop=normal] & {

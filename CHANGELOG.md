@@ -233,6 +233,7 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - The ICP filing number in the footer is on its own line on small screens, and the line
   of the copyright no longer starts with a separator.
 - Relative links and images in the content of the home page work on `/page/2/` too.
+- The header and the "Skip to main content" link no longer cover the text of printed pages.
 
 ## [0.4.5] - 2026-12-25
 
