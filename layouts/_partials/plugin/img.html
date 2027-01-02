@@ -6,7 +6,9 @@
     - Resources: the page resources to look Src up in first.
     - Alt: the alternative text. An empty Alt marks a decorative image;
       without Alt, Src is used.
-    - Title, Caption, Class, Rel, Linked: as before.
+    - Title: the tooltip and the name of the link, else Alt.
+    - Caption: HTML. Names the link of an image with an empty Alt and no Title.
+    - Class, Rel, Linked: as before.
     - Width, Height: override the intrinsic size. When only one is a number,
       the other follows the image's aspect ratio.
     - SrcSmall, SrcLarge: the small variant in srcset and the full-size image of the link.
@@ -211,6 +213,7 @@
     {{- if not $label | and .Caption -}}
         {{- $label = .Caption | plainify | htmlUnescape -}}
     {{- end -}}
+    {{- $label = $label | default (T "viewOriginalImage") -}}
     {{- /* The lightbox shows this title below the caption, or the alternative text without a caption. */ -}}
     {{- $title := .Title | default "" -}}
     {{- if not (or $title .Caption) | and (isset . "Alt") -}}

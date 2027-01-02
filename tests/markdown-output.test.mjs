@@ -37,7 +37,7 @@ A {{< link "https://gohugo.io/" "Hugo" >}} link.
 A tip.
 {{< /admonition >}}
 
-{{< image src="images/chart.png" alt="The [chart]" caption="Numbers of 2025" title="Chart" >}}
+{{< image src="images/chart.png" alt="The [chart]" caption="Numbers of 2025" title="A *chart*" >}}
 
 {{< image "/logo.png" >}}
 
@@ -141,9 +141,9 @@ const body = [
   '> A tip.',
   '',
   // Shortcodes link resources and other paths by their absolute URL; the caption follows on the same line.
-  '![The \\[chart\\]](https://example.org/blog/posts/first/images/chart.png "Chart") *Numbers of 2025*',
+  '![The \\[chart\\]](https://example.org/blog/posts/first/images/chart.png) **A \\*chart\\*** *Numbers of 2025*',
   '',
-  '![/logo.png](https://example.org/logo.png)',
+  '![](https://example.org/logo.png)',
   '',
   '[Dillon (dillonzq)](https://example.com/ "The author")',
   '',
@@ -360,7 +360,7 @@ test('Markdown output keeps list items, tables and line ends intact', () => {
     '  text',
     '- next',
     '',
-    '1. ![a.png](https://example.org/blog/posts/list/a.png) *cap*',
+    '1. ![cap](https://example.org/blog/posts/list/a.png) *cap*',
     '',
     '| Version |',
     '| --- |',

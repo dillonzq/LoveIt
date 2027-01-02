@@ -14,6 +14,7 @@ Review these items when upgrading from **LoveIt 0.4.X** to **1.0.0**. The [chang
 * **Upgrade Hugo to 0.163.0 or later**, on your build service too.
 * **Replace the theme's own Markdown syntax**, such as `:(fas fa-star):`. It now shows as plain text without a warning; see [below](#markdown-syntax).
 * **Replace Font Awesome icons.** The theme no longer includes Font Awesome, so icons such as `fas fa-star` do not show by default. [Switch to new icons, or load it yourself](#fontawesome).
+* **Check the `title` of `image` shortcodes.** It is now a title below the image, and the build does not warn. See [below](#image-title).
 * **Check template overrides.** Compare every theme template copied to your `layouts/` with the new one. Outdated copies can fail the build or break pages, especially `baseof.html`, `single.html`, `posts/single.html`, `section.html`, `summary.html`, `home.json`, and those in `_partials/`.
 * **Move custom styles to `assets/css/custom.css`.** `_override.scss` and `_custom.scss` work until 1.1.0 and require Dart Sass. Copies of other theme `.scss` files no longer apply. See [below](#sass-to-css).
 * **Replace `mapbox` with [`map`](/docs/shortcodes/map/#mapbox).** The old shortcode and `[params.page.mapbox]` work until 1.1.0, with similar map styles. Without maps, remove `[params.page.mapbox]`.
@@ -178,6 +179,21 @@ ignoreLogs = ["loveit-fontawesome"]
 Feed readers do not show these icons. With a `Content-Security-Policy`, allow `https://cdn.jsdelivr.net` in `style-src` and `font-src`.
 
 `fontawesomeCSS = true` also loads Font Awesome from a CDN, jsDelivr by default, but it is deprecated and will be removed in 1.1.0. Without Font Awesome, remove the option, also with `"auto"`, its default in 0.4.X.
+
+## Check Image Titles {#image-title}
+
+As in Hugo's `figure`, the `title` of the [`image`](/docs/shortcodes/image/) shortcode is now a title below the image instead of a tooltip, and `class` works without `caption`. Find them, and calls over several lines, with this command, adjusting the path to your site:
+
+```bash
+grep -rnIE '\{\{[<%] *image(([^}]|[}][^}])*[}]?$|[[:space:]].*(title|class)=)' content
+```
+
+* If `title` describes the image, rename it to `alt`, which also shows on hover, or merge it into the `alt` you already have.
+* If it adds information, move it to `caption`.
+* If it repeats `alt` or `caption`, delete it.
+* If the image is in a line of text, remove `title` and `class`, which now put it in a block of its own.
+
+Markdown images, such as `![Alt](image.png "Caption")`, have not changed.
 
 ## Migrate from Sass to CSS {#sass-to-css}
 

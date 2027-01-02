@@ -188,6 +188,9 @@ other = "Ara les estadístiques estan permeses"
 [cookieconsentDenied]
 other = "Ara les estadístiques estan desactivades"
 
+[viewOriginalImage]
+other = "Mostra la imatge original"
+
 [imageViewer]
 other = "Visor d'imatges"
 

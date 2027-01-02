@@ -188,6 +188,9 @@ other = "إحصاءات الزيارات مسموح بها حاليًا"
 [cookieconsentDenied]
 other = "إحصاءات الزيارات متوقفة حاليًا"
 
+[viewOriginalImage]
+other = "عرض الصورة الأصلية"
+
 [imageViewer]
 other = "عارض الصور"
 

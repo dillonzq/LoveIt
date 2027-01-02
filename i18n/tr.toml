@@ -188,6 +188,9 @@ other = "İstatistiklere şu anda izin veriliyor"
 [cookieconsentDenied]
 other = "İstatistikler şu anda kapalı"
 
+[viewOriginalImage]
+other = "Orijinal resmi görüntüle"
+
 [imageViewer]
 other = "Resim görüntüleyici"
 

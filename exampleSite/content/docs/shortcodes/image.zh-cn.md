@@ -21,23 +21,25 @@ lightbox: true
 
 * **alt** *[可选]*（**第二个**位置参数）
 
-    图片无法显示时的替代文本，默认为 **src** 的值。
+    供读屏软件使用，图片无法显示时也会显示，鼠标悬停时作为提示。{{< version 1.0.0 changed >}} 默认依次取 **caption** 和 **title** 的文字，不再使用 **src** 的值。**caption** 含有公式时，建议自行填写。纯装饰图片请写 `alt=""`。
 
     *支持 Markdown 和 HTML。*
 
 * **caption** *[可选]*（**第三个**位置参数）
 
-    图片标题。
+    图片下方的说明。
 
     *支持 Markdown 和 HTML。*
 
 * **title** *[可选]*
 
-    鼠标悬停时显示的提示文字。
+    显示在 **caption** 上方的标题，纯文本。{{< version 1.0.0 changed >}} 与 `figure` 一致，不再是悬停提示，见[升级方法](/docs/upgrade/from-0-4/#image-title)。
 
 * **class** *[可选]*
 
-    HTML `figure` 标签的 `class` 属性（仅支持命名参数）。仅在设置 **caption** 时生效，因为只有带标题时才会渲染 `figure` 标签。
+    HTML `figure` 标签的 `class` 属性（仅支持命名参数）。{{< version 1.0.0 changed >}} 没有 **caption** 时也生效。
+
+    设置 **title**、**caption** 或 **class** 后，图片会单独成块。写在一行文字中的图片请不要设置这些参数。
 
 * **src_s** *[可选]*
 

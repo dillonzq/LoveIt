@@ -188,6 +188,9 @@ other = "Statistik är tillåten just nu"
 [cookieconsentDenied]
 other = "Statistik är avstängd just nu"
 
+[viewOriginalImage]
+other = "Visa originalbilden"
+
 [imageViewer]
 other = "Bildvisare"
 

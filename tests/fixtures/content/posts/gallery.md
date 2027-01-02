@@ -6,6 +6,6 @@ lightbox: true
 
 ![Wavelength](/images/Wavelength.jpg "Wavelength")
 
-{{< image src="/images/avatar.png" src_s="/images/Wavelength.jpg" caption="Avatar" >}}
+{{< image src="/images/avatar.png" src_s="/images/Wavelength.jpg" title="Portrait" caption="Avatar" >}}
 
 ![Icon](../android-chrome-192x192.png "A <em>static</em> file")

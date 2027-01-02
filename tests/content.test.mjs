@@ -102,3 +102,16 @@ test('the ruby shortcode shows plain text on one line and needs both parameters'
   includes(content, ['<ruby>漢 字<rp>(</rp><rt>kan&lt;ji</rt><rp>)</rp></ruby> A</span></h2>']);
   assert.throws(() => render('{{< ruby "漢字" >}}'), /The ruby shortcode needs two parameters/);
 });
+
+test('the image shortcode shows its title as figure does and always names its link', () => {
+  const images = [
+    ['title="A *b*" caption="Cap **c** $x$"', /^<figure><a [^>]*title="Cap c x" data-title=""><img [^>]*alt="Cap c x"[^>]*><\/a><figcaption class="image-caption"><strong class="image-title">A \*b\*<\/strong> Cap <strong>c<\/strong>/],
+    ['title="Only"', /^<figure><a [^>]*title="Only" data-title=""><img [^>]*alt="Only"[^>]*><\/a><figcaption class="image-caption"><strong class="image-title">Only<\/strong><\/figcaption>/],
+    ['alt="" title="Only" caption="<i></i>"', /^<figure><a [^>]*title="Only" data-title=""><img [^>]*alt=""/],
+    ['class="wide"', /^<figure class="wide"><a [^>]*title="View original image" data-title=""><img [^>]*alt=""[^>]*><\/a><\/figure>/],
+    ['alt="Plain"', /^<a [^>]*title="Plain" data-title="Plain"><img [^>]*alt="Plain"[^>]*><\/a>/],
+  ];
+  const { content } = render(images.map(([params]) => `{{< image src="/a.png" ${params} >}}`).join('\n\n<hr>\n\n'));
+  const parts = content.replace(/^.*?(?=<figure)/s, '').split(/\s*<hr>\s*/);
+  images.forEach(([params, expected], i) => assert.match(parts[i], expected, params));
+});
