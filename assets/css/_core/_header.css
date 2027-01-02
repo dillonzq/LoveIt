@@ -153,6 +153,10 @@ header {
     position: static;
   }
 
+  @media print {
+    display: none;
+  }
+
   .header-wrapper {
     padding-block: 0;
     padding-inline: var(--header-inset);
