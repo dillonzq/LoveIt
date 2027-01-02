@@ -20,41 +20,43 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-<div class="table-wrapper" tabindex="0">
-  <table
-    {{- range $k, $v := .Attributes }}
-      {{- printf " %s=%q" $k $v | safeHTMLAttr -}}
-    {{- end }}>
-    <thead>
-      {{- range $row, $cells := .THead }}
-      <tr>
-        {{- range $i, $cell := $cells }}
-        {{- $classes := slice -}}
-        {{- if and (eq $row 0) (index $wideCols (printf "%d" $i)) -}}
-          {{- $classes = $classes | append "table-col-wide" -}}
-        {{- end -}}
-        {{- $plain := string $cell.Text | replaceRE `HAHAHUGOSHORTCODE[\w-]*?HBHB` "" | plainify | htmlUnescape | strings.TrimSpace -}}
-        {{- $ascii := $plain | replaceRE `[^\x00-\x7F]` "" -}}
-        {{- $nonAscii := sub (strings.RuneCount $plain) (strings.RuneCount $ascii) -}}
-        {{- if le (add (strings.RuneCount $ascii) (mul $nonAscii 2)) 16 -}}
-          {{- $classes = $classes | append "table-head-keep" -}}
-        {{- end -}}
-        <th{{ with $classes }} class="{{ delimit . " " }}"{{ end }}{{ with $cell.Alignment }} style="text-align: {{ . }}"{{ end }}>{{ partial "inline/table-cell-code.html" (string $cell.Text) | safeHTML }}</th>
-        {{- end }}
-      </tr>
+{{- /* A header without any text is left out. */ -}}
+{{- $hasHead := where (index .THead 0) "Text" "ne" "" -}}
+<table
+  {{- range $k, $v := .Attributes }}
+    {{- printf " %s=%q" $k $v | safeHTMLAttr -}}
+  {{- end }}>
+  {{- if $hasHead }}
+  <thead>
+    {{- range $row, $cells := .THead }}
+    <tr>
+      {{- range $i, $cell := $cells }}
+      {{- $classes := slice -}}
+      {{- if and (eq $row 0) (index $wideCols (printf "%d" $i)) -}}
+        {{- $classes = $classes | append "table-col-wide" -}}
+      {{- end -}}
+      {{- $plain := string $cell.Text | replaceRE `HAHAHUGOSHORTCODE[\w-]*?HBHB` "" | plainify | htmlUnescape | strings.TrimSpace -}}
+      {{- $ascii := $plain | replaceRE `[^\x00-\x7F]` "" -}}
+      {{- $nonAscii := sub (strings.RuneCount $plain) (strings.RuneCount $ascii) -}}
+      {{- if le (add (strings.RuneCount $ascii) (mul $nonAscii 2)) 16 -}}
+        {{- $classes = $classes | append "table-head-keep" -}}
+      {{- end -}}
+      <th{{ with $classes }} class="{{ delimit . " " }}"{{ end }}{{ with $cell.Alignment }} style="text-align: {{ . }}"{{ end }}>{{ partial "inline/table-cell-code.html" (string $cell.Text) | safeHTML }}</th>
       {{- end }}
-    </thead>
-    <tbody>
-      {{- range .TBody }}
-      <tr>
-        {{- range . }}
-        <td{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ partial "inline/table-cell-code.html" (string .Text) | safeHTML }}</td>
-        {{- end }}
-      </tr>
+    </tr>
+    {{- end }}
+  </thead>
+  {{- end }}
+  <tbody>
+    {{- range $row, $cells := .TBody }}
+    <tr>
+      {{- range $i, $cell := $cells }}
+      <td{{ if and (not $hasHead) (eq $row 0) (index $wideCols (printf "%d" $i)) }} class="table-col-wide"{{ end }}{{ with $cell.Alignment }} style="text-align: {{ . }}"{{ end }}>{{ partial "inline/table-cell-code.html" (string $cell.Text) | safeHTML }}</td>
       {{- end }}
-    </tbody>
-  </table>
-</div>
+    </tr>
+    {{- end }}
+  </tbody>
+</table>
 {{- define "_partials/inline/table-cell-code.html" -}}
   {{- $html := . -}}
   {{- if not (strings.Contains $html "<pre") -}}

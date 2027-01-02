@@ -1,3 +1,3 @@
-{{- /* The HTML of rendered content, with inline SVG for icon tags and the checkboxes of task lists */ -}}
-{{- $html := partial "function/icons.html" . | partial "function/checkbox.html" -}}
+{{- /* The HTML of rendered content, with inline SVG for icon tags and the checkboxes of task lists, and with wrapped tables */ -}}
+{{- $html := partial "function/icons.html" . | partial "function/checkbox.html" | partial "function/table-wrapper.html" -}}
 {{- return $html -}}

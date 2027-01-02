@@ -108,6 +108,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
 - The icons of the theme come from [Lucide](https://lucide.dev/) and
   [Simple Icons](https://simpleicons.org/) instead of Font Awesome. A file such as
   `assets/icons/lucide/search.svg` in your site replaces one.
+- Table headers without an alignment marker such as `:---:` are aligned like the cells
+  below them instead of centered, and cells are aligned to the top.
 - The line numbers of code stay in place while long lines scroll.
 - Code blocks taller than `maxShownLines` lines scroll instead of starting collapsed. The
   default is 20 instead of 50, `0` still collapses every block, and `-1` sets no limit.
@@ -237,6 +239,8 @@ Follow [Upgrade from 0.4.X to 1.0.0](https://hugoloveit.com/docs/upgrade/from-0-
   of the copyright no longer starts with a separator.
 - Relative links and images in the content of the home page work on `/page/2/` too.
 - The header and the "Skip to main content" link no longer cover the text of printed pages.
+- Wide tables written in HTML scroll on their own instead of widening the page.
+- Markdown tables with an empty header no longer show a gray strip.
 - The text of the 404 page no longer overlaps the footer in short windows.
 - Screen readers no longer read the name in the `person` shortcode twice when it has a picture.
 

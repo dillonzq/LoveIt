@@ -277,6 +277,18 @@
           }
         }
       }
+
+      /* A table with its own width has the border itself: the wrapper stays as wide as
+         the text. The padding keeps the outer half of that border from being cut off. */
+      &:has(> table[style*="width" i]) {
+        padding: 1px;
+        border: 0;
+        border-radius: 0;
+
+        > table {
+          border-style: none;
+        }
+      }
     }
 
     table {
@@ -286,9 +298,19 @@
       border-spacing: 0;
       background: var(--table-background-color);
       border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
 
       thead {
         background: var(--table-thead-color);
+      }
+
+      tbody:not([valign]) {
+        vertical-align: top;
+      }
+
+      /* Like the cells below it, instead of centered */
+      th:not([align]) {
+        text-align: inherit;
       }
 
       th, td {
